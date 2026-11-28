@@ -1,140 +1,117 @@
 {
  "machine": "laptop",
- "updated": 1795906098,
+ "updated": 1795906735,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 1261,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0469",
-   "test": "zurgo",
-   "opponents": [
-    "ar3081449-marchesa-the-black-rose",
-    "fic-scions-spellcraft",
-    "dsc-death-toll"
-   ],
-   "started": 1795905818
+   "batch": "tyvar-main-0469",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 47,
+   "t": 1795906558
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0469",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar3081449-marchesa-the-black-rose",
+   "turns": 42,
+   "t": 1795906558
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0469",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 42,
+   "t": 1795906558
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0469",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-dsc-death-toll",
+   "turns": 63,
+   "t": 1795906558
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0469",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 53,
+   "t": 1795906712
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0469",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-dsc-death-toll",
+   "turns": 41,
+   "t": 1795906712
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0469",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795906712
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0469",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 50,
+   "t": 1795906712
   },
   {
    "job": "standing",
    "batch": "zimone-0469",
    "test": "zimone",
-   "opponents": [
-    "ar3081449-marchesa-the-black-rose",
-    "fic-scions-spellcraft",
-    "dsc-death-toll"
-   ],
-   "started": 1795906072
-  }
- ],
- "games_today": 1245,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0467",
-   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 39,
-   "t": 1795905820
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 70,
+   "t": 1795906736
   },
   {
    "job": "standing",
-   "batch": "zurgo-0467",
-   "test": "zurgo",
+   "batch": "zimone-0469",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 34,
-   "t": 1795905820
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 46,
+   "t": 1795906736
   },
   {
    "job": "standing",
-   "batch": "zurgo-0467",
-   "test": "zurgo",
+   "batch": "zimone-0469",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 39,
-   "t": 1795905820
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 60,
+   "t": 1795906736
   },
   {
    "job": "standing",
-   "batch": "zurgo-0467",
-   "test": "zurgo",
+   "batch": "zimone-0469",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 32,
-   "t": 1795905820
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0467",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 36,
-   "t": 1795906074
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0467",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 30,
-   "t": 1795906074
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0467",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 44,
-   "t": 1795906074
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0467",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 41,
-   "t": 1795906074
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0467",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 32,
-   "t": 1795906100
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0467",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 39,
-   "t": 1795906100
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0467",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 31,
-   "t": 1795906100
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0467",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 43,
-   "t": 1795906100
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 56,
+   "t": 1795906736
   }
  ]
 }
