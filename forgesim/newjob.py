@@ -7,7 +7,7 @@ from start to finish).
         [--from decks/rotation/*.dck,decks/gauntlet-b/*.dck]
         [--games 300] [--seed 50] [--priority 5] [--note "..."]
 
-Defaults: opponents from the rotation plus both gauntlets, filtered to the
+Defaults: opponents from the rotation, the creators' decks and both gauntlets, filtered to the
 default window; Nick's picks at every table (pools.json picks_per_game);
 his chosen opponents (decks/chosen) at about one table in chosen_one_in;
 300 games per test; both PCs. It prints the job and writes jobs/<id>.json.
@@ -23,6 +23,7 @@ from . import runner as R
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_FROM = [
     "decks/rotation/*.dck",
+    "decks/creators/*.dck",
     "decks/gauntlet-a/*.dck",
     "decks/gauntlet-b/*.dck",
 ]

@@ -158,7 +158,7 @@ def push(cfg, msg):
         p
         for p in (
             "results", "decks/variants", "decks/nick", "decks/picks", "decks/chosen",
-            "decks/rotation", "decks/retired", "decks/power.json", "status",
+            "decks/rotation", "decks/creators", "decks/retired", "decks/power.json", "status",
         )
         if os.path.exists(os.path.join(ROOT, p))
     ]
@@ -435,7 +435,8 @@ def deck_converter(cfg):
 def sync_decks(cfg):
     """Your decks: decks/nick/<name>.txt (a Moxfield export) becomes
     <name>.dck when the .txt is new or newer (picks in decks/picks and
-    chosen opponents in decks/chosen too). Then every deck in
+    chosen opponents in decks/chosen and creator decks in decks/creators
+    too). Then every deck in
     decks/nick and decks/variants is copied into Forge's own deck folder,
     so it shows up when you play in the Forge window."""
     from . import decks as D
@@ -445,6 +446,7 @@ def sync_decks(cfg):
         txts = glob.glob(os.path.join(ROOT, "decks", "nick", "*.txt"))
         txts += glob.glob(os.path.join(ROOT, "decks", "picks", "*.txt"))
         txts += glob.glob(os.path.join(ROOT, "decks", "chosen", "*.txt"))
+        txts += glob.glob(os.path.join(ROOT, "decks", "creators", "*.txt"))
         for txt in txts:
             dck = txt[:-4] + ".dck"
             if os.path.exists(dck) and os.path.getmtime(dck) >= os.path.getmtime(txt):
@@ -527,8 +529,9 @@ def update_replays(cfg):
 def pools_upkeep(cfg):
     """On the rotation's machine (pools.json rotation.refresh_on): score new
     or changed opponent decks (picks dropped in by Nick, say), and refresh
-    the rotation once a week. Needs Scryfall Local and the internet."""
-    from . import power, rotation
+    the rotation and the creators' decks once a week. Needs Scryfall Local
+    and the internet."""
+    from . import creators, power, rotation
 
     try:
         conf = rotation.cfg()["rotation"]
@@ -542,6 +545,11 @@ def pools_upkeep(cfg):
             pool = rotation.refresh(log=log)
             log("rotation refreshed: %d decks" % len(pool["decks"]))
             push(cfg, "rotation refresh")
+        elif creators.due(cfg["name"]):
+            log("creators refresh starting")
+            pool = creators.refresh(log=log)
+            log("creators refreshed: %d decks" % len(pool["decks"]))
+            push(cfg, "creators refresh")
         elif power.update(log=log):
             push(cfg, "power scores")
     except Exception as e:
