@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795885757,
+ "updated": 1795886415,
  "workers": 4,
  "running": [
   {
@@ -27,136 +27,125 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0674",
-   "test": "zurgo",
+   "batch": "tyvar-main-0676",
+   "test": "tyvar-main",
    "opponents": [
-    "ar1756322-rem-karolus-stalwart-slayer",
     "ar14729702-inspirit-flagship-vessel",
-    "ar8418780-gr-ma-saruman-s-footman"
+    "ar1605459-esior-wardwing-familiar",
+    "lcc-blood-rites"
    ],
-   "started": 1795885558
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0674",
-   "test": "zimone",
-   "opponents": [
-    "ar1756322-rem-karolus-stalwart-slayer",
-    "ar14729702-inspirit-flagship-vessel",
-    "ar8418780-gr-ma-saruman-s-footman"
-   ],
-   "started": 1795885636
+   "started": 1795886241
   }
  ],
- "games_today": 924,
+ "games_today": 952,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0670",
-   "test": "tyvar-main",
+   "batch": "zurgo-0676",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 45,
-   "t": 1795885548
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0670",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 36,
-   "t": 1795885548
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0670",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 49,
-   "t": 1795885548
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0670",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 36,
-   "t": 1795885548
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0668",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 27,
-   "t": 1795885558
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0668",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 38,
-   "t": 1795885558
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0668",
-   "test": "zimone",
-   "game": 3,
-   "winner": null,
-   "turns": 55,
-   "t": 1795885558
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0668",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar22665531-bilbo-birthday-celebrant",
-   "turns": 27,
-   "t": 1795885558
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0672",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 44,
-   "t": 1795885636
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0672",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 18,
-   "t": 1795885636
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0672",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "winner": "o-ar14729702-inspirit-flagship-vessel",
    "turns": 28,
-   "t": 1795885636
+   "t": 1795886164
   },
   {
    "job": "standing",
-   "batch": "nelly-0672",
+   "batch": "zurgo-0676",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 48,
+   "t": 1795886164
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0676",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 33,
+   "t": 1795886164
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0676",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-lcc-blood-rites",
+   "turns": 52,
+   "t": 1795886164
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0676",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 42,
+   "t": 1795886241
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0676",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 36,
+   "t": 1795886241
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0676",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-lcc-blood-rites",
+   "turns": 49,
+   "t": 1795886241
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0676",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 34,
+   "t": 1795886241
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0676",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar14729702-inspirit-flagship-vessel",
+   "turns": 26,
+   "t": 1795886295
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0676",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar14729702-inspirit-flagship-vessel",
+   "turns": 36,
+   "t": 1795886295
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0676",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-lcc-blood-rites",
+   "turns": 32,
+   "t": 1795886295
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0676",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 19,
-   "t": 1795885636
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795886295
   }
  ]
 }
