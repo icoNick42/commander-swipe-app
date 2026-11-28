@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795902030,
+ "updated": 1795902870,
  "workers": 3,
  "running": [
   {
@@ -16,136 +16,136 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0455",
-   "test": "zimone",
+   "batch": "tyvar-main-0457",
+   "test": "tyvar-main",
    "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar13074677-cid-timeless-artificer",
-    "ar8127150-edward-kenway"
+    "ar1784107-rootha-mercurial-artist",
+    "ar11302041-saheeli-radiant-creator",
+    "ar4036-yennett-cryptic-sovereign"
    ],
-   "started": 1795901947
+   "started": 1795902728
   },
   {
    "job": "standing",
-   "batch": "nelly-0455",
-   "test": "nelly",
+   "batch": "zurgo-0459",
+   "test": "zurgo",
    "opponents": [
     "brc-urza-s-iron-alliance",
-    "ar13074677-cid-timeless-artificer",
-    "ar8127150-edward-kenway"
+    "ar7179788-raphael-fiendish-savior",
+    "ar10704336-zada-hedron-grinder"
    ],
-   "started": 1795901996
+   "started": 1795902780
   }
  ],
- "games_today": 1133,
+ "games_today": 1157,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0453",
-   "test": "nelly",
+   "batch": "tyvar-main-0455",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "nelly",
-   "turns": 34,
-   "t": 1795901368
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 35,
+   "t": 1795902610
   },
   {
    "job": "standing",
-   "batch": "nelly-0453",
-   "test": "nelly",
+   "batch": "tyvar-main-0455",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 42,
-   "t": 1795901368
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0453",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 38,
-   "t": 1795901368
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0453",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 42,
-   "t": 1795901368
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0455",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar8127150-edward-kenway",
+   "winner": "o-ar13074677-cid-timeless-artificer",
    "turns": 44,
-   "t": 1795901948
+   "t": 1795902610
   },
   {
    "job": "standing",
-   "batch": "zurgo-0455",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 40,
-   "t": 1795901948
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0455",
-   "test": "zurgo",
+   "batch": "tyvar-main-0455",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 40,
-   "t": 1795901948
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 26,
+   "t": 1795902610
   },
   {
    "job": "standing",
-   "batch": "zurgo-0455",
-   "test": "zurgo",
+   "batch": "tyvar-main-0455",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 38,
-   "t": 1795901948
+   "turns": 41,
+   "t": 1795902610
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0453",
-   "test": "tyvar-main",
+   "batch": "zimone-0457",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 52,
-   "t": 1795901998
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 45,
+   "t": 1795902730
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0453",
-   "test": "tyvar-main",
+   "batch": "zimone-0457",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
-   "turns": 53,
-   "t": 1795901998
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 35,
+   "t": 1795902730
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0453",
-   "test": "tyvar-main",
+   "batch": "zimone-0457",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 37,
-   "t": 1795901998
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 50,
+   "t": 1795902730
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0453",
-   "test": "tyvar-main",
+   "batch": "zimone-0457",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 58,
+   "t": 1795902730
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0457",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
    "turns": 39,
-   "t": 1795901998
+   "t": 1795902782
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0457",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 56,
+   "t": 1795902782
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0457",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 36,
+   "t": 1795902782
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0457",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 46,
+   "t": 1795902782
   }
  ]
 }
