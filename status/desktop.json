@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795899414,
+ "updated": 1795899501,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0720",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "cmm-enduring-enchantments",
-    "ar20846381-kess-dissident-mage"
-   ],
-   "started": 1795897938
-  }
- ],
- "games_today": 1344,
+ "running": [],
+ "games_today": 1348,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0724",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 44,
-   "t": 1795899088
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0724",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 34,
-   "t": 1795899088
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0724",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 49,
-   "t": 1795899088
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0724",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 47,
-   "t": 1795899088
-  },
   {
    "job": "standing",
    "batch": "zimone-0724",
@@ -124,6 +76,42 @@
    "winner": "o-ar3081449-marchesa-the-black-rose",
    "turns": 38,
    "t": 1795899294
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0720",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 67,
+   "t": 1795899500
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0720",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 44,
+   "t": 1795899500
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0720",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 43,
+   "t": 1795899500
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0720",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 39,
+   "t": 1795899500
   }
  ]
 }
