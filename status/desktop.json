@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795894727,
+ "updated": 1795895395,
  "workers": 4,
  "running": [
   {
@@ -27,17 +27,6 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0706",
-   "test": "nelly",
-   "opponents": [
-    "blc-peace-offering",
-    "ar2829718-burakos-party-leader",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795894573
-  },
-  {
-   "job": "standing",
    "batch": "tyvar-main-0706",
    "test": "tyvar-main",
    "opponents": [
@@ -46,82 +35,21 @@
     "ar11328492-ezio-auditore-da-firenze"
    ],
    "started": 1795894577
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0708",
+   "test": "zimone",
+   "opponents": [
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar8418780-gr-ma-saruman-s-footman"
+   ],
+   "started": 1795895335
   }
  ],
- "games_today": 1192,
+ "games_today": 1200,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0704",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 28,
-   "t": 1795894413
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0704",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 41,
-   "t": 1795894413
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0704",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 48,
-   "t": 1795894413
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0704",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 48,
-   "t": 1795894413
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0704",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 51,
-   "t": 1795894573
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0704",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 34,
-   "t": 1795894573
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0704",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 48,
-   "t": 1795894573
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0704",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 33,
-   "t": 1795894573
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0702",
@@ -157,6 +85,78 @@
    "winner": "o-c17-vampiric-bloodlust",
    "turns": 45,
    "t": 1795894577
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0706",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-blc-peace-offering",
+   "turns": 34,
+   "t": 1795895015
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0706",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795895015
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0706",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 46,
+   "t": 1795895015
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0706",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 30,
+   "t": 1795895015
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0708",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 42,
+   "t": 1795895335
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0708",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 58,
+   "t": 1795895335
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0708",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 43,
+   "t": 1795895335
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0708",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 62,
+   "t": 1795895335
   }
  ]
 }
