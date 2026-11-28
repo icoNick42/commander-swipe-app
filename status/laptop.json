@@ -1,46 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795900524,
+ "updated": 1795901229,
  "workers": 3,
- "running": [],
- "games_today": 1117,
- "recent": [
+ "running": [
   {
    "job": "standing",
-   "batch": "nelly-0451",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 37,
-   "t": 1795899310
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0451",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-khc-elven-empire",
-   "turns": 31,
-   "t": 1795899310
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0451",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 40,
-   "t": 1795899310
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0451",
+   "batch": "zimone-0453",
    "test": "zimone",
-   "game": 1,
-   "winner": "o-khc-elven-empire",
-   "turns": 41,
-   "t": 1795899452
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar13534635-g-raha-tia-scion-reborn",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795900616
   },
+  {
+   "job": "standing",
+   "batch": "nelly-0453",
+   "test": "nelly",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar13534635-g-raha-tia-scion-reborn",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795900617
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0453",
+   "test": "tyvar-main",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar13534635-g-raha-tia-scion-reborn",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795901139
+  }
+ ],
+ "games_today": 1121,
+ "recent": [
   {
    "job": "standing",
    "batch": "zimone-0451",
@@ -112,6 +110,42 @@
    "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
    "turns": 47,
    "t": 1795900482
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0453",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795901140
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0453",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 54,
+   "t": 1795901140
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0453",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
+   "turns": 49,
+   "t": 1795901140
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0453",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 64,
+   "t": 1795901140
   }
  ]
 }
