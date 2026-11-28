@@ -1,117 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795892668,
+ "updated": 1795893376,
  "workers": 3,
- "running": [],
- "games_today": 976,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0435",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar13546643-y-shtola-night-s-blessed",
+    "lcc-blood-rites",
+    "ar17183253-iroh-tea-master"
+   ],
+   "started": 1795893013
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0437",
+   "test": "zurgo",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "moc-growing-threat",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1795893099
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0437",
+   "test": "zimone",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "moc-growing-threat",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1795893195
+  }
+ ],
+ "games_today": 988,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0433",
+   "batch": "zurgo-0435",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 32,
-   "t": 1795892438
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0433",
-   "test": "zurgo",
-   "game": 2,
    "winner": "zurgo",
-   "turns": 23,
-   "t": 1795892438
+   "turns": 41,
+   "t": 1795893014
   },
   {
    "job": "standing",
-   "batch": "zurgo-0433",
+   "batch": "zurgo-0435",
    "test": "zurgo",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
+   "game": 2,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
    "turns": 36,
-   "t": 1795892438
+   "t": 1795893014
   },
   {
    "job": "standing",
-   "batch": "zurgo-0433",
+   "batch": "zurgo-0435",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-lcc-blood-rites",
+   "turns": 49,
+   "t": 1795893014
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0435",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 57,
-   "t": 1795892438
+   "winner": "zurgo",
+   "turns": 59,
+   "t": 1795893014
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0433",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 42,
-   "t": 1795892648
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0433",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 35,
-   "t": 1795892648
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0433",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 34,
-   "t": 1795892648
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0433",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 37,
-   "t": 1795892648
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0433",
+   "batch": "nelly-0435",
    "test": "nelly",
    "game": 1,
-   "winner": "o-dsc-endless-punishment",
+   "winner": "o-lcc-blood-rites",
+   "turns": 52,
+   "t": 1795893100
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0435",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 39,
+   "t": 1795893100
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0435",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-lcc-blood-rites",
    "turns": 40,
-   "t": 1795892668
+   "t": 1795893100
   },
   {
    "job": "standing",
-   "batch": "nelly-0433",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 42,
-   "t": 1795892668
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0433",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 47,
-   "t": 1795892668
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0433",
+   "batch": "nelly-0435",
    "test": "nelly",
    "game": 4,
-   "winner": "o-dsc-endless-punishment",
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
    "turns": 47,
-   "t": 1795892668
+   "t": 1795893100
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0435",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-lcc-blood-rites",
+   "turns": 63,
+   "t": 1795893196
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0435",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-lcc-blood-rites",
+   "turns": 47,
+   "t": 1795893196
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0435",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 73,
+   "t": 1795893196
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0435",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 41,
+   "t": 1795893196
   }
  ]
 }
