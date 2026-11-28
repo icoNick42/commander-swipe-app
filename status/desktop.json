@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795889380,
+ "updated": 1795889641,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0688",
-   "test": "zimone",
-   "opponents": [
-    "ar4541848-zur-the-enchanter",
-    "tdc-abzan-armor",
-    "sld-goblin-storm"
-   ],
-   "started": 1795889006
-  }
- ],
- "games_today": 1056,
+ "running": [],
+ "games_today": 1060,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0686",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 49,
-   "t": 1795889256
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0686",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 40,
-   "t": 1795889256
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0686",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 41,
-   "t": 1795889256
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0686",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 45,
-   "t": 1795889256
-  },
   {
    "job": "standing",
    "batch": "nelly-0688",
@@ -124,6 +76,42 @@
    "winner": "o-tdc-abzan-armor",
    "turns": 52,
    "t": 1795889380
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0688",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar4541848-zur-the-enchanter",
+   "turns": 55,
+   "t": 1795889640
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0688",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 58,
+   "t": 1795889640
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0688",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 42,
+   "t": 1795889640
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0688",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 63,
+   "t": 1795889640
   }
  ]
 }
