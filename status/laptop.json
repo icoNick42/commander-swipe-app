@@ -1,151 +1,117 @@
 {
  "machine": "laptop",
- "updated": 1795888654,
+ "updated": 1795889295,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0423",
-   "test": "zurgo",
-   "opponents": [
-    "c17-vampiric-bloodlust",
-    "ar7767629-disa-the-restless",
-    "ar5944521-ugl-k-of-the-white-hand"
-   ],
-   "started": 1795888445
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0423",
-   "test": "zimone",
-   "opponents": [
-    "c17-vampiric-bloodlust",
-    "ar7767629-disa-the-restless",
-    "ar5944521-ugl-k-of-the-white-hand"
-   ],
-   "started": 1795888557
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0423",
-   "test": "nelly",
-   "opponents": [
-    "c17-vampiric-bloodlust",
-    "ar7767629-disa-the-restless",
-    "ar5944521-ugl-k-of-the-white-hand"
-   ],
-   "started": 1795888594
-  }
- ],
- "games_today": 880,
+ "running": [],
+ "games_today": 904,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0421",
+   "batch": "zurgo-0425",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 42,
+   "t": 1795889154
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0425",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 62,
+   "t": 1795889154
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0425",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 42,
+   "t": 1795889154
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0425",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar7877447-gonti-canny-acquisitor",
+   "turns": 56,
+   "t": 1795889154
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0425",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar4747444-lord-of-the-nazg-l",
-   "turns": 47,
-   "t": 1795888446
+   "winner": "o-ar7877447-gonti-canny-acquisitor",
+   "turns": 45,
+   "t": 1795889288
   },
   {
    "job": "standing",
-   "batch": "zimone-0421",
+   "batch": "zimone-0425",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar4747444-lord-of-the-nazg-l",
-   "turns": 69,
-   "t": 1795888446
+   "winner": "o-tdc-abzan-armor",
+   "turns": 46,
+   "t": 1795889288
   },
   {
    "job": "standing",
-   "batch": "zimone-0421",
+   "batch": "zimone-0425",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 44,
-   "t": 1795888446
+   "winner": "o-tdc-abzan-armor",
+   "turns": 63,
+   "t": 1795889288
   },
   {
    "job": "standing",
-   "batch": "zimone-0421",
+   "batch": "zimone-0425",
    "test": "zimone",
    "game": 4,
-   "winner": "zimone",
-   "turns": 38,
-   "t": 1795888446
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0421",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 47,
-   "t": 1795888558
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0421",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-cmm-eldrazi-unbound",
+   "winner": "o-tdc-abzan-armor",
    "turns": 40,
-   "t": 1795888558
+   "t": 1795889288
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0421",
+   "batch": "tyvar-main-0423",
    "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4747444-lord-of-the-nazg-l",
-   "turns": 67,
-   "t": 1795888558
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0421",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 44,
-   "t": 1795888558
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0421",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 48,
-   "t": 1795888596
+   "winner": "o-c17-vampiric-bloodlust",
+   "turns": 45,
+   "t": 1795889296
   },
   {
    "job": "standing",
-   "batch": "nelly-0421",
-   "test": "nelly",
+   "batch": "tyvar-main-0423",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "nelly",
+   "winner": "o-c17-vampiric-bloodlust",
    "turns": 54,
-   "t": 1795888596
+   "t": 1795889296
   },
   {
    "job": "standing",
-   "batch": "nelly-0421",
-   "test": "nelly",
+   "batch": "tyvar-main-0423",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "nelly",
-   "turns": 28,
-   "t": 1795888596
+   "winner": "o-c17-vampiric-bloodlust",
+   "turns": 38,
+   "t": 1795889296
   },
   {
    "job": "standing",
-   "batch": "nelly-0421",
-   "test": "nelly",
+   "batch": "tyvar-main-0423",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 52,
-   "t": 1795888596
+   "winner": "o-ar5944521-ugl-k-of-the-white-hand",
+   "turns": 46,
+   "t": 1795889296
   }
  ]
 }
