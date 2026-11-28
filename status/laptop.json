@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795899512,
+ "updated": 1795900307,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0449",
-   "test": "zurgo",
-   "opponents": [
-    "ar16113205-anti-venom-horrifying-healer",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar16399353-ghired-mirror-of-the-wilds"
-   ],
-   "started": 1795897316
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0451",
@@ -26,44 +15,8 @@
    "started": 1795899309
   }
  ],
- "games_today": 1112,
+ "games_today": 1116,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0451",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 40,
-   "t": 1795899050
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0451",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 37,
-   "t": 1795899050
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0451",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 47,
-   "t": 1795899050
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0451",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-eoc-world-shaper",
-   "turns": 44,
-   "t": 1795899050
-  },
   {
    "job": "standing",
    "batch": "nelly-0451",
@@ -135,6 +88,42 @@
    "winner": "zimone",
    "turns": 37,
    "t": 1795899452
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0449",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar16399353-ghired-mirror-of-the-wilds",
+   "turns": 42,
+   "t": 1795900098
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0449",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 57,
+   "t": 1795900098
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0449",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 31,
+   "t": 1795900098
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0449",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 44,
+   "t": 1795900098
   }
  ]
 }
