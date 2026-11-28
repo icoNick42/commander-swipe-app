@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795892290,
+ "updated": 1795892955,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0696",
-   "test": "zimone",
-   "opponents": [
-    "ar15821740-ognis-the-dragon-s-lash",
-    "ar4811209-aragorn-king-of-gondor",
-    "ar13534635-g-raha-tia-scion-reborn"
-   ],
-   "started": 1795891660
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0696",
@@ -24,139 +13,117 @@
     "ar13534635-g-raha-tia-scion-reborn"
    ],
    "started": 1795891855
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0698",
-   "test": "tyvar-main",
-   "opponents": [
-    "ltc-riders-of-rohan",
-    "dsc-endless-punishment",
-    "ar7179788-raphael-fiendish-savior"
-   ],
-   "started": 1795892214
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0700",
-   "test": "zurgo",
-   "opponents": [
-    "otc-grand-larceny",
-    "ar20846381-kess-dissident-mage",
-    "com-mirror-mastery"
-   ],
-   "started": 1795892229
   }
  ],
- "games_today": 1132,
+ "games_today": 1152,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0698",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 40,
-   "t": 1795892100
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0698",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 34,
-   "t": 1795892100
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0698",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 47,
-   "t": 1795892100
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0698",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 34,
-   "t": 1795892100
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0698",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 28,
-   "t": 1795892214
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0698",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ltc-riders-of-rohan",
-   "turns": 40,
-   "t": 1795892214
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0698",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 36,
-   "t": 1795892214
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0698",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 32,
-   "t": 1795892214
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0698",
+   "batch": "zimone-0700",
    "test": "zimone",
    "game": 1,
    "winner": "zimone",
-   "turns": 40,
-   "t": 1795892229
+   "turns": 62,
+   "t": 1795892600
   },
   {
    "job": "standing",
-   "batch": "zimone-0698",
+   "batch": "zimone-0700",
    "test": "zimone",
    "game": 2,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 44,
-   "t": 1795892229
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 54,
+   "t": 1795892600
   },
   {
    "job": "standing",
-   "batch": "zimone-0698",
+   "batch": "zimone-0700",
    "test": "zimone",
    "game": 3,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 44,
-   "t": 1795892229
+   "winner": "o-com-mirror-mastery",
+   "turns": 60,
+   "t": 1795892600
   },
   {
    "job": "standing",
-   "batch": "zimone-0698",
+   "batch": "zimone-0700",
    "test": "zimone",
    "game": 4,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 35,
-   "t": 1795892229
+   "winner": "o-com-mirror-mastery",
+   "turns": 32,
+   "t": 1795892600
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0700",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-com-mirror-mastery",
+   "turns": 43,
+   "t": 1795892672
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0700",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 60,
+   "t": 1795892672
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0700",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 46,
+   "t": 1795892672
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0700",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-otc-grand-larceny",
+   "turns": 53,
+   "t": 1795892672
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0696",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
+   "turns": 57,
+   "t": 1795892804
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0696",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 46,
+   "t": 1795892804
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0696",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 56,
+   "t": 1795892804
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0696",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
+   "turns": 40,
+   "t": 1795892804
   }
  ]
 }
