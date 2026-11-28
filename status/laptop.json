@@ -1,105 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795885437,
+ "updated": 1795885632,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0413",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "ar17183253-iroh-tea-master",
-    "ar22665531-bilbo-birthday-celebrant"
-   ],
-   "started": 1795882821
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0415",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar8086748-kudo-king-among-bears",
-    "ar1784107-rootha-mercurial-artist",
-    "ar16113205-anti-venom-horrifying-healer"
-   ],
-   "started": 1795884973
-  }
- ],
- "games_today": 824,
+ "running": [],
+ "games_today": 832,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0415",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 48,
-   "t": 1795884782
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0415",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 41,
-   "t": 1795884782
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0415",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 50,
-   "t": 1795884782
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0415",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 35,
-   "t": 1795884782
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0415",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 29,
-   "t": 1795884974
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0415",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 34,
-   "t": 1795884974
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0415",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 38,
-   "t": 1795884974
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0415",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 40,
-   "t": 1795884974
-  },
   {
    "job": "standing",
    "batch": "zimone-0415",
@@ -135,6 +40,78 @@
    "winner": "o-ar1784107-rootha-mercurial-artist",
    "turns": 58,
    "t": 1795885228
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0415",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 41,
+   "t": 1795885448
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0415",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 47,
+   "t": 1795885448
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0415",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 52,
+   "t": 1795885448
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0415",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 48,
+   "t": 1795885448
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0413",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 40,
+   "t": 1795885634
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0413",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 46,
+   "t": 1795885634
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0413",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 51,
+   "t": 1795885634
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0413",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 51,
+   "t": 1795885634
   }
  ]
 }
