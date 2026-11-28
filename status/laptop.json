@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795882457,
+ "updated": 1795883242,
  "workers": 3,
  "running": [
   {
@@ -27,54 +27,18 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0413",
-   "test": "nelly",
+   "batch": "tyvar-main-0413",
+   "test": "tyvar-main",
    "opponents": [
     "ar24191872-krile-baldesion",
     "ar17183253-iroh-tea-master",
     "ar22665531-bilbo-birthday-celebrant"
    ],
-   "started": 1795882426
+   "started": 1795882821
   }
  ],
- "games_today": 800,
+ "games_today": 804,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0411",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 57,
-   "t": 1795882310
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0411",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 62,
-   "t": 1795882310
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0411",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar1784107-rootha-mercurial-artist",
-   "turns": 62,
-   "t": 1795882310
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0411",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 67,
-   "t": 1795882310
-  },
   {
    "job": "standing",
    "batch": "nelly-0411",
@@ -146,6 +110,42 @@
    "winner": "o-cmm-planeswalker-party",
    "turns": 55,
    "t": 1795882428
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0413",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 38,
+   "t": 1795882822
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0413",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 39,
+   "t": 1795882822
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0413",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1795882822
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0413",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar17183253-iroh-tea-master",
+   "turns": 36,
+   "t": 1795882822
   }
  ]
 }
