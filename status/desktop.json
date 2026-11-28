@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795892955,
+ "updated": 1795893418,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0696",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar15821740-ognis-the-dragon-s-lash",
-    "ar4811209-aragorn-king-of-gondor",
-    "ar13534635-g-raha-tia-scion-reborn"
-   ],
-   "started": 1795891855
-  }
- ],
- "games_today": 1152,
+ "running": [],
+ "games_today": 1156,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0700",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 62,
-   "t": 1795892600
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0700",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 54,
-   "t": 1795892600
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0700",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-com-mirror-mastery",
-   "turns": 60,
-   "t": 1795892600
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0700",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-com-mirror-mastery",
-   "turns": 32,
-   "t": 1795892600
-  },
   {
    "job": "standing",
    "batch": "nelly-0700",
@@ -124,6 +76,42 @@
    "winner": "o-ar15821740-ognis-the-dragon-s-lash",
    "turns": 40,
    "t": 1795892804
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0696",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 57,
+   "t": 1795893406
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0696",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 67,
+   "t": 1795893406
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0696",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 47,
+   "t": 1795893406
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0696",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 40,
+   "t": 1795893406
   }
  ]
 }
