@@ -1,82 +1,55 @@
 {
  "machine": "desktop",
- "updated": 1795889644,
+ "updated": 1795890283,
  "workers": 4,
- "running": [],
- "games_today": 1060,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0690",
+   "test": "zurgo",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar4675341-ghave-guru-of-spores"
+   ],
+   "started": 1795889672
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0690",
+   "test": "nelly",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar4675341-ghave-guru-of-spores"
+   ],
+   "started": 1795889672
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0690",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar4675341-ghave-guru-of-spores"
+   ],
+   "started": 1795889899
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0692",
+   "test": "zurgo",
+   "opponents": [
+    "ar13854904-the-wandering-minstrel",
+    "ar16113205-anti-venom-horrifying-healer",
+    "40k-the-ruinous-powers"
+   ],
+   "started": 1795890043
+  }
+ ],
+ "games_today": 1068,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0688",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 24,
-   "t": 1795889268
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0688",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 50,
-   "t": 1795889268
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0688",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 51,
-   "t": 1795889268
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0688",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 33,
-   "t": 1795889268
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0688",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 44,
-   "t": 1795889380
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0688",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 45,
-   "t": 1795889380
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0688",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 56,
-   "t": 1795889380
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0688",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 52,
-   "t": 1795889380
-  },
   {
    "job": "standing",
    "batch": "zimone-0688",
@@ -112,6 +85,78 @@
    "winner": "o-tdc-abzan-armor",
    "turns": 63,
    "t": 1795889640
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0688",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 44,
+   "t": 1795889899
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0688",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 43,
+   "t": 1795889899
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0688",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 44,
+   "t": 1795889899
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0688",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 43,
+   "t": 1795889899
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0690",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 35,
+   "t": 1795890043
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0690",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 37,
+   "t": 1795890043
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0690",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4675341-ghave-guru-of-spores",
+   "turns": 46,
+   "t": 1795890043
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0690",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 42,
+   "t": 1795890043
   }
  ]
 }
