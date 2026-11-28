@@ -1,58 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795903678,
+ "updated": 1795903776,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0461",
-   "test": "zurgo",
-   "opponents": [
-    "ar4675341-ghave-guru-of-spores",
-    "ar1756322-rem-karolus-stalwart-slayer",
-    "ar9525620-atraxa-grand-unifier"
-   ],
-   "started": 1795903330
-  }
- ],
- "games_today": 1185,
+ "running": [],
+ "games_today": 1189,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0459",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 13,
-   "t": 1795903372
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0459",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 66,
-   "t": 1795903372
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0459",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 50,
-   "t": 1795903372
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0459",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 48,
-   "t": 1795903372
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0459",
@@ -124,6 +76,42 @@
    "winner": "o-ar9525620-atraxa-grand-unifier",
    "turns": 59,
    "t": 1795903650
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0461",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 46,
+   "t": 1795903690
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0461",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 53,
+   "t": 1795903690
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0461",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 46,
+   "t": 1795903690
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0461",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 61,
+   "t": 1795903690
   }
  ]
 }
