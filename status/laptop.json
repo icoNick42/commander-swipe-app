@@ -1,151 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795890738,
+ "updated": 1795891531,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "nelly-0425",
+   "batch": "tyvar-main-0427",
+   "test": "tyvar-main",
+   "opponents": [
+    "brc-urza-s-iron-alliance",
+    "ar24191872-krile-baldesion",
+    "ar7877447-gonti-canny-acquisitor"
+   ],
+   "started": 1795890912
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0429",
+   "test": "zimone",
+   "opponents": [
+    "ar4747444-lord-of-the-nazg-l",
+    "ar13109232-cecil-dark-knight",
+    "ar15821740-ognis-the-dragon-s-lash"
+   ],
+   "started": 1795891288
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0429",
    "test": "nelly",
    "opponents": [
-    "ar7877447-gonti-canny-acquisitor",
-    "ar16187838-katara-water-tribe-s-hope",
-    "tdc-abzan-armor"
+    "ar4747444-lord-of-the-nazg-l",
+    "ar13109232-cecil-dark-knight",
+    "ar15821740-ognis-the-dragon-s-lash"
    ],
-   "started": 1795889391
+   "started": 1795891441
+  }
+ ],
+ "games_today": 928,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0425",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 48,
+   "t": 1795891022
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0425",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 36,
+   "t": 1795891022
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0425",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 57,
+   "t": 1795891022
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0425",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 58,
+   "t": 1795891022
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0429",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4747444-lord-of-the-nazg-l",
+   "turns": 42,
+   "t": 1795891290
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0429",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar13109232-cecil-dark-knight",
+   "turns": 48,
+   "t": 1795891290
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0429",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar13109232-cecil-dark-knight",
+   "turns": 48,
+   "t": 1795891290
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0429",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
+   "turns": 42,
+   "t": 1795891290
   },
   {
    "job": "standing",
    "batch": "zimone-0427",
    "test": "zimone",
-   "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar24191872-krile-baldesion",
-    "ar7877447-gonti-canny-acquisitor"
-   ],
-   "started": 1795890138
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0427",
-   "test": "nelly",
-   "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar24191872-krile-baldesion",
-    "ar7877447-gonti-canny-acquisitor"
-   ],
-   "started": 1795890138
-  }
- ],
- "games_today": 912,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0423",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-c17-vampiric-bloodlust",
-   "turns": 45,
-   "t": 1795889296
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 53,
+   "t": 1795891442
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0423",
-   "test": "tyvar-main",
+   "batch": "zimone-0427",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-c17-vampiric-bloodlust",
-   "turns": 54,
-   "t": 1795889296
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0423",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-c17-vampiric-bloodlust",
-   "turns": 38,
-   "t": 1795889296
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0423",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar5944521-ugl-k-of-the-white-hand",
-   "turns": 46,
-   "t": 1795889296
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0425",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 36,
-   "t": 1795890042
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0425",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 45,
-   "t": 1795890042
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0425",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 47,
-   "t": 1795890042
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0425",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar16187838-katara-water-tribe-s-hope",
-   "turns": 72,
-   "t": 1795890042
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0427",
-   "test": "zurgo",
-   "game": 1,
    "winner": "o-brc-urza-s-iron-alliance",
    "turns": 37,
-   "t": 1795890060
+   "t": 1795891442
   },
   {
    "job": "standing",
-   "batch": "zurgo-0427",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 34,
-   "t": 1795890060
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0427",
-   "test": "zurgo",
+   "batch": "zimone-0427",
+   "test": "zimone",
    "game": 3,
    "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 34,
-   "t": 1795890060
+   "turns": 41,
+   "t": 1795891442
   },
   {
    "job": "standing",
-   "batch": "zurgo-0427",
-   "test": "zurgo",
+   "batch": "zimone-0427",
+   "test": "zimone",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 30,
-   "t": 1795890060
+   "winner": "zimone",
+   "turns": 55,
+   "t": 1795891442
   }
  ]
 }
