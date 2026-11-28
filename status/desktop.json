@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795905902,
+ "updated": 1795906592,
  "workers": 4,
  "running": [
   {
@@ -38,54 +38,18 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0746",
-   "test": "nelly",
+   "batch": "tyvar-main-0746",
+   "test": "tyvar-main",
    "opponents": [
     "ar2999284-rasaad-yn-bashir",
     "ar8418780-gr-ma-saruman-s-footman",
     "ar11328492-ezio-auditore-da-firenze"
    ],
-   "started": 1795905811
+   "started": 1795906111
   }
  ],
- "games_today": 1508,
+ "games_today": 1512,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0744",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar24359371-inga-and-esika",
-   "turns": 36,
-   "t": 1795905519
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0744",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 36,
-   "t": 1795905519
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0744",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 41,
-   "t": 1795905519
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0744",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 65,
-   "t": 1795905519
-  },
   {
    "job": "standing",
    "batch": "nelly-0744",
@@ -157,6 +121,42 @@
    "winner": "o-ar2999284-rasaad-yn-bashir",
    "turns": 30,
    "t": 1795905811
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0746",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 30,
+   "t": 1795906111
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0746",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 30,
+   "t": 1795906111
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0746",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 31,
+   "t": 1795906111
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0746",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 31,
+   "t": 1795906111
   }
  ]
 }
