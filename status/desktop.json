@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795895395,
+ "updated": 1795896074,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0706",
-   "test": "zurgo",
-   "opponents": [
-    "blc-peace-offering",
-    "ar2829718-burakos-party-leader",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795894351
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0706",
-   "test": "zimone",
-   "opponents": [
-    "blc-peace-offering",
-    "ar2829718-burakos-party-leader",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795894413
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0706",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0708",
+   "batch": "zimone-0710",
    "test": "zimone",
    "opponents": [
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar4717461-kenessos-priest-of-thassa",
-    "ar8418780-gr-ma-saruman-s-footman"
+    "ar5840236-samut-vizier-of-naktamun",
+    "ar13109232-cecil-dark-knight",
+    "ar11986722-kastral-the-windcrested"
    ],
-   "started": 1795895335
+   "started": 1795895783
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0710",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar5840236-samut-vizier-of-naktamun",
+    "ar13109232-cecil-dark-knight",
+    "ar11986722-kastral-the-windcrested"
+   ],
+   "started": 1795895976
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0712",
+   "test": "zurgo",
+   "opponents": [
+    "ar11704604-gallia-of-the-endless-dance",
+    "sld-goblin-storm",
+    "ar13557489-zidane-tantalus-thief"
+   ],
+   "started": 1795896013
   }
  ],
- "games_today": 1200,
+ "games_today": 1228,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0702",
-   "test": "tyvar-main",
+   "batch": "zurgo-0710",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 35,
-   "t": 1795894577
+   "winner": "zurgo",
+   "turns": 27,
+   "t": 1795895816
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0702",
-   "test": "tyvar-main",
+   "batch": "zurgo-0710",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-blc-family-matters",
-   "turns": 39,
-   "t": 1795894577
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0702",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
    "turns": 44,
-   "t": 1795894577
+   "t": 1795895816
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0702",
+   "batch": "zurgo-0710",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 32,
+   "t": 1795895816
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0710",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795895816
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0710",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795895976
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0710",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 32,
+   "t": 1795895976
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0710",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795895976
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0710",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795895976
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0708",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 47,
+   "t": 1795896013
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0708",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 39,
+   "t": 1795896013
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0708",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 46,
+   "t": 1795896013
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0708",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-c17-vampiric-bloodlust",
-   "turns": 45,
-   "t": 1795894577
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0706",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-blc-peace-offering",
-   "turns": 34,
-   "t": 1795895015
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0706",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 35,
-   "t": 1795895015
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0706",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 46,
-   "t": 1795895015
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0706",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 30,
-   "t": 1795895015
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0708",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 42,
-   "t": 1795895335
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0708",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 58,
-   "t": 1795895335
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0708",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 43,
-   "t": 1795895335
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0708",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 62,
-   "t": 1795895335
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 49,
+   "t": 1795896013
   }
  ]
 }
