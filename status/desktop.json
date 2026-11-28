@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795905172,
+ "updated": 1795905902,
  "workers": 4,
  "running": [
   {
@@ -16,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0744",
-   "test": "zimone",
+   "batch": "tyvar-main-0744",
+   "test": "tyvar-main",
    "opponents": [
     "ar13534635-g-raha-tia-scion-reborn",
     "fdc-calling-all-angels",
     "ar24359371-inga-and-esika"
    ],
-   "started": 1795904999
+   "started": 1795905274
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0746",
+   "test": "zimone",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar8418780-gr-ma-saruman-s-footman",
+    "ar11328492-ezio-auditore-da-firenze"
+   ],
+   "started": 1795905755
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0746",
+   "test": "nelly",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar8418780-gr-ma-saruman-s-footman",
+    "ar11328492-ezio-auditore-da-firenze"
+   ],
+   "started": 1795905811
+  }
+ ],
+ "games_today": 1508,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0744",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar24359371-inga-and-esika",
+   "turns": 36,
+   "t": 1795905519
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0744",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 36,
+   "t": 1795905519
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0744",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 41,
+   "t": 1795905519
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0744",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 65,
+   "t": 1795905519
   },
   {
    "job": "standing",
    "batch": "nelly-0744",
    "test": "nelly",
-   "opponents": [
-    "ar13534635-g-raha-tia-scion-reborn",
-    "fdc-calling-all-angels",
-    "ar24359371-inga-and-esika"
-   ],
-   "started": 1795905129
-  }
- ],
- "games_today": 1496,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0742",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 60,
-   "t": 1795904999
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 61,
+   "t": 1795905755
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0742",
-   "test": "tyvar-main",
+   "batch": "nelly-0744",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 49,
-   "t": 1795904999
+   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
+   "turns": 41,
+   "t": 1795905755
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0742",
-   "test": "tyvar-main",
+   "batch": "nelly-0744",
+   "test": "nelly",
    "game": 3,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 43,
+   "t": 1795905755
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0744",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 40,
+   "t": 1795905755
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0746",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 30,
+   "t": 1795905811
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0746",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 34,
+   "t": 1795905811
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0746",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 33,
+   "t": 1795905811
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0746",
+   "test": "zurgo",
+   "game": 4,
    "winner": "o-ar2999284-rasaad-yn-bashir",
    "turns": 30,
-   "t": 1795904999
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0742",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 59,
-   "t": 1795904999
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0744",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 40,
-   "t": 1795905129
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0744",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 35,
-   "t": 1795905129
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0744",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 37,
-   "t": 1795905129
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0744",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
-   "turns": 39,
-   "t": 1795905129
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0742",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 33,
-   "t": 1795905172
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0742",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 31,
-   "t": 1795905172
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0742",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 34,
-   "t": 1795905172
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0742",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 39,
-   "t": 1795905172
+   "t": 1795905811
   }
  ]
 }
