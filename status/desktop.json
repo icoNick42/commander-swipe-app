@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795898058,
+ "updated": 1795898748,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0720",
-   "test": "zurgo",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "cmm-enduring-enchantments",
-    "ar20846381-kess-dissident-mage"
-   ],
-   "started": 1795897727
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0720",
-   "test": "zimone",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "cmm-enduring-enchantments",
-    "ar20846381-kess-dissident-mage"
-   ],
-   "started": 1795897766
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0720",
-   "test": "nelly",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "cmm-enduring-enchantments",
-    "ar20846381-kess-dissident-mage"
-   ],
-   "started": 1795897930
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0720",
@@ -46,117 +13,150 @@
     "ar20846381-kess-dissident-mage"
    ],
    "started": 1795897938
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0722",
+   "test": "zurgo",
+   "opponents": [
+    "ar13686965-vivi-ornitier",
+    "ar5944521-ugl-k-of-the-white-hand",
+    "ar7877447-gonti-canny-acquisitor"
+   ],
+   "started": 1795898450
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0722",
+   "test": "zimone",
+   "opponents": [
+    "ar13686965-vivi-ornitier",
+    "ar5944521-ugl-k-of-the-white-hand",
+    "ar7877447-gonti-canny-acquisitor"
+   ],
+   "started": 1795898478
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0722",
+   "test": "nelly",
+   "opponents": [
+    "ar13686965-vivi-ornitier",
+    "ar5944521-ugl-k-of-the-white-hand",
+    "ar7877447-gonti-canny-acquisitor"
+   ],
+   "started": 1795898628
   }
  ],
- "games_today": 1304,
+ "games_today": 1316,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0718",
+   "batch": "zimone-0720",
    "test": "zimone",
    "game": 1,
    "winner": "zimone",
-   "turns": 50,
-   "t": 1795897766
+   "turns": 58,
+   "t": 1795898450
   },
   {
    "job": "standing",
-   "batch": "zimone-0718",
+   "batch": "zimone-0720",
    "test": "zimone",
    "game": 2,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 56,
-   "t": 1795897766
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0718",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar13904462-squall-seed-mercenary",
-   "turns": 49,
-   "t": 1795897766
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0718",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 57,
-   "t": 1795897766
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0718",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 56,
-   "t": 1795897930
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0718",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-cmr-arm-for-battle",
+   "winner": "o-ar20846381-kess-dissident-mage",
    "turns": 51,
-   "t": 1795897930
+   "t": 1795898450
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0718",
-   "test": "tyvar-main",
+   "batch": "zimone-0720",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar567377-esika-god-of-the-tree",
-   "turns": 45,
-   "t": 1795897930
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 44,
+   "t": 1795898450
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0718",
-   "test": "tyvar-main",
+   "batch": "zimone-0720",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 43,
-   "t": 1795897930
+   "winner": "zimone",
+   "turns": 22,
+   "t": 1795898450
   },
   {
    "job": "standing",
-   "batch": "nelly-0718",
+   "batch": "nelly-0720",
    "test": "nelly",
    "game": 1,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 38,
-   "t": 1795897938
+   "winner": "nelly",
+   "turns": 43,
+   "t": 1795898478
   },
   {
    "job": "standing",
-   "batch": "nelly-0718",
+   "batch": "nelly-0720",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar13904462-squall-seed-mercenary",
-   "turns": 53,
-   "t": 1795897938
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 39,
+   "t": 1795898478
   },
   {
    "job": "standing",
-   "batch": "nelly-0718",
+   "batch": "nelly-0720",
    "test": "nelly",
    "game": 3,
    "winner": "nelly",
-   "turns": 34,
-   "t": 1795897938
+   "turns": 40,
+   "t": 1795898478
   },
   {
    "job": "standing",
-   "batch": "nelly-0718",
+   "batch": "nelly-0720",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 57,
-   "t": 1795897938
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 50,
+   "t": 1795898478
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0720",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 46,
+   "t": 1795898628
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0720",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 55,
+   "t": 1795898628
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0720",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 43,
+   "t": 1795898628
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0720",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 48,
+   "t": 1795898628
   }
  ]
 }
