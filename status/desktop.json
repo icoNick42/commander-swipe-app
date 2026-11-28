@@ -1,8 +1,53 @@
 {
  "machine": "desktop",
- "updated": 1795881485,
+ "updated": 1795882114,
  "workers": 4,
- "running": [],
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0654",
+   "test": "zurgo",
+   "opponents": [
+    "ar171880-sidisi-brood-tyrant",
+    "afc-aura-of-courage",
+    "ar3888384-aveline-de-grandpr"
+   ],
+   "started": 1795881513
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0654",
+   "test": "zimone",
+   "opponents": [
+    "ar171880-sidisi-brood-tyrant",
+    "afc-aura-of-courage",
+    "ar3888384-aveline-de-grandpr"
+   ],
+   "started": 1795881513
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0654",
+   "test": "nelly",
+   "opponents": [
+    "ar171880-sidisi-brood-tyrant",
+    "afc-aura-of-courage",
+    "ar3888384-aveline-de-grandpr"
+   ],
+   "started": 1795881513
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0654",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar171880-sidisi-brood-tyrant",
+    "afc-aura-of-courage",
+    "ar3888384-aveline-de-grandpr"
+   ],
+   "started": 1795881513
+  }
+ ],
  "games_today": 776,
  "recent": [
   {
