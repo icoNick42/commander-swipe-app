@@ -1,151 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1795902870,
+ "updated": 1795903678,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0453",
-   "test": "zimone",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar13534635-g-raha-tia-scion-reborn",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795900616
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0457",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar1784107-rootha-mercurial-artist",
-    "ar11302041-saheeli-radiant-creator",
-    "ar4036-yennett-cryptic-sovereign"
-   ],
-   "started": 1795902728
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0459",
+   "batch": "zurgo-0461",
    "test": "zurgo",
    "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar7179788-raphael-fiendish-savior",
-    "ar10704336-zada-hedron-grinder"
+    "ar4675341-ghave-guru-of-spores",
+    "ar1756322-rem-karolus-stalwart-slayer",
+    "ar9525620-atraxa-grand-unifier"
    ],
-   "started": 1795902780
+   "started": 1795903330
   }
  ],
- "games_today": 1157,
+ "games_today": 1185,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0455",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 35,
-   "t": 1795902610
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0455",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 44,
-   "t": 1795902610
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0455",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 26,
-   "t": 1795902610
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0455",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 41,
-   "t": 1795902610
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0457",
+   "batch": "zimone-0459",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 45,
-   "t": 1795902730
+   "winner": "zimone",
+   "turns": 13,
+   "t": 1795903372
   },
   {
    "job": "standing",
-   "batch": "zimone-0457",
+   "batch": "zimone-0459",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 35,
-   "t": 1795902730
+   "winner": "zimone",
+   "turns": 66,
+   "t": 1795903372
   },
   {
    "job": "standing",
-   "batch": "zimone-0457",
+   "batch": "zimone-0459",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "winner": "o-brc-urza-s-iron-alliance",
    "turns": 50,
-   "t": 1795902730
+   "t": 1795903372
   },
   {
    "job": "standing",
-   "batch": "zimone-0457",
+   "batch": "zimone-0459",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 58,
-   "t": 1795902730
+   "winner": "zimone",
+   "turns": 48,
+   "t": 1795903372
   },
   {
    "job": "standing",
-   "batch": "nelly-0457",
-   "test": "nelly",
+   "batch": "tyvar-main-0459",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 39,
-   "t": 1795902782
+   "winner": "tyvar-main",
+   "turns": 31,
+   "t": 1795903578
   },
   {
    "job": "standing",
-   "batch": "nelly-0457",
-   "test": "nelly",
+   "batch": "tyvar-main-0459",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 56,
-   "t": 1795902782
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 38,
+   "t": 1795903578
   },
   {
    "job": "standing",
-   "batch": "nelly-0457",
-   "test": "nelly",
+   "batch": "tyvar-main-0459",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "nelly",
-   "turns": 36,
-   "t": 1795902782
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 37,
+   "t": 1795903578
   },
   {
    "job": "standing",
-   "batch": "nelly-0457",
-   "test": "nelly",
+   "batch": "tyvar-main-0459",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 46,
-   "t": 1795902782
+   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "turns": 39,
+   "t": 1795903578
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0461",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 66,
+   "t": 1795903650
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0461",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 55,
+   "t": 1795903650
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0461",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 43,
+   "t": 1795903650
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0461",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 59,
+   "t": 1795903650
   }
  ]
 }
