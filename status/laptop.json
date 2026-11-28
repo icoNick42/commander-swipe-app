@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795887102,
+ "updated": 1795887879,
  "workers": 3,
  "running": [
   {
@@ -16,17 +16,6 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0421",
-   "test": "zurgo",
-   "opponents": [
-    "ar4717461-kenessos-priest-of-thassa",
-    "cmm-eldrazi-unbound",
-    "ar4747444-lord-of-the-nazg-l"
-   ],
-   "started": 1795886592
-  },
-  {
-   "job": "standing",
    "batch": "zimone-0421",
    "test": "zimone",
    "opponents": [
@@ -35,46 +24,21 @@
     "ar4747444-lord-of-the-nazg-l"
    ],
    "started": 1795886831
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0421",
+   "test": "nelly",
+   "opponents": [
+    "ar4717461-kenessos-priest-of-thassa",
+    "cmm-eldrazi-unbound",
+    "ar4747444-lord-of-the-nazg-l"
+   ],
+   "started": 1795887519
   }
  ],
- "games_today": 860,
+ "games_today": 864,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0419",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 40,
-   "t": 1795886346
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0419",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-lcc-blood-rites",
-   "turns": 49,
-   "t": 1795886346
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0419",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar3997-isperia-supreme-judge",
-   "turns": 41,
-   "t": 1795886346
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0419",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 47,
-   "t": 1795886346
-  },
   {
    "job": "standing",
    "batch": "nelly-0419",
@@ -146,6 +110,42 @@
    "winner": "o-ar13546643-y-shtola-night-s-blessed",
    "turns": 51,
    "t": 1795886832
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0421",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 54,
+   "t": 1795887520
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0421",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4747444-lord-of-the-nazg-l",
+   "turns": 56,
+   "t": 1795887520
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0421",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 59,
+   "t": 1795887520
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0421",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 49,
+   "t": 1795887520
   }
  ]
 }
