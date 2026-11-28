@@ -1,34 +1,12 @@
 {
  "machine": "desktop",
- "updated": 1795882114,
+ "updated": 1795882743,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0654",
-   "test": "zurgo",
-   "opponents": [
-    "ar171880-sidisi-brood-tyrant",
-    "afc-aura-of-courage",
-    "ar3888384-aveline-de-grandpr"
-   ],
-   "started": 1795881513
-  },
-  {
-   "job": "standing",
    "batch": "zimone-0654",
    "test": "zimone",
-   "opponents": [
-    "ar171880-sidisi-brood-tyrant",
-    "afc-aura-of-courage",
-    "ar3888384-aveline-de-grandpr"
-   ],
-   "started": 1795881513
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0654",
-   "test": "nelly",
    "opponents": [
     "ar171880-sidisi-brood-tyrant",
     "afc-aura-of-courage",
@@ -46,117 +24,139 @@
     "ar3888384-aveline-de-grandpr"
    ],
    "started": 1795881513
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0656",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar3997-isperia-supreme-judge",
+    "dsc-endless-punishment",
+    "nec-buckle-up"
+   ],
+   "started": 1795882648
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0658",
+   "test": "zurgo",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar8127150-edward-kenway",
+    "ar13686965-vivi-ornitier"
+   ],
+   "started": 1795882712
   }
  ],
- "games_today": 776,
+ "games_today": 796,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0652",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 62,
-   "t": 1795881420
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0652",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 49,
-   "t": 1795881420
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0652",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 53,
-   "t": 1795881420
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0652",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 35,
-   "t": 1795881420
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0652",
+   "batch": "zimone-0656",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 48,
-   "t": 1795881440
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0652",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 53,
-   "t": 1795881440
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0652",
-   "test": "zimone",
-   "game": 3,
    "winner": "zimone",
-   "turns": 49,
-   "t": 1795881440
+   "turns": 42,
+   "t": 1795882578
   },
   {
    "job": "standing",
-   "batch": "zimone-0652",
+   "batch": "zimone-0656",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar3997-isperia-supreme-judge",
+   "turns": 44,
+   "t": 1795882578
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0656",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 36,
+   "t": 1795882578
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0656",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 70,
-   "t": 1795881440
+   "winner": "o-ar3997-isperia-supreme-judge",
+   "turns": 49,
+   "t": 1795882578
   },
   {
    "job": "standing",
-   "batch": "zurgo-0650",
+   "batch": "zurgo-0654",
    "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 44,
-   "t": 1795881480
+   "winner": "o-afc-aura-of-courage",
+   "turns": 57,
+   "t": 1795882648
   },
   {
    "job": "standing",
-   "batch": "zurgo-0650",
+   "batch": "zurgo-0654",
    "test": "zurgo",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 48,
-   "t": 1795881480
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 36,
+   "t": 1795882648
   },
   {
    "job": "standing",
-   "batch": "zurgo-0650",
+   "batch": "zurgo-0654",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-m3c-tricky-terrain",
-   "turns": 53,
-   "t": 1795881480
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 34,
+   "t": 1795882648
   },
   {
    "job": "standing",
-   "batch": "zurgo-0650",
+   "batch": "zurgo-0654",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-m3c-tricky-terrain",
-   "turns": 52,
-   "t": 1795881480
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 45,
+   "t": 1795882648
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0656",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 36,
+   "t": 1795882712
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0656",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 36,
+   "t": 1795882712
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0656",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 48,
+   "t": 1795882712
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0656",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 47,
+   "t": 1795882712
   }
  ]
 }
