@@ -1,151 +1,140 @@
 {
  "machine": "laptop",
- "updated": 1795893376,
+ "updated": 1795894177,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0435",
+   "batch": "tyvar-main-0437",
    "test": "tyvar-main",
    "opponents": [
-    "ar13546643-y-shtola-night-s-blessed",
-    "lcc-blood-rites",
-    "ar17183253-iroh-tea-master"
-   ],
-   "started": 1795893013
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0437",
-   "test": "zurgo",
-   "opponents": [
     "ar2999284-rasaad-yn-bashir",
     "moc-growing-threat",
     "ar8092178-neriv-crackling-vanguard"
    ],
-   "started": 1795893099
+   "started": 1795893583
   },
   {
    "job": "standing",
-   "batch": "zimone-0437",
+   "batch": "zimone-0439",
    "test": "zimone",
    "opponents": [
-    "ar2999284-rasaad-yn-bashir",
-    "moc-growing-threat",
-    "ar8092178-neriv-crackling-vanguard"
+    "ar6518487-adeline-resplendent-cathar",
+    "ar12497316-sergeant-john-benton",
+    "ar11986722-kastral-the-windcrested"
    ],
-   "started": 1795893195
+   "started": 1795894013
   }
  ],
- "games_today": 988,
+ "games_today": 1008,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0435",
-   "test": "zurgo",
+   "batch": "nelly-0437",
+   "test": "nelly",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 41,
-   "t": 1795893014
+   "winner": "nelly",
+   "turns": 19,
+   "t": 1795893874
   },
   {
    "job": "standing",
-   "batch": "zurgo-0435",
-   "test": "zurgo",
+   "batch": "nelly-0437",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-moc-growing-threat",
+   "turns": 41,
+   "t": 1795893874
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0437",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 40,
+   "t": 1795893874
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0437",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1795893874
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0435",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 73,
+   "t": 1795894014
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0435",
+   "test": "tyvar-main",
    "game": 2,
    "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 36,
-   "t": 1795893014
+   "turns": 44,
+   "t": 1795894014
   },
   {
    "job": "standing",
-   "batch": "zurgo-0435",
-   "test": "zurgo",
+   "batch": "tyvar-main-0435",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-lcc-blood-rites",
-   "turns": 49,
-   "t": 1795893014
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0435",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
    "turns": 59,
-   "t": 1795893014
+   "t": 1795894014
   },
   {
    "job": "standing",
-   "batch": "nelly-0435",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 52,
-   "t": 1795893100
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0435",
-   "test": "nelly",
-   "game": 2,
+   "batch": "tyvar-main-0435",
+   "test": "tyvar-main",
+   "game": 4,
    "winner": "o-ar13546643-y-shtola-night-s-blessed",
    "turns": 39,
-   "t": 1795893100
+   "t": 1795894014
   },
   {
    "job": "standing",
-   "batch": "nelly-0435",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-lcc-blood-rites",
-   "turns": 40,
-   "t": 1795893100
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0435",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 47,
-   "t": 1795893100
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0435",
-   "test": "zimone",
+   "batch": "zurgo-0439",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 63,
-   "t": 1795893196
+   "winner": "o-ar12497316-sergeant-john-benton",
+   "turns": 37,
+   "t": 1795894178
   },
   {
    "job": "standing",
-   "batch": "zimone-0435",
-   "test": "zimone",
+   "batch": "zurgo-0439",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-lcc-blood-rites",
-   "turns": 47,
-   "t": 1795893196
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 37,
+   "t": 1795894178
   },
   {
    "job": "standing",
-   "batch": "zimone-0435",
-   "test": "zimone",
+   "batch": "zurgo-0439",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 73,
-   "t": 1795893196
+   "winner": "zurgo",
+   "turns": 46,
+   "t": 1795894178
   },
   {
    "job": "standing",
-   "batch": "zimone-0435",
-   "test": "zimone",
+   "batch": "zurgo-0439",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 41,
-   "t": 1795893196
+   "winner": "zurgo",
+   "turns": 52,
+   "t": 1795894178
   }
  ]
 }
