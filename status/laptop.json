@@ -1,151 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795881690,
+ "updated": 1795882457,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0409",
-   "test": "zimone",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "ar16113205-anti-venom-horrifying-healer",
-    "ar12217122-sensational-spider-man"
-   ],
-   "started": 1795881359
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0409",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "ar16113205-anti-venom-horrifying-healer",
-    "ar12217122-sensational-spider-man"
-   ],
-   "started": 1795881533
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0411",
+   "batch": "zurgo-0413",
    "test": "zurgo",
    "opponents": [
-    "ar1784107-rootha-mercurial-artist",
-    "cmm-planeswalker-party",
-    "ar24691738-thrasios-triton-hero"
+    "ar24191872-krile-baldesion",
+    "ar17183253-iroh-tea-master",
+    "ar22665531-bilbo-birthday-celebrant"
    ],
-   "started": 1795881599
+   "started": 1795882309
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0413",
+   "test": "zimone",
+   "opponents": [
+    "ar24191872-krile-baldesion",
+    "ar17183253-iroh-tea-master",
+    "ar22665531-bilbo-birthday-celebrant"
+   ],
+   "started": 1795882337
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0413",
+   "test": "nelly",
+   "opponents": [
+    "ar24191872-krile-baldesion",
+    "ar17183253-iroh-tea-master",
+    "ar22665531-bilbo-birthday-celebrant"
+   ],
+   "started": 1795882426
   }
  ],
- "games_today": 776,
+ "games_today": 800,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0407",
+   "batch": "zimone-0411",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 57,
+   "t": 1795882310
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0411",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 62,
+   "t": 1795882310
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0411",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar1784107-rootha-mercurial-artist",
+   "turns": 62,
+   "t": 1795882310
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0411",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 67,
+   "t": 1795882310
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0411",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 42,
-   "t": 1795881372
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 52,
+   "t": 1795882338
   },
   {
    "job": "standing",
-   "batch": "nelly-0407",
+   "batch": "nelly-0411",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 35,
-   "t": 1795881372
+   "winner": "nelly",
+   "turns": 82,
+   "t": 1795882338
   },
   {
    "job": "standing",
-   "batch": "nelly-0407",
+   "batch": "nelly-0411",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 40,
-   "t": 1795881372
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0407",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 40,
-   "t": 1795881372
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0407",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 49,
-   "t": 1795881534
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0407",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 64,
-   "t": 1795881534
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0407",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 42,
-   "t": 1795881534
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0407",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 43,
-   "t": 1795881534
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0409",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 39,
-   "t": 1795881600
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0409",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar12217122-sensational-spider-man",
-   "turns": 46,
-   "t": 1795881600
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0409",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar12217122-sensational-spider-man",
-   "turns": 48,
-   "t": 1795881600
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0409",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "winner": "o-cmm-planeswalker-party",
    "turns": 53,
-   "t": 1795881600
+   "t": 1795882338
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0411",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar24691738-thrasios-triton-hero",
+   "turns": 50,
+   "t": 1795882338
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0411",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar1784107-rootha-mercurial-artist",
+   "turns": 40,
+   "t": 1795882428
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0411",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 47,
+   "t": 1795882428
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0411",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 72,
+   "t": 1795882428
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0411",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 55,
+   "t": 1795882428
   }
  ]
 }
