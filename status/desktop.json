@@ -1,151 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795886415,
+ "updated": 1795886737,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 964,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0672",
-   "test": "zimone",
-   "opponents": [
-    "otc-grand-larceny",
-    "ar7179788-raphael-fiendish-savior",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795885362
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0672",
+   "batch": "tyvar-main-0676",
    "test": "tyvar-main",
-   "opponents": [
-    "otc-grand-larceny",
-    "ar7179788-raphael-fiendish-savior",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795885548
+   "game": 1,
+   "winner": "o-lcc-blood-rites",
+   "turns": 48,
+   "t": 1795886517
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0676",
    "test": "tyvar-main",
-   "opponents": [
-    "ar14729702-inspirit-flagship-vessel",
-    "ar1605459-esior-wardwing-familiar",
-    "lcc-blood-rites"
-   ],
-   "started": 1795886241
-  }
- ],
- "games_today": 952,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0676",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar14729702-inspirit-flagship-vessel",
-   "turns": 28,
-   "t": 1795886164
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0676",
-   "test": "zurgo",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 48,
-   "t": 1795886164
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0676",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 33,
-   "t": 1795886164
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0676",
-   "test": "zurgo",
-   "game": 4,
    "winner": "o-lcc-blood-rites",
-   "turns": 52,
-   "t": 1795886164
+   "turns": 44,
+   "t": 1795886517
   },
   {
    "job": "standing",
-   "batch": "zimone-0676",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 42,
-   "t": 1795886241
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0676",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "batch": "tyvar-main-0676",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-lcc-blood-rites",
    "turns": 36,
-   "t": 1795886241
+   "t": 1795886517
   },
   {
    "job": "standing",
-   "batch": "zimone-0676",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-lcc-blood-rites",
-   "turns": 49,
-   "t": 1795886241
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0676",
-   "test": "zimone",
+   "batch": "tyvar-main-0676",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zimone",
+   "winner": "o-ar1605459-esior-wardwing-familiar",
    "turns": 34,
-   "t": 1795886241
+   "t": 1795886517
   },
   {
    "job": "standing",
-   "batch": "nelly-0676",
-   "test": "nelly",
+   "batch": "tyvar-main-0672",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar14729702-inspirit-flagship-vessel",
-   "turns": 26,
-   "t": 1795886295
+   "winner": "o-otc-grand-larceny",
+   "turns": 47,
+   "t": 1795886534
   },
   {
    "job": "standing",
-   "batch": "nelly-0676",
-   "test": "nelly",
+   "batch": "tyvar-main-0672",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar14729702-inspirit-flagship-vessel",
-   "turns": 36,
-   "t": 1795886295
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0676",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-lcc-blood-rites",
+   "winner": "o-ar7179788-raphael-fiendish-savior",
    "turns": 32,
-   "t": 1795886295
+   "t": 1795886534
   },
   {
    "job": "standing",
-   "batch": "nelly-0676",
-   "test": "nelly",
+   "batch": "tyvar-main-0672",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 43,
+   "t": 1795886534
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0672",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795886295
+   "winner": "o-otc-grand-larceny",
+   "turns": 57,
+   "t": 1795886534
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0672",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "turns": 40,
+   "t": 1795886736
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0672",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "turns": 62,
+   "t": 1795886736
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0672",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 53,
+   "t": 1795886736
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0672",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 37,
+   "t": 1795886736
   }
  ]
 }
