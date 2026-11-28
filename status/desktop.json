@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795896719,
+ "updated": 1795897396,
  "workers": 4,
- "running": [],
- "games_today": 1252,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0712",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar11704604-gallia-of-the-endless-dance",
+    "sld-goblin-storm",
+    "ar13557489-zidane-tantalus-thief"
+   ],
+   "started": 1795896785
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0716",
+   "test": "zimone",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar24359371-inga-and-esika",
+    "ar14581723-fire-lord-azula"
+   ],
+   "started": 1795897129
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0716",
+   "test": "nelly",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar24359371-inga-and-esika",
+    "ar14581723-fire-lord-azula"
+   ],
+   "started": 1795897181
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0716",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar24359371-inga-and-esika",
+    "ar14581723-fire-lord-azula"
+   ],
+   "started": 1795897305
+  }
+ ],
+ "games_today": 1272,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0712",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 42,
-   "t": 1795896645
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0712",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 48,
-   "t": 1795896645
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0712",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
-   "turns": 35,
-   "t": 1795896645
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0712",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 60,
-   "t": 1795896645
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0706",
+   "batch": "tyvar-main-0714",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 26,
-   "t": 1795896665
+   "winner": "o-dsc-endless-punishment",
+   "turns": 41,
+   "t": 1795897129
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0706",
+   "batch": "tyvar-main-0714",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar2829718-burakos-party-leader",
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
    "turns": 29,
-   "t": 1795896665
+   "t": 1795897129
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0706",
+   "batch": "tyvar-main-0714",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 34,
-   "t": 1795896665
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 40,
+   "t": 1795897129
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0706",
+   "batch": "tyvar-main-0714",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 55,
-   "t": 1795896665
+   "winner": "o-dsc-endless-punishment",
+   "turns": 42,
+   "t": 1795897129
   },
   {
    "job": "standing",
-   "batch": "nelly-0712",
-   "test": "nelly",
+   "batch": "zimone-0714",
+   "test": "zimone",
    "game": 1,
-   "winner": "nelly",
-   "turns": 60,
-   "t": 1795896705
+   "winner": "o-dsc-endless-punishment",
+   "turns": 44,
+   "t": 1795897181
   },
   {
    "job": "standing",
-   "batch": "nelly-0712",
-   "test": "nelly",
+   "batch": "zimone-0714",
+   "test": "zimone",
    "game": 2,
-   "winner": "nelly",
-   "turns": 33,
-   "t": 1795896705
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0712",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
-   "turns": 46,
-   "t": 1795896705
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0712",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
+   "winner": "zimone",
    "turns": 36,
-   "t": 1795896705
+   "t": 1795897181
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0714",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 32,
+   "t": 1795897181
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0714",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 43,
+   "t": 1795897181
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0716",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar24359371-inga-and-esika",
+   "turns": 43,
+   "t": 1795897305
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0716",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 59,
+   "t": 1795897305
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0716",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 36,
+   "t": 1795897305
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0716",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 27,
+   "t": 1795897305
   }
  ]
 }
