@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795897930,
+ "updated": 1795898731,
  "workers": 3,
  "running": [
   {
@@ -16,136 +16,125 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0449",
-   "test": "zimone",
+   "batch": "zurgo-0451",
+   "test": "zurgo",
    "opponents": [
-    "ar16113205-anti-venom-horrifying-healer",
+    "khc-elven-empire",
     "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar16399353-ghired-mirror-of-the-wilds"
+    "eoc-world-shaper"
    ],
-   "started": 1795897617
+   "started": 1795898440
+  }
+ ],
+ "games_today": 1100,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0449",
+   "test": "nelly",
+   "game": 1,
+   "winner": null,
+   "turns": 31,
+   "t": 1795898258
   },
   {
    "job": "standing",
    "batch": "nelly-0449",
    "test": "nelly",
-   "opponents": [
-    "ar16113205-anti-venom-horrifying-healer",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar16399353-ghired-mirror-of-the-wilds"
-   ],
-   "started": 1795897779
-  }
- ],
- "games_today": 1088,
- "recent": [
+   "game": 2,
+   "winner": "nelly",
+   "turns": 27,
+   "t": 1795898258
+  },
   {
    "job": "standing",
-   "batch": "zimone-0447",
+   "batch": "nelly-0449",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 36,
+   "t": 1795898258
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0449",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 52,
+   "t": 1795898258
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0449",
    "test": "zimone",
    "game": 1,
-   "winner": "o-eoc-world-shaper",
-   "turns": 41,
-   "t": 1795897318
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0447",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 37,
-   "t": 1795897318
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0447",
-   "test": "zimone",
-   "game": 3,
    "winner": "zimone",
    "turns": 42,
-   "t": 1795897318
+   "t": 1795898442
   },
   {
    "job": "standing",
-   "batch": "zimone-0447",
+   "batch": "zimone-0449",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 52,
+   "t": 1795898442
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0449",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 47,
+   "t": 1795898442
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0449",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 54,
-   "t": 1795897318
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 55,
+   "t": 1795898442
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0447",
+   "batch": "tyvar-main-0449",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-blc-peace-offering",
-   "turns": 43,
-   "t": 1795897618
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 52,
+   "t": 1795898732
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0447",
+   "batch": "tyvar-main-0449",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-blc-peace-offering",
-   "turns": 45,
-   "t": 1795897618
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 55,
+   "t": 1795898732
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0447",
+   "batch": "tyvar-main-0449",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-eoc-world-shaper",
-   "turns": 45,
-   "t": 1795897618
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 34,
+   "t": 1795898732
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0447",
+   "batch": "tyvar-main-0449",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-eoc-world-shaper",
-   "turns": 42,
-   "t": 1795897618
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0445",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar3689944-vohar-vodalian-desecrator",
-   "turns": 39,
-   "t": 1795897780
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0445",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 51,
-   "t": 1795897780
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0445",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar3689944-vohar-vodalian-desecrator",
-   "turns": 38,
-   "t": 1795897780
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0445",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "tyvar-main",
-   "turns": 68,
-   "t": 1795897780
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 44,
+   "t": 1795898732
   }
  ]
 }
