@@ -1,162 +1,151 @@
 {
  "machine": "desktop",
- "updated": 1795890957,
+ "updated": 1795891607,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0692",
-   "test": "zimone",
+   "batch": "nelly-0694",
+   "test": "nelly",
    "opponents": [
-    "ar13854904-the-wandering-minstrel",
-    "ar16113205-anti-venom-horrifying-healer",
-    "40k-the-ruinous-powers"
+    "ar11704604-gallia-of-the-endless-dance",
+    "ar13557489-zidane-tantalus-thief",
+    "ar10253497-teysa-karlov"
    ],
-   "started": 1795890334
+   "started": 1795891015
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0692",
+   "batch": "tyvar-main-0694",
    "test": "tyvar-main",
    "opponents": [
-    "ar13854904-the-wandering-minstrel",
-    "ar16113205-anti-venom-horrifying-healer",
-    "40k-the-ruinous-powers"
+    "ar11704604-gallia-of-the-endless-dance",
+    "ar13557489-zidane-tantalus-thief",
+    "ar10253497-teysa-karlov"
    ],
-   "started": 1795890463
+   "started": 1795891377
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0696",
+   "test": "zurgo",
+   "opponents": [
+    "ar15821740-ognis-the-dragon-s-lash",
+    "ar4811209-aragorn-king-of-gondor",
+    "ar13534635-g-raha-tia-scion-reborn"
+   ],
+   "started": 1795891459
+  }
+ ],
+ "games_today": 1104,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0694",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 40,
+   "t": 1795891377
   },
   {
    "job": "standing",
    "batch": "zurgo-0694",
    "test": "zurgo",
-   "opponents": [
-    "ar11704604-gallia-of-the-endless-dance",
-    "ar13557489-zidane-tantalus-thief",
-    "ar10253497-teysa-karlov"
-   ],
-   "started": 1795890697
+   "game": 2,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 33,
+   "t": 1795891377
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0694",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar10253497-teysa-karlov",
+   "turns": 47,
+   "t": 1795891377
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0694",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 44,
+   "t": 1795891377
   },
   {
    "job": "standing",
    "batch": "zimone-0694",
    "test": "zimone",
-   "opponents": [
-    "ar11704604-gallia-of-the-endless-dance",
-    "ar13557489-zidane-tantalus-thief",
-    "ar10253497-teysa-karlov"
-   ],
-   "started": 1795890926
-  }
- ],
- "games_today": 1088,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0692",
-   "test": "zurgo",
    "game": 1,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 52,
-   "t": 1795890463
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0692",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 45,
-   "t": 1795890463
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0692",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 55,
-   "t": 1795890463
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0692",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "winner": "o-ar10253497-teysa-karlov",
    "turns": 39,
-   "t": 1795890463
+   "t": 1795891459
   },
   {
    "job": "standing",
-   "batch": "zurgo-0690",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 31,
-   "t": 1795890697
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0690",
-   "test": "zurgo",
+   "batch": "zimone-0694",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 41,
-   "t": 1795890697
+   "winner": "zimone",
+   "turns": 42,
+   "t": 1795891459
   },
   {
    "job": "standing",
-   "batch": "zurgo-0690",
-   "test": "zurgo",
+   "batch": "zimone-0694",
+   "test": "zimone",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 49,
-   "t": 1795890697
+   "winner": "o-ar10253497-teysa-karlov",
+   "turns": 50,
+   "t": 1795891459
   },
   {
    "job": "standing",
-   "batch": "zurgo-0690",
-   "test": "zurgo",
+   "batch": "zimone-0694",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar4675341-ghave-guru-of-spores",
+   "winner": "zimone",
    "turns": 53,
-   "t": 1795890697
+   "t": 1795891459
   },
   {
    "job": "standing",
-   "batch": "nelly-0692",
-   "test": "nelly",
+   "batch": "zimone-0692",
+   "test": "zimone",
    "game": 1,
    "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 41,
-   "t": 1795890926
+   "turns": 60,
+   "t": 1795891607
   },
   {
    "job": "standing",
-   "batch": "nelly-0692",
-   "test": "nelly",
+   "batch": "zimone-0692",
+   "test": "zimone",
    "game": 2,
-   "winner": "nelly",
-   "turns": 49,
-   "t": 1795890926
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0692",
-   "test": "nelly",
-   "game": 3,
    "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 41,
-   "t": 1795890926
+   "turns": 39,
+   "t": 1795891607
   },
   {
    "job": "standing",
-   "batch": "nelly-0692",
-   "test": "nelly",
-   "game": 4,
+   "batch": "zimone-0692",
+   "test": "zimone",
+   "game": 3,
    "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 55,
-   "t": 1795890926
+   "turns": 53,
+   "t": 1795891607
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0692",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar13854904-the-wandering-minstrel",
+   "turns": 52,
+   "t": 1795891607
   }
  ]
 }
