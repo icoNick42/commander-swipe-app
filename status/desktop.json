@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795900817,
+ "updated": 1795901482,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0728",
-   "test": "zurgo",
-   "opponents": [
-    "ar12497316-sergeant-john-benton",
-    "ar24691738-thrasios-triton-hero",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795899792
-  },
   {
    "job": "standing",
    "batch": "zimone-0730",
@@ -27,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0730",
+   "batch": "zurgo-0732",
+   "test": "zurgo",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "dsc-death-toll"
+   ],
+   "started": 1795900873
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0732",
    "test": "nelly",
    "opponents": [
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar15821740-ognis-the-dragon-s-lash",
-    "ar7340540-riku-of-many-paths"
+    "cmm-eldrazi-unbound",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "dsc-death-toll"
    ],
-   "started": 1795900657
+   "started": 1795900999
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0732",
+   "test": "tyvar-main",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "dsc-death-toll"
+   ],
+   "started": 1795901271
+  }
+ ],
+ "games_today": 1400,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0730",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 47,
+   "t": 1795900965
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0730",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
+   "turns": 57,
+   "t": 1795900965
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0730",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
+   "turns": 35,
+   "t": 1795900965
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0730",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 55,
+   "t": 1795900965
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0730",
    "test": "tyvar-main",
-   "opponents": [
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar15821740-ognis-the-dragon-s-lash",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795900666
-  }
- ],
- "games_today": 1384,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0728",
-   "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 53,
-   "t": 1795900466
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0728",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 34,
-   "t": 1795900466
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0728",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 38,
-   "t": 1795900466
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0728",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795900466
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0730",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
-   "turns": 65,
-   "t": 1795900657
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0730",
-   "test": "zurgo",
-   "game": 2,
    "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 60,
-   "t": 1795900657
+   "turns": 37,
+   "t": 1795900999
   },
   {
    "job": "standing",
-   "batch": "zurgo-0730",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 44,
-   "t": 1795900657
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0730",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 50,
-   "t": 1795900657
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0728",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 47,
-   "t": 1795900666
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0728",
+   "batch": "tyvar-main-0730",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 52,
-   "t": 1795900666
+   "winner": "tyvar-main",
+   "turns": 63,
+   "t": 1795900999
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0728",
+   "batch": "tyvar-main-0730",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar24691738-thrasios-triton-hero",
-   "turns": 46,
-   "t": 1795900666
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 45,
+   "t": 1795900999
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0728",
+   "batch": "tyvar-main-0730",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar24691738-thrasios-triton-hero",
-   "turns": 49,
-   "t": 1795900666
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 46,
+   "t": 1795900999
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0732",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
+   "turns": 38,
+   "t": 1795901271
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0732",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 34,
+   "t": 1795901271
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0732",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-dsc-death-toll",
+   "turns": 35,
+   "t": 1795901271
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0732",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 57,
+   "t": 1795901271
   }
  ]
 }
