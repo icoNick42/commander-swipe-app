@@ -1,162 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795884045,
+ "updated": 1795884416,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 872,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0664",
-   "test": "zurgo",
-   "opponents": [
-    "ar3888384-aveline-de-grandpr",
-    "ar13854904-the-wandering-minstrel",
-    "m3c-graveyard-overdrive"
-   ],
-   "started": 1795883823
+   "batch": "zimone-0664",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 43,
+   "t": 1795884243
   },
   {
    "job": "standing",
    "batch": "zimone-0664",
    "test": "zimone",
-   "opponents": [
-    "ar3888384-aveline-de-grandpr",
-    "ar13854904-the-wandering-minstrel",
-    "m3c-graveyard-overdrive"
-   ],
-   "started": 1795883862
+   "game": 2,
+   "winner": "zimone",
+   "turns": 46,
+   "t": 1795884243
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0664",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 39,
+   "t": 1795884243
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0664",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar13854904-the-wandering-minstrel",
+   "turns": 45,
+   "t": 1795884243
   },
   {
    "job": "standing",
    "batch": "nelly-0664",
    "test": "nelly",
-   "opponents": [
-    "ar3888384-aveline-de-grandpr",
-    "ar13854904-the-wandering-minstrel",
-    "m3c-graveyard-overdrive"
-   ],
-   "started": 1795883891
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0664",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar3888384-aveline-de-grandpr",
-    "ar13854904-the-wandering-minstrel",
-    "m3c-graveyard-overdrive"
-   ],
-   "started": 1795884015
-  }
- ],
- "games_today": 856,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0662",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 40,
-   "t": 1795883862
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0662",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 31,
-   "t": 1795883862
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0662",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 48,
-   "t": 1795883862
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0662",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 44,
-   "t": 1795883862
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0654",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar3888384-aveline-de-grandpr",
-   "turns": 46,
-   "t": 1795883891
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0654",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 55,
-   "t": 1795883891
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0654",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "winner": "nelly",
    "turns": 41,
-   "t": 1795883891
+   "t": 1795884327
   },
   {
    "job": "standing",
-   "batch": "zimone-0654",
-   "test": "zimone",
+   "batch": "nelly-0664",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 28,
+   "t": 1795884327
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0664",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar13854904-the-wandering-minstrel",
+   "turns": 41,
+   "t": 1795884327
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0664",
+   "test": "nelly",
    "game": 4,
    "winner": "o-ar3888384-aveline-de-grandpr",
-   "turns": 68,
-   "t": 1795883891
+   "turns": 47,
+   "t": 1795884327
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0662",
-   "test": "tyvar-main",
+   "batch": "zurgo-0664",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 42,
-   "t": 1795884015
+   "winner": "zurgo",
+   "turns": 44,
+   "t": 1795884416
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0662",
-   "test": "tyvar-main",
+   "batch": "zurgo-0664",
+   "test": "zurgo",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 58,
-   "t": 1795884015
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 45,
+   "t": 1795884416
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0662",
-   "test": "tyvar-main",
+   "batch": "zurgo-0664",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 46,
-   "t": 1795884015
+   "winner": "o-m3c-graveyard-overdrive",
+   "turns": 38,
+   "t": 1795884416
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0662",
-   "test": "tyvar-main",
+   "batch": "zurgo-0664",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 63,
-   "t": 1795884015
+   "winner": "o-ar13854904-the-wandering-minstrel",
+   "turns": 38,
+   "t": 1795884416
   }
  ]
 }
