@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795902166,
+ "updated": 1795902864,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0734",
-   "test": "zurgo",
-   "opponents": [
-    "ar16187838-katara-water-tribe-s-hope",
-    "ar3689944-vohar-vodalian-desecrator",
-    "ar4541848-zur-the-enchanter"
-   ],
-   "started": 1795901641
-  },
   {
    "job": "standing",
    "batch": "zimone-0734",
@@ -24,139 +13,117 @@
     "ar4541848-zur-the-enchanter"
    ],
    "started": 1795901681
+  }
+ ],
+ "games_today": 1440,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0736",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795902666
   },
   {
    "job": "standing",
-   "batch": "nelly-0734",
+   "batch": "nelly-0736",
    "test": "nelly",
-   "opponents": [
-    "ar16187838-katara-water-tribe-s-hope",
-    "ar3689944-vohar-vodalian-desecrator",
-    "ar4541848-zur-the-enchanter"
-   ],
-   "started": 1795901913
+   "game": 2,
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795902666
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0736",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 32,
+   "t": 1795902666
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0736",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795902666
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0734",
    "test": "tyvar-main",
-   "opponents": [
-    "ar16187838-katara-water-tribe-s-hope",
-    "ar3689944-vohar-vodalian-desecrator",
-    "ar4541848-zur-the-enchanter"
-   ],
-   "started": 1795901926
-  }
- ],
- "games_today": 1416,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0730",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 65,
-   "t": 1795901681
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0730",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 67,
-   "t": 1795901681
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0730",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 40,
-   "t": 1795901681
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0730",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 51,
-   "t": 1795901681
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0732",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 50,
-   "t": 1795901913
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0732",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-dsc-death-toll",
-   "turns": 50,
-   "t": 1795901913
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0732",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-dsc-death-toll",
-   "turns": 51,
-   "t": 1795901913
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0732",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 36,
-   "t": 1795901913
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0732",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
    "turns": 45,
-   "t": 1795901926
+   "t": 1795902746
   },
   {
    "job": "standing",
-   "batch": "zurgo-0732",
-   "test": "zurgo",
+   "batch": "tyvar-main-0734",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 63,
-   "t": 1795901926
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 54,
+   "t": 1795902746
   },
   {
    "job": "standing",
-   "batch": "zurgo-0732",
-   "test": "zurgo",
+   "batch": "tyvar-main-0734",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 94,
-   "t": 1795901926
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 46,
+   "t": 1795902746
   },
   {
    "job": "standing",
-   "batch": "zurgo-0732",
-   "test": "zurgo",
+   "batch": "tyvar-main-0734",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 73,
-   "t": 1795901926
+   "winner": "tyvar-main",
+   "turns": 28,
+   "t": 1795902746
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0736",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 52,
+   "t": 1795902774
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0736",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 40,
+   "t": 1795902774
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0736",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 40,
+   "t": 1795902774
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0736",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 41,
+   "t": 1795902774
   }
  ]
 }
