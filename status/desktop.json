@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795886740,
+ "updated": 1795887381,
  "workers": 4,
- "running": [],
- "games_today": 964,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0672",
+   "test": "zurgo",
+   "opponents": [
+    "otc-grand-larceny",
+    "ar7179788-raphael-fiendish-savior",
+    "ar11328492-ezio-auditore-da-firenze"
+   ],
+   "started": 1795886778
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0678",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar7767629-disa-the-restless",
+    "ar1827191-grothama-all-devouring",
+    "ar3127766-nadaar-selfless-paladin"
+   ],
+   "started": 1795887281
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0680",
+   "test": "zurgo",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar13534635-g-raha-tia-scion-reborn",
+    "ar7817483-sauron-the-dark-lord"
+   ],
+   "started": 1795887285
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0680",
+   "test": "zimone",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar13534635-g-raha-tia-scion-reborn",
+    "ar7817483-sauron-the-dark-lord"
+   ],
+   "started": 1795887351
+  }
+ ],
+ "games_today": 976,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0676",
-   "test": "tyvar-main",
+   "batch": "zurgo-0678",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 48,
-   "t": 1795886517
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0676",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-lcc-blood-rites",
-   "turns": 44,
-   "t": 1795886517
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0676",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-lcc-blood-rites",
-   "turns": 36,
-   "t": 1795886517
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0676",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 34,
-   "t": 1795886517
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0672",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-otc-grand-larceny",
-   "turns": 47,
-   "t": 1795886534
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0672",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "winner": "zurgo",
    "turns": 32,
-   "t": 1795886534
+   "t": 1795887281
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0672",
-   "test": "tyvar-main",
+   "batch": "zurgo-0678",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 61,
+   "t": 1795887281
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0678",
+   "test": "zurgo",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 43,
-   "t": 1795886534
+   "winner": "zurgo",
+   "turns": 33,
+   "t": 1795887281
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0672",
-   "test": "tyvar-main",
+   "batch": "zurgo-0678",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-otc-grand-larceny",
-   "turns": 57,
-   "t": 1795886534
+   "winner": "o-ar3127766-nadaar-selfless-paladin",
+   "turns": 33,
+   "t": 1795887281
   },
   {
    "job": "standing",
-   "batch": "zimone-0672",
+   "batch": "nelly-0678",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar7767629-disa-the-restless",
+   "turns": 56,
+   "t": 1795887285
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0678",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 30,
+   "t": 1795887285
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0678",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 53,
+   "t": 1795887285
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0678",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar3127766-nadaar-selfless-paladin",
+   "turns": 62,
+   "t": 1795887285
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0678",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 40,
-   "t": 1795886736
+   "winner": "o-ar7767629-disa-the-restless",
+   "turns": 61,
+   "t": 1795887351
   },
   {
    "job": "standing",
-   "batch": "zimone-0672",
+   "batch": "zimone-0678",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 62,
-   "t": 1795886736
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 37,
+   "t": 1795887351
   },
   {
    "job": "standing",
-   "batch": "zimone-0672",
+   "batch": "zimone-0678",
    "test": "zimone",
    "game": 3,
-   "winner": "zimone",
-   "turns": 53,
-   "t": 1795886736
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 41,
+   "t": 1795887351
   },
   {
    "job": "standing",
-   "batch": "zimone-0672",
+   "batch": "zimone-0678",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 37,
-   "t": 1795886736
+   "winner": "o-ar7767629-disa-the-restless",
+   "turns": 59,
+   "t": 1795887351
   }
  ]
 }
