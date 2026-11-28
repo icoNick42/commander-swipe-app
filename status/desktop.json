@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795906592,
+ "updated": 1795907315,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0742",
-   "test": "zimone",
-   "opponents": [
-    "ar16113205-anti-venom-horrifying-healer",
-    "ar2999284-rasaad-yn-bashir",
-    "cmm-eldrazi-unbound"
-   ],
-   "started": 1795904568
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0744",
@@ -27,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0746",
+   "batch": "zurgo-0748",
+   "test": "zurgo",
+   "opponents": [
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar17183253-iroh-tea-master"
+   ],
+   "started": 1795906686
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0748",
    "test": "zimone",
    "opponents": [
-    "ar2999284-rasaad-yn-bashir",
-    "ar8418780-gr-ma-saruman-s-footman",
-    "ar11328492-ezio-auditore-da-firenze"
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar17183253-iroh-tea-master"
    ],
-   "started": 1795905755
+   "started": 1795907086
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0748",
+   "test": "nelly",
+   "opponents": [
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar17183253-iroh-tea-master"
+   ],
+   "started": 1795907195
+  }
+ ],
+ "games_today": 1524,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0746",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 35,
+   "t": 1795906679
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0746",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 40,
+   "t": 1795906679
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0746",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 47,
+   "t": 1795906679
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0746",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 44,
+   "t": 1795906679
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0746",
    "test": "tyvar-main",
-   "opponents": [
-    "ar2999284-rasaad-yn-bashir",
-    "ar8418780-gr-ma-saruman-s-footman",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795906111
-  }
- ],
- "games_today": 1512,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0744",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 61,
-   "t": 1795905755
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0744",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
-   "turns": 41,
-   "t": 1795905755
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0744",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 43,
-   "t": 1795905755
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0744",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
+   "winner": "o-ar2999284-rasaad-yn-bashir",
    "turns": 40,
-   "t": 1795905755
+   "t": 1795907086
   },
   {
    "job": "standing",
-   "batch": "zurgo-0746",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 30,
-   "t": 1795905811
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0746",
-   "test": "zurgo",
+   "batch": "tyvar-main-0746",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 34,
-   "t": 1795905811
+   "winner": "tyvar-main",
+   "turns": 37,
+   "t": 1795907086
   },
   {
    "job": "standing",
-   "batch": "zurgo-0746",
-   "test": "zurgo",
+   "batch": "tyvar-main-0746",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 33,
-   "t": 1795905811
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0746",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 30,
-   "t": 1795905811
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0746",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 30,
-   "t": 1795906111
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0746",
-   "test": "nelly",
-   "game": 2,
    "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 30,
-   "t": 1795906111
+   "turns": 29,
+   "t": 1795907086
   },
   {
    "job": "standing",
-   "batch": "nelly-0746",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 31,
-   "t": 1795906111
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0746",
-   "test": "nelly",
+   "batch": "tyvar-main-0746",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "nelly",
-   "turns": 31,
-   "t": 1795906111
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 42,
+   "t": 1795907086
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0742",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 52,
+   "t": 1795907195
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0742",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 53,
+   "t": 1795907195
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0742",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 34,
+   "t": 1795907195
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0742",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 36,
+   "t": 1795907195
   }
  ]
 }
