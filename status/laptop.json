@@ -1,82 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795895639,
+ "updated": 1795896348,
  "workers": 3,
- "running": [],
- "games_today": 1048,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0445",
+   "test": "zurgo",
+   "opponents": [
+    "cmm-planeswalker-party",
+    "otc-quick-draw",
+    "ar3689944-vohar-vodalian-desecrator"
+   ],
+   "started": 1795895727
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0445",
+   "test": "zimone",
+   "opponents": [
+    "cmm-planeswalker-party",
+    "otc-quick-draw",
+    "ar3689944-vohar-vodalian-desecrator"
+   ],
+   "started": 1795896227
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0445",
+   "test": "nelly",
+   "opponents": [
+    "cmm-planeswalker-party",
+    "otc-quick-draw",
+    "ar3689944-vohar-vodalian-desecrator"
+   ],
+   "started": 1795896317
+  }
+ ],
+ "games_today": 1056,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0439",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 25,
-   "t": 1795895188
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0439",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 47,
-   "t": 1795895188
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0439",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar6518487-adeline-resplendent-cathar",
-   "turns": 46,
-   "t": 1795895188
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0439",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6518487-adeline-resplendent-cathar",
-   "turns": 46,
-   "t": 1795895188
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0443",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 32,
-   "t": 1795895472
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0443",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 33,
-   "t": 1795895472
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0443",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 43,
-   "t": 1795895472
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0443",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 46,
-   "t": 1795895472
-  },
   {
    "job": "standing",
    "batch": "zimone-0443",
@@ -112,6 +74,78 @@
    "winner": "o-ar2829718-burakos-party-leader",
    "turns": 49,
    "t": 1795895630
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0443",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1795896228
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0443",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 44,
+   "t": 1795896228
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0443",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar4489667-katilda-and-lier",
+   "turns": 33,
+   "t": 1795896228
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0443",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 23,
+   "t": 1795896228
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0443",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4489667-katilda-and-lier",
+   "turns": 46,
+   "t": 1795896318
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0443",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4489667-katilda-and-lier",
+   "turns": 50,
+   "t": 1795896318
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0443",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 45,
+   "t": 1795896318
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0443",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar2829718-burakos-party-leader",
+   "turns": 29,
+   "t": 1795896318
   }
  ]
 }
