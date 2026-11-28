@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795901229,
+ "updated": 1795902030,
  "workers": 3,
  "running": [
   {
@@ -16,136 +16,136 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0453",
+   "batch": "zimone-0455",
+   "test": "zimone",
+   "opponents": [
+    "brc-urza-s-iron-alliance",
+    "ar13074677-cid-timeless-artificer",
+    "ar8127150-edward-kenway"
+   ],
+   "started": 1795901947
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0455",
    "test": "nelly",
    "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar13534635-g-raha-tia-scion-reborn",
-    "ar4811209-aragorn-king-of-gondor"
+    "brc-urza-s-iron-alliance",
+    "ar13074677-cid-timeless-artificer",
+    "ar8127150-edward-kenway"
    ],
-   "started": 1795900617
+   "started": 1795901996
+  }
+ ],
+ "games_today": 1133,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0453",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795901368
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0453",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 42,
+   "t": 1795901368
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0453",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 38,
+   "t": 1795901368
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0453",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 42,
+   "t": 1795901368
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0455",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar8127150-edward-kenway",
+   "turns": 44,
+   "t": 1795901948
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0455",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 40,
+   "t": 1795901948
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0455",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 40,
+   "t": 1795901948
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0455",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 38,
+   "t": 1795901948
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0453",
    "test": "tyvar-main",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar13534635-g-raha-tia-scion-reborn",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795901139
-  }
- ],
- "games_today": 1121,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0451",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-khc-elven-empire",
+   "game": 1,
+   "winner": "o-cmm-eldrazi-unbound",
    "turns": 52,
-   "t": 1795899452
+   "t": 1795901998
   },
   {
    "job": "standing",
-   "batch": "zimone-0451",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 40,
-   "t": 1795899452
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0451",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 37,
-   "t": 1795899452
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0449",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar16399353-ghired-mirror-of-the-wilds",
-   "turns": 42,
-   "t": 1795900098
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0449",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 57,
-   "t": 1795900098
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0449",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 31,
-   "t": 1795900098
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0449",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 44,
-   "t": 1795900098
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0451",
+   "batch": "tyvar-main-0453",
    "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 47,
-   "t": 1795900482
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0453",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 37,
-   "t": 1795901140
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0453",
-   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 54,
-   "t": 1795901140
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0453",
-   "test": "zurgo",
-   "game": 3,
    "winner": "o-ar13534635-g-raha-tia-scion-reborn",
-   "turns": 49,
-   "t": 1795901140
+   "turns": 53,
+   "t": 1795901998
   },
   {
    "job": "standing",
-   "batch": "zurgo-0453",
-   "test": "zurgo",
-   "game": 4,
+   "batch": "tyvar-main-0453",
+   "test": "tyvar-main",
+   "game": 3,
    "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 64,
-   "t": 1795901140
+   "turns": 37,
+   "t": 1795901998
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0453",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
+   "turns": 39,
+   "t": 1795901998
   }
  ]
 }
