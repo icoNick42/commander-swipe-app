@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795884420,
+ "updated": 1795885080,
  "workers": 4,
- "running": [],
- "games_today": 872,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0668",
+   "test": "zimone",
+   "opponents": [
+    "ar4036-yennett-cryptic-sovereign",
+    "ar22665531-bilbo-birthday-celebrant",
+    "ar14581723-fire-lord-azula"
+   ],
+   "started": 1795884753
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0668",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4036-yennett-cryptic-sovereign",
+    "ar22665531-bilbo-birthday-celebrant",
+    "ar14581723-fire-lord-azula"
+   ],
+   "started": 1795884801
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0670",
+   "test": "zurgo",
+   "opponents": [
+    "ltc-riders-of-rohan",
+    "ar2713146-dromoka-the-eternal",
+    "ar5444936-kynaios-and-tiro-of-meletis"
+   ],
+   "started": 1795884913
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0670",
+   "test": "zimone",
+   "opponents": [
+    "ltc-riders-of-rohan",
+    "ar2713146-dromoka-the-eternal",
+    "ar5444936-kynaios-and-tiro-of-meletis"
+   ],
+   "started": 1795884989
+  }
+ ],
+ "games_today": 896,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0664",
-   "test": "zimone",
+   "batch": "zurgo-0666",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar3888384-aveline-de-grandpr",
-   "turns": 43,
-   "t": 1795884243
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 52,
+   "t": 1795884801
   },
   {
    "job": "standing",
-   "batch": "zimone-0664",
-   "test": "zimone",
+   "batch": "zurgo-0666",
+   "test": "zurgo",
    "game": 2,
-   "winner": "zimone",
-   "turns": 46,
-   "t": 1795884243
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 52,
+   "t": 1795884801
   },
   {
    "job": "standing",
-   "batch": "zimone-0664",
-   "test": "zimone",
+   "batch": "zurgo-0666",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar3888384-aveline-de-grandpr",
-   "turns": 39,
-   "t": 1795884243
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0664",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 45,
-   "t": 1795884243
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0664",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 41,
-   "t": 1795884327
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0664",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar3888384-aveline-de-grandpr",
-   "turns": 28,
-   "t": 1795884327
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0664",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 41,
-   "t": 1795884327
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0664",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar3888384-aveline-de-grandpr",
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
    "turns": 47,
-   "t": 1795884327
+   "t": 1795884801
   },
   {
    "job": "standing",
-   "batch": "zurgo-0664",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 44,
-   "t": 1795884416
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0664",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar3888384-aveline-de-grandpr",
-   "turns": 45,
-   "t": 1795884416
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0664",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-m3c-graveyard-overdrive",
-   "turns": 38,
-   "t": 1795884416
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0664",
+   "batch": "zurgo-0666",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 38,
-   "t": 1795884416
+   "winner": "zurgo",
+   "turns": 48,
+   "t": 1795884801
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0668",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 30,
+   "t": 1795884913
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0668",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 49,
+   "t": 1795884913
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0668",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 47,
+   "t": 1795884913
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0668",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 35,
+   "t": 1795884913
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0668",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 39,
+   "t": 1795884989
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0668",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 42,
+   "t": 1795884989
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0668",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 31,
+   "t": 1795884989
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0668",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 44,
+   "t": 1795884989
   }
  ]
 }
