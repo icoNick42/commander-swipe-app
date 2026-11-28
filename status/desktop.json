@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795908593,
+ "updated": 1795909289,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0752",
-   "test": "zurgo",
-   "opponents": [
-    "ar8418780-gr-ma-saruman-s-footman",
-    "lcc-blood-rites",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
-   ],
-   "started": 1795908233
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0752",
+   "batch": "zimone-0754",
    "test": "zimone",
    "opponents": [
-    "ar8418780-gr-ma-saruman-s-footman",
-    "lcc-blood-rites",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
+    "ar13557489-zidane-tantalus-thief",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+    "ar5280200-rachel-weeks-gylwain-casting-director"
    ],
-   "started": 1795908233
+   "started": 1795908681
   },
   {
    "job": "standing",
-   "batch": "nelly-0752",
-   "test": "nelly",
+   "batch": "tyvar-main-0754",
+   "test": "tyvar-main",
    "opponents": [
-    "ar8418780-gr-ma-saruman-s-footman",
-    "lcc-blood-rites",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
+    "ar13557489-zidane-tantalus-thief",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+    "ar5280200-rachel-weeks-gylwain-casting-director"
    ],
-   "started": 1795908409
+   "started": 1795908819
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0756",
+   "test": "zurgo",
+   "opponents": [
+    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
+    "m3c-graveyard-overdrive",
+    "khc-elven-empire"
+   ],
+   "started": 1795909171
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0756",
+   "test": "zimone",
+   "opponents": [
+    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
+    "m3c-graveyard-overdrive",
+    "khc-elven-empire"
+   ],
+   "started": 1795909228
+  }
+ ],
+ "games_today": 1584,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0752",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-lcc-blood-rites",
+   "turns": 38,
+   "t": 1795908819
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0752",
    "test": "tyvar-main",
-   "opponents": [
-    "ar8418780-gr-ma-saruman-s-footman",
-    "lcc-blood-rites",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
-   ],
-   "started": 1795908503
-  }
- ],
- "games_today": 1560,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0750",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 48,
-   "t": 1795908233
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0750",
-   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
-   "turns": 33,
-   "t": 1795908233
+   "winner": "tyvar-main",
+   "turns": 42,
+   "t": 1795908819
   },
   {
    "job": "standing",
-   "batch": "zurgo-0750",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
-   "turns": 28,
-   "t": 1795908233
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0750",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
-   "turns": 44,
-   "t": 1795908233
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0750",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
-   "turns": 27,
-   "t": 1795908409
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0750",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 32,
-   "t": 1795908409
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0750",
+   "batch": "tyvar-main-0752",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "winner": "o-lcc-blood-rites",
    "turns": 38,
-   "t": 1795908409
+   "t": 1795908819
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0750",
+   "batch": "tyvar-main-0752",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 51,
-   "t": 1795908409
+   "winner": "o-lcc-blood-rites",
+   "turns": 43,
+   "t": 1795908819
   },
   {
    "job": "standing",
-   "batch": "nelly-0750",
+   "batch": "nelly-0754",
    "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 49,
-   "t": 1795908503
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0750",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
+   "winner": "o-ar13557489-zidane-tantalus-thief",
    "turns": 36,
-   "t": 1795908503
+   "t": 1795909171
   },
   {
    "job": "standing",
-   "batch": "nelly-0750",
+   "batch": "nelly-0754",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 41,
+   "t": 1795909171
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0754",
    "test": "nelly",
    "game": 3,
-   "winner": "nelly",
-   "turns": 26,
-   "t": 1795908503
+   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+   "turns": 45,
+   "t": 1795909171
   },
   {
    "job": "standing",
-   "batch": "nelly-0750",
+   "batch": "nelly-0754",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795908503
+   "winner": "o-ar5280200-rachel-weeks-gylwain-casting-director",
+   "turns": 42,
+   "t": 1795909171
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0754",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 49,
+   "t": 1795909228
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0754",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+   "turns": 50,
+   "t": 1795909228
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0754",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 32,
+   "t": 1795909228
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0754",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+   "turns": 36,
+   "t": 1795909228
   }
  ]
 }
