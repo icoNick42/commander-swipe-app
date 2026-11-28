@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795883394,
+ "updated": 1795884045,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0654",
+   "batch": "zurgo-0664",
+   "test": "zurgo",
+   "opponents": [
+    "ar3888384-aveline-de-grandpr",
+    "ar13854904-the-wandering-minstrel",
+    "m3c-graveyard-overdrive"
+   ],
+   "started": 1795883823
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0664",
    "test": "zimone",
    "opponents": [
-    "ar171880-sidisi-brood-tyrant",
-    "afc-aura-of-courage",
-    "ar3888384-aveline-de-grandpr"
+    "ar3888384-aveline-de-grandpr",
+    "ar13854904-the-wandering-minstrel",
+    "m3c-graveyard-overdrive"
    ],
-   "started": 1795881513
+   "started": 1795883862
   },
   {
    "job": "standing",
-   "batch": "nelly-0658",
+   "batch": "nelly-0664",
    "test": "nelly",
    "opponents": [
-    "ar2999284-rasaad-yn-bashir",
-    "ar8127150-edward-kenway",
-    "ar13686965-vivi-ornitier"
+    "ar3888384-aveline-de-grandpr",
+    "ar13854904-the-wandering-minstrel",
+    "m3c-graveyard-overdrive"
    ],
-   "started": 1795882800
+   "started": 1795883891
   },
   {
    "job": "standing",
-   "batch": "zimone-0660",
-   "test": "zimone",
+   "batch": "tyvar-main-0664",
+   "test": "tyvar-main",
    "opponents": [
-    "fdc-calling-all-angels",
-    "afc-draconic-rage",
-    "ar13534635-g-raha-tia-scion-reborn"
+    "ar3888384-aveline-de-grandpr",
+    "ar13854904-the-wandering-minstrel",
+    "m3c-graveyard-overdrive"
    ],
-   "started": 1795883143
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0660",
-   "test": "nelly",
-   "opponents": [
-    "fdc-calling-all-angels",
-    "afc-draconic-rage",
-    "ar13534635-g-raha-tia-scion-reborn"
-   ],
-   "started": 1795883274
+   "started": 1795884015
   }
  ],
- "games_today": 820,
+ "games_today": 856,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0658",
-   "test": "zurgo",
+   "batch": "nelly-0662",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar8127150-edward-kenway",
-   "turns": 35,
-   "t": 1795882981
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0658",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar8127150-edward-kenway",
-   "turns": 49,
-   "t": 1795882981
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0658",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 51,
-   "t": 1795882981
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0658",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar13686965-vivi-ornitier",
-   "turns": 37,
-   "t": 1795882981
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0660",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-afc-draconic-rage",
-   "turns": 51,
-   "t": 1795883143
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0660",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-afc-draconic-rage",
-   "turns": 43,
-   "t": 1795883143
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0660",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 30,
-   "t": 1795883143
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0660",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 43,
-   "t": 1795883143
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0658",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 32,
-   "t": 1795883274
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0658",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
    "turns": 40,
-   "t": 1795883274
+   "t": 1795883862
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0658",
+   "batch": "nelly-0662",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 31,
+   "t": 1795883862
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0662",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 48,
+   "t": 1795883862
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0662",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 44,
+   "t": 1795883862
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0654",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 46,
+   "t": 1795883891
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0654",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 55,
+   "t": 1795883891
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0654",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 41,
+   "t": 1795883891
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0654",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar3888384-aveline-de-grandpr",
+   "turns": 68,
+   "t": 1795883891
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0662",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 42,
+   "t": 1795884015
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0662",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 58,
+   "t": 1795884015
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0662",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 41,
-   "t": 1795883274
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 46,
+   "t": 1795884015
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0658",
+   "batch": "tyvar-main-0662",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 49,
-   "t": 1795883274
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 63,
+   "t": 1795884015
   }
  ]
 }
