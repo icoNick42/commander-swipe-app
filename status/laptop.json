@@ -1,151 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795896348,
+ "updated": 1795897137,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0445",
-   "test": "zurgo",
+   "batch": "tyvar-main-0445",
+   "test": "tyvar-main",
    "opponents": [
     "cmm-planeswalker-party",
     "otc-quick-draw",
     "ar3689944-vohar-vodalian-desecrator"
    ],
-   "started": 1795895727
+   "started": 1795896526
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0447",
+   "test": "zimone",
+   "opponents": [
+    "ar1756322-rem-karolus-stalwart-slayer",
+    "blc-peace-offering",
+    "eoc-world-shaper"
+   ],
+   "started": 1795896775
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0447",
+   "test": "nelly",
+   "opponents": [
+    "ar1756322-rem-karolus-stalwart-slayer",
+    "blc-peace-offering",
+    "eoc-world-shaper"
+   ],
+   "started": 1795896987
+  }
+ ],
+ "games_today": 1072,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0445",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 51,
+   "t": 1795896746
   },
   {
    "job": "standing",
    "batch": "zimone-0445",
    "test": "zimone",
-   "opponents": [
-    "cmm-planeswalker-party",
-    "otc-quick-draw",
-    "ar3689944-vohar-vodalian-desecrator"
-   ],
-   "started": 1795896227
+   "game": 2,
+   "winner": "zimone",
+   "turns": 58,
+   "t": 1795896746
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0445",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 69,
+   "t": 1795896746
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0445",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 34,
+   "t": 1795896746
   },
   {
    "job": "standing",
    "batch": "nelly-0445",
    "test": "nelly",
-   "opponents": [
-    "cmm-planeswalker-party",
-    "otc-quick-draw",
-    "ar3689944-vohar-vodalian-desecrator"
-   ],
-   "started": 1795896317
-  }
- ],
- "games_today": 1056,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0443",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar8127150-edward-kenway",
-   "turns": 51,
-   "t": 1795895630
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0443",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 60,
-   "t": 1795895630
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0443",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 38,
-   "t": 1795895630
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0443",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 49,
-   "t": 1795895630
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0443",
-   "test": "nelly",
    "game": 1,
    "winner": "nelly",
+   "turns": 40,
+   "t": 1795896776
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0445",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 56,
+   "t": 1795896776
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0445",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 47,
+   "t": 1795896776
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0445",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-cmm-planeswalker-party",
+   "turns": 63,
+   "t": 1795896776
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0447",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-eoc-world-shaper",
+   "turns": 53,
+   "t": 1795896988
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0447",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-eoc-world-shaper",
+   "turns": 43,
+   "t": 1795896988
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0447",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 34,
+   "t": 1795896988
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0447",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-eoc-world-shaper",
    "turns": 41,
-   "t": 1795896228
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0443",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 44,
-   "t": 1795896228
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0443",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 33,
-   "t": 1795896228
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0443",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 23,
-   "t": 1795896228
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0443",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 46,
-   "t": 1795896318
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0443",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 50,
-   "t": 1795896318
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0443",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 45,
-   "t": 1795896318
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0443",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 29,
-   "t": 1795896318
+   "t": 1795896988
   }
  ]
 }
