@@ -1,82 +1,55 @@
 {
  "machine": "desktop",
- "updated": 1795893431,
+ "updated": 1795894075,
  "workers": 4,
- "running": [],
- "games_today": 1156,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0702",
+   "test": "zurgo",
+   "opponents": [
+    "blc-family-matters",
+    "c17-vampiric-bloodlust",
+    "ar11409740-hashaton-scarab-s-fist"
+   ],
+   "started": 1795893472
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0702",
+   "test": "zimone",
+   "opponents": [
+    "blc-family-matters",
+    "c17-vampiric-bloodlust",
+    "ar11409740-hashaton-scarab-s-fist"
+   ],
+   "started": 1795893472
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0702",
+   "test": "tyvar-main",
+   "opponents": [
+    "blc-family-matters",
+    "c17-vampiric-bloodlust",
+    "ar11409740-hashaton-scarab-s-fist"
+   ],
+   "started": 1795893728
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0704",
+   "test": "zurgo",
+   "opponents": [
+    "sld-goblin-storm",
+    "lcc-blood-rites",
+    "fdc-calling-all-angels"
+   ],
+   "started": 1795893864
+  }
+ ],
+ "games_today": 1164,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0700",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-com-mirror-mastery",
-   "turns": 43,
-   "t": 1795892672
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0700",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 60,
-   "t": 1795892672
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0700",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 46,
-   "t": 1795892672
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0700",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-otc-grand-larceny",
-   "turns": 53,
-   "t": 1795892672
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0696",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
-   "turns": 57,
-   "t": 1795892804
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0696",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 46,
-   "t": 1795892804
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0696",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 56,
-   "t": 1795892804
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0696",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
-   "turns": 40,
-   "t": 1795892804
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0696",
@@ -112,6 +85,78 @@
    "winner": "o-ar4811209-aragorn-king-of-gondor",
    "turns": 40,
    "t": 1795893406
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0700",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-otc-grand-larceny",
+   "turns": 55,
+   "t": 1795893728
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0700",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 54,
+   "t": 1795893728
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0700",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 51,
+   "t": 1795893728
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0700",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 55,
+   "t": 1795893728
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0702",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 39,
+   "t": 1795893864
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0702",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 37,
+   "t": 1795893864
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0702",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795893864
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0702",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 20,
+   "t": 1795893864
   }
  ]
 }
