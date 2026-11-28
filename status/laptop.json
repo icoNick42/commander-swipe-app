@@ -1,82 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795903786,
+ "updated": 1795904506,
  "workers": 3,
- "running": [],
- "games_today": 1189,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0461",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4675341-ghave-guru-of-spores",
+    "ar1756322-rem-karolus-stalwart-slayer",
+    "ar9525620-atraxa-grand-unifier"
+   ],
+   "started": 1795903877
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0463",
+   "test": "zimone",
+   "opponents": [
+    "ar3689944-vohar-vodalian-desecrator",
+    "ar8127150-edward-kenway",
+    "sld-goblin-storm"
+   ],
+   "started": 1795904130
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0463",
+   "test": "nelly",
+   "opponents": [
+    "ar3689944-vohar-vodalian-desecrator",
+    "ar8127150-edward-kenway",
+    "sld-goblin-storm"
+   ],
+   "started": 1795904416
+  }
+ ],
+ "games_today": 1197,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0459",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 31,
-   "t": 1795903578
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0459",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 38,
-   "t": 1795903578
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0459",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 37,
-   "t": 1795903578
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0459",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 39,
-   "t": 1795903578
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0461",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 66,
-   "t": 1795903650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0461",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 55,
-   "t": 1795903650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0461",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 43,
-   "t": 1795903650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0461",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 59,
-   "t": 1795903650
-  },
   {
    "job": "standing",
    "batch": "zurgo-0461",
@@ -112,6 +74,78 @@
    "winner": "o-ar9525620-atraxa-grand-unifier",
    "turns": 61,
    "t": 1795903690
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0461",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 52,
+   "t": 1795904132
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0461",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1795904132
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0461",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 62,
+   "t": 1795904132
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0461",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar9525620-atraxa-grand-unifier",
+   "turns": 52,
+   "t": 1795904132
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0463",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 45,
+   "t": 1795904418
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0463",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 51,
+   "t": 1795904418
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0463",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 53,
+   "t": 1795904418
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0463",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar3689944-vohar-vodalian-desecrator",
+   "turns": 42,
+   "t": 1795904418
   }
  ]
 }
