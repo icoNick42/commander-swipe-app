@@ -1,151 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795886333,
+ "updated": 1795887102,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0417",
+   "batch": "tyvar-main-0419",
    "test": "tyvar-main",
    "opponents": [
-    "ar8555972-amalia-benavides-aguirre",
-    "ar17183253-iroh-tea-master",
-    "ar13546643-y-shtola-night-s-blessed"
+    "ar3997-isperia-supreme-judge",
+    "lcc-blood-rites",
+    "ar11302041-saheeli-radiant-creator"
    ],
-   "started": 1795885936
+   "started": 1795886489
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0421",
+   "test": "zurgo",
+   "opponents": [
+    "ar4717461-kenessos-priest-of-thassa",
+    "cmm-eldrazi-unbound",
+    "ar4747444-lord-of-the-nazg-l"
+   ],
+   "started": 1795886592
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0421",
+   "test": "zimone",
+   "opponents": [
+    "ar4717461-kenessos-priest-of-thassa",
+    "cmm-eldrazi-unbound",
+    "ar4747444-lord-of-the-nazg-l"
+   ],
+   "started": 1795886831
+  }
+ ],
+ "games_today": 860,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0419",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-lcc-blood-rites",
+   "turns": 40,
+   "t": 1795886346
   },
   {
    "job": "standing",
    "batch": "zimone-0419",
    "test": "zimone",
-   "opponents": [
-    "ar3997-isperia-supreme-judge",
-    "lcc-blood-rites",
-    "ar11302041-saheeli-radiant-creator"
-   ],
-   "started": 1795886038
+   "game": 2,
+   "winner": "o-lcc-blood-rites",
+   "turns": 49,
+   "t": 1795886346
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0419",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar3997-isperia-supreme-judge",
+   "turns": 41,
+   "t": 1795886346
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0419",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 47,
+   "t": 1795886346
   },
   {
    "job": "standing",
    "batch": "nelly-0419",
    "test": "nelly",
-   "opponents": [
-    "ar3997-isperia-supreme-judge",
-    "lcc-blood-rites",
-    "ar11302041-saheeli-radiant-creator"
-   ],
-   "started": 1795886273
-  }
- ],
- "games_today": 848,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0417",
-   "test": "zimone",
    "game": 1,
-   "winner": "zimone",
-   "turns": 52,
-   "t": 1795886022
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795886594
   },
   {
    "job": "standing",
-   "batch": "zimone-0417",
-   "test": "zimone",
+   "batch": "nelly-0419",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 45,
-   "t": 1795886022
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0417",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 57,
-   "t": 1795886022
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0417",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 50,
-   "t": 1795886022
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0417",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 61,
-   "t": 1795886040
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0417",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 38,
-   "t": 1795886040
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0417",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 65,
-   "t": 1795886040
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0417",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 64,
-   "t": 1795886040
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0419",
-   "test": "zurgo",
-   "game": 1,
    "winner": "o-lcc-blood-rites",
-   "turns": 41,
-   "t": 1795886274
+   "turns": 44,
+   "t": 1795886594
   },
   {
    "job": "standing",
-   "batch": "zurgo-0419",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar3997-isperia-supreme-judge",
-   "turns": 55,
-   "t": 1795886274
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0419",
-   "test": "zurgo",
+   "batch": "nelly-0419",
+   "test": "nelly",
    "game": 3,
    "winner": "o-lcc-blood-rites",
-   "turns": 48,
-   "t": 1795886274
+   "turns": 42,
+   "t": 1795886594
   },
   {
    "job": "standing",
-   "batch": "zurgo-0419",
-   "test": "zurgo",
+   "batch": "nelly-0419",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-lcc-blood-rites",
-   "turns": 33,
-   "t": 1795886274
+   "winner": "nelly",
+   "turns": 56,
+   "t": 1795886594
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0417",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 88,
+   "t": 1795886832
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0417",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 63,
+   "t": 1795886832
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0417",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 66,
+   "t": 1795886832
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0417",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar13546643-y-shtola-night-s-blessed",
+   "turns": 51,
+   "t": 1795886832
   }
  ]
 }
