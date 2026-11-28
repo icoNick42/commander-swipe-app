@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795887381,
+ "updated": 1795888030,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0672",
-   "test": "zurgo",
-   "opponents": [
-    "otc-grand-larceny",
-    "ar7179788-raphael-fiendish-savior",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795886778
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0678",
@@ -27,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0680",
-   "test": "zurgo",
+   "batch": "tyvar-main-0680",
+   "test": "tyvar-main",
    "opponents": [
     "ar1827191-grothama-all-devouring",
     "ar13534635-g-raha-tia-scion-reborn",
     "ar7817483-sauron-the-dark-lord"
    ],
-   "started": 1795887285
+   "started": 1795887703
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0682",
+   "test": "zurgo",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar9525620-atraxa-grand-unifier",
+    "ar1605459-esior-wardwing-familiar"
+   ],
+   "started": 1795887825
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0682",
+   "test": "zimone",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar9525620-atraxa-grand-unifier",
+    "ar1605459-esior-wardwing-familiar"
+   ],
+   "started": 1795887969
+  }
+ ],
+ "games_today": 992,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0672",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-otc-grand-larceny",
+   "turns": 44,
+   "t": 1795887703
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0672",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 49,
+   "t": 1795887703
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0672",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 26,
+   "t": 1795887703
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0672",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 44,
+   "t": 1795887703
   },
   {
    "job": "standing",
    "batch": "zimone-0680",
    "test": "zimone",
-   "opponents": [
-    "ar1827191-grothama-all-devouring",
-    "ar13534635-g-raha-tia-scion-reborn",
-    "ar7817483-sauron-the-dark-lord"
-   ],
-   "started": 1795887351
-  }
- ],
- "games_today": 976,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0678",
-   "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 32,
-   "t": 1795887281
+   "winner": "zimone",
+   "turns": 54,
+   "t": 1795887825
   },
   {
    "job": "standing",
-   "batch": "zurgo-0678",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 61,
-   "t": 1795887281
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0678",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 33,
-   "t": 1795887281
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0678",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar3127766-nadaar-selfless-paladin",
-   "turns": 33,
-   "t": 1795887281
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0678",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar7767629-disa-the-restless",
-   "turns": 56,
-   "t": 1795887285
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0678",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 30,
-   "t": 1795887285
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0678",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 53,
-   "t": 1795887285
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0678",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar3127766-nadaar-selfless-paladin",
-   "turns": 62,
-   "t": 1795887285
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0678",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar7767629-disa-the-restless",
-   "turns": 61,
-   "t": 1795887351
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0678",
+   "batch": "zimone-0680",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 37,
-   "t": 1795887351
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 49,
+   "t": 1795887825
   },
   {
    "job": "standing",
-   "batch": "zimone-0678",
+   "batch": "zimone-0680",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 41,
-   "t": 1795887351
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 43,
+   "t": 1795887825
   },
   {
    "job": "standing",
-   "batch": "zimone-0678",
+   "batch": "zimone-0680",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar7767629-disa-the-restless",
-   "turns": 59,
-   "t": 1795887351
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 43,
+   "t": 1795887825
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0680",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 39,
+   "t": 1795887969
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0680",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 45,
+   "t": 1795887969
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0680",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1795887969
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0680",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "t": 1795887969
   }
  ]
 }
