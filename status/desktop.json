@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795907891,
+ "updated": 1795908593,
  "workers": 4,
- "running": [],
- "games_today": 1540,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0752",
+   "test": "zurgo",
+   "opponents": [
+    "ar8418780-gr-ma-saruman-s-footman",
+    "lcc-blood-rites",
+    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
+   ],
+   "started": 1795908233
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0752",
+   "test": "zimone",
+   "opponents": [
+    "ar8418780-gr-ma-saruman-s-footman",
+    "lcc-blood-rites",
+    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
+   ],
+   "started": 1795908233
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0752",
+   "test": "nelly",
+   "opponents": [
+    "ar8418780-gr-ma-saruman-s-footman",
+    "lcc-blood-rites",
+    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
+   ],
+   "started": 1795908409
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0752",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar8418780-gr-ma-saruman-s-footman",
+    "lcc-blood-rites",
+    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
+   ],
+   "started": 1795908503
+  }
+ ],
+ "games_today": 1560,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0748",
+   "batch": "zurgo-0750",
    "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 47,
-   "t": 1795907380
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0748",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar3081449-marchesa-the-black-rose",
-   "turns": 46,
-   "t": 1795907380
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0748",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13854904-the-wandering-minstrel",
+   "winner": "o-ar2713146-dromoka-the-eternal",
    "turns": 48,
-   "t": 1795907380
+   "t": 1795908233
   },
   {
    "job": "standing",
-   "batch": "zurgo-0748",
+   "batch": "zurgo-0750",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "turns": 33,
+   "t": 1795908233
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0750",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "turns": 28,
+   "t": 1795908233
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0750",
    "test": "zurgo",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 35,
-   "t": 1795907380
+   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "turns": 44,
+   "t": 1795908233
   },
   {
    "job": "standing",
-   "batch": "zimone-0748",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 72,
-   "t": 1795907820
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0748",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 58,
-   "t": 1795907820
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0748",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 46,
-   "t": 1795907820
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0748",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 61,
-   "t": 1795907820
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0744",
+   "batch": "tyvar-main-0750",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar24359371-inga-and-esika",
-   "turns": 53,
-   "t": 1795907877
+   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "turns": 27,
+   "t": 1795908409
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0744",
+   "batch": "tyvar-main-0750",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 55,
-   "t": 1795907877
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 32,
+   "t": 1795908409
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0744",
+   "batch": "tyvar-main-0750",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar13534635-g-raha-tia-scion-reborn",
-   "turns": 64,
-   "t": 1795907877
+   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "turns": 38,
+   "t": 1795908409
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0744",
+   "batch": "tyvar-main-0750",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 74,
-   "t": 1795907877
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 51,
+   "t": 1795908409
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0750",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 49,
+   "t": 1795908503
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0750",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 36,
+   "t": 1795908503
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0750",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 26,
+   "t": 1795908503
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0750",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795908503
   }
  ]
 }
