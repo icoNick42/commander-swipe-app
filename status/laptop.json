@@ -1,117 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795907400,
+ "updated": 1795908039,
  "workers": 3,
- "running": [],
- "games_today": 1261,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0473",
+   "test": "zurgo",
+   "opponents": [
+    "ar20846381-kess-dissident-mage",
+    "ar2999284-rasaad-yn-bashir",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+   ],
+   "started": 1795907790
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0473",
+   "test": "zimone",
+   "opponents": [
+    "ar20846381-kess-dissident-mage",
+    "ar2999284-rasaad-yn-bashir",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+   ],
+   "started": 1795907938
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0473",
+   "test": "nelly",
+   "opponents": [
+    "ar20846381-kess-dissident-mage",
+    "ar2999284-rasaad-yn-bashir",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+   ],
+   "started": 1795908009
+  }
+ ],
+ "games_today": 1277,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0469",
+   "batch": "zurgo-0471",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
+   "turns": 42,
+   "t": 1795907792
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0471",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 31,
+   "t": 1795907792
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0471",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar11302041-saheeli-radiant-creator",
+   "turns": 33,
+   "t": 1795907792
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0471",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 40,
+   "t": 1795907792
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0471",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar11302041-saheeli-radiant-creator",
+   "turns": 53,
+   "t": 1795907940
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0471",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 46,
+   "t": 1795907940
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0471",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
+   "turns": 41,
+   "t": 1795907940
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0471",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
+   "turns": 40,
+   "t": 1795907940
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0471",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 47,
-   "t": 1795906558
+   "winner": "tyvar-main",
+   "turns": 38,
+   "t": 1795908010
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0469",
+   "batch": "tyvar-main-0471",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar3081449-marchesa-the-black-rose",
-   "turns": 42,
-   "t": 1795906558
+   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
+   "turns": 38,
+   "t": 1795908010
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0469",
+   "batch": "tyvar-main-0471",
    "test": "tyvar-main",
    "game": 3,
    "winner": "tyvar-main",
-   "turns": 42,
-   "t": 1795906558
+   "turns": 40,
+   "t": 1795908010
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0469",
+   "batch": "tyvar-main-0471",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-dsc-death-toll",
-   "turns": 63,
-   "t": 1795906558
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0469",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 53,
-   "t": 1795906712
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0469",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-dsc-death-toll",
-   "turns": 41,
-   "t": 1795906712
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0469",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 35,
-   "t": 1795906712
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0469",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 50,
-   "t": 1795906712
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0469",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 70,
-   "t": 1795906736
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0469",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 46,
-   "t": 1795906736
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0469",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 60,
-   "t": 1795906736
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0469",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 56,
-   "t": 1795906736
+   "winner": "tyvar-main",
+   "turns": 37,
+   "t": 1795908010
   }
  ]
 }
