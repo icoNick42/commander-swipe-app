@@ -1,151 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795908039,
+ "updated": 1795908884,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0473",
-   "test": "zurgo",
-   "opponents": [
-    "ar20846381-kess-dissident-mage",
-    "ar2999284-rasaad-yn-bashir",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
-   ],
-   "started": 1795907790
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0473",
-   "test": "zimone",
-   "opponents": [
-    "ar20846381-kess-dissident-mage",
-    "ar2999284-rasaad-yn-bashir",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
-   ],
-   "started": 1795907938
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0473",
+   "batch": "nelly-0475",
    "test": "nelly",
    "opponents": [
-    "ar20846381-kess-dissident-mage",
-    "ar2999284-rasaad-yn-bashir",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+    "ar1756322-rem-karolus-stalwart-slayer",
+    "ar6518487-adeline-resplendent-cathar",
+    "ar5149482-violet-marrow-gnawer"
    ],
-   "started": 1795908009
+   "started": 1795908542
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0477",
+   "test": "zurgo",
+   "opponents": [
+    "ar8418780-gr-ma-saruman-s-footman",
+    "ar17229792-the-command-zone-avatar-aang",
+    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss"
+   ],
+   "started": 1795908792
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0477",
+   "test": "zimone",
+   "opponents": [
+    "ar8418780-gr-ma-saruman-s-footman",
+    "ar17229792-the-command-zone-avatar-aang",
+    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss"
+   ],
+   "started": 1795908793
   }
  ],
- "games_today": 1277,
+ "games_today": 1305,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0471",
-   "test": "zurgo",
+   "batch": "zimone-0475",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
-   "turns": 42,
-   "t": 1795907792
+   "winner": "zimone",
+   "turns": 30,
+   "t": 1795908588
   },
   {
    "job": "standing",
-   "batch": "zurgo-0471",
-   "test": "zurgo",
+   "batch": "zimone-0475",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
    "turns": 31,
-   "t": 1795907792
+   "t": 1795908588
   },
   {
    "job": "standing",
-   "batch": "zurgo-0471",
-   "test": "zurgo",
+   "batch": "zimone-0475",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar11302041-saheeli-radiant-creator",
-   "turns": 33,
-   "t": 1795907792
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 34,
+   "t": 1795908588
   },
   {
    "job": "standing",
-   "batch": "zurgo-0471",
-   "test": "zurgo",
+   "batch": "zimone-0475",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
-   "turns": 40,
-   "t": 1795907792
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 29,
+   "t": 1795908588
   },
   {
    "job": "standing",
-   "batch": "nelly-0471",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar11302041-saheeli-radiant-creator",
-   "turns": 53,
-   "t": 1795907940
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0471",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
-   "turns": 46,
-   "t": 1795907940
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0471",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
-   "turns": 41,
-   "t": 1795907940
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0471",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
-   "turns": 40,
-   "t": 1795907940
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0471",
+   "batch": "tyvar-main-0473",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 38,
-   "t": 1795908010
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 39,
+   "t": 1795908794
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0471",
+   "batch": "tyvar-main-0473",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
-   "turns": 38,
-   "t": 1795908010
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 42,
+   "t": 1795908794
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0471",
+   "batch": "tyvar-main-0473",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 40,
-   "t": 1795908010
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 38,
+   "t": 1795908794
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0471",
+   "batch": "tyvar-main-0473",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "tyvar-main",
-   "turns": 37,
-   "t": 1795908010
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 44,
+   "t": 1795908794
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0475",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 32,
+   "t": 1795908794
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0475",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 42,
+   "t": 1795908794
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0475",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 43,
+   "t": 1795908794
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0475",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 32,
+   "t": 1795908794
   }
  ]
 }
