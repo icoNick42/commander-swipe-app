@@ -1,140 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795894177,
+ "updated": 1795894933,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0437",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar2999284-rasaad-yn-bashir",
-    "moc-growing-threat",
-    "ar8092178-neriv-crackling-vanguard"
-   ],
-   "started": 1795893583
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0439",
-   "test": "zimone",
+   "batch": "nelly-0439",
+   "test": "nelly",
    "opponents": [
     "ar6518487-adeline-resplendent-cathar",
     "ar12497316-sergeant-john-benton",
     "ar11986722-kastral-the-windcrested"
    ],
-   "started": 1795894013
+   "started": 1795894316
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0441",
+   "test": "nelly",
+   "opponents": [
+    "otc-grand-larceny",
+    "ar12217122-sensational-spider-man",
+    "ar16291504-kratos-stoic-father"
+   ],
+   "started": 1795894813
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0441",
+   "test": "tyvar-main",
+   "opponents": [
+    "otc-grand-larceny",
+    "ar12217122-sensational-spider-man",
+    "ar16291504-kratos-stoic-father"
+   ],
+   "started": 1795894843
   }
  ],
- "games_today": 1008,
+ "games_today": 1028,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0437",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 19,
-   "t": 1795893874
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0437",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-moc-growing-threat",
-   "turns": 41,
-   "t": 1795893874
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0437",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 40,
-   "t": 1795893874
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0437",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 45,
-   "t": 1795893874
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0435",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 73,
-   "t": 1795894014
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0435",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 44,
-   "t": 1795894014
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0435",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-lcc-blood-rites",
-   "turns": 59,
-   "t": 1795894014
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0435",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar13546643-y-shtola-night-s-blessed",
-   "turns": 39,
-   "t": 1795894014
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0439",
+   "batch": "zurgo-0441",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 37,
-   "t": 1795894178
+   "winner": "o-ar12217122-sensational-spider-man",
+   "turns": 55,
+   "t": 1795894550
   },
   {
    "job": "standing",
-   "batch": "zurgo-0439",
+   "batch": "zurgo-0441",
    "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar16291504-kratos-stoic-father",
+   "turns": 53,
+   "t": 1795894550
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0441",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-otc-grand-larceny",
+   "turns": 35,
+   "t": 1795894550
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0441",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar16291504-kratos-stoic-father",
+   "turns": 48,
+   "t": 1795894550
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0439",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 47,
+   "t": 1795894814
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0439",
+   "test": "tyvar-main",
    "game": 2,
    "winner": "o-ar6518487-adeline-resplendent-cathar",
-   "turns": 37,
-   "t": 1795894178
+   "turns": 38,
+   "t": 1795894814
   },
   {
    "job": "standing",
-   "batch": "zurgo-0439",
-   "test": "zurgo",
+   "batch": "tyvar-main-0439",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 46,
-   "t": 1795894178
+   "winner": "tyvar-main",
+   "turns": 38,
+   "t": 1795894814
   },
   {
    "job": "standing",
-   "batch": "zurgo-0439",
-   "test": "zurgo",
+   "batch": "tyvar-main-0439",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zurgo",
+   "winner": "tyvar-main",
    "turns": 52,
-   "t": 1795894178
+   "t": 1795894814
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0441",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar16291504-kratos-stoic-father",
+   "turns": 60,
+   "t": 1795894844
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0441",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar16291504-kratos-stoic-father",
+   "turns": 57,
+   "t": 1795894844
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0441",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 43,
+   "t": 1795894844
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0441",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar16291504-kratos-stoic-father",
+   "turns": 57,
+   "t": 1795894844
   }
  ]
 }
