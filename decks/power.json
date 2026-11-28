@@ -1,5 +1,3009 @@
 {
  "decks": {
+  "decks/creators/ar10043369-rachel-weeks-disa-the-restless.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.7,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 11,
+    "removal": 17,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "4c282232d801",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar10043421-rachel-weeks-shilgengar-sire-of-famine.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 11,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "f5f6262bf4d4",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 44,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 44 of 100"
+   ]
+  },
+  "decks/creators/ar10044881-crim-wolverine-best-there-is.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 0,
+    "draw": 6,
+    "fastMana": 1,
+    "ramp": 7,
+    "removal": 4,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Seedborn Muse",
+    "The One Ring"
+   ],
+   "hash": "32b2361e4561",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 53,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Seedborn Muse, The One Ring",
+    "power 53 of 100"
+   ]
+  },
+  "decks/creators/ar10424090-adam-orthion-hero-of-lavabrink.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Orthion, Hero of Lavabrink",
+     "Terror of the Peaks"
+    ],
+    [
+     "Orthion, Hero of Lavabrink",
+     "Fanatic of Mogis"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 2,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 12,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Jeska's Will"
+   ],
+   "hash": "72902e6e9214",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Jeska's Will",
+    "two-card combo: Orthion, Hero of Lavabrink + Terror of the Peaks",
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar10874739-rachel-weeks-hashaton-scarab-s-fist.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 0,
+    "draw": 16,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 11,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "2b3d7bc496ae",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 50,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 50 of 100"
+   ]
+  },
+  "decks/creators/ar11026555-eilidh-felothar-the-steadfast.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 0,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 11,
+    "removal": 9,
+    "tutors": 1,
+    "wipes": 4
+   },
+   "game_changers": [],
+   "hash": "3f7894c02aa3",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar11779506-josh-murphy-kuja-genome-sorcerer.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.2,
+    "counters": 1,
+    "draw": 21,
+    "fastMana": 2,
+    "ramp": 18,
+    "removal": 10,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "bf0952df8c1a",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 65,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "power 65 of 100"
+   ]
+  },
+  "decks/creators/ar11826664-spice8rack-ms-bumbleflower.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 1,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 13,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Seedborn Muse"
+   ],
+   "hash": "3091a01d9b3d",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 53,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Seedborn Muse",
+    "power 53 of 100"
+   ]
+  },
+  "decks/creators/ar13074677-joey-schultz-edh-cid-timeless-artificer.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 3,
+    "draw": 10,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 6,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "fedd94d14315",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar13631413-the-command-zone-chatterfang-squirrel-general.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Chatterfang, Squirrel General",
+     "Pitiless Plunderer"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 2.5,
+    "counters": 0,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 10,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "85cacac78087",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 55,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Chatterfang, Squirrel General + Pitiless Plunderer",
+    "power 55 of 100"
+   ]
+  },
+  "decks/creators/ar13697359-the-command-zone-marneus-calgar.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 10,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Smothering Tithe"
+   ],
+   "hash": "04ceffe91721",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 54,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Smothering Tithe",
+    "power 54 of 100"
+   ]
+  },
+  "decks/creators/ar13904462-matt-morgan-edhr-squall-seed-mercenary.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.3,
+    "counters": 1,
+    "draw": 23,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 12,
+    "tutors": 2,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "e0babf6eb34e",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 63,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "power 63 of 100"
+   ]
+  },
+  "decks/creators/ar13922982-matt-morgan-edhr-noctis-heir-apparent.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Noctis, Heir Apparent",
+     "Vorpal Sword"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 0,
+    "draw": 17,
+    "fastMana": 1,
+    "ramp": 12,
+    "removal": 6,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "39f3f8815b75",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Noctis, Heir Apparent + Vorpal Sword",
+    "power 51 of 100"
+   ]
+  },
+  "decks/creators/ar1413767-dana-roach-edhre-silumgar-the-drifting-death.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.8,
+    "counters": 4,
+    "draw": 15,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 9,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "94e3a835aa8d",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 48,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 48 of 100"
+   ]
+  },
+  "decks/creators/ar14597287-joey-schultz-edh-celes-rune-knight.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 0,
+    "draw": 4,
+    "fastMana": 1,
+    "ramp": 11,
+    "removal": 15,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "da0d394c2ce6",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 45,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 45 of 100"
+   ]
+  },
+  "decks/creators/ar14690797-jimmy-wong-norman-osborn.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 1,
+    "draw": 27,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "db0ddf7f8c92",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 58,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 58 of 100"
+   ]
+  },
+  "decks/creators/ar14709448-the-command-zone-mister-negative.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 19,
+    "removal": 18,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "9d88f8665124",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 59,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "power 59 of 100"
+   ]
+  },
+  "decks/creators/ar15303015-john-indominus-rex-alpha.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 3,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 5,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Cyclonic Rift"
+   ],
+   "hash": "c5982b3bf973",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Cyclonic Rift",
+    "power 51 of 100"
+   ]
+  },
+  "decks/creators/ar15377090-brian-kibler-agatha-of-the-vile-cauldron.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 6,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "135017962a4f",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 49,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 49 of 100"
+   ]
+  },
+  "decks/creators/ar15378147-josh-murphy-hamza-guardian-of-arashin.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 11,
+    "fastMana": 0,
+    "ramp": 7,
+    "removal": 4,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "8ee7fe77eeef",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 43,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 43 of 100"
+   ]
+  },
+  "decks/creators/ar15877638-the-command-zone-spider-man-peter-parker.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.5,
+    "counters": 0,
+    "draw": 15,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 6,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "86e5996ed5fc",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar15902498-the-command-zone-spider-man-2099.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.2,
+    "counters": 1,
+    "draw": 6,
+    "fastMana": 1,
+    "ramp": 11,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "6ef52bbb2e58",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 49,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 49 of 100"
+   ]
+  },
+  "decks/creators/ar1605459-dana-roach-edhre-esior-wardwing-familiar.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.5,
+    "counters": 4,
+    "draw": 17,
+    "fastMana": 2,
+    "ramp": 10,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Teferi's Protection",
+    "Ancient Tomb",
+    "Fierce Guardianship"
+   ],
+   "hash": "06b6d394f41e",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 72,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Teferi's Protection, Ancient Tomb, Fierce Guardianship",
+    "power 72 of 100"
+   ]
+  },
+  "decks/creators/ar16139001-josh-lee-kwai-katara-the-fearless.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 3,
+    "draw": 13,
+    "fastMana": 0,
+    "ramp": 14,
+    "removal": 4,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Farewell"
+   ],
+   "hash": "4d109a875a50",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Farewell",
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar16185599-jimmy-wong-fire-lord-zuko.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 1,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 11,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "5825bac97fb1",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 47 of 100"
+   ]
+  },
+  "decks/creators/ar16382399-josh-murphy-kangee-sky-warden.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 0,
+    "draw": 13,
+    "fastMana": 0,
+    "ramp": 10,
+    "removal": 4,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Consecrated Sphinx"
+   ],
+   "hash": "5098a74b0a54",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Consecrated Sphinx",
+    "power 47 of 100"
+   ]
+  },
+  "decks/creators/ar17183253-the-command-zone-iroh-tea-master.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 0,
+    "draw": 19,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "53f204a51583",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar17229792-the-command-zone-avatar-aang.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 0,
+    "draw": 20,
+    "fastMana": 1,
+    "ramp": 12,
+    "removal": 3,
+    "tutors": 3,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "af0fc0d3f7b1",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar17441936-jimmy-wong-bre-of-clan-stoutarm.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Grab the Reins",
+     "Soul of Eternity"
+    ],
+    [
+     "Fling",
+     "Soul of Eternity"
+    ],
+    [
+     "Brion Stoutarm",
+     "Soul of Eternity"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 0,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 9,
+    "tutors": 1,
+    "wipes": 4
+   },
+   "game_changers": [],
+   "hash": "f16f44a014ca",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Grab the Reins + Soul of Eternity",
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar18577349-rachel-weeks-raph-mikey-troublemakers.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 4.0,
+    "counters": 1,
+    "draw": 11,
+    "fastMana": 0,
+    "ramp": 18,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "072344f9aac4",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 45,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 45 of 100"
+   ]
+  },
+  "decks/creators/ar20232204-josh-lee-kwai-witherbloom-the-balancer.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Witherbloom, the Balancer",
+     "Sprout Swarm"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 20,
+    "removal": 5,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Field of the Dead"
+   ],
+   "hash": "d32e49e9c826",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Field of the Dead",
+    "two-card combo: Witherbloom, the Balancer + Sprout Swarm",
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar20271194-danny-zimone-infinite-analyst.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 5,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 14,
+    "removal": 2,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Seedborn Muse"
+   ],
+   "hash": "c8e29f35805f",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 58,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Seedborn Muse",
+    "power 58 of 100"
+   ]
+  },
+  "decks/creators/ar21500608-rachel-weeks-captain-america-living-legend.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 0,
+    "draw": 19,
+    "fastMana": 0,
+    "ramp": 17,
+    "removal": 6,
+    "tutors": 2,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "9c9c7c5e39f0",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 55,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 55 of 100"
+   ]
+  },
+  "decks/creators/ar23016151-rachel-weeks-radagast-of-rhosgobel.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 0,
+    "draw": 10,
+    "fastMana": 0,
+    "ramp": 17,
+    "removal": 7,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "64ed5fd883c2",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 46 of 100"
+   ]
+  },
+  "decks/creators/ar24659968-the-command-zone-the-great-goblin.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 0,
+    "draw": 6,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 13,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "dc1c6677b140",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 47 of 100"
+   ]
+  },
+  "decks/creators/ar24662123-the-command-zone-thranduil-the-elvenking.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 1,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 16,
+    "removal": 5,
+    "tutors": 6,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "9af2f456ca40",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 62,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "power 62 of 100"
+   ]
+  },
+  "decks/creators/ar24748413-josh-lee-kwai-kwia-vigorbloom.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 15,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "0a5ce057c014",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 53,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 53 of 100"
+   ]
+  },
+  "decks/creators/ar24750891-the-command-zone-thorin-king-of-durin-s-folk.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 10,
+    "tutors": 2,
+    "wipes": 4
+   },
+   "game_changers": [],
+   "hash": "79d129152e80",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar2713146-dana-roach-edhre-dromoka-the-eternal.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.9,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 2,
+    "ramp": 14,
+    "removal": 9,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [
+    "Ancient Tomb",
+    "Teferi's Protection"
+   ],
+   "hash": "a51648913dd4",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 60,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Ancient Tomb, Teferi's Protection",
+    "power 60 of 100"
+   ]
+  },
+  "decks/creators/ar3689944-joey-schultz-edh-vohar-vodalian-desecrator.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 4.3,
+    "counters": 2,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 7,
+    "removal": 10,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Consecrated Sphinx",
+    "Cyclonic Rift"
+   ],
+   "hash": "54b574b38128",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Consecrated Sphinx, Cyclonic Rift",
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar3997-dana-roach-edhre-isperia-supreme-judge.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 4,
+    "draw": 22,
+    "fastMana": 2,
+    "ramp": 11,
+    "removal": 5,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Ancient Tomb",
+    "Rhystic Study",
+    "Consecrated Sphinx"
+   ],
+   "hash": "d5af3483ab69",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 68,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Ancient Tomb, Rhystic Study, Consecrated Sphinx",
+    "power 68 of 100"
+   ]
+  },
+  "decks/creators/ar4036-joey-schultz-edh-yennett-cryptic-sovereign.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 4.3,
+    "counters": 0,
+    "draw": 15,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [
+    "Teferi's Protection"
+   ],
+   "hash": "bc4e09fd4e2a",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 53,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Teferi's Protection",
+    "power 53 of 100"
+   ]
+  },
+  "decks/creators/ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Spawnsire of Ulamog",
+     "Doubling Season"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.9,
+    "counters": 1,
+    "draw": 7,
+    "fastMana": 1,
+    "ramp": 41,
+    "removal": 9,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "03ebfed221fd",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 58,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Spawnsire of Ulamog + Doubling Season",
+    "power 58 of 100"
+   ]
+  },
+  "decks/creators/ar4616620-matt-morgan-edhr-emiel-the-blessed.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 0,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 15,
+    "removal": 13,
+    "tutors": 3,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Aura Shards",
+    "Smothering Tithe",
+    "Enlightened Tutor"
+   ],
+   "hash": "057bea700df9",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 71,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Aura Shards, Smothering Tithe, Enlightened Tutor",
+    "power 71 of 100"
+   ]
+  },
+  "decks/creators/ar4616632-matt-morgan-edhr-ukkima-stalking-shadow.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 2,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 9,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "ccecb4d03c9d",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 50,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 50 of 100"
+   ]
+  },
+  "decks/creators/ar4663756-josh-lee-kwai-athreos-god-of-passage.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 0,
+    "draw": 5,
+    "fastMana": 1,
+    "ramp": 5,
+    "removal": 4,
+    "tutors": 10,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Demonic Tutor",
+    "Enlightened Tutor"
+   ],
+   "hash": "42481cd123e9",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 71,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Demonic Tutor, Enlightened Tutor",
+    "power 71 of 100"
+   ]
+  },
+  "decks/creators/ar4663862-ladee-danger-ezuri-claw-of-progress.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Sage of Hours",
+     "Ezuri, Claw of Progress"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 3,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 16,
+    "removal": 6,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Cyclonic Rift"
+   ],
+   "hash": "c16b707fb5a5",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 57,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Cyclonic Rift",
+    "two-card combo: Sage of Hours + Ezuri, Claw of Progress",
+    "power 57 of 100"
+   ]
+  },
+  "decks/creators/ar4663995-ladee-danger-drizzt-do-urden.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.6,
+    "counters": 0,
+    "draw": 7,
+    "fastMana": 1,
+    "ramp": 14,
+    "removal": 5,
+    "tutors": 2,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Smothering Tithe",
+    "Ancient Tomb",
+    "Teferi's Protection"
+   ],
+   "hash": "9a1b951c05fc",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 61,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Smothering Tithe, Ancient Tomb, Teferi's Protection",
+    "power 61 of 100"
+   ]
+  },
+  "decks/creators/ar4663997-ashlen-rose-toski-bearer-of-secrets.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 0,
+    "draw": 10,
+    "fastMana": 3,
+    "ramp": 17,
+    "removal": 5,
+    "tutors": 2,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Ancient Tomb",
+    "Gaea's Cradle"
+   ],
+   "hash": "a82a7d83ab4f",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 65,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Ancient Tomb, Gaea's Cradle",
+    "power 65 of 100"
+   ]
+  },
+  "decks/creators/ar4664054-ladee-danger-meren-of-clan-nel-toth.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.6,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 2,
+    "ramp": 19,
+    "removal": 7,
+    "tutors": 5,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Bolas's Citadel"
+   ],
+   "hash": "be87099c9158",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 64,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Bolas's Citadel",
+    "power 64 of 100"
+   ]
+  },
+  "decks/creators/ar4664062-ladee-danger-isshin-two-heavens-as-one.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 1,
+    "draw": 10,
+    "fastMana": 1,
+    "ramp": 12,
+    "removal": 8,
+    "tutors": 3,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Smothering Tithe",
+    "Jeska's Will",
+    "Enlightened Tutor",
+    "Teferi's Protection",
+    "Vampiric Tutor"
+   ],
+   "hash": "0152b6adef9a",
+   "label": "Bracket 4 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 77,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 7,
+   "unknown": [],
+   "why": [
+    "5 Game Changers: Smothering Tithe, Jeska's Will, Enlightened Tutor",
+    "power 77 of 100"
+   ]
+  },
+  "decks/creators/ar4664109-jake-omnath-locus-of-creation.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 1,
+    "draw": 7,
+    "fastMana": 2,
+    "ramp": 17,
+    "removal": 4,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Chrome Mox",
+    "Cyclonic Rift",
+    "Rhystic Study",
+    "Crop Rotation"
+   ],
+   "hash": "8a0e37916f38",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 66,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "4 Game Changers: Chrome Mox, Cyclonic Rift, Rhystic Study",
+    "power 66 of 100"
+   ]
+  },
+  "decks/creators/ar4664115-josh-murphy-yuriko-the-tiger-s-shadow.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 3,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 7,
+    "removal": 8,
+    "tutors": 3,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Demonic Tutor"
+   ],
+   "hash": "ae0c28ff6bf4",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 58,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Demonic Tutor",
+    "power 58 of 100"
+   ]
+  },
+  "decks/creators/ar4664116-ashlen-rose-the-ur-dragon.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Dragon Tempest",
+     "Ancient Gold Dragon"
+    ],
+    [
+     "Old Gnawbone",
+     "Hellkite Charger"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 4.3,
+    "counters": 0,
+    "draw": 10,
+    "fastMana": 1,
+    "ramp": 20,
+    "removal": 6,
+    "tutors": 2,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Teferi's Protection"
+   ],
+   "hash": "461bc7d546c0",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 53,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Teferi's Protection",
+    "two-card combo: Dragon Tempest + Ancient Gold Dragon",
+    "power 53 of 100"
+   ]
+  },
+  "decks/creators/ar4664130-rachel-weeks-dihada-binder-of-wills.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 1,
+    "draw": 6,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 11,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "85aa33af8738",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 47 of 100"
+   ]
+  },
+  "decks/creators/ar4664165-ashlen-rose-vorinclex-monstrous-raider.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 0,
+    "draw": 15,
+    "fastMana": 2,
+    "ramp": 18,
+    "removal": 9,
+    "tutors": 2,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Gaea's Cradle"
+   ],
+   "hash": "9e52184f86c5",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 63,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Gaea's Cradle",
+    "power 63 of 100"
+   ]
+  },
+  "decks/creators/ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 1,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 9,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Teferi's Protection",
+    "Rhystic Study",
+    "Jeska's Will"
+   ],
+   "hash": "e00e971047f3",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 68,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Teferi's Protection, Rhystic Study, Jeska's Will",
+    "power 68 of 100"
+   ]
+  },
+  "decks/creators/ar4664217-taalia-arcades-the-strategist.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.4,
+    "counters": 2,
+    "draw": 7,
+    "fastMana": 1,
+    "ramp": 12,
+    "removal": 2,
+    "tutors": 1,
+    "wipes": 4
+   },
+   "game_changers": [
+    "Cyclonic Rift",
+    "Enlightened Tutor",
+    "Teferi's Protection",
+    "Farewell"
+   ],
+   "hash": "d2a0a254060c",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 70,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "4 Game Changers: Cyclonic Rift, Enlightened Tutor, Teferi's Protection",
+    "power 70 of 100"
+   ]
+  },
+  "decks/creators/ar4664229-ladee-danger-thalia-and-the-gitrog-monster.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 0,
+    "draw": 7,
+    "fastMana": 1,
+    "ramp": 12,
+    "removal": 10,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Teferi's Protection"
+   ],
+   "hash": "29ad9ac1dd94",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 50,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Teferi's Protection",
+    "power 50 of 100"
+   ]
+  },
+  "decks/creators/ar4748029-jimmy-wong-samwise-gamgee.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 1,
+    "draw": 15,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 9,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "The One Ring",
+    "Teferi's Protection"
+   ],
+   "hash": "b063d8b2748e",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 62,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: The One Ring, Teferi's Protection",
+    "power 62 of 100"
+   ]
+  },
+  "decks/creators/ar4749224-jacob-sauron-the-dark-lord.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 1,
+    "draw": 11,
+    "fastMana": 0,
+    "ramp": 10,
+    "removal": 12,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Rhystic Study",
+    "Orcish Bowmasters"
+   ],
+   "hash": "b464e00ac87b",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 57,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Rhystic Study, Orcish Bowmasters",
+    "power 57 of 100"
+   ]
+  },
+  "decks/creators/ar4749325-xolo-th-oden-king-of-rohan.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 1,
+    "draw": 14,
+    "fastMana": 0,
+    "ramp": 9,
+    "removal": 7,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Teferi's Protection",
+    "Jeska's Will"
+   ],
+   "hash": "2b943198611b",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 57,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Teferi's Protection, Jeska's Will",
+    "power 57 of 100"
+   ]
+  },
+  "decks/creators/ar4811209-matt-morgan-edhr-aragorn-king-of-gondor.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 1,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 6,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "851d151f640e",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 43,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 43 of 100"
+   ]
+  },
+  "decks/creators/ar4811306-matt-morgan-edhr-the-council-of-four.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 4,
+    "draw": 23,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "04b8a20e146b",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 55,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 55 of 100"
+   ]
+  },
+  "decks/creators/ar4948719-josh-lee-kwai-gyome-master-chef.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.8,
+    "counters": 0,
+    "draw": 7,
+    "fastMana": 0,
+    "ramp": 11,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "70481c779821",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 44,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 44 of 100"
+   ]
+  },
+  "decks/creators/ar5113741-spice8rack-jared-carthalion-true-heir.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 16,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [
+    "Jeska's Will",
+    "Teferi's Protection"
+   ],
+   "hash": "b74133541c34",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 60,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Jeska's Will, Teferi's Protection",
+    "power 60 of 100"
+   ]
+  },
+  "decks/creators/ar5149482-violet-marrow-gnawer.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.5,
+    "counters": 0,
+    "draw": 7,
+    "fastMana": 2,
+    "ramp": 7,
+    "removal": 5,
+    "tutors": 3,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Bolas's Citadel",
+    "Vampiric Tutor"
+   ],
+   "hash": "bee25da0762e",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 62,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Bolas's Citadel, Vampiric Tutor",
+    "power 62 of 100"
+   ]
+  },
+  "decks/creators/ar5280200-rachel-weeks-gylwain-casting-director.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 13,
+    "fastMana": 0,
+    "ramp": 11,
+    "removal": 9,
+    "tutors": 0,
+    "wipes": 4
+   },
+   "game_changers": [],
+   "hash": "284678f51adc",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 49,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 49 of 100"
+   ]
+  },
+  "decks/creators/ar5280232-jimmy-wong-brenard-ginger-sculptor.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 0,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 9,
+    "tutors": 2,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Farewell",
+    "Teferi's Protection"
+   ],
+   "hash": "798e21c0a9d9",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 61,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Farewell, Teferi's Protection",
+    "power 61 of 100"
+   ]
+  },
+  "decks/creators/ar5485783-voxy-pantlaza-sun-favored.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 13,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Teferi's Protection"
+   ],
+   "hash": "5e380da1ba3f",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 55,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Teferi's Protection",
+    "power 55 of 100"
+   ]
+  },
+  "decks/creators/ar5485798-prof-hakbal-of-the-surging-soul.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Wanderwine Prophets",
+     "Deeproot Pilgrimage"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 3,
+    "draw": 20,
+    "fastMana": 1,
+    "ramp": 5,
+    "removal": 4,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "2bf0b787d6b9",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 48,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Wanderwine Prophets + Deeproot Pilgrimage",
+    "power 48 of 100"
+   ]
+  },
+  "decks/creators/ar5702951-ladee-danger-shelob-child-of-ungoliant.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 6,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Orcish Bowmasters"
+   ],
+   "hash": "d126114f51a3",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Orcish Bowmasters",
+    "power 51 of 100"
+   ]
+  },
+  "decks/creators/ar6138800-arin-voja-jaws-of-the-conclave.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 0,
+    "draw": 7,
+    "fastMana": 0,
+    "ramp": 10,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Teferi's Protection"
+   ],
+   "hash": "2ec801225d9a",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Teferi's Protection",
+    "power 46 of 100"
+   ]
+  },
+  "decks/creators/ar6143785-rachel-weeks-the-pride-of-hull-clade.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.5,
+    "counters": 1,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 14,
+    "removal": 6,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Cyclonic Rift"
+   ],
+   "hash": "6dbd85f02b72",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 55,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Cyclonic Rift",
+    "power 55 of 100"
+   ]
+  },
+  "decks/creators/ar6146057-jimmy-wong-mirko-obsessive-theorist.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 18,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 10,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "c5fba6ec9841",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 51 of 100"
+   ]
+  },
+  "decks/creators/ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 0,
+    "draw": 6,
+    "fastMana": 2,
+    "ramp": 12,
+    "removal": 8,
+    "tutors": 3,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Smothering Tithe",
+    "Jeska's Will",
+    "Ancient Tomb"
+   ],
+   "hash": "13db0268ca50",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 70,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Smothering Tithe, Jeska's Will, Ancient Tomb",
+    "power 70 of 100"
+   ]
+  },
+  "decks/creators/ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 7,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 19,
+    "removal": 1,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "09f4c0b021fc",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 54,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 54 of 100"
+   ]
+  },
+  "decks/creators/ar6442715-jimmy-wong-sefris-of-the-hidden-ways.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 1,
+    "draw": 10,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 4,
+    "tutors": 3,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "6409b78450ba",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 48,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 48 of 100"
+   ]
+  },
+  "decks/creators/ar6539789-rachel-weeks-sauron-lord-of-the-rings.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.8,
+    "counters": 2,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 4,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "9e1265aa7eed",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 43,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 43 of 100"
+   ]
+  },
+  "decks/creators/ar6539797-josh-murphy-owyn-shieldmaiden.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 2,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 6,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "e7c71a2d8e02",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 46 of 100"
+   ]
+  },
+  "decks/creators/ar6540840-mia-edgar-markov.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 1,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 6,
+    "removal": 6,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Bolas's Citadel",
+    "Farewell",
+    "Field of the Dead",
+    "Teferi's Protection"
+   ],
+   "hash": "bd0468425fd8",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 64,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "4 Game Changers: Bolas's Citadel, Farewell, Field of the Dead",
+    "power 64 of 100"
+   ]
+  },
+  "decks/creators/ar6541017-ashlen-rose-admiral-brass-unsinkable.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 2,
+    "draw": 11,
+    "fastMana": 2,
+    "ramp": 11,
+    "removal": 5,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Cyclonic Rift",
+    "Jeska's Will",
+    "Rhystic Study"
+   ],
+   "hash": "b5aa4fa8b665",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 65,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Cyclonic Rift, Jeska's Will, Rhystic Study",
+    "power 65 of 100"
+   ]
+  },
+  "decks/creators/ar6749729-jimmy-wong-sarkhan-soul-aflame.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 1,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 15,
+    "removal": 14,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Rhystic Study"
+   ],
+   "hash": "8c2d576014cf",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 58,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Rhystic Study",
+    "power 58 of 100"
+   ]
+  },
+  "decks/creators/ar6749757-ladee-danger-abomination-of-llanowar.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 5,
+    "fastMana": 1,
+    "ramp": 20,
+    "removal": 8,
+    "tutors": 4,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Demonic Tutor",
+    "Worldly Tutor"
+   ],
+   "hash": "a661887ac85a",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 67,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Demonic Tutor, Worldly Tutor",
+    "power 67 of 100"
+   ]
+  },
+  "decks/creators/ar6749805-damen-ranar-the-ever-watchful.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 2,
+    "draw": 12,
+    "fastMana": 2,
+    "ramp": 12,
+    "removal": 13,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Chrome Mox",
+    "Force of Will"
+   ],
+   "hash": "63d235e91ff4",
+   "label": "Bracket 3 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 66,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 5,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Chrome Mox, Force of Will",
+    "power 66 of 100"
+   ]
+  },
+  "decks/creators/ar6856302-josh-lee-kwai-obeka-splitter-of-seconds.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 16,
+    "removal": 14,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "9d9e0ebb82de",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
+  "decks/creators/ar6857162-ashlen-rose-felix-five-boots.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 1,
+    "draw": 18,
+    "fastMana": 1,
+    "ramp": 14,
+    "removal": 10,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Cyclonic Rift"
+   ],
+   "hash": "475fcbed792d",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 58,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Cyclonic Rift",
+    "power 58 of 100"
+   ]
+  },
+  "decks/creators/ar7126846-andrew-arna-kenner-d-skycaptain.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 0,
+    "draw": 15,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 12,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Cyclonic Rift"
+   ],
+   "hash": "191b5c52c904",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 60,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Cyclonic Rift",
+    "power 60 of 100"
+   ]
+  },
+  "decks/creators/ar7474194-jonathan-edward-kenway.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 1,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 9,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Gamble"
+   ],
+   "hash": "3d3d74d5d06e",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Gamble",
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar7717454-jimmy-wong-sam-loyal-attendant.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 1,
+    "draw": 13,
+    "fastMana": 2,
+    "ramp": 9,
+    "removal": 13,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Farewell",
+    "Teferi's Protection",
+    "Smothering Tithe",
+    "Ancient Tomb",
+    "Orcish Bowmasters"
+   ],
+   "hash": "91fa7d1e672d",
+   "label": "Bracket 4 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 79,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 7,
+   "unknown": [],
+   "why": [
+    "5 Game Changers: Farewell, Teferi's Protection, Smothering Tithe",
+    "power 79 of 100"
+   ]
+  },
+  "decks/creators/ar7754646-olivia-hazel-of-the-rootbloom.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 0,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 20,
+    "removal": 8,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Field of the Dead"
+   ],
+   "hash": "bedc6824e285",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Field of the Dead",
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar7778558-josh-lee-kwai-megatron-tyrant.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 2,
+    "ramp": 18,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Ancient Tomb",
+    "Jeska's Will",
+    "Smothering Tithe"
+   ],
+   "hash": "42cd3007b04b",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 64,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Ancient Tomb, Jeska's Will, Smothering Tithe",
+    "power 64 of 100"
+   ]
+  },
+  "decks/creators/ar8243987-joey-schultz-edh-skoa-embermage.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Orthion, Hero of Lavabrink",
+     "Terror of the Peaks"
+    ],
+    [
+     "Rionya, Fire Dancer",
+     "Terror of the Peaks"
+    ],
+    [
+     "Orthion, Hero of Lavabrink",
+     "Fanatic of Mogis"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 4.0,
+    "counters": 1,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 17,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "7432f381e71c",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 48,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Orthion, Hero of Lavabrink + Terror of the Peaks",
+    "power 48 of 100"
+   ]
+  },
+  "decks/creators/ar8376777-jimmy-wong-zimone-mystery-unraveler.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Kodama of the East Tree",
+     "Meloku the Clouded Mirror"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 4.2,
+    "counters": 1,
+    "draw": 11,
+    "fastMana": 0,
+    "ramp": 11,
+    "removal": 4,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "960c9482f67c",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 38,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Kodama of the East Tree + Meloku the Clouded Mirror",
+    "power 38 of 100"
+   ]
+  },
+  "decks/creators/ar8500075-josh-lee-kwai-niko-light-of-hope.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 2,
+    "draw": 18,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 5,
+    "tutors": 0,
+    "wipes": 2
+   },
+   "game_changers": [
+    "Teferi's Protection"
+   ],
+   "hash": "40e301100cc5",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "1 Game Changer: Teferi's Protection",
+    "power 56 of 100"
+   ]
+  },
+  "decks/creators/ar8975639-allie-zaxara-the-exemplary.dck": {
+   "bracket": 4,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.6,
+    "counters": 0,
+    "draw": 10,
+    "fastMana": 1,
+    "ramp": 20,
+    "removal": 2,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [
+    "Cyclonic Rift",
+    "Notion Thief",
+    "Rhystic Study",
+    "Seedborn Muse"
+   ],
+   "hash": "a013bcfac980",
+   "label": "Bracket 4 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 71,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 6,
+   "unknown": [],
+   "why": [
+    "4 Game Changers: Cyclonic Rift, Notion Thief, Rhystic Study",
+    "power 71 of 100"
+   ]
+  },
+  "decks/creators/ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 11,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "d4c2d30f1450",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 47 of 100"
+   ]
+  },
+  "decks/creators/ar913410-joey-schultz-edh-thalisse-reverent-medium.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 0,
+    "draw": 14,
+    "fastMana": 1,
+    "ramp": 12,
+    "removal": 8,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [
+    "Smothering Tithe",
+    "Field of the Dead",
+    "Teferi's Protection"
+   ],
+   "hash": "34b572a6da25",
+   "label": "Bracket 3 · Mid",
+   "level": "Mid",
+   "method": "manafold-1",
+   "power": 63,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 4,
+   "unknown": [],
+   "why": [
+    "3 Game Changers: Smothering Tithe, Field of the Dead, Teferi's Protection",
+    "power 63 of 100"
+   ]
+  },
+  "decks/creators/ar9539857-joey-schultz-edh-winter-cynical-opportunist.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 0,
+    "draw": 7,
+    "fastMana": 1,
+    "ramp": 18,
+    "removal": 5,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "33035ac7b0c6",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 47 of 100"
+   ]
+  },
+  "decks/creators/ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.7,
+    "counters": 0,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 6,
+    "removal": 4,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [
+    "Teferi's Protection",
+    "Smothering Tithe"
+   ],
+   "hash": "1fb1cdf94f9f",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 56,
+   "scored": "2026-11-28",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "2 Game Changers: Teferi's Protection, Smothering Tithe",
+    "power 56 of 100"
+   ]
+  },
   "decks/gauntlet-a/40k-necron-dynasties.dck": {
    "bracket": 2,
    "combos": [],
