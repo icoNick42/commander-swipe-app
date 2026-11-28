@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795900155,
+ "updated": 1795900817,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0726",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar7340540-riku-of-many-paths",
-    "ar4616610-raggadragga-goreguts-boss",
-    "ar3997-isperia-supreme-judge"
-   ],
-   "started": 1795899774
-  },
   {
    "job": "standing",
    "batch": "zurgo-0728",
@@ -27,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0728",
+   "batch": "zimone-0730",
    "test": "zimone",
    "opponents": [
-    "ar12497316-sergeant-john-benton",
-    "ar24691738-thrasios-triton-hero",
-    "ar11328492-ezio-auditore-da-firenze"
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar15821740-ognis-the-dragon-s-lash",
+    "ar7340540-riku-of-many-paths"
    ],
-   "started": 1795899794
+   "started": 1795900466
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0730",
+   "test": "nelly",
+   "opponents": [
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar15821740-ognis-the-dragon-s-lash",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795900657
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0730",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar15821740-ognis-the-dragon-s-lash",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795900666
+  }
+ ],
+ "games_today": 1384,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0728",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 53,
+   "t": 1795900466
   },
   {
    "job": "standing",
    "batch": "nelly-0728",
    "test": "nelly",
-   "opponents": [
-    "ar12497316-sergeant-john-benton",
-    "ar24691738-thrasios-triton-hero",
-    "ar11328492-ezio-auditore-da-firenze"
-   ],
-   "started": 1795900034
-  }
- ],
- "games_today": 1364,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0726",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar3997-isperia-supreme-judge",
-   "turns": 39,
-   "t": 1795899792
+   "game": 2,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795900466
   },
   {
    "job": "standing",
-   "batch": "zurgo-0726",
+   "batch": "nelly-0728",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar12497316-sergeant-john-benton",
+   "turns": 38,
+   "t": 1795900466
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0728",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795900466
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0730",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
+   "turns": 65,
+   "t": 1795900657
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0730",
    "test": "zurgo",
    "game": 2,
    "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 39,
-   "t": 1795899792
+   "turns": 60,
+   "t": 1795900657
   },
   {
    "job": "standing",
-   "batch": "zurgo-0726",
+   "batch": "zurgo-0730",
    "test": "zurgo",
    "game": 3,
    "winner": "zurgo",
-   "turns": 37,
-   "t": 1795899792
+   "turns": 44,
+   "t": 1795900657
   },
   {
    "job": "standing",
-   "batch": "zurgo-0726",
+   "batch": "zurgo-0730",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar3997-isperia-supreme-judge",
-   "turns": 55,
-   "t": 1795899792
+   "winner": "zurgo",
+   "turns": 50,
+   "t": 1795900657
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0724",
+   "batch": "tyvar-main-0728",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 29,
-   "t": 1795899794
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 47,
+   "t": 1795900666
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0724",
+   "batch": "tyvar-main-0728",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 48,
-   "t": 1795899794
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 52,
+   "t": 1795900666
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0724",
+   "batch": "tyvar-main-0728",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar3081449-marchesa-the-black-rose",
-   "turns": 39,
-   "t": 1795899794
+   "winner": "o-ar24691738-thrasios-triton-hero",
+   "turns": 46,
+   "t": 1795900666
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0724",
+   "batch": "tyvar-main-0728",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "tyvar-main",
-   "turns": 40,
-   "t": 1795899794
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0726",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 38,
-   "t": 1795900034
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0726",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar3997-isperia-supreme-judge",
-   "turns": 59,
-   "t": 1795900034
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0726",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4616610-raggadragga-goreguts-boss",
-   "turns": 45,
-   "t": 1795900034
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0726",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 42,
-   "t": 1795900034
+   "winner": "o-ar24691738-thrasios-triton-hero",
+   "turns": 49,
+   "t": 1795900666
   }
  ]
 }
