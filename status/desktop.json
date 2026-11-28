@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795909289,
+ "updated": 1795910009,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0754",
-   "test": "zimone",
+   "batch": "zurgo-0758",
+   "test": "zurgo",
    "opponents": [
-    "ar13557489-zidane-tantalus-thief",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-    "ar5280200-rachel-weeks-gylwain-casting-director"
+    "ar10253497-teysa-karlov",
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+    "ar11704604-gallia-of-the-endless-dance"
    ],
-   "started": 1795908681
+   "started": 1795909533
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0754",
+   "batch": "zimone-0758",
+   "test": "zimone",
+   "opponents": [
+    "ar10253497-teysa-karlov",
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+    "ar11704604-gallia-of-the-endless-dance"
+   ],
+   "started": 1795909549
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0758",
+   "test": "nelly",
+   "opponents": [
+    "ar10253497-teysa-karlov",
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+    "ar11704604-gallia-of-the-endless-dance"
+   ],
+   "started": 1795909855
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0758",
    "test": "tyvar-main",
    "opponents": [
-    "ar13557489-zidane-tantalus-thief",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-    "ar5280200-rachel-weeks-gylwain-casting-director"
+    "ar10253497-teysa-karlov",
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+    "ar11704604-gallia-of-the-endless-dance"
    ],
-   "started": 1795908819
+   "started": 1795909948
+  }
+ ],
+ "games_today": 1608,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0756",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-khc-elven-empire",
+   "turns": 38,
+   "t": 1795909549
   },
   {
    "job": "standing",
    "batch": "zurgo-0756",
    "test": "zurgo",
-   "opponents": [
-    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-    "m3c-graveyard-overdrive",
-    "khc-elven-empire"
-   ],
-   "started": 1795909171
+   "game": 2,
+   "winner": "o-m3c-graveyard-overdrive",
+   "turns": 81,
+   "t": 1795909549
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0756",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 26,
+   "t": 1795909549
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0756",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 41,
+   "t": 1795909549
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0756",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 38,
+   "t": 1795909855
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0756",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-khc-elven-empire",
+   "turns": 32,
+   "t": 1795909855
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0756",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-m3c-graveyard-overdrive",
+   "turns": 53,
+   "t": 1795909855
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0756",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-khc-elven-empire",
+   "turns": 41,
+   "t": 1795909855
   },
   {
    "job": "standing",
    "batch": "zimone-0756",
    "test": "zimone",
-   "opponents": [
-    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-    "m3c-graveyard-overdrive",
-    "khc-elven-empire"
-   ],
-   "started": 1795909228
-  }
- ],
- "games_today": 1584,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0752",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 38,
-   "t": 1795908819
+   "winner": "zimone",
+   "turns": 57,
+   "t": 1795909948
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0752",
-   "test": "tyvar-main",
+   "batch": "zimone-0756",
+   "test": "zimone",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 42,
-   "t": 1795908819
+   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
+   "turns": 67,
+   "t": 1795909948
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0752",
-   "test": "tyvar-main",
+   "batch": "zimone-0756",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-lcc-blood-rites",
-   "turns": 38,
-   "t": 1795908819
+   "winner": "o-khc-elven-empire",
+   "turns": 52,
+   "t": 1795909948
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0752",
-   "test": "tyvar-main",
+   "batch": "zimone-0756",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-lcc-blood-rites",
-   "turns": 43,
-   "t": 1795908819
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0754",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 36,
-   "t": 1795909171
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0754",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 41,
-   "t": 1795909171
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0754",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-   "turns": 45,
-   "t": 1795909171
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0754",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar5280200-rachel-weeks-gylwain-casting-director",
-   "turns": 42,
-   "t": 1795909171
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0754",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
    "turns": 49,
-   "t": 1795909228
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0754",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-   "turns": 50,
-   "t": 1795909228
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0754",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 32,
-   "t": 1795909228
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0754",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-   "turns": 36,
-   "t": 1795909228
+   "t": 1795909948
   }
  ]
 }
