@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795894075,
+ "updated": 1795894727,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0702",
+   "batch": "zurgo-0706",
    "test": "zurgo",
    "opponents": [
-    "blc-family-matters",
-    "c17-vampiric-bloodlust",
-    "ar11409740-hashaton-scarab-s-fist"
+    "blc-peace-offering",
+    "ar2829718-burakos-party-leader",
+    "ar11328492-ezio-auditore-da-firenze"
    ],
-   "started": 1795893472
+   "started": 1795894351
   },
   {
    "job": "standing",
-   "batch": "zimone-0702",
+   "batch": "zimone-0706",
    "test": "zimone",
    "opponents": [
-    "blc-family-matters",
-    "c17-vampiric-bloodlust",
-    "ar11409740-hashaton-scarab-s-fist"
+    "blc-peace-offering",
+    "ar2829718-burakos-party-leader",
+    "ar11328492-ezio-auditore-da-firenze"
    ],
-   "started": 1795893472
+   "started": 1795894413
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0706",
+   "test": "nelly",
+   "opponents": [
+    "blc-peace-offering",
+    "ar2829718-burakos-party-leader",
+    "ar11328492-ezio-auditore-da-firenze"
+   ],
+   "started": 1795894573
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0706",
+   "test": "tyvar-main",
+   "opponents": [
+    "blc-peace-offering",
+    "ar2829718-burakos-party-leader",
+    "ar11328492-ezio-auditore-da-firenze"
+   ],
+   "started": 1795894577
+  }
+ ],
+ "games_today": 1192,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0704",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1795894413
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0704",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 41,
+   "t": 1795894413
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0704",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 48,
+   "t": 1795894413
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0704",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 48,
+   "t": 1795894413
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0704",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-lcc-blood-rites",
+   "turns": 51,
+   "t": 1795894573
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0704",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 34,
+   "t": 1795894573
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0704",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 48,
+   "t": 1795894573
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0704",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 33,
+   "t": 1795894573
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0702",
    "test": "tyvar-main",
-   "opponents": [
-    "blc-family-matters",
-    "c17-vampiric-bloodlust",
-    "ar11409740-hashaton-scarab-s-fist"
-   ],
-   "started": 1795893728
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0704",
-   "test": "zurgo",
-   "opponents": [
-    "sld-goblin-storm",
-    "lcc-blood-rites",
-    "fdc-calling-all-angels"
-   ],
-   "started": 1795893864
-  }
- ],
- "games_today": 1164,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0696",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 57,
-   "t": 1795893406
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0696",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 67,
-   "t": 1795893406
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0696",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 47,
-   "t": 1795893406
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0696",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 40,
-   "t": 1795893406
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0700",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-otc-grand-larceny",
-   "turns": 55,
-   "t": 1795893728
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0700",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 54,
-   "t": 1795893728
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0700",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 51,
-   "t": 1795893728
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0700",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 55,
-   "t": 1795893728
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0702",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795893864
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0702",
-   "test": "nelly",
-   "game": 2,
    "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 37,
-   "t": 1795893864
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0702",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
    "turns": 35,
-   "t": 1795893864
+   "t": 1795894577
   },
   {
    "job": "standing",
-   "batch": "nelly-0702",
-   "test": "nelly",
+   "batch": "tyvar-main-0702",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-blc-family-matters",
+   "turns": 39,
+   "t": 1795894577
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0702",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 44,
+   "t": 1795894577
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0702",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "nelly",
-   "turns": 20,
-   "t": 1795893864
+   "winner": "o-c17-vampiric-bloodlust",
+   "turns": 45,
+   "t": 1795894577
   }
  ]
 }
