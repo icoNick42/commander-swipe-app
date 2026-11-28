@@ -1,151 +1,151 @@
 {
  "machine": "laptop",
- "updated": 1795891531,
+ "updated": 1795892313,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0427",
+   "batch": "tyvar-main-0431",
    "test": "tyvar-main",
    "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar24191872-krile-baldesion",
-    "ar7877447-gonti-canny-acquisitor"
+    "ar1784107-rootha-mercurial-artist",
+    "afc-draconic-rage",
+    "nec-buckle-up"
    ],
-   "started": 1795890912
+   "started": 1795892081
   },
   {
    "job": "standing",
-   "batch": "zimone-0429",
+   "batch": "zurgo-0433",
+   "test": "zurgo",
+   "opponents": [
+    "fic-scions-spellcraft",
+    "dsc-endless-punishment",
+    "ar14875868-ragost-deft-gastronaut"
+   ],
+   "started": 1795892190
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0433",
    "test": "zimone",
    "opponents": [
-    "ar4747444-lord-of-the-nazg-l",
-    "ar13109232-cecil-dark-knight",
-    "ar15821740-ognis-the-dragon-s-lash"
+    "fic-scions-spellcraft",
+    "dsc-endless-punishment",
+    "ar14875868-ragost-deft-gastronaut"
    ],
-   "started": 1795891288
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0429",
-   "test": "nelly",
-   "opponents": [
-    "ar4747444-lord-of-the-nazg-l",
-    "ar13109232-cecil-dark-knight",
-    "ar15821740-ognis-the-dragon-s-lash"
-   ],
-   "started": 1795891441
+   "started": 1795892193
   }
  ],
- "games_today": 928,
+ "games_today": 956,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0425",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 48,
-   "t": 1795891022
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0425",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 36,
-   "t": 1795891022
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0425",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 57,
-   "t": 1795891022
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0425",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 58,
-   "t": 1795891022
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0429",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4747444-lord-of-the-nazg-l",
-   "turns": 42,
-   "t": 1795891290
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0429",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar13109232-cecil-dark-knight",
-   "turns": 48,
-   "t": 1795891290
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0429",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13109232-cecil-dark-knight",
-   "turns": 48,
-   "t": 1795891290
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0429",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar15821740-ognis-the-dragon-s-lash",
-   "turns": 42,
-   "t": 1795891290
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0427",
+   "batch": "zimone-0431",
    "test": "zimone",
    "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 53,
-   "t": 1795891442
+   "winner": "zimone",
+   "turns": 49,
+   "t": 1795892082
   },
   {
    "job": "standing",
-   "batch": "zimone-0427",
+   "batch": "zimone-0431",
    "test": "zimone",
    "game": 2,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 37,
-   "t": 1795891442
+   "winner": "zimone",
+   "turns": 71,
+   "t": 1795892082
   },
   {
    "job": "standing",
-   "batch": "zimone-0427",
+   "batch": "zimone-0431",
    "test": "zimone",
    "game": 3,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 41,
-   "t": 1795891442
+   "winner": "zimone",
+   "turns": 63,
+   "t": 1795892082
   },
   {
    "job": "standing",
-   "batch": "zimone-0427",
+   "batch": "zimone-0431",
    "test": "zimone",
    "game": 4,
    "winner": "zimone",
-   "turns": 55,
-   "t": 1795891442
+   "turns": 37,
+   "t": 1795892082
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0429",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4747444-lord-of-the-nazg-l",
+   "turns": 53,
+   "t": 1795892192
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0429",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4747444-lord-of-the-nazg-l",
+   "turns": 39,
+   "t": 1795892192
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0429",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 42,
+   "t": 1795892192
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0429",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4747444-lord-of-the-nazg-l",
+   "turns": 31,
+   "t": 1795892192
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0431",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-afc-draconic-rage",
+   "turns": 49,
+   "t": 1795892194
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0431",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-afc-draconic-rage",
+   "turns": 47,
+   "t": 1795892194
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0431",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar1784107-rootha-mercurial-artist",
+   "turns": 43,
+   "t": 1795892194
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0431",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-afc-draconic-rage",
+   "turns": 35,
+   "t": 1795892194
   }
  ]
 }
