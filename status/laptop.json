@@ -1,31 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795900307,
+ "updated": 1795900522,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0451",
-   "test": "tyvar-main",
-   "opponents": [
-    "khc-elven-empire",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "eoc-world-shaper"
-   ],
-   "started": 1795899309
-  }
- ],
- "games_today": 1116,
+ "running": [],
+ "games_today": 1117,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0451",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 44,
-   "t": 1795899310
-  },
   {
    "job": "standing",
    "batch": "nelly-0451",
@@ -124,6 +103,15 @@
    "winner": "o-ar16113205-anti-venom-horrifying-healer",
    "turns": 44,
    "t": 1795900098
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0451",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 47,
+   "t": 1795900482
   }
  ]
 }
