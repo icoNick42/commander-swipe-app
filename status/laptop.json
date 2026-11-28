@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795883242,
+ "updated": 1795884642,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0413",
-   "test": "zurgo",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "ar17183253-iroh-tea-master",
-    "ar22665531-bilbo-birthday-celebrant"
-   ],
-   "started": 1795882309
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0413",
-   "test": "zimone",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "ar17183253-iroh-tea-master",
-    "ar22665531-bilbo-birthday-celebrant"
-   ],
-   "started": 1795882337
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0413",
@@ -35,82 +13,32 @@
     "ar22665531-bilbo-birthday-celebrant"
    ],
    "started": 1795882821
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0415",
+   "test": "zurgo",
+   "opponents": [
+    "ar8086748-kudo-king-among-bears",
+    "ar1784107-rootha-mercurial-artist",
+    "ar16113205-anti-venom-horrifying-healer"
+   ],
+   "started": 1795884047
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0415",
+   "test": "zimone",
+   "opponents": [
+    "ar8086748-kudo-king-among-bears",
+    "ar1784107-rootha-mercurial-artist",
+    "ar16113205-anti-venom-horrifying-healer"
+   ],
+   "started": 1795884522
   }
  ],
- "games_today": 804,
+ "games_today": 812,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0411",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 52,
-   "t": 1795882338
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0411",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 82,
-   "t": 1795882338
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0411",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 53,
-   "t": 1795882338
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0411",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar24691738-thrasios-triton-hero",
-   "turns": 50,
-   "t": 1795882338
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0411",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar1784107-rootha-mercurial-artist",
-   "turns": 40,
-   "t": 1795882428
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0411",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 47,
-   "t": 1795882428
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0411",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 72,
-   "t": 1795882428
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0411",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-cmm-planeswalker-party",
-   "turns": 55,
-   "t": 1795882428
-  },
   {
    "job": "standing",
    "batch": "nelly-0413",
@@ -146,6 +74,78 @@
    "winner": "o-ar17183253-iroh-tea-master",
    "turns": 36,
    "t": 1795882822
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0413",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 50,
+   "t": 1795884048
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0413",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 41,
+   "t": 1795884048
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0413",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 52,
+   "t": 1795884048
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0413",
+   "test": "zimone",
+   "game": 4,
+   "winner": null,
+   "turns": 40,
+   "t": 1795884048
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0413",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 41,
+   "t": 1795884524
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0413",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 32,
+   "t": 1795884524
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0413",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 36,
+   "t": 1795884524
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0413",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar22665531-bilbo-birthday-celebrant",
+   "turns": 35,
+   "t": 1795884524
   }
  ]
 }
