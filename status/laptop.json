@@ -1,8 +1,42 @@
 {
  "machine": "laptop",
- "updated": 1795889305,
+ "updated": 1795889992,
  "workers": 3,
- "running": [],
+ "running": [
+  {
+   "job": "standing",
+   "batch": "nelly-0425",
+   "test": "nelly",
+   "opponents": [
+    "ar7877447-gonti-canny-acquisitor",
+    "ar16187838-katara-water-tribe-s-hope",
+    "tdc-abzan-armor"
+   ],
+   "started": 1795889391
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0425",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar7877447-gonti-canny-acquisitor",
+    "ar16187838-katara-water-tribe-s-hope",
+    "tdc-abzan-armor"
+   ],
+   "started": 1795889391
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0427",
+   "test": "zurgo",
+   "opponents": [
+    "brc-urza-s-iron-alliance",
+    "ar24191872-krile-baldesion",
+    "ar7877447-gonti-canny-acquisitor"
+   ],
+   "started": 1795889391
+  }
+ ],
  "games_today": 904,
  "recent": [
   {
