@@ -1,151 +1,140 @@
 {
  "machine": "laptop",
- "updated": 1795905318,
+ "updated": 1795906098,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0463",
-   "test": "zimone",
+   "batch": "zurgo-0469",
+   "test": "zurgo",
    "opponents": [
-    "ar3689944-vohar-vodalian-desecrator",
-    "ar8127150-edward-kenway",
-    "sld-goblin-storm"
+    "ar3081449-marchesa-the-black-rose",
+    "fic-scions-spellcraft",
+    "dsc-death-toll"
    ],
-   "started": 1795904130
+   "started": 1795905818
   },
   {
    "job": "standing",
-   "batch": "zimone-0465",
+   "batch": "zimone-0469",
    "test": "zimone",
    "opponents": [
-    "dsc-endless-punishment",
-    "ar171880-sidisi-brood-tyrant",
-    "ar4747444-lord-of-the-nazg-l"
+    "ar3081449-marchesa-the-black-rose",
+    "fic-scions-spellcraft",
+    "dsc-death-toll"
    ],
-   "started": 1795905009
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0465",
-   "test": "nelly",
-   "opponents": [
-    "dsc-endless-punishment",
-    "ar171880-sidisi-brood-tyrant",
-    "ar4747444-lord-of-the-nazg-l"
-   ],
-   "started": 1795905227
+   "started": 1795906072
   }
  ],
- "games_today": 1213,
+ "games_today": 1245,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0461",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 49,
-   "t": 1795904820
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0461",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4675341-ghave-guru-of-spores",
-   "turns": 34,
-   "t": 1795904820
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0461",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 65,
-   "t": 1795904820
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0461",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar9525620-atraxa-grand-unifier",
-   "turns": 49,
-   "t": 1795904820
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0465",
+   "batch": "zurgo-0467",
    "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 39,
+   "t": 1795905820
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0467",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 34,
+   "t": 1795905820
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0467",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 39,
+   "t": 1795905820
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0467",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 32,
+   "t": 1795905820
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0467",
+   "test": "nelly",
    "game": 1,
    "winner": "o-dsc-endless-punishment",
-   "turns": 38,
-   "t": 1795905010
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0465",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4747444-lord-of-the-nazg-l",
-   "turns": 43,
-   "t": 1795905010
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0465",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 44,
-   "t": 1795905010
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0465",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
    "turns": 36,
-   "t": 1795905010
+   "t": 1795906074
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0463",
+   "batch": "nelly-0467",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 30,
+   "t": 1795906074
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0467",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 44,
+   "t": 1795906074
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0467",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-dsc-endless-punishment",
+   "turns": 41,
+   "t": 1795906074
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0467",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar8127150-edward-kenway",
-   "turns": 45,
-   "t": 1795905228
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 32,
+   "t": 1795906100
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0463",
+   "batch": "tyvar-main-0467",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 37,
-   "t": 1795905228
+   "winner": "o-ar2999284-rasaad-yn-bashir",
+   "turns": 39,
+   "t": 1795906100
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0463",
+   "batch": "tyvar-main-0467",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar3689944-vohar-vodalian-desecrator",
-   "turns": 38,
-   "t": 1795905228
+   "winner": "o-dsc-endless-punishment",
+   "turns": 31,
+   "t": 1795906100
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0463",
+   "batch": "tyvar-main-0467",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar3689944-vohar-vodalian-desecrator",
-   "turns": 31,
-   "t": 1795905228
+   "winner": "o-dsc-endless-punishment",
+   "turns": 43,
+   "t": 1795906100
   }
  ]
 }
