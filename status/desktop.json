@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795924787,
+ "updated": 1795925451,
  "workers": 4,
  "running": [
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0012",
-   "test": "nelly",
+   "batch": "zimone-0016",
+   "test": "zimone",
    "opponents": [
-    "ar1827191-grothama-all-devouring",
-    "ar24359371-inga-and-esika",
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers"
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar4616610-raggadragga-goreguts-boss"
    ],
-   "started": 1795923489
+   "started": 1795925175
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0014",
+   "batch": "tyvar-main-0016",
    "test": "tyvar-main",
    "opponents": [
-    "ar20846381-kess-dissident-mage",
-    "ar8243987-joey-schultz-edh-skoa-embermage",
-    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch"
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar4616610-raggadragga-goreguts-boss"
    ],
-   "started": 1795924587
+   "started": 1795925312
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0015",
+   "batch": "zurgo-0017",
    "test": "zurgo",
    "opponents": [
-    "afc-aura-of-courage",
-    "ar7817483-sauron-the-dark-lord",
-    "ar14687174-oskar-rubbish-reclaimer"
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar4616632-ukkima-stalking-shadow",
+    "ar24191872-krile-baldesion"
    ],
-   "started": 1795924730
+   "started": 1795925335
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0015",
+   "batch": "nelly-0017",
    "test": "nelly",
    "opponents": [
-    "afc-aura-of-courage",
-    "ar7817483-sauron-the-dark-lord",
-    "ar14687174-oskar-rubbish-reclaimer"
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar4616632-ukkima-stalking-shadow",
+    "ar24191872-krile-baldesion"
    ],
-   "started": 1795924756
+   "started": 1795925390
   }
  ],
- "games_today": 1964,
+ "games_today": 1996,
  "recent": [
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0012",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 45,
-   "t": 1795924587
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0012",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 36,
-   "t": 1795924587
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0012",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 40,
-   "t": 1795924587
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0012",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 40,
-   "t": 1795924587
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0014",
+   "batch": "nelly-0016",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 35,
-   "t": 1795924730
+   "winner": null,
+   "turns": 34,
+   "t": 1795925312
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0014",
+   "batch": "nelly-0016",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-   "turns": 44,
-   "t": 1795924730
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0014",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 54,
-   "t": 1795924730
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0014",
-   "test": "nelly",
-   "game": 4,
    "winner": "nelly",
-   "turns": 29,
-   "t": 1795924730
+   "turns": 39,
+   "t": 1795925312
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0014",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 35,
-   "t": 1795924756
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0014",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 47,
-   "t": 1795924756
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0014",
-   "test": "zimone",
+   "batch": "nelly-0016",
+   "test": "nelly",
    "game": 3,
-   "winner": "zimone",
-   "turns": 52,
-   "t": 1795924756
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 30,
+   "t": 1795925312
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0014",
-   "test": "zimone",
+   "batch": "nelly-0016",
+   "test": "nelly",
    "game": 4,
-   "winner": "zimone",
-   "turns": 45,
-   "t": 1795924756
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 32,
+   "t": 1795925312
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0015",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 65,
+   "t": 1795925335
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0015",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar7817483-sauron-the-dark-lord",
+   "turns": 63,
+   "t": 1795925335
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0015",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 68,
+   "t": 1795925335
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0015",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
+   "turns": 51,
+   "t": 1795925335
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0016",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 56,
+   "t": 1795925390
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0016",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 39,
+   "t": 1795925390
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0016",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4616610-raggadragga-goreguts-boss",
+   "turns": 53,
+   "t": 1795925390
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0016",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 23,
+   "t": 1795925390
   }
  ]
 }
