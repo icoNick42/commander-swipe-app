@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795914459,
+ "updated": 1795915238,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0766",
-   "test": "zurgo",
-   "opponents": [
-    "ar4663862-ladee-danger-ezuri-claw-of-progress",
-    "khc-elven-empire",
-    "ar5444936-kynaios-and-tiro-of-meletis"
-   ],
-   "started": 1795913351
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0768",
-   "test": "zimone",
-   "opponents": [
-    "ar539230-sephara-sky-s-blade",
-    "ar4749224-jacob-sauron-the-dark-lord",
-    "ar6384788-feather-the-redeemed"
-   ],
-   "started": 1795914322
-  },
   {
    "job": "standing",
    "batch": "nelly-0768",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0768",
-   "test": "tyvar-main",
+   "batch": "zurgo-0770",
+   "test": "zurgo",
    "opponents": [
-    "ar539230-sephara-sky-s-blade",
-    "ar4749224-jacob-sauron-the-dark-lord",
-    "ar6384788-feather-the-redeemed"
+    "ar5336983-gallia-of-the-endless-dance",
+    "ar6138800-arin-voja-jaws-of-the-conclave",
+    "cmm-sliver-swarm"
    ],
-   "started": 1795914428
+   "started": 1795914695
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0770",
+   "test": "zimone",
+   "opponents": [
+    "ar5336983-gallia-of-the-endless-dance",
+    "ar6138800-arin-voja-jaws-of-the-conclave",
+    "cmm-sliver-swarm"
+   ],
+   "started": 1795914869
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0770",
+   "test": "nelly",
+   "opponents": [
+    "ar5336983-gallia-of-the-endless-dance",
+    "ar6138800-arin-voja-jaws-of-the-conclave",
+    "cmm-sliver-swarm"
+   ],
+   "started": 1795914877
   }
  ],
- "games_today": 1688,
+ "games_today": 1700,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0768",
-   "test": "zurgo",
+   "batch": "tyvar-main-0768",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar539230-sephara-sky-s-blade",
-   "turns": 38,
-   "t": 1795914322
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 42,
+   "t": 1795914695
   },
   {
    "job": "standing",
-   "batch": "zurgo-0768",
-   "test": "zurgo",
+   "batch": "tyvar-main-0768",
+   "test": "tyvar-main",
    "game": 2,
    "winner": "o-ar539230-sephara-sky-s-blade",
-   "turns": 38,
-   "t": 1795914322
+   "turns": 45,
+   "t": 1795914695
   },
   {
    "job": "standing",
-   "batch": "zurgo-0768",
-   "test": "zurgo",
+   "batch": "tyvar-main-0768",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 45,
-   "t": 1795914322
+   "turns": 29,
+   "t": 1795914695
   },
   {
    "job": "standing",
-   "batch": "zurgo-0768",
-   "test": "zurgo",
+   "batch": "tyvar-main-0768",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar539230-sephara-sky-s-blade",
-   "turns": 39,
-   "t": 1795914322
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0766",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 39,
-   "t": 1795914350
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0766",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 40,
-   "t": 1795914350
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0766",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
-   "turns": 25,
-   "t": 1795914350
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0766",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
-   "turns": 36,
-   "t": 1795914350
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0766",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 36,
-   "t": 1795914428
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0766",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
    "turns": 50,
-   "t": 1795914428
+   "t": 1795914695
   },
   {
    "job": "standing",
-   "batch": "nelly-0766",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 41,
-   "t": 1795914428
+   "batch": "zurgo-0766",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 38,
+   "t": 1795914869
   },
   {
    "job": "standing",
-   "batch": "nelly-0766",
-   "test": "nelly",
-   "game": 4,
+   "batch": "zurgo-0766",
+   "test": "zurgo",
+   "game": 2,
    "winner": "o-khc-elven-empire",
-   "turns": 43,
-   "t": 1795914428
+   "turns": 42,
+   "t": 1795914869
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0766",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 46,
+   "t": 1795914869
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0766",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 47,
+   "t": 1795914869
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0768",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "turns": 52,
+   "t": 1795914877
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0768",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 34,
+   "t": 1795914877
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0768",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar539230-sephara-sky-s-blade",
+   "turns": 57,
+   "t": 1795914877
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0768",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar539230-sephara-sky-s-blade",
+   "turns": 46,
+   "t": 1795914877
   }
  ]
 }
