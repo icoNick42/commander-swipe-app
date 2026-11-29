@@ -1,82 +1,55 @@
 {
  "machine": "desktop",
- "updated": 1795954186,
+ "updated": 1795954823,
  "workers": 4,
- "running": [],
- "games_today": 568,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0796",
+   "test": "tyvar-main",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar4675341-ghave-guru-of-spores",
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
+   ],
+   "started": 1795954213
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0798",
+   "test": "zurgo",
+   "opponents": [
+    "ar3127766-nadaar-selfless-paladin",
+    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
+    "ar23016151-rachel-weeks-radagast-of-rhosgobel"
+   ],
+   "started": 1795954213
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0798",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar3127766-nadaar-selfless-paladin",
+    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
+    "ar23016151-rachel-weeks-radagast-of-rhosgobel"
+   ],
+   "started": 1795954615
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0800",
+   "test": "zurgo",
+   "opponents": [
+    "ar11302041-saheeli-radiant-creator",
+    "ar4753440-anje-falkenrath",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+   ],
+   "started": 1795954733
+  }
+ ],
+ "games_today": 576,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0796",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 52,
-   "t": 1795953002
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0796",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 46,
-   "t": 1795953002
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0796",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 32,
-   "t": 1795953002
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0796",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 30,
-   "t": 1795953002
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0796",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 57,
-   "t": 1795954116
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0796",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 65,
-   "t": 1795954116
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0796",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 52,
-   "t": 1795954116
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0796",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 46,
-   "t": 1795954116
-  },
   {
    "job": "standing",
    "batch": "zimone-0796",
@@ -112,6 +85,78 @@
    "winner": "o-cmm-eldrazi-unbound",
    "turns": 44,
    "t": 1795954181
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0798",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 56,
+   "t": 1795954615
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0798",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 46,
+   "t": 1795954615
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0798",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 41,
+   "t": 1795954615
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0798",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 39,
+   "t": 1795954615
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0798",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 37,
+   "t": 1795954733
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0798",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 25,
+   "t": 1795954733
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0798",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar3127766-nadaar-selfless-paladin",
+   "turns": 58,
+   "t": 1795954733
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0798",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795954733
   }
  ]
 }
