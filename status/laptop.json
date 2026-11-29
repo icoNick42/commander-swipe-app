@@ -1,163 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1795984047,
+ "updated": 1795984469,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 691,
+ "recent": [
   {
    "job": "standing",
    "batch": "tyvar-main-0611",
    "test": "tyvar-main",
-   "opponents": [
-    "otc-grand-larceny",
-    "nec-buckle-up",
-    "brc-urza-s-iron-alliance"
-   ],
-   "started": 1795983672
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0613",
-   "test": "zurgo",
-   "opponents": [
-    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-    "ar6384788-feather-the-redeemed",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795983684
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0613",
-   "test": "zimone",
-   "opponents": [
-    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-    "ar6384788-feather-the-redeemed",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795983926
-  }
- ],
- "games_today": 671,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0611",
-   "test": "zurgo",
    "game": 1,
-   "winner": "o-nec-buckle-up",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795983672
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795984296
   },
   {
    "job": "standing",
-   "batch": "zurgo-0611",
-   "test": "zurgo",
+   "batch": "tyvar-main-0611",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795983672
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795984296
   },
   {
    "job": "standing",
-   "batch": "zurgo-0611",
-   "test": "zurgo",
+   "batch": "tyvar-main-0611",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 48,
+   "turns": 41,
    "rounds": 13,
-   "t": 1795983672
+   "t": 1795984296
   },
   {
    "job": "standing",
-   "batch": "zurgo-0611",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 63,
-   "rounds": 17,
-   "t": 1795983672
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0609",
+   "batch": "tyvar-main-0611",
    "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795984296
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0613",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar14729702-inspirit-flagship-vessel",
-   "turns": 43,
-   "rounds": 14,
-   "t": 1795983686
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0609",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
-   "turns": 35,
-   "rounds": 11,
-   "t": 1795983686
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0609",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 42,
-   "rounds": 13,
-   "t": 1795983686
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0609",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+   "winner": "nelly",
    "turns": 39,
-   "rounds": 11,
-   "t": 1795983686
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0611",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795983928
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0611",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795983928
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0611",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-nec-buckle-up",
-   "turns": 40,
    "rounds": 12,
-   "t": 1795983928
+   "t": 1795984370
   },
   {
    "job": "standing",
-   "batch": "nelly-0611",
+   "batch": "nelly-0613",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 30,
+   "rounds": 9,
+   "t": 1795984370
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0613",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 49,
+   "rounds": 13,
+   "t": 1795984370
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0613",
    "test": "nelly",
    "game": 4,
    "winner": "nelly",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795984370
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0613",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795984470
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0613",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795984470
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0613",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar6384788-feather-the-redeemed",
    "turns": 39,
    "rounds": 11,
-   "t": 1795983928
+   "t": 1795984470
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0613",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 56,
+   "rounds": 16,
+   "t": 1795984470
   }
  ]
 }
