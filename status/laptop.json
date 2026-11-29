@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795916932,
+ "updated": 1795917559,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0491",
-   "test": "zimone",
-   "opponents": [
-    "ar4811306-matt-morgan-edhr-the-council-of-four",
-    "ar4664217-taalia-arcades-the-strategist",
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
-   ],
-   "started": 1795916017
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0491",
@@ -24,90 +13,32 @@
     "ar6146057-jimmy-wong-mirko-obsessive-theorist"
    ],
    "started": 1795916909
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0493",
+   "test": "zimone",
+   "opponents": [
+    "ar4616610-raggadragga-goreguts-boss",
+    "ar6540840-mia-edgar-markov",
+    "ar24359371-inga-and-esika"
+   ],
+   "started": 1795917023
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0493",
+   "test": "nelly",
+   "opponents": [
+    "ar4616610-raggadragga-goreguts-boss",
+    "ar6540840-mia-edgar-markov",
+    "ar24359371-inga-and-esika"
+   ],
+   "started": 1795917408
   }
  ],
- "games_today": 1429,
+ "games_today": 1437,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0489",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 50,
-   "rounds": 17,
-   "t": 1795916158
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0489",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795916158
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0489",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 35,
-   "rounds": 11,
-   "t": 1795916158
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0489",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795916158
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0491",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795916910
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0491",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 27,
-   "rounds": 7,
-   "t": 1795916910
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0491",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795916910
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0491",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 72,
-   "rounds": 20,
-   "t": 1795916910
-  },
   {
    "job": "standing",
    "batch": "nelly-0491",
@@ -147,6 +78,86 @@
    "turns": 43,
    "rounds": 12,
    "t": 1795916932
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0491",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 71,
+   "rounds": 20,
+   "t": 1795917024
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0491",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 77,
+   "rounds": 22,
+   "t": 1795917024
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0491",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4664217-taalia-arcades-the-strategist",
+   "turns": 67,
+   "rounds": 21,
+   "t": 1795917024
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0491",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 62,
+   "rounds": 17,
+   "t": 1795917024
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0493",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795917410
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0493",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 46,
+   "rounds": 12,
+   "t": 1795917410
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0493",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795917410
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0493",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795917410
   }
  ]
 }
