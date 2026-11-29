@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795946309,
+ "updated": 1795946957,
  "workers": 4,
  "running": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "opponents": [
-    "c20-arcane-maelstrom",
-    "ar171880-sidisi-brood-tyrant",
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
-   ],
-   "started": 1795945692
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0024",
-   "test": "zurgo",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar13631413-the-command-zone-chatterfang-squirrel-general",
-    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
-   ],
-   "started": 1795945888
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0024",
-   "test": "nelly",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar13631413-the-command-zone-chatterfang-squirrel-general",
-    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
-   ],
-   "started": 1795945994
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "zimone-0024",
@@ -48,115 +15,115 @@
    "started": 1795946189
   }
  ],
- "games_today": 356,
+ "games_today": 372,
  "recent": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0023",
-   "test": "nelly",
+   "batch": "zurgo-0023",
+   "test": "zurgo",
    "game": 1,
-   "winner": "nelly",
-   "turns": 31,
-   "t": 1795945888
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 56,
+   "t": 1795946479
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0023",
-   "test": "nelly",
+   "batch": "zurgo-0023",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 33,
-   "t": 1795945888
+   "winner": "zurgo",
+   "turns": 52,
+   "t": 1795946479
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0023",
-   "test": "nelly",
+   "batch": "zurgo-0023",
+   "test": "zurgo",
    "game": 3,
-   "winner": "nelly",
-   "turns": 32,
-   "t": 1795945888
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 44,
+   "t": 1795946479
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0023",
-   "test": "nelly",
+   "batch": "zurgo-0023",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
+   "turns": 44,
+   "t": 1795946479
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0024",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 51,
+   "t": 1795946607
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0024",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
    "turns": 39,
-   "t": 1795945888
+   "t": 1795946607
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0023",
+   "batch": "zurgo-0024",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 55,
+   "t": 1795946607
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0024",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 42,
+   "t": 1795946607
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0024",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 38,
-   "t": 1795945994
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 25,
+   "t": 1795946747
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0023",
+   "batch": "tyvar-main-0024",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 34,
-   "t": 1795945994
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0023",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 49,
-   "t": 1795945994
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0023",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 33,
-   "t": 1795945994
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0023",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 41,
-   "t": 1795946189
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0023",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 34,
-   "t": 1795946189
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0023",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 37,
-   "t": 1795946189
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0023",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
    "turns": 38,
-   "t": 1795946189
+   "t": 1795946747
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0024",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 43,
+   "t": 1795946747
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0024",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 44,
+   "t": 1795946747
   }
  ]
 }
