@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795913283,
+ "updated": 1795913931,
  "workers": 3,
  "running": [
   {
@@ -16,148 +16,148 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0479",
+   "batch": "tyvar-main-0483",
    "test": "tyvar-main",
    "opponents": [
-    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar3081449-marchesa-the-black-rose"
+    "ar5840236-samut-vizier-of-naktamun",
+    "afc-draconic-rage",
+    "ar5944521-ugl-k-of-the-white-hand"
    ],
-   "started": 1795912041
+   "started": 1795913749
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0481",
-   "test": "tyvar-main",
+   "batch": "zurgo-0485",
+   "test": "zurgo",
    "opponents": [
-    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
-    "ar4664130-rachel-weeks-dihada-binder-of-wills",
-    "fic-scions-spellcraft"
+    "ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+    "ar24662123-the-command-zone-thranduil-the-elvenking",
+    "ar1605459-dana-roach-edhre-esior-wardwing-familiar"
    ],
-   "started": 1795913073
+   "started": 1795913811
   }
  ],
- "games_today": 1345,
+ "games_today": 1365,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0481",
+   "batch": "zurgo-0483",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 32,
+   "winner": "zurgo",
+   "turns": 37,
    "rounds": 10,
-   "t": 1795912314
+   "t": 1795913614
   },
   {
    "job": "standing",
-   "batch": "zurgo-0481",
+   "batch": "zurgo-0483",
    "test": "zurgo",
    "game": 2,
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795913614
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0483",
+   "test": "zurgo",
+   "game": 3,
    "winner": "zurgo",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795913614
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0483",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795913614
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0483",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795913750
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0483",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-afc-draconic-rage",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795913750
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0483",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
    "turns": 49,
    "rounds": 14,
-   "t": 1795912314
+   "t": 1795913750
   },
   {
    "job": "standing",
-   "batch": "zurgo-0481",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795912314
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0481",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795912314
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0481",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795912884
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0481",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 52,
-   "rounds": 14,
-   "t": 1795912884
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0481",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795912884
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0481",
+   "batch": "zimone-0483",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
    "turns": 46,
    "rounds": 13,
-   "t": 1795912884
+   "t": 1795913750
   },
   {
    "job": "standing",
-   "batch": "nelly-0481",
+   "batch": "nelly-0483",
    "test": "nelly",
    "game": 1,
    "winner": "nelly",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795913074
+   "turns": 25,
+   "rounds": 7,
+   "t": 1795913812
   },
   {
    "job": "standing",
-   "batch": "nelly-0481",
+   "batch": "nelly-0483",
    "test": "nelly",
    "game": 2,
    "winner": "nelly",
-   "turns": 33,
+   "turns": 34,
    "rounds": 9,
-   "t": 1795913074
+   "t": 1795913812
   },
   {
    "job": "standing",
-   "batch": "nelly-0481",
+   "batch": "nelly-0483",
    "test": "nelly",
    "game": 3,
    "winner": "nelly",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795913074
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795913812
   },
   {
    "job": "standing",
-   "batch": "nelly-0481",
+   "batch": "nelly-0483",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 35,
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
+   "turns": 34,
    "rounds": 10,
-   "t": 1795913074
+   "t": 1795913812
   }
  ]
 }
