@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795990807,
+ "updated": 1795991459,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "nelly-0625",
-   "test": "nelly",
-   "opponents": [
-    "ar6384788-feather-the-redeemed",
-    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
-   ],
-   "started": 1795989917
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0625",
+   "batch": "tyvar-main-0627",
    "test": "tyvar-main",
-   "opponents": [
-    "ar6384788-feather-the-redeemed",
-    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
-   ],
-   "started": 1795989949
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0627",
-   "test": "zurgo",
    "opponents": [
     "ar13074677-joey-schultz-edh-cid-timeless-artificer",
     "ar3081449-marchesa-the-black-rose",
     "ar4036-yennett-cryptic-sovereign"
    ],
-   "started": 1795990652
+   "started": 1795991246
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0629",
+   "test": "zurgo",
+   "opponents": [
+    "ar2829718-burakos-party-leader",
+    "ar14414826-hearthhull-the-worldseed",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
+   ],
+   "started": 1795991333
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0629",
+   "test": "zimone",
+   "opponents": [
+    "ar2829718-burakos-party-leader",
+    "ar14414826-hearthhull-the-worldseed",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
+   ],
+   "started": 1795991398
   }
  ],
- "games_today": 779,
+ "games_today": 797,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0625",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795989916
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0625",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795989916
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0625",
-   "test": "zurgo",
+   "batch": "nelly-0625",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-   "turns": 47,
-   "rounds": 14,
-   "t": 1795989916
+   "winner": "nelly",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795990980
   },
   {
    "job": "standing",
-   "batch": "zurgo-0625",
-   "test": "zurgo",
+   "batch": "nelly-0625",
+   "test": "nelly",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 46,
-   "rounds": 14,
-   "t": 1795989916
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795990980
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0623",
+   "batch": "tyvar-main-0625",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-cmr-arm-for-battle",
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795991248
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0625",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795991248
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0627",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar3081449-marchesa-the-black-rose",
+   "turns": 33,
+   "rounds": 11,
+   "t": 1795991334
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0627",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 43,
+   "rounds": 14,
+   "t": 1795991334
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0627",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
    "turns": 44,
    "rounds": 12,
-   "t": 1795989950
+   "t": 1795991334
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0623",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 63,
-   "rounds": 18,
-   "t": 1795989950
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0623",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795989950
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0623",
-   "test": "tyvar-main",
+   "batch": "nelly-0627",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 52,
-   "rounds": 15,
-   "t": 1795989950
+   "winner": "nelly",
+   "turns": 28,
+   "rounds": 8,
+   "t": 1795991334
   },
   {
    "job": "standing",
-   "batch": "zimone-0625",
+   "batch": "zimone-0627",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795990654
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 34,
+   "rounds": 11,
+   "t": 1795991400
   },
   {
    "job": "standing",
-   "batch": "zimone-0625",
+   "batch": "zimone-0627",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795990654
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 43,
+   "rounds": 14,
+   "t": 1795991400
   },
   {
    "job": "standing",
-   "batch": "zimone-0625",
+   "batch": "zimone-0627",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795990654
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 46,
+   "rounds": 14,
+   "t": 1795991400
   },
   {
    "job": "standing",
-   "batch": "zimone-0625",
+   "batch": "zimone-0627",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795990654
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795991400
   }
  ]
 }
