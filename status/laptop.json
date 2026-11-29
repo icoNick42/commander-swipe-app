@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795976217,
+ "updated": 1795976893,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0597",
-   "test": "zimone",
-   "opponents": [
-    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
-    "ar219863-torbran-thane-of-red-fell",
-    "ar12436923-extus-oriq-overlord"
-   ],
-   "started": 1795975587
-  },
   {
    "job": "standing",
    "batch": "nelly-0597",
@@ -27,137 +16,148 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0597",
-   "test": "tyvar-main",
+   "batch": "zimone-0599",
+   "test": "zimone",
    "opponents": [
-    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
-    "ar219863-torbran-thane-of-red-fell",
-    "ar12436923-extus-oriq-overlord"
+    "ar4616632-ukkima-stalking-shadow",
+    "nec-buckle-up",
+    "ar7340540-riku-of-many-paths"
    ],
-   "started": 1795975944
+   "started": 1795976526
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0599",
+   "test": "nelly",
+   "opponents": [
+    "ar4616632-ukkima-stalking-shadow",
+    "nec-buckle-up",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795976802
   }
  ],
- "games_today": 551,
+ "games_today": 563,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0595",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795965856
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0595",
+   "batch": "zimone-0597",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795965888
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 56,
+   "rounds": 15,
+   "t": 1795976278
   },
   {
    "job": "standing",
-   "batch": "zimone-0595",
+   "batch": "zimone-0597",
    "test": "zimone",
    "game": 2,
-   "winner": "zimone",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795965888
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0595",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 78,
-   "rounds": 22,
-   "t": 1795965888
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0595",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 70,
-   "rounds": 19,
-   "t": 1795965888
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0593",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-blc-family-matters",
-   "turns": 53,
-   "rounds": 14,
-   "t": 1795975538
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0593",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-blc-family-matters",
-   "turns": 43,
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 39,
    "rounds": 11,
-   "t": 1795975538
+   "t": 1795976278
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0595",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar16139001-josh-lee-kwai-katara-the-fearless",
-   "turns": 78,
-   "rounds": 25,
-   "t": 1795975538
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0597",
-   "test": "zurgo",
-   "game": 1,
+   "batch": "zimone-0597",
+   "test": "zimone",
+   "game": 3,
    "winner": "o-ar219863-torbran-thane-of-red-fell",
    "turns": 43,
    "rounds": 12,
-   "t": 1795975944
+   "t": 1795976278
   },
   {
    "job": "standing",
-   "batch": "zurgo-0597",
+   "batch": "zimone-0597",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795976278
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0597",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795976528
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0597",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 59,
+   "rounds": 16,
+   "t": 1795976528
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0597",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar12436923-extus-oriq-overlord",
+   "turns": 61,
+   "rounds": 16,
+   "t": 1795976528
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0597",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795976528
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0599",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795976804
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0599",
    "test": "zurgo",
    "game": 2,
    "winner": "zurgo",
-   "turns": 45,
-   "rounds": 14,
-   "t": 1795975944
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795976804
   },
   {
    "job": "standing",
-   "batch": "zurgo-0597",
+   "batch": "zurgo-0599",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar219863-torbran-thane-of-red-fell",
-   "turns": 39,
-   "rounds": 10,
-   "t": 1795975944
+   "winner": "o-nec-buckle-up",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795976804
   },
   {
    "job": "standing",
-   "batch": "zurgo-0597",
+   "batch": "zurgo-0599",
    "test": "zurgo",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795975944
+   "winner": "o-ar4616632-ukkima-stalking-shadow",
+   "turns": 30,
+   "rounds": 9,
+   "t": 1795976804
   }
  ]
 }
