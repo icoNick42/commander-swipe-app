@@ -1,163 +1,152 @@
 {
  "machine": "laptop",
- "updated": 1795919657,
+ "updated": 1795920302,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0499",
+   "batch": "zurgo-0503",
+   "test": "zurgo",
+   "opponents": [
+    "c20-arcane-maelstrom",
+    "blc-peace-offering",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame"
+   ],
+   "started": 1795920063
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0503",
    "test": "zimone",
    "opponents": [
-    "ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar4347074-kelsien-the-plague"
+    "c20-arcane-maelstrom",
+    "blc-peace-offering",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame"
    ],
-   "started": 1795919275
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0499",
-   "test": "nelly",
-   "opponents": [
-    "ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar4347074-kelsien-the-plague"
-   ],
-   "started": 1795919383
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0499",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar4347074-kelsien-the-plague"
-   ],
-   "started": 1795919417
+   "started": 1795920132
   }
  ],
- "games_today": 1489,
+ "games_today": 1517,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0499",
-   "test": "zurgo",
+   "batch": "zimone-0501",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795919276
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0499",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795919276
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0499",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4347074-kelsien-the-plague",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795919276
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0499",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795919276
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0497",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795919384
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0497",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 11,
-   "t": 1795919384
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0497",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795919384
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0497",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795919384
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0497",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar567377-esika-god-of-the-tree",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795919418
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0497",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
-   "turns": 60,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 66,
    "rounds": 18,
-   "t": 1795919418
+   "t": 1795920064
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0497",
+   "batch": "zimone-0501",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795920064
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0501",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 47,
+   "rounds": 16,
+   "t": 1795920064
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0501",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795920064
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0501",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar12497316-sergeant-john-benton",
+   "turns": 52,
+   "rounds": 16,
+   "t": 1795920134
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0501",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+   "turns": 52,
+   "rounds": 15,
+   "t": 1795920134
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0501",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795919418
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795920134
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0497",
+   "batch": "tyvar-main-0501",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 31,
-   "rounds": 8,
-   "t": 1795919418
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795920134
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0501",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795920302
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0501",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795920302
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0501",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795920302
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0501",
+   "test": "nelly",
+   "game": 4,
+   "winner": null,
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795920302
   }
  ]
 }
