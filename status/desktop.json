@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795967711,
+ "updated": 1795967851,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0840",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar5801783-kutzil-malamet-exemplar",
-    "blc-family-matters",
-    "ar1756322-rem-karolus-stalwart-slayer"
-   ],
-   "started": 1795966242
-  }
- ],
- "games_today": 948,
+ "running": [],
+ "games_today": 952,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0844",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 46,
-   "t": 1795967431
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0844",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-com-mirror-mastery",
-   "turns": 33,
-   "t": 1795967431
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0844",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 46,
-   "t": 1795967431
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0844",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 57,
-   "t": 1795967431
-  },
   {
    "job": "standing",
    "batch": "nelly-0844",
@@ -124,6 +76,42 @@
    "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
    "turns": 31,
    "t": 1795967681
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0840",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 36,
+   "t": 1795967850
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0840",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 41,
+   "t": 1795967850
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0840",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-blc-family-matters",
+   "turns": 44,
+   "t": 1795967850
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0840",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-blc-family-matters",
+   "turns": 37,
+   "t": 1795967850
   }
  ]
 }
