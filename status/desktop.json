@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795923434,
+ "updated": 1795924105,
  "workers": 4,
- "running": [],
- "games_today": 1924,
+ "running": [
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0012",
+   "test": "nelly",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar24359371-inga-and-esika",
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers"
+   ],
+   "started": 1795923489
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0012",
+   "test": "zimone",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar24359371-inga-and-esika",
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers"
+   ],
+   "started": 1795923489
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0013",
+   "test": "nelly",
+   "opponents": [
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame",
+    "m3c-graveyard-overdrive"
+   ],
+   "started": 1795923777
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0013",
+   "test": "zimone",
+   "opponents": [
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame",
+    "m3c-graveyard-overdrive"
+   ],
+   "started": 1795923949
+  }
+ ],
+ "games_today": 1936,
  "recent": [
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0010",
+   "batch": "tyvar-main-0012",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-blc-peace-offering",
-   "turns": 54,
-   "t": 1795922950
+   "winner": "o-ar24359371-inga-and-esika",
+   "turns": 34,
+   "t": 1795923755
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0010",
+   "batch": "tyvar-main-0012",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 40,
-   "t": 1795922950
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 26,
+   "t": 1795923755
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0010",
+   "batch": "tyvar-main-0012",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 43,
-   "t": 1795922950
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 45,
+   "t": 1795923755
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0010",
+   "batch": "tyvar-main-0012",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "tyvar-main",
-   "turns": 41,
-   "t": 1795922950
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0011",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
    "turns": 36,
-   "t": 1795923315
+   "t": 1795923755
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0011",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 69,
-   "t": 1795923315
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0011",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 63,
-   "t": 1795923315
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0011",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 37,
-   "t": 1795923315
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0011",
-   "test": "tyvar-main",
+   "batch": "zurgo-0012",
+   "test": "zurgo",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 50,
-   "t": 1795923416
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 45,
+   "t": 1795923777
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0011",
-   "test": "tyvar-main",
+   "batch": "zurgo-0012",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 60,
-   "t": 1795923416
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 39,
+   "t": 1795923777
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0011",
-   "test": "tyvar-main",
+   "batch": "zurgo-0012",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 55,
-   "t": 1795923416
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 31,
+   "t": 1795923777
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0011",
-   "test": "tyvar-main",
+   "batch": "zurgo-0012",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 51,
-   "t": 1795923416
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 35,
+   "t": 1795923777
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0013",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795923949
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0013",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 43,
+   "t": 1795923949
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0013",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 41,
+   "t": 1795923949
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0013",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 39,
+   "t": 1795923949
   }
  ]
 }
