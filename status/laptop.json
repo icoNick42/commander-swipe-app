@@ -1,90 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795952402,
+ "updated": 1795953041,
  "workers": 3,
- "running": [],
- "games_today": 336,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "nelly-0569",
+   "test": "nelly",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar20846381-kess-dissident-mage",
+    "brc-urza-s-iron-alliance"
+   ],
+   "started": 1795952422
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0571",
+   "test": "zimone",
+   "opponents": [
+    "tdc-abzan-armor",
+    "ar27394663-mr-foxglove",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1795952668
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0571",
+   "test": "nelly",
+   "opponents": [
+    "tdc-abzan-armor",
+    "ar27394663-mr-foxglove",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1795952710
+  }
+ ],
+ "games_today": 344,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0567",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 34,
-   "rounds": 9,
-   "t": 1795951906
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0567",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
-   "turns": 36,
-   "rounds": 12,
-   "t": 1795951906
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0567",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795951906
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0567",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795951906
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0569",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795952028
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0569",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 57,
-   "rounds": 15,
-   "t": 1795952028
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0569",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 49,
-   "rounds": 13,
-   "t": 1795952028
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0569",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795952028
-  },
   {
    "job": "standing",
    "batch": "zurgo-0569",
@@ -124,6 +78,86 @@
    "turns": 36,
    "rounds": 10,
    "t": 1795952374
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0569",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795952670
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0569",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795952670
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0569",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 30,
+   "rounds": 8,
+   "t": 1795952670
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0569",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795952670
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0571",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795952712
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0571",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795952712
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0571",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 52,
+   "rounds": 15,
+   "t": 1795952712
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0571",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 62,
+   "rounds": 19,
+   "t": 1795952712
   }
  ]
 }
