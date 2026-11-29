@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795982673,
+ "updated": 1795983420,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0894",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-    "ar6080611-ayula-queen-among-bears",
-    "ar13922982-matt-morgan-edhr-noctis-heir-apparent"
-   ],
-   "started": 1795982320
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0896",
-   "test": "zurgo",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "moc-growing-threat",
-    "ar14875868-ragost-deft-gastronaut"
-   ],
-   "started": 1795982362
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0896",
-   "test": "zimone",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "moc-growing-threat",
-    "ar14875868-ragost-deft-gastronaut"
-   ],
-   "started": 1795982394
-  },
   {
    "job": "standing",
    "batch": "nelly-0896",
@@ -46,117 +13,139 @@
     "ar14875868-ragost-deft-gastronaut"
    ],
    "started": 1795982552
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0900",
+   "test": "zurgo",
+   "opponents": [
+    "ar2508745-silvar-devourer-of-the-free",
+    "ar6749757-ladee-danger-abomination-of-llanowar",
+    "ar5187052-elesh-norn-mother-of-machines"
+   ],
+   "started": 1795983294
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0900",
+   "test": "zimone",
+   "opponents": [
+    "ar2508745-silvar-devourer-of-the-free",
+    "ar6749757-ladee-danger-abomination-of-llanowar",
+    "ar5187052-elesh-norn-mother-of-machines"
+   ],
+   "started": 1795983360
   }
  ],
- "games_today": 1349,
+ "games_today": 1381,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0894",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 50,
-   "t": 1795982362
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0894",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6080611-ayula-queen-among-bears",
-   "turns": 51,
-   "t": 1795982362
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0894",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-   "turns": 35,
-   "t": 1795982362
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0894",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-   "turns": 48,
-   "t": 1795982362
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0892",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 35,
-   "t": 1795982394
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0892",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 32,
-   "t": 1795982394
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0892",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 50,
-   "t": 1795982394
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0892",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 29,
-   "t": 1795982394
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0894",
+   "batch": "zurgo-0898",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar6080611-ayula-queen-among-bears",
-   "turns": 40,
-   "t": 1795982552
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 47,
+   "t": 1795983294
   },
   {
    "job": "standing",
-   "batch": "zurgo-0894",
+   "batch": "zurgo-0898",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar6080611-ayula-queen-among-bears",
-   "turns": 43,
-   "t": 1795982552
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 55,
+   "t": 1795983294
   },
   {
    "job": "standing",
-   "batch": "zurgo-0894",
+   "batch": "zurgo-0898",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-   "turns": 42,
-   "t": 1795982552
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0894",
-   "test": "zurgo",
-   "game": 4,
    "winner": "zurgo",
+   "turns": 46,
+   "t": 1795983294
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0898",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 54,
+   "t": 1795983294
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0898",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
+   "turns": 38,
+   "t": 1795983360
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0898",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
    "turns": 57,
-   "t": 1795982552
+   "t": 1795983360
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0898",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 29,
+   "t": 1795983360
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0898",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 47,
+   "t": 1795983360
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0898",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
+   "turns": 35,
+   "t": 1795983419
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0898",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 49,
+   "t": 1795983419
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0898",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 54,
+   "t": 1795983419
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0898",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar7474194-jonathan-edward-kenway",
+   "turns": 38,
+   "t": 1795983419
   }
  ]
 }
