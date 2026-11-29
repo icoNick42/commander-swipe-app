@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795995072,
+ "updated": 1795995693,
  "workers": 3,
- "running": [],
- "games_today": 833,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0633",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar11302041-saheeli-radiant-creator",
+    "ar4753440-anje-falkenrath"
+   ],
+   "started": 1795995444
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0635",
+   "test": "zurgo",
+   "opponents": [
+    "ar14875868-ragost-deft-gastronaut",
+    "sld-goblin-storm",
+    "otc-grand-larceny"
+   ],
+   "started": 1795995500
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0635",
+   "test": "zimone",
+   "opponents": [
+    "ar14875868-ragost-deft-gastronaut",
+    "sld-goblin-storm",
+    "otc-grand-larceny"
+   ],
+   "started": 1795995542
+  }
+ ],
+ "games_today": 845,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0631",
-   "test": "tyvar-main",
+   "batch": "nelly-0633",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795994460
+   "winner": "o-ar4753440-anje-falkenrath",
+   "turns": 58,
+   "rounds": 19,
+   "t": 1795995446
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0631",
-   "test": "tyvar-main",
+   "batch": "nelly-0633",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795995446
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0633",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795995446
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0633",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
    "turns": 45,
    "rounds": 13,
-   "t": 1795994460
+   "t": 1795995446
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0631",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": null,
-   "turns": 56,
+   "batch": "zimone-0633",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar11302041-saheeli-radiant-creator",
+   "turns": 50,
    "rounds": 16,
-   "t": 1795994460
+   "t": 1795995502
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0631",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-   "turns": 35,
-   "rounds": 11,
-   "t": 1795994460
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0631",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-m3c-tricky-terrain",
-   "turns": 55,
-   "rounds": 17,
-   "t": 1795995028
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0631",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795995028
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0631",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 44,
-   "rounds": 11,
-   "t": 1795995028
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0631",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 48,
-   "rounds": 12,
-   "t": 1795995028
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0631",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-m3c-tricky-terrain",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795995062
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0631",
+   "batch": "zimone-0633",
    "test": "zimone",
    "game": 2,
    "winner": "zimone",
-   "turns": 44,
+   "turns": 40,
    "rounds": 11,
-   "t": 1795995062
+   "t": 1795995502
   },
   {
    "job": "standing",
-   "batch": "zimone-0631",
+   "batch": "zimone-0633",
    "test": "zimone",
    "game": 3,
    "winner": "zimone",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795995062
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0631",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-m3c-tricky-terrain",
-   "turns": 41,
+   "turns": 44,
    "rounds": 13,
-   "t": 1795995062
+   "t": 1795995502
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0633",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 49,
+   "rounds": 16,
+   "t": 1795995502
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0633",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795995544
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0633",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795995544
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0633",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795995544
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0633",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 69,
+   "rounds": 21,
+   "t": 1795995544
   }
  ]
 }
