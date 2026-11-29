@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795963555,
+ "updated": 1795964214,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0589",
-   "test": "zimone",
-   "opponents": [
-    "ar10704336-zada-hedron-grinder",
-    "ar27394663-mr-foxglove",
-    "ar16185599-jimmy-wong-fire-lord-zuko"
-   ],
-   "started": 1795963237
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0589",
-   "test": "nelly",
-   "opponents": [
-    "ar10704336-zada-hedron-grinder",
-    "ar27394663-mr-foxglove",
-    "ar16185599-jimmy-wong-fire-lord-zuko"
-   ],
-   "started": 1795963297
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0589",
@@ -35,129 +13,151 @@
     "ar16185599-jimmy-wong-fire-lord-zuko"
    ],
    "started": 1795963465
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0591",
+   "test": "zimone",
+   "opponents": [
+    "ar12497316-sergeant-john-benton",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame"
+   ],
+   "started": 1795964059
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0591",
+   "test": "nelly",
+   "opponents": [
+    "ar12497316-sergeant-john-benton",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame"
+   ],
+   "started": 1795964183
   }
  ],
- "games_today": 492,
+ "games_today": 504,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0587",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar6541017-ashlen-rose-admiral-brass-unsinkable",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795963238
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0587",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795963238
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0587",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795963238
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0587",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6541017-ashlen-rose-admiral-brass-unsinkable",
-   "turns": 36,
-   "rounds": 11,
-   "t": 1795963238
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0589",
-   "test": "zurgo",
+   "batch": "zimone-0589",
+   "test": "zimone",
    "game": 1,
    "winner": "o-ar27394663-mr-foxglove",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795963298
+   "turns": 49,
+   "rounds": 15,
+   "t": 1795963768
   },
   {
    "job": "standing",
-   "batch": "zurgo-0589",
-   "test": "zurgo",
+   "batch": "zimone-0589",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795963298
+   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795963768
   },
   {
    "job": "standing",
-   "batch": "zurgo-0589",
-   "test": "zurgo",
+   "batch": "zimone-0589",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795963298
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0589",
-   "test": "zurgo",
-   "game": 4,
    "winner": "o-ar27394663-mr-foxglove",
    "turns": 48,
    "rounds": 13,
-   "t": 1795963298
+   "t": 1795963768
   },
   {
    "job": "standing",
-   "batch": "nelly-0587",
+   "batch": "zimone-0589",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 52,
+   "rounds": 14,
+   "t": 1795963768
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0591",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795964060
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0591",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795964060
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0591",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795964060
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0591",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795964060
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0589",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795963466
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795964184
   },
   {
    "job": "standing",
-   "batch": "nelly-0587",
+   "batch": "nelly-0589",
    "test": "nelly",
    "game": 2,
    "winner": "nelly",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795963466
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795964184
   },
   {
    "job": "standing",
-   "batch": "nelly-0587",
+   "batch": "nelly-0589",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795963466
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795964184
   },
   {
    "job": "standing",
-   "batch": "nelly-0587",
+   "batch": "nelly-0589",
    "test": "nelly",
    "game": 4,
    "winner": "nelly",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795963466
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795964184
   }
  ]
 }
