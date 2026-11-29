@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795977793,
+ "updated": 1795978441,
  "workers": 4,
  "running": [
   {
@@ -16,147 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0874",
+   "batch": "nelly-0876",
    "test": "nelly",
-   "opponents": [
-    "ar8555972-amalia-benavides-aguirre",
-    "ar7778558-josh-lee-kwai-megatron-tyrant",
-    "ar4748029-jimmy-wong-samwise-gamgee"
-   ],
-   "started": 1795976546
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0874",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar8555972-amalia-benavides-aguirre",
-    "ar7778558-josh-lee-kwai-megatron-tyrant",
-    "ar4748029-jimmy-wong-samwise-gamgee"
-   ],
-   "started": 1795977299
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0876",
-   "test": "zurgo",
    "opponents": [
     "ar11026555-eilidh-felothar-the-steadfast",
     "ar1497047-jirina-kudro",
     "40k-necron-dynasties"
    ],
-   "started": 1795977612
+   "started": 1795977881
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0876",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar11026555-eilidh-felothar-the-steadfast",
+    "ar1497047-jirina-kudro",
+    "40k-necron-dynasties"
+   ],
+   "started": 1795977897
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0878",
+   "test": "zurgo",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar6749729-jimmy-wong-sarkhan-soul-aflame",
+    "ar20271194-danny-zimone-infinite-analyst"
+   ],
+   "started": 1795978171
   }
  ],
- "games_today": 1184,
+ "games_today": 1199,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0872",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 55,
-   "t": 1795976546
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0872",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-   "turns": 35,
-   "t": 1795976546
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0872",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 41,
-   "t": 1795976546
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0872",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 42,
-   "t": 1795976546
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0874",
+   "batch": "zurgo-0876",
    "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "game": 4,
+   "winner": "o-40k-necron-dynasties",
    "turns": 53,
-   "t": 1795977299
+   "t": 1795977861
   },
   {
    "job": "standing",
-   "batch": "zurgo-0874",
-   "test": "zurgo",
+   "batch": "nelly-0874",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 57,
+   "t": 1795977881
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0874",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 38,
-   "t": 1795977299
+   "winner": "o-ar4748029-jimmy-wong-samwise-gamgee",
+   "turns": 35,
+   "t": 1795977881
   },
   {
    "job": "standing",
-   "batch": "zurgo-0874",
-   "test": "zurgo",
+   "batch": "nelly-0874",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 33,
+   "t": 1795977881
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0874",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": null,
+   "turns": 59,
+   "t": 1795977897
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0874",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "turns": 57,
+   "t": 1795977897
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0874",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 41,
-   "t": 1795977299
+   "turns": 58,
+   "t": 1795977897
   },
   {
    "job": "standing",
-   "batch": "zurgo-0874",
-   "test": "zurgo",
+   "batch": "tyvar-main-0874",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 43,
-   "t": 1795977299
+   "winner": "tyvar-main",
+   "turns": 48,
+   "t": 1795977897
   },
   {
    "job": "standing",
-   "batch": "zimone-0874",
+   "batch": "zimone-0876",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 56,
-   "t": 1795977612
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 38,
+   "t": 1795978171
   },
   {
    "job": "standing",
-   "batch": "zimone-0874",
+   "batch": "zimone-0876",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 47,
-   "t": 1795977612
+   "winner": "o-ar1497047-jirina-kudro",
+   "turns": 40,
+   "t": 1795978171
   },
   {
    "job": "standing",
-   "batch": "zimone-0874",
+   "batch": "zimone-0876",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 51,
-   "t": 1795977612
+   "winner": "o-ar1497047-jirina-kudro",
+   "turns": 40,
+   "t": 1795978171
   },
   {
    "job": "standing",
-   "batch": "zimone-0874",
+   "batch": "zimone-0876",
    "test": "zimone",
    "game": 4,
-   "winner": "zimone",
-   "turns": 59,
-   "t": 1795977612
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 73,
+   "t": 1795978171
   }
  ]
 }
