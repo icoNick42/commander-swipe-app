@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795936553,
+ "updated": 1795937209,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0537",
-   "test": "zimone",
-   "opponents": [
-    "ar10044881-crim-wolverine-best-there-is",
-    "ar6857162-ashlen-rose-felix-five-boots",
-    "ar24191872-krile-baldesion"
-   ],
-   "started": 1795935587
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0539",
-   "test": "zurgo",
-   "opponents": [
-    "blc-peace-offering",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "ar14709448-the-command-zone-mister-negative"
-   ],
-   "started": 1795935950
-  },
   {
    "job": "standing",
    "batch": "zimone-0539",
@@ -35,90 +13,32 @@
     "ar14709448-the-command-zone-mister-negative"
    ],
    "started": 1795936222
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0539",
+   "test": "nelly",
+   "opponents": [
+    "blc-peace-offering",
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar14709448-the-command-zone-mister-negative"
+   ],
+   "started": 1795936589
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0539",
+   "test": "tyvar-main",
+   "opponents": [
+    "blc-peace-offering",
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar14709448-the-command-zone-mister-negative"
+   ],
+   "started": 1795937148
   }
  ],
- "games_today": 84,
+ "games_today": 92,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0537",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795935764
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0537",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 26,
-   "rounds": 8,
-   "t": 1795935764
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0537",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 28,
-   "rounds": 8,
-   "t": 1795935764
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0537",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6857162-ashlen-rose-felix-five-boots",
-   "turns": 35,
-   "rounds": 11,
-   "t": 1795935764
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0537",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar10044881-crim-wolverine-best-there-is",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795935928
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0537",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar10044881-crim-wolverine-best-there-is",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795935928
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0537",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 53,
-   "rounds": 17,
-   "t": 1795935928
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0537",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 38,
-   "rounds": 10,
-   "t": 1795935928
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0537",
@@ -158,6 +78,86 @@
    "turns": 39,
    "rounds": 11,
    "t": 1795936224
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0539",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795936568
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0539",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 50,
+   "rounds": 14,
+   "t": 1795936568
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0539",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 63,
+   "rounds": 17,
+   "t": 1795936568
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0539",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-blc-peace-offering",
+   "turns": 57,
+   "rounds": 15,
+   "t": 1795936568
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0537",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795937150
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0537",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 37,
+   "rounds": 12,
+   "t": 1795937150
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0537",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795937150
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0537",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795937150
   }
  ]
 }
