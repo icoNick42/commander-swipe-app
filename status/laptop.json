@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795964872,
+ "updated": 1795965523,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0589",
+   "batch": "tyvar-main-0593",
    "test": "tyvar-main",
-   "opponents": [
-    "ar10704336-zada-hedron-grinder",
-    "ar27394663-mr-foxglove",
-    "ar16185599-jimmy-wong-fire-lord-zuko"
-   ],
-   "started": 1795963465
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0593",
-   "test": "zurgo",
    "opponents": [
     "blc-family-matters",
     "otc-grand-larceny",
     "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
    ],
-   "started": 1795964474
+   "started": 1795965008
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0595",
+   "test": "zurgo",
+   "opponents": [
+    "ar13557489-zidane-tantalus-thief",
+    "ar16139001-josh-lee-kwai-katara-the-fearless",
+    "ar15303015-john-indominus-rex-alpha"
+   ],
+   "started": 1795965318
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0595",
+   "test": "zimone",
+   "opponents": [
+    "ar13557489-zidane-tantalus-thief",
+    "ar16139001-josh-lee-kwai-katara-the-fearless",
+    "ar15303015-john-indominus-rex-alpha"
+   ],
+   "started": 1795965403
+  }
+ ],
+ "games_today": 532,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0589",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795965008
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0589",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795965008
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0589",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795965008
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0589",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795965008
   },
   {
    "job": "standing",
    "batch": "zimone-0593",
    "test": "zimone",
-   "opponents": [
-    "blc-family-matters",
-    "otc-grand-larceny",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
-   ],
-   "started": 1795964572
-  }
- ],
- "games_today": 516,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0591",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795964248
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0591",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795964248
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0591",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795964248
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0591",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 41,
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 44,
    "rounds": 12,
-   "t": 1795964248
+   "t": 1795965320
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0591",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795964476
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0591",
-   "test": "tyvar-main",
+   "batch": "zimone-0593",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 52,
-   "rounds": 16,
-   "t": 1795964476
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0591",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 32,
-   "rounds": 10,
-   "t": 1795964476
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0591",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 30,
-   "rounds": 9,
-   "t": 1795964476
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0591",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 30,
-   "rounds": 9,
-   "t": 1795964574
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0591",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795964574
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0591",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795964574
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0591",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
    "turns": 38,
    "rounds": 11,
-   "t": 1795964574
+   "t": 1795965320
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0593",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-otc-grand-larceny",
+   "turns": 56,
+   "rounds": 17,
+   "t": 1795965320
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0593",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795965320
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0593",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-otc-grand-larceny",
+   "turns": 52,
+   "rounds": 16,
+   "t": 1795965404
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0593",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795965404
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0593",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795965404
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0593",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 44,
+   "rounds": 14,
+   "t": 1795965404
   }
  ]
 }
