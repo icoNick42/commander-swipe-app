@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795969784,
+ "updated": 1795970429,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0848",
-   "test": "zurgo",
-   "opponents": [
-    "ar4663995-ladee-danger-drizzt-do-urden",
-    "ar4811209-aragorn-king-of-gondor",
-    "otc-quick-draw"
-   ],
-   "started": 1795968233
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0848",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4663995-ladee-danger-drizzt-do-urden",
-    "ar4811209-aragorn-king-of-gondor",
-    "otc-quick-draw"
-   ],
-   "started": 1795968749
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0850",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar10718169-zoraline-cosmos-caller",
-    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope"
-   ],
-   "started": 1795969506
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0852",
-   "test": "zurgo",
+   "batch": "zimone-0852",
+   "test": "zimone",
    "opponents": [
     "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
     "ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
     "blc-peace-offering"
    ],
-   "started": 1795969574
+   "started": 1795969892
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0852",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+    "blc-peace-offering"
+   ],
+   "started": 1795969974
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0854",
+   "test": "zurgo",
+   "opponents": [
+    "ar4664130-rachel-weeks-dihada-binder-of-wills",
+    "ar13904462-matt-morgan-edhr-squall-seed-mercenary",
+    "ar13074677-cid-timeless-artificer"
+   ],
+   "started": 1795970100
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0854",
+   "test": "zimone",
+   "opponents": [
+    "ar4664130-rachel-weeks-dihada-binder-of-wills",
+    "ar13904462-matt-morgan-edhr-squall-seed-mercenary",
+    "ar13074677-cid-timeless-artificer"
+   ],
+   "started": 1795970188
   }
  ],
- "games_today": 992,
+ "games_today": 1012,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0850",
+   "batch": "zurgo-0852",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 35,
-   "t": 1795969216
+   "winner": "zurgo",
+   "turns": 53,
+   "t": 1795969974
   },
   {
    "job": "standing",
-   "batch": "zurgo-0850",
+   "batch": "zurgo-0852",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
-   "turns": 51,
-   "t": 1795969216
+   "winner": "zurgo",
+   "turns": 57,
+   "t": 1795969974
   },
   {
    "job": "standing",
-   "batch": "zurgo-0850",
+   "batch": "zurgo-0852",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
-   "turns": 40,
-   "t": 1795969216
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 42,
+   "t": 1795969974
   },
   {
    "job": "standing",
-   "batch": "zurgo-0850",
+   "batch": "zurgo-0852",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 54,
-   "t": 1795969216
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 42,
+   "t": 1795969974
   },
   {
    "job": "standing",
-   "batch": "zimone-0850",
-   "test": "zimone",
+   "batch": "tyvar-main-0850",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 50,
-   "t": 1795969506
+   "turns": 42,
+   "t": 1795970100
   },
   {
    "job": "standing",
-   "batch": "zimone-0850",
-   "test": "zimone",
+   "batch": "tyvar-main-0850",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 37,
-   "t": 1795969506
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0850",
-   "test": "zimone",
-   "game": 3,
    "winner": "o-ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
-   "turns": 34,
-   "t": 1795969506
+   "turns": 53,
+   "t": 1795970100
   },
   {
    "job": "standing",
-   "batch": "zimone-0850",
-   "test": "zimone",
+   "batch": "tyvar-main-0850",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 56,
+   "t": 1795970100
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0850",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 48,
-   "t": 1795969506
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 43,
+   "t": 1795970100
   },
   {
    "job": "standing",
-   "batch": "nelly-0850",
+   "batch": "nelly-0852",
    "test": "nelly",
    "game": 1,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 58,
+   "t": 1795970188
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0852",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 39,
+   "t": 1795970188
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0852",
+   "test": "nelly",
+   "game": 3,
    "winner": "nelly",
-   "turns": 77,
-   "t": 1795969574
+   "turns": 40,
+   "t": 1795970188
   },
   {
    "job": "standing",
-   "batch": "nelly-0850",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 44,
-   "t": 1795969574
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0850",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 64,
-   "t": 1795969574
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0850",
+   "batch": "nelly-0852",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 45,
-   "t": 1795969574
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 47,
+   "t": 1795970188
   }
  ]
 }
