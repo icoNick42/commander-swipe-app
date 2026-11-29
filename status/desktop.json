@@ -1,151 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795972230,
+ "updated": 1795972870,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0860",
+   "batch": "zurgo-0864",
+   "test": "zurgo",
+   "opponents": [
+    "otc-desert-bloom",
+    "fic-scions-spellcraft",
+    "ar5113741-spice8rack-jared-carthalion-true-heir"
+   ],
+   "started": 1795972514
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0864",
    "test": "zimone",
    "opponents": [
-    "ar14414826-hearthhull-the-worldseed",
-    "ar5787922-caesar-legion-s-emperor",
-    "ar633795-kathril-aspect-warper"
+    "otc-desert-bloom",
+    "fic-scions-spellcraft",
+    "ar5113741-spice8rack-jared-carthalion-true-heir"
    ],
-   "started": 1795971990
+   "started": 1795972562
   },
   {
    "job": "standing",
-   "batch": "nelly-0860",
+   "batch": "nelly-0864",
    "test": "nelly",
    "opponents": [
-    "ar14414826-hearthhull-the-worldseed",
-    "ar5787922-caesar-legion-s-emperor",
-    "ar633795-kathril-aspect-warper"
+    "otc-desert-bloom",
+    "fic-scions-spellcraft",
+    "ar5113741-spice8rack-jared-carthalion-true-heir"
    ],
-   "started": 1795972130
+   "started": 1795972658
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0860",
+   "batch": "tyvar-main-0864",
    "test": "tyvar-main",
    "opponents": [
-    "ar14414826-hearthhull-the-worldseed",
-    "ar5787922-caesar-legion-s-emperor",
-    "ar633795-kathril-aspect-warper"
+    "otc-desert-bloom",
+    "fic-scions-spellcraft",
+    "ar5113741-spice8rack-jared-carthalion-true-heir"
    ],
-   "started": 1795972144
+   "started": 1795972780
   }
  ],
- "games_today": 1072,
+ "games_today": 1100,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0860",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar5787922-caesar-legion-s-emperor",
-   "turns": 30,
-   "t": 1795972130
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0860",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 42,
-   "t": 1795972130
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0860",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 36,
-   "t": 1795972130
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0860",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 41,
-   "t": 1795972130
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0858",
+   "batch": "nelly-0862",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar4616610-raggadragga-goreguts-boss",
-   "turns": 59,
-   "t": 1795972144
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0858",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar8975639-allie-zaxara-the-exemplary",
-   "turns": 48,
-   "t": 1795972144
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0858",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-eoc-world-shaper",
-   "turns": 47,
-   "t": 1795972144
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0858",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795972144
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0858",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-eoc-world-shaper",
-   "turns": 42,
-   "t": 1795972230
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0858",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-eoc-world-shaper",
-   "turns": 51,
-   "t": 1795972230
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0858",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar8975639-allie-zaxara-the-exemplary",
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
    "turns": 34,
-   "t": 1795972230
+   "t": 1795972562
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0858",
+   "batch": "nelly-0862",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 30,
+   "t": 1795972562
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0862",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar6539797-josh-murphy-owyn-shieldmaiden",
+   "turns": 42,
+   "t": 1795972562
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0862",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 42,
+   "t": 1795972562
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0862",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 42,
+   "t": 1795972658
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0862",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 43,
+   "t": 1795972658
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0862",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 33,
+   "t": 1795972658
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0862",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 48,
+   "t": 1795972658
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0862",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 49,
+   "t": 1795972780
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0862",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 78,
+   "t": 1795972780
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0862",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 36,
+   "t": 1795972780
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0862",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-eoc-world-shaper",
-   "turns": 42,
-   "t": 1795972230
+   "winner": "o-ar6539797-josh-murphy-owyn-shieldmaiden",
+   "turns": 48,
+   "t": 1795972780
   }
  ]
 }
