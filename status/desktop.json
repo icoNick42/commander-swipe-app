@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795939766,
+ "updated": 1795940423,
  "workers": 4,
  "running": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0012",
+   "batch": "zurgo-0015",
+   "test": "zurgo",
+   "opponents": [
+    "afc-aura-of-courage",
+    "ar7817483-sauron-the-dark-lord",
+    "ar14687174-oskar-rubbish-reclaimer"
+   ],
+   "started": 1795940260
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0015",
    "test": "nelly",
    "opponents": [
-    "ar1827191-grothama-all-devouring",
-    "ar24359371-inga-and-esika",
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers"
+    "afc-aura-of-courage",
+    "ar7817483-sauron-the-dark-lord",
+    "ar14687174-oskar-rubbish-reclaimer"
    ],
-   "started": 1795939254
+   "started": 1795940280
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0012",
+   "batch": "zimone-0015",
    "test": "zimone",
    "opponents": [
-    "ar1827191-grothama-all-devouring",
-    "ar24359371-inga-and-esika",
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers"
+    "afc-aura-of-courage",
+    "ar7817483-sauron-the-dark-lord",
+    "ar14687174-oskar-rubbish-reclaimer"
    ],
-   "started": 1795939325
+   "started": 1795940298
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0013",
-   "test": "nelly",
+   "batch": "tyvar-main-0015",
+   "test": "tyvar-main",
    "opponents": [
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
-    "ar6749729-jimmy-wong-sarkhan-soul-aflame",
-    "m3c-graveyard-overdrive"
+    "afc-aura-of-courage",
+    "ar7817483-sauron-the-dark-lord",
+    "ar14687174-oskar-rubbish-reclaimer"
    ],
-   "started": 1795939678
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0013",
-   "test": "zimone",
-   "opponents": [
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
-    "ar6749729-jimmy-wong-sarkhan-soul-aflame",
-    "m3c-graveyard-overdrive"
-   ],
-   "started": 1795939706
+   "started": 1795940362
   }
  ],
- "games_today": 180,
+ "games_today": 216,
  "recent": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0011",
+   "batch": "zimone-0014",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 36,
-   "t": 1795939508
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 35,
+   "t": 1795940280
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0011",
+   "batch": "zimone-0014",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 58,
-   "t": 1795939508
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 47,
+   "t": 1795940280
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0011",
+   "batch": "zimone-0014",
    "test": "zimone",
    "game": 3,
    "winner": "zimone",
-   "turns": 63,
-   "t": 1795939508
+   "turns": 52,
+   "t": 1795940280
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0011",
+   "batch": "zimone-0014",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 47,
-   "t": 1795939508
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0012",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar24359371-inga-and-esika",
-   "turns": 34,
-   "t": 1795939678
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0012",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 26,
-   "t": 1795939678
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0012",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "winner": "zimone",
    "turns": 45,
-   "t": 1795939678
+   "t": 1795940280
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0012",
+   "batch": "nelly-0014",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 33,
+   "t": 1795940298
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0014",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 46,
+   "t": 1795940298
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0014",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 33,
+   "t": 1795940298
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0014",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1795940298
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0014",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 41,
+   "t": 1795940362
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0014",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 34,
+   "t": 1795940362
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0014",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 43,
+   "t": 1795940362
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0014",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 36,
-   "t": 1795939678
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0013",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 37,
-   "t": 1795939706
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0013",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 43,
-   "t": 1795939706
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0013",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 41,
-   "t": 1795939706
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0013",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 39,
-   "t": 1795939706
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 35,
+   "t": 1795940362
   }
  ]
 }
