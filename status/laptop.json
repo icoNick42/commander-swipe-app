@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795992709,
+ "updated": 1795993333,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0629",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar2829718-burakos-party-leader",
-    "ar14414826-hearthhull-the-worldseed",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope"
-   ],
-   "started": 1795992023
-  },
   {
    "job": "standing",
    "batch": "zurgo-0631",
@@ -35,90 +24,21 @@
     "cmm-sliver-swarm"
    ],
    "started": 1795992649
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0631",
+   "test": "tyvar-main",
+   "opponents": [
+    "m3c-tricky-terrain",
+    "ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+    "cmm-sliver-swarm"
+   ],
+   "started": 1795993152
   }
  ],
- "games_today": 813,
+ "games_today": 821,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0629",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 57,
-   "rounds": 15,
-   "t": 1795992024
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0629",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795992024
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0629",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795992024
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0629",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795992024
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0629",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795992164
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0629",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795992164
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0629",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 47,
-   "rounds": 16,
-   "t": 1795992164
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0629",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 55,
-   "rounds": 17,
-   "t": 1795992164
-  },
   {
    "job": "standing",
    "batch": "zimone-0629",
@@ -158,6 +78,86 @@
    "turns": 72,
    "rounds": 21,
    "t": 1795992650
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0629",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar2829718-burakos-party-leader",
+   "turns": 52,
+   "rounds": 16,
+   "t": 1795992750
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0629",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 57,
+   "rounds": 16,
+   "t": 1795992750
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0629",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 53,
+   "rounds": 15,
+   "t": 1795992750
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0629",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795992750
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0631",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795993154
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0631",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795993154
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0631",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795993154
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0631",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795993154
   }
  ]
 }
