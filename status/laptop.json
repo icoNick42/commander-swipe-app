@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795925622,
+ "updated": 1795926286,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0515",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar11826664-spice8rack-ms-bumbleflower",
-    "ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-    "ar14597287-joey-schultz-edh-celes-rune-knight"
-   ],
-   "started": 1795925010
-  },
   {
    "job": "standing",
    "batch": "zurgo-0517",
@@ -35,50 +24,21 @@
     "ar5280232-jimmy-wong-brenard-ginger-sculptor"
    ],
    "started": 1795925381
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0517",
+   "test": "nelly",
+   "opponents": [
+    "ar6857162-ashlen-rose-felix-five-boots",
+    "m3c-tricky-terrain",
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor"
+   ],
+   "started": 1795925685
   }
  ],
- "games_today": 1625,
+ "games_today": 1629,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0513",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795924936
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0513",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar7474194-jonathan-edward-kenway",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795924936
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0513",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 47,
-   "rounds": 15,
-   "t": 1795924936
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0513",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795924936
-  },
   {
    "job": "standing",
    "batch": "zimone-0515",
@@ -158,6 +118,46 @@
    "turns": 47,
    "rounds": 14,
    "t": 1795925382
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0515",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795925686
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0515",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795925686
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0515",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795925686
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0515",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795925686
   }
  ]
 }
