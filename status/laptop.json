@@ -1,90 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795934611,
+ "updated": 1795935267,
  "workers": 3,
- "running": [],
- "games_today": 48,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0535",
+   "test": "zurgo",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar2829718-burakos-party-leader",
+    "ar11986722-kastral-the-windcrested"
+   ],
+   "started": 1795934645
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0535",
+   "test": "zimone",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar2829718-burakos-party-leader",
+    "ar11986722-kastral-the-windcrested"
+   ],
+   "started": 1795934933
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0535",
+   "test": "nelly",
+   "opponents": [
+    "ar2999284-rasaad-yn-bashir",
+    "ar2829718-burakos-party-leader",
+    "ar11986722-kastral-the-windcrested"
+   ],
+   "started": 1795935237
+  }
+ ],
+ "games_today": 56,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0533",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 48,
-   "rounds": 15,
-   "t": 1795933866
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0533",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 56,
-   "rounds": 16,
-   "t": 1795933866
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0533",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar7667132-galazeth-prismari",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795933866
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0533",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar7667132-galazeth-prismari",
-   "turns": 57,
-   "rounds": 17,
-   "t": 1795933866
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0529",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-   "turns": 69,
-   "rounds": 18,
-   "t": 1795933986
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0529",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-   "turns": 60,
-   "rounds": 16,
-   "t": 1795933986
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0529",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795933986
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0529",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-   "turns": 61,
-   "rounds": 16,
-   "t": 1795933986
-  },
   {
    "job": "standing",
    "batch": "zimone-0533",
@@ -124,6 +78,86 @@
    "turns": 49,
    "rounds": 14,
    "t": 1795933998
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0533",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 55,
+   "rounds": 15,
+   "t": 1795934934
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0533",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4811306-the-council-of-four",
+   "turns": 31,
+   "rounds": 8,
+   "t": 1795934934
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0533",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 31,
+   "rounds": 10,
+   "t": 1795934934
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0533",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795934934
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0533",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 55,
+   "rounds": 19,
+   "t": 1795935238
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0533",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4811306-the-council-of-four",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795935238
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0533",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 54,
+   "rounds": 20,
+   "t": 1795935238
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0533",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795935238
   }
  ]
 }
