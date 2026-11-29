@@ -1,113 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795994579,
+ "updated": 1795995062,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0631",
-   "test": "zurgo",
-   "opponents": [
-    "m3c-tricky-terrain",
-    "ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-    "cmm-sliver-swarm"
-   ],
-   "started": 1795992163
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0631",
-   "test": "zimone",
-   "opponents": [
-    "m3c-tricky-terrain",
-    "ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-    "cmm-sliver-swarm"
-   ],
-   "started": 1795992649
-  }
- ],
- "games_today": 825,
+ "running": [],
+ "games_today": 833,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0629",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 52,
-   "rounds": 16,
-   "t": 1795992750
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0629",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 57,
-   "rounds": 16,
-   "t": 1795992750
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0629",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 53,
-   "rounds": 15,
-   "t": 1795992750
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0629",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "tyvar-main",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795992750
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0631",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795993154
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0631",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795993154
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0631",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795993154
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0631",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795993154
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0631",
@@ -147,6 +44,86 @@
    "turns": 35,
    "rounds": 11,
    "t": 1795994460
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0631",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 55,
+   "rounds": 17,
+   "t": 1795995028
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0631",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795995028
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0631",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 44,
+   "rounds": 11,
+   "t": 1795995028
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0631",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 48,
+   "rounds": 12,
+   "t": 1795995028
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0631",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795995062
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0631",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 44,
+   "rounds": 11,
+   "t": 1795995062
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0631",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795995062
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0631",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 41,
+   "rounds": 13,
+   "t": 1795995062
   }
  ]
 }
