@@ -1,0 +1,77 @@
+Commander
+1 Keleth, Sunmane Familiar
+1 Yoshimaru, Ever Faithful
+
+Deck
+1 Adeline, Resplendent Cathar
+1 Ajani, Caller of the Pride
+1 Ambrosia Whiteheart
+1 Ao, the Dawn Sky
+1 Austere Command
+1 Bastion Protector
+1 Beza, the Bounding Spring
+1 Blackblade Reforged
+1 Boromir, Warden of the Tower
+1 Cloud, Midgar Mercenary
+1 Commander's Insignia
+1 Day of Destiny
+1 Eater of Virtue
+1 Eiganjo Castle
+1 Eiganjo, Seat of the Empire
+1 Elspeth Resplendent
+1 Elspeth, Knight-Errant
+1 Elspeth, Sun's Champion
+1 Esper Sentinel
+1 Flagstones of Trokair
+1 Flare of Fortitude
+1 Flawless Maneuver
+1 Fortune, Loyal Steed
+1 Gandalf the White
+1 God-Eternal Oketra
+1 Hammer of Nazahn
+1 Heliod, God of the Sun
+1 Heliod, Sun-Crowned
+1 Helm of the Host
+1 Heroes' Podium
+1 Hylda's Crown of Winter
+1 Icingdeath, Frost Tyrant
+1 Invoke Justice
+1 Knight of the White Orchid
+1 Konda's Banner
+1 Lae'zel, Vlaakith's Champion
+1 Legion's Landing / Adanto, the First Fort
+1 Linvala, Keeper of Silence
+1 Loran of the Third Path
+1 Loyal Warhound
+1 Mangara of Corondor
+1 Mangara, the Diplomat
+1 Mikaeus, the Lunarch
+1 Mikokoro, Center of the Sea
+1 Minas Tirith
+1 Mox Amber
+1 Odric, Lunarch Marshal
+1 Oketra the True
+1 Oketra's Monument
+1 Path to Exile
+1 Phelia, Exuberant Shepherd
+27 Plains
+1 Relic of Legends
+1 Rosa, Resolute White Mage
+1 Rune-Tail, Kitsune Ascendant / Rune-Tail's Essence
+1 Shadowspear
+1 Skrelv, Defector Mite
+1 Sol Ring
+1 Sword of the Animist
+1 Swords to Plowshares
+1 Teferi's Protection
+1 Teshar, Ancestor's Apostle
+1 Thalia, Guardian of Thraben
+1 The Ozolith
+1 Tome of Legends
+1 Tragic Arrogance
+1 Untaidake, the Cloud Keeper
+1 Urza's Ruinous Blast
+1 Venat, Heart of Hydaelyn / Hydaelyn, the Mothercrystal
+1 War Room
+1 Weatherlight
+1 Yosei, the Morning Star
