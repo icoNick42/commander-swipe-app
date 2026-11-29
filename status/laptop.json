@@ -1,32 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795975541,
+ "updated": 1795975575,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0595",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar13557489-zidane-tantalus-thief",
-    "ar16139001-josh-lee-kwai-katara-the-fearless",
-    "ar15303015-john-indominus-rex-alpha"
-   ],
-   "started": 1795965855
-  }
- ],
- "games_today": 546,
+ "running": [],
+ "games_today": 547,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0595",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar16139001-josh-lee-kwai-katara-the-fearless",
-   "turns": 59,
-   "rounds": 18,
-   "t": 1795965650
-  },
   {
    "job": "standing",
    "batch": "zurgo-0595",
@@ -135,6 +113,16 @@
    "winner": "o-blc-family-matters",
    "turns": 43,
    "rounds": 11,
+   "t": 1795975538
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0595",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar16139001-josh-lee-kwai-katara-the-fearless",
+   "turns": 78,
+   "rounds": 25,
    "t": 1795975538
   }
  ]
