@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795951443,
+ "updated": 1795952088,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0567",
-   "test": "nelly",
-   "opponents": [
-    "ar15902498-the-command-zone-spider-man-2099",
-    "otc-desert-bloom",
-    "ar8243987-joey-schultz-edh-skoa-embermage"
-   ],
-   "started": 1795950213
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0567",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar15902498-the-command-zone-spider-man-2099",
-    "otc-desert-bloom",
-    "ar8243987-joey-schultz-edh-skoa-embermage"
-   ],
-   "started": 1795950957
-  },
   {
    "job": "standing",
    "batch": "zurgo-0569",
@@ -37,127 +15,127 @@
    "started": 1795950992
   }
  ],
- "games_today": 320,
+ "games_today": 332,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0567",
-   "test": "zimone",
+   "batch": "tyvar-main-0567",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-otc-desert-bloom",
-   "turns": 67,
-   "rounds": 19,
-   "t": 1795950198
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795951674
   },
   {
    "job": "standing",
-   "batch": "zimone-0567",
-   "test": "zimone",
+   "batch": "tyvar-main-0567",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795950198
+   "winner": "o-otc-desert-bloom",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795951674
   },
   {
    "job": "standing",
-   "batch": "zimone-0567",
-   "test": "zimone",
+   "batch": "tyvar-main-0567",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-ar15902498-the-command-zone-spider-man-2099",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795950198
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0567",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795950198
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0567",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 59,
-   "rounds": 20,
-   "t": 1795950958
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0567",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-otc-desert-bloom",
-   "turns": 49,
+   "turns": 56,
    "rounds": 16,
-   "t": 1795950958
+   "t": 1795951674
   },
   {
    "job": "standing",
-   "batch": "zurgo-0567",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-otc-desert-bloom",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795950958
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0567",
-   "test": "zurgo",
+   "batch": "tyvar-main-0567",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
-   "turns": 49,
-   "rounds": 15,
-   "t": 1795950958
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795951674
   },
   {
    "job": "standing",
-   "batch": "nelly-0565",
+   "batch": "nelly-0567",
    "test": "nelly",
    "game": 1,
-   "winner": "o-lcc-blood-rites",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795950994
+   "winner": "nelly",
+   "turns": 34,
+   "rounds": 9,
+   "t": 1795951906
   },
   {
    "job": "standing",
-   "batch": "nelly-0565",
+   "batch": "nelly-0567",
    "test": "nelly",
    "game": 2,
-   "winner": "o-lcc-blood-rites",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795950994
+   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
+   "turns": 36,
+   "rounds": 12,
+   "t": 1795951906
   },
   {
    "job": "standing",
-   "batch": "nelly-0565",
+   "batch": "nelly-0567",
    "test": "nelly",
    "game": 3,
-   "winner": "nelly",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795950994
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795951906
   },
   {
    "job": "standing",
-   "batch": "nelly-0565",
+   "batch": "nelly-0567",
    "test": "nelly",
    "game": 4,
-   "winner": "o-lcc-blood-rites",
-   "turns": 43,
+   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795951906
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0569",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 47,
    "rounds": 13,
-   "t": 1795950994
+   "t": 1795952028
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0569",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 57,
+   "rounds": 15,
+   "t": 1795952028
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0569",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 49,
+   "rounds": 13,
+   "t": 1795952028
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0569",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795952028
   }
  ]
 }
