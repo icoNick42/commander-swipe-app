@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795979535,
+ "updated": 1795980182,
  "workers": 4,
- "running": [],
- "games_today": 1237,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0886",
+   "test": "zurgo",
+   "opponents": [
+    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+    "com-mirror-mastery",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+   ],
+   "started": 1795980062
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0886",
+   "test": "zimone",
+   "opponents": [
+    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+    "com-mirror-mastery",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+   ],
+   "started": 1795980091
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0886",
+   "test": "nelly",
+   "opponents": [
+    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+    "com-mirror-mastery",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+   ],
+   "started": 1795980135
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0886",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+    "com-mirror-mastery",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+   ],
+   "started": 1795980151
+  }
+ ],
+ "games_today": 1273,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0880",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 44,
-   "t": 1795979374
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0880",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 57,
-   "t": 1795979374
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0880",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar13109232-cecil-dark-knight",
-   "turns": 55,
-   "t": 1795979374
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0880",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 38,
-   "t": 1795979374
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0876",
+   "batch": "tyvar-main-0882",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 34,
-   "t": 1795979378
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0876",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-40k-necron-dynasties",
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
    "turns": 40,
-   "t": 1795979378
+   "t": 1795980091
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0876",
+   "batch": "tyvar-main-0882",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 35,
+   "t": 1795980091
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0882",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar1497047-jirina-kudro",
-   "turns": 39,
-   "t": 1795979378
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 27,
+   "t": 1795980091
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0876",
+   "batch": "tyvar-main-0882",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 59,
-   "t": 1795979378
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 55,
+   "t": 1795980091
   },
   {
    "job": "standing",
-   "batch": "nelly-0880",
+   "batch": "nelly-0884",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar13109232-cecil-dark-knight",
-   "turns": 44,
-   "t": 1795979522
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795980135
   },
   {
    "job": "standing",
-   "batch": "nelly-0880",
+   "batch": "nelly-0884",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar13109232-cecil-dark-knight",
-   "turns": 55,
-   "t": 1795979522
+   "winner": "o-ar15949974-eddie-brock",
+   "turns": 28,
+   "t": 1795980135
   },
   {
    "job": "standing",
-   "batch": "nelly-0880",
+   "batch": "nelly-0884",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 56,
-   "t": 1795979522
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 46,
+   "t": 1795980135
   },
   {
    "job": "standing",
-   "batch": "nelly-0880",
+   "batch": "nelly-0884",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar4616620-matt-morgan-edhr-emiel-the-blessed",
-   "turns": 33,
-   "t": 1795979522
+   "winner": "o-ar15949974-eddie-brock",
+   "turns": 26,
+   "t": 1795980135
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0884",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 30,
+   "t": 1795980151
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0884",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar15949974-eddie-brock",
+   "turns": 40,
+   "t": 1795980151
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0884",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 37,
+   "t": 1795980151
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0884",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 43,
+   "t": 1795980151
   }
  ]
 }
