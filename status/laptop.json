@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795978215,
+ "updated": 1795978858,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0601",
-   "test": "zurgo",
-   "opponents": [
-    "ar16399353-ghired-mirror-of-the-wilds",
-    "ar8127150-edward-kenway",
-    "eoc-world-shaper"
-   ],
-   "started": 1795977156
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0601",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar16399353-ghired-mirror-of-the-wilds",
-    "ar8127150-edward-kenway",
-    "eoc-world-shaper"
-   ],
-   "started": 1795977801
-  },
   {
    "job": "standing",
    "batch": "zurgo-0603",
@@ -35,90 +13,32 @@
     "ar7126846-andrew-arna-kenner-d-skycaptain"
    ],
    "started": 1795978065
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0603",
+   "test": "zimone",
+   "opponents": [
+    "ar16187838-katara-water-tribe-s-hope",
+    "40k-necron-dynasties",
+    "ar7126846-andrew-arna-kenner-d-skycaptain"
+   ],
+   "started": 1795978262
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0603",
+   "test": "nelly",
+   "opponents": [
+    "ar16187838-katara-water-tribe-s-hope",
+    "40k-necron-dynasties",
+    "ar7126846-andrew-arna-kenner-d-skycaptain"
+   ],
+   "started": 1795978647
   }
  ],
- "games_today": 587,
+ "games_today": 595,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0599",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795977700
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0599",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 47,
-   "rounds": 14,
-   "t": 1795977700
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0599",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795977700
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0599",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "tyvar-main",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795977700
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0601",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-eoc-world-shaper",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795977802
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0601",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795977802
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0601",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-eoc-world-shaper",
-   "turns": 42,
-   "rounds": 11,
-   "t": 1795977802
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0601",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-eoc-world-shaper",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795977802
-  },
   {
    "job": "standing",
    "batch": "nelly-0601",
@@ -158,6 +78,86 @@
    "turns": 28,
    "rounds": 8,
    "t": 1795978066
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0601",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-eoc-world-shaper",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795978264
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0601",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-eoc-world-shaper",
+   "turns": 42,
+   "rounds": 11,
+   "t": 1795978264
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0601",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-eoc-world-shaper",
+   "turns": 53,
+   "rounds": 14,
+   "t": 1795978264
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0601",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar8127150-edward-kenway",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795978264
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0601",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-eoc-world-shaper",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795978648
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0601",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar8127150-edward-kenway",
+   "turns": 40,
+   "rounds": 13,
+   "t": 1795978648
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0601",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar16399353-ghired-mirror-of-the-wilds",
+   "turns": 53,
+   "rounds": 16,
+   "t": 1795978648
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0601",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-eoc-world-shaper",
+   "turns": 43,
+   "rounds": 11,
+   "t": 1795978648
   }
  ]
 }
