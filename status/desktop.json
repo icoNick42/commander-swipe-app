@@ -1,151 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795983420,
+ "updated": 1795984105,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "nelly-0896",
-   "test": "nelly",
+   "batch": "zurgo-0902",
+   "test": "zurgo",
    "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "moc-growing-threat",
-    "ar14875868-ragost-deft-gastronaut"
+    "c20-arcane-maelstrom",
+    "ar13074677-cid-timeless-artificer",
+    "ar17183253-iroh-tea-master"
    ],
-   "started": 1795982552
+   "started": 1795983921
   },
   {
    "job": "standing",
-   "batch": "zurgo-0900",
-   "test": "zurgo",
+   "batch": "zimone-0902",
+   "test": "zimone",
    "opponents": [
-    "ar2508745-silvar-devourer-of-the-free",
-    "ar6749757-ladee-danger-abomination-of-llanowar",
-    "ar5187052-elesh-norn-mother-of-machines"
+    "c20-arcane-maelstrom",
+    "ar13074677-cid-timeless-artificer",
+    "ar17183253-iroh-tea-master"
    ],
-   "started": 1795983294
+   "started": 1795983956
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0902",
+   "test": "nelly",
+   "opponents": [
+    "c20-arcane-maelstrom",
+    "ar13074677-cid-timeless-artificer",
+    "ar17183253-iroh-tea-master"
+   ],
+   "started": 1795983992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0902",
+   "test": "tyvar-main",
+   "opponents": [
+    "c20-arcane-maelstrom",
+    "ar13074677-cid-timeless-artificer",
+    "ar17183253-iroh-tea-master"
+   ],
+   "started": 1795984044
+  }
+ ],
+ "games_today": 1401,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0900",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 62,
+   "t": 1795983956
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0900",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "turns": 38,
+   "t": 1795983956
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0900",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795983956
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0900",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "turns": 45,
+   "t": 1795983956
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0900",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 68,
+   "t": 1795983992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0900",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 49,
+   "t": 1795983992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0900",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 46,
+   "t": 1795983992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0900",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 55,
+   "t": 1795983992
   },
   {
    "job": "standing",
    "batch": "zimone-0900",
    "test": "zimone",
-   "opponents": [
-    "ar2508745-silvar-devourer-of-the-free",
-    "ar6749757-ladee-danger-abomination-of-llanowar",
-    "ar5187052-elesh-norn-mother-of-machines"
-   ],
-   "started": 1795983360
-  }
- ],
- "games_today": 1381,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0898",
-   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
-   "turns": 47,
-   "t": 1795983294
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 77,
+   "t": 1795984044
   },
   {
    "job": "standing",
-   "batch": "zurgo-0898",
-   "test": "zurgo",
+   "batch": "zimone-0900",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
-   "turns": 55,
-   "t": 1795983294
+   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "turns": 51,
+   "t": 1795984044
   },
   {
    "job": "standing",
-   "batch": "zurgo-0898",
-   "test": "zurgo",
+   "batch": "zimone-0900",
+   "test": "zimone",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 46,
-   "t": 1795983294
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0898",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "winner": "zimone",
    "turns": 54,
-   "t": 1795983294
+   "t": 1795984044
   },
   {
    "job": "standing",
-   "batch": "nelly-0898",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
-   "turns": 38,
-   "t": 1795983360
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0898",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 57,
-   "t": 1795983360
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0898",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
-   "turns": 29,
-   "t": 1795983360
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0898",
-   "test": "nelly",
+   "batch": "zimone-0900",
+   "test": "zimone",
    "game": 4,
-   "winner": "nelly",
-   "turns": 47,
-   "t": 1795983360
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0898",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
-   "turns": 35,
-   "t": 1795983419
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0898",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
-   "turns": 49,
-   "t": 1795983419
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0898",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 54,
-   "t": 1795983419
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0898",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar7474194-jonathan-edward-kenway",
-   "turns": 38,
-   "t": 1795983419
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 53,
+   "t": 1795984044
   }
  ]
 }
