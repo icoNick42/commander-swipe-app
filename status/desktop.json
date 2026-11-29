@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795935952,
+ "updated": 1795936600,
  "workers": 4,
  "running": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0006",
-   "test": "nelly",
-   "opponents": [
-    "ar10718169-zoraline-cosmos-caller",
-    "ar8086748-kudo-king-among-bears",
-    "com-mirror-mastery"
-   ],
-   "started": 1795935767
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0006",
-   "test": "zimone",
-   "opponents": [
-    "ar10718169-zoraline-cosmos-caller",
-    "ar8086748-kudo-king-among-bears",
-    "com-mirror-mastery"
-   ],
-   "started": 1795935841
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0006",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar10718169-zoraline-cosmos-caller",
-    "ar8086748-kudo-king-among-bears",
-    "com-mirror-mastery"
-   ],
-   "started": 1795935855
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "zurgo-0007",
@@ -46,117 +13,150 @@
     "ar171880-sidisi-brood-tyrant"
    ],
    "started": 1795935921
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0007",
+   "test": "tyvar-main",
+   "opponents": [
+    "sld-20-ways-to-win",
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar171880-sidisi-brood-tyrant"
+   ],
+   "started": 1795936350
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0008",
+   "test": "zurgo",
+   "opponents": [
+    "m3c-tricky-terrain",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal",
+    "ar5149482-violet-marrow-gnawer"
+   ],
+   "started": 1795936476
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0008",
+   "test": "nelly",
+   "opponents": [
+    "m3c-tricky-terrain",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal",
+    "ar5149482-violet-marrow-gnawer"
+   ],
+   "started": 1795936540
   }
  ],
- "games_today": 76,
+ "games_today": 96,
  "recent": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0005",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 52,
-   "t": 1795935841
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0005",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 66,
-   "t": 1795935841
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0005",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-   "turns": 34,
-   "t": 1795935841
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0005",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 48,
-   "t": 1795935841
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0005",
+   "batch": "zimone-0006",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 47,
-   "t": 1795935855
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 41,
-   "t": 1795935855
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 58,
-   "t": 1795935855
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 40,
-   "t": 1795935855
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0006",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 33,
-   "t": 1795935921
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0006",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-com-mirror-mastery",
-   "turns": 54,
-   "t": 1795935921
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0006",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 39,
-   "t": 1795935921
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0006",
-   "test": "zurgo",
-   "game": 4,
    "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 45,
-   "t": 1795935921
+   "turns": 48,
+   "t": 1795936350
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 43,
+   "t": 1795936350
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 51,
+   "t": 1795936350
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 58,
+   "t": 1795936350
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0007",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-sld-20-ways-to-win",
+   "turns": 41,
+   "t": 1795936476
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0007",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795936476
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0007",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-sld-20-ways-to-win",
+   "turns": 53,
+   "t": 1795936476
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0007",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795936476
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0007",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 40,
+   "t": 1795936540
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0007",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 56,
+   "t": 1795936540
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0007",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 44,
+   "t": 1795936540
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0007",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-sld-20-ways-to-win",
+   "turns": 39,
+   "t": 1795936540
   }
  ]
 }
