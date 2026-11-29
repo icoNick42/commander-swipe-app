@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795989166,
+ "updated": 1795989854,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0924",
+   "batch": "zimone-0926",
    "test": "zimone",
-   "opponents": [
-    "ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "otc-desert-bloom"
-   ],
-   "started": 1795988791
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0924",
-   "test": "nelly",
-   "opponents": [
-    "ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "otc-desert-bloom"
-   ],
-   "started": 1795988797
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0924",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "otc-desert-bloom"
-   ],
-   "started": 1795988842
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0926",
-   "test": "zurgo",
    "opponents": [
     "otc-desert-bloom",
     "ar14687174-oskar-rubbish-reclaimer",
     "ar21500608-rachel-weeks-captain-america-living-legend"
    ],
-   "started": 1795989045
+   "started": 1795989248
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0926",
+   "test": "tyvar-main",
+   "opponents": [
+    "otc-desert-bloom",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "ar21500608-rachel-weeks-captain-america-living-legend"
+   ],
+   "started": 1795989658
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0928",
+   "test": "zurgo",
+   "opponents": [
+    "ar24191872-krile-baldesion",
+    "ar10704336-zada-hedron-grinder",
+    "40k-necron-dynasties"
+   ],
+   "started": 1795989675
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0928",
+   "test": "zimone",
+   "opponents": [
+    "ar24191872-krile-baldesion",
+    "ar10704336-zada-hedron-grinder",
+    "40k-necron-dynasties"
+   ],
+   "started": 1795989704
   }
  ],
- "games_today": 1581,
+ "games_today": 1601,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0922",
+   "batch": "nelly-0924",
    "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795988797
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 55,
+   "t": 1795989658
   },
   {
    "job": "standing",
-   "batch": "nelly-0922",
+   "batch": "nelly-0924",
    "test": "nelly",
    "game": 2,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795988797
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 59,
+   "t": 1795989658
   },
   {
    "job": "standing",
-   "batch": "nelly-0922",
+   "batch": "nelly-0924",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "winner": "nelly",
+   "turns": 51,
+   "t": 1795989658
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0924",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 33,
+   "t": 1795989658
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0924",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
    "turns": 53,
-   "t": 1795988797
+   "t": 1795989675
   },
   {
    "job": "standing",
-   "batch": "nelly-0922",
+   "batch": "tyvar-main-0924",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 51,
+   "t": 1795989675
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0924",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 82,
+   "t": 1795989675
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0924",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
+   "turns": 48,
+   "t": 1795989675
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0926",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 56,
+   "t": 1795989704
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0926",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1795989704
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0926",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-otc-desert-bloom",
+   "turns": 42,
+   "t": 1795989704
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0926",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-   "turns": 48,
-   "t": 1795988797
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0922",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 35,
-   "t": 1795988842
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0922",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 54,
-   "t": 1795988842
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0922",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 50,
-   "t": 1795988842
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0922",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 26,
-   "t": 1795988842
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0922",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 46,
-   "t": 1795989045
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0922",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 58,
-   "t": 1795989045
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0922",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 37,
-   "t": 1795989045
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0922",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 44,
-   "t": 1795989045
+   "winner": "o-otc-desert-bloom",
+   "turns": 36,
+   "t": 1795989704
   }
  ]
 }
