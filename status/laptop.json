@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795957851,
+ "updated": 1795958520,
  "workers": 3,
  "running": [
   {
@@ -16,109 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0579",
-   "test": "zimone",
+   "batch": "zurgo-0581",
+   "test": "zurgo",
    "opponents": [
-    "ar4717461-kenessos-priest-of-thassa",
-    "ar11409740-hashaton-scarab-s-fist",
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom"
+    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
+    "afc-aura-of-courage",
+    "otc-desert-bloom"
    ],
-   "started": 1795957224
+   "started": 1795957969
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0579",
-   "test": "tyvar-main",
+   "batch": "zimone-0581",
+   "test": "zimone",
    "opponents": [
-    "ar4717461-kenessos-priest-of-thassa",
-    "ar11409740-hashaton-scarab-s-fist",
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom"
+    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
+    "afc-aura-of-courage",
+    "otc-desert-bloom"
    ],
-   "started": 1795957761
+   "started": 1795958459
   }
  ],
- "games_today": 412,
+ "games_today": 420,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0577",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795956274
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0577",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795956274
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0577",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar4664062-ladee-danger-isshin-two-heavens-as-one",
-   "turns": 27,
-   "rounds": 8,
-   "t": 1795956274
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0577",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795956274
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0577",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795957184
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0577",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 63,
-   "rounds": 18,
-   "t": 1795957184
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0577",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4664062-ladee-danger-isshin-two-heavens-as-one",
-   "turns": 49,
-   "rounds": 15,
-   "t": 1795957184
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0577",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 46,
-   "rounds": 12,
-   "t": 1795957184
-  },
   {
    "job": "standing",
    "batch": "nelly-0579",
@@ -158,6 +78,86 @@
    "turns": 55,
    "rounds": 15,
    "t": 1795957762
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0579",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795957970
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0579",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795957970
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0579",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 52,
+   "rounds": 15,
+   "t": 1795957970
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0579",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795957970
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0579",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795958460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0579",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795958460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0579",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 53,
+   "rounds": 15,
+   "t": 1795958460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0579",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795958460
   }
  ]
 }
