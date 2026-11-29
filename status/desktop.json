@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795991212,
+ "updated": 1795991497,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0926",
-   "test": "tyvar-main",
-   "opponents": [
-    "otc-desert-bloom",
-    "ar14687174-oskar-rubbish-reclaimer",
-    "ar21500608-rachel-weeks-captain-america-living-legend"
-   ],
-   "started": 1795989658
-  }
- ],
- "games_today": 1617,
+ "running": [],
+ "games_today": 1621,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0928",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 26,
-   "t": 1795990111
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0928",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 42,
-   "t": 1795990111
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0928",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 37,
-   "t": 1795990111
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0928",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 39,
-   "t": 1795990111
-  },
   {
    "job": "standing",
    "batch": "zimone-0926",
@@ -124,6 +76,42 @@
    "winner": "nelly",
    "turns": 39,
    "t": 1795990606
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0926",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-otc-desert-bloom",
+   "turns": 49,
+   "t": 1795991497
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0926",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
+   "turns": 45,
+   "t": 1795991497
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0926",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-otc-desert-bloom",
+   "turns": 76,
+   "t": 1795991497
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0926",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
+   "turns": 75,
+   "t": 1795991497
   }
  ]
 }
