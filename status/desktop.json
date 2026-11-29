@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795952107,
+ "updated": 1795952751,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0794",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-    "ar11026555-eilidh-felothar-the-steadfast",
-    "ar12497316-sergeant-john-benton"
-   ],
-   "started": 1795951902
-  },
   {
    "job": "standing",
    "batch": "zurgo-0796",
@@ -35,46 +24,21 @@
     "ar4663756-josh-lee-kwai-athreos-god-of-passage"
    ],
    "started": 1795952077
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0796",
+   "test": "nelly",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar4675341-ghave-guru-of-spores",
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
+   ],
+   "started": 1795952147
   }
  ],
- "games_today": 552,
+ "games_today": 556,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0794",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795951903
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0794",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 42,
-   "t": 1795951903
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0794",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 46,
-   "t": 1795951903
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0794",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 44,
-   "t": 1795951903
-  },
   {
    "job": "standing",
    "batch": "zimone-0794",
@@ -146,6 +110,42 @@
    "winner": "zurgo",
    "turns": 43,
    "t": 1795952107
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0794",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 58,
+   "t": 1795952601
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0794",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 42,
+   "t": 1795952601
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0794",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 50,
+   "t": 1795952601
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0794",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 48,
+   "t": 1795952601
   }
  ]
 }
