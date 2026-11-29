@@ -1,105 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795954037,
+ "updated": 1795954182,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0796",
-   "test": "zurgo",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar4675341-ghave-guru-of-spores",
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
-   ],
-   "started": 1795951903
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0796",
-   "test": "zimone",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar4675341-ghave-guru-of-spores",
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
-   ],
-   "started": 1795952077
-  }
- ],
- "games_today": 560,
+ "running": [],
+ "games_today": 568,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0792",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 57,
-   "t": 1795952107
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0792",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 47,
-   "t": 1795952107
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0792",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 52,
-   "t": 1795952107
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0792",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 43,
-   "t": 1795952107
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0794",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 58,
-   "t": 1795952601
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0794",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 42,
-   "t": 1795952601
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0794",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 50,
-   "t": 1795952601
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0794",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 48,
-   "t": 1795952601
-  },
   {
    "job": "standing",
    "batch": "nelly-0796",
@@ -135,6 +40,78 @@
    "winner": "o-cmm-eldrazi-unbound",
    "turns": 30,
    "t": 1795953002
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0796",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
+   "turns": 57,
+   "t": 1795954116
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0796",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 65,
+   "t": 1795954116
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0796",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
+   "turns": 52,
+   "t": 1795954116
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0796",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 46,
+   "t": 1795954116
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0796",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 37,
+   "t": 1795954181
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0796",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
+   "turns": 73,
+   "t": 1795954181
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0796",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 35,
+   "t": 1795954181
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0796",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 44,
+   "t": 1795954181
   }
  ]
 }
