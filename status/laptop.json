@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795937209,
+ "updated": 1795937861,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0539",
-   "test": "zimone",
-   "opponents": [
-    "blc-peace-offering",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "ar14709448-the-command-zone-mister-negative"
-   ],
-   "started": 1795936222
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0539",
-   "test": "nelly",
-   "opponents": [
-    "blc-peace-offering",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "ar14709448-the-command-zone-mister-negative"
-   ],
-   "started": 1795936589
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0539",
@@ -35,90 +13,32 @@
     "ar14709448-the-command-zone-mister-negative"
    ],
    "started": 1795937148
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0541",
+   "test": "zurgo",
+   "opponents": [
+    "ar7126846-andrew-arna-kenner-d-skycaptain",
+    "ar4664217-taalia-arcades-the-strategist",
+    "ar6749805-damen-ranar-the-ever-watchful"
+   ],
+   "started": 1795937245
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0541",
+   "test": "zimone",
+   "opponents": [
+    "ar7126846-andrew-arna-kenner-d-skycaptain",
+    "ar4664217-taalia-arcades-the-strategist",
+    "ar6749805-damen-ranar-the-ever-watchful"
+   ],
+   "started": 1795937711
   }
  ],
- "games_today": 92,
+ "games_today": 100,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0537",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar24191872-krile-baldesion",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795936224
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0537",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar10044881-crim-wolverine-best-there-is",
-   "turns": 52,
-   "rounds": 14,
-   "t": 1795936224
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0537",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 44,
-   "rounds": 14,
-   "t": 1795936224
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0537",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6857162-ashlen-rose-felix-five-boots",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795936224
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0539",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795936568
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0539",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795936568
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0539",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 63,
-   "rounds": 17,
-   "t": 1795936568
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0539",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-blc-peace-offering",
-   "turns": 57,
-   "rounds": 15,
-   "t": 1795936568
-  },
   {
    "job": "standing",
    "batch": "zimone-0537",
@@ -158,6 +78,86 @@
    "turns": 37,
    "rounds": 10,
    "t": 1795937150
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0539",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795937218
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0539",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 57,
+   "rounds": 19,
+   "t": 1795937218
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0539",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795937218
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0539",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795937218
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0539",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 53,
+   "rounds": 17,
+   "t": 1795937712
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0539",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
+   "turns": 67,
+   "rounds": 18,
+   "t": 1795937712
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0539",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-blc-peace-offering",
+   "turns": 69,
+   "rounds": 21,
+   "t": 1795937712
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0539",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-blc-peace-offering",
+   "turns": 57,
+   "rounds": 17,
+   "t": 1795937712
   }
  ]
 }
