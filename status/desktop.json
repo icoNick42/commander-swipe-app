@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795968504,
+ "updated": 1795969140,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0846",
-   "test": "zimone",
-   "opponents": [
-    "ar5702951-ladee-danger-shelob-child-of-ungoliant",
-    "ar10253497-teysa-karlov",
-    "ar1756322-rem-karolus-stalwart-slayer"
-   ],
-   "started": 1795967891
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0846",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar5702951-ladee-danger-shelob-child-of-ungoliant",
-    "ar10253497-teysa-karlov",
-    "ar1756322-rem-karolus-stalwart-slayer"
-   ],
-   "started": 1795968077
-  },
   {
    "job": "standing",
    "batch": "zurgo-0848",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0848",
-   "test": "zimone",
+   "batch": "tyvar-main-0848",
+   "test": "tyvar-main",
    "opponents": [
     "ar4663995-ladee-danger-drizzt-do-urden",
     "ar4811209-aragorn-king-of-gondor",
     "otc-quick-draw"
    ],
-   "started": 1795968443
+   "started": 1795968749
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0850",
+   "test": "zurgo",
+   "opponents": [
+    "ar10718169-zoraline-cosmos-caller",
+    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
+   ],
+   "started": 1795968997
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0850",
+   "test": "zimone",
+   "opponents": [
+    "ar10718169-zoraline-cosmos-caller",
+    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
+   ],
+   "started": 1795969080
   }
  ],
- "games_today": 964,
+ "games_today": 980,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0846",
-   "test": "nelly",
+   "batch": "tyvar-main-0846",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 35,
-   "t": 1795968077
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 49,
+   "t": 1795968749
   },
   {
    "job": "standing",
-   "batch": "nelly-0846",
-   "test": "nelly",
+   "batch": "tyvar-main-0846",
+   "test": "tyvar-main",
    "game": 2,
    "winner": "o-ar10253497-teysa-karlov",
-   "turns": 28,
-   "t": 1795968077
+   "turns": 35,
+   "t": 1795968749
   },
   {
    "job": "standing",
-   "batch": "nelly-0846",
+   "batch": "tyvar-main-0846",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 36,
+   "t": 1795968749
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0846",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar10253497-teysa-karlov",
+   "turns": 49,
+   "t": 1795968749
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0848",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 44,
+   "t": 1795968997
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0848",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 59,
+   "t": 1795968997
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0848",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 45,
-   "t": 1795968077
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 44,
+   "t": 1795968997
   },
   {
    "job": "standing",
-   "batch": "nelly-0846",
+   "batch": "nelly-0848",
    "test": "nelly",
    "game": 4,
    "winner": "nelly",
-   "turns": 32,
-   "t": 1795968077
+   "turns": 27,
+   "t": 1795968997
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0844",
-   "test": "tyvar-main",
+   "batch": "zimone-0848",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 47,
-   "t": 1795968233
+   "winner": "zimone",
+   "turns": 54,
+   "t": 1795969080
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0844",
-   "test": "tyvar-main",
+   "batch": "zimone-0848",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-com-mirror-mastery",
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
    "turns": 51,
-   "t": 1795968233
+   "t": 1795969080
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0844",
-   "test": "tyvar-main",
+   "batch": "zimone-0848",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 52,
-   "t": 1795968233
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 48,
+   "t": 1795969080
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0844",
-   "test": "tyvar-main",
+   "batch": "zimone-0848",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 36,
-   "t": 1795968233
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0846",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 46,
-   "t": 1795968443
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0846",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 42,
-   "t": 1795968443
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0846",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 59,
-   "t": 1795968443
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0846",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 55,
-   "t": 1795968443
+   "winner": "o-otc-quick-draw",
+   "turns": 53,
+   "t": 1795969080
   }
  ]
 }
