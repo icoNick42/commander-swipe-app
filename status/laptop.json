@@ -1,105 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795911386,
+ "updated": 1795912017,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0477",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar8418780-gr-ma-saruman-s-footman",
-    "ar17229792-the-command-zone-avatar-aang",
-    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss"
-   ],
-   "started": 1795909321
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0479",
-   "test": "zurgo",
-   "opponents": [
-    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar3081449-marchesa-the-black-rose"
-   ],
-   "started": 1795909430
-  }
- ],
- "games_today": 1325,
+ "running": [],
+ "games_today": 1333,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0475",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar6518487-adeline-resplendent-cathar",
-   "turns": 35,
-   "t": 1795909432
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0475",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 23,
-   "t": 1795909432
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0475",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 43,
-   "t": 1795909432
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0475",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 41,
-   "t": 1795909432
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0477",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 44,
-   "t": 1795909570
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0477",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 30,
-   "t": 1795909570
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0477",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 63,
-   "t": 1795909570
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0477",
-   "test": "nelly",
-   "game": 4,
-   "winner": null,
-   "turns": 35,
-   "t": 1795909570
-  },
   {
    "job": "standing",
    "batch": "zimone-0479",
@@ -135,6 +40,78 @@
    "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
    "turns": 34,
    "t": 1795911088
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0477",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
+   "turns": 37,
+   "t": 1795911520
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0477",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar17229792-the-command-zone-avatar-aang",
+   "turns": 55,
+   "t": 1795911520
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0477",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 30,
+   "t": 1795911520
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0477",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 52,
+   "t": 1795911520
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0479",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 32,
+   "t": 1795912018
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0479",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 32,
+   "t": 1795912018
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0479",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 68,
+   "t": 1795912018
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0479",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 55,
+   "t": 1795912018
   }
  ]
 }
