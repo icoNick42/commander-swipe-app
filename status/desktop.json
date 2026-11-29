@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795976444,
+ "updated": 1795977117,
  "workers": 4,
  "running": [
   {
@@ -13,17 +13,6 @@
     "ar6143785-rachel-weeks-the-pride-of-hull-clade"
    ],
    "started": 1795975173
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0872",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "fic-scions-spellcraft"
-   ],
-   "started": 1795975706
   },
   {
    "job": "standing",
@@ -46,46 +35,21 @@
     "ar4748029-jimmy-wong-samwise-gamgee"
    ],
    "started": 1795976204
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0874",
+   "test": "nelly",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar7778558-josh-lee-kwai-megatron-tyrant",
+    "ar4748029-jimmy-wong-samwise-gamgee"
+   ],
+   "started": 1795976546
   }
  ],
- "games_today": 1172,
+ "games_today": 1176,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0870",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 42,
-   "t": 1795975706
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0870",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 46,
-   "t": 1795975706
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0870",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 42,
-   "t": 1795975706
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0870",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-m3c-graveyard-overdrive",
-   "turns": 51,
-   "t": 1795975706
-  },
   {
    "job": "standing",
    "batch": "nelly-0872",
@@ -157,6 +121,42 @@
    "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
    "turns": 46,
    "t": 1795976204
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0872",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 55,
+   "t": 1795976546
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0872",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+   "turns": 35,
+   "t": 1795976546
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0872",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 41,
+   "t": 1795976546
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0872",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 42,
+   "t": 1795976546
   }
  ]
 }
