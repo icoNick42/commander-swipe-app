@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795942183,
+ "updated": 1795942837,
  "workers": 3,
  "running": [
   {
@@ -13,61 +13,10 @@
     "ar913410-joey-schultz-edh-thalisse-reverent-medium"
    ],
    "started": 1795940937
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0551",
-   "test": "zimone",
-   "opponents": [
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar16382399-josh-murphy-kangee-sky-warden",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
-   ],
-   "started": 1795941624
   }
  ],
- "games_today": 184,
+ "games_today": 188,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0549",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 26,
-   "rounds": 8,
-   "t": 1795940902
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0549",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795940902
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0549",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 46,
-   "rounds": 15,
-   "t": 1795940902
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0549",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795940902
-  },
   {
    "job": "standing",
    "batch": "zimone-0549",
@@ -147,6 +96,46 @@
    "turns": 40,
    "rounds": 11,
    "t": 1795941824
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0551",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795942538
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0551",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795942538
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0551",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 49,
+   "rounds": 13,
+   "t": 1795942538
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0551",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 55,
+   "rounds": 15,
+   "t": 1795942538
   }
  ]
 }
