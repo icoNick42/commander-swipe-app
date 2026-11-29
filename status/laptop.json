@@ -1,50 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795975579,
+ "updated": 1795976217,
  "workers": 3,
- "running": [],
- "games_today": 547,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0597",
+   "test": "zimone",
+   "opponents": [
+    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
+    "ar219863-torbran-thane-of-red-fell",
+    "ar12436923-extus-oriq-overlord"
+   ],
+   "started": 1795975587
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0597",
+   "test": "nelly",
+   "opponents": [
+    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
+    "ar219863-torbran-thane-of-red-fell",
+    "ar12436923-extus-oriq-overlord"
+   ],
+   "started": 1795975587
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0597",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
+    "ar219863-torbran-thane-of-red-fell",
+    "ar12436923-extus-oriq-overlord"
+   ],
+   "started": 1795975944
+  }
+ ],
+ "games_today": 551,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0595",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 35,
-   "rounds": 9,
-   "t": 1795965650
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0595",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar16139001-josh-lee-kwai-katara-the-fearless",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795965856
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0595",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795965856
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0595",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 35,
-   "rounds": 9,
-   "t": 1795965856
-  },
   {
    "job": "standing",
    "batch": "nelly-0595",
@@ -124,6 +118,46 @@
    "turns": 78,
    "rounds": 25,
    "t": 1795975538
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0597",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795975944
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0597",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 45,
+   "rounds": 14,
+   "t": 1795975944
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0597",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 39,
+   "rounds": 10,
+   "t": 1795975944
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0597",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795975944
   }
  ]
 }
