@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795927665,
+ "updated": 1795928304,
  "workers": 3,
  "running": [
   {
@@ -16,148 +16,148 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0519",
-   "test": "zimone",
+   "batch": "tyvar-main-0519",
+   "test": "tyvar-main",
    "opponents": [
     "ar1605459-esior-wardwing-familiar",
     "cmm-sliver-swarm",
     "ar6857162-ashlen-rose-felix-five-boots"
    ],
-   "started": 1795927164
+   "started": 1795927802
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0521",
+   "test": "zimone",
+   "opponents": [
+    "ar14690797-jimmy-wong-norman-osborn",
+    "ar5444936-kynaios-and-tiro-of-meletis",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+   ],
+   "started": 1795928093
+  }
+ ],
+ "games_today": 1657,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0519",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795927804
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0519",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795927804
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0519",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795927804
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0519",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795927804
   },
   {
    "job": "standing",
    "batch": "nelly-0519",
    "test": "nelly",
-   "opponents": [
-    "ar1605459-esior-wardwing-familiar",
-    "cmm-sliver-swarm",
-    "ar6857162-ashlen-rose-felix-five-boots"
-   ],
-   "started": 1795927334
-  }
- ],
- "games_today": 1645,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0517",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 38,
-   "rounds": 10,
-   "t": 1795926922
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0517",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795926922
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0517",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 54,
-   "rounds": 16,
-   "t": 1795926922
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0517",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 54,
-   "rounds": 18,
-   "t": 1795926922
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0517",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 56,
-   "rounds": 14,
-   "t": 1795927166
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0517",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "winner": "o-cmm-sliver-swarm",
    "turns": 37,
    "rounds": 10,
-   "t": 1795927166
+   "t": 1795927826
   },
   {
    "job": "standing",
-   "batch": "nelly-0517",
+   "batch": "nelly-0519",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795927826
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0519",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795927166
+   "winner": "nelly",
+   "turns": 28,
+   "rounds": 8,
+   "t": 1795927826
   },
   {
    "job": "standing",
-   "batch": "nelly-0517",
+   "batch": "nelly-0519",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795927166
+   "winner": "o-ar6857162-ashlen-rose-felix-five-boots",
+   "turns": 35,
+   "rounds": 9,
+   "t": 1795927826
   },
   {
    "job": "standing",
-   "batch": "zurgo-0519",
+   "batch": "zurgo-0521",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795927336
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 32,
+   "rounds": 10,
+   "t": 1795928094
   },
   {
    "job": "standing",
-   "batch": "zurgo-0519",
+   "batch": "zurgo-0521",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795927336
+   "winner": "o-ar14690797-jimmy-wong-norman-osborn",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795928094
   },
   {
    "job": "standing",
-   "batch": "zurgo-0519",
+   "batch": "zurgo-0521",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795927336
+   "winner": "zurgo",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795928094
   },
   {
    "job": "standing",
-   "batch": "zurgo-0519",
+   "batch": "zurgo-0521",
    "test": "zurgo",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795927336
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 43,
+   "rounds": 11,
+   "t": 1795928094
   }
  ]
 }
