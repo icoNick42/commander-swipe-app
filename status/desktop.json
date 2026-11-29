@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795980182,
+ "updated": 1795980834,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0886",
-   "test": "zurgo",
-   "opponents": [
-    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-    "com-mirror-mastery",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795980062
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0886",
-   "test": "zimone",
-   "opponents": [
-    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-    "com-mirror-mastery",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795980091
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0886",
-   "test": "nelly",
-   "opponents": [
-    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-    "com-mirror-mastery",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795980135
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0886",
+   "batch": "tyvar-main-0888",
    "test": "tyvar-main",
    "opponents": [
-    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-    "com-mirror-mastery",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+    "ar6080611-ayula-queen-among-bears",
+    "ar1605459-dana-roach-edhre-esior-wardwing-familiar",
+    "ltc-riders-of-rohan"
    ],
-   "started": 1795980151
+   "started": 1795980453
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0890",
+   "test": "zurgo",
+   "opponents": [
+    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "ar633795-kathril-aspect-warper"
+   ],
+   "started": 1795980623
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0890",
+   "test": "zimone",
+   "opponents": [
+    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "ar633795-kathril-aspect-warper"
+   ],
+   "started": 1795980663
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0890",
+   "test": "nelly",
+   "opponents": [
+    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "ar633795-kathril-aspect-warper"
+   ],
+   "started": 1795980803
   }
  ],
- "games_today": 1273,
+ "games_today": 1301,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0882",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 40,
-   "t": 1795980091
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0882",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 35,
-   "t": 1795980091
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0882",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 27,
-   "t": 1795980091
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0882",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 55,
-   "t": 1795980091
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0884",
+   "batch": "nelly-0888",
    "test": "nelly",
    "game": 1,
+   "winner": "o-ltc-riders-of-rohan",
+   "turns": 39,
+   "t": 1795980623
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0888",
+   "test": "nelly",
+   "game": 2,
    "winner": "nelly",
-   "turns": 38,
-   "t": 1795980135
+   "turns": 31,
+   "t": 1795980623
   },
   {
    "job": "standing",
-   "batch": "nelly-0884",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar15949974-eddie-brock",
-   "turns": 28,
-   "t": 1795980135
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0884",
+   "batch": "nelly-0888",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 46,
-   "t": 1795980135
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0884",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar15949974-eddie-brock",
-   "turns": 26,
-   "t": 1795980135
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0884",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 30,
-   "t": 1795980151
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0884",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar15949974-eddie-brock",
-   "turns": 40,
-   "t": 1795980151
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0884",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 37,
-   "t": 1795980151
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0884",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "winner": "o-ar6080611-ayula-queen-among-bears",
    "turns": 43,
-   "t": 1795980151
+   "t": 1795980623
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0888",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 30,
+   "t": 1795980623
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0888",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ltc-riders-of-rohan",
+   "turns": 25,
+   "t": 1795980663
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0888",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 41,
+   "t": 1795980663
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0888",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ltc-riders-of-rohan",
+   "turns": 32,
+   "t": 1795980663
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0888",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 53,
+   "t": 1795980663
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0888",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 43,
+   "t": 1795980803
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0888",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar6080611-ayula-queen-among-bears",
+   "turns": 36,
+   "t": 1795980803
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0888",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 52,
+   "t": 1795980803
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0888",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar6080611-ayula-queen-among-bears",
+   "turns": 42,
+   "t": 1795980803
   }
  ]
 }
