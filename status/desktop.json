@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795991511,
+ "updated": 1795992170,
  "workers": 4,
- "running": [],
- "games_today": 1621,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "nelly-0930",
+   "test": "nelly",
+   "opponents": [
+    "ar4753440-anje-falkenrath",
+    "ar633795-kathril-aspect-warper",
+    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels"
+   ],
+   "started": 1795991547
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0932",
+   "test": "zurgo",
+   "opponents": [
+    "brc-urza-s-iron-alliance",
+    "ar4616632-ukkima-stalking-shadow",
+    "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
+   ],
+   "started": 1795991821
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0932",
+   "test": "zimone",
+   "opponents": [
+    "brc-urza-s-iron-alliance",
+    "ar4616632-ukkima-stalking-shadow",
+    "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
+   ],
+   "started": 1795991928
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0932",
+   "test": "nelly",
+   "opponents": [
+    "brc-urza-s-iron-alliance",
+    "ar4616632-ukkima-stalking-shadow",
+    "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
+   ],
+   "started": 1795992140
+  }
+ ],
+ "games_today": 1637,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0926",
+   "batch": "zimone-0930",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 68,
-   "t": 1795990278
+   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
+   "turns": 34,
+   "t": 1795991821
   },
   {
    "job": "standing",
-   "batch": "zimone-0926",
+   "batch": "zimone-0930",
    "test": "zimone",
    "game": 2,
-   "winner": "o-otc-desert-bloom",
-   "turns": 70,
-   "t": 1795990278
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 47,
+   "t": 1795991821
   },
   {
    "job": "standing",
-   "batch": "zimone-0926",
+   "batch": "zimone-0930",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 54,
-   "t": 1795990278
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0926",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 60,
-   "t": 1795990278
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0928",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 31,
-   "t": 1795990606
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0928",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar10704336-zada-hedron-grinder",
-   "turns": 44,
-   "t": 1795990606
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0928",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 42,
-   "t": 1795990606
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0928",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795990606
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0926",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-otc-desert-bloom",
+   "winner": "o-ar633795-kathril-aspect-warper",
    "turns": 49,
-   "t": 1795991497
+   "t": 1795991821
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0926",
+   "batch": "zimone-0930",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
+   "turns": 25,
+   "t": 1795991821
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0928",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-40k-necron-dynasties",
+   "turns": 40,
+   "t": 1795991928
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0928",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 45,
-   "t": 1795991497
+   "winner": "o-40k-necron-dynasties",
+   "turns": 59,
+   "t": 1795991928
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0926",
+   "batch": "tyvar-main-0928",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-otc-desert-bloom",
-   "turns": 76,
-   "t": 1795991497
+   "winner": "o-40k-necron-dynasties",
+   "turns": 55,
+   "t": 1795991928
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0926",
+   "batch": "tyvar-main-0928",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 75,
-   "t": 1795991497
+   "winner": "o-40k-necron-dynasties",
+   "turns": 56,
+   "t": 1795991928
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0930",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 69,
+   "t": 1795992140
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0930",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 46,
+   "t": 1795992140
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0930",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 51,
+   "t": 1795992140
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0930",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 54,
+   "t": 1795992140
   }
  ]
 }
