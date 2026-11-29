@@ -1,162 +1,151 @@
 {
  "machine": "desktop",
- "updated": 1795972870,
+ "updated": 1795973529,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0864",
+   "batch": "zurgo-0868",
    "test": "zurgo",
    "opponents": [
-    "otc-desert-bloom",
-    "fic-scions-spellcraft",
-    "ar5113741-spice8rack-jared-carthalion-true-heir"
+    "ar11346749-zinnia-valley-s-voice",
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
+    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
    ],
-   "started": 1795972514
+   "started": 1795973229
   },
   {
    "job": "standing",
-   "batch": "zimone-0864",
+   "batch": "zimone-0868",
    "test": "zimone",
    "opponents": [
-    "otc-desert-bloom",
-    "fic-scions-spellcraft",
-    "ar5113741-spice8rack-jared-carthalion-true-heir"
+    "ar11346749-zinnia-valley-s-voice",
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
+    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
    ],
-   "started": 1795972562
+   "started": 1795973267
   },
   {
    "job": "standing",
-   "batch": "nelly-0864",
+   "batch": "nelly-0868",
    "test": "nelly",
    "opponents": [
-    "otc-desert-bloom",
-    "fic-scions-spellcraft",
-    "ar5113741-spice8rack-jared-carthalion-true-heir"
+    "ar11346749-zinnia-valley-s-voice",
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
+    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
    ],
-   "started": 1795972658
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0864",
-   "test": "tyvar-main",
-   "opponents": [
-    "otc-desert-bloom",
-    "fic-scions-spellcraft",
-    "ar5113741-spice8rack-jared-carthalion-true-heir"
-   ],
-   "started": 1795972780
+   "started": 1795973311
   }
  ],
- "games_today": 1100,
+ "games_today": 1132,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0862",
-   "test": "nelly",
+   "batch": "zurgo-0866",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 34,
-   "t": 1795972562
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 39,
+   "t": 1795973267
   },
   {
    "job": "standing",
-   "batch": "nelly-0862",
-   "test": "nelly",
+   "batch": "zurgo-0866",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 30,
-   "t": 1795972562
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 47,
+   "t": 1795973267
   },
   {
    "job": "standing",
-   "batch": "nelly-0862",
-   "test": "nelly",
+   "batch": "zurgo-0866",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar6539797-josh-murphy-owyn-shieldmaiden",
-   "turns": 42,
-   "t": 1795972562
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0862",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 42,
-   "t": 1795972562
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0862",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 42,
-   "t": 1795972658
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0862",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "winner": "o-ar7394582-laughing-jasper-flint",
    "turns": 43,
-   "t": 1795972658
+   "t": 1795973267
   },
   {
    "job": "standing",
-   "batch": "zimone-0862",
+   "batch": "zurgo-0866",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 42,
+   "t": 1795973267
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0866",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 59,
+   "t": 1795973311
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0866",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ltc-riders-of-rohan",
+   "turns": 58,
+   "t": 1795973311
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0866",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 33,
-   "t": 1795972658
+   "winner": "zimone",
+   "turns": 35,
+   "t": 1795973311
   },
   {
    "job": "standing",
-   "batch": "zimone-0862",
+   "batch": "zimone-0866",
    "test": "zimone",
    "game": 4,
-   "winner": "zimone",
-   "turns": 48,
-   "t": 1795972658
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 44,
+   "t": 1795973311
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0862",
+   "batch": "tyvar-main-0866",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 49,
-   "t": 1795972780
+   "winner": "tyvar-main",
+   "turns": 51,
+   "t": 1795973378
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0862",
+   "batch": "tyvar-main-0866",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 78,
-   "t": 1795972780
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 34,
+   "t": 1795973378
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0862",
+   "batch": "tyvar-main-0866",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 36,
-   "t": 1795972780
+   "winner": "tyvar-main",
+   "turns": 40,
+   "t": 1795973378
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0862",
+   "batch": "tyvar-main-0866",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar6539797-josh-murphy-owyn-shieldmaiden",
-   "turns": 48,
-   "t": 1795972780
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 49,
+   "t": 1795973378
   }
  ]
 }
