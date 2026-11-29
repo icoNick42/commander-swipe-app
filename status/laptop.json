@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795962927,
+ "updated": 1795963555,
  "workers": 3,
- "running": [],
- "games_today": 480,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0589",
+   "test": "zimone",
+   "opponents": [
+    "ar10704336-zada-hedron-grinder",
+    "ar27394663-mr-foxglove",
+    "ar16185599-jimmy-wong-fire-lord-zuko"
+   ],
+   "started": 1795963237
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0589",
+   "test": "nelly",
+   "opponents": [
+    "ar10704336-zada-hedron-grinder",
+    "ar27394663-mr-foxglove",
+    "ar16185599-jimmy-wong-fire-lord-zuko"
+   ],
+   "started": 1795963297
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0589",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar10704336-zada-hedron-grinder",
+    "ar27394663-mr-foxglove",
+    "ar16185599-jimmy-wong-fire-lord-zuko"
+   ],
+   "started": 1795963465
+  }
+ ],
+ "games_today": 492,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0587",
-   "test": "zurgo",
+   "batch": "tyvar-main-0587",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar6541017-ashlen-rose-admiral-brass-unsinkable",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795961854
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795963238
   },
   {
    "job": "standing",
-   "batch": "zurgo-0587",
-   "test": "zurgo",
+   "batch": "tyvar-main-0587",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "zurgo",
+   "winner": "tyvar-main",
    "turns": 46,
    "rounds": 13,
-   "t": 1795961854
+   "t": 1795963238
   },
   {
    "job": "standing",
-   "batch": "zurgo-0587",
-   "test": "zurgo",
+   "batch": "tyvar-main-0587",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 56,
-   "rounds": 17,
-   "t": 1795961854
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795963238
   },
   {
    "job": "standing",
-   "batch": "zurgo-0587",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 42,
-   "rounds": 13,
-   "t": 1795961854
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0587",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795962094
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0587",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795962094
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0587",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
-   "turns": 36,
-   "rounds": 11,
-   "t": 1795962094
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0587",
-   "test": "zimone",
+   "batch": "tyvar-main-0587",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar6541017-ashlen-rose-admiral-brass-unsinkable",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795962094
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795963238
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0585",
-   "test": "tyvar-main",
+   "batch": "zurgo-0589",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 80,
-   "rounds": 27,
-   "t": 1795962918
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795963298
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0585",
-   "test": "tyvar-main",
+   "batch": "zurgo-0589",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 58,
-   "rounds": 18,
-   "t": 1795962918
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795963298
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0585",
-   "test": "tyvar-main",
+   "batch": "zurgo-0589",
+   "test": "zurgo",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 34,
-   "rounds": 9,
-   "t": 1795962918
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795963298
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0585",
-   "test": "tyvar-main",
+   "batch": "zurgo-0589",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 60,
-   "rounds": 20,
-   "t": 1795962918
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795963298
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0587",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795963466
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0587",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795963466
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0587",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795963466
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0587",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795963466
   }
  ]
 }
