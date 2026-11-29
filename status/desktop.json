@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795919630,
+ "updated": 1795920278,
  "workers": 4,
- "running": [],
- "games_today": 1828,
+ "running": [
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0006",
+   "test": "nelly",
+   "opponents": [
+    "ar10718169-zoraline-cosmos-caller",
+    "ar8086748-kudo-king-among-bears",
+    "com-mirror-mastery"
+   ],
+   "started": 1795919665
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0007",
+   "test": "zurgo",
+   "opponents": [
+    "sld-20-ways-to-win",
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar171880-sidisi-brood-tyrant"
+   ],
+   "started": 1795920049
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0007",
+   "test": "nelly",
+   "opponents": [
+    "sld-20-ways-to-win",
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar171880-sidisi-brood-tyrant"
+   ],
+   "started": 1795920179
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0007",
+   "test": "zimone",
+   "opponents": [
+    "sld-20-ways-to-win",
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar171880-sidisi-brood-tyrant"
+   ],
+   "started": 1795920187
+  }
+ ],
+ "games_today": 1840,
  "recent": [
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0002",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar27936225-tsagan-raider-warlord",
-   "turns": 26,
-   "t": 1795919413
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0002",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-m3c-tricky-terrain",
-   "turns": 39,
-   "t": 1795919413
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0002",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 47,
-   "t": 1795919413
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0002",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 49,
-   "t": 1795919413
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 47,
-   "t": 1795919622
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 41,
-   "t": 1795919622
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 58,
-   "t": 1795919622
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0005",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 40,
-   "t": 1795919622
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0005",
+   "batch": "tyvar-main-0006",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 52,
-   "t": 1795919626
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 38,
+   "t": 1795920049
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0005",
+   "batch": "tyvar-main-0006",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 66,
-   "t": 1795919626
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 44,
+   "t": 1795920049
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0005",
+   "batch": "tyvar-main-0006",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-   "turns": 34,
-   "t": 1795919626
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 35,
+   "t": 1795920049
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0005",
+   "batch": "tyvar-main-0006",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 43,
+   "t": 1795920049
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
    "turns": 48,
-   "t": 1795919626
+   "t": 1795920179
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 43,
+   "t": 1795920179
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 51,
+   "t": 1795920179
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0006",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 58,
+   "t": 1795920179
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0006",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 33,
+   "t": 1795920187
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0006",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 40,
+   "t": 1795920187
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0006",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 46,
+   "t": 1795920187
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0006",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 56,
+   "t": 1795920187
   }
  ]
 }
