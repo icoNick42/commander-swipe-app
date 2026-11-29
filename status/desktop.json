@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795963043,
+ "updated": 1795963709,
  "workers": 4,
  "running": [
   {
@@ -16,147 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0826",
+   "batch": "nelly-0830",
+   "test": "nelly",
+   "opponents": [
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar12497316-sergeant-john-benton",
+    "ar5444936-kynaios-and-tiro-of-meletis"
+   ],
+   "started": 1795963468
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0830",
    "test": "tyvar-main",
    "opponents": [
-    "ar4663995-ladee-danger-drizzt-do-urden",
-    "ar6143785-rachel-weeks-the-pride-of-hull-clade",
-    "ar4948719-josh-lee-kwai-gyome-master-chef"
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar12497316-sergeant-john-benton",
+    "ar5444936-kynaios-and-tiro-of-meletis"
    ],
-   "started": 1795962540
+   "started": 1795963649
   },
   {
    "job": "standing",
-   "batch": "zurgo-0828",
+   "batch": "zurgo-0832",
    "test": "zurgo",
    "opponents": [
-    "ar13109232-cecil-dark-knight",
-    "ar5840236-samut-vizier-of-naktamun",
-    "ar19152266-the-reaper-king-no-more"
+    "ar4046029-be-lakor-the-dark-master",
+    "blc-family-matters",
+    "40k-the-ruinous-powers"
    ],
-   "started": 1795962876
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0828",
-   "test": "zimone",
-   "opponents": [
-    "ar13109232-cecil-dark-knight",
-    "ar5840236-samut-vizier-of-naktamun",
-    "ar19152266-the-reaper-king-no-more"
-   ],
-   "started": 1795962892
+   "started": 1795963679
   }
  ],
- "games_today": 804,
+ "games_today": 832,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0824",
-   "test": "tyvar-main",
+   "batch": "nelly-0828",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 17,
-   "t": 1795962540
+   "winner": "nelly",
+   "turns": 44,
+   "t": 1795963468
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0824",
-   "test": "tyvar-main",
+   "batch": "nelly-0828",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 40,
-   "t": 1795962540
+   "winner": "o-ar19152266-the-reaper-king-no-more",
+   "turns": 28,
+   "t": 1795963468
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0824",
-   "test": "tyvar-main",
+   "batch": "nelly-0828",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "winner": "o-ar19152266-the-reaper-king-no-more",
    "turns": 42,
-   "t": 1795962540
+   "t": 1795963468
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0824",
-   "test": "tyvar-main",
+   "batch": "nelly-0828",
+   "test": "nelly",
    "game": 4,
-   "winner": "tyvar-main",
-   "turns": 48,
-   "t": 1795962540
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795963468
   },
   {
    "job": "standing",
-   "batch": "zurgo-0826",
+   "batch": "zimone-0830",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 42,
+   "t": 1795963649
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0830",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 44,
+   "t": 1795963649
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0830",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 44,
+   "t": 1795963649
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0830",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 51,
+   "t": 1795963649
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0830",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 50,
-   "t": 1795962876
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0826",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 79,
-   "t": 1795962876
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0826",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 51,
-   "t": 1795962876
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0826",
-   "test": "zurgo",
-   "game": 4,
    "winner": "zurgo",
-   "turns": 51,
-   "t": 1795962876
+   "turns": 32,
+   "t": 1795963679
   },
   {
    "job": "standing",
-   "batch": "nelly-0826",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 33,
-   "t": 1795962892
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0826",
-   "test": "nelly",
+   "batch": "zurgo-0830",
+   "test": "zurgo",
    "game": 2,
-   "winner": "nelly",
-   "turns": 24,
-   "t": 1795962892
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
+   "turns": 46,
+   "t": 1795963679
   },
   {
    "job": "standing",
-   "batch": "nelly-0826",
-   "test": "nelly",
+   "batch": "zurgo-0830",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 68,
-   "t": 1795962892
+   "winner": "zurgo",
+   "turns": 38,
+   "t": 1795963679
   },
   {
    "job": "standing",
-   "batch": "nelly-0826",
-   "test": "nelly",
+   "batch": "zurgo-0830",
+   "test": "zurgo",
    "game": 4,
-   "winner": "nelly",
-   "turns": 43,
-   "t": 1795962892
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
+   "turns": 37,
+   "t": 1795963679
   }
  ]
 }
