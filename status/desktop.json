@@ -1,151 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795981486,
+ "updated": 1795982018,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 1333,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0890",
-   "test": "zurgo",
-   "opponents": [
-    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
-    "ar633795-kathril-aspect-warper"
-   ],
-   "started": 1795980623
+   "batch": "zimone-0892",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 36,
+   "t": 1795981630
   },
   {
    "job": "standing",
    "batch": "zimone-0892",
    "test": "zimone",
-   "opponents": [
-    "ar8243987-joey-schultz-edh-skoa-embermage",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar20846381-kess-dissident-mage"
-   ],
-   "started": 1795981281
+   "game": 2,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 38,
+   "t": 1795981630
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0892",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 39,
+   "t": 1795981630
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0892",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 35,
+   "t": 1795981630
   },
   {
    "job": "standing",
    "batch": "nelly-0892",
    "test": "nelly",
-   "opponents": [
-    "ar8243987-joey-schultz-edh-skoa-embermage",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar20846381-kess-dissident-mage"
-   ],
-   "started": 1795981332
-  }
- ],
- "games_today": 1321,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0890",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 39,
-   "t": 1795981281
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795981666
   },
   {
    "job": "standing",
-   "batch": "nelly-0890",
+   "batch": "nelly-0892",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 49,
-   "t": 1795981281
+   "winner": "nelly",
+   "turns": 29,
+   "t": 1795981666
   },
   {
    "job": "standing",
-   "batch": "nelly-0890",
+   "batch": "nelly-0892",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 46,
-   "t": 1795981281
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0890",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 35,
-   "t": 1795981281
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0890",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 49,
-   "t": 1795981332
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0890",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 44,
-   "t": 1795981332
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0890",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 48,
-   "t": 1795981332
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0890",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 49,
-   "t": 1795981332
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0892",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 36,
-   "t": 1795981366
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0892",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "winner": "nelly",
    "turns": 37,
-   "t": 1795981366
+   "t": 1795981666
   },
   {
    "job": "standing",
-   "batch": "zurgo-0892",
+   "batch": "nelly-0892",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 39,
+   "t": 1795981666
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0890",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar8376777-jimmy-wong-zimone-mystery-unraveler",
+   "turns": 42,
+   "t": 1795982018
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0890",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 54,
+   "t": 1795982018
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0890",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 34,
-   "t": 1795981366
+   "winner": "o-ar633795-kathril-aspect-warper",
+   "turns": 53,
+   "t": 1795982018
   },
   {
    "job": "standing",
-   "batch": "zurgo-0892",
+   "batch": "zurgo-0890",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 47,
-   "t": 1795981366
+   "winner": "zurgo",
+   "turns": 50,
+   "t": 1795982018
   }
  ]
 }
