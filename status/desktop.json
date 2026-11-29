@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795992170,
+ "updated": 1795992887,
  "workers": 4,
  "running": [
   {
@@ -16,17 +16,6 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0932",
-   "test": "zurgo",
-   "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar4616632-ukkima-stalking-shadow",
-    "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
-   ],
-   "started": 1795991821
-  },
-  {
-   "job": "standing",
    "batch": "zimone-0932",
    "test": "zimone",
    "opponents": [
@@ -38,90 +27,29 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0932",
-   "test": "nelly",
+   "batch": "tyvar-main-0932",
+   "test": "tyvar-main",
    "opponents": [
     "brc-urza-s-iron-alliance",
     "ar4616632-ukkima-stalking-shadow",
     "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
    ],
-   "started": 1795992140
+   "started": 1795992482
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0934",
+   "test": "zurgo",
+   "opponents": [
+    "ar25038666-d-in-of-the-ancient-halls",
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar11986722-kastral-the-windcrested"
+   ],
+   "started": 1795992556
   }
  ],
- "games_today": 1637,
+ "games_today": 1645,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0930",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-   "turns": 34,
-   "t": 1795991821
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0930",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 47,
-   "t": 1795991821
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0930",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar633795-kathril-aspect-warper",
-   "turns": 49,
-   "t": 1795991821
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0930",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-   "turns": 25,
-   "t": 1795991821
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0928",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 40,
-   "t": 1795991928
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0928",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 59,
-   "t": 1795991928
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0928",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 55,
-   "t": 1795991928
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0928",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 56,
-   "t": 1795991928
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0930",
@@ -157,6 +85,78 @@
    "winner": "o-ar633795-kathril-aspect-warper",
    "turns": 54,
    "t": 1795992140
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0932",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 24,
+   "t": 1795992482
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0932",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4616632-ukkima-stalking-shadow",
+   "turns": 22,
+   "t": 1795992482
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0932",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 43,
+   "t": 1795992482
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0932",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 37,
+   "t": 1795992482
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0932",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 45,
+   "t": 1795992556
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0932",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
+   "turns": 73,
+   "t": 1795992556
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0932",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 40,
+   "t": 1795992556
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0932",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4616632-ukkima-stalking-shadow",
+   "turns": 31,
+   "t": 1795992556
   }
  ]
 }
