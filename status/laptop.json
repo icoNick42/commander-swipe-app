@@ -1,83 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795932245,
+ "updated": 1795932889,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0527",
+   "batch": "nelly-0529",
+   "test": "nelly",
+   "opponents": [
+    "ar4541848-zur-the-enchanter",
+    "ar6749805-damen-ranar-the-ever-watchful",
+    "ar9539857-joey-schultz-edh-winter-cynical-opportunist"
+   ],
+   "started": 1795932282
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0529",
    "test": "tyvar-main",
    "opponents": [
-    "ar4749325-xolo-th-oden-king-of-rohan",
-    "cmm-enduring-enchantments",
-    "ar4675341-ghave-guru-of-spores"
+    "ar4541848-zur-the-enchanter",
+    "ar6749805-damen-ranar-the-ever-watchful",
+    "ar9539857-joey-schultz-edh-winter-cynical-opportunist"
    ],
-   "started": 1795931778
+   "started": 1795932361
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0531",
+   "test": "zimone",
+   "opponents": [
+    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+    "ar4749224-jacob-sauron-the-dark-lord"
+   ],
+   "started": 1795932679
+  }
+ ],
+ "games_today": 20,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0529",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 50,
+   "rounds": 13,
+   "t": 1795932362
   },
   {
    "job": "standing",
    "batch": "zurgo-0529",
    "test": "zurgo",
-   "opponents": [
-    "ar4541848-zur-the-enchanter",
-    "ar6749805-damen-ranar-the-ever-watchful",
-    "ar9539857-joey-schultz-edh-winter-cynical-opportunist"
-   ],
-   "started": 1795931854
+   "game": 2,
+   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795932362
   },
   {
    "job": "standing",
-   "batch": "zimone-0529",
-   "test": "zimone",
-   "opponents": [
-    "ar4541848-zur-the-enchanter",
-    "ar6749805-damen-ranar-the-ever-watchful",
-    "ar9539857-joey-schultz-edh-winter-cynical-opportunist"
-   ],
-   "started": 1795932004
-  }
- ],
- "games_today": 4,
- "recent": [
+   "batch": "zurgo-0529",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 69,
+   "rounds": 19,
+   "t": 1795932362
+  },
   {
    "job": "standing",
-   "batch": "zimone-0527",
-   "test": "zimone",
+   "batch": "zurgo-0529",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795932362
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0527",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar4675341-ghave-guru-of-spores",
-   "turns": 57,
-   "rounds": 17,
-   "t": 1795932006
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0527",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4749325-xolo-th-oden-king-of-rohan",
    "turns": 38,
    "rounds": 11,
-   "t": 1795932006
+   "t": 1795932474
   },
   {
    "job": "standing",
-   "batch": "zimone-0527",
-   "test": "zimone",
-   "game": 3,
+   "batch": "tyvar-main-0527",
+   "test": "tyvar-main",
+   "game": 2,
    "winner": "o-cmm-enduring-enchantments",
    "turns": 42,
    "rounds": 12,
-   "t": 1795932006
+   "t": 1795932474
   },
   {
    "job": "standing",
-   "batch": "zimone-0527",
-   "test": "zimone",
+   "batch": "tyvar-main-0527",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4749325-xolo-th-oden-king-of-rohan",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795932474
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0527",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zimone",
-   "turns": 57,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 54,
    "rounds": 15,
-   "t": 1795932006
+   "t": 1795932474
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0531",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+   "turns": 31,
+   "rounds": 10,
+   "t": 1795932680
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0531",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795932680
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0531",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
+   "turns": 29,
+   "rounds": 9,
+   "t": 1795932680
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0531",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795932680
   }
  ]
 }
