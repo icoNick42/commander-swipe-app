@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795948877,
+ "updated": 1795949518,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0561",
-   "test": "zimone",
+   "batch": "zurgo-0565",
+   "test": "zurgo",
    "opponents": [
-    "sld-goblin-storm",
-    "ar11328492-ezio-auditore-da-firenze",
-    "ar14581723-fire-lord-azula"
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar11779506-josh-murphy-kuja-genome-sorcerer",
+    "lcc-blood-rites"
    ],
-   "started": 1795948252
+   "started": 1795949372
   },
   {
    "job": "standing",
-   "batch": "zurgo-0563",
-   "test": "zurgo",
+   "batch": "zimone-0565",
+   "test": "zimone",
    "opponents": [
-    "ar4749224-jacob-sauron-the-dark-lord",
-    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-    "ar16113205-anti-venom-horrifying-healer"
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar11779506-josh-murphy-kuja-genome-sorcerer",
+    "lcc-blood-rites"
    ],
-   "started": 1795948725
+   "started": 1795949419
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0565",
+   "test": "nelly",
+   "opponents": [
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar11779506-josh-murphy-kuja-genome-sorcerer",
+    "lcc-blood-rites"
+   ],
+   "started": 1795949427
+  }
+ ],
+ "games_today": 296,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0563",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795949372
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0563",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 58,
+   "rounds": 18,
+   "t": 1795949372
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0563",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795949372
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0563",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795949372
   },
   {
    "job": "standing",
    "batch": "zimone-0563",
    "test": "zimone",
-   "opponents": [
-    "ar4749224-jacob-sauron-the-dark-lord",
-    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-    "ar16113205-anti-venom-horrifying-healer"
-   ],
-   "started": 1795948757
-  }
- ],
- "games_today": 276,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0561",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar14581723-fire-lord-azula",
-   "turns": 32,
-   "rounds": 10,
-   "t": 1795948530
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 52,
+   "rounds": 17,
+   "t": 1795949420
   },
   {
    "job": "standing",
-   "batch": "nelly-0561",
-   "test": "nelly",
+   "batch": "zimone-0563",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar14581723-fire-lord-azula",
-   "turns": 42,
-   "rounds": 11,
-   "t": 1795948530
+   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "turns": 61,
+   "rounds": 20,
+   "t": 1795949420
   },
   {
    "job": "standing",
-   "batch": "nelly-0561",
-   "test": "nelly",
+   "batch": "zimone-0563",
+   "test": "zimone",
    "game": 3,
-   "winner": "nelly",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795948530
+   "winner": "zimone",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795949420
   },
   {
    "job": "standing",
-   "batch": "nelly-0561",
-   "test": "nelly",
+   "batch": "zimone-0563",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795948530
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0561",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-sld-goblin-storm",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795948726
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0561",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-sld-goblin-storm",
-   "turns": 48,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 49,
    "rounds": 15,
-   "t": 1795948726
+   "t": 1795949420
   },
   {
    "job": "standing",
-   "batch": "zurgo-0561",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 41,
-   "rounds": 13,
-   "t": 1795948726
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0561",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795948726
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0561",
+   "batch": "tyvar-main-0563",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795948758
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 55,
+   "rounds": 19,
+   "t": 1795949428
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0561",
+   "batch": "tyvar-main-0563",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar14581723-fire-lord-azula",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795948758
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 50,
+   "rounds": 13,
+   "t": 1795949428
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0561",
+   "batch": "tyvar-main-0563",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar11328492-ezio-auditore-da-firenze",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795948758
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795949428
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0561",
+   "batch": "tyvar-main-0563",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-sld-goblin-storm",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795948758
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 57,
+   "rounds": 18,
+   "t": 1795949428
   }
  ]
 }
