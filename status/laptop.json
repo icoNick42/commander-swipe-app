@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795943826,
+ "updated": 1795944485,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0551",
-   "test": "nelly",
-   "opponents": [
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar16382399-josh-murphy-kangee-sky-warden",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
-   ],
-   "started": 1795943209
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0551",
@@ -35,50 +24,21 @@
     "ar7754646-olivia-hazel-of-the-rootbloom"
    ],
    "started": 1795943796
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0553",
+   "test": "nelly",
+   "opponents": [
+    "ar8257183-phlage-titan-of-fire-s-fury",
+    "ar7340540-riku-of-many-paths",
+    "ar7754646-olivia-hazel-of-the-rootbloom"
+   ],
+   "started": 1795943974
   }
  ],
- "games_today": 196,
+ "games_today": 200,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0551",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795942538
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0551",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795942538
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0551",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 49,
-   "rounds": 13,
-   "t": 1795942538
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0551",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 55,
-   "rounds": 15,
-   "t": 1795942538
-  },
   {
    "job": "standing",
    "batch": "zurgo-0551",
@@ -158,6 +118,46 @@
    "turns": 73,
    "rounds": 21,
    "t": 1795943798
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0551",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 54,
+   "rounds": 14,
+   "t": 1795943976
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0551",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 47,
+   "rounds": 14,
+   "t": 1795943976
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0551",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795943976
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0551",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795943976
   }
  ]
 }
