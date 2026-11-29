@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795930954,
+ "updated": 1795931592,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0525",
-   "test": "zimone",
+   "batch": "zurgo-0527",
+   "test": "zurgo",
    "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar567377-esika-god-of-the-tree",
-    "otc-grand-larceny"
+    "ar4749325-xolo-th-oden-king-of-rohan",
+    "cmm-enduring-enchantments",
+    "ar4675341-ghave-guru-of-spores"
    ],
-   "started": 1795930329
+   "started": 1795931192
   },
   {
    "job": "standing",
-   "batch": "nelly-0525",
+   "batch": "zimone-0527",
+   "test": "zimone",
+   "opponents": [
+    "ar4749325-xolo-th-oden-king-of-rohan",
+    "cmm-enduring-enchantments",
+    "ar4675341-ghave-guru-of-spores"
+   ],
+   "started": 1795931262
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0527",
    "test": "nelly",
    "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar567377-esika-god-of-the-tree",
-    "otc-grand-larceny"
+    "ar4749325-xolo-th-oden-king-of-rohan",
+    "cmm-enduring-enchantments",
+    "ar4675341-ghave-guru-of-spores"
    ],
-   "started": 1795930329
+   "started": 1795931532
+  }
+ ],
+ "games_today": 1709,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0525",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar567377-esika-god-of-the-tree",
+   "turns": 50,
+   "rounds": 14,
+   "t": 1795931194
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0525",
    "test": "tyvar-main",
-   "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar567377-esika-god-of-the-tree",
-    "otc-grand-larceny"
-   ],
-   "started": 1795930714
-  }
- ],
- "games_today": 1697,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0523",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 59,
-   "rounds": 20,
-   "t": 1795929652
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0523",
-   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar5336983-gallia-of-the-endless-dance",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795929652
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0523",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar5336983-gallia-of-the-endless-dance",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795929652
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0523",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar5336983-gallia-of-the-endless-dance",
+   "winner": "tyvar-main",
    "turns": 36,
    "rounds": 11,
-   "t": 1795929652
+   "t": 1795931194
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0519",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795930298
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0519",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795930298
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0519",
+   "batch": "tyvar-main-0525",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795930298
+   "winner": "o-ar567377-esika-god-of-the-tree",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795931194
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0519",
+   "batch": "tyvar-main-0525",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795930298
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0525",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795930714
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0525",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 28,
-   "rounds": 8,
-   "t": 1795930714
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0525",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-otc-grand-larceny",
+   "winner": "o-ar567377-esika-god-of-the-tree",
    "turns": 40,
    "rounds": 11,
-   "t": 1795930714
+   "t": 1795931194
   },
   {
    "job": "standing",
-   "batch": "zurgo-0525",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 35,
+   "batch": "zimone-0525",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795931264
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0525",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-otc-grand-larceny",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795931264
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0525",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-otc-grand-larceny",
+   "turns": 36,
    "rounds": 10,
-   "t": 1795930714
+   "t": 1795931264
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0525",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795931264
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0525",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar567377-esika-god-of-the-tree",
+   "turns": 54,
+   "rounds": 14,
+   "t": 1795931534
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0525",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795931534
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0525",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 30,
+   "rounds": 9,
+   "t": 1795931534
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0525",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+   "turns": 26,
+   "rounds": 7,
+   "t": 1795931534
   }
  ]
 }
