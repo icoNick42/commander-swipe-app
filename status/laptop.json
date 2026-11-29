@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795950177,
+ "updated": 1795950814,
  "workers": 3,
  "running": [
   {
@@ -27,58 +27,18 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0567",
-   "test": "zimone",
+   "batch": "nelly-0567",
+   "test": "nelly",
    "opponents": [
     "ar15902498-the-command-zone-spider-man-2099",
     "otc-desert-bloom",
     "ar8243987-joey-schultz-edh-skoa-embermage"
    ],
-   "started": 1795949876
+   "started": 1795950213
   }
  ],
- "games_today": 308,
+ "games_today": 312,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0565",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
-   "turns": 24,
-   "rounds": 7,
-   "t": 1795949540
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0565",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-lcc-blood-rites",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795949540
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0565",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-lcc-blood-rites",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795949540
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0565",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-lcc-blood-rites",
-   "turns": 34,
-   "rounds": 9,
-   "t": 1795949540
-  },
   {
    "job": "standing",
    "batch": "zimone-0565",
@@ -158,6 +118,46 @@
    "turns": 44,
    "rounds": 12,
    "t": 1795949878
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0567",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-otc-desert-bloom",
+   "turns": 67,
+   "rounds": 19,
+   "t": 1795950198
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0567",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795950198
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0567",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795950198
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0567",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795950198
   }
  ]
 }
