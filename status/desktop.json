@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795995803,
+ "updated": 1795996460,
  "workers": 4,
- "running": [],
- "games_today": 1717,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0942",
+   "test": "zurgo",
+   "opponents": [
+    "fdc-calling-all-angels",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795995843
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0942",
+   "test": "nelly",
+   "opponents": [
+    "fdc-calling-all-angels",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795995843
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0944",
+   "test": "zurgo",
+   "opponents": [
+    "ar2713146-dromoka-the-eternal",
+    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
+    "c17-vampiric-bloodlust"
+   ],
+   "started": 1795996223
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0944",
+   "test": "zimone",
+   "opponents": [
+    "ar2713146-dromoka-the-eternal",
+    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
+    "c17-vampiric-bloodlust"
+   ],
+   "started": 1795996399
+  }
+ ],
+ "games_today": 1729,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0940",
+   "batch": "zimone-0942",
    "test": "zimone",
    "game": 1,
    "winner": "zimone",
-   "turns": 40,
-   "t": 1795995168
+   "turns": 58,
+   "t": 1795996143
   },
   {
    "job": "standing",
-   "batch": "zimone-0940",
+   "batch": "zimone-0942",
    "test": "zimone",
    "game": 2,
-   "winner": "zimone",
-   "turns": 33,
-   "t": 1795995168
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 72,
+   "t": 1795996143
   },
   {
    "job": "standing",
-   "batch": "zimone-0940",
+   "batch": "zimone-0942",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar15303015-john-indominus-rex-alpha",
-   "turns": 48,
-   "t": 1795995168
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0940",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-cmm-enduring-enchantments",
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
    "turns": 43,
-   "t": 1795995168
+   "t": 1795996143
   },
   {
    "job": "standing",
-   "batch": "nelly-0940",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 46,
-   "t": 1795995270
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0940",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 56,
-   "t": 1795995270
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0940",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 36,
-   "t": 1795995270
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0940",
-   "test": "nelly",
+   "batch": "zimone-0942",
+   "test": "zimone",
    "game": 4,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 31,
+   "t": 1795996143
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0940",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 60,
+   "t": 1795996223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0940",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 53,
+   "t": 1795996223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0940",
+   "test": "tyvar-main",
+   "game": 3,
    "winner": "o-cmm-enduring-enchantments",
    "turns": 40,
-   "t": 1795995270
+   "t": 1795996223
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0938",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 49,
-   "t": 1795995799
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0938",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-dsc-death-toll",
-   "turns": 46,
-   "t": 1795995799
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0938",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 49,
-   "t": 1795995799
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0938",
+   "batch": "tyvar-main-0940",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-dsc-death-toll",
-   "turns": 40,
-   "t": 1795995799
+   "winner": "o-ar15303015-john-indominus-rex-alpha",
+   "turns": 58,
+   "t": 1795996223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0942",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 34,
+   "t": 1795996399
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0942",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 54,
+   "t": 1795996399
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0942",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 57,
+   "t": 1795996399
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0942",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 51,
+   "t": 1795996399
   }
  ]
 }
