@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795945784,
+ "updated": 1795946424,
  "workers": 3,
  "running": [
   {
@@ -16,148 +16,148 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0555",
+   "batch": "zurgo-0557",
+   "test": "zurgo",
+   "opponents": [
+    "ar6384788-feather-the-redeemed",
+    "ar10043421-rachel-weeks-shilgengar-sire-of-famine",
+    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
+   ],
+   "started": 1795946242
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0557",
    "test": "zimone",
    "opponents": [
-    "40k-necron-dynasties",
-    "ar13697359-the-command-zone-marneus-calgar",
-    "ar16399353-ghired-mirror-of-the-wilds"
+    "ar6384788-feather-the-redeemed",
+    "ar10043421-rachel-weeks-shilgengar-sire-of-famine",
+    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
    ],
-   "started": 1795945393
+   "started": 1795946333
+  }
+ ],
+ "games_today": 228,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0555",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-40k-necron-dynasties",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795945994
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0555",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795945994
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0555",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar16399353-ghired-mirror-of-the-wilds",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795945994
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0555",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 49,
+   "rounds": 13,
+   "t": 1795945994
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0555",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-40k-necron-dynasties",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795946242
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0555",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795946242
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0555",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar16399353-ghired-mirror-of-the-wilds",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795946242
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0555",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
+   "turns": 74,
+   "rounds": 24,
+   "t": 1795946242
   },
   {
    "job": "standing",
    "batch": "nelly-0555",
    "test": "nelly",
-   "opponents": [
-    "40k-necron-dynasties",
-    "ar13697359-the-command-zone-marneus-calgar",
-    "ar16399353-ghired-mirror-of-the-wilds"
-   ],
-   "started": 1795945513
-  }
- ],
- "games_today": 216,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0553",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795944990
+   "winner": "o-40k-necron-dynasties",
+   "turns": 53,
+   "rounds": 16,
+   "t": 1795946334
   },
   {
    "job": "standing",
-   "batch": "zimone-0553",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795944990
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0553",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795944990
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0553",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 63,
-   "rounds": 19,
-   "t": 1795944990
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0553",
+   "batch": "nelly-0555",
    "test": "nelly",
-   "game": 1,
+   "game": 2,
    "winner": "nelly",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795945394
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0553",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
-   "turns": 46,
-   "rounds": 12,
-   "t": 1795945394
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0553",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
    "turns": 40,
-   "rounds": 13,
-   "t": 1795945394
+   "rounds": 11,
+   "t": 1795946334
   },
   {
    "job": "standing",
-   "batch": "nelly-0553",
+   "batch": "nelly-0555",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795946334
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0555",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 71,
-   "rounds": 23,
-   "t": 1795945394
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0555",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795945514
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0555",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 46,
-   "rounds": 12,
-   "t": 1795945514
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0555",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795945514
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0555",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795945514
+   "winner": "o-40k-necron-dynasties",
+   "turns": 25,
+   "rounds": 7,
+   "t": 1795946334
   }
  ]
 }
