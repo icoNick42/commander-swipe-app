@@ -1,162 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795937913,
+ "updated": 1795938435,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 152,
+ "recent": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0007",
-   "test": "tyvar-main",
-   "opponents": [
-    "sld-20-ways-to-win",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar171880-sidisi-brood-tyrant"
-   ],
-   "started": 1795936350
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0009",
-   "test": "nelly",
-   "opponents": [
-    "ar4489667-katilda-and-lier",
-    "ar4748029-jimmy-wong-samwise-gamgee",
-    "m3c-graveyard-overdrive"
-   ],
-   "started": 1795936807
+   "batch": "zimone-0010",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 43,
+   "t": 1795938055
   },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "zimone-0010",
    "test": "zimone",
-   "opponents": [
-    "blc-peace-offering",
-    "ar1756322-rem-karolus-stalwart-slayer",
-    "ar171880-sidisi-brood-tyrant"
-   ],
-   "started": 1795937625
+   "game": 2,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 38,
+   "t": 1795938055
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0010",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 42,
+   "t": 1795938055
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0010",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 41,
+   "t": 1795938055
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0009",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-m3c-graveyard-overdrive",
+   "turns": 42,
+   "t": 1795938116
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0009",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4489667-katilda-and-lier",
+   "turns": 36,
+   "t": 1795938116
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0009",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 65,
+   "t": 1795938116
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0009",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4489667-katilda-and-lier",
+   "turns": 34,
+   "t": 1795938116
   },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "tyvar-main-0010",
    "test": "tyvar-main",
-   "opponents": [
-    "blc-peace-offering",
-    "ar1756322-rem-karolus-stalwart-slayer",
-    "ar171880-sidisi-brood-tyrant"
-   ],
-   "started": 1795937703
-  }
- ],
- "games_today": 136,
- "recent": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0009",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 31,
-   "t": 1795937422
+   "winner": "o-blc-peace-offering",
+   "turns": 54,
+   "t": 1795938435
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0009",
+   "batch": "tyvar-main-0010",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 44,
-   "t": 1795937422
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0009",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-m3c-graveyard-overdrive",
-   "turns": 46,
-   "t": 1795937422
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0009",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4489667-katilda-and-lier",
-   "turns": 37,
-   "t": 1795937422
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0010",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 38,
-   "t": 1795937625
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0010",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 51,
-   "t": 1795937625
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0010",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "winner": "o-blc-peace-offering",
    "turns": 41,
-   "t": 1795937625
+   "t": 1795938435
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0010",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 41,
-   "t": 1795937625
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0010",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 46,
-   "t": 1795937703
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0010",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 38,
-   "t": 1795937703
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0010",
-   "test": "nelly",
+   "batch": "tyvar-main-0010",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-blc-peace-offering",
-   "turns": 51,
-   "t": 1795937703
+   "turns": 53,
+   "t": 1795938435
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0010",
-   "test": "nelly",
+   "batch": "tyvar-main-0010",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 38,
-   "t": 1795937703
+   "turns": 32,
+   "t": 1795938435
   }
  ]
 }
