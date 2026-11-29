@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795941744,
+ "updated": 1795942402,
  "workers": 4,
  "running": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0018",
-   "test": "zurgo",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar1827191-grothama-all-devouring",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795941356
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "nelly-0018",
@@ -46,46 +35,21 @@
     "ar4811209-aragorn-king-of-gondor"
    ],
    "started": 1795941624
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0019",
+   "test": "zurgo",
+   "opponents": [
+    "ar1784107-rootha-mercurial-artist",
+    "ar11328492-ezio-auditore-da-firenze",
+    "ar14875868-ragost-deft-gastronaut"
+   ],
+   "started": 1795941982
   }
  ],
- "games_today": 264,
+ "games_today": 268,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0017",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 35,
-   "t": 1795941398
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0017",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 32,
-   "t": 1795941398
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0017",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 32,
-   "t": 1795941398
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0017",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 55,
-   "t": 1795941398
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "tyvar-main-0017",
@@ -157,6 +121,42 @@
    "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
    "turns": 35,
    "t": 1795941624
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 47,
+   "t": 1795941982
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 41,
+   "t": 1795941982
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 44,
+   "t": 1795941982
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 31,
+   "t": 1795941982
   }
  ]
 }
