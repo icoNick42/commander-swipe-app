@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795911424,
+ "updated": 1795911623,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0760",
-   "test": "nelly",
-   "opponents": [
-    "ar14690797-jimmy-wong-norman-osborn",
-    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-    "khc-elven-empire"
-   ],
-   "started": 1795910794
-  }
- ],
- "games_today": 1632,
+ "running": [],
+ "games_today": 1636,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0760",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-khc-elven-empire",
-   "turns": 38,
-   "t": 1795910913
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0760",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-   "turns": 43,
-   "t": 1795910913
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0760",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-khc-elven-empire",
-   "turns": 34,
-   "t": 1795910913
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0760",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 37,
-   "t": 1795910913
-  },
   {
    "job": "standing",
    "batch": "zimone-0760",
@@ -124,6 +76,42 @@
    "winner": "o-ar10253497-teysa-karlov",
    "turns": 39,
    "t": 1795911243
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0760",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+   "turns": 34,
+   "t": 1795911623
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0760",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 44,
+   "t": 1795911623
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0760",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-khc-elven-empire",
+   "turns": 46,
+   "t": 1795911623
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0760",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-khc-elven-empire",
+   "turns": 45,
+   "t": 1795911623
   }
  ]
 }
