@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795965728,
+ "updated": 1795966381,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zimone-0834",
+   "batch": "zimone-0840",
    "test": "zimone",
    "opponents": [
-    "ar4717461-kenessos-priest-of-thassa",
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar4664217-taalia-arcades-the-strategist"
+    "ar5801783-kutzil-malamet-exemplar",
+    "blc-family-matters",
+    "ar1756322-rem-karolus-stalwart-slayer"
    ],
-   "started": 1795964459
+   "started": 1795965998
   },
   {
    "job": "standing",
-   "batch": "nelly-0834",
+   "batch": "nelly-0840",
    "test": "nelly",
    "opponents": [
-    "ar4717461-kenessos-priest-of-thassa",
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar4664217-taalia-arcades-the-strategist"
+    "ar5801783-kutzil-malamet-exemplar",
+    "blc-family-matters",
+    "ar1756322-rem-karolus-stalwart-slayer"
    ],
-   "started": 1795964459
+   "started": 1795966070
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0836",
+   "batch": "tyvar-main-0840",
    "test": "tyvar-main",
    "opponents": [
-    "ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar4753440-anje-falkenrath"
+    "ar5801783-kutzil-malamet-exemplar",
+    "blc-family-matters",
+    "ar1756322-rem-karolus-stalwart-slayer"
    ],
-   "started": 1795965470
+   "started": 1795966242
   },
   {
    "job": "standing",
-   "batch": "zurgo-0838",
+   "batch": "zurgo-0842",
    "test": "zurgo",
    "opponents": [
-    "ar6080611-ayula-queen-among-bears",
-    "ar219863-torbran-thane-of-red-fell",
-    "ar4753440-anje-falkenrath"
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
+    "ar11346749-zinnia-valley-s-voice",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
    ],
-   "started": 1795965638
+   "started": 1795966350
   }
  ],
- "games_today": 880,
+ "games_today": 912,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0836",
-   "test": "zimone",
+   "batch": "tyvar-main-0838",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 53,
-   "t": 1795965331
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 37,
+   "t": 1795966070
   },
   {
    "job": "standing",
-   "batch": "zimone-0836",
-   "test": "zimone",
+   "batch": "tyvar-main-0838",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 52,
-   "t": 1795965331
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0836",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-   "turns": 65,
-   "t": 1795965331
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0836",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-   "turns": 31,
-   "t": 1795965331
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0836",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "winner": "o-ar4753440-anje-falkenrath",
    "turns": 34,
-   "t": 1795965470
+   "t": 1795966070
   },
   {
    "job": "standing",
-   "batch": "nelly-0836",
-   "test": "nelly",
+   "batch": "tyvar-main-0838",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 35,
+   "t": 1795966070
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0838",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 41,
+   "t": 1795966070
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0834",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 46,
+   "t": 1795966242
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0834",
+   "test": "zimone",
    "game": 2,
    "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 43,
-   "t": 1795965470
+   "turns": 69,
+   "t": 1795966242
   },
   {
    "job": "standing",
-   "batch": "nelly-0836",
-   "test": "nelly",
+   "batch": "zimone-0834",
+   "test": "zimone",
    "game": 3,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795965470
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 68,
+   "t": 1795966242
   },
   {
    "job": "standing",
-   "batch": "nelly-0836",
-   "test": "nelly",
+   "batch": "zimone-0834",
+   "test": "zimone",
    "game": 4,
-   "winner": "nelly",
-   "turns": 44,
-   "t": 1795965470
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 63,
+   "t": 1795966242
   },
   {
    "job": "standing",
-   "batch": "zurgo-0836",
+   "batch": "zurgo-0840",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 62,
-   "t": 1795965638
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 26,
+   "t": 1795966350
   },
   {
    "job": "standing",
-   "batch": "zurgo-0836",
+   "batch": "zurgo-0840",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 61,
-   "t": 1795965638
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 30,
+   "t": 1795966350
   },
   {
    "job": "standing",
-   "batch": "zurgo-0836",
+   "batch": "zurgo-0840",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 62,
-   "t": 1795965638
+   "winner": "o-blc-family-matters",
+   "turns": 50,
+   "t": 1795966350
   },
   {
    "job": "standing",
-   "batch": "zurgo-0836",
+   "batch": "zurgo-0840",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 45,
-   "t": 1795965638
+   "winner": "o-blc-family-matters",
+   "turns": 37,
+   "t": 1795966350
   }
  ]
 }
