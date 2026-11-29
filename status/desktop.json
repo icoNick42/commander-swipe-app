@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795910009,
+ "updated": 1795910729,
  "workers": 4,
  "running": [
   {
@@ -16,28 +16,6 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0758",
-   "test": "zimone",
-   "opponents": [
-    "ar10253497-teysa-karlov",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-    "ar11704604-gallia-of-the-endless-dance"
-   ],
-   "started": 1795909549
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0758",
-   "test": "nelly",
-   "opponents": [
-    "ar10253497-teysa-karlov",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-    "ar11704604-gallia-of-the-endless-dance"
-   ],
-   "started": 1795909855
-  },
-  {
-   "job": "standing",
    "batch": "tyvar-main-0758",
    "test": "tyvar-main",
    "opponents": [
@@ -46,82 +24,32 @@
     "ar11704604-gallia-of-the-endless-dance"
    ],
    "started": 1795909948
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0760",
+   "test": "zurgo",
+   "opponents": [
+    "ar14690797-jimmy-wong-norman-osborn",
+    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+    "khc-elven-empire"
+   ],
+   "started": 1795910482
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0760",
+   "test": "zimone",
+   "opponents": [
+    "ar14690797-jimmy-wong-norman-osborn",
+    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+    "khc-elven-empire"
+   ],
+   "started": 1795910698
   }
  ],
- "games_today": 1608,
+ "games_today": 1616,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0756",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-khc-elven-empire",
-   "turns": 38,
-   "t": 1795909549
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0756",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-m3c-graveyard-overdrive",
-   "turns": 81,
-   "t": 1795909549
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0756",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 26,
-   "t": 1795909549
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0756",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 41,
-   "t": 1795909549
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0756",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 38,
-   "t": 1795909855
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0756",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-khc-elven-empire",
-   "turns": 32,
-   "t": 1795909855
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0756",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-m3c-graveyard-overdrive",
-   "turns": 53,
-   "t": 1795909855
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0756",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-khc-elven-empire",
-   "turns": 41,
-   "t": 1795909855
-  },
   {
    "job": "standing",
    "batch": "zimone-0756",
@@ -157,6 +85,78 @@
    "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
    "turns": 49,
    "t": 1795909948
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0758",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 54,
+   "t": 1795910482
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0758",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 40,
+   "t": 1795910482
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0758",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar11704604-gallia-of-the-endless-dance",
+   "turns": 41,
+   "t": 1795910482
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0758",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar11704604-gallia-of-the-endless-dance",
+   "turns": 45,
+   "t": 1795910482
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0758",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar10253497-teysa-karlov",
+   "turns": 34,
+   "t": 1795910698
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0758",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 31,
+   "t": 1795910698
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0758",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar10253497-teysa-karlov",
+   "turns": 32,
+   "t": 1795910698
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0758",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar10253497-teysa-karlov",
+   "turns": 44,
+   "t": 1795910698
   }
  ]
 }
