@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795946998,
+ "updated": 1795947652,
  "workers": 4,
- "running": [],
- "games_today": 376,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0774",
+   "test": "tyvar-main",
+   "opponents": [
+    "nec-buckle-up",
+    "ar1756322-rem-karolus-stalwart-slayer",
+    "ar17183253-iroh-tea-master"
+   ],
+   "started": 1795947215
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0776",
+   "test": "zimone",
+   "opponents": [
+    "ar5149482-violet-marrow-gnawer",
+    "ar4664130-rachel-weeks-dihada-binder-of-wills",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+   ],
+   "started": 1795947345
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0776",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar5149482-violet-marrow-gnawer",
+    "ar4664130-rachel-weeks-dihada-binder-of-wills",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+   ],
+   "started": 1795947471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0778",
+   "test": "zurgo",
+   "opponents": [
+    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
+    "ar5113741-spice8rack-jared-carthalion-true-heir",
+    "ar14597287-joey-schultz-edh-celes-rune-knight"
+   ],
+   "started": 1795947621
+  }
+ ],
+ "games_today": 400,
  "recent": [
   {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0024",
-   "test": "zurgo",
+   "job": "standing",
+   "batch": "zimone-0774",
+   "test": "zimone",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 51,
-   "t": 1795946607
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0024",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 39,
-   "t": 1795946607
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0024",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "winner": "o-ar17183253-iroh-tea-master",
    "turns": 55,
-   "t": 1795946607
+   "t": 1795947389
   },
   {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0024",
+   "job": "standing",
+   "batch": "zimone-0774",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 37,
+   "t": 1795947389
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0774",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 48,
+   "t": 1795947389
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0774",
+   "test": "zimone",
+   "game": 4,
+   "winner": null,
+   "turns": 40,
+   "t": 1795947389
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0776",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 39,
+   "t": 1795947471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0776",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 48,
+   "t": 1795947471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0776",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 40,
+   "t": 1795947471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0776",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 42,
-   "t": 1795946607
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 46,
+   "t": 1795947471
   },
   {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "standing",
+   "batch": "nelly-0776",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 25,
-   "t": 1795946747
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 34,
+   "t": 1795947621
   },
   {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "standing",
+   "batch": "nelly-0776",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 38,
-   "t": 1795946747
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 52,
+   "t": 1795947621
   },
   {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "standing",
+   "batch": "nelly-0776",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 43,
-   "t": 1795946747
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 33,
+   "t": 1795947621
   },
   {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "standing",
+   "batch": "nelly-0776",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 44,
-   "t": 1795946747
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0024",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 39,
-   "t": 1795946971
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0024",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 41,
-   "t": 1795946971
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0024",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 38,
-   "t": 1795946971
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0024",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 69,
-   "t": 1795946971
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 29,
+   "t": 1795947621
   }
  ]
 }
