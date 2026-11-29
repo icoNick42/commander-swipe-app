@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795945139,
+ "updated": 1795945784,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0553",
-   "test": "nelly",
-   "opponents": [
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar7340540-riku-of-many-paths",
-    "ar7754646-olivia-hazel-of-the-rootbloom"
-   ],
-   "started": 1795943974
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0553",
@@ -27,98 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0555",
-   "test": "zurgo",
+   "batch": "zimone-0555",
+   "test": "zimone",
    "opponents": [
     "40k-necron-dynasties",
     "ar13697359-the-command-zone-marneus-calgar",
     "ar16399353-ghired-mirror-of-the-wilds"
    ],
-   "started": 1795944989
+   "started": 1795945393
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0555",
+   "test": "nelly",
+   "opponents": [
+    "40k-necron-dynasties",
+    "ar13697359-the-command-zone-marneus-calgar",
+    "ar16399353-ghired-mirror-of-the-wilds"
+   ],
+   "started": 1795945513
   }
  ],
- "games_today": 208,
+ "games_today": 216,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0551",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 54,
-   "rounds": 14,
-   "t": 1795943976
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0551",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 47,
-   "rounds": 14,
-   "t": 1795943976
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0551",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795943976
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0551",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795943976
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0551",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795944684
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0551",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 62,
-   "rounds": 18,
-   "t": 1795944684
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0551",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 57,
-   "rounds": 16,
-   "t": 1795944684
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0551",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795944684
-  },
   {
    "job": "standing",
    "batch": "zimone-0553",
@@ -158,6 +78,86 @@
    "turns": 63,
    "rounds": 19,
    "t": 1795944990
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0553",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795945394
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0553",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
+   "turns": 46,
+   "rounds": 12,
+   "t": 1795945394
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0553",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
+   "turns": 40,
+   "rounds": 13,
+   "t": 1795945394
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0553",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 71,
+   "rounds": 23,
+   "t": 1795945394
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0555",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795945514
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0555",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 46,
+   "rounds": 12,
+   "t": 1795945514
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0555",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795945514
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0555",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795945514
   }
  ]
 }
