@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795914568,
+ "updated": 1795915194,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "nelly-0479",
-   "test": "nelly",
+   "batch": "zimone-0487",
+   "test": "zimone",
    "opponents": [
-    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar3081449-marchesa-the-black-rose"
+    "cmr-arm-for-battle",
+    "ar16185599-jimmy-wong-fire-lord-zuko",
+    "ar5702951-ladee-danger-shelob-child-of-ungoliant"
    ],
-   "started": 1795912041
+   "started": 1795914791
   },
   {
    "job": "standing",
-   "batch": "zimone-0485",
-   "test": "zimone",
+   "batch": "nelly-0487",
+   "test": "nelly",
    "opponents": [
-    "ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
-    "ar24662123-the-command-zone-thranduil-the-elvenking",
-    "ar1605459-dana-roach-edhre-esior-wardwing-familiar"
+    "cmr-arm-for-battle",
+    "ar16185599-jimmy-wong-fire-lord-zuko",
+    "ar5702951-ladee-danger-shelob-child-of-ungoliant"
    ],
-   "started": 1795913982
+   "started": 1795914990
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0487",
+   "test": "tyvar-main",
+   "opponents": [
+    "cmr-arm-for-battle",
+    "ar16185599-jimmy-wong-fire-lord-zuko",
+    "ar5702951-ladee-danger-shelob-child-of-ungoliant"
+   ],
+   "started": 1795915134
+  }
+ ],
+ "games_today": 1393,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0479",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795914792
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0479",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 86,
+   "rounds": 24,
+   "t": 1795914792
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0479",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar3081449-marchesa-the-black-rose",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795914792
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0479",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 29,
+   "rounds": 8,
+   "t": 1795914792
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0485",
    "test": "tyvar-main",
-   "opponents": [
-    "ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
-    "ar24662123-the-command-zone-thranduil-the-elvenking",
-    "ar1605459-dana-roach-edhre-esior-wardwing-familiar"
-   ],
-   "started": 1795914538
-  }
- ],
- "games_today": 1377,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0483",
-   "test": "tyvar-main",
    "game": 1,
    "winner": "tyvar-main",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795914992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0485",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar24662123-the-command-zone-thranduil-the-elvenking",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795914992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0485",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
    "turns": 33,
    "rounds": 9,
-   "t": 1795913984
+   "t": 1795914992
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0483",
+   "batch": "tyvar-main-0485",
    "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-afc-draconic-rage",
-   "turns": 39,
+   "game": 4,
+   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
+   "turns": 38,
    "rounds": 11,
-   "t": 1795913984
+   "t": 1795914992
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0483",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-afc-draconic-rage",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795913984
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0483",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "tyvar-main",
-   "turns": 34,
-   "rounds": 9,
-   "t": 1795913984
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0485",
+   "batch": "zurgo-0487",
    "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795914304
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 75,
+   "rounds": 20,
+   "t": 1795915136
   },
   {
    "job": "standing",
-   "batch": "zurgo-0485",
+   "batch": "zurgo-0487",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795914304
+   "winner": "zurgo",
+   "turns": 68,
+   "rounds": 19,
+   "t": 1795915136
   },
   {
    "job": "standing",
-   "batch": "zurgo-0485",
+   "batch": "zurgo-0487",
    "test": "zurgo",
    "game": 3,
    "winner": "zurgo",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795914304
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0485",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795914304
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0485",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795914540
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0485",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-   "turns": 31,
-   "rounds": 8,
-   "t": 1795914540
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0485",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795914540
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0485",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
    "turns": 36,
    "rounds": 10,
-   "t": 1795914540
+   "t": 1795915136
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0487",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 53,
+   "rounds": 16,
+   "t": 1795915136
   }
  ]
 }
