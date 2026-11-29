@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795961786,
+ "updated": 1795962453,
  "workers": 3,
  "running": [
   {
@@ -13,112 +13,10 @@
     "ar17441936-jimmy-wong-bre-of-clan-stoutarm"
    ],
    "started": 1795961391
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0587",
-   "test": "zurgo",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar6541017-ashlen-rose-admiral-brass-unsinkable",
-    "ar5485783-voxy-pantlaza-sun-favored"
-   ],
-   "started": 1795961422
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0587",
-   "test": "zimone",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar6541017-ashlen-rose-admiral-brass-unsinkable",
-    "ar5485783-voxy-pantlaza-sun-favored"
-   ],
-   "started": 1795961724
   }
  ],
- "games_today": 468,
+ "games_today": 476,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0585",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-sld-20-ways-to-win",
-   "turns": 36,
-   "rounds": 9,
-   "t": 1795961392
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0585",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-sld-20-ways-to-win",
-   "turns": 69,
-   "rounds": 22,
-   "t": 1795961392
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0585",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795961392
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0585",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 58,
-   "rounds": 17,
-   "t": 1795961392
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0581",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 59,
-   "rounds": 17,
-   "t": 1795961424
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0581",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-afc-aura-of-courage",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795961424
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0581",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar8376777-jimmy-wong-zimone-mystery-unraveler",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795961424
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0581",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-otc-desert-bloom",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795961424
-  },
   {
    "job": "standing",
    "batch": "nelly-0585",
@@ -158,6 +56,86 @@
    "turns": 41,
    "rounds": 12,
    "t": 1795961726
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0587",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar6541017-ashlen-rose-admiral-brass-unsinkable",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795961854
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0587",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795961854
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0587",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 56,
+   "rounds": 17,
+   "t": 1795961854
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0587",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 42,
+   "rounds": 13,
+   "t": 1795961854
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0587",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795962094
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0587",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795962094
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0587",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795962094
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0587",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar6541017-ashlen-rose-admiral-brass-unsinkable",
+   "turns": 50,
+   "rounds": 14,
+   "t": 1795962094
   }
  ]
 }
