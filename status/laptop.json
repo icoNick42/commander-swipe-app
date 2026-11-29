@@ -1,113 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795980147,
+ "updated": 1795980784,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0603",
-   "test": "zimone",
-   "opponents": [
-    "ar16187838-katara-water-tribe-s-hope",
-    "40k-necron-dynasties",
-    "ar7126846-andrew-arna-kenner-d-skycaptain"
-   ],
-   "started": 1795978262
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0605",
-   "test": "zurgo",
-   "opponents": [
-    "ar1497047-jirina-kudro",
-    "ar1827191-grothama-all-devouring",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795979598
-  }
- ],
- "games_today": 611,
+ "running": [],
+ "games_today": 619,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0603",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 48,
-   "rounds": 15,
-   "t": 1795979600
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0603",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 50,
-   "rounds": 13,
-   "t": 1795979600
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0603",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 78,
-   "rounds": 25,
-   "t": 1795979600
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0603",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795979600
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0603",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 57,
-   "rounds": 17,
-   "t": 1795979654
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0603",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795979654
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0603",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 46,
-   "rounds": 14,
-   "t": 1795979654
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0603",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795979654
-  },
   {
    "job": "standing",
    "batch": "zimone-0605",
@@ -147,6 +44,86 @@
    "turns": 40,
    "rounds": 12,
    "t": 1795979938
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0603",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-40k-necron-dynasties",
+   "turns": 49,
+   "rounds": 15,
+   "t": 1795980326
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0603",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 50,
+   "rounds": 14,
+   "t": 1795980326
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0603",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795980326
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0603",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 59,
+   "rounds": 17,
+   "t": 1795980326
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0605",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar10874739-rachel-weeks-hashaton-scarab-s-fist",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795980786
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0605",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 62,
+   "rounds": 16,
+   "t": 1795980786
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0605",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795980786
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0605",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 50,
+   "rounds": 14,
+   "t": 1795980786
   }
  ]
 }
