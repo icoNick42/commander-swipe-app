@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795950112,
+ "updated": 1795950782,
  "workers": 4,
  "running": [
   {
@@ -16,147 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0788",
+   "batch": "tyvar-main-0790",
    "test": "tyvar-main",
-   "opponents": [
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal",
-    "ar7539511-beorn-the-fierce",
-    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor"
-   ],
-   "started": 1795950023
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0790",
-   "test": "zurgo",
    "opponents": [
     "ar8975639-allie-zaxara-the-exemplary",
     "ar13074677-joey-schultz-edh-cid-timeless-artificer",
     "ar15378147-josh-murphy-hamza-guardian-of-arashin"
    ],
-   "started": 1795950047
+   "started": 1795950512
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0792",
+   "test": "zurgo",
+   "opponents": [
+    "afc-aura-of-courage",
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar7778558-josh-lee-kwai-megatron-tyrant"
+   ],
+   "started": 1795950522
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0792",
+   "test": "zimone",
+   "opponents": [
+    "afc-aura-of-courage",
+    "ar5187052-elesh-norn-mother-of-machines",
+    "ar7778558-josh-lee-kwai-megatron-tyrant"
+   ],
+   "started": 1795950542
+  }
+ ],
+ "games_today": 516,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0790",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 36,
+   "t": 1795950512
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0790",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 37,
+   "t": 1795950512
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0790",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar8975639-allie-zaxara-the-exemplary",
+   "turns": 31,
+   "t": 1795950512
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0790",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "t": 1795950512
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0788",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 39,
+   "t": 1795950522
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0788",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 46,
+   "t": 1795950522
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0788",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar7539511-beorn-the-fierce",
+   "turns": 59,
+   "t": 1795950522
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0788",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "turns": 52,
+   "t": 1795950522
   },
   {
    "job": "standing",
    "batch": "zimone-0790",
    "test": "zimone",
-   "opponents": [
-    "ar8975639-allie-zaxara-the-exemplary",
-    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
-    "ar15378147-josh-murphy-hamza-guardian-of-arashin"
-   ],
-   "started": 1795950051
-  }
- ],
- "games_today": 500,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0786",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 45,
-   "t": 1795950023
+   "winner": "zimone",
+   "turns": 44,
+   "t": 1795950542
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0786",
-   "test": "tyvar-main",
+   "batch": "zimone-0790",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-cmm-enduring-enchantments",
+   "winner": "zimone",
    "turns": 42,
-   "t": 1795950023
+   "t": 1795950542
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0786",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-cmm-enduring-enchantments",
-   "turns": 43,
-   "t": 1795950023
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0786",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-dsc-endless-punishment",
-   "turns": 50,
-   "t": 1795950023
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0788",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 39,
-   "t": 1795950047
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0788",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-   "turns": 53,
-   "t": 1795950047
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0788",
+   "batch": "zimone-0790",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 37,
-   "t": 1795950047
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
+   "turns": 54,
+   "t": 1795950542
   },
   {
    "job": "standing",
-   "batch": "zimone-0788",
+   "batch": "zimone-0790",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-   "turns": 34,
-   "t": 1795950047
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0788",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 31,
-   "t": 1795950051
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0788",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 50,
-   "t": 1795950051
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0788",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795950051
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0788",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 40,
-   "t": 1795950051
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 51,
+   "t": 1795950542
   }
  ]
 }
