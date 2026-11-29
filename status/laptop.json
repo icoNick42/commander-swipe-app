@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795993954,
+ "updated": 1795994579,
  "workers": 3,
  "running": [
   {
@@ -24,61 +24,10 @@
     "cmm-sliver-swarm"
    ],
    "started": 1795992649
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0631",
-   "test": "tyvar-main",
-   "opponents": [
-    "m3c-tricky-terrain",
-    "ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-    "cmm-sliver-swarm"
-   ],
-   "started": 1795993152
   }
  ],
- "games_today": 821,
+ "games_today": 825,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0629",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795992650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0629",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 47,
-   "rounds": 14,
-   "t": 1795992650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0629",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 59,
-   "rounds": 16,
-   "t": 1795992650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0629",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 72,
-   "rounds": 21,
-   "t": 1795992650
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0629",
@@ -158,6 +107,46 @@
    "turns": 37,
    "rounds": 10,
    "t": 1795993154
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0631",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795994460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0631",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795994460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0631",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": null,
+   "turns": 56,
+   "rounds": 16,
+   "t": 1795994460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0631",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "turns": 35,
+   "rounds": 11,
+   "t": 1795994460
   }
  ]
 }
