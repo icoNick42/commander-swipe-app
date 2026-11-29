@@ -1,162 +1,151 @@
 {
  "machine": "desktop",
- "updated": 1795951447,
+ "updated": 1795952107,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0792",
-   "test": "zurgo",
-   "opponents": [
-    "afc-aura-of-courage",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar7778558-josh-lee-kwai-megatron-tyrant"
-   ],
-   "started": 1795950522
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0792",
-   "test": "zimone",
-   "opponents": [
-    "afc-aura-of-courage",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar7778558-josh-lee-kwai-megatron-tyrant"
-   ],
-   "started": 1795950542
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0792",
+   "batch": "tyvar-main-0794",
    "test": "tyvar-main",
-   "opponents": [
-    "afc-aura-of-courage",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar7778558-josh-lee-kwai-megatron-tyrant"
-   ],
-   "started": 1795951092
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0794",
-   "test": "zurgo",
    "opponents": [
     "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
     "ar11026555-eilidh-felothar-the-steadfast",
     "ar12497316-sergeant-john-benton"
    ],
-   "started": 1795951296
+   "started": 1795951902
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0796",
+   "test": "zurgo",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar4675341-ghave-guru-of-spores",
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
+   ],
+   "started": 1795951903
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0796",
+   "test": "zimone",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar4675341-ghave-guru-of-spores",
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
+   ],
+   "started": 1795952077
   }
  ],
- "games_today": 528,
+ "games_today": 552,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0790",
-   "test": "tyvar-main",
+   "batch": "nelly-0794",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar8975639-allie-zaxara-the-exemplary",
-   "turns": 39,
-   "t": 1795950854
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795951903
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0790",
-   "test": "tyvar-main",
+   "batch": "nelly-0794",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
-   "turns": 40,
-   "t": 1795950854
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 42,
+   "t": 1795951903
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0790",
-   "test": "tyvar-main",
+   "batch": "nelly-0794",
+   "test": "nelly",
    "game": 3,
-   "winner": "tyvar-main",
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 46,
+   "t": 1795951903
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0794",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
    "turns": 44,
-   "t": 1795950854
+   "t": 1795951903
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0790",
-   "test": "tyvar-main",
+   "batch": "zimone-0794",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 38,
+   "t": 1795952077
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0794",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 58,
+   "t": 1795952077
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0794",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 53,
+   "t": 1795952077
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0794",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
-   "turns": 49,
-   "t": 1795950854
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 43,
+   "t": 1795952077
   },
   {
    "job": "standing",
-   "batch": "zurgo-0788",
+   "batch": "zurgo-0792",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 40,
-   "t": 1795951092
+   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "turns": 57,
+   "t": 1795952107
   },
   {
    "job": "standing",
-   "batch": "zurgo-0788",
+   "batch": "zurgo-0792",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 49,
-   "t": 1795951092
+   "winner": "zurgo",
+   "turns": 47,
+   "t": 1795952107
   },
   {
    "job": "standing",
-   "batch": "zurgo-0788",
+   "batch": "zurgo-0792",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 36,
-   "t": 1795951092
+   "winner": "zurgo",
+   "turns": 52,
+   "t": 1795952107
   },
   {
    "job": "standing",
-   "batch": "zurgo-0788",
+   "batch": "zurgo-0792",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 48,
-   "t": 1795951092
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0792",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 55,
-   "t": 1795951296
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0792",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 39,
-   "t": 1795951296
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0792",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 48,
-   "t": 1795951296
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0792",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795951296
+   "winner": "zurgo",
+   "turns": 43,
+   "t": 1795952107
   }
  ]
 }
