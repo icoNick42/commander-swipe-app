@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795966381,
+ "updated": 1795967043,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0840",
-   "test": "zimone",
-   "opponents": [
-    "ar5801783-kutzil-malamet-exemplar",
-    "blc-family-matters",
-    "ar1756322-rem-karolus-stalwart-slayer"
-   ],
-   "started": 1795965998
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0840",
-   "test": "nelly",
-   "opponents": [
-    "ar5801783-kutzil-malamet-exemplar",
-    "blc-family-matters",
-    "ar1756322-rem-karolus-stalwart-slayer"
-   ],
-   "started": 1795966070
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0840",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0842",
-   "test": "zurgo",
+   "batch": "zimone-0842",
+   "test": "zimone",
    "opponents": [
     "ar18577349-rachel-weeks-raph-mikey-troublemakers",
     "ar11346749-zinnia-valley-s-voice",
     "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
    ],
-   "started": 1795966350
+   "started": 1795966514
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0842",
+   "test": "nelly",
+   "opponents": [
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
+    "ar11346749-zinnia-valley-s-voice",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+   ],
+   "started": 1795966530
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0842",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
+    "ar11346749-zinnia-valley-s-voice",
+    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
+   ],
+   "started": 1795966862
   }
  ],
- "games_today": 912,
+ "games_today": 924,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0838",
-   "test": "tyvar-main",
+   "batch": "zimone-0840",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar219863-torbran-thane-of-red-fell",
-   "turns": 37,
-   "t": 1795966070
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 47,
+   "t": 1795966514
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0838",
-   "test": "tyvar-main",
+   "batch": "zimone-0840",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar4753440-anje-falkenrath",
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 43,
+   "t": 1795966514
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0840",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
    "turns": 34,
-   "t": 1795966070
+   "t": 1795966514
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0838",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
+   "batch": "zimone-0840",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-blc-family-matters",
    "turns": 35,
-   "t": 1795966070
+   "t": 1795966514
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0838",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar219863-torbran-thane-of-red-fell",
-   "turns": 41,
-   "t": 1795966070
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0834",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 46,
-   "t": 1795966242
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0834",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 69,
-   "t": 1795966242
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0834",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 68,
-   "t": 1795966242
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0834",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 63,
-   "t": 1795966242
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0840",
+   "batch": "zurgo-0842",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 26,
-   "t": 1795966350
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 27,
+   "t": 1795966530
   },
   {
    "job": "standing",
-   "batch": "zurgo-0840",
+   "batch": "zurgo-0842",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 30,
-   "t": 1795966350
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 33,
+   "t": 1795966530
   },
   {
    "job": "standing",
-   "batch": "zurgo-0840",
+   "batch": "zurgo-0842",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-blc-family-matters",
-   "turns": 50,
-   "t": 1795966350
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 28,
+   "t": 1795966530
   },
   {
    "job": "standing",
-   "batch": "zurgo-0840",
+   "batch": "zurgo-0842",
    "test": "zurgo",
    "game": 4,
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 31,
+   "t": 1795966530
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0840",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
+   "turns": 27,
+   "t": 1795966862
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0840",
+   "test": "nelly",
+   "game": 2,
    "winner": "o-blc-family-matters",
+   "turns": 35,
+   "t": 1795966862
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0840",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
    "turns": 37,
-   "t": 1795966350
+   "t": 1795966862
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0840",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 39,
+   "t": 1795966862
   }
  ]
 }
