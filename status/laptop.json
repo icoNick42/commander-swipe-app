@@ -1,62 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795942837,
+ "updated": 1795943173,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0551",
-   "test": "zurgo",
-   "opponents": [
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar16382399-josh-murphy-kangee-sky-warden",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
-   ],
-   "started": 1795940937
-  }
- ],
- "games_today": 188,
+ "running": [],
+ "games_today": 192,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0549",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 55,
-   "rounds": 15,
-   "t": 1795941626
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0549",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795941626
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0549",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 53,
-   "rounds": 15,
-   "t": 1795941626
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0549",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795941626
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0549",
@@ -136,6 +84,46 @@
    "turns": 55,
    "rounds": 15,
    "t": 1795942538
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0551",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 53,
+   "rounds": 17,
+   "t": 1795943174
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0551",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795943174
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0551",
+   "test": "zurgo",
+   "game": 3,
+   "winner": null,
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795943174
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0551",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 47,
+   "rounds": 12,
+   "t": 1795943174
   }
  ]
 }
