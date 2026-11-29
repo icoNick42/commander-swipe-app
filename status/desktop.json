@@ -1,162 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795971073,
+ "updated": 1795971557,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 1048,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0852",
-   "test": "zimone",
-   "opponents": [
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
-    "blc-peace-offering"
-   ],
-   "started": 1795969892
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0852",
+   "batch": "tyvar-main-0854",
    "test": "tyvar-main",
-   "opponents": [
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
-    "blc-peace-offering"
-   ],
-   "started": 1795969974
+   "game": 1,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 38,
+   "t": 1795971253
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0854",
    "test": "tyvar-main",
-   "opponents": [
-    "ar4664130-rachel-weeks-dihada-binder-of-wills",
-    "ar13904462-matt-morgan-edhr-squall-seed-mercenary",
-    "ar13074677-cid-timeless-artificer"
-   ],
-   "started": 1795970813
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0856",
-   "test": "zimone",
-   "opponents": [
-    "ar8243987-joey-schultz-edh-skoa-embermage",
-    "ar6540840-mia-edgar-markov",
-    "ar7394582-laughing-jasper-flint"
-   ],
-   "started": 1795971043
-  }
- ],
- "games_today": 1028,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0854",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 40,
-   "t": 1795970813
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0854",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 24,
-   "t": 1795970813
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0854",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar13904462-matt-morgan-edhr-squall-seed-mercenary",
-   "turns": 44,
-   "t": 1795970813
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0854",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 42,
-   "t": 1795970813
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0854",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 39,
-   "t": 1795970879
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0854",
-   "test": "zurgo",
    "game": 2,
    "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 50,
-   "t": 1795970879
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0854",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13074677-cid-timeless-artificer",
    "turns": 51,
-   "t": 1795970879
+   "t": 1795971253
   },
   {
    "job": "standing",
-   "batch": "zurgo-0854",
-   "test": "zurgo",
-   "game": 4,
+   "batch": "tyvar-main-0854",
+   "test": "tyvar-main",
+   "game": 3,
    "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 60,
-   "t": 1795970879
+   "turns": 46,
+   "t": 1795971253
   },
   {
    "job": "standing",
-   "batch": "zurgo-0856",
-   "test": "zurgo",
+   "batch": "tyvar-main-0854",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 59,
+   "t": 1795971253
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0856",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 48,
-   "t": 1795971043
+   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
+   "turns": 34,
+   "t": 1795971297
   },
   {
    "job": "standing",
-   "batch": "zurgo-0856",
-   "test": "zurgo",
+   "batch": "nelly-0856",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 35,
-   "t": 1795971043
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 40,
+   "t": 1795971297
   },
   {
    "job": "standing",
-   "batch": "zurgo-0856",
-   "test": "zurgo",
+   "batch": "nelly-0856",
+   "test": "nelly",
    "game": 3,
    "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 44,
-   "t": 1795971043
+   "turns": 39,
+   "t": 1795971297
   },
   {
    "job": "standing",
-   "batch": "zurgo-0856",
-   "test": "zurgo",
+   "batch": "nelly-0856",
+   "test": "nelly",
    "game": 4,
    "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 31,
-   "t": 1795971043
+   "turns": 48,
+   "t": 1795971297
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0852",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar1413767-dana-roach-edhre-silumgar-the-drifting-death",
+   "turns": 52,
+   "t": 1795971557
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0852",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 46,
+   "t": 1795971557
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0852",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-blc-peace-offering",
+   "turns": 56,
+   "t": 1795971557
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0852",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-blc-peace-offering",
+   "turns": 48,
+   "t": 1795971557
   }
  ]
 }
