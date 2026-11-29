@@ -1,62 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795956977,
+ "updated": 1795957182,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0577",
-   "test": "zimone",
-   "opponents": [
-    "ar4664062-ladee-danger-isshin-two-heavens-as-one",
-    "ar16187838-katara-water-tribe-s-hope",
-    "ar4663995-ladee-danger-drizzt-do-urden"
-   ],
-   "started": 1795955586
-  }
- ],
- "games_today": 404,
+ "running": [],
+ "games_today": 408,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0573",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795955770
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0573",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-blc-family-matters",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795955770
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0573",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-blc-family-matters",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795955770
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0573",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795955770
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0577",
@@ -136,6 +84,46 @@
    "turns": 51,
    "rounds": 14,
    "t": 1795956274
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0577",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795957184
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0577",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 63,
+   "rounds": 18,
+   "t": 1795957184
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0577",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4664062-ladee-danger-isshin-two-heavens-as-one",
+   "turns": 49,
+   "rounds": 15,
+   "t": 1795957184
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0577",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 46,
+   "rounds": 12,
+   "t": 1795957184
   }
  ]
 }
