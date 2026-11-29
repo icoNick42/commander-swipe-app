@@ -1,113 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795921595,
+ "updated": 1795922043,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0505",
-   "test": "zimone",
-   "opponents": [
-    "ar1605459-esior-wardwing-familiar",
-    "ar10043369-rachel-weeks-disa-the-restless",
-    "blc-peace-offering"
-   ],
-   "started": 1795920694
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0505",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar1605459-esior-wardwing-familiar",
-    "ar10043369-rachel-weeks-disa-the-restless",
-    "blc-peace-offering"
-   ],
-   "started": 1795921027
-  }
- ],
- "games_today": 1541,
+ "running": [],
+ "games_today": 1549,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0503",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795920856
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0503",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 56,
-   "rounds": 16,
-   "t": 1795920856
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0503",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-blc-peace-offering",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795920856
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0503",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795920856
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0505",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-blc-peace-offering",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795921028
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0505",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 47,
-   "rounds": 15,
-   "t": 1795921028
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0505",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar10043369-rachel-weeks-disa-the-restless",
-   "turns": 75,
-   "rounds": 24,
-   "t": 1795921028
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0505",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar10043369-rachel-weeks-disa-the-restless",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795921028
-  },
   {
    "job": "standing",
    "batch": "nelly-0505",
@@ -147,6 +44,86 @@
    "turns": 30,
    "rounds": 8,
    "t": 1795921266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0505",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-blc-peace-offering",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795921732
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0505",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-blc-peace-offering",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795921732
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0505",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-blc-peace-offering",
+   "turns": 61,
+   "rounds": 18,
+   "t": 1795921732
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0505",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795921732
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0505",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795922044
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0505",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795922044
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0505",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar10043369-rachel-weeks-disa-the-restless",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795922044
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0505",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-blc-peace-offering",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795922044
   }
  ]
 }
