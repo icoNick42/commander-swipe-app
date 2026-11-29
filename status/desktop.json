@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795958774,
+ "updated": 1795959431,
  "workers": 4,
  "running": [
   {
@@ -16,28 +16,6 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0810",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4663995-ladee-danger-drizzt-do-urden",
-    "ar10704336-zada-hedron-grinder",
-    "ar11409740-hashaton-scarab-s-fist"
-   ],
-   "started": 1795958391
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0812",
-   "test": "zurgo",
-   "opponents": [
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
-    "ar7767629-disa-the-restless",
-    "cmm-enduring-enchantments"
-   ],
-   "started": 1795958509
-  },
-  {
-   "job": "standing",
    "batch": "zimone-0812",
    "test": "zimone",
    "opponents": [
@@ -46,117 +24,139 @@
     "cmm-enduring-enchantments"
    ],
    "started": 1795958683
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0814",
+   "test": "zurgo",
+   "opponents": [
+    "ar1497047-jirina-kudro",
+    "cmm-eldrazi-unbound",
+    "ar6539797-josh-murphy-owyn-shieldmaiden"
+   ],
+   "started": 1795959223
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0814",
+   "test": "zimone",
+   "opponents": [
+    "ar1497047-jirina-kudro",
+    "cmm-eldrazi-unbound",
+    "ar6539797-josh-murphy-owyn-shieldmaiden"
+   ],
+   "started": 1795959400
   }
  ],
- "games_today": 676,
+ "games_today": 692,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0810",
+   "batch": "nelly-0812",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 27,
-   "t": 1795958391
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0810",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 44,
-   "t": 1795958391
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0810",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 46,
-   "t": 1795958391
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0810",
-   "test": "nelly",
-   "game": 4,
    "winner": "nelly",
-   "turns": 28,
-   "t": 1795958391
+   "turns": 32,
+   "t": 1795959092
   },
   {
    "job": "standing",
-   "batch": "zurgo-0810",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 41,
-   "t": 1795958509
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0810",
-   "test": "zurgo",
+   "batch": "nelly-0812",
+   "test": "nelly",
    "game": 2,
-   "winner": "zurgo",
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 44,
+   "t": 1795959092
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0812",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 31,
+   "t": 1795959092
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0812",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar7767629-disa-the-restless",
+   "turns": 38,
+   "t": 1795959092
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0810",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 49,
+   "t": 1795959223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0810",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 40,
+   "t": 1795959223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0810",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 50,
+   "t": 1795959223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0810",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 53,
+   "t": 1795959223
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0812",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 34,
+   "t": 1795959400
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0812",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
    "turns": 37,
-   "t": 1795958509
+   "t": 1795959400
   },
   {
    "job": "standing",
-   "batch": "zurgo-0810",
-   "test": "zurgo",
+   "batch": "tyvar-main-0812",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 58,
-   "t": 1795958509
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 48,
+   "t": 1795959400
   },
   {
    "job": "standing",
-   "batch": "zurgo-0810",
-   "test": "zurgo",
+   "batch": "tyvar-main-0812",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 38,
-   "t": 1795958509
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0810",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 38,
-   "t": 1795958683
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0810",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 43,
-   "t": 1795958683
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0810",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 39,
-   "t": 1795958683
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0810",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 45,
-   "t": 1795958683
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 61,
+   "t": 1795959400
   }
  ]
 }
