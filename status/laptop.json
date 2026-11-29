@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795954347,
+ "updated": 1795955002,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0571",
-   "test": "tyvar-main",
-   "opponents": [
-    "tdc-abzan-armor",
-    "ar27394663-mr-foxglove",
-    "ar8092178-neriv-crackling-vanguard"
-   ],
-   "started": 1795953164
-  },
   {
    "job": "standing",
    "batch": "zimone-0573",
@@ -27,98 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0573",
-   "test": "nelly",
+   "batch": "tyvar-main-0573",
+   "test": "tyvar-main",
    "opponents": [
     "ar14709448-the-command-zone-mister-negative",
     "blc-family-matters",
     "ar4811209-aragorn-king-of-gondor"
    ],
-   "started": 1795954107
+   "started": 1795954722
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0575",
+   "test": "zurgo",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "com-mirror-mastery",
+    "ar11409740-hashaton-scarab-s-fist"
+   ],
+   "started": 1795954911
   }
  ],
- "games_today": 360,
+ "games_today": 368,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0571",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 26,
-   "rounds": 8,
-   "t": 1795953210
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0571",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795953210
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0571",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 56,
-   "rounds": 19,
-   "t": 1795953210
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0571",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795953210
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0571",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795953336
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0571",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795953336
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0571",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795953336
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0571",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795953336
-  },
   {
    "job": "standing",
    "batch": "zurgo-0573",
@@ -158,6 +78,86 @@
    "turns": 45,
    "rounds": 13,
    "t": 1795954108
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0571",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 62,
+   "rounds": 19,
+   "t": 1795954724
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0571",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 47,
+   "rounds": 14,
+   "t": 1795954724
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0571",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 63,
+   "rounds": 19,
+   "t": 1795954724
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0571",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795954724
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0573",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 62,
+   "rounds": 19,
+   "t": 1795954912
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0573",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795954912
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0573",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795954912
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0573",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 42,
+   "rounds": 13,
+   "t": 1795954912
   }
  ]
 }
