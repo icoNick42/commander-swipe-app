@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795916308,
+ "updated": 1795916932,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0491",
-   "test": "zurgo",
-   "opponents": [
-    "ar4811306-matt-morgan-edhr-the-council-of-four",
-    "ar4664217-taalia-arcades-the-strategist",
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
-   ],
-   "started": 1795916001
-  },
   {
    "job": "standing",
    "batch": "zimone-0491",
@@ -27,98 +16,18 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0491",
-   "test": "nelly",
+   "batch": "tyvar-main-0491",
+   "test": "tyvar-main",
    "opponents": [
     "ar4811306-matt-morgan-edhr-the-council-of-four",
     "ar4664217-taalia-arcades-the-strategist",
     "ar6146057-jimmy-wong-mirko-obsessive-theorist"
    ],
-   "started": 1795916157
+   "started": 1795916909
   }
  ],
- "games_today": 1421,
+ "games_today": 1429,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0489",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795916002
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0489",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795916002
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0489",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795916002
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0489",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795916002
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0489",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 36,
-   "rounds": 11,
-   "t": 1795916018
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0489",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795916018
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0489",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795916018
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0489",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar1012121-kalamax-the-stormsire",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795916018
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0489",
@@ -158,6 +67,86 @@
    "turns": 37,
    "rounds": 10,
    "t": 1795916158
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0491",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795916910
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0491",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 27,
+   "rounds": 7,
+   "t": 1795916910
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0491",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 53,
+   "rounds": 16,
+   "t": 1795916910
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0491",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 72,
+   "rounds": 20,
+   "t": 1795916910
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0491",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
+   "turns": 60,
+   "rounds": 18,
+   "t": 1795916932
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0491",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795916932
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0491",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795916932
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0491",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795916932
   }
  ]
 }
