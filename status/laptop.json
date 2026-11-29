@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795976893,
+ "updated": 1795977552,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "nelly-0597",
-   "test": "nelly",
-   "opponents": [
-    "ar23016151-rachel-weeks-radagast-of-rhosgobel",
-    "ar219863-torbran-thane-of-red-fell",
-    "ar12436923-extus-oriq-overlord"
-   ],
-   "started": 1795975587
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0599",
-   "test": "zimone",
+   "batch": "tyvar-main-0599",
+   "test": "tyvar-main",
    "opponents": [
     "ar4616632-ukkima-stalking-shadow",
     "nec-buckle-up",
     "ar7340540-riku-of-many-paths"
    ],
-   "started": 1795976526
+   "started": 1795977062
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0601",
+   "test": "zurgo",
+   "opponents": [
+    "ar16399353-ghired-mirror-of-the-wilds",
+    "ar8127150-edward-kenway",
+    "eoc-world-shaper"
+   ],
+   "started": 1795977156
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0601",
+   "test": "zimone",
+   "opponents": [
+    "ar16399353-ghired-mirror-of-the-wilds",
+    "ar8127150-edward-kenway",
+    "eoc-world-shaper"
+   ],
+   "started": 1795977311
+  }
+ ],
+ "games_today": 575,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0597",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795977064
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0597",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar12436923-extus-oriq-overlord",
+   "turns": 51,
+   "rounds": 13,
+   "t": 1795977064
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0597",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar219863-torbran-thane-of-red-fell",
+   "turns": 35,
+   "rounds": 9,
+   "t": 1795977064
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0597",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 32,
+   "rounds": 10,
+   "t": 1795977064
   },
   {
    "job": "standing",
    "batch": "nelly-0599",
    "test": "nelly",
-   "opponents": [
-    "ar4616632-ukkima-stalking-shadow",
-    "nec-buckle-up",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795976802
-  }
- ],
- "games_today": 563,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0597",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 56,
-   "rounds": 15,
-   "t": 1795976278
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0597",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 39,
+   "winner": "nelly",
+   "turns": 42,
    "rounds": 11,
-   "t": 1795976278
+   "t": 1795977158
   },
   {
    "job": "standing",
-   "batch": "zimone-0597",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar219863-torbran-thane-of-red-fell",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795976278
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0597",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795976278
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0597",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar219863-torbran-thane-of-red-fell",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795976528
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0597",
-   "test": "tyvar-main",
+   "batch": "nelly-0599",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar219863-torbran-thane-of-red-fell",
-   "turns": 59,
-   "rounds": 16,
-   "t": 1795976528
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0597",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar12436923-extus-oriq-overlord",
-   "turns": 61,
-   "rounds": 16,
-   "t": 1795976528
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0597",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "winner": "o-nec-buckle-up",
    "turns": 38,
    "rounds": 11,
-   "t": 1795976528
+   "t": 1795977158
   },
   {
    "job": "standing",
-   "batch": "zurgo-0599",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795976804
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0599",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
+   "batch": "nelly-0599",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar7340540-riku-of-many-paths",
    "turns": 41,
    "rounds": 11,
-   "t": 1795976804
+   "t": 1795977158
   },
   {
    "job": "standing",
-   "batch": "zurgo-0599",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-nec-buckle-up",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795976804
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0599",
-   "test": "zurgo",
+   "batch": "nelly-0599",
+   "test": "nelly",
    "game": 4,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795977158
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0599",
+   "test": "zimone",
+   "game": 1,
    "winner": "o-ar4616632-ukkima-stalking-shadow",
-   "turns": 30,
-   "rounds": 9,
-   "t": 1795976804
+   "turns": 64,
+   "rounds": 18,
+   "t": 1795977312
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0599",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795977312
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0599",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4616632-ukkima-stalking-shadow",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795977312
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0599",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 67,
+   "rounds": 18,
+   "t": 1795977312
   }
  ]
 }
