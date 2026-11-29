@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795928304,
+ "updated": 1795928971,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0517",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar6857162-ashlen-rose-felix-five-boots",
-    "m3c-tricky-terrain",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor"
-   ],
-   "started": 1795926777
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0519",
@@ -27,137 +16,148 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0521",
+   "batch": "zurgo-0523",
+   "test": "zurgo",
+   "opponents": [
+    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
+    "ar5336983-gallia-of-the-endless-dance",
+    "ar1605459-esior-wardwing-familiar"
+   ],
+   "started": 1795928777
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0523",
    "test": "zimone",
    "opponents": [
-    "ar14690797-jimmy-wong-norman-osborn",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
+    "ar5336983-gallia-of-the-endless-dance",
+    "ar1605459-esior-wardwing-familiar"
    ],
-   "started": 1795928093
+   "started": 1795928940
   }
  ],
- "games_today": 1657,
+ "games_today": 1673,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0519",
-   "test": "zimone",
+   "batch": "nelly-0521",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795927804
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 35,
+   "rounds": 9,
+   "t": 1795928486
   },
   {
    "job": "standing",
-   "batch": "zimone-0519",
-   "test": "zimone",
+   "batch": "nelly-0521",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795927804
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0519",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 36,
-   "rounds": 11,
-   "t": 1795927804
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0519",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-cmm-sliver-swarm",
+   "winner": "nelly",
    "turns": 31,
    "rounds": 9,
-   "t": 1795927804
+   "t": 1795928486
   },
   {
    "job": "standing",
-   "batch": "nelly-0519",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795927826
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0519",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 36,
-   "rounds": 11,
-   "t": 1795927826
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0519",
+   "batch": "nelly-0521",
    "test": "nelly",
    "game": 3,
    "winner": "nelly",
-   "turns": 28,
-   "rounds": 8,
-   "t": 1795927826
+   "turns": 34,
+   "rounds": 11,
+   "t": 1795928486
   },
   {
    "job": "standing",
-   "batch": "nelly-0519",
+   "batch": "nelly-0521",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar6857162-ashlen-rose-felix-five-boots",
-   "turns": 35,
+   "winner": "nelly",
+   "turns": 31,
    "rounds": 9,
-   "t": 1795927826
+   "t": 1795928486
   },
   {
    "job": "standing",
-   "batch": "zurgo-0521",
-   "test": "zurgo",
+   "batch": "tyvar-main-0521",
+   "test": "tyvar-main",
    "game": 1,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795928778
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0521",
+   "test": "tyvar-main",
+   "game": 2,
    "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
    "turns": 32,
-   "rounds": 10,
-   "t": 1795928094
+   "rounds": 9,
+   "t": 1795928778
   },
   {
    "job": "standing",
-   "batch": "zurgo-0521",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar14690797-jimmy-wong-norman-osborn",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795928094
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0521",
-   "test": "zurgo",
+   "batch": "tyvar-main-0521",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795928094
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795928778
   },
   {
    "job": "standing",
-   "batch": "zurgo-0521",
-   "test": "zurgo",
+   "batch": "tyvar-main-0521",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
    "turns": 43,
-   "rounds": 11,
-   "t": 1795928094
+   "rounds": 12,
+   "t": 1795928778
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0517",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 62,
+   "rounds": 18,
+   "t": 1795928942
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0517",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 56,
+   "rounds": 17,
+   "t": 1795928942
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0517",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795928942
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0517",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795928942
   }
  ]
 }
