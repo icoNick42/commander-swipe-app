@@ -1,163 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1795924671,
+ "updated": 1795924963,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 1621,
+ "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0513",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4749224-jacob-sauron-the-dark-lord",
-    "ar7474194-jonathan-edward-kenway",
-    "ar5149482-violet-marrow-gnawer"
-   ],
-   "started": 1795924284
+   "batch": "zurgo-0515",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 42,
+   "rounds": 13,
+   "t": 1795924718
   },
   {
    "job": "standing",
    "batch": "zurgo-0515",
    "test": "zurgo",
-   "opponents": [
-    "ar11826664-spice8rack-ms-bumbleflower",
-    "ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-    "ar14597287-joey-schultz-edh-celes-rune-knight"
-   ],
-   "started": 1795924485
+   "game": 2,
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795924718
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0515",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 53,
+   "rounds": 14,
+   "t": 1795924718
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0515",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795924718
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0513",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795924936
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0513",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar7474194-jonathan-edward-kenway",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795924936
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0513",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "turns": 47,
+   "rounds": 15,
+   "t": 1795924936
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0513",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795924936
   },
   {
    "job": "standing",
    "batch": "zimone-0515",
    "test": "zimone",
-   "opponents": [
-    "ar11826664-spice8rack-ms-bumbleflower",
-    "ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-    "ar14597287-joey-schultz-edh-celes-rune-knight"
-   ],
-   "started": 1795924581
-  }
- ],
- "games_today": 1609,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0513",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 38,
-   "rounds": 10,
-   "t": 1795924286
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0513",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 55,
-   "rounds": 16,
-   "t": 1795924286
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0513",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795924286
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0513",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795924286
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0511",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 58,
-   "rounds": 16,
-   "t": 1795924486
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0511",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795924486
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0511",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 44,
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 43,
    "rounds": 13,
-   "t": 1795924486
+   "t": 1795924964
   },
   {
    "job": "standing",
-   "batch": "nelly-0511",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 30,
-   "rounds": 8,
-   "t": 1795924486
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0513",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 35,
-   "rounds": 11,
-   "t": 1795924582
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0513",
-   "test": "nelly",
+   "batch": "zimone-0515",
+   "test": "zimone",
    "game": 2,
-   "winner": "nelly",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795924582
+   "winner": "o-ar11826664-spice8rack-ms-bumbleflower",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795924964
   },
   {
    "job": "standing",
-   "batch": "nelly-0513",
-   "test": "nelly",
+   "batch": "zimone-0515",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar7474194-jonathan-edward-kenway",
-   "turns": 31,
-   "rounds": 10,
-   "t": 1795924582
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 59,
+   "rounds": 18,
+   "t": 1795924964
   },
   {
    "job": "standing",
-   "batch": "nelly-0513",
-   "test": "nelly",
+   "batch": "zimone-0515",
+   "test": "zimone",
    "game": 4,
-   "winner": "nelly",
-   "turns": 24,
-   "rounds": 7,
-   "t": 1795924582
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 56,
+   "rounds": 17,
+   "t": 1795924964
   }
  ]
 }
