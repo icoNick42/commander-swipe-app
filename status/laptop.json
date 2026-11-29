@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795988330,
+ "updated": 1795988955,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0617",
+   "batch": "tyvar-main-0621",
    "test": "tyvar-main",
    "opponents": [
-    "blc-peace-offering",
-    "otc-grand-larceny",
-    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
+    "ar2713146-dromoka-the-eternal",
+    "dsc-death-toll",
+    "ar24659968-the-command-zone-the-great-goblin"
    ],
-   "started": 1795985965
+   "started": 1795988812
   },
   {
    "job": "standing",
-   "batch": "nelly-0619",
-   "test": "nelly",
+   "batch": "zurgo-0623",
+   "test": "zurgo",
    "opponents": [
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage",
-    "ar5840236-samut-vizier-of-naktamun",
-    "ar8086748-kudo-king-among-bears"
+    "cmr-arm-for-battle",
+    "ar12217122-sensational-spider-man",
+    "ar7126846-andrew-arna-kenner-d-skycaptain"
    ],
-   "started": 1795987226
+   "started": 1795988829
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0619",
-   "test": "tyvar-main",
+   "batch": "zimone-0623",
+   "test": "zimone",
    "opponents": [
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage",
-    "ar5840236-samut-vizier-of-naktamun",
-    "ar8086748-kudo-king-among-bears"
+    "cmr-arm-for-battle",
+    "ar12217122-sensational-spider-man",
+    "ar7126846-andrew-arna-kenner-d-skycaptain"
    ],
-   "started": 1795987439
+   "started": 1795988865
   }
  ],
- "games_today": 727,
+ "games_today": 751,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0617",
+   "batch": "zimone-0621",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 62,
-   "rounds": 17,
-   "t": 1795986924
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0617",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 41,
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 35,
    "rounds": 11,
-   "t": 1795986924
+   "t": 1795988814
   },
   {
    "job": "standing",
-   "batch": "zimone-0617",
+   "batch": "zimone-0621",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795988814
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0621",
    "test": "zimone",
    "game": 3,
-   "winner": "o-blc-peace-offering",
-   "turns": 51,
-   "rounds": 13,
-   "t": 1795986924
+   "winner": "o-dsc-death-toll",
+   "turns": 34,
+   "rounds": 11,
+   "t": 1795988814
   },
   {
    "job": "standing",
-   "batch": "zimone-0617",
+   "batch": "zimone-0621",
    "test": "zimone",
+   "game": 4,
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795988814
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0621",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-dsc-death-toll",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795988830
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0621",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795988830
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0621",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 34,
+   "rounds": 11,
+   "t": 1795988830
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0621",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795988830
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0617",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-otc-grand-larceny",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795988866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0617",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 57,
+   "rounds": 15,
+   "t": 1795988866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0617",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 55,
+   "rounds": 16,
+   "t": 1795988866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0617",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 49,
-   "rounds": 13,
-   "t": 1795986924
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0619",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar5840236-samut-vizier-of-naktamun",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795987228
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0619",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795987228
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0619",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795987228
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0619",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795987228
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0619",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795987440
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0619",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
    "turns": 60,
-   "rounds": 17,
-   "t": 1795987440
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0619",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795987440
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0619",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar8086748-kudo-king-among-bears",
-   "turns": 59,
-   "rounds": 20,
-   "t": 1795987440
+   "rounds": 15,
+   "t": 1795988866
   }
  ]
 }
