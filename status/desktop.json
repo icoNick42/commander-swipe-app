@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795958137,
+ "updated": 1795958774,
  "workers": 4,
- "running": [],
- "games_today": 664,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0808",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+    "ar17183253-the-command-zone-iroh-tea-master",
+    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
+   ],
+   "started": 1795958165
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0810",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4663995-ladee-danger-drizzt-do-urden",
+    "ar10704336-zada-hedron-grinder",
+    "ar11409740-hashaton-scarab-s-fist"
+   ],
+   "started": 1795958391
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0812",
+   "test": "zurgo",
+   "opponents": [
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
+    "ar7767629-disa-the-restless",
+    "cmm-enduring-enchantments"
+   ],
+   "started": 1795958509
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0812",
+   "test": "zimone",
+   "opponents": [
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
+    "ar7767629-disa-the-restless",
+    "cmm-enduring-enchantments"
+   ],
+   "started": 1795958683
+  }
+ ],
+ "games_today": 676,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0802",
-   "test": "tyvar-main",
+   "batch": "nelly-0810",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 36,
-   "t": 1795957356
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 27,
+   "t": 1795958391
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0802",
-   "test": "tyvar-main",
+   "batch": "nelly-0810",
+   "test": "nelly",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 50,
-   "t": 1795957356
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0802",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 51,
-   "t": 1795957356
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0802",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 38,
-   "t": 1795957356
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0808",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-   "turns": 36,
-   "t": 1795958006
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0808",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
    "turns": 44,
-   "t": 1795958006
+   "t": 1795958391
   },
   {
    "job": "standing",
-   "batch": "zimone-0808",
-   "test": "zimone",
+   "batch": "nelly-0810",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 44,
-   "t": 1795958006
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 46,
+   "t": 1795958391
   },
   {
    "job": "standing",
-   "batch": "zimone-0808",
-   "test": "zimone",
+   "batch": "nelly-0810",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-   "turns": 40,
-   "t": 1795958006
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0808",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 54,
-   "t": 1795958117
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0808",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar17183253-the-command-zone-iroh-tea-master",
-   "turns": 49,
-   "t": 1795958117
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0808",
-   "test": "nelly",
-   "game": 3,
    "winner": "nelly",
-   "turns": 38,
-   "t": 1795958117
+   "turns": 28,
+   "t": 1795958391
   },
   {
    "job": "standing",
-   "batch": "nelly-0808",
-   "test": "nelly",
+   "batch": "zurgo-0810",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 41,
+   "t": 1795958509
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0810",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795958509
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0810",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 58,
+   "t": 1795958509
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0810",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 36,
-   "t": 1795958117
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 38,
+   "t": 1795958509
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0810",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 38,
+   "t": 1795958683
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0810",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 43,
+   "t": 1795958683
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0810",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 39,
+   "t": 1795958683
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0810",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 45,
+   "t": 1795958683
   }
  ]
 }
