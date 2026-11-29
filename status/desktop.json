@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795948300,
+ "updated": 1795948967,
  "workers": 4,
  "running": [
   {
@@ -16,147 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0780",
-   "test": "zimone",
-   "opponents": [
-    "tdc-abzan-armor",
-    "ar10718169-zoraline-cosmos-caller",
-    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels"
-   ],
-   "started": 1795948083
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0780",
+   "batch": "tyvar-main-0782",
    "test": "tyvar-main",
-   "opponents": [
-    "tdc-abzan-armor",
-    "ar10718169-zoraline-cosmos-caller",
-    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels"
-   ],
-   "started": 1795948204
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0782",
-   "test": "zurgo",
    "opponents": [
     "ar6857162-ashlen-rose-felix-five-boots",
     "ar5485783-voxy-pantlaza-sun-favored",
     "ar14414826-hearthhull-the-worldseed"
    ],
-   "started": 1795948210
+   "started": 1795948824
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0784",
+   "test": "zurgo",
+   "opponents": [
+    "ar12217122-sensational-spider-man",
+    "ar4036-yennett-cryptic-sovereign",
+    "tdc-abzan-armor"
+   ],
+   "started": 1795948870
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0784",
+   "test": "zimone",
+   "opponents": [
+    "ar12217122-sensational-spider-man",
+    "ar4036-yennett-cryptic-sovereign",
+    "tdc-abzan-armor"
+   ],
+   "started": 1795948936
   }
  ],
- "games_today": 432,
+ "games_today": 452,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0778",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
-   "turns": 48,
-   "t": 1795948101
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0778",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 41,
-   "t": 1795948101
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0778",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 45,
-   "t": 1795948101
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0778",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 42,
-   "t": 1795948101
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0780",
-   "test": "zurgo",
+   "batch": "zimone-0780",
+   "test": "zimone",
    "game": 1,
    "winner": "o-tdc-abzan-armor",
-   "turns": 42,
-   "t": 1795948204
+   "turns": 77,
+   "t": 1795948824
   },
   {
    "job": "standing",
-   "batch": "zurgo-0780",
-   "test": "zurgo",
+   "batch": "zimone-0780",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 32,
-   "t": 1795948204
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0780",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 38,
-   "t": 1795948204
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0780",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 36,
-   "t": 1795948204
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0780",
-   "test": "nelly",
-   "game": 1,
    "winner": "o-ar10718169-zoraline-cosmos-caller",
    "turns": 37,
-   "t": 1795948210
+   "t": 1795948824
   },
   {
    "job": "standing",
-   "batch": "nelly-0780",
+   "batch": "zimone-0780",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 37,
+   "t": 1795948824
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0780",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 50,
+   "t": 1795948824
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0782",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar5485783-voxy-pantlaza-sun-favored",
+   "turns": 31,
+   "t": 1795948870
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0782",
    "test": "nelly",
    "game": 2,
    "winner": "nelly",
-   "turns": 28,
-   "t": 1795948210
+   "turns": 31,
+   "t": 1795948870
   },
   {
    "job": "standing",
-   "batch": "nelly-0780",
+   "batch": "nelly-0782",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 34,
-   "t": 1795948210
+   "winner": "nelly",
+   "turns": 47,
+   "t": 1795948870
   },
   {
    "job": "standing",
-   "batch": "nelly-0780",
+   "batch": "nelly-0782",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-   "turns": 30,
-   "t": 1795948210
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 50,
+   "t": 1795948870
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0782",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 42,
+   "t": 1795948936
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0782",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 48,
+   "t": 1795948936
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0782",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 74,
+   "t": 1795948936
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0782",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 42,
+   "t": 1795948936
   }
  ]
 }
