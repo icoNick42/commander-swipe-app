@@ -1,82 +1,55 @@
 {
  "machine": "desktop",
- "updated": 1795911628,
+ "updated": 1795912297,
  "workers": 4,
- "running": [],
- "games_today": 1636,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0762",
+   "test": "zurgo",
+   "opponents": [
+    "ar14414826-hearthhull-the-worldseed",
+    "ar6749757-ladee-danger-abomination-of-llanowar",
+    "afc-aura-of-courage"
+   ],
+   "started": 1795911677
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0762",
+   "test": "zimone",
+   "opponents": [
+    "ar14414826-hearthhull-the-worldseed",
+    "ar6749757-ladee-danger-abomination-of-llanowar",
+    "afc-aura-of-courage"
+   ],
+   "started": 1795911677
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0762",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar14414826-hearthhull-the-worldseed",
+    "ar6749757-ladee-danger-abomination-of-llanowar",
+    "afc-aura-of-courage"
+   ],
+   "started": 1795912022
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0764",
+   "test": "zurgo",
+   "opponents": [
+    "ar7754646-olivia-hazel-of-the-rootbloom",
+    "eoc-world-shaper",
+    "ar7126846-andrew-arna-kenner-d-skycaptain"
+   ],
+   "started": 1795912266
+  }
+ ],
+ "games_today": 1644,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0760",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-   "turns": 40,
-   "t": 1795911232
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0760",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-khc-elven-empire",
-   "turns": 40,
-   "t": 1795911232
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0760",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar14690797-jimmy-wong-norman-osborn",
-   "turns": 49,
-   "t": 1795911232
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0760",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-khc-elven-empire",
-   "turns": 46,
-   "t": 1795911232
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0758",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
-   "turns": 43,
-   "t": 1795911243
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0758",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
-   "turns": 58,
-   "t": 1795911243
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0758",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 45,
-   "t": 1795911243
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0758",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 39,
-   "t": 1795911243
-  },
   {
    "job": "standing",
    "batch": "nelly-0760",
@@ -112,6 +85,78 @@
    "winner": "o-khc-elven-empire",
    "turns": 45,
    "t": 1795911623
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0762",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 28,
+   "t": 1795912022
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0762",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-afc-aura-of-courage",
+   "turns": 47,
+   "t": 1795912022
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0762",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 22,
+   "t": 1795912022
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0762",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 36,
+   "t": 1795912022
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0760",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-khc-elven-empire",
+   "turns": 35,
+   "t": 1795912266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0760",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-khc-elven-empire",
+   "turns": 51,
+   "t": 1795912266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0760",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-khc-elven-empire",
+   "turns": 46,
+   "t": 1795912266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0760",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+   "turns": 41,
+   "t": 1795912266
   }
  ]
 }
