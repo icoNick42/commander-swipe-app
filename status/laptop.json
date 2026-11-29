@@ -1,50 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795930310,
+ "updated": 1795930954,
  "workers": 3,
- "running": [],
- "games_today": 1693,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0525",
+   "test": "zimone",
+   "opponents": [
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar567377-esika-god-of-the-tree",
+    "otc-grand-larceny"
+   ],
+   "started": 1795930329
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0525",
+   "test": "nelly",
+   "opponents": [
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar567377-esika-god-of-the-tree",
+    "otc-grand-larceny"
+   ],
+   "started": 1795930329
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0525",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar567377-esika-god-of-the-tree",
+    "otc-grand-larceny"
+   ],
+   "started": 1795930714
+  }
+ ],
+ "games_today": 1697,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0523",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 46,
-   "rounds": 14,
-   "t": 1795929532
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0523",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795929532
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0523",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar5336983-gallia-of-the-endless-dance",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795929532
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0523",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795929532
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0523",
@@ -124,6 +118,46 @@
    "turns": 44,
    "rounds": 13,
    "t": 1795930298
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0525",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795930714
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0525",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 28,
+   "rounds": 8,
+   "t": 1795930714
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0525",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-otc-grand-larceny",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795930714
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0525",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795930714
   }
  ]
 }
