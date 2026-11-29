@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795932506,
+ "updated": 1795933178,
  "workers": 4,
  "running": [
   {
@@ -38,54 +38,18 @@
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0003",
-   "test": "zurgo",
+   "batch": "nelly-0003",
+   "test": "nelly",
    "opponents": [
     "ar4616610-raggadragga-goreguts-boss",
     "ar4663997-ashlen-rose-toski-bearer-of-secrets",
     "ar5944521-ugl-k-of-the-white-hand"
    ],
-   "started": 1795932476
+   "started": 1795932788
   }
  ],
- "games_today": 12,
+ "games_today": 16,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0001",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-   "turns": 41,
-   "t": 1795932066
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0001",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4616620-matt-morgan-edhr-emiel-the-blessed",
-   "turns": 42,
-   "t": 1795932066
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0001",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4616620-matt-morgan-edhr-emiel-the-blessed",
-   "turns": 51,
-   "t": 1795932066
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0001",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-   "turns": 40,
-   "t": 1795932066
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "nelly-0002",
@@ -157,6 +121,42 @@
    "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
    "turns": 50,
    "t": 1795932476
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0003",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795932788
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0003",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar5944521-ugl-k-of-the-white-hand",
+   "turns": 49,
+   "t": 1795932788
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0003",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4663997-ashlen-rose-toski-bearer-of-secrets",
+   "turns": 38,
+   "t": 1795932788
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0003",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4663997-ashlen-rose-toski-bearer-of-secrets",
+   "turns": 53,
+   "t": 1795932788
   }
  ]
 }
