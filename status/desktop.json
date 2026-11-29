@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795967043,
+ "updated": 1795967711,
  "workers": 4,
  "running": [
   {
@@ -13,150 +13,117 @@
     "ar1756322-rem-karolus-stalwart-slayer"
    ],
    "started": 1795966242
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0842",
-   "test": "zimone",
-   "opponents": [
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
-    "ar11346749-zinnia-valley-s-voice",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795966514
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0842",
-   "test": "nelly",
-   "opponents": [
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
-    "ar11346749-zinnia-valley-s-voice",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795966530
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0842",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
-    "ar11346749-zinnia-valley-s-voice",
-    "ar10874739-rachel-weeks-hashaton-scarab-s-fist"
-   ],
-   "started": 1795966862
   }
  ],
- "games_today": 924,
+ "games_today": 948,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0840",
+   "batch": "zimone-0844",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 47,
-   "t": 1795966514
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 46,
+   "t": 1795967431
   },
   {
    "job": "standing",
-   "batch": "zimone-0840",
+   "batch": "zimone-0844",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 43,
-   "t": 1795966514
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0840",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 34,
-   "t": 1795966514
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0840",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-blc-family-matters",
-   "turns": 35,
-   "t": 1795966514
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0842",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 27,
-   "t": 1795966530
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0842",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "winner": "o-com-mirror-mastery",
    "turns": 33,
-   "t": 1795966530
+   "t": 1795967431
   },
   {
    "job": "standing",
-   "batch": "zurgo-0842",
-   "test": "zurgo",
+   "batch": "zimone-0844",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 28,
-   "t": 1795966530
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 46,
+   "t": 1795967431
   },
   {
    "job": "standing",
-   "batch": "zurgo-0842",
-   "test": "zurgo",
+   "batch": "zimone-0844",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
-   "turns": 31,
-   "t": 1795966530
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 57,
+   "t": 1795967431
   },
   {
    "job": "standing",
-   "batch": "nelly-0840",
+   "batch": "nelly-0844",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 27,
-   "t": 1795966862
+   "winner": "o-com-mirror-mastery",
+   "turns": 46,
+   "t": 1795967555
   },
   {
    "job": "standing",
-   "batch": "nelly-0840",
+   "batch": "nelly-0844",
    "test": "nelly",
    "game": 2,
-   "winner": "o-blc-family-matters",
-   "turns": 35,
-   "t": 1795966862
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795967555
   },
   {
    "job": "standing",
-   "batch": "nelly-0840",
+   "batch": "nelly-0844",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 37,
-   "t": 1795966862
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 41,
+   "t": 1795967555
   },
   {
    "job": "standing",
-   "batch": "nelly-0840",
+   "batch": "nelly-0844",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 39,
-   "t": 1795966862
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1795967555
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0844",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 43,
+   "t": 1795967681
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0844",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 56,
+   "t": 1795967681
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0844",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 40,
+   "t": 1795967681
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0844",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 31,
+   "t": 1795967681
   }
  ]
 }
