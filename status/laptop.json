@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795986416,
+ "updated": 1795987073,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0617",
-   "test": "zimone",
-   "opponents": [
-    "blc-peace-offering",
-    "otc-grand-larceny",
-    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
-   ],
-   "started": 1795985625
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0617",
-   "test": "nelly",
-   "opponents": [
-    "blc-peace-offering",
-    "otc-grand-larceny",
-    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
-   ],
-   "started": 1795985695
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0617",
@@ -35,90 +13,32 @@
     "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
    ],
    "started": 1795985965
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0619",
+   "test": "zurgo",
+   "opponents": [
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage",
+    "ar5840236-samut-vizier-of-naktamun",
+    "ar8086748-kudo-king-among-bears"
+   ],
+   "started": 1795986754
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0619",
+   "test": "zimone",
+   "opponents": [
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage",
+    "ar5840236-samut-vizier-of-naktamun",
+    "ar8086748-kudo-king-among-bears"
+   ],
+   "started": 1795986922
   }
  ],
- "games_today": 711,
+ "games_today": 719,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0615",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795985626
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0615",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795985626
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0615",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795985626
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0615",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795985626
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0615",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795985696
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0615",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 71,
-   "rounds": 20,
-   "t": 1795985696
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0615",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795985696
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0615",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795985696
-  },
   {
    "job": "standing",
    "batch": "zurgo-0617",
@@ -158,6 +78,86 @@
    "turns": 51,
    "rounds": 14,
    "t": 1795985966
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0617",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-blc-peace-offering",
+   "turns": 42,
+   "rounds": 11,
+   "t": 1795986756
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0617",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 29,
+   "rounds": 8,
+   "t": 1795986756
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0617",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-otc-grand-larceny",
+   "turns": 47,
+   "rounds": 16,
+   "t": 1795986756
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0617",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795986756
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0617",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 62,
+   "rounds": 17,
+   "t": 1795986924
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0617",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795986924
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0617",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-blc-peace-offering",
+   "turns": 51,
+   "rounds": 13,
+   "t": 1795986924
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0617",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 49,
+   "rounds": 13,
+   "t": 1795986924
   }
  ]
 }
