@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795948232,
+ "updated": 1795948877,
  "workers": 3,
- "running": [],
- "games_today": 264,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0561",
+   "test": "zimone",
+   "opponents": [
+    "sld-goblin-storm",
+    "ar11328492-ezio-auditore-da-firenze",
+    "ar14581723-fire-lord-azula"
+   ],
+   "started": 1795948252
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0563",
+   "test": "zurgo",
+   "opponents": [
+    "ar4749224-jacob-sauron-the-dark-lord",
+    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
+    "ar16113205-anti-venom-horrifying-healer"
+   ],
+   "started": 1795948725
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0563",
+   "test": "zimone",
+   "opponents": [
+    "ar4749224-jacob-sauron-the-dark-lord",
+    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
+    "ar16113205-anti-venom-horrifying-healer"
+   ],
+   "started": 1795948757
+  }
+ ],
+ "games_today": 276,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0559",
-   "test": "zimone",
+   "batch": "nelly-0561",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 58,
-   "rounds": 16,
-   "t": 1795947692
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0559",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 52,
-   "rounds": 15,
-   "t": 1795947692
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0559",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795947692
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0559",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795947692
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0559",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 36,
+   "winner": "o-ar14581723-fire-lord-azula",
+   "turns": 32,
    "rounds": 10,
-   "t": 1795947826
+   "t": 1795948530
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0559",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795947826
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0559",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795947826
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0559",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4717461-kenessos-priest-of-thassa",
-   "turns": 54,
-   "rounds": 15,
-   "t": 1795947826
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0559",
+   "batch": "nelly-0561",
    "test": "nelly",
-   "game": 1,
-   "winner": "o-fdc-calling-all-angels",
+   "game": 2,
+   "winner": "o-ar14581723-fire-lord-azula",
    "turns": 42,
-   "rounds": 12,
-   "t": 1795948222
+   "rounds": 11,
+   "t": 1795948530
   },
   {
    "job": "standing",
-   "batch": "nelly-0559",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 30,
-   "rounds": 9,
-   "t": 1795948222
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0559",
+   "batch": "nelly-0561",
    "test": "nelly",
    "game": 3,
-   "winner": "o-fdc-calling-all-angels",
-   "turns": 73,
-   "rounds": 19,
-   "t": 1795948222
+   "winner": "nelly",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795948530
   },
   {
    "job": "standing",
-   "batch": "nelly-0559",
+   "batch": "nelly-0561",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 45,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795948530
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0561",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-sld-goblin-storm",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795948726
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0561",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-sld-goblin-storm",
+   "turns": 48,
+   "rounds": 15,
+   "t": 1795948726
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0561",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 41,
+   "rounds": 13,
+   "t": 1795948726
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0561",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795948726
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0561",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795948758
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0561",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar14581723-fire-lord-azula",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795948758
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0561",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar11328492-ezio-auditore-da-firenze",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795948758
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0561",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-sld-goblin-storm",
+   "turns": 39,
    "rounds": 12,
-   "t": 1795948222
+   "t": 1795948758
   }
  ]
 }
