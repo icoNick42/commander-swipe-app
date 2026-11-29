@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795931180,
+ "updated": 1795931841,
  "workers": 4,
  "running": [
   {
@@ -27,136 +27,136 @@
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0000",
-   "test": "nelly",
-   "opponents": [
-    "cmr-arm-for-battle",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope",
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
-   ],
-   "started": 1795931117
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0000",
+   "batch": "zimone-0001",
    "test": "zimone",
    "opponents": [
-    "cmr-arm-for-battle",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope",
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+    "ar14729702-inspirit-flagship-vessel",
+    "ar4616620-matt-morgan-edhr-emiel-the-blessed"
    ],
-   "started": 1795931119
+   "started": 1795931588
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0001",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+    "ar14729702-inspirit-flagship-vessel",
+    "ar4616620-matt-morgan-edhr-emiel-the-blessed"
+   ],
+   "started": 1795931780
   }
  ],
- "games_today": 2128,
+ "games_today": 2148,
  "recent": [
   {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0001",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 25,
-   "t": 1795930967
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 41,
+   "t": 1795931544
   },
   {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0001",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 38,
-   "t": 1795930967
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 35,
+   "t": 1795931544
   },
   {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0001",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
-   "turns": 51,
-   "t": 1795930967
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0024",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 57,
-   "t": 1795930967
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0024",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 37,
-   "t": 1795931117
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0024",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 51,
-   "t": 1795931117
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0024",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
-   "turns": 61,
-   "t": 1795931117
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0024",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "winner": "zurgo",
    "turns": 40,
-   "t": 1795931117
+   "t": 1795931544
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0000",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 53,
-   "t": 1795931119
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0000",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 43,
-   "t": 1795931119
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0000",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 64,
-   "t": 1795931119
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0000",
+   "batch": "zurgo-0001",
    "test": "zurgo",
    "game": 4,
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 47,
+   "t": 1795931544
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0000",
+   "test": "tyvar-main",
+   "game": 1,
    "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 45,
-   "t": 1795931119
+   "turns": 40,
+   "t": 1795931588
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0000",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 54,
+   "t": 1795931588
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0000",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 44,
+   "t": 1795931588
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0000",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 40,
+   "t": 1795931588
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0001",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 38,
+   "t": 1795931780
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0001",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar14729702-inspirit-flagship-vessel",
+   "turns": 34,
+   "t": 1795931780
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0001",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 33,
+   "t": 1795931780
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0001",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1795931780
   }
  ]
 }
