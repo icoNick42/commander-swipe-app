@@ -1,162 +1,129 @@
 {
  "machine": "desktop",
- "updated": 1795910729,
+ "updated": 1795911424,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0758",
-   "test": "zurgo",
+   "batch": "nelly-0760",
+   "test": "nelly",
    "opponents": [
-    "ar10253497-teysa-karlov",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-    "ar11704604-gallia-of-the-endless-dance"
+    "ar14690797-jimmy-wong-norman-osborn",
+    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+    "khc-elven-empire"
    ],
-   "started": 1795909533
-  },
+   "started": 1795910794
+  }
+ ],
+ "games_today": 1632,
+ "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0758",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar10253497-teysa-karlov",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-    "ar11704604-gallia-of-the-endless-dance"
-   ],
-   "started": 1795909948
+   "batch": "zurgo-0760",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-khc-elven-empire",
+   "turns": 38,
+   "t": 1795910913
   },
   {
    "job": "standing",
    "batch": "zurgo-0760",
    "test": "zurgo",
-   "opponents": [
-    "ar14690797-jimmy-wong-norman-osborn",
-    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-    "khc-elven-empire"
-   ],
-   "started": 1795910482
+   "game": 2,
+   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+   "turns": 43,
+   "t": 1795910913
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0760",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-khc-elven-empire",
+   "turns": 34,
+   "t": 1795910913
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0760",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795910913
   },
   {
    "job": "standing",
    "batch": "zimone-0760",
    "test": "zimone",
-   "opponents": [
-    "ar14690797-jimmy-wong-norman-osborn",
-    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-    "khc-elven-empire"
-   ],
-   "started": 1795910698
-  }
- ],
- "games_today": 1616,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0756",
-   "test": "zimone",
    "game": 1,
-   "winner": "zimone",
-   "turns": 57,
-   "t": 1795909948
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0756",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 67,
-   "t": 1795909948
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0756",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-khc-elven-empire",
-   "turns": 52,
-   "t": 1795909948
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0756",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 49,
-   "t": 1795909948
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0758",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 54,
-   "t": 1795910482
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0758",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
    "turns": 40,
-   "t": 1795910482
+   "t": 1795911232
   },
   {
    "job": "standing",
-   "batch": "zimone-0758",
+   "batch": "zimone-0760",
    "test": "zimone",
-   "game": 3,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
-   "turns": 41,
-   "t": 1795910482
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0758",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar11704604-gallia-of-the-endless-dance",
-   "turns": 45,
-   "t": 1795910482
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0758",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 34,
-   "t": 1795910698
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0758",
-   "test": "nelly",
    "game": 2,
-   "winner": "nelly",
-   "turns": 31,
-   "t": 1795910698
+   "winner": "o-khc-elven-empire",
+   "turns": 40,
+   "t": 1795911232
   },
   {
    "job": "standing",
-   "batch": "nelly-0758",
-   "test": "nelly",
+   "batch": "zimone-0760",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar10253497-teysa-karlov",
-   "turns": 32,
-   "t": 1795910698
+   "winner": "o-ar14690797-jimmy-wong-norman-osborn",
+   "turns": 49,
+   "t": 1795911232
   },
   {
    "job": "standing",
-   "batch": "nelly-0758",
-   "test": "nelly",
+   "batch": "zimone-0760",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-khc-elven-empire",
+   "turns": 46,
+   "t": 1795911232
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0758",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar11704604-gallia-of-the-endless-dance",
+   "turns": 43,
+   "t": 1795911243
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0758",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar11704604-gallia-of-the-endless-dance",
+   "turns": 58,
+   "t": 1795911243
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0758",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 45,
+   "t": 1795911243
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0758",
+   "test": "zurgo",
    "game": 4,
    "winner": "o-ar10253497-teysa-karlov",
-   "turns": 44,
-   "t": 1795910698
+   "turns": 39,
+   "t": 1795911243
   }
  ]
 }
