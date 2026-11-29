@@ -4365,6 +4365,33 @@
     "power 44 of 100"
    ]
   },
+  "decks/rotation/ar11346749-zinnia-valley-s-voice.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 4,
+    "draw": 13,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 7,
+    "tutors": 0,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "ebf84a748d2d",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 47,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 47 of 100"
+   ]
+  },
   "decks/rotation/ar11409740-hashaton-scarab-s-fist.dck": {
    "bracket": 2,
    "combos": [],
@@ -4498,6 +4525,33 @@
    "unknown": [],
    "why": [
     "power 48 of 100"
+   ]
+  },
+  "decks/rotation/ar12436923-extus-oriq-overlord.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 0,
+    "draw": 16,
+    "fastMana": 0,
+    "ramp": 9,
+    "removal": 2,
+    "tutors": 1,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "02e5e524f077",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 46 of 100"
    ]
   },
   "decks/rotation/ar12497316-sergeant-john-benton.dck": {
@@ -4984,6 +5038,33 @@
     "power 37 of 100"
    ]
   },
+  "decks/rotation/ar15949974-eddie-brock.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 4.0,
+    "counters": 0,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 7,
+    "tutors": 1,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "27059bee58da",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 45,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 45 of 100"
+   ]
+  },
   "decks/rotation/ar1605459-esior-wardwing-familiar.dck": {
    "bracket": 4,
    "combos": [],
@@ -5230,31 +5311,31 @@
     "power 49 of 100"
    ]
   },
-  "decks/rotation/ar17417255-fire-lord-zuko.dck": {
-   "bracket": 2,
+  "decks/rotation/ar17249885-witch-king-of-angmar.dck": {
+   "bracket": 3,
    "combos": [],
    "counts": {
-    "avgCmc": 2.3,
-    "counters": 0,
-    "draw": 6,
-    "fastMana": 0,
-    "ramp": 5,
-    "removal": 5,
+    "avgCmc": 3.1,
+    "counters": 1,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 15,
+    "removal": 10,
     "tutors": 0,
-    "wipes": 0
+    "wipes": 7
    },
    "game_changers": [],
-   "hash": "07e083fa36af",
-   "label": "Bracket 2 · Mid",
-   "level": "Mid",
+   "hash": "fbec9c46161c",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
    "method": "manafold-1",
-   "power": 40,
-   "scored": "2026-11-28",
+   "power": 54,
+   "scored": "2026-11-29",
    "spellbook": true,
-   "step": 1,
+   "step": 3,
    "unknown": [],
    "why": [
-    "power 40 of 100"
+    "power 54 of 100"
    ]
   },
   "decks/rotation/ar1756322-rem-karolus-stalwart-slayer.dck": {
@@ -5282,6 +5363,33 @@
    "unknown": [],
    "why": [
     "power 52 of 100"
+   ]
+  },
+  "decks/rotation/ar17638384-avatar-aang.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.5,
+    "counters": 1,
+    "draw": 20,
+    "fastMana": 0,
+    "ramp": 9,
+    "removal": 1,
+    "tutors": 2,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "8b4acfb14046",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 46 of 100"
    ]
   },
   "decks/rotation/ar1784107-rootha-mercurial-artist.dck": {
@@ -5366,6 +5474,66 @@
     "power 53 of 100"
    ]
   },
+  "decks/rotation/ar19152266-the-reaper-king-no-more.dck": {
+   "bracket": 3,
+   "combos": [
+    [
+     "Blowfly Infestation",
+     "Hapatra, Vizier of Poisons"
+    ]
+   ],
+   "counts": {
+    "avgCmc": 3.4,
+    "counters": 0,
+    "draw": 14,
+    "fastMana": 0,
+    "ramp": 14,
+    "removal": 9,
+    "tutors": 2,
+    "wipes": 2
+   },
+   "game_changers": [],
+   "hash": "ee39913be5d7",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "two-card combo: Blowfly Infestation + Hapatra, Vizier of Poisons",
+    "power 51 of 100"
+   ]
+  },
+  "decks/rotation/ar19890385-hei-bai-forest-guardian.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 0,
+    "ramp": 19,
+    "removal": 19,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "d6e5ac1d85e9",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
   "decks/rotation/ar20846381-kess-dissident-mage.dck": {
    "bracket": 3,
    "combos": [
@@ -5409,6 +5577,33 @@
    "why": [
     "two-card combo: Prologue to Phyresis + Expansion Algorithm",
     "power 59 of 100"
+   ]
+  },
+  "decks/rotation/ar219863-torbran-thane-of-red-fell.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 16,
+    "removal": 13,
+    "tutors": 0,
+    "wipes": 4
+   },
+   "game_changers": [],
+   "hash": "31976c1b8c39",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 54,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 54 of 100"
    ]
   },
   "decks/rotation/ar22665531-bilbo-birthday-celebrant.dck": {
@@ -5572,6 +5767,60 @@
     "power 52 of 100"
    ]
   },
+  "decks/rotation/ar25039073-thranduil-the-elvenking.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 0,
+    "draw": 10,
+    "fastMana": 1,
+    "ramp": 15,
+    "removal": 3,
+    "tutors": 2,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "b0881450934a",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 50,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 50 of 100"
+   ]
+  },
+  "decks/rotation/ar2508745-silvar-devourer-of-the-free.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 13,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "68a093a5ffda",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 49,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 49 of 100"
+   ]
+  },
   "decks/rotation/ar2713146-dromoka-the-eternal.dck": {
    "bracket": 3,
    "combos": [],
@@ -5601,6 +5850,33 @@
    "why": [
     "2 Game Changers: Ancient Tomb, Teferi's Protection",
     "power 60 of 100"
+   ]
+  },
+  "decks/rotation/ar27394663-mr-foxglove.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.9,
+    "counters": 2,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 4,
+    "tutors": 1,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "0aab9e108875",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 43,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 43 of 100"
    ]
   },
   "decks/rotation/ar27936225-tsagan-raider-warlord.dck": {
@@ -5686,33 +5962,6 @@
    "unknown": [],
    "why": [
     "power 45 of 100"
-   ]
-  },
-  "decks/rotation/ar3060923-thrun-the-last-troll.dck": {
-   "bracket": 2,
-   "combos": [],
-   "counts": {
-    "avgCmc": 2.9,
-    "counters": 0,
-    "draw": 7,
-    "fastMana": 0,
-    "ramp": 6,
-    "removal": 7,
-    "tutors": 0,
-    "wipes": 0
-   },
-   "game_changers": [],
-   "hash": "0cfa54af936f",
-   "label": "Bracket 2 · Mid",
-   "level": "Mid",
-   "method": "manafold-1",
-   "power": 39,
-   "scored": "2026-11-28",
-   "spellbook": true,
-   "step": 1,
-   "unknown": [],
-   "why": [
-    "power 39 of 100"
    ]
   },
   "decks/rotation/ar3081449-marchesa-the-black-rose.dck": {
@@ -5889,31 +6138,31 @@
     "power 53 of 100"
    ]
   },
-  "decks/rotation/ar4297953-codie-vociferous-codex.dck": {
+  "decks/rotation/ar4046029-be-lakor-the-dark-master.dck": {
    "bracket": 2,
    "combos": [],
    "counts": {
-    "avgCmc": 4.3,
-    "counters": 1,
-    "draw": 16,
-    "fastMana": 0,
-    "ramp": 5,
+    "avgCmc": 4.2,
+    "counters": 2,
+    "draw": 11,
+    "fastMana": 2,
+    "ramp": 11,
     "removal": 5,
-    "tutors": 0,
-    "wipes": 0
+    "tutors": 3,
+    "wipes": 2
    },
    "game_changers": [],
-   "hash": "c54d83d70ee7",
-   "label": "Bracket 2 · Mid",
-   "level": "Mid",
+   "hash": "d7b3e9479961",
+   "label": "Bracket 2 · High",
+   "level": "High",
    "method": "manafold-1",
-   "power": 36,
-   "scored": "2026-11-28",
+   "power": 51,
+   "scored": "2026-11-29",
    "spellbook": true,
-   "step": 1,
+   "step": 2,
    "unknown": [],
    "why": [
-    "power 36 of 100"
+    "power 51 of 100"
    ]
   },
   "decks/rotation/ar4347074-kelsien-the-plague.dck": {
@@ -6004,33 +6253,6 @@
    "why": [
     "two-card combo: Approach of the Second Sun + Consult the Star Charts",
     "power 58 of 100"
-   ]
-  },
-  "decks/rotation/ar4505318-atraxa-praetors-voice.dck": {
-   "bracket": 2,
-   "combos": [],
-   "counts": {
-    "avgCmc": 2.9,
-    "counters": 0,
-    "draw": 6,
-    "fastMana": 1,
-    "ramp": 7,
-    "removal": 5,
-    "tutors": 0,
-    "wipes": 1
-   },
-   "game_changers": [],
-   "hash": "cd4f0fe08e44",
-   "label": "Bracket 2 · Mid",
-   "level": "Mid",
-   "method": "manafold-1",
-   "power": 42,
-   "scored": "2026-11-28",
-   "spellbook": true,
-   "step": 1,
-   "unknown": [],
-   "why": [
-    "power 42 of 100"
    ]
   },
   "decks/rotation/ar4541848-zur-the-enchanter.dck": {
@@ -6210,31 +6432,31 @@
     "power 56 of 100"
    ]
   },
-  "decks/rotation/ar4789041-faramir-steward-of-gondor.dck": {
+  "decks/rotation/ar4753440-anje-falkenrath.dck": {
    "bracket": 2,
    "combos": [],
    "counts": {
-    "avgCmc": 3.3,
-    "counters": 5,
-    "draw": 7,
-    "fastMana": 0,
-    "ramp": 0,
-    "removal": 12,
-    "tutors": 0,
-    "wipes": 1
+    "avgCmc": 3.7,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 4,
+    "removal": 11,
+    "tutors": 1,
+    "wipes": 3
    },
    "game_changers": [],
-   "hash": "81175ac01f8c",
-   "label": "Bracket 2 · Mid",
-   "level": "Mid",
+   "hash": "848f9a8cf544",
+   "label": "Bracket 2 · High",
+   "level": "High",
    "method": "manafold-1",
-   "power": 39,
-   "scored": "2026-11-28",
+   "power": 44,
+   "scored": "2026-11-29",
    "spellbook": true,
-   "step": 1,
+   "step": 2,
    "unknown": [],
    "why": [
-    "power 39 of 100"
+    "power 44 of 100"
    ]
   },
   "decks/rotation/ar4811209-aragorn-king-of-gondor.dck": {
@@ -6438,6 +6660,60 @@
     "power 57 of 100"
    ]
   },
+  "decks/rotation/ar5787922-caesar-legion-s-emperor.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 0,
+    "draw": 9,
+    "fastMana": 1,
+    "ramp": 8,
+    "removal": 9,
+    "tutors": 0,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "ec049ed748ae",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 46 of 100"
+   ]
+  },
+  "decks/rotation/ar5801783-kutzil-malamet-exemplar.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 2.9,
+    "counters": 1,
+    "draw": 12,
+    "fastMana": 1,
+    "ramp": 10,
+    "removal": 5,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "9013a27bebff",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 49,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 49 of 100"
+   ]
+  },
   "decks/rotation/ar5840236-samut-vizier-of-naktamun.dck": {
    "bracket": 2,
    "combos": [],
@@ -6496,6 +6772,60 @@
    "why": [
     "two-card combo: The Reaver Cleaver + Aggravated Assault",
     "power 52 of 100"
+   ]
+  },
+  "decks/rotation/ar6080611-ayula-queen-among-bears.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.3,
+    "counters": 0,
+    "draw": 11,
+    "fastMana": 1,
+    "ramp": 6,
+    "removal": 8,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "e9d77d0d8bdc",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 46,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 46 of 100"
+   ]
+  },
+  "decks/rotation/ar633795-kathril-aspect-warper.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.6,
+    "counters": 0,
+    "draw": 3,
+    "fastMana": 1,
+    "ramp": 9,
+    "removal": 4,
+    "tutors": 4,
+    "wipes": 0
+   },
+   "game_changers": [],
+   "hash": "993b7833b08a",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 45,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 45 of 100"
    ]
   },
   "decks/rotation/ar6384788-feather-the-redeemed.dck": {
@@ -6637,6 +6967,87 @@
    "unknown": [],
    "why": [
     "power 56 of 100"
+   ]
+  },
+  "decks/rotation/ar7394582-laughing-jasper-flint.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.0,
+    "counters": 0,
+    "draw": 8,
+    "fastMana": 1,
+    "ramp": 13,
+    "removal": 11,
+    "tutors": 0,
+    "wipes": 4
+   },
+   "game_changers": [],
+   "hash": "15c09266b607",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 51 of 100"
+   ]
+  },
+  "decks/rotation/ar7539511-beorn-the-fierce.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.1,
+    "counters": 1,
+    "draw": 7,
+    "fastMana": 1,
+    "ramp": 5,
+    "removal": 4,
+    "tutors": 1,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "f5b03774ae8f",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 43,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 43 of 100"
+   ]
+  },
+  "decks/rotation/ar7607306-rakdos-the-muscle.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.2,
+    "counters": 0,
+    "draw": 5,
+    "fastMana": 1,
+    "ramp": 22,
+    "removal": 9,
+    "tutors": 0,
+    "wipes": 3
+   },
+   "game_changers": [],
+   "hash": "2e92f1a17ea9",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 51,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 51 of 100"
    ]
   },
   "decks/rotation/ar7667132-galazeth-prismari.dck": {
@@ -6846,6 +7257,33 @@
     "power 46 of 100"
    ]
   },
+  "decks/rotation/ar8257183-phlage-titan-of-fire-s-fury.dck": {
+   "bracket": 3,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.7,
+    "counters": 0,
+    "draw": 12,
+    "fastMana": 0,
+    "ramp": 15,
+    "removal": 6,
+    "tutors": 3,
+    "wipes": 5
+   },
+   "game_changers": [],
+   "hash": "392bf6db6324",
+   "label": "Bracket 3 · Low",
+   "level": "Low",
+   "method": "manafold-1",
+   "power": 52,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 3,
+   "unknown": [],
+   "why": [
+    "power 52 of 100"
+   ]
+  },
   "decks/rotation/ar8418780-gr-ma-saruman-s-footman.dck": {
    "bracket": 2,
    "combos": [],
@@ -6871,6 +7309,33 @@
    "unknown": [],
    "why": [
     "power 50 of 100"
+   ]
+  },
+  "decks/rotation/ar8469452-akul-the-unrepentant.dck": {
+   "bracket": 2,
+   "combos": [],
+   "counts": {
+    "avgCmc": 3.9,
+    "counters": 1,
+    "draw": 18,
+    "fastMana": 0,
+    "ramp": 1,
+    "removal": 10,
+    "tutors": 2,
+    "wipes": 1
+   },
+   "game_changers": [],
+   "hash": "b2313c8f146a",
+   "label": "Bracket 2 · High",
+   "level": "High",
+   "method": "manafold-1",
+   "power": 44,
+   "scored": "2026-11-29",
+   "spellbook": true,
+   "step": 2,
+   "unknown": [],
+   "why": [
+    "power 44 of 100"
    ]
   },
   "decks/rotation/ar8555972-amalia-benavides-aguirre.dck": {

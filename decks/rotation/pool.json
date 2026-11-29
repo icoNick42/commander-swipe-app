@@ -119,6 +119,23 @@
    ],
    "views": 4681
   },
+  "ar11346749-zinnia-valley-s-voice.dck": {
+   "added": "2026-11-29",
+   "commander": "Zinnia, Valley's Voice",
+   "file": "ar11346749-zinnia-valley-s-voice.dck",
+   "name": "Wizards nepotism (outdated)",
+   "owner": "frere",
+   "owner_bracket": 2,
+   "plan": "wizards",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/11346749",
+   "step": 2,
+   "tags": [
+    "Wizards",
+    "ETB Effects"
+   ],
+   "views": 3988
+  },
   "ar11409740-hashaton-scarab-s-fist.dck": {
    "added": "2026-11-28",
    "commander": "Hashaton, Scarab's Fist",
@@ -208,6 +225,24 @@
     "Control"
    ],
    "views": 6329
+  },
+  "ar12436923-extus-oriq-overlord.dck": {
+   "added": "2026-11-29",
+   "commander": "Extus, Oriq Overlord",
+   "file": "ar12436923-extus-oriq-overlord.dck",
+   "name": "Awaken the Blood Avatar 🩸",
+   "owner": "Flik_",
+   "owner_bracket": 2,
+   "plan": "aristocrats",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/12436923",
+   "step": 2,
+   "tags": [
+    "Populate",
+    "Sacrifice",
+    "Tokens"
+   ],
+   "views": 3846
   },
   "ar12497316-sergeant-john-benton.dck": {
    "added": "2026-11-28",
@@ -490,6 +525,25 @@
    ],
    "views": 3837
   },
+  "ar15949974-eddie-brock.dck": {
+   "added": "2026-11-29",
+   "commander": "Eddie Brock",
+   "file": "ar15949974-eddie-brock.dck",
+   "name": "WE ARE VENOM - Eddie Brock/ Venom, Lethal Protector - (Tolarian Community College Challenge)",
+   "owner": "HeadlessHorseman",
+   "owner_bracket": 2,
+   "plan": "aristocrats",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/15949974",
+   "step": 2,
+   "tags": [
+    "Sacrifice",
+    "Sneak Attack",
+    "Stompy",
+    "Reanimator"
+   ],
+   "views": 3377
+  },
   "ar1605459-esior-wardwing-familiar.dck": {
    "added": "2026-11-25",
    "commander": "Esior, Wardwing Familiar + Ardenn, Intrepid Archaeologist",
@@ -637,19 +691,24 @@
    ],
    "views": 49444
   },
-  "ar17417255-fire-lord-zuko.dck": {
-   "added": "2026-11-28",
-   "commander": "Fire Lord Zuko",
-   "file": "ar17417255-fire-lord-zuko.dck",
-   "name": "Everything Changed When The Fire Nation Attacked (Fire Lord Zuko)",
-   "owner": "BasedDeckDepartment",
+  "ar17249885-witch-king-of-angmar.dck": {
+   "added": "2026-11-29",
+   "commander": "Witch-king of Angmar",
+   "file": "ar17249885-witch-king-of-angmar.dck",
+   "name": "Witch king (MTGA Brawl)",
+   "owner": "TheCB",
    "owner_bracket": 2,
-   "plan": "unknown",
-   "power": "Bracket 2 · High",
-   "source": "https://archidekt.com/decks/17417255",
-   "step": 2,
-   "tags": [],
-   "views": 25198
+   "plan": "the-ring",
+   "power": "Bracket 3 · Low",
+   "source": "https://archidekt.com/decks/17249885",
+   "step": 3,
+   "tags": [
+    "The Ring",
+    "Wraiths",
+    "Discard",
+    "Lifedrain"
+   ],
+   "views": 4173
   },
   "ar1756322-rem-karolus-stalwart-slayer.dck": {
    "added": "2026-11-28",
@@ -668,6 +727,27 @@
     "Spellslinger"
    ],
    "views": 4329
+  },
+  "ar17638384-avatar-aang.dck": {
+   "added": "2026-11-29",
+   "commander": "Avatar Aang",
+   "file": "ar17638384-avatar-aang.dck",
+   "name": "Only Avatar Cards (Avatar Aang)",
+   "owner": "Evbomb19",
+   "owner_bracket": 2,
+   "plan": "allies",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/17638384",
+   "step": 2,
+   "tags": [
+    "Allies",
+    "Avatars",
+    "Airbending",
+    "Waterbending",
+    "Earthbending",
+    "Firebending"
+   ],
+   "views": 4352
   },
   "ar1784107-rootha-mercurial-artist.dck": {
    "added": "2026-11-28",
@@ -707,6 +787,40 @@
    ],
    "views": 26004
   },
+  "ar19152266-the-reaper-king-no-more.dck": {
+   "added": "2026-11-29",
+   "commander": "The Reaper, King No More",
+   "file": "ar19152266-the-reaper-king-no-more.dck",
+   "name": "The Reaper Takes All",
+   "owner": "Guraposo",
+   "owner_bracket": 2,
+   "plan": "1/-1-counters",
+   "power": "Bracket 3 · Low",
+   "source": "https://archidekt.com/decks/19152266",
+   "step": 3,
+   "tags": [
+    "-1/-1 Counters",
+    "Midrange",
+    "Poison"
+   ],
+   "views": 3433
+  },
+  "ar19890385-hei-bai-forest-guardian.dck": {
+   "added": "2026-11-29",
+   "commander": "Hei Bai, Forest Guardian",
+   "file": "ar19890385-hei-bai-forest-guardian.dck",
+   "name": "Colorless Five-Color Mono-Color",
+   "owner": "JoeyDH",
+   "owner_bracket": 2,
+   "plan": "shrines",
+   "power": "Bracket 3 · Low",
+   "source": "https://archidekt.com/decks/19890385",
+   "step": 3,
+   "tags": [
+    "Shrines"
+   ],
+   "views": 6678
+  },
   "ar20846381-kess-dissident-mage.dck": {
    "added": "2026-11-28",
    "commander": "Kess, Dissident Mage",
@@ -729,6 +843,24 @@
     "Control"
    ],
    "views": 4988
+  },
+  "ar219863-torbran-thane-of-red-fell.dck": {
+   "added": "2026-11-29",
+   "commander": "Torbran, Thane of Red Fell",
+   "file": "ar219863-torbran-thane-of-red-fell.dck",
+   "name": "This is Fine",
+   "owner": "pearsoc4",
+   "owner_bracket": 2,
+   "plan": "burn",
+   "power": "Bracket 3 · Low",
+   "source": "https://archidekt.com/decks/219863",
+   "step": 3,
+   "tags": [
+    "Group Slug",
+    "Burn",
+    "Aggro"
+   ],
+   "views": 5970
   },
   "ar22665531-bilbo-birthday-celebrant.dck": {
    "added": "2026-11-28",
@@ -825,6 +957,41 @@
    "tags": [],
    "views": 39371
   },
+  "ar25039073-thranduil-the-elvenking.dck": {
+   "added": "2026-11-29",
+   "commander": "Thranduil, the Elvenking",
+   "file": "ar25039073-thranduil-the-elvenking.dck",
+   "name": "Elven Legacy",
+   "owner": "tolariancommunitycollege",
+   "owner_bracket": 2,
+   "plan": "unknown",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/25039073",
+   "step": 2,
+   "tags": [],
+   "views": 38112
+  },
+  "ar2508745-silvar-devourer-of-the-free.dck": {
+   "added": "2026-11-29",
+   "commander": "Silvar, Devourer of the Free + Trynn, Champion of Freedom",
+   "file": "ar2508745-silvar-devourer-of-the-free.dck",
+   "name": "[Retired] A Girl and Her Monster Cat | Trynn and Silvar",
+   "owner": "SegaGenesis91",
+   "owner_bracket": 2,
+   "plan": "aristocrats",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/2508745",
+   "step": 2,
+   "tags": [
+    "Upgraded Precon",
+    "Humans",
+    "Aristocrats",
+    "Sacrifice",
+    "+1/+1 Counters",
+    "Voltron"
+   ],
+   "views": 5922
+  },
   "ar2713146-dromoka-the-eternal.dck": {
    "added": "2026-11-25",
    "commander": "Dromoka, the Eternal",
@@ -841,6 +1008,27 @@
     "Dragons"
    ],
    "views": 33786
+  },
+  "ar27394663-mr-foxglove.dck": {
+   "added": "2026-11-29",
+   "commander": "Mr. Foxglove",
+   "file": "ar27394663-mr-foxglove.dck",
+   "name": "The Sinister Menagerie of Gentlemanly Warfare",
+   "owner": "Us3ful",
+   "owner_bracket": 2,
+   "plan": "group-hug",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/27394663",
+   "step": 2,
+   "tags": [
+    "Pillow Fort",
+    "Draw",
+    "Forced Combat",
+    "Budget",
+    "Sneak Attack",
+    "Politics"
+   ],
+   "views": 11381
   },
   "ar27936225-tsagan-raider-warlord.dck": {
    "added": "2026-11-25",
@@ -893,26 +1081,6 @@
     "Aggro"
    ],
    "views": 8706
-  },
-  "ar3060923-thrun-the-last-troll.dck": {
-   "added": "2026-11-28",
-   "commander": "Thrun, the Last Troll",
-   "file": "ar3060923-thrun-the-last-troll.dck",
-   "name": "Thrun $35 Bulk Bin Budget Voltron",
-   "owner": "Bruisedfrog",
-   "owner_bracket": 2,
-   "plan": "voltron",
-   "power": "Bracket 2 · High",
-   "source": "https://archidekt.com/decks/3060923",
-   "step": 2,
-   "tags": [
-    "Voltron",
-    "Fight",
-    "Auras",
-    "Equipment",
-    "Budget"
-   ],
-   "views": 6436
   },
   "ar3081449-marchesa-the-black-rose.dck": {
    "added": "2026-11-25",
@@ -1020,25 +1188,24 @@
    ],
    "views": 33548
   },
-  "ar4297953-codie-vociferous-codex.dck": {
-   "added": "2026-11-28",
-   "commander": "Codie, Vociferous Codex",
-   "file": "ar4297953-codie-vociferous-codex.dck",
-   "name": "Codie's Curious Cyclery (229)",
-   "owner": "Wedgi",
+  "ar4046029-be-lakor-the-dark-master.dck": {
+   "added": "2026-11-29",
+   "commander": "Be'lakor, the Dark Master",
+   "file": "ar4046029-be-lakor-the-dark-master.dck",
+   "name": "Demon Kindred - ETB Effects",
+   "owner": "Sketchopotamus",
    "owner_bracket": 2,
-   "plan": "graveyard",
+   "plan": "demons",
    "power": "Bracket 2 · High",
-   "source": "https://archidekt.com/decks/4297953",
+   "source": "https://archidekt.com/decks/4046029",
    "step": 2,
    "tags": [
-    "Cycling",
-    "Budget",
-    "Casual",
-    "Reanimator",
-    "Jank"
+    "Demons",
+    "Flying",
+    "ETB Effects",
+    "Sneak Attack"
    ],
-   "views": 3763
+   "views": 7790
   },
   "ar4347074-kelsien-the-plague.dck": {
    "added": "2026-11-28",
@@ -1077,23 +1244,6 @@
     "Turbo Fog"
    ],
    "views": 3762
-  },
-  "ar4505318-atraxa-praetors-voice.dck": {
-   "added": "2026-11-25",
-   "commander": "Atraxa, Praetors' Voice",
-   "file": "ar4505318-atraxa-praetors-voice.dck",
-   "name": "Atraxa, Praetors’ Voice",
-   "owner": "Slydog3005",
-   "owner_bracket": 2,
-   "plan": "phyrexians",
-   "power": "Bracket 2 · High",
-   "source": "https://archidekt.com/decks/4505318",
-   "step": 2,
-   "tags": [
-    "Phyrexians",
-    "Poison"
-   ],
-   "views": 10924
   },
   "ar4541848-zur-the-enchanter.dck": {
    "added": "2026-11-28",
@@ -1208,22 +1358,24 @@
    ],
    "views": 4590
   },
-  "ar4789041-faramir-steward-of-gondor.dck": {
-   "added": "2026-11-28",
-   "commander": "Faramir, Steward of Gondor",
-   "file": "ar4789041-faramir-steward-of-gondor.dck",
-   "name": "Faramir, Steward of Gondor $50",
-   "owner": "benthic_druid",
+  "ar4753440-anje-falkenrath.dck": {
+   "added": "2026-11-29",
+   "commander": "Anje Falkenrath",
+   "file": "ar4753440-anje-falkenrath.dck",
+   "name": "Anje Falkenrath",
+   "owner": "kelda.magica",
    "owner_bracket": 2,
-   "plan": "tokens",
+   "plan": "madness",
    "power": "Bracket 2 · High",
-   "source": "https://archidekt.com/decks/4789041",
+   "source": "https://archidekt.com/decks/4753440",
    "step": 2,
    "tags": [
-    "Tokens",
-    "Budget"
+    "Madness",
+    "Discard",
+    "Self-Discard",
+    "Upgraded Precon"
    ],
-   "views": 4443
+   "views": 3800
   },
   "ar4811209-aragorn-king-of-gondor.dck": {
    "added": "2026-11-28",
@@ -1353,6 +1505,41 @@
    ],
    "views": 9898
   },
+  "ar5787922-caesar-legion-s-emperor.dck": {
+   "added": "2026-11-29",
+   "commander": "Caesar, Legion's Emperor",
+   "file": "ar5787922-caesar-legion-s-emperor.dck",
+   "name": "Caesar, Legion's Emperor",
+   "owner": "Silaqui",
+   "owner_bracket": 2,
+   "plan": "tokens",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/5787922",
+   "step": 2,
+   "tags": [
+    "Tokens",
+    "Sacrifice",
+    "Aggro"
+   ],
+   "views": 4271
+  },
+  "ar5801783-kutzil-malamet-exemplar.dck": {
+   "added": "2026-11-29",
+   "commander": "Kutzil, Malamet Exemplar",
+   "file": "ar5801783-kutzil-malamet-exemplar.dck",
+   "name": "Selesnya Counters",
+   "owner": "EarnestCoffee",
+   "owner_bracket": 2,
+   "plan": "aggro",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/5801783",
+   "step": 2,
+   "tags": [
+    "Aggro",
+    "+1/+1 Counters"
+   ],
+   "views": 3542
+  },
   "ar5840236-samut-vizier-of-naktamun.dck": {
    "added": "2026-11-28",
    "commander": "Samut, Vizier of Naktamun",
@@ -1389,6 +1576,43 @@
     "Aggro"
    ],
    "views": 3667
+  },
+  "ar6080611-ayula-queen-among-bears.dck": {
+   "added": "2026-11-29",
+   "commander": "Ayula, Queen Among Bears",
+   "file": "ar6080611-ayula-queen-among-bears.dck",
+   "name": "2_Bear Force One",
+   "owner": "Waffleninja",
+   "owner_bracket": 2,
+   "plan": "bears",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/6080611",
+   "step": 2,
+   "tags": [
+    "Bears",
+    "Fight"
+   ],
+   "views": 4361
+  },
+  "ar633795-kathril-aspect-warper.dck": {
+   "added": "2026-11-29",
+   "commander": "Kathril, Aspect Warper",
+   "file": "ar633795-kathril-aspect-warper.dck",
+   "name": "Blackout Bug",
+   "owner": "pearsoc4",
+   "owner_bracket": 2,
+   "plan": "voltron",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/633795",
+   "step": 2,
+   "tags": [
+    "Voltron",
+    "Keywords",
+    "Self-Mill",
+    "Reanimator",
+    "Graveyard"
+   ],
+   "views": 3680
   },
   "ar6384788-feather-the-redeemed.dck": {
    "added": "2026-11-28",
@@ -1482,6 +1706,59 @@
     "Spellslinger"
    ],
    "views": 6186
+  },
+  "ar7394582-laughing-jasper-flint.dck": {
+   "added": "2026-11-29",
+   "commander": "Laughing Jasper Flint",
+   "file": "ar7394582-laughing-jasper-flint.dck",
+   "name": "Both Rootin and also Tootin",
+   "owner": "Jimnah",
+   "owner_bracket": 2,
+   "plan": "theft",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/7394582",
+   "step": 2,
+   "tags": [
+    "Outlaws",
+    "Exile",
+    "Theft"
+   ],
+   "views": 8333
+  },
+  "ar7539511-beorn-the-fierce.dck": {
+   "added": "2026-11-29",
+   "commander": "Beorn the Fierce",
+   "file": "ar7539511-beorn-the-fierce.dck",
+   "name": "Beorn's Army of Bears",
+   "owner": "Slopsie",
+   "owner_bracket": 2,
+   "plan": "bears",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/7539511",
+   "step": 2,
+   "tags": [
+    "Bears"
+   ],
+   "views": 7735
+  },
+  "ar7607306-rakdos-the-muscle.dck": {
+   "added": "2026-11-29",
+   "commander": "Rakdos, the Muscle",
+   "file": "ar7607306-rakdos-the-muscle.dck",
+   "name": "Rakdos Hood, Stealing From the Rich",
+   "owner": "rplindbergh",
+   "owner_bracket": 2,
+   "plan": "theft",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/7607306",
+   "step": 2,
+   "tags": [
+    "Budget",
+    "Commander Matters",
+    "Theft",
+    "Sacrifice"
+   ],
+   "views": 5166
   },
   "ar7667132-galazeth-prismari.dck": {
    "added": "2026-11-28",
@@ -1602,6 +1879,24 @@
    ],
    "views": 6860
   },
+  "ar8257183-phlage-titan-of-fire-s-fury.dck": {
+   "added": "2026-11-29",
+   "commander": "Phlage, Titan of Fire's Fury",
+   "file": "ar8257183-phlage-titan-of-fire-s-fury.dck",
+   "name": "Cooking with Bobby Phlage",
+   "owner": "JustarandomMTGplayer",
+   "owner_bracket": 2,
+   "plan": "graveyard",
+   "power": "Bracket 3 · Low",
+   "source": "https://archidekt.com/decks/8257183",
+   "step": 3,
+   "tags": [
+    "Commander Matters",
+    "Reanimator",
+    "Triggered Abilities"
+   ],
+   "views": 4312
+  },
   "ar8418780-gr-ma-saruman-s-footman.dck": {
    "added": "2026-11-28",
    "commander": "Gríma, Saruman's Footman",
@@ -1617,6 +1912,23 @@
     "Spellslinger"
    ],
    "views": 8967
+  },
+  "ar8469452-akul-the-unrepentant.dck": {
+   "added": "2026-11-29",
+   "commander": "Akul the Unrepentant",
+   "file": "ar8469452-akul-the-unrepentant.dck",
+   "name": "Tribute Summoning",
+   "owner": "lazyname5",
+   "owner_bracket": 2,
+   "plan": "aristocrats",
+   "power": "Bracket 2 · High",
+   "source": "https://archidekt.com/decks/8469452",
+   "step": 2,
+   "tags": [
+    "Sacrifice",
+    "Stompy"
+   ],
+   "views": 4544
   },
   "ar8555972-amalia-benavides-aguirre.dck": {
    "added": "2026-11-28",
@@ -1658,11 +1970,6 @@
    "label": "Bracket 2 · Low",
    "step": 0
   },
-  "11346749": {
-   "commander": "Zinnia, Valley's Voice",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
   "11363581": {
    "commander": "Flubs, the Fool",
    "label": "Bracket 2 · Mid",
@@ -1670,12 +1977,8 @@
   },
   "1211096": {
    "commander": "Nikya of the Old Ways",
-   "label": "Bracket 2 · Low",
-   "step": 0
-  },
-  "12436923": {
-   "commander": "Extus, Oriq Overlord",
    "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "13622291": {
@@ -1685,56 +1988,36 @@
   },
   "14229578": {
    "commander": "Omnath, Locus of All",
-   "label": "Bracket 2 · Low",
-   "step": 0
-  },
-  "15949974": {
-   "commander": "Eddie Brock",
    "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "17249885": {
-   "commander": "Witch-king of Angmar",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "17638384": {
-   "commander": "Avatar Aang",
-   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "18254876": {
    "commander": "Garth One-Eye",
    "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "19890385": {
-   "commander": "Hei Bai, Forest Guardian",
-   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "20975441": {
    "commander": "Criminal Past + Sarevok, Deathbringer",
    "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "2103374": {
    "commander": "Grist, the Hunger Tide",
    "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "2122317": {
    "commander": "Adeline, Resplendent Cathar"
   },
-  "219863": {
-   "commander": "Torbran, Thane of Red Fell",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
   "23227864": {
    "commander": "Nick Fury, Agent of S.H.I.E.L.D.",
-   "label": "Bracket 2 · Low",
-   "step": 0
+   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
+   "step": 1
   },
   "24359499": {
    "commander": "Stonebrow, Krosan Hero",
@@ -1743,28 +2026,14 @@
   },
   "24364891": {
    "commander": "The Master, Transcendent",
-   "label": "Bracket 2 · Low",
-   "step": 0
-  },
-  "25039073": {
-   "commander": "Thranduil, the Elvenking",
    "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "25068923": {
    "commander": "Bolg, Erebor's Reckoning",
    "label": "Bracket 2 · Mid",
    "step": 1
-  },
-  "2508745": {
-   "commander": "Silvar, Devourer of the Free + Trynn, Champion of Freedom",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "27394663": {
-   "commander": "Mr. Foxglove",
-   "label": "Bracket 2 · Low",
-   "step": 0
   },
   "2751704": {
    "commander": "The Mimeoplasm",
@@ -1773,8 +2042,9 @@
   },
   "2856931": {
    "commander": "Tana, the Bloodsower + Tymna the Weaver",
-   "label": "Bracket 2 · Low",
-   "step": 0
+   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
+   "step": 1
   },
   "3065762": {
    "commander": "Ognis, the Dragon's Lash",
@@ -1784,39 +2054,16 @@
   "3866335": {
    "commander": "Minthara, Merciless Soul",
    "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "4024411": {
    "commander": "Atraxa, Grand Unifier"
   },
-  "4753440": {
-   "commander": "Anje Falkenrath",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
   "4759479": {
    "commander": "Flubs, the Fool",
    "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "5787922": {
-   "commander": "Caesar, Legion's Emperor",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "5801783": {
-   "commander": "Kutzil, Malamet Exemplar",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "6080611": {
-   "commander": "Ayula, Queen Among Bears",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "633795": {
-   "commander": "Kathril, Aspect Warper",
-   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "6777268": {
@@ -1826,22 +2073,8 @@
   },
   "684798": {
    "commander": "Raffine, Scheming Seer",
-   "label": "Bracket 2 · Low",
-   "step": 0
-  },
-  "7394582": {
-   "commander": "Laughing Jasper Flint",
    "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "7539511": {
-   "commander": "Beorn the Fierce",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "7607306": {
-   "commander": "Rakdos, the Muscle",
-   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "8021743": {
@@ -1849,19 +2082,10 @@
    "label": "Bracket 2 · Mid",
    "step": 1
   },
-  "8257183": {
-   "commander": "Phlage, Titan of Fire's Fury",
-   "label": "Bracket 2 · Mid",
-   "step": 1
-  },
   "8376824": {
    "commander": "Drana and Linvala",
    "label": "Bracket 2 · Mid",
-   "step": 1
-  },
-  "8469452": {
-   "commander": "Akul the Unrepentant",
-   "label": "Bracket 2 · Mid",
+   "method": "manafold-1",
    "step": 1
   },
   "8525043": {
@@ -1876,42 +2100,48 @@
   }
  },
  "plans": {
-  "aggro": 5,
-  "aristocrats": 2,
+  "1/-1-counters": 1,
+  "aggro": 6,
+  "allies": 1,
+  "aristocrats": 6,
   "artifacts": 1,
+  "bears": 2,
   "birds": 1,
   "blink": 1,
-  "burn": 1,
+  "burn": 2,
   "combo": 1,
   "commander-matters": 1,
   "control": 3,
   "counters": 8,
   "creatures": 1,
   "deathtouch": 1,
+  "demons": 1,
   "flavor": 1,
   "freerunning": 1,
   "gods": 2,
   "graveyard": 8,
-  "group-hug": 1,
+  "group-hug": 2,
   "haste": 1,
   "humans": 1,
   "lands": 1,
   "lifegain": 4,
+  "madness": 1,
   "party": 1,
-  "phyrexians": 1,
   "ramp": 2,
   "rule-zero": 1,
   "sea-monsters": 1,
+  "shrines": 1,
   "spellslinger": 6,
   "sphinxes": 1,
   "suspend": 1,
-  "theft": 3,
+  "the-ring": 1,
+  "theft": 5,
   "tokens": 8,
   "topdeck": 2,
   "tribal": 1,
   "unknown": 8,
   "voltron": 8,
-  "wizards": 1
+  "wizards": 2
  },
  "refreshed": "2026-11-25",
  "seen": [
@@ -1932,11 +2162,13 @@
   171880,
   179917,
   215454,
+  219863,
   267564,
   337076,
   539230,
   567377,
   580194,
+  633795,
   716035,
   765366,
   783764,
@@ -1968,6 +2200,7 @@
   2326905,
   2500182,
   2508060,
+  2508745,
   2524607,
   2547514,
   2565917,
@@ -2018,6 +2251,7 @@
   3937134,
   3959040,
   4006733,
+  4046029,
   4065275,
   4070099,
   4120885,
@@ -2045,6 +2279,7 @@
   4741234,
   4744420,
   4747444,
+  4753440,
   4762874,
   4789041,
   4791237,
@@ -2076,13 +2311,16 @@
   5719015,
   5728262,
   5786793,
+  5787922,
   5792943,
+  5801783,
   5840236,
   5848441,
   5883038,
   5944521,
   5958051,
   5962767,
+  6080611,
   6103226,
   6152764,
   6232333,
@@ -2106,10 +2344,13 @@
   7278682,
   7340540,
   7349531,
+  7394582,
   7484618,
+  7539511,
   7549862,
   7577198,
   7605129,
+  7607306,
   7665039,
   7667132,
   7713132,
@@ -2131,6 +2372,7 @@
   8092178,
   8127150,
   8178785,
+  8257183,
   8276301,
   8338412,
   8389387,
@@ -2138,6 +2380,7 @@
   8458485,
   8459568,
   8466027,
+  8469452,
   8555972,
   8569613,
   8588603,
@@ -2170,6 +2413,7 @@
   10718169,
   11302041,
   11328492,
+  11346749,
   11352483,
   11409740,
   11428593,
@@ -2187,6 +2431,7 @@
   12217122,
   12252442,
   12383088,
+  12436923,
   12442420,
   12473407,
   12497316,
@@ -2224,6 +2469,7 @@
   15377140,
   15821740,
   15888283,
+  15949974,
   16113205,
   16187838,
   16291504,
@@ -2234,11 +2480,13 @@
   17074410,
   17177718,
   17183253,
+  17249885,
   17275817,
   17417255,
   17433658,
   17493352,
   17585113,
+  17638384,
   17664858,
   17710889,
   17868597,
@@ -2246,7 +2494,9 @@
   18654546,
   18746691,
   18929165,
+  19152266,
   19257975,
+  19890385,
   20057620,
   20559842,
   20846381,
@@ -2263,11 +2513,13 @@
   24359371,
   24691738,
   25038666,
+  25039073,
   25083639,
   26124570,
   26208500,
   26222704,
+  27394663,
   27936225
  ],
- "tried": "2026-11-28"
+ "tried": "2026-11-29"
 }
