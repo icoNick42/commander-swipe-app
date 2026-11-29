@@ -1,105 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795922981,
+ "updated": 1795923421,
  "workers": 4,
- "running": [
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0011",
-   "test": "zimone",
-   "opponents": [
-    "ar7778558-josh-lee-kwai-megatron-tyrant",
-    "ar1012121-kalamax-the-stormsire",
-    "ar4664217-taalia-arcades-the-strategist"
-   ],
-   "started": 1795922595
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0011",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar7778558-josh-lee-kwai-megatron-tyrant",
-    "ar1012121-kalamax-the-stormsire",
-    "ar4664217-taalia-arcades-the-strategist"
-   ],
-   "started": 1795922606
-  }
- ],
- "games_today": 1916,
+ "running": [],
+ "games_today": 1924,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0011",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 54,
-   "t": 1795922606
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0011",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 79,
-   "t": 1795922606
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0011",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 60,
-   "t": 1795922606
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0011",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 54,
-   "t": 1795922606
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0011",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 50,
-   "t": 1795922792
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0011",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 71,
-   "t": 1795922792
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0011",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 51,
-   "t": 1795922792
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0011",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 35,
-   "t": 1795922792
-  },
   {
    "job": "2026-11-28-e-ai-default",
    "batch": "tyvar-main-0010",
@@ -135,6 +40,78 @@
    "winner": "tyvar-main",
    "turns": 41,
    "t": 1795922950
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0011",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "turns": 36,
+   "t": 1795923315
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0011",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 69,
+   "t": 1795923315
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0011",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "turns": 63,
+   "t": 1795923315
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0011",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4664217-taalia-arcades-the-strategist",
+   "turns": 37,
+   "t": 1795923315
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0011",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 50,
+   "t": 1795923416
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0011",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
+   "turns": 60,
+   "t": 1795923416
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0011",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4664217-taalia-arcades-the-strategist",
+   "turns": 55,
+   "t": 1795923416
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0011",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4664217-taalia-arcades-the-strategist",
+   "turns": 51,
+   "t": 1795923416
   }
  ]
 }
