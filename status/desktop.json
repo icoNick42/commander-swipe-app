@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795954823,
+ "updated": 1795955490,
  "workers": 4,
  "running": [
   {
@@ -27,136 +27,136 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0798",
+   "batch": "tyvar-main-0800",
    "test": "tyvar-main",
-   "opponents": [
-    "ar3127766-nadaar-selfless-paladin",
-    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-    "ar23016151-rachel-weeks-radagast-of-rhosgobel"
-   ],
-   "started": 1795954615
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0800",
-   "test": "zurgo",
    "opponents": [
     "ar11302041-saheeli-radiant-creator",
     "ar4753440-anje-falkenrath",
     "ar2713146-dana-roach-edhre-dromoka-the-eternal"
    ],
-   "started": 1795954733
+   "started": 1795955355
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0802",
+   "test": "zurgo",
+   "opponents": [
+    "ar5801783-kutzil-malamet-exemplar",
+    "ar11346749-zinnia-valley-s-voice",
+    "ar4046029-be-lakor-the-dark-master"
+   ],
+   "started": 1795955369
   }
  ],
- "games_today": 576,
+ "games_today": 592,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0796",
+   "batch": "zimone-0800",
    "test": "zimone",
    "game": 1,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 37,
-   "t": 1795954181
+   "winner": "o-ar11302041-saheeli-radiant-creator",
+   "turns": 50,
+   "t": 1795955131
   },
   {
    "job": "standing",
-   "batch": "zimone-0796",
+   "batch": "zimone-0800",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 73,
-   "t": 1795954181
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0796",
-   "test": "zimone",
-   "game": 3,
    "winner": "zimone",
-   "turns": 35,
-   "t": 1795954181
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0796",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 44,
-   "t": 1795954181
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0798",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 56,
-   "t": 1795954615
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0798",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
    "turns": 46,
-   "t": 1795954615
+   "t": 1795955131
   },
   {
    "job": "standing",
-   "batch": "zimone-0798",
+   "batch": "zimone-0800",
    "test": "zimone",
    "game": 3,
-   "winner": "zimone",
-   "turns": 41,
-   "t": 1795954615
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 36,
+   "t": 1795955131
   },
   {
    "job": "standing",
-   "batch": "zimone-0798",
+   "batch": "zimone-0800",
    "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4753440-anje-falkenrath",
+   "turns": 43,
+   "t": 1795955131
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0798",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 65,
+   "t": 1795955355
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0798",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 48,
+   "t": 1795955355
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0798",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 55,
+   "t": 1795955355
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0798",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 39,
-   "t": 1795954615
+   "turns": 51,
+   "t": 1795955355
   },
   {
    "job": "standing",
-   "batch": "nelly-0798",
+   "batch": "nelly-0800",
    "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 37,
-   "t": 1795954733
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 26,
+   "t": 1795955369
   },
   {
    "job": "standing",
-   "batch": "nelly-0798",
+   "batch": "nelly-0800",
    "test": "nelly",
    "game": 2,
-   "winner": "nelly",
-   "turns": 25,
-   "t": 1795954733
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 38,
+   "t": 1795955369
   },
   {
    "job": "standing",
-   "batch": "nelly-0798",
+   "batch": "nelly-0800",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar3127766-nadaar-selfless-paladin",
-   "turns": 58,
-   "t": 1795954733
+   "winner": "nelly",
+   "turns": 51,
+   "t": 1795955369
   },
   {
    "job": "standing",
-   "batch": "nelly-0798",
+   "batch": "nelly-0800",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 34,
-   "t": 1795954733
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 36,
+   "t": 1795955369
   }
  ]
 }
