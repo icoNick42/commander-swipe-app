@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795926286,
+ "updated": 1795926950,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0517",
-   "test": "zurgo",
-   "opponents": [
-    "ar6857162-ashlen-rose-felix-five-boots",
-    "m3c-tricky-terrain",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor"
-   ],
-   "started": 1795925010
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0517",
-   "test": "zimone",
-   "opponents": [
-    "ar6857162-ashlen-rose-felix-five-boots",
-    "m3c-tricky-terrain",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor"
-   ],
-   "started": 1795925381
-  },
   {
    "job": "standing",
    "batch": "nelly-0517",
@@ -35,90 +13,32 @@
     "ar5280232-jimmy-wong-brenard-ginger-sculptor"
    ],
    "started": 1795925685
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0517",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar6857162-ashlen-rose-felix-five-boots",
+    "m3c-tricky-terrain",
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor"
+   ],
+   "started": 1795926777
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0519",
+   "test": "zurgo",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "cmm-sliver-swarm",
+    "ar6857162-ashlen-rose-felix-five-boots"
+   ],
+   "started": 1795926920
   }
  ],
- "games_today": 1629,
+ "games_today": 1637,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0515",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795924964
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0515",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar11826664-spice8rack-ms-bumbleflower",
-   "turns": 50,
-   "rounds": 15,
-   "t": 1795924964
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0515",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
-   "turns": 59,
-   "rounds": 18,
-   "t": 1795924964
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0515",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
-   "turns": 56,
-   "rounds": 17,
-   "t": 1795924964
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0515",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 21,
-   "rounds": 6,
-   "t": 1795925382
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0515",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 11,
-   "t": 1795925382
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0515",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar11826664-spice8rack-ms-bumbleflower",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795925382
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0515",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
-   "turns": 47,
-   "rounds": 14,
-   "t": 1795925382
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0515",
@@ -158,6 +78,86 @@
    "turns": 46,
    "rounds": 13,
    "t": 1795925686
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0517",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 53,
+   "rounds": 14,
+   "t": 1795926778
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0517",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar6857162-ashlen-rose-felix-five-boots",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795926778
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0517",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 61,
+   "rounds": 16,
+   "t": 1795926778
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0517",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795926778
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0517",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 38,
+   "rounds": 10,
+   "t": 1795926922
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0517",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795926922
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0517",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795926922
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0517",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 54,
+   "rounds": 18,
+   "t": 1795926922
   }
  ]
 }
