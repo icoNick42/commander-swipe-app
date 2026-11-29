@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795984986,
+ "updated": 1795985663,
  "workers": 4,
- "running": [],
- "games_today": 1429,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0904",
+   "test": "tyvar-main",
+   "opponents": [
+    "otc-desert-bloom",
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar4664130-rachel-weeks-dihada-binder-of-wills"
+   ],
+   "started": 1795985058
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0906",
+   "test": "zurgo",
+   "opponents": [
+    "ar13697359-the-command-zone-marneus-calgar",
+    "40k-the-ruinous-powers",
+    "ar10704336-zada-hedron-grinder"
+   ],
+   "started": 1795985058
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0908",
+   "test": "zimone",
+   "opponents": [
+    "ar16291504-kratos-stoic-father",
+    "ar24662123-the-command-zone-thranduil-the-elvenking",
+    "ar1605459-esior-wardwing-familiar"
+   ],
+   "started": 1795985538
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0908",
+   "test": "nelly",
+   "opponents": [
+    "ar16291504-kratos-stoic-father",
+    "ar24662123-the-command-zone-thranduil-the-elvenking",
+    "ar1605459-esior-wardwing-familiar"
+   ],
+   "started": 1795985602
+  }
+ ],
+ "games_today": 1445,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0904",
-   "test": "nelly",
+   "batch": "zimone-0906",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-   "turns": 41,
-   "t": 1795984646
+   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
+   "turns": 55,
+   "t": 1795985414
   },
   {
    "job": "standing",
-   "batch": "nelly-0904",
-   "test": "nelly",
+   "batch": "zimone-0906",
+   "test": "zimone",
    "game": 2,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1795984646
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0904",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795984646
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0904",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "winner": "o-40k-the-ruinous-powers",
    "turns": 44,
-   "t": 1795984646
+   "t": 1795985414
   },
   {
    "job": "standing",
-   "batch": "zimone-0904",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 40,
-   "t": 1795984678
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0904",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-   "turns": 42,
-   "t": 1795984678
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0904",
+   "batch": "zimone-0906",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 39,
-   "t": 1795984678
+   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
+   "turns": 28,
+   "t": 1795985414
   },
   {
    "job": "standing",
-   "batch": "zimone-0904",
+   "batch": "zimone-0906",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 39,
-   "t": 1795984678
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0904",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 48,
-   "t": 1795984978
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0904",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 44,
-   "t": 1795984978
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0904",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 69,
-   "t": 1795984978
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0904",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "winner": "o-ar10704336-zada-hedron-grinder",
    "turns": 36,
-   "t": 1795984978
+   "t": 1795985414
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0906",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-40k-the-ruinous-powers",
+   "turns": 39,
+   "t": 1795985538
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0906",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
+   "turns": 43,
+   "t": 1795985538
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0906",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-40k-the-ruinous-powers",
+   "turns": 37,
+   "t": 1795985538
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0906",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-40k-the-ruinous-powers",
+   "turns": 32,
+   "t": 1795985538
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0908",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 41,
+   "t": 1795985602
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0908",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 41,
+   "t": 1795985602
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0908",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 36,
+   "t": 1795985602
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0908",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 40,
+   "t": 1795985602
   }
  ]
 }
