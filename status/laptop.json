@@ -1,50 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795943196,
+ "updated": 1795943826,
  "workers": 3,
- "running": [],
- "games_today": 192,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "nelly-0551",
+   "test": "nelly",
+   "opponents": [
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
+   ],
+   "started": 1795943209
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0551",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
+   ],
+   "started": 1795943209
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0553",
+   "test": "zimone",
+   "opponents": [
+    "ar8257183-phlage-titan-of-fire-s-fury",
+    "ar7340540-riku-of-many-paths",
+    "ar7754646-olivia-hazel-of-the-rootbloom"
+   ],
+   "started": 1795943796
+  }
+ ],
+ "games_today": 196,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0549",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795941824
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0549",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795941824
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0549",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 59,
-   "rounds": 16,
-   "t": 1795941824
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0549",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795941824
-  },
   {
    "job": "standing",
    "batch": "zimone-0551",
@@ -124,6 +118,46 @@
    "turns": 47,
    "rounds": 12,
    "t": 1795943174
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0553",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795943798
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0553",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 57,
+   "rounds": 16,
+   "t": 1795943798
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0553",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
+   "turns": 64,
+   "rounds": 19,
+   "t": 1795943798
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0553",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 73,
+   "rounds": 21,
+   "t": 1795943798
   }
  ]
 }
