@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795912647,
+ "updated": 1795913283,
  "workers": 3,
  "running": [
   {
@@ -27,98 +27,18 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0481",
-   "test": "zimone",
+   "batch": "tyvar-main-0481",
+   "test": "tyvar-main",
    "opponents": [
     "ar15378147-josh-murphy-hamza-guardian-of-arashin",
     "ar4664130-rachel-weeks-dihada-binder-of-wills",
     "fic-scions-spellcraft"
    ],
-   "started": 1795912312
+   "started": 1795913073
   }
  ],
- "games_today": 1337,
+ "games_today": 1345,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0477",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795911520
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0477",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar17229792-the-command-zone-avatar-aang",
-   "turns": 55,
-   "rounds": 15,
-   "t": 1795911520
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0477",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 30,
-   "rounds": 8,
-   "t": 1795911520
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0477",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "tyvar-main",
-   "turns": 52,
-   "rounds": 16,
-   "t": 1795911520
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0479",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 32,
-   "rounds": 8,
-   "t": 1795912018
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0479",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795912018
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0479",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 68,
-   "rounds": 21,
-   "t": 1795912018
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0479",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 55,
-   "rounds": 14,
-   "t": 1795912018
-  },
   {
    "job": "standing",
    "batch": "zurgo-0481",
@@ -158,6 +78,86 @@
    "turns": 32,
    "rounds": 9,
    "t": 1795912314
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0481",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795912884
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0481",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 52,
+   "rounds": 14,
+   "t": 1795912884
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0481",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795912884
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0481",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795912884
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0481",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795913074
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0481",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795913074
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0481",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795913074
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0481",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795913074
   }
  ]
 }
