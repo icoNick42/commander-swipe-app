@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795978441,
+ "updated": 1795979096,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0868",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar11346749-zinnia-valley-s-voice",
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
-   ],
-   "started": 1795975173
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0876",
-   "test": "nelly",
-   "opponents": [
-    "ar11026555-eilidh-felothar-the-steadfast",
-    "ar1497047-jirina-kudro",
-    "40k-necron-dynasties"
-   ],
-   "started": 1795977881
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0876",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0878",
-   "test": "zurgo",
+   "batch": "tyvar-main-0878",
+   "test": "tyvar-main",
    "opponents": [
     "ar5280232-jimmy-wong-brenard-ginger-sculptor",
     "ar6749729-jimmy-wong-sarkhan-soul-aflame",
     "ar20271194-danny-zimone-infinite-analyst"
    ],
-   "started": 1795978171
+   "started": 1795978757
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0880",
+   "test": "zurgo",
+   "opponents": [
+    "ar13109232-cecil-dark-knight",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar4616620-matt-morgan-edhr-emiel-the-blessed"
+   ],
+   "started": 1795978779
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0880",
+   "test": "zimone",
+   "opponents": [
+    "ar13109232-cecil-dark-knight",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar4616620-matt-morgan-edhr-emiel-the-blessed"
+   ],
+   "started": 1795978945
   }
  ],
- "games_today": 1199,
+ "games_today": 1219,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0876",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 53,
-   "t": 1795977861
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0874",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 57,
-   "t": 1795977881
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0874",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4748029-jimmy-wong-samwise-gamgee",
-   "turns": 35,
-   "t": 1795977881
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0874",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 33,
-   "t": 1795977881
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0874",
+   "batch": "tyvar-main-0868",
    "test": "tyvar-main",
    "game": 1,
-   "winner": null,
-   "turns": 59,
-   "t": 1795977897
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
+   "turns": 32,
+   "t": 1795978757
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0874",
+   "batch": "tyvar-main-0868",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar7778558-josh-lee-kwai-megatron-tyrant",
-   "turns": 57,
-   "t": 1795977897
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0874",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 58,
-   "t": 1795977897
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0874",
-   "test": "tyvar-main",
-   "game": 4,
    "winner": "tyvar-main",
-   "turns": 48,
-   "t": 1795977897
+   "turns": 42,
+   "t": 1795978757
   },
   {
    "job": "standing",
-   "batch": "zimone-0876",
+   "batch": "tyvar-main-0868",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar6143785-rachel-weeks-the-pride-of-hull-clade",
+   "turns": 41,
+   "t": 1795978757
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0868",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6143785-rachel-weeks-the-pride-of-hull-clade",
+   "turns": 44,
+   "t": 1795978757
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0878",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 38,
-   "t": 1795978171
+   "winner": "zimone",
+   "turns": 60,
+   "t": 1795978779
   },
   {
    "job": "standing",
-   "batch": "zimone-0876",
+   "batch": "zimone-0878",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar1497047-jirina-kudro",
-   "turns": 40,
-   "t": 1795978171
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 50,
+   "t": 1795978779
   },
   {
    "job": "standing",
-   "batch": "zimone-0876",
+   "batch": "zimone-0878",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar1497047-jirina-kudro",
-   "turns": 40,
-   "t": 1795978171
+   "winner": "o-ar20271194-danny-zimone-infinite-analyst",
+   "turns": 48,
+   "t": 1795978779
   },
   {
    "job": "standing",
-   "batch": "zimone-0876",
+   "batch": "zimone-0878",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 73,
-   "t": 1795978171
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 35,
+   "t": 1795978779
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0878",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar20271194-danny-zimone-infinite-analyst",
+   "turns": 30,
+   "t": 1795978945
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0878",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1795978945
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0878",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 37,
+   "t": 1795978945
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0878",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 36,
+   "t": 1795978945
   }
  ]
 }
