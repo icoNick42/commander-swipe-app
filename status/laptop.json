@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795959812,
+ "updated": 1795960457,
  "workers": 3,
  "running": [
   {
@@ -27,58 +27,18 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0583",
-   "test": "zurgo",
+   "batch": "zimone-0583",
+   "test": "zimone",
    "opponents": [
     "ar24659968-the-command-zone-the-great-goblin",
     "ar4616610-raggadragga-goreguts-boss",
     "ar8469452-akul-the-unrepentant"
    ],
-   "started": 1795959662
+   "started": 1795960066
   }
  ],
- "games_today": 432,
+ "games_today": 436,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0581",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-otc-desert-bloom",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795959166
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0581",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-otc-desert-bloom",
-   "turns": 47,
-   "rounds": 15,
-   "t": 1795959166
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0581",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795959166
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0581",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 56,
-   "rounds": 15,
-   "t": 1795959166
-  },
   {
    "job": "standing",
    "batch": "zurgo-0579",
@@ -158,6 +118,46 @@
    "turns": 50,
    "rounds": 17,
    "t": 1795959664
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0583",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795960068
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0583",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795960068
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0583",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 43,
+   "rounds": 11,
+   "t": 1795960068
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0583",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
+   "turns": 53,
+   "rounds": 15,
+   "t": 1795960068
   }
  ]
 }
