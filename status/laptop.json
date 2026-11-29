@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795910549,
+ "updated": 1795911386,
  "workers": 3,
  "running": [
   {
@@ -24,57 +24,10 @@
     "ar3081449-marchesa-the-black-rose"
    ],
    "started": 1795909430
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0479",
-   "test": "zimone",
-   "opponents": [
-    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
-    "ar5187052-elesh-norn-mother-of-machines",
-    "ar3081449-marchesa-the-black-rose"
-   ],
-   "started": 1795909568
   }
  ],
- "games_today": 1321,
+ "games_today": 1325,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0477",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-   "turns": 52,
-   "t": 1795909322
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0477",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 44,
-   "t": 1795909322
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0477",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 41,
-   "t": 1795909322
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0477",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 40,
-   "t": 1795909322
-  },
   {
    "job": "standing",
    "batch": "nelly-0475",
@@ -146,6 +99,42 @@
    "winner": null,
    "turns": 35,
    "t": 1795909570
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0479",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 46,
+   "t": 1795911088
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0479",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 25,
+   "t": 1795911088
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0479",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
+   "turns": 54,
+   "t": 1795911088
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0479",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
+   "turns": 34,
+   "t": 1795911088
   }
  ]
 }
