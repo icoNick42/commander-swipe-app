@@ -1,62 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795930253,
+ "updated": 1795930298,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0519",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar1605459-esior-wardwing-familiar",
-    "cmm-sliver-swarm",
-    "ar6857162-ashlen-rose-felix-five-boots"
-   ],
-   "started": 1795927802
-  }
- ],
- "games_today": 1689,
+ "running": [],
+ "games_today": 1693,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0523",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795929300
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0523",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 22,
-   "rounds": 6,
-   "t": 1795929300
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0523",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795929300
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0523",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795929300
-  },
   {
    "job": "standing",
    "batch": "zimone-0523",
@@ -136,6 +84,46 @@
    "turns": 36,
    "rounds": 11,
    "t": 1795929652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0519",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795930298
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0519",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795930298
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0519",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795930298
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0519",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795930298
   }
  ]
 }
