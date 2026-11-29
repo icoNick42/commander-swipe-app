@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795994280,
+ "updated": 1795994972,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0936",
-   "test": "zurgo",
-   "opponents": [
-    "ar20271194-danny-zimone-infinite-analyst",
-    "tdc-abzan-armor",
-    "ar11346749-zinnia-valley-s-voice"
-   ],
-   "started": 1795993369
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0936",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar20271194-danny-zimone-infinite-analyst",
-    "tdc-abzan-armor",
-    "ar11346749-zinnia-valley-s-voice"
-   ],
-   "started": 1795993837
-  },
   {
    "job": "standing",
    "batch": "zimone-0938",
@@ -46,117 +24,139 @@
     "dsc-death-toll"
    ],
    "started": 1795994249
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0938",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "cmm-sliver-swarm",
+    "dsc-death-toll"
+   ],
+   "started": 1795994368
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0940",
+   "test": "zimone",
+   "opponents": [
+    "ar8469452-akul-the-unrepentant",
+    "ar15303015-john-indominus-rex-alpha",
+    "cmm-enduring-enchantments"
+   ],
+   "started": 1795994941
   }
  ],
- "games_today": 1685,
+ "games_today": 1697,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0936",
-   "test": "nelly",
+   "batch": "tyvar-main-0936",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "nelly",
-   "turns": 30,
-   "t": 1795993949
+   "winner": "o-ar20271194-danny-zimone-infinite-analyst",
+   "turns": 45,
+   "t": 1795994321
   },
   {
    "job": "standing",
-   "batch": "nelly-0936",
-   "test": "nelly",
+   "batch": "tyvar-main-0936",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "nelly",
-   "turns": 33,
-   "t": 1795993949
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0936",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 37,
-   "t": 1795993949
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0936",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-tdc-abzan-armor",
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
    "turns": 41,
-   "t": 1795993949
+   "t": 1795994321
   },
   {
    "job": "standing",
-   "batch": "zimone-0932",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 59,
-   "t": 1795994055
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0932",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
-   "turns": 54,
-   "t": 1795994055
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0932",
-   "test": "zimone",
+   "batch": "tyvar-main-0936",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
-   "turns": 65,
-   "t": 1795994055
+   "winner": "o-tdc-abzan-armor",
+   "turns": 44,
+   "t": 1795994321
   },
   {
    "job": "standing",
-   "batch": "zimone-0932",
-   "test": "zimone",
+   "batch": "tyvar-main-0936",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
-   "turns": 53,
-   "t": 1795994055
+   "winner": "tyvar-main",
+   "turns": 44,
+   "t": 1795994321
   },
   {
    "job": "standing",
-   "batch": "zurgo-0938",
+   "batch": "zurgo-0936",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 57,
-   "t": 1795994249
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
+   "turns": 47,
+   "t": 1795994705
   },
   {
    "job": "standing",
-   "batch": "zurgo-0938",
+   "batch": "zurgo-0936",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-dsc-death-toll",
-   "turns": 42,
-   "t": 1795994249
+   "winner": "o-ar20271194-danny-zimone-infinite-analyst",
+   "turns": 35,
+   "t": 1795994705
   },
   {
    "job": "standing",
-   "batch": "zurgo-0938",
+   "batch": "zurgo-0936",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 34,
-   "t": 1795994249
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
+   "turns": 28,
+   "t": 1795994705
   },
   {
    "job": "standing",
-   "batch": "zurgo-0938",
+   "batch": "zurgo-0936",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "winner": "zurgo",
+   "turns": 37,
+   "t": 1795994705
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0940",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar15303015-john-indominus-rex-alpha",
+   "turns": 52,
+   "t": 1795994941
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0940",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 33,
+   "t": 1795994941
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0940",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
    "turns": 43,
-   "t": 1795994249
+   "t": 1795994941
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0940",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar8469452-akul-the-unrepentant",
+   "turns": 44,
+   "t": 1795994941
   }
  ]
 }
