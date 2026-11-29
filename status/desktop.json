@@ -1,34 +1,12 @@
 {
  "machine": "desktop",
- "updated": 1795926628,
+ "updated": 1795927271,
  "workers": 4,
  "running": [
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0018",
-   "test": "zurgo",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar1827191-grothama-all-devouring",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795926028
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
    "batch": "nelly-0018",
    "test": "nelly",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar1827191-grothama-all-devouring",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795926028
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0018",
-   "test": "zimone",
    "opponents": [
     "cmm-eldrazi-unbound",
     "ar1827191-grothama-all-devouring",
@@ -46,82 +24,32 @@
     "ar4811209-aragorn-king-of-gondor"
    ],
    "started": 1795926028
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0019",
+   "test": "zurgo",
+   "opponents": [
+    "ar1784107-rootha-mercurial-artist",
+    "ar11328492-ezio-auditore-da-firenze",
+    "ar14875868-ragost-deft-gastronaut"
+   ],
+   "started": 1795926724
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0019",
+   "test": "nelly",
+   "opponents": [
+    "ar1784107-rootha-mercurial-artist",
+    "ar11328492-ezio-auditore-da-firenze",
+    "ar14875868-ragost-deft-gastronaut"
+   ],
+   "started": 1795926970
   }
  ],
- "games_today": 2020,
+ "games_today": 2028,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0017",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4616632-ukkima-stalking-shadow",
-   "turns": 45,
-   "t": 1795925773
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0017",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 38,
-   "t": 1795925773
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0017",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 35,
-   "t": 1795925773
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0017",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 29,
-   "t": 1795925773
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0017",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 37,
-   "t": 1795925777
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0017",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
-   "turns": 40,
-   "t": 1795925777
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0017",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 36,
-   "t": 1795925777
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0017",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar24191872-krile-baldesion",
-   "turns": 38,
-   "t": 1795925777
-  },
   {
    "job": "2026-11-28-e-ai-default",
    "batch": "tyvar-main-0017",
@@ -157,6 +85,78 @@
    "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
    "turns": 51,
    "t": 1795925929
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0018",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 55,
+   "t": 1795926724
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0018",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 38,
+   "t": 1795926724
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0018",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 40,
+   "t": 1795926724
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0018",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 50,
+   "t": 1795926724
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4811209-aragorn-king-of-gondor",
+   "turns": 47,
+   "t": 1795926970
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 41,
+   "t": 1795926970
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 44,
+   "t": 1795926970
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 53,
+   "t": 1795926970
   }
  ]
 }
