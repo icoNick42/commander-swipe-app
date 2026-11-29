@@ -1,50 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795957194,
+ "updated": 1795957851,
  "workers": 3,
- "running": [],
- "games_today": 408,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0579",
+   "test": "zurgo",
+   "opponents": [
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom"
+   ],
+   "started": 1795957224
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0579",
+   "test": "zimone",
+   "opponents": [
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom"
+   ],
+   "started": 1795957224
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0579",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4717461-kenessos-priest-of-thassa",
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom"
+   ],
+   "started": 1795957761
+  }
+ ],
+ "games_today": 412,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0577",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795956124
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0577",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795956124
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0577",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795956124
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0577",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4664062-ladee-danger-isshin-two-heavens-as-one",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795956124
-  },
   {
    "job": "standing",
    "batch": "nelly-0577",
@@ -124,6 +118,46 @@
    "turns": 46,
    "rounds": 12,
    "t": 1795957184
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0579",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795957762
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0579",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795957762
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0579",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 29,
+   "rounds": 8,
+   "t": 1795957762
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0579",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 55,
+   "rounds": 15,
+   "t": 1795957762
   }
  ]
 }
