@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795935912,
+ "updated": 1795936553,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0537",
-   "test": "zurgo",
-   "opponents": [
-    "ar10044881-crim-wolverine-best-there-is",
-    "ar6857162-ashlen-rose-felix-five-boots",
-    "ar24191872-krile-baldesion"
-   ],
-   "started": 1795935561
-  },
   {
    "job": "standing",
    "batch": "zimone-0537",
@@ -27,98 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0537",
-   "test": "tyvar-main",
+   "batch": "zurgo-0539",
+   "test": "zurgo",
    "opponents": [
-    "ar10044881-crim-wolverine-best-there-is",
-    "ar6857162-ashlen-rose-felix-five-boots",
-    "ar24191872-krile-baldesion"
+    "blc-peace-offering",
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar14709448-the-command-zone-mister-negative"
    ],
-   "started": 1795935762
+   "started": 1795935950
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0539",
+   "test": "zimone",
+   "opponents": [
+    "blc-peace-offering",
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar14709448-the-command-zone-mister-negative"
+   ],
+   "started": 1795936222
   }
  ],
- "games_today": 76,
+ "games_today": 84,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0535",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795935588
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0535",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795935588
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0535",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795935588
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0535",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795935588
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0535",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795935604
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0535",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "tyvar-main",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795935604
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0535",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar2999284-rasaad-yn-bashir",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795935604
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0535",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar2829718-burakos-party-leader",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795935604
-  },
   {
    "job": "standing",
    "batch": "nelly-0537",
@@ -158,6 +78,86 @@
    "turns": 35,
    "rounds": 11,
    "t": 1795935764
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0537",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar10044881-crim-wolverine-best-there-is",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795935928
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0537",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar10044881-crim-wolverine-best-there-is",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795935928
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0537",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 53,
+   "rounds": 17,
+   "t": 1795935928
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0537",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 38,
+   "rounds": 10,
+   "t": 1795935928
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0537",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar24191872-krile-baldesion",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795936224
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0537",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar10044881-crim-wolverine-best-there-is",
+   "turns": 52,
+   "rounds": 14,
+   "t": 1795936224
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0537",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 44,
+   "rounds": 14,
+   "t": 1795936224
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0537",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6857162-ashlen-rose-felix-five-boots",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795936224
   }
  ]
 }
