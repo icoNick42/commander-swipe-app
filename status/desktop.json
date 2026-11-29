@@ -1,105 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795974810,
+ "updated": 1795975134,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0868",
-   "test": "zurgo",
-   "opponents": [
-    "ar11346749-zinnia-valley-s-voice",
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
-   ],
-   "started": 1795973229
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0868",
-   "test": "zimone",
-   "opponents": [
-    "ar11346749-zinnia-valley-s-voice",
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
-   ],
-   "started": 1795973267
-  }
- ],
- "games_today": 1136,
+ "running": [],
+ "games_today": 1144,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0866",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 59,
-   "t": 1795973311
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0866",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ltc-riders-of-rohan",
-   "turns": 58,
-   "t": 1795973311
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0866",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 35,
-   "t": 1795973311
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0866",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 44,
-   "t": 1795973311
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0866",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 51,
-   "t": 1795973378
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0866",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 34,
-   "t": 1795973378
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0866",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 40,
-   "t": 1795973378
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0866",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 49,
-   "t": 1795973378
-  },
   {
    "job": "standing",
    "batch": "nelly-0868",
@@ -135,6 +40,78 @@
    "winner": "nelly",
    "turns": 24,
    "t": 1795974359
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0868",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 51,
+   "t": 1795974851
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0868",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
+   "turns": 41,
+   "t": 1795974851
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0868",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 40,
+   "t": 1795974851
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0868",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 40,
+   "t": 1795974851
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0868",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar6143785-rachel-weeks-the-pride-of-hull-clade",
+   "turns": 43,
+   "t": 1795975134
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0868",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 36,
+   "t": 1795975134
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0868",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 40,
+   "t": 1795975134
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0868",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 38,
+   "t": 1795975134
   }
  ]
 }
