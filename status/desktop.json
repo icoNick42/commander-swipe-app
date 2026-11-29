@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795993559,
+ "updated": 1795994280,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0932",
-   "test": "zimone",
-   "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar4616632-ukkima-stalking-shadow",
-    "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
-   ],
-   "started": 1795991928
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0932",
-   "test": "tyvar-main",
-   "opponents": [
-    "brc-urza-s-iron-alliance",
-    "ar4616632-ukkima-stalking-shadow",
-    "ar4664165-ashlen-rose-vorinclex-monstrous-raider"
-   ],
-   "started": 1795992482
-  },
   {
    "job": "standing",
    "batch": "zurgo-0936",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0936",
-   "test": "zimone",
+   "batch": "tyvar-main-0936",
+   "test": "tyvar-main",
    "opponents": [
     "ar20271194-danny-zimone-infinite-analyst",
     "tdc-abzan-armor",
     "ar11346749-zinnia-valley-s-voice"
    ],
-   "started": 1795993438
+   "started": 1795993837
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0938",
+   "test": "zimone",
+   "opponents": [
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "cmm-sliver-swarm",
+    "dsc-death-toll"
+   ],
+   "started": 1795994055
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0938",
+   "test": "nelly",
+   "opponents": [
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "cmm-sliver-swarm",
+    "dsc-death-toll"
+   ],
+   "started": 1795994249
   }
  ],
- "games_today": 1665,
+ "games_today": 1685,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0934",
+   "batch": "nelly-0936",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar11986722-kastral-the-windcrested",
-   "turns": 40,
-   "t": 1795993156
+   "winner": "nelly",
+   "turns": 30,
+   "t": 1795993949
   },
   {
    "job": "standing",
-   "batch": "nelly-0934",
+   "batch": "nelly-0936",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar25038666-d-in-of-the-ancient-halls",
-   "turns": 32,
-   "t": 1795993156
+   "winner": "nelly",
+   "turns": 33,
+   "t": 1795993949
   },
   {
    "job": "standing",
-   "batch": "nelly-0934",
+   "batch": "nelly-0936",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 34,
-   "t": 1795993156
+   "winner": "nelly",
+   "turns": 37,
+   "t": 1795993949
   },
   {
    "job": "standing",
-   "batch": "nelly-0934",
+   "batch": "nelly-0936",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar11986722-kastral-the-windcrested",
-   "turns": 38,
-   "t": 1795993156
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0934",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar25038666-d-in-of-the-ancient-halls",
-   "turns": 54,
-   "t": 1795993369
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0934",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar25038666-d-in-of-the-ancient-halls",
+   "winner": "o-tdc-abzan-armor",
    "turns": 41,
-   "t": 1795993369
+   "t": 1795993949
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0934",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 48,
-   "t": 1795993369
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0934",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar25038666-d-in-of-the-ancient-halls",
-   "turns": 38,
-   "t": 1795993369
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0934",
+   "batch": "zimone-0932",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar11986722-kastral-the-windcrested",
-   "turns": 49,
-   "t": 1795993438
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 59,
+   "t": 1795994055
   },
   {
    "job": "standing",
-   "batch": "zimone-0934",
+   "batch": "zimone-0932",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 42,
-   "t": 1795993438
+   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
+   "turns": 54,
+   "t": 1795994055
   },
   {
    "job": "standing",
-   "batch": "zimone-0934",
+   "batch": "zimone-0932",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 55,
-   "t": 1795993438
+   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
+   "turns": 65,
+   "t": 1795994055
   },
   {
    "job": "standing",
-   "batch": "zimone-0934",
+   "batch": "zimone-0932",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar25038666-d-in-of-the-ancient-halls",
-   "turns": 32,
-   "t": 1795993438
+   "winner": "o-ar4664165-ashlen-rose-vorinclex-monstrous-raider",
+   "turns": 53,
+   "t": 1795994055
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0938",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 57,
+   "t": 1795994249
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0938",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-dsc-death-toll",
+   "turns": 42,
+   "t": 1795994249
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0938",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 34,
+   "t": 1795994249
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0938",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 43,
+   "t": 1795994249
   }
  ]
 }
