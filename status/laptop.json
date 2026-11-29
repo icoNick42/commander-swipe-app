@@ -1,163 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1795933533,
+ "updated": 1795933996,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 48,
+ "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0529",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4541848-zur-the-enchanter",
-    "ar6749805-damen-ranar-the-ever-watchful",
-    "ar9539857-joey-schultz-edh-winter-cynical-opportunist"
-   ],
-   "started": 1795932361
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0531",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-    "ar4749224-jacob-sauron-the-dark-lord"
-   ],
-   "started": 1795933324
+   "batch": "zurgo-0533",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 48,
+   "rounds": 15,
+   "t": 1795933866
   },
   {
    "job": "standing",
    "batch": "zurgo-0533",
    "test": "zurgo",
-   "opponents": [
-    "ar7340540-riku-of-many-paths",
-    "ar7474194-jonathan-edward-kenway",
-    "ar7667132-galazeth-prismari"
-   ],
-   "started": 1795933503
-  }
- ],
- "games_today": 32,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0529",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 57,
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 56,
    "rounds": 16,
-   "t": 1795932978
+   "t": 1795933866
   },
   {
    "job": "standing",
-   "batch": "nelly-0529",
-   "test": "nelly",
+   "batch": "zurgo-0533",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar7667132-galazeth-prismari",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795933866
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0533",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar7667132-galazeth-prismari",
+   "turns": 57,
+   "rounds": 17,
+   "t": 1795933866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0529",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "turns": 69,
+   "rounds": 18,
+   "t": 1795933986
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0529",
+   "test": "tyvar-main",
    "game": 2,
    "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
-   "turns": 59,
+   "turns": 60,
    "rounds": 16,
-   "t": 1795932978
+   "t": 1795933986
   },
   {
    "job": "standing",
-   "batch": "nelly-0529",
-   "test": "nelly",
+   "batch": "tyvar-main-0529",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar6749805-damen-ranar-the-ever-watchful",
-   "turns": 46,
-   "rounds": 15,
-   "t": 1795932978
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0529",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 66,
-   "rounds": 21,
-   "t": 1795932978
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0531",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-   "turns": 30,
-   "rounds": 9,
-   "t": 1795933324
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0531",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795933324
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0531",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-   "turns": 57,
-   "rounds": 20,
-   "t": 1795933324
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0531",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795933324
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0531",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 48,
+   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "turns": 50,
    "rounds": 14,
-   "t": 1795933504
+   "t": 1795933986
   },
   {
    "job": "standing",
-   "batch": "nelly-0531",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795933504
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0531",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar4664229-ladee-danger-thalia-and-the-gitrog-monster",
-   "turns": 32,
-   "rounds": 11,
-   "t": 1795933504
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0531",
-   "test": "nelly",
+   "batch": "tyvar-main-0529",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795933504
+   "winner": "o-ar9539857-joey-schultz-edh-winter-cynical-opportunist",
+   "turns": 61,
+   "rounds": 16,
+   "t": 1795933986
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0533",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795933998
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0533",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar7474194-jonathan-edward-kenway",
+   "turns": 74,
+   "rounds": 24,
+   "t": 1795933998
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0533",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795933998
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0533",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar7340540-riku-of-many-paths",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795933998
   }
  ]
 }
