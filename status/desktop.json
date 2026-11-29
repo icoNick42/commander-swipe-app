@@ -1,105 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795961413,
+ "updated": 1795961723,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0820",
-   "test": "zimone",
-   "opponents": [
-    "ar13904462-matt-morgan-edhr-squall-seed-mercenary",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar24191872-krile-baldesion"
-   ],
-   "started": 1795961109
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0820",
-   "test": "nelly",
-   "opponents": [
-    "ar13904462-matt-morgan-edhr-squall-seed-mercenary",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar24191872-krile-baldesion"
-   ],
-   "started": 1795961205
-  }
- ],
- "games_today": 752,
+ "running": [],
+ "games_today": 760,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0820",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 40,
-   "t": 1795961205
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0820",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 29,
-   "t": 1795961205
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0820",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13904462-matt-morgan-edhr-squall-seed-mercenary",
-   "turns": 48,
-   "t": 1795961205
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0820",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 52,
-   "t": 1795961205
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0818",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
-   "turns": 39,
-   "t": 1795961243
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0818",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 35,
-   "t": 1795961243
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0818",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 44,
-   "t": 1795961243
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0818",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 43,
-   "t": 1795961243
-  },
   {
    "job": "standing",
    "batch": "zimone-0818",
@@ -135,6 +40,78 @@
    "winner": "o-brc-urza-s-iron-alliance",
    "turns": 33,
    "t": 1795961262
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0820",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 29,
+   "t": 1795961589
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0820",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 33,
+   "t": 1795961589
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0820",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar13904462-matt-morgan-edhr-squall-seed-mercenary",
+   "turns": 45,
+   "t": 1795961589
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0820",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 56,
+   "t": 1795961589
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0820",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 47,
+   "t": 1795961696
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0820",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar24191872-krile-baldesion",
+   "turns": 50,
+   "t": 1795961696
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0820",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 49,
+   "t": 1795961696
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0820",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 37,
+   "t": 1795961696
   }
  ]
 }
