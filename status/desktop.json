@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795975796,
+ "updated": 1795976444,
  "workers": 4,
  "running": [
   {
@@ -16,28 +16,6 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0872",
-   "test": "zimone",
-   "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "fic-scions-spellcraft"
-   ],
-   "started": 1795975511
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0872",
-   "test": "nelly",
-   "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "fic-scions-spellcraft"
-   ],
-   "started": 1795975682
-  },
-  {
-   "job": "standing",
    "batch": "tyvar-main-0872",
    "test": "tyvar-main",
    "opponents": [
@@ -46,82 +24,32 @@
     "fic-scions-spellcraft"
    ],
    "started": 1795975706
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0874",
+   "test": "zurgo",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar7778558-josh-lee-kwai-megatron-tyrant",
+    "ar4748029-jimmy-wong-samwise-gamgee"
+   ],
+   "started": 1795976144
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0874",
+   "test": "zimone",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar7778558-josh-lee-kwai-megatron-tyrant",
+    "ar4748029-jimmy-wong-samwise-gamgee"
+   ],
+   "started": 1795976204
   }
  ],
- "games_today": 1164,
+ "games_today": 1172,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0870",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 53,
-   "t": 1795975511
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0870",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-m3c-graveyard-overdrive",
-   "turns": 33,
-   "t": 1795975511
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0870",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 39,
-   "t": 1795975511
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0870",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar7539511-beorn-the-fierce",
-   "turns": 45,
-   "t": 1795975511
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0872",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 35,
-   "t": 1795975682
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0872",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 42,
-   "t": 1795975682
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0872",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 32,
-   "t": 1795975682
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0872",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-fic-scions-spellcraft",
-   "turns": 40,
-   "t": 1795975682
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0870",
@@ -157,6 +85,78 @@
    "winner": "o-m3c-graveyard-overdrive",
    "turns": 51,
    "t": 1795975706
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0872",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 48,
+   "t": 1795976144
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0872",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 48,
+   "t": 1795976144
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0872",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1795976144
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0872",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 49,
+   "t": 1795976144
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0872",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 48,
+   "t": 1795976204
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0872",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 56,
+   "t": 1795976204
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0872",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 41,
+   "t": 1795976204
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0872",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 46,
+   "t": 1795976204
   }
  ]
 }
