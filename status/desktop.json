@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795949467,
+ "updated": 1795950112,
  "workers": 4,
- "running": [],
- "games_today": 472,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0788",
+   "test": "zurgo",
+   "opponents": [
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal",
+    "ar7539511-beorn-the-fierce",
+    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor"
+   ],
+   "started": 1795949765
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0788",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal",
+    "ar7539511-beorn-the-fierce",
+    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor"
+   ],
+   "started": 1795950023
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0790",
+   "test": "zurgo",
+   "opponents": [
+    "ar8975639-allie-zaxara-the-exemplary",
+    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin"
+   ],
+   "started": 1795950047
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0790",
+   "test": "zimone",
+   "opponents": [
+    "ar8975639-allie-zaxara-the-exemplary",
+    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin"
+   ],
+   "started": 1795950051
+  }
+ ],
+ "games_today": 500,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0784",
-   "test": "zimone",
+   "batch": "tyvar-main-0786",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "zimone",
-   "turns": 67,
-   "t": 1795949218
+   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
+   "turns": 45,
+   "t": 1795950023
   },
   {
    "job": "standing",
-   "batch": "zimone-0784",
-   "test": "zimone",
+   "batch": "tyvar-main-0786",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar12217122-sensational-spider-man",
-   "turns": 56,
-   "t": 1795949218
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0784",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 56,
-   "t": 1795949218
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0784",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 55,
-   "t": 1795949218
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0784",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 43,
-   "t": 1795949254
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0784",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 51,
-   "t": 1795949254
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0784",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 29,
-   "t": 1795949254
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0784",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
+   "winner": "o-cmm-enduring-enchantments",
    "turns": 42,
-   "t": 1795949254
+   "t": 1795950023
   },
   {
    "job": "standing",
-   "batch": "zurgo-0784",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 61,
-   "t": 1795949463
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0784",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 51,
-   "t": 1795949463
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0784",
-   "test": "zurgo",
+   "batch": "tyvar-main-0786",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 48,
-   "t": 1795949463
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 43,
+   "t": 1795950023
   },
   {
    "job": "standing",
-   "batch": "zurgo-0784",
-   "test": "zurgo",
+   "batch": "tyvar-main-0786",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 62,
-   "t": 1795949463
+   "winner": "o-dsc-endless-punishment",
+   "turns": 50,
+   "t": 1795950023
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0788",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar7539511-beorn-the-fierce",
+   "turns": 39,
+   "t": 1795950047
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0788",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "turns": 53,
+   "t": 1795950047
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0788",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar7539511-beorn-the-fierce",
+   "turns": 37,
+   "t": 1795950047
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0788",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "turns": 34,
+   "t": 1795950047
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0788",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 31,
+   "t": 1795950051
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0788",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 50,
+   "t": 1795950051
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0788",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795950051
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0788",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar7539511-beorn-the-fierce",
+   "turns": 40,
+   "t": 1795950051
   }
  ]
 }
