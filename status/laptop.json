@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795917559,
+ "updated": 1795918248,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0491",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4811306-matt-morgan-edhr-the-council-of-four",
-    "ar4664217-taalia-arcades-the-strategist",
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
-   ],
-   "started": 1795916909
-  },
   {
    "job": "standing",
    "batch": "zimone-0493",
@@ -27,98 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0493",
-   "test": "nelly",
+   "batch": "tyvar-main-0493",
+   "test": "tyvar-main",
    "opponents": [
     "ar4616610-raggadragga-goreguts-boss",
     "ar6540840-mia-edgar-markov",
     "ar24359371-inga-and-esika"
    ],
-   "started": 1795917408
+   "started": 1795917650
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0495",
+   "test": "zurgo",
+   "opponents": [
+    "ar4663862-ladee-danger-ezuri-claw-of-progress",
+    "ar14597287-joey-schultz-edh-celes-rune-knight",
+    "ar11302041-saheeli-radiant-creator"
+   ],
+   "started": 1795917906
   }
  ],
- "games_today": 1437,
+ "games_today": 1445,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0491",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 60,
-   "rounds": 18,
-   "t": 1795916932
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0491",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795916932
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0491",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795916932
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0491",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795916932
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0491",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 71,
-   "rounds": 20,
-   "t": 1795917024
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0491",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 77,
-   "rounds": 22,
-   "t": 1795917024
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0491",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 67,
-   "rounds": 21,
-   "t": 1795917024
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0491",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 62,
-   "rounds": 17,
-   "t": 1795917024
-  },
   {
    "job": "standing",
    "batch": "zurgo-0493",
@@ -158,6 +78,86 @@
    "turns": 45,
    "rounds": 13,
    "t": 1795917410
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0491",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
+   "turns": 75,
+   "rounds": 23,
+   "t": 1795917652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0491",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
+   "turns": 72,
+   "rounds": 19,
+   "t": 1795917652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0491",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795917652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0491",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4664217-taalia-arcades-the-strategist",
+   "turns": 47,
+   "rounds": 15,
+   "t": 1795917652
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0493",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 66,
+   "rounds": 21,
+   "t": 1795917908
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0493",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 25,
+   "rounds": 8,
+   "t": 1795917908
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0493",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 29,
+   "rounds": 8,
+   "t": 1795917908
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0493",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 29,
+   "rounds": 8,
+   "t": 1795917908
   }
  ]
 }
