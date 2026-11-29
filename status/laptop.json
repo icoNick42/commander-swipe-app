@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795941537,
+ "updated": 1795942183,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0549",
-   "test": "zimone",
-   "opponents": [
-    "ar11409740-hashaton-scarab-s-fist",
-    "ar5801783-kutzil-malamet-exemplar",
-    "ar6138800-arin-voja-jaws-of-the-conclave"
-   ],
-   "started": 1795940610
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0549",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar11409740-hashaton-scarab-s-fist",
-    "ar5801783-kutzil-malamet-exemplar",
-    "ar6138800-arin-voja-jaws-of-the-conclave"
-   ],
-   "started": 1795940868
-  },
   {
    "job": "standing",
    "batch": "zurgo-0551",
@@ -35,90 +13,21 @@
     "ar913410-joey-schultz-edh-thalisse-reverent-medium"
    ],
    "started": 1795940937
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0551",
+   "test": "zimone",
+   "opponents": [
+    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
+   ],
+   "started": 1795941624
   }
  ],
- "games_today": 176,
+ "games_today": 184,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0547",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 35,
-   "rounds": 9,
-   "t": 1795940682
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0547",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795940682
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0547",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 55,
-   "rounds": 17,
-   "t": 1795940682
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0547",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795940682
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0549",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795940870
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0549",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795940870
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0549",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795940870
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0549",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 56,
-   "rounds": 16,
-   "t": 1795940870
-  },
   {
    "job": "standing",
    "batch": "nelly-0549",
@@ -158,6 +67,86 @@
    "turns": 37,
    "rounds": 10,
    "t": 1795940902
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0549",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 55,
+   "rounds": 15,
+   "t": 1795941626
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0549",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795941626
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0549",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 53,
+   "rounds": 15,
+   "t": 1795941626
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0549",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795941626
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0549",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795941824
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0549",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795941824
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0549",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 59,
+   "rounds": 16,
+   "t": 1795941824
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0549",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795941824
   }
  ]
 }
