@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795952751,
+ "updated": 1795953392,
  "workers": 4,
  "running": [
   {
@@ -24,57 +24,10 @@
     "ar4663756-josh-lee-kwai-athreos-god-of-passage"
    ],
    "started": 1795952077
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0796",
-   "test": "nelly",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar4675341-ghave-guru-of-spores",
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
-   ],
-   "started": 1795952147
   }
  ],
- "games_today": 556,
+ "games_today": 560,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0794",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 38,
-   "t": 1795952077
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0794",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 58,
-   "t": 1795952077
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0794",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 53,
-   "t": 1795952077
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0794",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 43,
-   "t": 1795952077
-  },
   {
    "job": "standing",
    "batch": "zurgo-0792",
@@ -146,6 +99,42 @@
    "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
    "turns": 48,
    "t": 1795952601
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0796",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 52,
+   "t": 1795953002
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0796",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 46,
+   "t": 1795953002
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0796",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 32,
+   "t": 1795953002
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0796",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 30,
+   "t": 1795953002
   }
  ]
 }
