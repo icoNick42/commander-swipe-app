@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795985131,
+ "updated": 1795985785,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0615",
+   "batch": "zurgo-0617",
    "test": "zurgo",
    "opponents": [
-    "ar3127766-nadaar-selfless-paladin",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium",
+    "blc-peace-offering",
+    "otc-grand-larceny",
     "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
    ],
-   "started": 1795984508
+   "started": 1795985401
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0617",
+   "test": "zimone",
+   "opponents": [
+    "blc-peace-offering",
+    "otc-grand-larceny",
+    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
+   ],
+   "started": 1795985625
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0617",
+   "test": "nelly",
+   "opponents": [
+    "blc-peace-offering",
+    "otc-grand-larceny",
+    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
+   ],
+   "started": 1795985695
+  }
+ ],
+ "games_today": 707,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0615",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795985402
   },
   {
    "job": "standing",
    "batch": "nelly-0615",
    "test": "nelly",
-   "opponents": [
-    "ar3127766-nadaar-selfless-paladin",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium",
-    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
-   ],
-   "started": 1795984508
+   "game": 2,
+   "winner": "o-ar3127766-nadaar-selfless-paladin",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795985402
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0615",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 28,
+   "rounds": 9,
+   "t": 1795985402
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0615",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795985402
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0615",
    "test": "tyvar-main",
-   "opponents": [
-    "ar3127766-nadaar-selfless-paladin",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium",
-    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
-   ],
-   "started": 1795985101
-  }
- ],
- "games_today": 695,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0613",
-   "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795984370
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0613",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 30,
-   "rounds": 9,
-   "t": 1795984370
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0613",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 49,
-   "rounds": 13,
-   "t": 1795984370
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0613",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795984370
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0613",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795984470
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0613",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795984470
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0613",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar6384788-feather-the-redeemed",
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
    "turns": 39,
    "rounds": 11,
-   "t": 1795984470
+   "t": 1795985626
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0613",
+   "batch": "tyvar-main-0615",
    "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 56,
-   "rounds": 16,
-   "t": 1795984470
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0615",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795985102
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0615",
-   "test": "zimone",
    "game": 2,
    "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795985102
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0615",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 37,
+   "turns": 36,
    "rounds": 10,
-   "t": 1795985102
+   "t": 1795985626
   },
   {
    "job": "standing",
-   "batch": "zimone-0615",
-   "test": "zimone",
+   "batch": "tyvar-main-0615",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795985626
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0615",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 39,
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795985626
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0615",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 45,
    "rounds": 12,
-   "t": 1795985102
+   "t": 1795985696
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0615",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 71,
+   "rounds": 20,
+   "t": 1795985696
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0615",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795985696
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0615",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795985696
   }
  ]
 }
