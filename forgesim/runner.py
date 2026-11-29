@@ -34,6 +34,10 @@ Job fields (defaults in brackets):
                   the first builds variants and writes the report; "any" = every
                   machine runs everything, only for one-machine tests)
   mc              ["off"]   Forge's Monte Carlo AI setting (on | max | off)
+  ai              ["Default"] Forge AI profile for every seat (Default, Reckless,
+                  Cautious, Experimental, Hard, Hardest). Forge reads it from its
+                  settings folder, so a non-default profile runs from a side folder
+                  next to app/ (ai-<profile>/, made on first use; see forge_cwd).
   priority        [0]       higher runs first
   paired          [true]    same seeds for every test deck (false for noise tests)
 """
@@ -77,6 +81,7 @@ def load_job(path):
     job.setdefault("seed", 1)
     job.setdefault("machines", [])
     job.setdefault("mc", "off")
+    job.setdefault("ai", "Default")
     job.setdefault("priority", 0)
     return job
 
@@ -247,6 +252,65 @@ def stage_decks(job, batch, root, work):
     return files, cmdrs
 
 
+AI_PROFILES = ("Default", "Reckless", "Cautious", "Experimental", "Hard", "Hardest")
+
+
+def forge_cwd(cfg, job):
+    """Folder to start Forge in for this job's AI profile.
+    Forge reads forge.profile.properties (where its settings folder is) from the
+    folder it starts in, and the AI profile from that settings folder, so one
+    install has one profile. For another profile this makes a side folder next
+    to app/: res linked to app/res, its own settings folder holding
+    UI_CURRENT_AI_PROFILE, and the same card cache. Default uses app/ as is."""
+    base = os.path.abspath(cfg["forge"]["cwd"])
+    prof = job.get("ai") or "Default"
+    if prof == "Default":
+        return base
+    if prof not in AI_PROFILES:
+        raise ValueError("job %s: unknown ai profile %r (use one of %s)" % (job["id"], prof, ", ".join(AI_PROFILES)))
+    side = os.path.join(os.path.dirname(base), "ai-" + prof.lower())
+    res = os.path.join(side, "res")
+    os.makedirs(side, exist_ok=True)
+    if not os.path.exists(res):
+        src = os.path.join(base, "res")
+        if os.name == "nt":
+            # a junction needs no admin rights (NTFS only)
+            p = subprocess.run(["cmd", "/c", "mklink", "/J", res, src], capture_output=True, text=True,
+                               creationflags=0x08000000)
+            if p.returncode != 0:
+                raise OSError("could not link %s: %s" % (res, (p.stdout + p.stderr).strip()))
+        else:
+            os.symlink(src, res)
+    cache = os.path.join(os.path.dirname(base), "cache")
+    try:
+        for line in open(os.path.join(base, "forge.profile.properties"), encoding="utf-8"):
+            if line.strip().startswith("cacheDir="):
+                cache = line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    user = os.path.join(side, "userdata")
+    os.makedirs(os.path.join(user, "preferences"), exist_ok=True)
+    fwd = lambda p: p.replace("\\", "/").rstrip("/") + "/"
+    want = "userDir=%s\ncacheDir=%s\n" % (fwd(user), fwd(cache))
+    props = os.path.join(side, "forge.profile.properties")
+    if not os.path.exists(props) or open(props, encoding="utf-8").read() != want:
+        with open(props, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(want)
+    # Forge writes its whole settings file back when it starts, so only the AI
+    # line is checked and fixed (the rest is Forge's own defaults).
+    prefs = os.path.join(user, "preferences", "forge.preferences")
+    key = "UI_CURRENT_AI_PROFILE="
+    try:
+        lines = open(prefs, encoding="utf-8").read().splitlines()
+    except OSError:
+        lines = []
+    if key + prof not in lines:
+        lines = [x for x in lines if not x.startswith(key)] + [key + prof]
+        with open(prefs, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(lines) + "\n")
+    return side
+
+
 def forge_command(cfg, deck_dir, files, job, batch):
     f = cfg["forge"]
     cmd = (
@@ -298,7 +362,7 @@ def run_batch(job, batch, root, cfg, stop=None):
     log_path = os.path.join(work, "forge.log")
     with open(log_path, "w", encoding="utf-8", errors="replace") as out:
         proc = subprocess.Popen(
-            cmd, cwd=cfg["forge"]["cwd"], stdout=out, stderr=subprocess.STDOUT, **kw
+            cmd, cwd=forge_cwd(cfg, job), stdout=out, stderr=subprocess.STDOUT, **kw
         )
         limit = job["clock"] * job["games_per_batch"] + 600
         while proc.poll() is None:
@@ -341,6 +405,7 @@ def run_batch(job, batch, root, cfg, stop=None):
         "machine": cfg["name"],
         "forge": cfg["forge"].get("version", ""),
         "exit_code": proc.returncode,
+        "ai": job.get("ai") or "Default",
         "seconds": round(time.time() - started, 1),
         "games_expected": job["games_per_batch"],
         "games": games,

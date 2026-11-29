@@ -57,7 +57,9 @@ def _short(card_list):
 
 
 def parse_log(text):
-    """Forge log (several games) -> [{players: {seat: label}, events, winner, ms, turns, end}]."""
+    """Forge log (several games) -> [{players: {seat: label}, events, winner, ms, turns, rounds, end}].
+    turns counts every player's turn (Forge's numbering); rounds is the most
+    turns any one player took, the number people mean by "turn 9"."""
     games, g = [], None
     life = {}
 
@@ -68,6 +70,8 @@ def parse_log(text):
             "winner": None,
             "ms": None,
             "turns": 0,
+            "rounds": 0,
+            "own": {},
             "end": [],
         }
 
@@ -86,6 +90,8 @@ def parse_log(text):
         if m:
             g["turns"] = int(m.group(1))
             g["players"].setdefault(m.group(2), m.group(3))
+            g["own"][m.group(2)] = g["own"].get(m.group(2), 0) + 1
+            g["rounds"] = max(g["own"].values())
             g["events"].append([int(m.group(1)), m.group(2), "T", dict(life)])
             continue
         t = g["turns"]
@@ -136,6 +142,7 @@ def parse_log(text):
             g["done"] = True
     for x in games:
         x.pop("done", None)
+        x.pop("own", None)
     return [x for x in games if x["players"] and x["turns"]]
 
 
@@ -271,6 +278,7 @@ def update(cfg, log, push=True):
                     "players": g["players"],
                     "winner": g["winner"],
                     "turns": g["turns"],
+                    "rounds": g["rounds"],
                     "ms": g["ms"],
                     "commanders": {k: v[0] for k, v in rec["commanders"].items() if v},
                 }
@@ -336,7 +344,9 @@ def write_status(cfg, running):
         for g in r.get("games", []):
             games_today += 1
             recent.append({"job": job, "batch": batch, "test": r.get("test"), "game": g.get("index"),
-                           "winner": g.get("winner"), "turns": g.get("turns"), "t": int(mt)})
+                           "winner": g.get("winner"), "turns": g.get("turns"),
+                           "rounds": max([p.get("own_turns", 0) for p in (g.get("players") or {}).values()] or [0]),
+                           "t": int(mt)})
     out = {
         "machine": cfg["name"],
         "updated": int(time.time()),
