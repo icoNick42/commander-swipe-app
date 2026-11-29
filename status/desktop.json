@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795913702,
+ "updated": 1795914459,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0764",
-   "test": "zimone",
-   "opponents": [
-    "ar7754646-olivia-hazel-of-the-rootbloom",
-    "eoc-world-shaper",
-    "ar7126846-andrew-arna-kenner-d-skycaptain"
-   ],
-   "started": 1795912791
-  },
   {
    "job": "standing",
    "batch": "zurgo-0766",
@@ -27,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0766",
+   "batch": "zimone-0768",
    "test": "zimone",
    "opponents": [
-    "ar4663862-ladee-danger-ezuri-claw-of-progress",
-    "khc-elven-empire",
-    "ar5444936-kynaios-and-tiro-of-meletis"
+    "ar539230-sephara-sky-s-blade",
+    "ar4749224-jacob-sauron-the-dark-lord",
+    "ar6384788-feather-the-redeemed"
    ],
-   "started": 1795913405
+   "started": 1795914322
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0768",
+   "test": "nelly",
+   "opponents": [
+    "ar539230-sephara-sky-s-blade",
+    "ar4749224-jacob-sauron-the-dark-lord",
+    "ar6384788-feather-the-redeemed"
+   ],
+   "started": 1795914350
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0768",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar539230-sephara-sky-s-blade",
+    "ar4749224-jacob-sauron-the-dark-lord",
+    "ar6384788-feather-the-redeemed"
+   ],
+   "started": 1795914428
+  }
+ ],
+ "games_today": 1688,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0768",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar539230-sephara-sky-s-blade",
+   "turns": 38,
+   "t": 1795914322
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0768",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar539230-sephara-sky-s-blade",
+   "turns": 38,
+   "t": 1795914322
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0768",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 45,
+   "t": 1795914322
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0768",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar539230-sephara-sky-s-blade",
+   "turns": 39,
+   "t": 1795914322
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0766",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 39,
+   "t": 1795914350
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0766",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 40,
+   "t": 1795914350
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0766",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 25,
+   "t": 1795914350
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0766",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 36,
+   "t": 1795914350
   },
   {
    "job": "standing",
    "batch": "nelly-0766",
    "test": "nelly",
-   "opponents": [
-    "ar4663862-ladee-danger-ezuri-claw-of-progress",
-    "khc-elven-empire",
-    "ar5444936-kynaios-and-tiro-of-meletis"
-   ],
-   "started": 1795913431
-  }
- ],
- "games_today": 1668,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0764",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
-   "turns": 37,
-   "t": 1795913351
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0764",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-eoc-world-shaper",
-   "turns": 58,
-   "t": 1795913351
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0764",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-eoc-world-shaper",
-   "turns": 43,
-   "t": 1795913351
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0764",
-   "test": "nelly",
-   "game": 4,
    "winner": "nelly",
-   "turns": 30,
-   "t": 1795913351
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0762",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 59,
-   "t": 1795913405
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0762",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-afc-aura-of-courage",
-   "turns": 71,
-   "t": 1795913405
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0762",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 48,
-   "t": 1795913405
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0762",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 44,
-   "t": 1795913405
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0764",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
-   "turns": 45,
-   "t": 1795913431
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0764",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-eoc-world-shaper",
    "turns": 36,
-   "t": 1795913431
+   "t": 1795914428
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0764",
-   "test": "tyvar-main",
+   "batch": "nelly-0766",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 50,
+   "t": 1795914428
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0766",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 60,
-   "t": 1795913431
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1795914428
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0764",
-   "test": "tyvar-main",
+   "batch": "nelly-0766",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
-   "turns": 42,
-   "t": 1795913431
+   "winner": "o-khc-elven-empire",
+   "turns": 43,
+   "t": 1795914428
   }
  ]
 }
