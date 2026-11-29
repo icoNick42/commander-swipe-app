@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795915674,
+ "updated": 1795916308,
  "workers": 3,
- "running": [],
- "games_today": 1405,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0491",
+   "test": "zurgo",
+   "opponents": [
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar4664217-taalia-arcades-the-strategist",
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
+   ],
+   "started": 1795916001
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0491",
+   "test": "zimone",
+   "opponents": [
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar4664217-taalia-arcades-the-strategist",
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
+   ],
+   "started": 1795916017
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0491",
+   "test": "nelly",
+   "opponents": [
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar4664217-taalia-arcades-the-strategist",
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
+   ],
+   "started": 1795916157
+  }
+ ],
+ "games_today": 1421,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0487",
-   "test": "zimone",
+   "batch": "zurgo-0489",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795915288
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0487",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795915288
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0487",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 56,
-   "rounds": 16,
-   "t": 1795915288
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0487",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795915288
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0487",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 37,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 40,
    "rounds": 11,
-   "t": 1795915334
+   "t": 1795916002
   },
   {
    "job": "standing",
-   "batch": "nelly-0487",
-   "test": "nelly",
+   "batch": "zurgo-0489",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795915334
+   "winner": "zurgo",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795916002
   },
   {
    "job": "standing",
-   "batch": "nelly-0487",
-   "test": "nelly",
+   "batch": "zurgo-0489",
+   "test": "zurgo",
    "game": 3,
-   "winner": "nelly",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795915334
+   "winner": "zurgo",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795916002
   },
   {
    "job": "standing",
-   "batch": "nelly-0487",
-   "test": "nelly",
+   "batch": "zurgo-0489",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795915334
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795916002
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0487",
-   "test": "tyvar-main",
+   "batch": "zimone-0489",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795915664
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795916018
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0487",
-   "test": "tyvar-main",
+   "batch": "zimone-0489",
+   "test": "zimone",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 48,
-   "rounds": 15,
-   "t": 1795915664
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0487",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 54,
-   "rounds": 15,
-   "t": 1795915664
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0487",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-cmr-arm-for-battle",
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
    "turns": 45,
    "rounds": 12,
-   "t": 1795915664
+   "t": 1795916018
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0489",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795916018
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0489",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar1012121-kalamax-the-stormsire",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795916018
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0489",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 50,
+   "rounds": 17,
+   "t": 1795916158
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0489",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795916158
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0489",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 35,
+   "rounds": 11,
+   "t": 1795916158
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0489",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795916158
   }
  ]
 }
