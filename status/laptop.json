@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795980797,
+ "updated": 1795981445,
  "workers": 3,
- "running": [],
- "games_today": 619,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0607",
+   "test": "zimone",
+   "opponents": [
+    "ar19890385-hei-bai-forest-guardian",
+    "nec-buckle-up",
+    "ar6749757-ladee-danger-abomination-of-llanowar"
+   ],
+   "started": 1795981108
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0607",
+   "test": "nelly",
+   "opponents": [
+    "ar19890385-hei-bai-forest-guardian",
+    "nec-buckle-up",
+    "ar6749757-ladee-danger-abomination-of-llanowar"
+   ],
+   "started": 1795981236
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0607",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar19890385-hei-bai-forest-guardian",
+    "nec-buckle-up",
+    "ar6749757-ladee-danger-abomination-of-llanowar"
+   ],
+   "started": 1795981264
+  }
+ ],
+ "games_today": 631,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0605",
-   "test": "zimone",
+   "batch": "nelly-0605",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar10874739-rachel-weeks-hashaton-scarab-s-fist",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795979938
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0605",
-   "test": "zimone",
-   "game": 2,
    "winner": "o-ar1497047-jirina-kudro",
    "turns": 34,
-   "rounds": 10,
-   "t": 1795979938
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0605",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 30,
    "rounds": 9,
-   "t": 1795979938
+   "t": 1795981110
   },
   {
    "job": "standing",
-   "batch": "zimone-0605",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar10874739-rachel-weeks-hashaton-scarab-s-fist",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795979938
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0603",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 49,
-   "rounds": 15,
-   "t": 1795980326
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0603",
-   "test": "zimone",
+   "batch": "nelly-0605",
+   "test": "nelly",
    "game": 2,
-   "winner": "zimone",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795980326
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795981110
   },
   {
    "job": "standing",
-   "batch": "zimone-0603",
-   "test": "zimone",
+   "batch": "nelly-0605",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "winner": "nelly",
    "turns": 34,
    "rounds": 10,
-   "t": 1795980326
+   "t": 1795981110
   },
   {
    "job": "standing",
-   "batch": "zimone-0603",
-   "test": "zimone",
+   "batch": "nelly-0605",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 59,
-   "rounds": 17,
-   "t": 1795980326
+   "winner": "o-ar1827191-grothama-all-devouring",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795981110
   },
   {
    "job": "standing",
-   "batch": "zurgo-0605",
+   "batch": "zurgo-0607",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar10874739-rachel-weeks-hashaton-scarab-s-fist",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795980786
+   "winner": "zurgo",
+   "turns": 35,
+   "rounds": 9,
+   "t": 1795981238
   },
   {
    "job": "standing",
-   "batch": "zurgo-0605",
+   "batch": "zurgo-0607",
    "test": "zurgo",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 62,
-   "rounds": 16,
-   "t": 1795980786
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 66,
+   "rounds": 18,
+   "t": 1795981238
   },
   {
    "job": "standing",
-   "batch": "zurgo-0605",
+   "batch": "zurgo-0607",
    "test": "zurgo",
    "game": 3,
    "winner": "zurgo",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795980786
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795981238
   },
   {
    "job": "standing",
-   "batch": "zurgo-0605",
+   "batch": "zurgo-0607",
    "test": "zurgo",
    "game": 4,
+   "winner": "zurgo",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795981238
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0605",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar10874739-rachel-weeks-hashaton-scarab-s-fist",
+   "turns": 52,
+   "rounds": 16,
+   "t": 1795981266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0605",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar1497047-jirina-kudro",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795981266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0605",
+   "test": "tyvar-main",
+   "game": 3,
    "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 50,
-   "rounds": 14,
-   "t": 1795980786
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795981266
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0605",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar1497047-jirina-kudro",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795981266
   }
  ]
 }
