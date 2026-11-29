@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795933178,
+ "updated": 1795933837,
  "workers": 4,
  "running": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0002",
-   "test": "zurgo",
-   "opponents": [
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-    "ar27936225-tsagan-raider-warlord",
-    "m3c-tricky-terrain"
-   ],
-   "started": 1795931954
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0002",
-   "test": "zimone",
-   "opponents": [
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-    "ar27936225-tsagan-raider-warlord",
-    "m3c-tricky-terrain"
-   ],
-   "started": 1795932066
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0002",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-    "ar27936225-tsagan-raider-warlord",
-    "m3c-tricky-terrain"
-   ],
-   "started": 1795932274
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "nelly-0003",
@@ -46,117 +13,139 @@
     "ar5944521-ugl-k-of-the-white-hand"
    ],
    "started": 1795932788
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0003",
+   "test": "zimone",
+   "opponents": [
+    "ar4616610-raggadragga-goreguts-boss",
+    "ar4663997-ashlen-rose-toski-bearer-of-secrets",
+    "ar5944521-ugl-k-of-the-white-hand"
+   ],
+   "started": 1795933411
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0004",
+   "test": "nelly",
+   "opponents": [
+    "ar11779506-josh-murphy-kuja-genome-sorcerer",
+    "ar3127766-nadaar-selfless-paladin",
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist"
+   ],
+   "started": 1795933812
   }
  ],
- "games_today": 16,
+ "games_today": 36,
  "recent": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0002",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar27936225-tsagan-raider-warlord",
-   "turns": 26,
-   "t": 1795932274
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0002",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar27936225-tsagan-raider-warlord",
-   "turns": 27,
-   "t": 1795932274
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0002",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar27936225-tsagan-raider-warlord",
-   "turns": 32,
-   "t": 1795932274
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0002",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1795932274
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0024",
+   "batch": "zimone-0002",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 39,
-   "t": 1795932476
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 45,
+   "t": 1795933727
   },
   {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0024",
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0002",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "winner": "zimone",
    "turns": 48,
-   "t": 1795932476
+   "t": 1795933727
   },
   {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0024",
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0002",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
-   "turns": 41,
-   "t": 1795932476
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 50,
+   "t": 1795933727
   },
   {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0024",
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0002",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
-   "turns": 50,
-   "t": 1795932476
+   "winner": "o-ar27936225-tsagan-raider-warlord",
+   "turns": 39,
+   "t": 1795933727
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0003",
-   "test": "zurgo",
+   "batch": "tyvar-main-0003",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 37,
-   "t": 1795932788
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0003",
-   "test": "zurgo",
-   "game": 2,
    "winner": "o-ar5944521-ugl-k-of-the-white-hand",
-   "turns": 49,
-   "t": 1795932788
+   "turns": 39,
+   "t": 1795933812
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0003",
-   "test": "zurgo",
+   "batch": "tyvar-main-0003",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4616610-raggadragga-goreguts-boss",
+   "turns": 46,
+   "t": 1795933812
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0003",
+   "test": "tyvar-main",
    "game": 3,
    "winner": "o-ar4663997-ashlen-rose-toski-bearer-of-secrets",
    "turns": 38,
-   "t": 1795932788
+   "t": 1795933812
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0003",
-   "test": "zurgo",
+   "batch": "tyvar-main-0003",
+   "test": "tyvar-main",
    "game": 4,
    "winner": "o-ar4663997-ashlen-rose-toski-bearer-of-secrets",
-   "turns": 53,
-   "t": 1795932788
+   "turns": 49,
+   "t": 1795933812
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0004",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 30,
+   "t": 1795933837
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0004",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 42,
+   "t": 1795933837
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0004",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 30,
+   "t": 1795933837
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0004",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 30,
+   "t": 1795933837
   }
  ]
 }
