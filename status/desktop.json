@@ -1,8 +1,53 @@
 {
  "machine": "desktop",
- "updated": 1795925943,
+ "updated": 1795926628,
  "workers": 4,
- "running": [],
+ "running": [
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0018",
+   "test": "zurgo",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar1827191-grothama-all-devouring",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795926028
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0018",
+   "test": "nelly",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar1827191-grothama-all-devouring",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795926028
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0018",
+   "test": "zimone",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar1827191-grothama-all-devouring",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795926028
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "tyvar-main-0018",
+   "test": "tyvar-main",
+   "opponents": [
+    "cmm-eldrazi-unbound",
+    "ar1827191-grothama-all-devouring",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795926028
+  }
+ ],
  "games_today": 2020,
  "recent": [
   {
