@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795991459,
+ "updated": 1795992084,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0627",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
-    "ar3081449-marchesa-the-black-rose",
-    "ar4036-yennett-cryptic-sovereign"
-   ],
-   "started": 1795991246
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0629",
-   "test": "zurgo",
-   "opponents": [
-    "ar2829718-burakos-party-leader",
-    "ar14414826-hearthhull-the-worldseed",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope"
-   ],
-   "started": 1795991333
-  },
   {
    "job": "standing",
    "batch": "zimone-0629",
@@ -35,90 +13,32 @@
     "ar8500075-josh-lee-kwai-niko-light-of-hope"
    ],
    "started": 1795991398
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0629",
+   "test": "nelly",
+   "opponents": [
+    "ar2829718-burakos-party-leader",
+    "ar14414826-hearthhull-the-worldseed",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
+   ],
+   "started": 1795991639
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0629",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar2829718-burakos-party-leader",
+    "ar14414826-hearthhull-the-worldseed",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
+   ],
+   "started": 1795992023
   }
  ],
- "games_today": 797,
+ "games_today": 805,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0625",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795990980
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0625",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795990980
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0625",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795991248
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0625",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795991248
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0627",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar3081449-marchesa-the-black-rose",
-   "turns": 33,
-   "rounds": 11,
-   "t": 1795991334
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0627",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 43,
-   "rounds": 14,
-   "t": 1795991334
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0627",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar4036-yennett-cryptic-sovereign",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795991334
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0627",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 28,
-   "rounds": 8,
-   "t": 1795991334
-  },
   {
    "job": "standing",
    "batch": "zimone-0627",
@@ -158,6 +78,86 @@
    "turns": 42,
    "rounds": 12,
    "t": 1795991400
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0627",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795991640
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0627",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795991640
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0627",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4036-yennett-cryptic-sovereign",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795991640
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0627",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 49,
+   "rounds": 15,
+   "t": 1795991640
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0629",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 57,
+   "rounds": 15,
+   "t": 1795992024
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0629",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar2829718-burakos-party-leader",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795992024
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0629",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795992024
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0629",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar2829718-burakos-party-leader",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795992024
   }
  ]
 }
