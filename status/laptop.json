@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795966158,
+ "updated": 1795975541,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0593",
-   "test": "tyvar-main",
-   "opponents": [
-    "blc-family-matters",
-    "otc-grand-larceny",
-    "ar1413767-dana-roach-edhre-silumgar-the-drifting-death"
-   ],
-   "started": 1795965008
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0595",
@@ -26,28 +15,8 @@
    "started": 1795965855
   }
  ],
- "games_today": 544,
+ "games_today": 546,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0595",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar15303015-john-indominus-rex-alpha",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795965650
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0595",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar15303015-john-indominus-rex-alpha",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795965650
-  },
   {
    "job": "standing",
    "batch": "zurgo-0595",
@@ -147,6 +116,26 @@
    "turns": 70,
    "rounds": 19,
    "t": 1795965888
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0593",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-blc-family-matters",
+   "turns": 53,
+   "rounds": 14,
+   "t": 1795975538
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0593",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-blc-family-matters",
+   "turns": 43,
+   "rounds": 11,
+   "t": 1795975538
   }
  ]
 }
