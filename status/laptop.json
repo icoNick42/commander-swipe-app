@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795953695,
+ "updated": 1795954347,
  "workers": 3,
  "running": [
   {
@@ -16,17 +16,6 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0573",
-   "test": "zurgo",
-   "opponents": [
-    "ar14709448-the-command-zone-mister-negative",
-    "blc-family-matters",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795953209
-  },
-  {
-   "job": "standing",
    "batch": "zimone-0573",
    "test": "zimone",
    "opponents": [
@@ -35,50 +24,21 @@
     "ar4811209-aragorn-king-of-gondor"
    ],
    "started": 1795953335
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0573",
+   "test": "nelly",
+   "opponents": [
+    "ar14709448-the-command-zone-mister-negative",
+    "blc-family-matters",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795954107
   }
  ],
- "games_today": 356,
+ "games_today": 360,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0569",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 53,
-   "rounds": 15,
-   "t": 1795953166
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0569",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 62,
-   "rounds": 18,
-   "t": 1795953166
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0569",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 50,
-   "rounds": 15,
-   "t": 1795953166
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0569",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795953166
-  },
   {
    "job": "standing",
    "batch": "nelly-0571",
@@ -158,6 +118,46 @@
    "turns": 53,
    "rounds": 16,
    "t": 1795953336
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0573",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-blc-family-matters",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795954108
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0573",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795954108
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0573",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 28,
+   "rounds": 8,
+   "t": 1795954108
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0573",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795954108
   }
  ]
 }
