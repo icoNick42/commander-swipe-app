@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795929621,
+ "updated": 1795930253,
  "workers": 3,
  "running": [
   {
@@ -13,61 +13,10 @@
     "ar6857162-ashlen-rose-felix-five-boots"
    ],
    "started": 1795927802
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0523",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-    "ar5336983-gallia-of-the-endless-dance",
-    "ar1605459-esior-wardwing-familiar"
-   ],
-   "started": 1795929298
   }
  ],
- "games_today": 1685,
+ "games_today": 1689,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0523",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795929120
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0523",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1795929120
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0523",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13922982-matt-morgan-edhr-noctis-heir-apparent",
-   "turns": 60,
-   "rounds": 18,
-   "t": 1795929120
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0523",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795929120
-  },
   {
    "job": "standing",
    "batch": "nelly-0523",
@@ -147,6 +96,46 @@
    "turns": 32,
    "rounds": 9,
    "t": 1795929532
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0523",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 59,
+   "rounds": 20,
+   "t": 1795929652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0523",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar5336983-gallia-of-the-endless-dance",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795929652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0523",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar5336983-gallia-of-the-endless-dance",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795929652
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0523",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5336983-gallia-of-the-endless-dance",
+   "turns": 36,
+   "rounds": 11,
+   "t": 1795929652
   }
  ]
 }
