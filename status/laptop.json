@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795987073,
+ "updated": 1795987709,
  "workers": 3,
  "running": [
   {
@@ -16,109 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0619",
-   "test": "zurgo",
+   "batch": "nelly-0619",
+   "test": "nelly",
    "opponents": [
     "ar4663756-josh-lee-kwai-athreos-god-of-passage",
     "ar5840236-samut-vizier-of-naktamun",
     "ar8086748-kudo-king-among-bears"
    ],
-   "started": 1795986754
+   "started": 1795987226
   },
   {
    "job": "standing",
-   "batch": "zimone-0619",
-   "test": "zimone",
+   "batch": "tyvar-main-0619",
+   "test": "tyvar-main",
    "opponents": [
     "ar4663756-josh-lee-kwai-athreos-god-of-passage",
     "ar5840236-samut-vizier-of-naktamun",
     "ar8086748-kudo-king-among-bears"
    ],
-   "started": 1795986922
+   "started": 1795987439
   }
  ],
- "games_today": 719,
+ "games_today": 727,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0617",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-otc-grand-larceny",
-   "turns": 46,
-   "rounds": 15,
-   "t": 1795985966
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0617",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795985966
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0617",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-blc-peace-offering",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795985966
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0617",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795985966
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0617",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-blc-peace-offering",
-   "turns": 42,
-   "rounds": 11,
-   "t": 1795986756
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0617",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 29,
-   "rounds": 8,
-   "t": 1795986756
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0617",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-otc-grand-larceny",
-   "turns": 47,
-   "rounds": 16,
-   "t": 1795986756
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0617",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795986756
-  },
   {
    "job": "standing",
    "batch": "zimone-0617",
@@ -158,6 +78,86 @@
    "turns": 49,
    "rounds": 13,
    "t": 1795986924
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0619",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar5840236-samut-vizier-of-naktamun",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795987228
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0619",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795987228
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0619",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795987228
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0619",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795987228
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0619",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795987440
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0619",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
+   "turns": 60,
+   "rounds": 17,
+   "t": 1795987440
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0619",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795987440
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0619",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar8086748-kudo-king-among-bears",
+   "turns": 59,
+   "rounds": 20,
+   "t": 1795987440
   }
  ]
 }
