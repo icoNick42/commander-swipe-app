@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795965084,
+ "updated": 1795965728,
  "workers": 4,
  "running": [
   {
@@ -27,136 +27,136 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0834",
+   "batch": "tyvar-main-0836",
    "test": "tyvar-main",
-   "opponents": [
-    "ar4717461-kenessos-priest-of-thassa",
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar4664217-taalia-arcades-the-strategist"
-   ],
-   "started": 1795964769
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0836",
-   "test": "zurgo",
    "opponents": [
     "ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
     "ar8257183-phlage-titan-of-fire-s-fury",
     "ar4753440-anje-falkenrath"
    ],
-   "started": 1795964963
+   "started": 1795965470
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0838",
+   "test": "zurgo",
+   "opponents": [
+    "ar6080611-ayula-queen-among-bears",
+    "ar219863-torbran-thane-of-red-fell",
+    "ar4753440-anje-falkenrath"
+   ],
+   "started": 1795965638
   }
  ],
- "games_today": 864,
+ "games_today": 880,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0830",
-   "test": "tyvar-main",
+   "batch": "zimone-0836",
+   "test": "zimone",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 55,
-   "t": 1795964417
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 53,
+   "t": 1795965331
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0830",
-   "test": "tyvar-main",
+   "batch": "zimone-0836",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
-   "turns": 39,
-   "t": 1795964417
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 52,
+   "t": 1795965331
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0830",
-   "test": "tyvar-main",
+   "batch": "zimone-0836",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 41,
-   "t": 1795964417
+   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "turns": 65,
+   "t": 1795965331
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0830",
-   "test": "tyvar-main",
+   "batch": "zimone-0836",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 51,
-   "t": 1795964417
+   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "turns": 31,
+   "t": 1795965331
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0832",
-   "test": "tyvar-main",
+   "batch": "nelly-0836",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar4046029-be-lakor-the-dark-master",
-   "turns": 42,
-   "t": 1795964769
+   "winner": "o-ar4616632-matt-morgan-edhr-ukkima-stalking-shadow",
+   "turns": 34,
+   "t": 1795965470
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0832",
-   "test": "tyvar-main",
+   "batch": "nelly-0836",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar4046029-be-lakor-the-dark-master",
-   "turns": 25,
-   "t": 1795964769
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 43,
+   "t": 1795965470
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0832",
-   "test": "tyvar-main",
+   "batch": "nelly-0836",
+   "test": "nelly",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 37,
-   "t": 1795964769
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795965470
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0832",
-   "test": "tyvar-main",
+   "batch": "nelly-0836",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar4046029-be-lakor-the-dark-master",
-   "turns": 37,
-   "t": 1795964769
+   "winner": "nelly",
+   "turns": 44,
+   "t": 1795965470
   },
   {
    "job": "standing",
-   "batch": "zurgo-0834",
+   "batch": "zurgo-0836",
    "test": "zurgo",
    "game": 1,
    "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 86,
-   "t": 1795964963
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0834",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 54,
-   "t": 1795964963
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0834",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
    "turns": 62,
-   "t": 1795964963
+   "t": 1795965638
   },
   {
    "job": "standing",
-   "batch": "zurgo-0834",
+   "batch": "zurgo-0836",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 61,
+   "t": 1795965638
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0836",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 62,
+   "t": 1795965638
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0836",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 75,
-   "t": 1795964963
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 45,
+   "t": 1795965638
   }
  ]
 }
