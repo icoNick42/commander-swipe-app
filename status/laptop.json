@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795922071,
+ "updated": 1795922702,
  "workers": 3,
- "running": [],
- "games_today": 1549,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0509",
+   "test": "zurgo",
+   "opponents": [
+    "ar24359371-inga-and-esika",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "ar13557489-zidane-tantalus-thief"
+   ],
+   "started": 1795922403
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0509",
+   "test": "zimone",
+   "opponents": [
+    "ar24359371-inga-and-esika",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "ar13557489-zidane-tantalus-thief"
+   ],
+   "started": 1795922449
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0509",
+   "test": "nelly",
+   "opponents": [
+    "ar24359371-inga-and-esika",
+    "ar14687174-oskar-rubbish-reclaimer",
+    "ar13557489-zidane-tantalus-thief"
+   ],
+   "started": 1795922461
+  }
+ ],
+ "games_today": 1565,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0505",
+   "batch": "nelly-0507",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar10043369-rachel-weeks-disa-the-restless",
-   "turns": 44,
+   "winner": "nelly",
+   "turns": 39,
    "rounds": 12,
-   "t": 1795921266
+   "t": 1795922404
   },
   {
    "job": "standing",
-   "batch": "nelly-0505",
+   "batch": "nelly-0507",
    "test": "nelly",
    "game": 2,
-   "winner": "o-blc-peace-offering",
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 42,
+   "rounds": 14,
+   "t": 1795922404
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0507",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795922404
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0507",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795922404
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0507",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795922450
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0507",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
+   "turns": 34,
+   "rounds": 11,
+   "t": 1795922450
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0507",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-afc-draconic-rage",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795922450
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0507",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-afc-draconic-rage",
+   "turns": 29,
+   "rounds": 9,
+   "t": 1795922450
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0507",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-afc-draconic-rage",
    "turns": 50,
    "rounds": 14,
-   "t": 1795921266
+   "t": 1795922462
   },
   {
    "job": "standing",
-   "batch": "nelly-0505",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795921266
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0505",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 30,
-   "rounds": 8,
-   "t": 1795921266
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0505",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-blc-peace-offering",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795921732
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0505",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-blc-peace-offering",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795921732
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0505",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-blc-peace-offering",
-   "turns": 61,
-   "rounds": 18,
-   "t": 1795921732
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0505",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795921732
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0505",
+   "batch": "zimone-0507",
    "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
+   "game": 2,
+   "winner": "o-ar4663862-ladee-danger-ezuri-claw-of-progress",
    "turns": 45,
    "rounds": 13,
-   "t": 1795922044
+   "t": 1795922462
   },
   {
    "job": "standing",
-   "batch": "zimone-0505",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795922044
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0505",
+   "batch": "zimone-0507",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar10043369-rachel-weeks-disa-the-restless",
-   "turns": 50,
-   "rounds": 15,
-   "t": 1795922044
+   "winner": "o-afc-draconic-rage",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795922462
   },
   {
    "job": "standing",
-   "batch": "zimone-0505",
+   "batch": "zimone-0507",
    "test": "zimone",
    "game": 4,
-   "winner": "o-blc-peace-offering",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795922044
+   "winner": "zimone",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795922462
   }
  ]
 }
