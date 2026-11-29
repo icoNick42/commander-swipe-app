@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795995690,
+ "updated": 1795995799,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0938",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
-    "cmm-sliver-swarm",
-    "dsc-death-toll"
-   ],
-   "started": 1795994368
-  }
- ],
- "games_today": 1713,
+ "running": [],
+ "games_today": 1717,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0938",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-dsc-death-toll",
-   "turns": 60,
-   "t": 1795995023
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0938",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-dsc-death-toll",
-   "turns": 43,
-   "t": 1795995023
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0938",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-dsc-death-toll",
-   "turns": 41,
-   "t": 1795995023
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0938",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-cmm-sliver-swarm",
-   "turns": 53,
-   "t": 1795995023
-  },
   {
    "job": "standing",
    "batch": "zimone-0940",
@@ -124,6 +76,42 @@
    "winner": "o-cmm-enduring-enchantments",
    "turns": 40,
    "t": 1795995270
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0938",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 49,
+   "t": 1795995799
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0938",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-dsc-death-toll",
+   "turns": 46,
+   "t": 1795995799
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0938",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 49,
+   "t": 1795995799
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0938",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-dsc-death-toll",
+   "turns": 40,
+   "t": 1795995799
   }
  ]
 }
