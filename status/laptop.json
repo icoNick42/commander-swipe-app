@@ -1,163 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1795988955,
+ "updated": 1795989390,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 763,
+ "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0621",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar2713146-dromoka-the-eternal",
-    "dsc-death-toll",
-    "ar24659968-the-command-zone-the-great-goblin"
-   ],
-   "started": 1795988812
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0623",
-   "test": "zurgo",
-   "opponents": [
-    "cmr-arm-for-battle",
-    "ar12217122-sensational-spider-man",
-    "ar7126846-andrew-arna-kenner-d-skycaptain"
-   ],
-   "started": 1795988829
+   "batch": "zimone-0623",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar12217122-sensational-spider-man",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795989212
   },
   {
    "job": "standing",
    "batch": "zimone-0623",
    "test": "zimone",
-   "opponents": [
-    "cmr-arm-for-battle",
-    "ar12217122-sensational-spider-man",
-    "ar7126846-andrew-arna-kenner-d-skycaptain"
-   ],
-   "started": 1795988865
-  }
- ],
- "games_today": 751,
- "recent": [
+   "game": 2,
+   "winner": "zimone",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795989212
+  },
   {
    "job": "standing",
-   "batch": "zimone-0621",
+   "batch": "zimone-0623",
    "test": "zimone",
+   "game": 3,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 50,
+   "rounds": 17,
+   "t": 1795989212
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0623",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795989212
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0621",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar2713146-dromoka-the-eternal",
    "turns": 35,
    "rounds": 11,
-   "t": 1795988814
+   "t": 1795989222
   },
   {
    "job": "standing",
-   "batch": "zimone-0621",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795988814
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0621",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-dsc-death-toll",
-   "turns": 34,
-   "rounds": 11,
-   "t": 1795988814
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0621",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795988814
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0621",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-dsc-death-toll",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795988830
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0621",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795988830
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0621",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 34,
-   "rounds": 11,
-   "t": 1795988830
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0621",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795988830
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0617",
+   "batch": "tyvar-main-0621",
    "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-otc-grand-larceny",
-   "turns": 44,
+   "game": 2,
+   "winner": "o-dsc-death-toll",
+   "turns": 58,
+   "rounds": 19,
+   "t": 1795989222
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0621",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar2713146-dromoka-the-eternal",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795989222
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0621",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
+   "turns": 48,
    "rounds": 13,
-   "t": 1795988866
+   "t": 1795989222
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0617",
-   "test": "tyvar-main",
+   "batch": "zurgo-0623",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795989390
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0623",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 57,
-   "rounds": 15,
-   "t": 1795988866
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 65,
+   "rounds": 19,
+   "t": 1795989390
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0617",
-   "test": "tyvar-main",
+   "batch": "zurgo-0623",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 55,
-   "rounds": 16,
-   "t": 1795988866
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795989390
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0617",
-   "test": "tyvar-main",
+   "batch": "zurgo-0623",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 60,
-   "rounds": 15,
-   "t": 1795988866
+   "winner": "o-ar12217122-sensational-spider-man",
+   "turns": 53,
+   "rounds": 16,
+   "t": 1795989390
   }
  ]
 }
