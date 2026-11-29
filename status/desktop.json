@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795935144,
+ "updated": 1795935286,
  "workers": 4,
- "running": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0003",
-   "test": "zimone",
-   "opponents": [
-    "ar4616610-raggadragga-goreguts-boss",
-    "ar4663997-ashlen-rose-toski-bearer-of-secrets",
-    "ar5944521-ugl-k-of-the-white-hand"
-   ],
-   "started": 1795933411
-  }
- ],
- "games_today": 52,
+ "running": [],
+ "games_today": 56,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0004",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
-   "turns": 30,
-   "t": 1795934093
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0004",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 55,
-   "t": 1795934093
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0004",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar3127766-nadaar-selfless-paladin",
-   "turns": 38,
-   "t": 1795934093
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0004",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 54,
-   "t": 1795934093
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "nelly-0003",
@@ -124,6 +76,42 @@
    "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
    "turns": 39,
    "t": 1795934265
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0003",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar4663997-ashlen-rose-toski-bearer-of-secrets",
+   "turns": 52,
+   "t": 1795935286
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0003",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 45,
+   "t": 1795935286
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0003",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4616610-raggadragga-goreguts-boss",
+   "turns": 38,
+   "t": 1795935286
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0003",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4663997-ashlen-rose-toski-bearer-of-secrets",
+   "turns": 63,
+   "t": 1795935286
   }
  ]
 }
