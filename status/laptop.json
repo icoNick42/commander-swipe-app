@@ -1,163 +1,152 @@
 {
  "machine": "laptop",
- "updated": 1795947069,
+ "updated": 1795947720,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0553",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar7340540-riku-of-many-paths",
-    "ar7754646-olivia-hazel-of-the-rootbloom"
-   ],
-   "started": 1795944682
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0557",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar6384788-feather-the-redeemed",
-    "ar10043421-rachel-weeks-shilgengar-sire-of-famine",
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
-   ],
-   "started": 1795946600
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0559",
-   "test": "zurgo",
+   "batch": "nelly-0559",
+   "test": "nelly",
    "opponents": [
     "fdc-calling-all-angels",
     "ar13854904-the-wandering-minstrel",
     "ar4717461-kenessos-priest-of-thassa"
    ],
-   "started": 1795946769
+   "started": 1795947147
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0559",
+   "test": "tyvar-main",
+   "opponents": [
+    "fdc-calling-all-angels",
+    "ar13854904-the-wandering-minstrel",
+    "ar4717461-kenessos-priest-of-thassa"
+   ],
+   "started": 1795947628
   }
  ],
- "games_today": 240,
+ "games_today": 256,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0557",
-   "test": "zurgo",
+   "batch": "tyvar-main-0553",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795946466
+   "winner": "tyvar-main",
+   "turns": 63,
+   "rounds": 16,
+   "t": 1795947148
   },
   {
    "job": "standing",
-   "batch": "zurgo-0557",
-   "test": "zurgo",
+   "batch": "tyvar-main-0553",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
+   "turns": 70,
+   "rounds": 24,
+   "t": 1795947148
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0553",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar7754646-olivia-hazel-of-the-rootbloom",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795947148
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0553",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 52,
+   "rounds": 16,
+   "t": 1795947148
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0557",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795947630
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0557",
+   "test": "tyvar-main",
    "game": 2,
    "winner": "o-ar10043421-rachel-weeks-shilgengar-sire-of-famine",
-   "turns": 40,
+   "turns": 47,
    "rounds": 13,
-   "t": 1795946466
+   "t": 1795947630
   },
   {
    "job": "standing",
-   "batch": "zurgo-0557",
-   "test": "zurgo",
+   "batch": "tyvar-main-0557",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar10043421-rachel-weeks-shilgengar-sire-of-famine",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795946466
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0557",
-   "test": "zurgo",
-   "game": 4,
    "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 49,
-   "rounds": 13,
-   "t": 1795946466
+   "turns": 61,
+   "rounds": 17,
+   "t": 1795947630
   },
   {
    "job": "standing",
-   "batch": "zimone-0557",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6384788-feather-the-redeemed",
+   "batch": "tyvar-main-0557",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar10043421-rachel-weeks-shilgengar-sire-of-famine",
    "turns": 32,
    "rounds": 9,
-   "t": 1795946602
+   "t": 1795947630
   },
   {
    "job": "standing",
-   "batch": "zimone-0557",
+   "batch": "zimone-0559",
    "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 57,
-   "rounds": 17,
-   "t": 1795946602
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0557",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 40,
-   "rounds": 12,
-   "t": 1795946602
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0557",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795946602
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0557",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar10043421-rachel-weeks-shilgengar-sire-of-famine",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795946770
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 58,
+   "rounds": 16,
+   "t": 1795947692
   },
   {
    "job": "standing",
-   "batch": "nelly-0557",
-   "test": "nelly",
+   "batch": "zimone-0559",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar10043421-rachel-weeks-shilgengar-sire-of-famine",
-   "turns": 46,
-   "rounds": 14,
-   "t": 1795946770
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0557",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 48,
+   "winner": "o-fdc-calling-all-angels",
+   "turns": 52,
    "rounds": 15,
-   "t": 1795946770
+   "t": 1795947692
   },
   {
    "job": "standing",
-   "batch": "nelly-0557",
-   "test": "nelly",
+   "batch": "zimone-0559",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4717461-kenessos-priest-of-thassa",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795947692
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0559",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795946770
+   "winner": "zimone",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795947692
   }
  ]
 }
