@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795946957,
+ "updated": 1795946995,
  "workers": 4,
- "running": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0024",
-   "test": "zimone",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar13631413-the-command-zone-chatterfang-squirrel-general",
-    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
-   ],
-   "started": 1795946189
-  }
- ],
- "games_today": 372,
+ "running": [],
+ "games_today": 376,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 56,
-   "t": 1795946479
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 52,
-   "t": 1795946479
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 44,
-   "t": 1795946479
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 44,
-   "t": 1795946479
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "zurgo-0024",
@@ -124,6 +76,42 @@
    "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
    "turns": 44,
    "t": 1795946747
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0024",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 39,
+   "t": 1795946971
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0024",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 41,
+   "t": 1795946971
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0024",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 38,
+   "t": 1795946971
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0024",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 69,
+   "t": 1795946971
   }
  ]
 }
