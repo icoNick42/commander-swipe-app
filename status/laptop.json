@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795953041,
+ "updated": 1795953695,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "nelly-0569",
-   "test": "nelly",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar20846381-kess-dissident-mage",
-    "brc-urza-s-iron-alliance"
-   ],
-   "started": 1795952422
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0571",
-   "test": "zimone",
+   "batch": "tyvar-main-0571",
+   "test": "tyvar-main",
    "opponents": [
     "tdc-abzan-armor",
     "ar27394663-mr-foxglove",
     "ar8092178-neriv-crackling-vanguard"
    ],
-   "started": 1795952668
+   "started": 1795953164
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0573",
+   "test": "zurgo",
+   "opponents": [
+    "ar14709448-the-command-zone-mister-negative",
+    "blc-family-matters",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795953209
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0573",
+   "test": "zimone",
+   "opponents": [
+    "ar14709448-the-command-zone-mister-negative",
+    "blc-family-matters",
+    "ar4811209-aragorn-king-of-gondor"
+   ],
+   "started": 1795953335
+  }
+ ],
+ "games_today": 356,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0569",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 53,
+   "rounds": 15,
+   "t": 1795953166
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0569",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 62,
+   "rounds": 18,
+   "t": 1795953166
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0569",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795953166
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0569",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795953166
   },
   {
    "job": "standing",
    "batch": "nelly-0571",
    "test": "nelly",
-   "opponents": [
-    "tdc-abzan-armor",
-    "ar27394663-mr-foxglove",
-    "ar8092178-neriv-crackling-vanguard"
-   ],
-   "started": 1795952710
-  }
- ],
- "games_today": 344,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0569",
-   "test": "zurgo",
    "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795952374
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0569",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 66,
-   "rounds": 18,
-   "t": 1795952374
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0569",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar20846381-kess-dissident-mage",
-   "turns": 86,
-   "rounds": 31,
-   "t": 1795952374
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0569",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795952374
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0569",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1795952670
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0569",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795952670
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0569",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 30,
+   "winner": "nelly",
+   "turns": 26,
    "rounds": 8,
-   "t": 1795952670
+   "t": 1795953210
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0569",
-   "test": "tyvar-main",
+   "batch": "nelly-0571",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795953210
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0571",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 56,
+   "rounds": 19,
+   "t": 1795953210
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0571",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-brc-urza-s-iron-alliance",
-   "turns": 40,
+   "winner": "nelly",
+   "turns": 41,
    "rounds": 11,
-   "t": 1795952670
+   "t": 1795953210
   },
   {
    "job": "standing",
-   "batch": "zurgo-0571",
-   "test": "zurgo",
+   "batch": "zimone-0571",
+   "test": "zimone",
    "game": 1,
    "winner": "o-ar27394663-mr-foxglove",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795952712
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795953336
   },
   {
    "job": "standing",
-   "batch": "zurgo-0571",
-   "test": "zurgo",
+   "batch": "zimone-0571",
+   "test": "zimone",
    "game": 2,
    "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795952712
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795953336
   },
   {
    "job": "standing",
-   "batch": "zurgo-0571",
-   "test": "zurgo",
+   "batch": "zimone-0571",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 52,
-   "rounds": 15,
-   "t": 1795952712
+   "winner": "o-tdc-abzan-armor",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795953336
   },
   {
    "job": "standing",
-   "batch": "zurgo-0571",
-   "test": "zurgo",
+   "batch": "zimone-0571",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 62,
-   "rounds": 19,
-   "t": 1795952712
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 53,
+   "rounds": 16,
+   "t": 1795953336
   }
  ]
 }
