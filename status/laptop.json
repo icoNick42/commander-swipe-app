@@ -1,62 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795952088,
+ "updated": 1795952373,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0569",
-   "test": "zurgo",
-   "opponents": [
-    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
-    "ar20846381-kess-dissident-mage",
-    "brc-urza-s-iron-alliance"
-   ],
-   "started": 1795950992
-  }
- ],
- "games_today": 332,
+ "running": [],
+ "games_today": 336,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0567",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-otc-desert-bloom",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795951674
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0567",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-otc-desert-bloom",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795951674
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0567",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar15902498-the-command-zone-spider-man-2099",
-   "turns": 56,
-   "rounds": 16,
-   "t": 1795951674
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0567",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar8243987-joey-schultz-edh-skoa-embermage",
-   "turns": 36,
-   "rounds": 11,
-   "t": 1795951674
-  },
   {
    "job": "standing",
    "batch": "nelly-0567",
@@ -136,6 +84,46 @@
    "turns": 47,
    "rounds": 13,
    "t": 1795952028
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0569",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795952374
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0569",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 66,
+   "rounds": 18,
+   "t": 1795952374
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0569",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar20846381-kess-dissident-mage",
+   "turns": 86,
+   "rounds": 31,
+   "t": 1795952374
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0569",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-brc-urza-s-iron-alliance",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795952374
   }
  ]
 }
