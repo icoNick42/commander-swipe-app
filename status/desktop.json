@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795986999,
+ "updated": 1795987644,
  "workers": 4,
  "running": [
   {
@@ -16,147 +16,136 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0912",
+   "batch": "zimone-0916",
+   "test": "zimone",
+   "opponents": [
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+    "ar17249885-witch-king-of-angmar",
+    "ar8127150-edward-kenway"
+   ],
+   "started": 1795987573
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0916",
    "test": "nelly",
    "opponents": [
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
-    "ar3997-dana-roach-edhre-isperia-supreme-judge",
-    "sld-20-ways-to-win"
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+    "ar17249885-witch-king-of-angmar",
+    "ar8127150-edward-kenway"
    ],
-   "started": 1795986635
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0912",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
-    "ar3997-dana-roach-edhre-isperia-supreme-judge",
-    "sld-20-ways-to-win"
-   ],
-   "started": 1795986751
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0914",
-   "test": "zurgo",
-   "opponents": [
-    "c20-arcane-maelstrom",
-    "ar13904462-matt-morgan-edhr-squall-seed-mercenary",
-    "ar14729702-inspirit-flagship-vessel"
-   ],
-   "started": 1795986908
+   "started": 1795987607
   }
  ],
- "games_today": 1485,
+ "games_today": 1513,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0910",
+   "batch": "zimone-0914",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 49,
-   "t": 1795986635
+   "winner": "o-c20-arcane-maelstrom",
+   "turns": 34,
+   "t": 1795987573
   },
   {
    "job": "standing",
-   "batch": "zimone-0910",
+   "batch": "zimone-0914",
    "test": "zimone",
    "game": 2,
    "winner": "zimone",
-   "turns": 52,
-   "t": 1795986635
+   "turns": 55,
+   "t": 1795987573
   },
   {
    "job": "standing",
-   "batch": "zimone-0910",
+   "batch": "zimone-0914",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 34,
-   "t": 1795986635
+   "winner": "o-c20-arcane-maelstrom",
+   "turns": 57,
+   "t": 1795987573
   },
   {
    "job": "standing",
-   "batch": "zimone-0910",
+   "batch": "zimone-0914",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 61,
-   "t": 1795986635
+   "winner": "zimone",
+   "turns": 63,
+   "t": 1795987573
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0904",
+   "batch": "tyvar-main-0914",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 64,
-   "t": 1795986751
+   "winner": "tyvar-main",
+   "turns": 54,
+   "t": 1795987607
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0904",
+   "batch": "tyvar-main-0914",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 44,
-   "t": 1795986751
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0904",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "winner": "o-ar13904462-matt-morgan-edhr-squall-seed-mercenary",
    "turns": 56,
-   "t": 1795986751
+   "t": 1795987607
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0904",
+   "batch": "tyvar-main-0914",
    "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 34,
-   "t": 1795986751
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0912",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-sld-20-ways-to-win",
-   "turns": 44,
-   "t": 1795986908
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0912",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar3997-dana-roach-edhre-isperia-supreme-judge",
+   "game": 3,
+   "winner": "o-ar14729702-inspirit-flagship-vessel",
    "turns": 51,
-   "t": 1795986908
+   "t": 1795987607
   },
   {
    "job": "standing",
-   "batch": "zimone-0912",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-sld-20-ways-to-win",
-   "turns": 56,
-   "t": 1795986908
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0912",
-   "test": "zimone",
+   "batch": "tyvar-main-0914",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 39,
-   "t": 1795986908
+   "winner": "o-ar14729702-inspirit-flagship-vessel",
+   "turns": 44,
+   "t": 1795987607
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0916",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 46,
+   "t": 1795987614
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0916",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 32,
+   "t": 1795987614
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0916",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar8127150-edward-kenway",
+   "turns": 67,
+   "t": 1795987614
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0916",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar17249885-witch-king-of-angmar",
+   "turns": 42,
+   "t": 1795987614
   }
  ]
 }
