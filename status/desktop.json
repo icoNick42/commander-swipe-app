@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795987791,
+ "updated": 1795988450,
  "workers": 4,
- "running": [],
- "games_today": 1525,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0918",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar13074677-cid-timeless-artificer",
+    "ar27394663-mr-foxglove",
+    "ar4749224-jacob-sauron-the-dark-lord"
+   ],
+   "started": 1795988064
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0920",
+   "test": "zimone",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar4616610-raggadragga-goreguts-boss",
+    "ar20271194-danny-zimone-infinite-analyst"
+   ],
+   "started": 1795988193
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0920",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar8555972-amalia-benavides-aguirre",
+    "ar4616610-raggadragga-goreguts-boss",
+    "ar20271194-danny-zimone-infinite-analyst"
+   ],
+   "started": 1795988357
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0922",
+   "test": "zurgo",
+   "opponents": [
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor"
+   ],
+   "started": 1795988419
+  }
+ ],
+ "games_today": 1549,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0916",
-   "test": "nelly",
+   "batch": "zurgo-0918",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar8127150-edward-kenway",
-   "turns": 37,
-   "t": 1795987723
+   "winner": "o-ar27394663-mr-foxglove",
+   "turns": 61,
+   "t": 1795988239
   },
   {
    "job": "standing",
-   "batch": "nelly-0916",
-   "test": "nelly",
+   "batch": "zurgo-0918",
+   "test": "zurgo",
    "game": 2,
-   "winner": "nelly",
-   "turns": 28,
-   "t": 1795987723
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0916",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 38,
-   "t": 1795987723
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0916",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 37,
-   "t": 1795987723
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0916",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar17249885-witch-king-of-angmar",
-   "turns": 41,
-   "t": 1795987761
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0916",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar8127150-edward-kenway",
+   "winner": "o-ar13074677-cid-timeless-artificer",
    "turns": 46,
-   "t": 1795987761
+   "t": 1795988239
   },
   {
    "job": "standing",
-   "batch": "zimone-0916",
-   "test": "zimone",
+   "batch": "zurgo-0918",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar17249885-witch-king-of-angmar",
-   "turns": 40,
-   "t": 1795987761
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 44,
+   "t": 1795988239
   },
   {
    "job": "standing",
-   "batch": "zimone-0916",
-   "test": "zimone",
+   "batch": "zurgo-0918",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar17249885-witch-king-of-angmar",
+   "winner": "o-ar27394663-mr-foxglove",
    "turns": 42,
-   "t": 1795987761
+   "t": 1795988239
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0910",
-   "test": "tyvar-main",
+   "batch": "zurgo-0920",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 52,
-   "t": 1795987778
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 55,
+   "t": 1795988357
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0910",
-   "test": "tyvar-main",
+   "batch": "zurgo-0920",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 51,
-   "t": 1795987778
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 58,
+   "t": 1795988357
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0910",
-   "test": "tyvar-main",
+   "batch": "zurgo-0920",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
-   "turns": 45,
-   "t": 1795987778
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 49,
+   "t": 1795988357
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0910",
-   "test": "tyvar-main",
+   "batch": "zurgo-0920",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "winner": "o-ar4616610-raggadragga-goreguts-boss",
+   "turns": 41,
+   "t": 1795988357
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0920",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar4616610-raggadragga-goreguts-boss",
+   "turns": 45,
+   "t": 1795988419
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0920",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 42,
+   "t": 1795988419
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0920",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
    "turns": 52,
-   "t": 1795987778
+   "t": 1795988419
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0920",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 34,
+   "t": 1795988419
   }
  ]
 }
