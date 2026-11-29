@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795961122,
+ "updated": 1795961786,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0581",
+   "batch": "tyvar-main-0585",
    "test": "tyvar-main",
    "opponents": [
-    "ar8376777-jimmy-wong-zimone-mystery-unraveler",
-    "afc-aura-of-courage",
-    "otc-desert-bloom"
+    "ar5944521-ugl-k-of-the-white-hand",
+    "sld-20-ways-to-win",
+    "ar17441936-jimmy-wong-bre-of-clan-stoutarm"
    ],
-   "started": 1795959193
+   "started": 1795961391
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0587",
+   "test": "zurgo",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar6541017-ashlen-rose-admiral-brass-unsinkable",
+    "ar5485783-voxy-pantlaza-sun-favored"
+   ],
+   "started": 1795961422
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0587",
+   "test": "zimone",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar6541017-ashlen-rose-admiral-brass-unsinkable",
+    "ar5485783-voxy-pantlaza-sun-favored"
+   ],
+   "started": 1795961724
+  }
+ ],
+ "games_today": 468,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0585",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-sld-20-ways-to-win",
+   "turns": 36,
+   "rounds": 9,
+   "t": 1795961392
   },
   {
    "job": "standing",
    "batch": "zurgo-0585",
    "test": "zurgo",
-   "opponents": [
-    "ar5944521-ugl-k-of-the-white-hand",
-    "sld-20-ways-to-win",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm"
-   ],
-   "started": 1795960996
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0585",
-   "test": "zimone",
-   "opponents": [
-    "ar5944521-ugl-k-of-the-white-hand",
-    "sld-20-ways-to-win",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm"
-   ],
-   "started": 1795961031
-  }
- ],
- "games_today": 452,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0583",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 31,
-   "rounds": 8,
-   "t": 1795960788
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0583",
-   "test": "nelly",
    "game": 2,
-   "winner": "nelly",
-   "turns": 27,
-   "rounds": 8,
-   "t": 1795960788
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0583",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 27,
-   "rounds": 8,
-   "t": 1795960788
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0583",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4616610-raggadragga-goreguts-boss",
-   "turns": 51,
-   "rounds": 14,
-   "t": 1795960788
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0581",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 81,
+   "winner": "o-sld-20-ways-to-win",
+   "turns": 69,
    "rounds": 22,
-   "t": 1795960998
+   "t": 1795961392
   },
   {
    "job": "standing",
-   "batch": "zimone-0581",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-otc-desert-bloom",
-   "turns": 61,
-   "rounds": 16,
-   "t": 1795960998
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0581",
-   "test": "zimone",
+   "batch": "zurgo-0585",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-afc-aura-of-courage",
-   "turns": 52,
-   "rounds": 15,
-   "t": 1795960998
+   "winner": "zurgo",
+   "turns": 48,
+   "rounds": 14,
+   "t": 1795961392
   },
   {
    "job": "standing",
-   "batch": "zimone-0581",
-   "test": "zimone",
+   "batch": "zurgo-0585",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-otc-desert-bloom",
-   "turns": 62,
-   "rounds": 16,
-   "t": 1795960998
+   "winner": "zurgo",
+   "turns": 58,
+   "rounds": 17,
+   "t": 1795961392
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0583",
+   "batch": "tyvar-main-0581",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar4616610-raggadragga-goreguts-boss",
-   "turns": 49,
-   "rounds": 15,
-   "t": 1795961032
+   "winner": "tyvar-main",
+   "turns": 59,
+   "rounds": 17,
+   "t": 1795961424
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0583",
+   "batch": "tyvar-main-0581",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar4616610-raggadragga-goreguts-boss",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795961032
+   "winner": "o-afc-aura-of-courage",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795961424
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0583",
+   "batch": "tyvar-main-0581",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar8469452-akul-the-unrepentant",
-   "turns": 56,
-   "rounds": 15,
-   "t": 1795961032
+   "winner": "o-ar8376777-jimmy-wong-zimone-mystery-unraveler",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795961424
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0583",
+   "batch": "tyvar-main-0581",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
-   "turns": 26,
-   "rounds": 8,
-   "t": 1795961032
+   "winner": "o-otc-desert-bloom",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795961424
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0585",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 20,
+   "rounds": 7,
+   "t": 1795961726
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0585",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-sld-20-ways-to-win",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795961726
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0585",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795961726
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0585",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795961726
   }
  ]
 }
