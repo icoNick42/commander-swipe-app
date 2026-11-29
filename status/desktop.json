@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795956137,
+ "updated": 1795956800,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0802",
-   "test": "zurgo",
-   "opponents": [
-    "ar5801783-kutzil-malamet-exemplar",
-    "ar11346749-zinnia-valley-s-voice",
-    "ar4046029-be-lakor-the-dark-master"
-   ],
-   "started": 1795955369
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0802",
-   "test": "nelly",
-   "opponents": [
-    "ar5801783-kutzil-malamet-exemplar",
-    "ar11346749-zinnia-valley-s-voice",
-    "ar4046029-be-lakor-the-dark-master"
-   ],
-   "started": 1795955659
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0802",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0804",
-   "test": "zurgo",
+   "batch": "tyvar-main-0804",
+   "test": "tyvar-main",
    "opponents": [
     "ar16113205-anti-venom-horrifying-healer",
     "cmr-arm-for-battle",
     "ar10718169-zoraline-cosmos-caller"
    ],
-   "started": 1795956017
+   "started": 1795956495
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0806",
+   "test": "zimone",
+   "opponents": [
+    "ar17183253-iroh-tea-master",
+    "afc-draconic-rage",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general"
+   ],
+   "started": 1795956723
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0806",
+   "test": "nelly",
+   "opponents": [
+    "ar17183253-iroh-tea-master",
+    "afc-draconic-rage",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general"
+   ],
+   "started": 1795956770
   }
  ],
- "games_today": 608,
+ "games_today": 632,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0796",
-   "test": "tyvar-main",
+   "batch": "nelly-0804",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 49,
-   "t": 1795955659
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 32,
+   "t": 1795956509
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0796",
-   "test": "tyvar-main",
+   "batch": "nelly-0804",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 60,
-   "t": 1795955659
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 45,
+   "t": 1795956509
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0796",
-   "test": "tyvar-main",
+   "batch": "nelly-0804",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 57,
-   "t": 1795955659
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 54,
+   "t": 1795956509
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0796",
-   "test": "tyvar-main",
+   "batch": "nelly-0804",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-cmm-eldrazi-unbound",
-   "turns": 37,
-   "t": 1795955659
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 46,
+   "t": 1795956509
   },
   {
    "job": "standing",
-   "batch": "zurgo-0798",
+   "batch": "zurgo-0806",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-   "turns": 52,
-   "t": 1795955905
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0798",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 50,
-   "t": 1795955905
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0798",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 50,
-   "t": 1795955905
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0798",
-   "test": "zurgo",
-   "game": 4,
    "winner": "zurgo",
-   "turns": 53,
-   "t": 1795955905
+   "turns": 38,
+   "t": 1795956723
   },
   {
    "job": "standing",
-   "batch": "zimone-0802",
-   "test": "zimone",
+   "batch": "zurgo-0806",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
+   "turns": 53,
+   "t": 1795956723
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0806",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
+   "turns": 41,
+   "t": 1795956723
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0806",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
+   "turns": 48,
+   "t": 1795956723
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0802",
+   "test": "nelly",
    "game": 1,
    "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 35,
-   "t": 1795956017
+   "turns": 45,
+   "t": 1795956770
   },
   {
    "job": "standing",
-   "batch": "zimone-0802",
-   "test": "zimone",
+   "batch": "nelly-0802",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar4046029-be-lakor-the-dark-master",
-   "turns": 40,
-   "t": 1795956017
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 37,
+   "t": 1795956770
   },
   {
    "job": "standing",
-   "batch": "zimone-0802",
-   "test": "zimone",
+   "batch": "nelly-0802",
+   "test": "nelly",
    "game": 3,
    "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 34,
-   "t": 1795956017
+   "turns": 41,
+   "t": 1795956770
   },
   {
    "job": "standing",
-   "batch": "zimone-0802",
-   "test": "zimone",
+   "batch": "nelly-0802",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar11346749-zinnia-valley-s-voice",
-   "turns": 40,
-   "t": 1795956017
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 42,
+   "t": 1795956770
   }
  ]
 }
