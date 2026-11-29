@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795938944,
+ "updated": 1795939573,
  "workers": 3,
- "running": [],
- "games_today": 120,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0545",
+   "test": "zurgo",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "ar13854904-the-wandering-minstrel",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+   ],
+   "started": 1795939148
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0545",
+   "test": "zimone",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "ar13854904-the-wandering-minstrel",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+   ],
+   "started": 1795939208
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0545",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "ar13854904-the-wandering-minstrel",
+    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+   ],
+   "started": 1795939543
+  }
+ ],
+ "games_today": 140,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0541",
-   "test": "tyvar-main",
+   "batch": "zurgo-0543",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar6749805-damen-ranar-the-ever-watchful",
-   "turns": 61,
-   "rounds": 17,
-   "t": 1795938766
+   "winner": "zurgo",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795939210
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0541",
-   "test": "tyvar-main",
+   "batch": "zurgo-0543",
+   "test": "zurgo",
    "game": 2,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795938766
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0541",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 51,
-   "rounds": 16,
-   "t": 1795938766
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0541",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6749805-damen-ranar-the-ever-watchful",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795938766
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0539",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
-   "turns": 51,
+   "winner": "o-ar6728202-marvo-deep-operative",
+   "turns": 54,
    "rounds": 15,
-   "t": 1795938862
+   "t": 1795939210
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0539",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 60,
-   "rounds": 16,
-   "t": 1795938862
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0539",
-   "test": "tyvar-main",
+   "batch": "zurgo-0543",
+   "test": "zurgo",
    "game": 3,
-   "winner": "o-blc-peace-offering",
-   "turns": 52,
-   "rounds": 18,
-   "t": 1795938862
+   "winner": "zurgo",
+   "turns": 28,
+   "rounds": 8,
+   "t": 1795939210
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0539",
-   "test": "tyvar-main",
+   "batch": "zurgo-0543",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
-   "turns": 55,
-   "rounds": 17,
-   "t": 1795938862
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0541",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6749805-damen-ranar-the-ever-watchful",
-   "turns": 59,
-   "rounds": 22,
-   "t": 1795938934
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0541",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 67,
-   "rounds": 18,
-   "t": 1795938934
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0541",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar6749805-damen-ranar-the-ever-watchful",
-   "turns": 41,
+   "winner": "o-ar6728202-marvo-deep-operative",
+   "turns": 38,
    "rounds": 11,
-   "t": 1795938934
+   "t": 1795939210
   },
   {
    "job": "standing",
-   "batch": "zimone-0541",
-   "test": "zimone",
+   "batch": "tyvar-main-0543",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6728202-marvo-deep-operative",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795939294
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0543",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar6728202-marvo-deep-operative",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795939294
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0543",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar10044881-crim-wolverine-best-there-is",
+   "turns": 30,
+   "rounds": 9,
+   "t": 1795939294
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0543",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar4664217-taalia-arcades-the-strategist",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795938934
+   "winner": "o-ar10044881-crim-wolverine-best-there-is",
+   "turns": 38,
+   "rounds": 12,
+   "t": 1795939294
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0545",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar13854904-the-wandering-minstrel",
+   "turns": 64,
+   "rounds": 18,
+   "t": 1795939544
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0545",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795939544
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0545",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 22,
+   "rounds": 7,
+   "t": 1795939544
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0545",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 21,
+   "rounds": 7,
+   "t": 1795939544
   }
  ]
 }
