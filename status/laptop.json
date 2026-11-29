@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795923364,
+ "updated": 1795924009,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0509",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar24359371-inga-and-esika",
-    "ar14687174-oskar-rubbish-reclaimer",
-    "ar13557489-zidane-tantalus-thief"
-   ],
-   "started": 1795922987
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0511",
-   "test": "zimone",
-   "opponents": [
-    "ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-    "ar4675341-ghave-guru-of-spores",
-    "ar11026555-eilidh-felothar-the-steadfast"
-   ],
-   "started": 1795923277
-  },
   {
    "job": "standing",
    "batch": "nelly-0511",
@@ -35,129 +13,151 @@
     "ar11026555-eilidh-felothar-the-steadfast"
    ],
    "started": 1795923304
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0511",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar1605459-dana-roach-edhre-esior-wardwing-familiar",
+    "ar4675341-ghave-guru-of-spores",
+    "ar11026555-eilidh-felothar-the-steadfast"
+   ],
+   "started": 1795923470
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0513",
+   "test": "zimone",
+   "opponents": [
+    "ar4749224-jacob-sauron-the-dark-lord",
+    "ar7474194-jonathan-edward-kenway",
+    "ar5149482-violet-marrow-gnawer"
+   ],
+   "started": 1795923918
   }
  ],
- "games_today": 1581,
+ "games_today": 1593,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0509",
-   "test": "zimone",
+   "batch": "tyvar-main-0509",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795923116
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0509",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795923116
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0509",
-   "test": "zimone",
-   "game": 3,
    "winner": "o-ar13557489-zidane-tantalus-thief",
-   "turns": 30,
-   "rounds": 8,
-   "t": 1795923116
+   "turns": 26,
+   "rounds": 9,
+   "t": 1795923472
   },
   {
    "job": "standing",
-   "batch": "zimone-0509",
-   "test": "zimone",
+   "batch": "tyvar-main-0509",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795923472
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0509",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
+   "turns": 66,
+   "rounds": 18,
+   "t": 1795923472
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0509",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zimone",
-   "turns": 55,
-   "rounds": 15,
-   "t": 1795923116
+   "winner": "o-ar24359371-inga-and-esika",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795923472
   },
   {
    "job": "standing",
-   "batch": "nelly-0509",
-   "test": "nelly",
+   "batch": "zimone-0511",
+   "test": "zimone",
    "game": 1,
-   "winner": "nelly",
+   "winner": "zimone",
    "turns": 35,
    "rounds": 10,
-   "t": 1795923278
+   "t": 1795923664
   },
   {
    "job": "standing",
-   "batch": "nelly-0509",
-   "test": "nelly",
+   "batch": "zimone-0511",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar14687174-oskar-rubbish-reclaimer",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795923278
+   "winner": "zimone",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795923664
   },
   {
    "job": "standing",
-   "batch": "nelly-0509",
-   "test": "nelly",
+   "batch": "zimone-0511",
+   "test": "zimone",
    "game": 3,
-   "winner": "nelly",
+   "winner": "zimone",
    "turns": 49,
    "rounds": 13,
-   "t": 1795923278
+   "t": 1795923664
   },
   {
    "job": "standing",
-   "batch": "nelly-0509",
-   "test": "nelly",
+   "batch": "zimone-0511",
+   "test": "zimone",
    "game": 4,
-   "winner": "nelly",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795923278
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0511",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-   "turns": 29,
-   "rounds": 9,
-   "t": 1795923306
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0511",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4675341-ghave-guru-of-spores",
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
    "turns": 34,
    "rounds": 10,
-   "t": 1795923306
+   "t": 1795923664
   },
   {
    "job": "standing",
-   "batch": "zurgo-0511",
+   "batch": "zurgo-0513",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795923920
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0513",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar7474194-jonathan-edward-kenway",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795923920
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0513",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar4675341-ghave-guru-of-spores",
-   "turns": 59,
-   "rounds": 19,
-   "t": 1795923306
+   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795923920
   },
   {
    "job": "standing",
-   "batch": "zurgo-0511",
+   "batch": "zurgo-0513",
    "test": "zurgo",
    "game": 4,
    "winner": "zurgo",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1795923306
+   "turns": 30,
+   "rounds": 9,
+   "t": 1795923920
   }
  ]
 }
