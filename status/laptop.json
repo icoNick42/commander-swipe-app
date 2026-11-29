@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795985785,
+ "updated": 1795986416,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0617",
-   "test": "zurgo",
-   "opponents": [
-    "blc-peace-offering",
-    "otc-grand-larceny",
-    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
-   ],
-   "started": 1795985401
-  },
   {
    "job": "standing",
    "batch": "zimone-0617",
@@ -35,50 +24,21 @@
     "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
    ],
    "started": 1795985695
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0617",
+   "test": "tyvar-main",
+   "opponents": [
+    "blc-peace-offering",
+    "otc-grand-larceny",
+    "ar20232204-josh-lee-kwai-witherbloom-the-balancer"
+   ],
+   "started": 1795985965
   }
  ],
- "games_today": 707,
+ "games_today": 711,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0615",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1795985402
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0615",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar3127766-nadaar-selfless-paladin",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795985402
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0615",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
-   "turns": 28,
-   "rounds": 9,
-   "t": 1795985402
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0615",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795985402
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0615",
@@ -158,6 +118,46 @@
    "turns": 49,
    "rounds": 14,
    "t": 1795985696
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0617",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-otc-grand-larceny",
+   "turns": 46,
+   "rounds": 15,
+   "t": 1795985966
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0617",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar20232204-josh-lee-kwai-witherbloom-the-balancer",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795985966
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0617",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-blc-peace-offering",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795985966
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0617",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795985966
   }
  ]
 }
