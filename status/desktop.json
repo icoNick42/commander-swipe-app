@@ -1,162 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795915955,
+ "updated": 1795916580,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 1732,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0770",
-   "test": "zimone",
-   "opponents": [
-    "ar5336983-gallia-of-the-endless-dance",
-    "ar6138800-arin-voja-jaws-of-the-conclave",
-    "cmm-sliver-swarm"
-   ],
-   "started": 1795914869
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0770",
+   "batch": "nelly-0772",
    "test": "nelly",
-   "opponents": [
-    "ar5336983-gallia-of-the-endless-dance",
-    "ar6138800-arin-voja-jaws-of-the-conclave",
-    "cmm-sliver-swarm"
-   ],
-   "started": 1795914877
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0772",
-   "test": "zimone",
-   "opponents": [
-    "ar11026555-eilidh-felothar-the-steadfast",
-    "40k-the-ruinous-powers",
-    "ar16187838-katara-water-tribe-s-hope"
-   ],
-   "started": 1795915783
+   "game": 1,
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1795916205
   },
   {
    "job": "standing",
    "batch": "nelly-0772",
    "test": "nelly",
-   "opponents": [
-    "ar11026555-eilidh-felothar-the-steadfast",
-    "40k-the-ruinous-powers",
-    "ar16187838-katara-water-tribe-s-hope"
-   ],
-   "started": 1795915835
-  }
- ],
- "games_today": 1716,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0768",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 49,
-   "t": 1795915292
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0768",
-   "test": "nelly",
    "game": 2,
-   "winner": "nelly",
-   "turns": 44,
-   "t": 1795915292
+   "winner": "o-ar16187838-katara-water-tribe-s-hope",
+   "turns": 61,
+   "t": 1795916205
   },
   {
    "job": "standing",
-   "batch": "nelly-0768",
+   "batch": "nelly-0772",
    "test": "nelly",
    "game": 3,
-   "winner": "nelly",
-   "turns": 43,
-   "t": 1795915292
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 67,
+   "t": 1795916205
   },
   {
    "job": "standing",
-   "batch": "nelly-0768",
+   "batch": "nelly-0772",
    "test": "nelly",
-   "game": 4,
-   "winner": "o-ar539230-sephara-sky-s-blade",
-   "turns": 46,
-   "t": 1795915292
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0772",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 43,
-   "t": 1795915783
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0772",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 51,
-   "t": 1795915783
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0772",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
-   "turns": 48,
-   "t": 1795915783
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0772",
-   "test": "zurgo",
    "game": 4,
    "winner": "o-ar16187838-katara-water-tribe-s-hope",
-   "turns": 57,
-   "t": 1795915783
+   "turns": 44,
+   "t": 1795916205
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0770",
-   "test": "tyvar-main",
+   "batch": "zimone-0772",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar5336983-gallia-of-the-endless-dance",
-   "turns": 34,
-   "t": 1795915835
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 54,
+   "t": 1795916223
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0770",
-   "test": "tyvar-main",
+   "batch": "zimone-0772",
+   "test": "zimone",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 31,
-   "t": 1795915835
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 49,
+   "t": 1795916223
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0770",
-   "test": "tyvar-main",
+   "batch": "zimone-0772",
+   "test": "zimone",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 42,
-   "t": 1795915835
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 50,
+   "t": 1795916223
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0770",
-   "test": "tyvar-main",
+   "batch": "zimone-0772",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar5336983-gallia-of-the-endless-dance",
+   "winner": "o-ar11026555-eilidh-felothar-the-steadfast",
+   "turns": 40,
+   "t": 1795916223
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0770",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 47,
+   "t": 1795916576
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0770",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-cmm-sliver-swarm",
+   "turns": 64,
+   "t": 1795916576
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0770",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
    "turns": 51,
-   "t": 1795915835
+   "t": 1795916576
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0770",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 43,
+   "t": 1795916576
   }
  ]
 }
