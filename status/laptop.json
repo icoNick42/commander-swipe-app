@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795955002,
+ "updated": 1795955676,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0573",
-   "test": "zimone",
-   "opponents": [
-    "ar14709448-the-command-zone-mister-negative",
-    "blc-family-matters",
-    "ar4811209-aragorn-king-of-gondor"
-   ],
-   "started": 1795953335
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0573",
@@ -27,137 +16,148 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0575",
+   "batch": "zurgo-0577",
    "test": "zurgo",
    "opponents": [
-    "ar1605459-esior-wardwing-familiar",
-    "com-mirror-mastery",
-    "ar11409740-hashaton-scarab-s-fist"
+    "ar4664062-ladee-danger-isshin-two-heavens-as-one",
+    "ar16187838-katara-water-tribe-s-hope",
+    "ar4663995-ladee-danger-drizzt-do-urden"
    ],
-   "started": 1795954911
+   "started": 1795955358
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0577",
+   "test": "zimone",
+   "opponents": [
+    "ar4664062-ladee-danger-isshin-two-heavens-as-one",
+    "ar16187838-katara-water-tribe-s-hope",
+    "ar4663995-ladee-danger-drizzt-do-urden"
+   ],
+   "started": 1795955586
   }
  ],
- "games_today": 368,
+ "games_today": 388,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0573",
-   "test": "zurgo",
+   "batch": "zimone-0575",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-blc-family-matters",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795954108
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0573",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795954108
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0573",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 28,
-   "rounds": 8,
-   "t": 1795954108
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0573",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795954108
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0571",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 62,
-   "rounds": 19,
-   "t": 1795954724
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0571",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
    "turns": 47,
    "rounds": 14,
-   "t": 1795954724
+   "t": 1795955300
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0571",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 63,
-   "rounds": 19,
-   "t": 1795954724
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0571",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-tdc-abzan-armor",
-   "turns": 48,
-   "rounds": 14,
-   "t": 1795954724
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0573",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 62,
-   "rounds": 19,
-   "t": 1795954912
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0573",
-   "test": "nelly",
+   "batch": "zimone-0575",
+   "test": "zimone",
    "game": 2,
-   "winner": "nelly",
+   "winner": "o-com-mirror-mastery",
    "turns": 41,
    "rounds": 12,
-   "t": 1795954912
+   "t": 1795955300
   },
   {
    "job": "standing",
-   "batch": "nelly-0573",
+   "batch": "zimone-0575",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795955300
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0575",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795955300
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0575",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795955360
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0575",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795955360
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0575",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 43,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 47,
    "rounds": 13,
-   "t": 1795954912
+   "t": 1795955360
   },
   {
    "job": "standing",
-   "batch": "nelly-0573",
+   "batch": "nelly-0575",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 42,
-   "rounds": 13,
-   "t": 1795954912
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795955360
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0575",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795955588
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0575",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "turns": 39,
+   "rounds": 12,
+   "t": 1795955588
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0575",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-com-mirror-mastery",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795955588
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0575",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 53,
+   "rounds": 15,
+   "t": 1795955588
   }
  ]
 }
