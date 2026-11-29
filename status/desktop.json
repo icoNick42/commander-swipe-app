@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795947652,
+ "updated": 1795948300,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0774",
+   "batch": "tyvar-main-0778",
    "test": "tyvar-main",
-   "opponents": [
-    "nec-buckle-up",
-    "ar1756322-rem-karolus-stalwart-slayer",
-    "ar17183253-iroh-tea-master"
-   ],
-   "started": 1795947215
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0776",
-   "test": "zimone",
-   "opponents": [
-    "ar5149482-violet-marrow-gnawer",
-    "ar4664130-rachel-weeks-dihada-binder-of-wills",
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
-   ],
-   "started": 1795947345
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0776",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar5149482-violet-marrow-gnawer",
-    "ar4664130-rachel-weeks-dihada-binder-of-wills",
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
-   ],
-   "started": 1795947471
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0778",
-   "test": "zurgo",
    "opponents": [
     "ar23016151-rachel-weeks-radagast-of-rhosgobel",
     "ar5113741-spice8rack-jared-carthalion-true-heir",
     "ar14597287-joey-schultz-edh-celes-rune-knight"
    ],
-   "started": 1795947621
+   "started": 1795947813
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0780",
+   "test": "zimone",
+   "opponents": [
+    "tdc-abzan-armor",
+    "ar10718169-zoraline-cosmos-caller",
+    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels"
+   ],
+   "started": 1795948083
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0780",
+   "test": "tyvar-main",
+   "opponents": [
+    "tdc-abzan-armor",
+    "ar10718169-zoraline-cosmos-caller",
+    "ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels"
+   ],
+   "started": 1795948204
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0782",
+   "test": "zurgo",
+   "opponents": [
+    "ar6857162-ashlen-rose-felix-five-boots",
+    "ar5485783-voxy-pantlaza-sun-favored",
+    "ar14414826-hearthhull-the-worldseed"
+   ],
+   "started": 1795948210
   }
  ],
- "games_today": 400,
+ "games_today": 432,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0774",
-   "test": "zimone",
+   "batch": "nelly-0778",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar17183253-iroh-tea-master",
-   "turns": 55,
-   "t": 1795947389
+   "winner": "o-ar14597287-joey-schultz-edh-celes-rune-knight",
+   "turns": 48,
+   "t": 1795948101
   },
   {
    "job": "standing",
-   "batch": "zimone-0774",
-   "test": "zimone",
+   "batch": "nelly-0778",
+   "test": "nelly",
    "game": 2,
-   "winner": "zimone",
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1795948101
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0778",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1795948101
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0778",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 42,
+   "t": 1795948101
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0780",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 42,
+   "t": 1795948204
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0780",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 32,
+   "t": 1795948204
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0780",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 38,
+   "t": 1795948204
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0780",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-tdc-abzan-armor",
+   "turns": 36,
+   "t": 1795948204
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0780",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
    "turns": 37,
-   "t": 1795947389
+   "t": 1795948210
   },
   {
    "job": "standing",
-   "batch": "zimone-0774",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 48,
-   "t": 1795947389
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0774",
-   "test": "zimone",
-   "game": 4,
-   "winner": null,
-   "turns": 40,
-   "t": 1795947389
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0776",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 39,
-   "t": 1795947471
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0776",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 48,
-   "t": 1795947471
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0776",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 40,
-   "t": 1795947471
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0776",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
-   "turns": 46,
-   "t": 1795947471
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0776",
+   "batch": "nelly-0780",
    "test": "nelly",
-   "game": 1,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1795948210
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0780",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
    "turns": 34,
-   "t": 1795947621
+   "t": 1795948210
   },
   {
    "job": "standing",
-   "batch": "nelly-0776",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 52,
-   "t": 1795947621
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0776",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 33,
-   "t": 1795947621
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0776",
+   "batch": "nelly-0780",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar5149482-violet-marrow-gnawer",
-   "turns": 29,
-   "t": 1795947621
+   "winner": "o-ar9979806-matt-morgan-edhr-jetmir-nexus-of-revels",
+   "turns": 30,
+   "t": 1795948210
   }
  ]
 }
