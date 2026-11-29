@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795955490,
+ "updated": 1795956137,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0796",
-   "test": "tyvar-main",
-   "opponents": [
-    "cmm-eldrazi-unbound",
-    "ar4675341-ghave-guru-of-spores",
-    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
-   ],
-   "started": 1795954213
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0798",
-   "test": "zurgo",
-   "opponents": [
-    "ar3127766-nadaar-selfless-paladin",
-    "ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-    "ar23016151-rachel-weeks-radagast-of-rhosgobel"
-   ],
-   "started": 1795954213
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0800",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar11302041-saheeli-radiant-creator",
-    "ar4753440-anje-falkenrath",
-    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
-   ],
-   "started": 1795955355
-  },
   {
    "job": "standing",
    "batch": "zurgo-0802",
@@ -46,117 +13,150 @@
     "ar4046029-be-lakor-the-dark-master"
    ],
    "started": 1795955369
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0802",
+   "test": "nelly",
+   "opponents": [
+    "ar5801783-kutzil-malamet-exemplar",
+    "ar11346749-zinnia-valley-s-voice",
+    "ar4046029-be-lakor-the-dark-master"
+   ],
+   "started": 1795955659
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0802",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar5801783-kutzil-malamet-exemplar",
+    "ar11346749-zinnia-valley-s-voice",
+    "ar4046029-be-lakor-the-dark-master"
+   ],
+   "started": 1795955905
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0804",
+   "test": "zurgo",
+   "opponents": [
+    "ar16113205-anti-venom-horrifying-healer",
+    "cmr-arm-for-battle",
+    "ar10718169-zoraline-cosmos-caller"
+   ],
+   "started": 1795956017
   }
  ],
- "games_today": 592,
+ "games_today": 608,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0800",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar11302041-saheeli-radiant-creator",
-   "turns": 50,
-   "t": 1795955131
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0800",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 46,
-   "t": 1795955131
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0800",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 36,
-   "t": 1795955131
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0800",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar4753440-anje-falkenrath",
-   "turns": 43,
-   "t": 1795955131
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0798",
+   "batch": "tyvar-main-0796",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 65,
-   "t": 1795955355
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 49,
+   "t": 1795955659
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0798",
+   "batch": "tyvar-main-0796",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 48,
-   "t": 1795955355
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 60,
+   "t": 1795955659
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0798",
+   "batch": "tyvar-main-0796",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 55,
-   "t": 1795955355
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 57,
+   "t": 1795955659
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0798",
+   "batch": "tyvar-main-0796",
    "test": "tyvar-main",
    "game": 4,
+   "winner": "o-cmm-eldrazi-unbound",
+   "turns": 37,
+   "t": 1795955659
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0798",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
+   "turns": 52,
+   "t": 1795955905
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0798",
+   "test": "zurgo",
+   "game": 2,
    "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
-   "turns": 51,
-   "t": 1795955355
+   "turns": 50,
+   "t": 1795955905
   },
   {
    "job": "standing",
-   "batch": "nelly-0800",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 26,
-   "t": 1795955369
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0800",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 38,
-   "t": 1795955369
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0800",
-   "test": "nelly",
+   "batch": "zurgo-0798",
+   "test": "zurgo",
    "game": 3,
-   "winner": "nelly",
-   "turns": 51,
-   "t": 1795955369
+   "winner": "o-ar23016151-rachel-weeks-radagast-of-rhosgobel",
+   "turns": 50,
+   "t": 1795955905
   },
   {
    "job": "standing",
-   "batch": "nelly-0800",
-   "test": "nelly",
+   "batch": "zurgo-0798",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
-   "turns": 36,
-   "t": 1795955369
+   "winner": "zurgo",
+   "turns": 53,
+   "t": 1795955905
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0802",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 35,
+   "t": 1795956017
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0802",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4046029-be-lakor-the-dark-master",
+   "turns": 40,
+   "t": 1795956017
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0802",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 34,
+   "t": 1795956017
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0802",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
+   "turns": 40,
+   "t": 1795956017
   }
  ]
 }
