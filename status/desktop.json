@@ -1,162 +1,129 @@
 {
  "machine": "desktop",
- "updated": 1795984105,
+ "updated": 1795984799,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0902",
+   "batch": "zurgo-0904",
    "test": "zurgo",
    "opponents": [
-    "c20-arcane-maelstrom",
-    "ar13074677-cid-timeless-artificer",
-    "ar17183253-iroh-tea-master"
+    "otc-desert-bloom",
+    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+    "ar4664130-rachel-weeks-dihada-binder-of-wills"
    ],
-   "started": 1795983921
-  },
+   "started": 1795984207
+  }
+ ],
+ "games_today": 1425,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0902",
-   "test": "zimone",
-   "opponents": [
-    "c20-arcane-maelstrom",
-    "ar13074677-cid-timeless-artificer",
-    "ar17183253-iroh-tea-master"
-   ],
-   "started": 1795983956
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0902",
-   "test": "nelly",
-   "opponents": [
-    "c20-arcane-maelstrom",
-    "ar13074677-cid-timeless-artificer",
-    "ar17183253-iroh-tea-master"
-   ],
-   "started": 1795983992
+   "batch": "tyvar-main-0902",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 54,
+   "t": 1795984460
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0902",
    "test": "tyvar-main",
-   "opponents": [
-    "c20-arcane-maelstrom",
-    "ar13074677-cid-timeless-artificer",
-    "ar17183253-iroh-tea-master"
-   ],
-   "started": 1795984044
-  }
- ],
- "games_today": 1401,
- "recent": [
+   "game": 2,
+   "winner": "o-c20-arcane-maelstrom",
+   "turns": 47,
+   "t": 1795984460
+  },
   {
    "job": "standing",
-   "batch": "nelly-0900",
+   "batch": "tyvar-main-0902",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-c20-arcane-maelstrom",
+   "turns": 42,
+   "t": 1795984460
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0902",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 37,
+   "t": 1795984460
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0904",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 62,
-   "t": 1795983956
+   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+   "turns": 41,
+   "t": 1795984646
   },
   {
    "job": "standing",
-   "batch": "nelly-0900",
+   "batch": "nelly-0904",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "winner": "nelly",
    "turns": 38,
-   "t": 1795983956
+   "t": 1795984646
   },
   {
    "job": "standing",
-   "batch": "nelly-0900",
+   "batch": "nelly-0904",
    "test": "nelly",
    "game": 3,
    "winner": "nelly",
-   "turns": 34,
-   "t": 1795983956
+   "turns": 39,
+   "t": 1795984646
   },
   {
    "job": "standing",
-   "batch": "nelly-0900",
+   "batch": "nelly-0904",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar2508745-silvar-devourer-of-the-free",
-   "turns": 45,
-   "t": 1795983956
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 44,
+   "t": 1795984646
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0900",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 68,
-   "t": 1795983992
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0900",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 49,
-   "t": 1795983992
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0900",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 46,
-   "t": 1795983992
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0900",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 55,
-   "t": 1795983992
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0900",
+   "batch": "zimone-0904",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 77,
-   "t": 1795984044
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 40,
+   "t": 1795984678
   },
   {
    "job": "standing",
-   "batch": "zimone-0900",
+   "batch": "zimone-0904",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar2508745-silvar-devourer-of-the-free",
-   "turns": 51,
-   "t": 1795984044
+   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+   "turns": 42,
+   "t": 1795984678
   },
   {
    "job": "standing",
-   "batch": "zimone-0900",
+   "batch": "zimone-0904",
    "test": "zimone",
    "game": 3,
-   "winner": "zimone",
-   "turns": 54,
-   "t": 1795984044
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 39,
+   "t": 1795984678
   },
   {
    "job": "standing",
-   "batch": "zimone-0900",
+   "batch": "zimone-0904",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar5187052-elesh-norn-mother-of-machines",
-   "turns": 53,
-   "t": 1795984044
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 39,
+   "t": 1795984678
   }
  ]
 }
