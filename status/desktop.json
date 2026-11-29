@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795964357,
+ "updated": 1795964418,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0830",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "ar12497316-sergeant-john-benton",
-    "ar5444936-kynaios-and-tiro-of-meletis"
-   ],
-   "started": 1795963649
-  }
- ],
- "games_today": 852,
+ "running": [],
+ "games_today": 856,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0832",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 37,
-   "t": 1795964053
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0832",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 44,
-   "t": 1795964053
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0832",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar4046029-be-lakor-the-dark-master",
-   "turns": 36,
-   "t": 1795964053
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0832",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-blc-family-matters",
-   "turns": 39,
-   "t": 1795964053
-  },
   {
    "job": "standing",
    "batch": "nelly-0832",
@@ -124,6 +76,42 @@
    "winner": "o-ar4046029-be-lakor-the-dark-master",
    "turns": 45,
    "t": 1795964267
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0830",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 55,
+   "t": 1795964417
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0830",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4948719-josh-lee-kwai-gyome-master-chef",
+   "turns": 39,
+   "t": 1795964417
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0830",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 41,
+   "t": 1795964417
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0830",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
+   "turns": 51,
+   "t": 1795964417
   }
  ]
 }
