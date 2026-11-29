@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795958096,
+ "updated": 1795958134,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0808",
-   "test": "nelly",
-   "opponents": [
-    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-    "ar17183253-the-command-zone-iroh-tea-master",
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
-   ],
-   "started": 1795957332
-  }
- ],
- "games_today": 660,
+ "running": [],
+ "games_today": 664,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0804",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 46,
-   "t": 1795957336
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0804",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 65,
-   "t": 1795957336
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0804",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 66,
-   "t": 1795957336
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0804",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 41,
-   "t": 1795957336
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0802",
@@ -124,6 +76,42 @@
    "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
    "turns": 40,
    "t": 1795958006
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0808",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 54,
+   "t": 1795958117
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0808",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar17183253-the-command-zone-iroh-tea-master",
+   "turns": 49,
+   "t": 1795958117
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0808",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 38,
+   "t": 1795958117
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0808",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 36,
+   "t": 1795958117
   }
  ]
 }
