@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795982746,
+ "updated": 1795983396,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0607",
+   "batch": "tyvar-main-0609",
    "test": "tyvar-main",
-   "opponents": [
-    "ar19890385-hei-bai-forest-guardian",
-    "nec-buckle-up",
-    "ar6749757-ladee-danger-abomination-of-llanowar"
-   ],
-   "started": 1795981264
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0609",
-   "test": "zurgo",
    "opponents": [
     "ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
     "ar14729702-inspirit-flagship-vessel",
     "blc-family-matters"
    ],
-   "started": 1795981591
+   "started": 1795982991
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0611",
+   "test": "zurgo",
+   "opponents": [
+    "otc-grand-larceny",
+    "nec-buckle-up",
+    "brc-urza-s-iron-alliance"
+   ],
+   "started": 1795983041
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0611",
+   "test": "zimone",
+   "opponents": [
+    "otc-grand-larceny",
+    "nec-buckle-up",
+    "brc-urza-s-iron-alliance"
+   ],
+   "started": 1795983126
+  }
+ ],
+ "games_today": 655,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0609",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+   "turns": 29,
+   "rounds": 8,
+   "t": 1795982992
   },
   {
    "job": "standing",
    "batch": "zimone-0609",
    "test": "zimone",
-   "opponents": [
-    "ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
-    "ar14729702-inspirit-flagship-vessel",
-    "blc-family-matters"
-   ],
-   "started": 1795982595
-  }
- ],
- "games_today": 639,
- "recent": [
+   "game": 2,
+   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+   "turns": 34,
+   "rounds": 9,
+   "t": 1795982992
+  },
   {
    "job": "standing",
-   "batch": "tyvar-main-0605",
+   "batch": "zimone-0609",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+   "turns": 40,
+   "rounds": 12,
+   "t": 1795982992
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0609",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 57,
+   "rounds": 17,
+   "t": 1795982992
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0607",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar10874739-rachel-weeks-hashaton-scarab-s-fist",
-   "turns": 52,
-   "rounds": 16,
-   "t": 1795981266
+   "winner": "tyvar-main",
+   "turns": 63,
+   "rounds": 18,
+   "t": 1795983042
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0605",
+   "batch": "tyvar-main-0607",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar1497047-jirina-kudro",
-   "turns": 33,
-   "rounds": 10,
-   "t": 1795981266
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795983042
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0605",
+   "batch": "tyvar-main-0607",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar1827191-grothama-all-devouring",
-   "turns": 43,
-   "rounds": 13,
-   "t": 1795981266
+   "winner": "o-ar19890385-hei-bai-forest-guardian",
+   "turns": 34,
+   "rounds": 10,
+   "t": 1795983042
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0605",
+   "batch": "tyvar-main-0607",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar1497047-jirina-kudro",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795981266
+   "winner": "o-ar19890385-hei-bai-forest-guardian",
+   "turns": 34,
+   "rounds": 9,
+   "t": 1795983042
   },
   {
    "job": "standing",
-   "batch": "nelly-0607",
+   "batch": "nelly-0609",
    "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 48,
-   "rounds": 16,
-   "t": 1795981592
+   "winner": "o-ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795983128
   },
   {
    "job": "standing",
-   "batch": "nelly-0607",
+   "batch": "nelly-0609",
    "test": "nelly",
    "game": 2,
-   "winner": "nelly",
+   "winner": "o-blc-family-matters",
    "turns": 32,
    "rounds": 9,
-   "t": 1795981592
+   "t": 1795983128
   },
   {
    "job": "standing",
-   "batch": "nelly-0607",
+   "batch": "nelly-0609",
    "test": "nelly",
    "game": 3,
-   "winner": "o-nec-buckle-up",
-   "turns": 31,
-   "rounds": 10,
-   "t": 1795981592
+   "winner": "o-blc-family-matters",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795983128
   },
   {
    "job": "standing",
-   "batch": "nelly-0607",
+   "batch": "nelly-0609",
    "test": "nelly",
    "game": 4,
    "winner": "nelly",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795981592
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0607",
-   "test": "zimone",
-   "game": 1,
-   "winner": "zimone",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795982596
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0607",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 54,
-   "rounds": 16,
-   "t": 1795982596
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0607",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 64,
-   "rounds": 20,
-   "t": 1795982596
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0607",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795982596
+   "turns": 29,
+   "rounds": 9,
+   "t": 1795983128
   }
  ]
 }
