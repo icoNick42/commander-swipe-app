@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795974179,
+ "updated": 1795974810,
  "workers": 4,
  "running": [
   {
@@ -24,57 +24,10 @@
     "ar6143785-rachel-weeks-the-pride-of-hull-clade"
    ],
    "started": 1795973267
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0868",
-   "test": "nelly",
-   "opponents": [
-    "ar11346749-zinnia-valley-s-voice",
-    "ar24748413-josh-lee-kwai-kwia-vigorbloom",
-    "ar6143785-rachel-weeks-the-pride-of-hull-clade"
-   ],
-   "started": 1795973311
   }
  ],
- "games_today": 1132,
+ "games_today": 1136,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0866",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 39,
-   "t": 1795973267
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0866",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 47,
-   "t": 1795973267
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0866",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 43,
-   "t": 1795973267
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0866",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 42,
-   "t": 1795973267
-  },
   {
    "job": "standing",
    "batch": "zimone-0866",
@@ -146,6 +99,42 @@
    "winner": "o-ar2713146-dromoka-the-eternal",
    "turns": 49,
    "t": 1795973378
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0868",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 42,
+   "t": 1795974359
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0868",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar24748413-josh-lee-kwai-kwia-vigorbloom",
+   "turns": 32,
+   "t": 1795974359
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0868",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar11346749-zinnia-valley-s-voice",
+   "turns": 29,
+   "t": 1795974359
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0868",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 24,
+   "t": 1795974359
   }
  ]
 }
