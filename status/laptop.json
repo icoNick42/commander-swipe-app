@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795949518,
+ "updated": 1795950177,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0565",
-   "test": "zurgo",
-   "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar11779506-josh-murphy-kuja-genome-sorcerer",
-    "lcc-blood-rites"
-   ],
-   "started": 1795949372
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0565",
-   "test": "zimone",
-   "opponents": [
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar11779506-josh-murphy-kuja-genome-sorcerer",
-    "lcc-blood-rites"
-   ],
-   "started": 1795949419
-  },
   {
    "job": "standing",
    "batch": "nelly-0565",
@@ -35,129 +13,151 @@
     "lcc-blood-rites"
    ],
    "started": 1795949427
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0567",
+   "test": "zurgo",
+   "opponents": [
+    "ar15902498-the-command-zone-spider-man-2099",
+    "otc-desert-bloom",
+    "ar8243987-joey-schultz-edh-skoa-embermage"
+   ],
+   "started": 1795949640
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0567",
+   "test": "zimone",
+   "opponents": [
+    "ar15902498-the-command-zone-spider-man-2099",
+    "otc-desert-bloom",
+    "ar8243987-joey-schultz-edh-skoa-embermage"
+   ],
+   "started": 1795949876
   }
  ],
- "games_today": 296,
+ "games_today": 308,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0563",
-   "test": "nelly",
+   "batch": "zurgo-0565",
+   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 24,
+   "rounds": 7,
+   "t": 1795949540
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0565",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-lcc-blood-rites",
    "turns": 35,
    "rounds": 10,
-   "t": 1795949372
+   "t": 1795949540
   },
   {
    "job": "standing",
-   "batch": "nelly-0563",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 58,
-   "rounds": 18,
-   "t": 1795949372
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0563",
-   "test": "nelly",
+   "batch": "zurgo-0565",
+   "test": "zurgo",
    "game": 3,
-   "winner": "nelly",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795949372
+   "winner": "o-lcc-blood-rites",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795949540
   },
   {
    "job": "standing",
-   "batch": "nelly-0563",
-   "test": "nelly",
+   "batch": "zurgo-0565",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795949372
+   "winner": "o-lcc-blood-rites",
+   "turns": 34,
+   "rounds": 9,
+   "t": 1795949540
   },
   {
    "job": "standing",
-   "batch": "zimone-0563",
+   "batch": "zimone-0565",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 52,
-   "rounds": 17,
-   "t": 1795949420
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 31,
+   "rounds": 8,
+   "t": 1795949642
   },
   {
    "job": "standing",
-   "batch": "zimone-0563",
+   "batch": "zimone-0565",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar4749224-jacob-sauron-the-dark-lord",
-   "turns": 61,
-   "rounds": 20,
-   "t": 1795949420
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 29,
+   "rounds": 9,
+   "t": 1795949642
   },
   {
    "job": "standing",
-   "batch": "zimone-0563",
+   "batch": "zimone-0565",
    "test": "zimone",
    "game": 3,
-   "winner": "zimone",
+   "winner": "o-ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1795949642
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0565",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-lcc-blood-rites",
    "turns": 51,
    "rounds": 14,
-   "t": 1795949420
+   "t": 1795949642
   },
   {
    "job": "standing",
-   "batch": "zimone-0563",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 49,
-   "rounds": 15,
-   "t": 1795949420
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0563",
+   "batch": "tyvar-main-0565",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 55,
-   "rounds": 19,
-   "t": 1795949428
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 23,
+   "rounds": 7,
+   "t": 1795949878
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0563",
+   "batch": "tyvar-main-0565",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 50,
-   "rounds": 13,
-   "t": 1795949428
+   "winner": "o-lcc-blood-rites",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795949878
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0563",
+   "batch": "tyvar-main-0565",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 44,
+   "winner": "o-lcc-blood-rites",
+   "turns": 42,
    "rounds": 12,
-   "t": 1795949428
+   "t": 1795949878
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0563",
+   "batch": "tyvar-main-0565",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 57,
-   "rounds": 18,
-   "t": 1795949428
+   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795949878
   }
  ]
 }
