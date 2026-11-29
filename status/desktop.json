@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795962382,
+ "updated": 1795963043,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0824",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar13697359-the-command-zone-marneus-calgar",
-    "ar3997-dana-roach-edhre-isperia-supreme-judge",
-    "ar7179788-raphael-fiendish-savior"
-   ],
-   "started": 1795962222
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0826",
-   "test": "zurgo",
-   "opponents": [
-    "ar4663995-ladee-danger-drizzt-do-urden",
-    "ar6143785-rachel-weeks-the-pride-of-hull-clade",
-    "ar4948719-josh-lee-kwai-gyome-master-chef"
-   ],
-   "started": 1795962250
-  },
   {
    "job": "standing",
    "batch": "zimone-0826",
@@ -35,117 +13,150 @@
     "ar4948719-josh-lee-kwai-gyome-master-chef"
    ],
    "started": 1795962250
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0826",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4663995-ladee-danger-drizzt-do-urden",
+    "ar6143785-rachel-weeks-the-pride-of-hull-clade",
+    "ar4948719-josh-lee-kwai-gyome-master-chef"
+   ],
+   "started": 1795962540
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0828",
+   "test": "zurgo",
+   "opponents": [
+    "ar13109232-cecil-dark-knight",
+    "ar5840236-samut-vizier-of-naktamun",
+    "ar19152266-the-reaper-king-no-more"
+   ],
+   "started": 1795962876
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0828",
+   "test": "zimone",
+   "opponents": [
+    "ar13109232-cecil-dark-knight",
+    "ar5840236-samut-vizier-of-naktamun",
+    "ar19152266-the-reaper-king-no-more"
+   ],
+   "started": 1795962892
   }
  ],
- "games_today": 792,
+ "games_today": 804,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0824",
-   "test": "zurgo",
+   "batch": "tyvar-main-0824",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 51,
-   "t": 1795962250
+   "turns": 17,
+   "t": 1795962540
   },
   {
    "job": "standing",
-   "batch": "zurgo-0824",
-   "test": "zurgo",
+   "batch": "tyvar-main-0824",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 24,
-   "t": 1795962250
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0824",
-   "test": "zurgo",
-   "game": 3,
    "winner": "o-ar13697359-the-command-zone-marneus-calgar",
    "turns": 40,
-   "t": 1795962250
+   "t": 1795962540
   },
   {
    "job": "standing",
-   "batch": "zurgo-0824",
+   "batch": "tyvar-main-0824",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar7179788-raphael-fiendish-savior",
+   "turns": 42,
+   "t": 1795962540
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0824",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 48,
+   "t": 1795962540
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0826",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 50,
+   "t": 1795962876
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0826",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 79,
+   "t": 1795962876
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0826",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 51,
+   "t": 1795962876
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0826",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 60,
-   "t": 1795962250
+   "winner": "zurgo",
+   "turns": 51,
+   "t": 1795962876
   },
   {
    "job": "standing",
-   "batch": "nelly-0824",
+   "batch": "nelly-0826",
    "test": "nelly",
    "game": 1,
    "winner": "nelly",
-   "turns": 25,
-   "t": 1795962250
+   "turns": 33,
+   "t": 1795962892
   },
   {
    "job": "standing",
-   "batch": "nelly-0824",
+   "batch": "nelly-0826",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 50,
-   "t": 1795962250
+   "winner": "nelly",
+   "turns": 24,
+   "t": 1795962892
   },
   {
    "job": "standing",
-   "batch": "nelly-0824",
+   "batch": "nelly-0826",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar3997-dana-roach-edhre-isperia-supreme-judge",
-   "turns": 35,
-   "t": 1795962250
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 68,
+   "t": 1795962892
   },
   {
    "job": "standing",
-   "batch": "nelly-0824",
+   "batch": "nelly-0826",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 28,
-   "t": 1795962250
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0824",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 47,
-   "t": 1795962382
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0824",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 40,
-   "t": 1795962382
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0824",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 28,
-   "t": 1795962382
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0824",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 57,
-   "t": 1795962382
+   "winner": "nelly",
+   "turns": 43,
+   "t": 1795962892
   }
  ]
 }
