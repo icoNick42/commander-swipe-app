@@ -1,46 +1,55 @@
 {
  "machine": "desktop",
- "updated": 1795938463,
+ "updated": 1795939110,
  "workers": 4,
- "running": [],
- "games_today": 152,
+ "running": [
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0011",
+   "test": "zurgo",
+   "opponents": [
+    "ar7778558-josh-lee-kwai-megatron-tyrant",
+    "ar1012121-kalamax-the-stormsire",
+    "ar4664217-taalia-arcades-the-strategist"
+   ],
+   "started": 1795938497
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0011",
+   "test": "zimone",
+   "opponents": [
+    "ar7778558-josh-lee-kwai-megatron-tyrant",
+    "ar1012121-kalamax-the-stormsire",
+    "ar4664217-taalia-arcades-the-strategist"
+   ],
+   "started": 1795938497
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0011",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar7778558-josh-lee-kwai-megatron-tyrant",
+    "ar1012121-kalamax-the-stormsire",
+    "ar4664217-taalia-arcades-the-strategist"
+   ],
+   "started": 1795938497
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0012",
+   "test": "zurgo",
+   "opponents": [
+    "ar1827191-grothama-all-devouring",
+    "ar24359371-inga-and-esika",
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers"
+   ],
+   "started": 1795939049
+  }
+ ],
+ "games_today": 156,
  "recent": [
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0010",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 43,
-   "t": 1795938055
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0010",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 38,
-   "t": 1795938055
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0010",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
-   "turns": 42,
-   "t": 1795938055
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0010",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 41,
-   "t": 1795938055
-  },
   {
    "job": "2026-11-28-e-ai-reckless",
    "batch": "nelly-0009",
@@ -112,6 +121,42 @@
    "winner": "o-ar1756322-rem-karolus-stalwart-slayer",
    "turns": 32,
    "t": 1795938435
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0011",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 50,
+   "t": 1795939049
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0011",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 54,
+   "t": 1795939049
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0011",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar4664217-taalia-arcades-the-strategist",
+   "turns": 42,
+   "t": 1795939049
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0011",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1795939049
   }
  ]
 }
