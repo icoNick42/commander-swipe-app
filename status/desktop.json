@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795985663,
+ "updated": 1795986316,
  "workers": 4,
  "running": [
   {
@@ -16,147 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0906",
-   "test": "zurgo",
-   "opponents": [
-    "ar13697359-the-command-zone-marneus-calgar",
-    "40k-the-ruinous-powers",
-    "ar10704336-zada-hedron-grinder"
-   ],
-   "started": 1795985058
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0908",
+   "batch": "zimone-0910",
    "test": "zimone",
    "opponents": [
-    "ar16291504-kratos-stoic-father",
-    "ar24662123-the-command-zone-thranduil-the-elvenking",
-    "ar1605459-esior-wardwing-familiar"
+    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
+    "ar5944521-ugl-k-of-the-white-hand",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
    ],
-   "started": 1795985538
+   "started": 1795985913
   },
   {
    "job": "standing",
-   "batch": "nelly-0908",
-   "test": "nelly",
+   "batch": "tyvar-main-0910",
+   "test": "tyvar-main",
    "opponents": [
-    "ar16291504-kratos-stoic-father",
-    "ar24662123-the-command-zone-thranduil-the-elvenking",
-    "ar1605459-esior-wardwing-familiar"
+    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
+    "ar5944521-ugl-k-of-the-white-hand",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope"
    ],
-   "started": 1795985602
+   "started": 1795986101
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0912",
+   "test": "zurgo",
+   "opponents": [
+    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
+    "ar3997-dana-roach-edhre-isperia-supreme-judge",
+    "sld-20-ways-to-win"
+   ],
+   "started": 1795986256
   }
  ],
- "games_today": 1445,
+ "games_today": 1469,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0906",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 55,
-   "t": 1795985414
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0906",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 44,
-   "t": 1795985414
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0906",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 28,
-   "t": 1795985414
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0906",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar10704336-zada-hedron-grinder",
-   "turns": 36,
-   "t": 1795985414
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0906",
+   "batch": "tyvar-main-0908",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 39,
-   "t": 1795985538
+   "winner": "o-ar16291504-kratos-stoic-father",
+   "turns": 42,
+   "t": 1795986000
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0906",
+   "batch": "tyvar-main-0908",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar13697359-the-command-zone-marneus-calgar",
-   "turns": 43,
-   "t": 1795985538
+   "winner": "o-ar24662123-the-command-zone-thranduil-the-elvenking",
+   "turns": 30,
+   "t": 1795986000
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0906",
+   "batch": "tyvar-main-0908",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-40k-the-ruinous-powers",
+   "winner": "o-ar1605459-esior-wardwing-familiar",
    "turns": 37,
-   "t": 1795985538
+   "t": 1795986000
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0906",
+   "batch": "tyvar-main-0908",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 32,
-   "t": 1795985538
+   "winner": "o-ar24662123-the-command-zone-thranduil-the-elvenking",
+   "turns": 38,
+   "t": 1795986000
   },
   {
    "job": "standing",
-   "batch": "zurgo-0908",
+   "batch": "zurgo-0910",
    "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 41,
-   "t": 1795985602
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 49,
+   "t": 1795986101
   },
   {
    "job": "standing",
-   "batch": "zurgo-0908",
+   "batch": "zurgo-0910",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 41,
-   "t": 1795985602
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 45,
+   "t": 1795986101
   },
   {
    "job": "standing",
-   "batch": "zurgo-0908",
+   "batch": "zurgo-0910",
    "test": "zurgo",
    "game": 3,
    "winner": "zurgo",
-   "turns": 36,
-   "t": 1795985602
+   "turns": 58,
+   "t": 1795986101
   },
   {
    "job": "standing",
-   "batch": "zurgo-0908",
+   "batch": "zurgo-0910",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 39,
+   "t": 1795986101
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0910",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 68,
+   "t": 1795986256
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0910",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar13074677-joey-schultz-edh-cid-timeless-artificer",
+   "turns": 31,
+   "t": 1795986256
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0910",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
    "turns": 40,
-   "t": 1795985602
+   "t": 1795986256
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0910",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 38,
+   "t": 1795986256
   }
  ]
 }
