@@ -1,152 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795920302,
+ "updated": 1795920945,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0503",
+   "batch": "zurgo-0505",
    "test": "zurgo",
    "opponents": [
-    "c20-arcane-maelstrom",
-    "blc-peace-offering",
-    "ar6749729-jimmy-wong-sarkhan-soul-aflame"
+    "ar1605459-esior-wardwing-familiar",
+    "ar10043369-rachel-weeks-disa-the-restless",
+    "blc-peace-offering"
    ],
-   "started": 1795920063
+   "started": 1795920585
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0505",
+   "test": "zimone",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "ar10043369-rachel-weeks-disa-the-restless",
+    "blc-peace-offering"
+   ],
+   "started": 1795920694
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0505",
+   "test": "nelly",
+   "opponents": [
+    "ar1605459-esior-wardwing-familiar",
+    "ar10043369-rachel-weeks-disa-the-restless",
+    "blc-peace-offering"
+   ],
+   "started": 1795920854
+  }
+ ],
+ "games_today": 1533,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0503",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 28,
+   "rounds": 8,
+   "t": 1795920586
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0503",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-blc-peace-offering",
+   "turns": 40,
+   "rounds": 10,
+   "t": 1795920586
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0503",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-c20-arcane-maelstrom",
+   "turns": 43,
+   "rounds": 14,
+   "t": 1795920586
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0503",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-blc-peace-offering",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795920586
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0503",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 44,
+   "rounds": 14,
+   "t": 1795920696
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0503",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 25,
+   "rounds": 7,
+   "t": 1795920696
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0503",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-blc-peace-offering",
+   "turns": 50,
+   "rounds": 16,
+   "t": 1795920696
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0503",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795920696
   },
   {
    "job": "standing",
    "batch": "zimone-0503",
    "test": "zimone",
-   "opponents": [
-    "c20-arcane-maelstrom",
-    "blc-peace-offering",
-    "ar6749729-jimmy-wong-sarkhan-soul-aflame"
-   ],
-   "started": 1795920132
-  }
- ],
- "games_today": 1517,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0501",
-   "test": "zimone",
    "game": 1,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 66,
-   "rounds": 18,
-   "t": 1795920064
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 51,
+   "rounds": 14,
+   "t": 1795920856
   },
   {
    "job": "standing",
-   "batch": "zimone-0501",
+   "batch": "zimone-0503",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795920064
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 56,
+   "rounds": 16,
+   "t": 1795920856
   },
   {
    "job": "standing",
-   "batch": "zimone-0501",
+   "batch": "zimone-0503",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 47,
-   "rounds": 16,
-   "t": 1795920064
+   "winner": "o-blc-peace-offering",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795920856
   },
   {
    "job": "standing",
-   "batch": "zimone-0501",
+   "batch": "zimone-0503",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795920064
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0501",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 52,
-   "rounds": 16,
-   "t": 1795920134
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0501",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
-   "turns": 52,
+   "winner": "o-ar6749729-jimmy-wong-sarkhan-soul-aflame",
+   "turns": 51,
    "rounds": 15,
-   "t": 1795920134
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0501",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1795920134
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0501",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795920134
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0501",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795920302
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0501",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4036-joey-schultz-edh-yennett-cryptic-sovereign",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795920302
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0501",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795920302
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0501",
-   "test": "nelly",
-   "game": 4,
-   "winner": null,
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795920302
+   "t": 1795920856
   }
  ]
 }
