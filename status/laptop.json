@@ -1,129 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795989401,
+ "updated": 1795990056,
  "workers": 3,
- "running": [],
- "games_today": 763,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0625",
+   "test": "zimone",
+   "opponents": [
+    "ar6384788-feather-the-redeemed",
+    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
+   ],
+   "started": 1795989863
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0625",
+   "test": "nelly",
+   "opponents": [
+    "ar6384788-feather-the-redeemed",
+    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
+   ],
+   "started": 1795989917
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0625",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar6384788-feather-the-redeemed",
+    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
+   ],
+   "started": 1795989949
+  }
+ ],
+ "games_today": 775,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0623",
-   "test": "zimone",
+   "batch": "nelly-0623",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar12217122-sensational-spider-man",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795989212
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0623",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
+   "winner": "nelly",
    "turns": 42,
    "rounds": 12,
-   "t": 1795989212
+   "t": 1795989864
   },
   {
    "job": "standing",
-   "batch": "zimone-0623",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 50,
-   "rounds": 17,
-   "t": 1795989212
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0623",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795989212
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0621",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 35,
-   "rounds": 11,
-   "t": 1795989222
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0621",
-   "test": "tyvar-main",
+   "batch": "nelly-0623",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-dsc-death-toll",
-   "turns": 58,
-   "rounds": 19,
-   "t": 1795989222
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0621",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 39,
-   "rounds": 12,
-   "t": 1795989222
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0621",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795989222
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0623",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795989390
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0623",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 65,
-   "rounds": 19,
-   "t": 1795989390
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0623",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795989390
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0623",
-   "test": "zurgo",
-   "game": 4,
    "winner": "o-ar12217122-sensational-spider-man",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795989390
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795989864
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0623",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795989864
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0623",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 47,
+   "rounds": 14,
+   "t": 1795989864
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0625",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795989916
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0625",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1795989916
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0625",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
+   "turns": 47,
+   "rounds": 14,
+   "t": 1795989916
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0625",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 46,
+   "rounds": 14,
+   "t": 1795989916
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0623",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795989950
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0623",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 63,
+   "rounds": 18,
+   "t": 1795989950
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0623",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795989950
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0623",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 52,
+   "rounds": 15,
+   "t": 1795989950
   }
  ]
 }
