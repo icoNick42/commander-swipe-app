@@ -491,6 +491,15 @@
             .replace(/^ar\d+-/, "")
             .replace(/-/g, " ");
         }
+        // Forge numbers every player's turn (a 4-player game's "turn 44" is about
+        // 11 turns each). People count their own turns, so show that: the boards
+        // send "rounds" (most turns any one player took); older entries get an estimate.
+        function turnsEach(g) {
+          if (g.rounds) return g.rounds + (g.rounds === 1 ? " turn" : " turns") + " each";
+          if (!g.turns) return "? turns";
+          var n = g.players ? Object.keys(g.players).length : 4;
+          return "~" + Math.ceil(g.turns / (n || 4)) + " turns each";
+        }
         function notice(text) {
           $("notices").appendChild(el("div", { class: "notice", text: text }));
         }
@@ -621,7 +630,7 @@
                             ]),
                             el("td", {
                               class: "num muted",
-                              text: (g.turns || "?") + " turns",
+                              text: turnsEach(g),
                             }),
                             el("td", { class: "num muted", text: ago(g.t) }),
                           ]),
@@ -948,7 +957,7 @@
                           ? deckName(g.players[g.winner]) + " won"
                           : "draw",
                     }),
-                    el("span", { class: "tag", text: g.turns + " turns" }),
+                    el("span", { class: "tag", text: turnsEach(g) }),
                     el("span", { class: "tag", text: g.machine }),
                     el("div", {
                       class: "muted small",
@@ -1005,12 +1014,16 @@
           rawGzJson("replays-" + meta.machine, meta.file).then(
             function (g) {
               var turns = [];
+              var own = {}; // each seat's own turn count so far
+              var rounds = 0;
               g.events.forEach(function (ev) {
-                if (ev[2] === "T")
-                  turns.push({ n: ev[0], seat: ev[1], life: ev[3], ev: [] });
-                else if (turns.length) turns[turns.length - 1].ev.push(ev);
+                if (ev[2] === "T") {
+                  own[ev[1]] = (own[ev[1]] || 0) + 1;
+                  rounds = Math.max(rounds, own[ev[1]]);
+                  turns.push({ n: ev[0], seat: ev[1], own: own[ev[1]], life: ev[3], ev: [] });
+                } else if (turns.length) turns[turns.length - 1].ev.push(ev);
               });
-              V = { g: g, meta: meta, turns: turns, i: 0, timer: null };
+              V = { g: g, meta: meta, turns: turns, rounds: rounds, i: 0, timer: null };
               renderReplay();
             },
             function (e) {
@@ -1081,8 +1094,9 @@
                   g.job +
                   " - " +
                   (g.winner ? name(g.winner) + " won" : "a draw") +
-                  " on turn " +
-                  g.turns +
+                  " after " +
+                  V.rounds +
+                  " turns each" +
                   (g.ms ? " (" + Math.round(g.ms / 1000) + " s of play)" : ""),
               }),
             ]),
@@ -1168,7 +1182,9 @@
               range,
               el("span", {
                 class: "muted small",
-                text: "Turn " + (t ? t.n : "-") + " of " + g.turns,
+                text: t
+                  ? "Their turn " + t.own + " (of " + V.rounds + ")"
+                  : "-",
               }),
             ]),
           );
