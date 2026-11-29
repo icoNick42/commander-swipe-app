@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795982101,
+ "updated": 1795982746,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0607",
-   "test": "zimone",
-   "opponents": [
-    "ar19890385-hei-bai-forest-guardian",
-    "nec-buckle-up",
-    "ar6749757-ladee-danger-abomination-of-llanowar"
-   ],
-   "started": 1795981108
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0607",
@@ -35,50 +24,21 @@
     "blc-family-matters"
    ],
    "started": 1795981591
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0609",
+   "test": "zimone",
+   "opponents": [
+    "ar6213786-matt-morgan-edhr-ardenn-intrepid-archaeologist",
+    "ar14729702-inspirit-flagship-vessel",
+    "blc-family-matters"
+   ],
+   "started": 1795982595
   }
  ],
- "games_today": 635,
+ "games_today": 639,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0607",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 35,
-   "rounds": 9,
-   "t": 1795981238
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0607",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 66,
-   "rounds": 18,
-   "t": 1795981238
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0607",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795981238
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0607",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795981238
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0605",
@@ -158,6 +118,46 @@
    "turns": 40,
    "rounds": 11,
    "t": 1795981592
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0607",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795982596
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0607",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 54,
+   "rounds": 16,
+   "t": 1795982596
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0607",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 64,
+   "rounds": 20,
+   "t": 1795982596
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0607",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795982596
   }
  ]
 }
