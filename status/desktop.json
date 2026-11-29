@@ -1,162 +1,117 @@
 {
  "machine": "desktop",
- "updated": 1795919326,
+ "updated": 1795919626,
  "workers": 4,
- "running": [
+ "running": [],
+ "games_today": 1828,
+ "recent": [
   {
    "job": "2026-11-28-e-ai-default",
    "batch": "zurgo-0002",
    "test": "zurgo",
-   "opponents": [
-    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-    "ar27936225-tsagan-raider-warlord",
-    "m3c-tricky-terrain"
-   ],
-   "started": 1795917084
+   "game": 1,
+   "winner": "o-ar27936225-tsagan-raider-warlord",
+   "turns": 26,
+   "t": 1795919413
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zimone-0003",
-   "test": "zimone",
-   "opponents": [
-    "ar4616610-raggadragga-goreguts-boss",
-    "ar4663997-ashlen-rose-toski-bearer-of-secrets",
-    "ar5944521-ugl-k-of-the-white-hand"
-   ],
-   "started": 1795918129
+   "batch": "zurgo-0002",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-m3c-tricky-terrain",
+   "turns": 39,
+   "t": 1795919413
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0002",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 47,
+   "t": 1795919413
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0002",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 49,
+   "t": 1795919413
   },
   {
    "job": "2026-11-28-e-ai-default",
    "batch": "zimone-0005",
    "test": "zimone",
-   "opponents": [
-    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
-    "ar4663995-ladee-danger-drizzt-do-urden"
-   ],
-   "started": 1795919213
+   "game": 1,
+   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
+   "turns": 47,
+   "t": 1795919622
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0005",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 41,
+   "t": 1795919622
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0005",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 58,
+   "t": 1795919622
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0005",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 40,
+   "t": 1795919622
   },
   {
    "job": "2026-11-28-e-ai-default",
    "batch": "tyvar-main-0005",
    "test": "tyvar-main",
-   "opponents": [
-    "ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-    "ar6146057-jimmy-wong-mirko-obsessive-theorist",
-    "ar4663995-ladee-danger-drizzt-do-urden"
-   ],
-   "started": 1795919236
-  }
- ],
- "games_today": 1812,
- "recent": [
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0004",
-   "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 44,
-   "t": 1795918897
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 52,
+   "t": 1795919626
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0004",
+   "batch": "tyvar-main-0005",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 42,
-   "t": 1795918897
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 66,
+   "t": 1795919626
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0004",
+   "batch": "tyvar-main-0005",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar11779506-josh-murphy-kuja-genome-sorcerer",
-   "turns": 57,
-   "t": 1795918897
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0004",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "tyvar-main",
-   "turns": 65,
-   "t": 1795918897
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0005",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 42,
-   "t": 1795919213
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0005",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 45,
-   "t": 1795919213
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0005",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar6146057-jimmy-wong-mirko-obsessive-theorist",
-   "turns": 49,
-   "t": 1795919213
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "nelly-0005",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 32,
-   "t": 1795919213
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0005",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 50,
-   "t": 1795919236
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0005",
-   "test": "zurgo",
-   "game": 2,
    "winner": "o-ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-   "turns": 40,
-   "t": 1795919236
+   "turns": 34,
+   "t": 1795919626
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0005",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 39,
-   "t": 1795919236
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0005",
-   "test": "zurgo",
+   "batch": "tyvar-main-0005",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar4664186-josh-lee-kwai-urtet-remnant-of-memnarch",
-   "turns": 47,
-   "t": 1795919236
+   "winner": "o-ar4663995-ladee-danger-drizzt-do-urden",
+   "turns": 48,
+   "t": 1795919626
   }
  ]
 }
