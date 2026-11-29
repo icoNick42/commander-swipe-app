@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795978858,
+ "updated": 1795979502,
  "workers": 3,
  "running": [
   {
@@ -27,58 +27,18 @@
   },
   {
    "job": "standing",
-   "batch": "nelly-0603",
-   "test": "nelly",
+   "batch": "tyvar-main-0603",
+   "test": "tyvar-main",
    "opponents": [
     "ar16187838-katara-water-tribe-s-hope",
     "40k-necron-dynasties",
     "ar7126846-andrew-arna-kenner-d-skycaptain"
    ],
-   "started": 1795978647
+   "started": 1795979292
   }
  ],
- "games_today": 595,
+ "games_today": 599,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0601",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 34,
-   "rounds": 9,
-   "t": 1795978066
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0601",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar8127150-edward-kenway",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795978066
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0601",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 39,
-   "rounds": 11,
-   "t": 1795978066
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0601",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 28,
-   "rounds": 8,
-   "t": 1795978066
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0601",
@@ -158,6 +118,46 @@
    "turns": 43,
    "rounds": 11,
    "t": 1795978648
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0603",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795979294
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0603",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795979294
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0603",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar16187838-katara-water-tribe-s-hope",
+   "turns": 46,
+   "rounds": 15,
+   "t": 1795979294
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0603",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795979294
   }
  ]
 }
