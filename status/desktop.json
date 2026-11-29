@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795984799,
+ "updated": 1795984981,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0904",
-   "test": "zurgo",
-   "opponents": [
-    "otc-desert-bloom",
-    "ar15377090-brian-kibler-agatha-of-the-vile-cauldron",
-    "ar4664130-rachel-weeks-dihada-binder-of-wills"
-   ],
-   "started": 1795984207
-  }
- ],
- "games_today": 1425,
+ "running": [],
+ "games_today": 1429,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0902",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 54,
-   "t": 1795984460
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0902",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-c20-arcane-maelstrom",
-   "turns": 47,
-   "t": 1795984460
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0902",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-c20-arcane-maelstrom",
-   "turns": 42,
-   "t": 1795984460
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0902",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 37,
-   "t": 1795984460
-  },
   {
    "job": "standing",
    "batch": "nelly-0904",
@@ -124,6 +76,42 @@
    "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
    "turns": 39,
    "t": 1795984678
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0904",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 48,
+   "t": 1795984978
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0904",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 44,
+   "t": 1795984978
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0904",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 69,
+   "t": 1795984978
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0904",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4664130-rachel-weeks-dihada-binder-of-wills",
+   "turns": 36,
+   "t": 1795984978
   }
  ]
 }
