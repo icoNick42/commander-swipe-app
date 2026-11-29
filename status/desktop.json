@@ -1,6 +1,6 @@
 {
  "machine": "desktop",
- "updated": 1795990549,
+ "updated": 1795991212,
  "workers": 4,
  "running": [
   {
@@ -13,57 +13,10 @@
     "ar21500608-rachel-weeks-captain-america-living-legend"
    ],
    "started": 1795989658
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0928",
-   "test": "nelly",
-   "opponents": [
-    "ar24191872-krile-baldesion",
-    "ar10704336-zada-hedron-grinder",
-    "40k-necron-dynasties"
-   ],
-   "started": 1795990030
   }
  ],
- "games_today": 1613,
+ "games_today": 1617,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0928",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 49,
-   "t": 1795990030
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0928",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 37,
-   "t": 1795990030
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0928",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 30,
-   "t": 1795990030
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0928",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-40k-necron-dynasties",
-   "turns": 42,
-   "t": 1795990030
-  },
   {
    "job": "standing",
    "batch": "zurgo-0928",
@@ -135,6 +88,42 @@
    "winner": "o-ar14687174-oskar-rubbish-reclaimer",
    "turns": 60,
    "t": 1795990278
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0928",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 31,
+   "t": 1795990606
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0928",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar10704336-zada-hedron-grinder",
+   "turns": 44,
+   "t": 1795990606
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0928",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 42,
+   "t": 1795990606
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0928",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "t": 1795990606
   }
  ]
 }
