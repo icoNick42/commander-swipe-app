@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795990056,
+ "updated": 1795990807,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0625",
-   "test": "zimone",
-   "opponents": [
-    "ar6384788-feather-the-redeemed",
-    "ar9045279-dana-roach-edhre-rem-karolus-stalwart-slayer",
-    "ar913410-joey-schultz-edh-thalisse-reverent-medium"
-   ],
-   "started": 1795989863
-  },
   {
    "job": "standing",
    "batch": "nelly-0625",
@@ -35,50 +24,21 @@
     "ar913410-joey-schultz-edh-thalisse-reverent-medium"
    ],
    "started": 1795989949
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0627",
+   "test": "zurgo",
+   "opponents": [
+    "ar13074677-joey-schultz-edh-cid-timeless-artificer",
+    "ar3081449-marchesa-the-black-rose",
+    "ar4036-yennett-cryptic-sovereign"
+   ],
+   "started": 1795990652
   }
  ],
- "games_today": 775,
+ "games_today": 779,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0623",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795989864
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0623",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar12217122-sensational-spider-man",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795989864
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0623",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795989864
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0623",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 47,
-   "rounds": 14,
-   "t": 1795989864
-  },
   {
    "job": "standing",
    "batch": "zurgo-0625",
@@ -158,6 +118,46 @@
    "turns": 52,
    "rounds": 15,
    "t": 1795989950
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0625",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795990654
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0625",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795990654
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0625",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar913410-joey-schultz-edh-thalisse-reverent-medium",
+   "turns": 48,
+   "rounds": 13,
+   "t": 1795990654
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0625",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795990654
   }
  ]
 }
