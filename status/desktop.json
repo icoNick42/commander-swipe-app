@@ -1,162 +1,140 @@
 {
  "machine": "desktop",
- "updated": 1795956800,
+ "updated": 1795957446,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0802",
-   "test": "tyvar-main",
+   "batch": "zimone-0808",
+   "test": "zimone",
    "opponents": [
-    "ar5801783-kutzil-malamet-exemplar",
-    "ar11346749-zinnia-valley-s-voice",
-    "ar4046029-be-lakor-the-dark-master"
+    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+    "ar17183253-the-command-zone-iroh-tea-master",
+    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
    ],
-   "started": 1795955905
+   "started": 1795957310
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0808",
+   "test": "nelly",
+   "opponents": [
+    "ar4664115-josh-murphy-yuriko-the-tiger-s-shadow",
+    "ar17183253-the-command-zone-iroh-tea-master",
+    "ar6442715-jimmy-wong-sefris-of-the-hidden-ways"
+   ],
+   "started": 1795957332
+  }
+ ],
+ "games_today": 656,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0808",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
+   "turns": 35,
+   "t": 1795957332
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0808",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 40,
+   "t": 1795957332
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0808",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar17183253-the-command-zone-iroh-tea-master",
+   "turns": 55,
+   "t": 1795957332
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0808",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 50,
+   "t": 1795957332
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0804",
    "test": "tyvar-main",
-   "opponents": [
-    "ar16113205-anti-venom-horrifying-healer",
-    "cmr-arm-for-battle",
-    "ar10718169-zoraline-cosmos-caller"
-   ],
-   "started": 1795956495
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0806",
-   "test": "zimone",
-   "opponents": [
-    "ar17183253-iroh-tea-master",
-    "afc-draconic-rage",
-    "ar13631413-the-command-zone-chatterfang-squirrel-general"
-   ],
-   "started": 1795956723
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0806",
-   "test": "nelly",
-   "opponents": [
-    "ar17183253-iroh-tea-master",
-    "afc-draconic-rage",
-    "ar13631413-the-command-zone-chatterfang-squirrel-general"
-   ],
-   "started": 1795956770
-  }
- ],
- "games_today": 632,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0804",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 32,
-   "t": 1795956509
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0804",
-   "test": "nelly",
-   "game": 2,
    "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 45,
-   "t": 1795956509
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0804",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-cmr-arm-for-battle",
-   "turns": 54,
-   "t": 1795956509
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0804",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-cmr-arm-for-battle",
    "turns": 46,
-   "t": 1795956509
+   "t": 1795957336
   },
   {
    "job": "standing",
-   "batch": "zurgo-0806",
-   "test": "zurgo",
+   "batch": "tyvar-main-0804",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 65,
+   "t": 1795957336
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0804",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 66,
+   "t": 1795957336
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0804",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 41,
+   "t": 1795957336
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0802",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "zurgo",
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 36,
+   "t": 1795957356
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0802",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 50,
+   "t": 1795957356
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0802",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 51,
+   "t": 1795957356
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0802",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
    "turns": 38,
-   "t": 1795956723
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0806",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
-   "turns": 53,
-   "t": 1795956723
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0806",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
-   "turns": 41,
-   "t": 1795956723
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0806",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
-   "turns": 48,
-   "t": 1795956723
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0802",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 45,
-   "t": 1795956770
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0802",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 37,
-   "t": 1795956770
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0802",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 41,
-   "t": 1795956770
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0802",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 42,
-   "t": 1795956770
+   "t": 1795957356
   }
  ]
 }
