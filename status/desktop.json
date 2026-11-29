@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795945665,
+ "updated": 1795946309,
  "workers": 4,
- "running": [],
- "games_today": 344,
+ "running": [
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0023",
+   "test": "zurgo",
+   "opponents": [
+    "c20-arcane-maelstrom",
+    "ar171880-sidisi-brood-tyrant",
+    "ar4663756-josh-lee-kwai-athreos-god-of-passage"
+   ],
+   "started": 1795945692
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0024",
+   "test": "zurgo",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general",
+    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
+   ],
+   "started": 1795945888
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0024",
+   "test": "nelly",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general",
+    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
+   ],
+   "started": 1795945994
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0024",
+   "test": "zimone",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general",
+    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
+   ],
+   "started": 1795946189
+  }
+ ],
+ "games_today": 356,
  "recent": [
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0022",
-   "test": "zimone",
+   "batch": "nelly-0023",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 40,
-   "t": 1795945260
+   "winner": "nelly",
+   "turns": 31,
+   "t": 1795945888
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0022",
-   "test": "zimone",
+   "batch": "nelly-0023",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 45,
-   "t": 1795945260
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 33,
+   "t": 1795945888
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0022",
-   "test": "zimone",
+   "batch": "nelly-0023",
+   "test": "nelly",
    "game": 3,
-   "winner": "zimone",
+   "winner": "nelly",
+   "turns": 32,
+   "t": 1795945888
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0023",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 39,
+   "t": 1795945888
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0023",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
    "turns": 38,
-   "t": 1795945260
+   "t": 1795945994
   },
   {
    "job": "2026-11-28-e-ai-reckless",
-   "batch": "zimone-0022",
+   "batch": "tyvar-main-0023",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 34,
+   "t": 1795945994
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0023",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 49,
+   "t": 1795945994
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "tyvar-main-0023",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 33,
+   "t": 1795945994
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0023",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 41,
+   "t": 1795946189
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0023",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 34,
+   "t": 1795946189
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0023",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 37,
+   "t": 1795946189
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0023",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 44,
-   "t": 1795945260
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0020",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 26,
-   "t": 1795945512
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0020",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 45,
-   "t": 1795945512
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0020",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar10044881-crim-wolverine-best-there-is",
-   "turns": 52,
-   "t": 1795945512
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "nelly-0020",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6442715-jimmy-wong-sefris-of-the-hidden-ways",
-   "turns": 52,
-   "t": 1795945512
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0022",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 52,
-   "t": 1795945648
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0022",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 49,
-   "t": 1795945648
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0022",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "tyvar-main",
-   "turns": 63,
-   "t": 1795945648
-  },
-  {
-   "job": "2026-11-28-e-ai-reckless",
-   "batch": "tyvar-main-0022",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 43,
-   "t": 1795945648
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 38,
+   "t": 1795946189
   }
  ]
 }
