@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795930547,
+ "updated": 1795931180,
  "workers": 4,
- "running": [],
- "games_today": 2116,
+ "running": [
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zurgo-0024",
+   "test": "zurgo",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general",
+    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
+   ],
+   "started": 1795930577
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "zimone-0024",
+   "test": "zimone",
+   "opponents": [
+    "ar5280232-jimmy-wong-brenard-ginger-sculptor",
+    "ar13631413-the-command-zone-chatterfang-squirrel-general",
+    "ar6856302-josh-lee-kwai-obeka-splitter-of-seconds"
+   ],
+   "started": 1795930577
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "nelly-0000",
+   "test": "nelly",
+   "opponents": [
+    "cmr-arm-for-battle",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+   ],
+   "started": 1795931117
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zimone-0000",
+   "test": "zimone",
+   "opponents": [
+    "cmr-arm-for-battle",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar2713146-dana-roach-edhre-dromoka-the-eternal"
+   ],
+   "started": 1795931119
+  }
+ ],
+ "games_today": 2128,
  "recent": [
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0022",
+   "batch": "tyvar-main-0024",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 52,
-   "t": 1795930270
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 25,
+   "t": 1795930967
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0022",
+   "batch": "tyvar-main-0024",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 45,
-   "t": 1795930270
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0022",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 41,
-   "t": 1795930270
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0022",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 30,
-   "t": 1795930270
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 54,
-   "t": 1795930459
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
-   "turns": 37,
-   "t": 1795930459
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-c20-arcane-maelstrom",
-   "turns": 52,
-   "t": 1795930459
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "zurgo-0023",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 51,
-   "t": 1795930459
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0023",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
    "turns": 38,
-   "t": 1795930534
+   "t": 1795930967
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0023",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 56,
-   "t": 1795930534
-  },
-  {
-   "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0023",
+   "batch": "tyvar-main-0024",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 44,
-   "t": 1795930534
+   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
+   "turns": 51,
+   "t": 1795930967
   },
   {
    "job": "2026-11-28-e-ai-default",
-   "batch": "tyvar-main-0023",
+   "batch": "tyvar-main-0024",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar4663756-josh-lee-kwai-athreos-god-of-passage",
-   "turns": 48,
-   "t": 1795930534
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 57,
+   "t": 1795930967
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0024",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 37,
+   "t": 1795931117
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0024",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar6856302-josh-lee-kwai-obeka-splitter-of-seconds",
+   "turns": 51,
+   "t": 1795931117
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0024",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar13631413-the-command-zone-chatterfang-squirrel-general",
+   "turns": 61,
+   "t": 1795931117
+  },
+  {
+   "job": "2026-11-28-e-ai-default",
+   "batch": "nelly-0024",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "turns": 40,
+   "t": 1795931117
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0000",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 53,
+   "t": 1795931119
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0000",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 43,
+   "t": 1795931119
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0000",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 64,
+   "t": 1795931119
+  },
+  {
+   "job": "2026-11-28-e-ai-reckless",
+   "batch": "zurgo-0000",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar2713146-dana-roach-edhre-dromoka-the-eternal",
+   "turns": 45,
+   "t": 1795931119
   }
  ]
 }
