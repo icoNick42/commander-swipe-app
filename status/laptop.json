@@ -1,163 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1795915194,
+ "updated": 1795915663,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 1405,
+ "recent": [
   {
    "job": "standing",
    "batch": "zimone-0487",
    "test": "zimone",
-   "opponents": [
-    "cmr-arm-for-battle",
-    "ar16185599-jimmy-wong-fire-lord-zuko",
-    "ar5702951-ladee-danger-shelob-child-of-ungoliant"
-   ],
-   "started": 1795914791
+   "game": 1,
+   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795915288
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0487",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1795915288
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0487",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 56,
+   "rounds": 16,
+   "t": 1795915288
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0487",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795915288
   },
   {
    "job": "standing",
    "batch": "nelly-0487",
    "test": "nelly",
-   "opponents": [
-    "cmr-arm-for-battle",
-    "ar16185599-jimmy-wong-fire-lord-zuko",
-    "ar5702951-ladee-danger-shelob-child-of-ungoliant"
-   ],
-   "started": 1795914990
+   "game": 1,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795915334
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0487",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795915334
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0487",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 50,
+   "rounds": 14,
+   "t": 1795915334
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0487",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795915334
   },
   {
    "job": "standing",
    "batch": "tyvar-main-0487",
    "test": "tyvar-main",
-   "opponents": [
-    "cmr-arm-for-battle",
-    "ar16185599-jimmy-wong-fire-lord-zuko",
-    "ar5702951-ladee-danger-shelob-child-of-ungoliant"
-   ],
-   "started": 1795915134
-  }
- ],
- "games_today": 1393,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0479",
-   "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 32,
-   "rounds": 9,
-   "t": 1795914792
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0479",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 86,
-   "rounds": 24,
-   "t": 1795914792
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0479",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar3081449-marchesa-the-black-rose",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795914792
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0479",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 29,
-   "rounds": 8,
-   "t": 1795914792
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0485",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795914992
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0485",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar24662123-the-command-zone-thranduil-the-elvenking",
-   "turns": 48,
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 51,
    "rounds": 14,
-   "t": 1795914992
+   "t": 1795915664
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0485",
+   "batch": "tyvar-main-0487",
    "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795914992
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0485",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar1605459-dana-roach-edhre-esior-wardwing-familiar",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795914992
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0487",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 75,
-   "rounds": 20,
-   "t": 1795915136
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0487",
-   "test": "zurgo",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 68,
-   "rounds": 19,
-   "t": 1795915136
+   "winner": "tyvar-main",
+   "turns": 48,
+   "rounds": 15,
+   "t": 1795915664
   },
   {
    "job": "standing",
-   "batch": "zurgo-0487",
-   "test": "zurgo",
+   "batch": "tyvar-main-0487",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795915136
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 54,
+   "rounds": 15,
+   "t": 1795915664
   },
   {
    "job": "standing",
-   "batch": "zurgo-0487",
-   "test": "zurgo",
+   "batch": "tyvar-main-0487",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zurgo",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795915136
+   "winner": "o-cmr-arm-for-battle",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795915664
   }
  ]
 }
