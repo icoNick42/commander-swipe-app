@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795940238,
+ "updated": 1795940898,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0545",
-   "test": "tyvar-main",
+   "batch": "zimone-0549",
+   "test": "zimone",
    "opponents": [
-    "ar1605459-esior-wardwing-familiar",
-    "ar13854904-the-wandering-minstrel",
-    "ar24750891-the-command-zone-thorin-king-of-durin-s-folk"
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar5801783-kutzil-malamet-exemplar",
+    "ar6138800-arin-voja-jaws-of-the-conclave"
    ],
-   "started": 1795939543
+   "started": 1795940610
   },
   {
    "job": "standing",
-   "batch": "zimone-0547",
-   "test": "zimone",
+   "batch": "nelly-0549",
+   "test": "nelly",
    "opponents": [
-    "ar8555972-amalia-benavides-aguirre",
-    "ar6749757-ladee-danger-abomination-of-llanowar",
-    "ar27394663-mr-foxglove"
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar5801783-kutzil-malamet-exemplar",
+    "ar6138800-arin-voja-jaws-of-the-conclave"
    ],
-   "started": 1795939755
+   "started": 1795940680
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0549",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar5801783-kutzil-malamet-exemplar",
+    "ar6138800-arin-voja-jaws-of-the-conclave"
+   ],
+   "started": 1795940868
+  }
+ ],
+ "games_today": 172,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0547",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1795940612
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0547",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 56,
+   "rounds": 18,
+   "t": 1795940612
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0547",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795940612
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0547",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar8555972-amalia-benavides-aguirre",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795940612
   },
   {
    "job": "standing",
    "batch": "nelly-0547",
    "test": "nelly",
-   "opponents": [
-    "ar8555972-amalia-benavides-aguirre",
-    "ar6749757-ladee-danger-abomination-of-llanowar",
-    "ar27394663-mr-foxglove"
-   ],
-   "started": 1795940087
-  }
- ],
- "games_today": 152,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0545",
-   "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 46,
-   "rounds": 13,
-   "t": 1795939650
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0545",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795939650
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0545",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar24750891-the-command-zone-thorin-king-of-durin-s-folk",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795939650
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0545",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 42,
-   "rounds": 12,
-   "t": 1795939650
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0545",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar1605459-esior-wardwing-familiar",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795939756
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0545",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795939756
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0545",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795939756
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0545",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar13854904-the-wandering-minstrel",
-   "turns": 64,
-   "rounds": 17,
-   "t": 1795939756
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0547",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar27394663-mr-foxglove",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795940088
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0547",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795940088
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0547",
-   "test": "zurgo",
-   "game": 3,
    "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 50,
-   "rounds": 16,
-   "t": 1795940088
+   "turns": 35,
+   "rounds": 9,
+   "t": 1795940682
   },
   {
    "job": "standing",
-   "batch": "zurgo-0547",
-   "test": "zurgo",
+   "batch": "nelly-0547",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795940682
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0547",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
+   "turns": 55,
+   "rounds": 17,
+   "t": 1795940682
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0547",
+   "test": "nelly",
    "game": 4,
    "winner": "o-ar6749757-ladee-danger-abomination-of-llanowar",
-   "turns": 61,
-   "rounds": 19,
-   "t": 1795940088
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795940682
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0549",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795940870
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0549",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 31,
+   "rounds": 9,
+   "t": 1795940870
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0549",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar6138800-arin-voja-jaws-of-the-conclave",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795940870
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0549",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 56,
+   "rounds": 16,
+   "t": 1795940870
   }
  ]
 }
