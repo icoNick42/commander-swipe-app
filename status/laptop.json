@@ -1,62 +1,10 @@
 {
  "machine": "laptop",
- "updated": 1795962453,
+ "updated": 1795962916,
  "workers": 3,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0585",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar5944521-ugl-k-of-the-white-hand",
-    "sld-20-ways-to-win",
-    "ar17441936-jimmy-wong-bre-of-clan-stoutarm"
-   ],
-   "started": 1795961391
-  }
- ],
- "games_today": 476,
+ "running": [],
+ "games_today": 480,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0585",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 20,
-   "rounds": 7,
-   "t": 1795961726
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0585",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-sld-20-ways-to-win",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795961726
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0585",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795961726
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0585",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795961726
-  },
   {
    "job": "standing",
    "batch": "zurgo-0587",
@@ -136,6 +84,46 @@
    "turns": 50,
    "rounds": 14,
    "t": 1795962094
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0585",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 80,
+   "rounds": 27,
+   "t": 1795962918
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0585",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 58,
+   "rounds": 18,
+   "t": 1795962918
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0585",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 34,
+   "rounds": 9,
+   "t": 1795962918
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0585",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar17441936-jimmy-wong-bre-of-clan-stoutarm",
+   "turns": 60,
+   "rounds": 20,
+   "t": 1795962918
   }
  ]
 }
