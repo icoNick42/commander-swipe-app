@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795997124,
+ "updated": 1795997852,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "zurgo-0942",
-   "test": "zurgo",
-   "opponents": [
-    "fdc-calling-all-angels",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795995843
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0946",
+   "batch": "nelly-0950",
    "test": "nelly",
    "opponents": [
-    "ar24659968-the-command-zone-the-great-goblin",
-    "ar8555972-amalia-benavides-aguirre",
-    "ar25039073-thranduil-the-elvenking"
+    "ar10718169-zoraline-cosmos-caller",
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar10704336-zada-hedron-grinder"
    ],
-   "started": 1795996743
+   "started": 1795997476
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0946",
+   "batch": "tyvar-main-0950",
    "test": "tyvar-main",
    "opponents": [
-    "ar24659968-the-command-zone-the-great-goblin",
-    "ar8555972-amalia-benavides-aguirre",
-    "ar25039073-thranduil-the-elvenking"
+    "ar10718169-zoraline-cosmos-caller",
+    "ar4948719-josh-lee-kwai-gyome-master-chef",
+    "ar10704336-zada-hedron-grinder"
    ],
-   "started": 1795996924
+   "started": 1795997540
   },
   {
    "job": "standing",
-   "batch": "zurgo-0948",
+   "batch": "zurgo-0952",
    "test": "zurgo",
    "opponents": [
-    "ar13904462-squall-seed-mercenary",
-    "afc-draconic-rage",
-    "ar15303015-john-indominus-rex-alpha"
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar7394582-laughing-jasper-flint",
+    "ar16185599-jimmy-wong-fire-lord-zuko"
    ],
-   "started": 1795997063
+   "started": 1795997676
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0952",
+   "test": "zimone",
+   "opponents": [
+    "ar11409740-hashaton-scarab-s-fist",
+    "ar7394582-laughing-jasper-flint",
+    "ar16185599-jimmy-wong-fire-lord-zuko"
+   ],
+   "started": 1795997732
   }
  ],
- "games_today": 1757,
+ "games_today": 1793,
  "recent": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0944",
-   "test": "tyvar-main",
+   "batch": "zimone-0948",
+   "test": "zimone",
    "game": 1,
-   "winner": "o-ar2713146-dromoka-the-eternal",
+   "winner": "zimone",
    "turns": 43,
-   "t": 1795996743
+   "t": 1795997540
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0944",
-   "test": "tyvar-main",
+   "batch": "zimone-0948",
+   "test": "zimone",
    "game": 2,
-   "winner": "o-ar4616610-matt-morgan-edhr-raggadragga-goreguts-boss",
-   "turns": 28,
-   "t": 1795996743
+   "winner": "o-ar15303015-john-indominus-rex-alpha",
+   "turns": 53,
+   "t": 1795997540
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0944",
-   "test": "tyvar-main",
+   "batch": "zimone-0948",
+   "test": "zimone",
    "game": 3,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 39,
-   "t": 1795996743
+   "winner": "o-afc-draconic-rage",
+   "turns": 59,
+   "t": 1795997540
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0944",
-   "test": "tyvar-main",
+   "batch": "zimone-0948",
+   "test": "zimone",
    "game": 4,
-   "winner": "o-ar2713146-dromoka-the-eternal",
-   "turns": 39,
-   "t": 1795996743
+   "winner": "o-afc-draconic-rage",
+   "turns": 45,
+   "t": 1795997540
   },
   {
    "job": "standing",
-   "batch": "zurgo-0946",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 44,
-   "t": 1795996924
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0946",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar24659968-the-command-zone-the-great-goblin",
-   "turns": 51,
-   "t": 1795996924
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0946",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 43,
-   "t": 1795996924
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0946",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 63,
-   "t": 1795996924
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0946",
+   "batch": "zimone-0950",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 48,
-   "t": 1795997063
+   "winner": "zimone",
+   "turns": 38,
+   "t": 1795997676
   },
   {
    "job": "standing",
-   "batch": "zimone-0946",
+   "batch": "zimone-0950",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar8555972-amalia-benavides-aguirre",
-   "turns": 52,
-   "t": 1795997063
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 26,
+   "t": 1795997676
   },
   {
    "job": "standing",
-   "batch": "zimone-0946",
+   "batch": "zimone-0950",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar25039073-thranduil-the-elvenking",
-   "turns": 46,
-   "t": 1795997063
+   "winner": "zimone",
+   "turns": 47,
+   "t": 1795997676
   },
   {
    "job": "standing",
-   "batch": "zimone-0946",
+   "batch": "zimone-0950",
    "test": "zimone",
    "game": 4,
    "winner": "zimone",
+   "turns": 45,
+   "t": 1795997676
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0950",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 64,
+   "t": 1795997732
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0950",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 55,
+   "t": 1795997732
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0950",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
    "turns": 40,
-   "t": 1795997063
+   "t": 1795997732
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0950",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 39,
+   "t": 1795997732
   }
  ]
 }
