@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1796009010,
+ "updated": 1796009686,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0992",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar3081449-marchesa-the-black-rose",
-    "ar13854904-the-wandering-minstrel",
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
-   ],
-   "started": 1796008503
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0994",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar6540840-mia-edgar-markov",
-    "ar6080611-ayula-queen-among-bears",
-    "ar3997-isperia-supreme-judge"
-   ],
-   "started": 1796008899
-  },
   {
    "job": "standing",
    "batch": "zurgo-0996",
@@ -46,117 +24,139 @@
     "ar1827191-grothama-all-devouring"
    ],
    "started": 1796008949
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0996",
+   "test": "nelly",
+   "opponents": [
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
+    "cmm-sliver-swarm",
+    "ar1827191-grothama-all-devouring"
+   ],
+   "started": 1796009113
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0998",
+   "test": "zimone",
+   "opponents": [
+    "ar4664116-ashlen-rose-the-ur-dragon",
+    "afc-draconic-rage",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator"
+   ],
+   "started": 1796009656
   }
  ],
- "games_today": 2145,
+ "games_today": 2161,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0994",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 33,
-   "t": 1796008899
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0994",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 44,
-   "t": 1796008899
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0994",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 41,
-   "t": 1796008899
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0994",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 40,
-   "t": 1796008899
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0994",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 39,
-   "t": 1796008949
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0994",
-   "test": "zimone",
-   "game": 2,
-   "winner": "zimone",
-   "turns": 39,
-   "t": 1796008949
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0994",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 39,
-   "t": 1796008949
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0994",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 38,
-   "t": 1796008949
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0992",
-   "test": "nelly",
+   "batch": "tyvar-main-0992",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 45,
-   "t": 1796008949
+   "turns": 35,
+   "t": 1796009147
   },
   {
    "job": "standing",
-   "batch": "nelly-0992",
-   "test": "nelly",
+   "batch": "tyvar-main-0992",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "nelly",
-   "turns": 41,
-   "t": 1796008949
+   "winner": "tyvar-main",
+   "turns": 45,
+   "t": 1796009147
   },
   {
    "job": "standing",
-   "batch": "nelly-0992",
-   "test": "nelly",
+   "batch": "tyvar-main-0992",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "nelly",
-   "turns": 33,
-   "t": 1796008949
+   "winner": "tyvar-main",
+   "turns": 43,
+   "t": 1796009147
   },
   {
    "job": "standing",
-   "batch": "nelly-0992",
-   "test": "nelly",
+   "batch": "tyvar-main-0992",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "nelly",
+   "winner": "o-ar3081449-marchesa-the-black-rose",
+   "turns": 57,
+   "t": 1796009147
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0996",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
+   "turns": 51,
+   "t": 1796009435
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0996",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
+   "turns": 35,
+   "t": 1796009435
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0996",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
    "turns": 37,
-   "t": 1796008949
+   "t": 1796009435
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0996",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
+   "turns": 45,
+   "t": 1796009435
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0998",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4664116-ashlen-rose-the-ur-dragon",
+   "turns": 29,
+   "t": 1796009656
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0998",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 42,
+   "t": 1796009656
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0998",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 33,
+   "t": 1796009656
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0998",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 32,
+   "t": 1796009656
   }
  ]
 }
