@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1796008343,
+ "updated": 1796009010,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0988",
+   "batch": "tyvar-main-0992",
    "test": "tyvar-main",
    "opponents": [
-    "ar19890385-hei-bai-forest-guardian",
-    "ar7717454-jimmy-wong-sam-loyal-attendant",
-    "eoc-world-shaper"
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
    ],
-   "started": 1796007720
+   "started": 1796008503
   },
   {
    "job": "standing",
-   "batch": "zurgo-0992",
+   "batch": "tyvar-main-0994",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar6540840-mia-edgar-markov",
+    "ar6080611-ayula-queen-among-bears",
+    "ar3997-isperia-supreme-judge"
+   ],
+   "started": 1796008899
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0996",
    "test": "zurgo",
    "opponents": [
-    "ar3081449-marchesa-the-black-rose",
-    "ar13854904-the-wandering-minstrel",
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
+    "cmm-sliver-swarm",
+    "ar1827191-grothama-all-devouring"
    ],
-   "started": 1796008133
+   "started": 1796008949
   },
   {
    "job": "standing",
-   "batch": "zimone-0992",
+   "batch": "zimone-0996",
    "test": "zimone",
    "opponents": [
-    "ar3081449-marchesa-the-black-rose",
-    "ar13854904-the-wandering-minstrel",
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
+    "cmm-sliver-swarm",
+    "ar1827191-grothama-all-devouring"
    ],
-   "started": 1796008157
+   "started": 1796008949
+  }
+ ],
+ "games_today": 2145,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "nelly-0994",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 33,
+   "t": 1796008899
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0994",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 44,
+   "t": 1796008899
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0994",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1796008899
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0994",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 40,
+   "t": 1796008899
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0994",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 39,
+   "t": 1796008949
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0994",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 39,
+   "t": 1796008949
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0994",
+   "test": "zimone",
+   "game": 3,
+   "winner": "zimone",
+   "turns": 39,
+   "t": 1796008949
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0994",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 38,
+   "t": 1796008949
   },
   {
    "job": "standing",
    "batch": "nelly-0992",
    "test": "nelly",
-   "opponents": [
-    "ar3081449-marchesa-the-black-rose",
-    "ar13854904-the-wandering-minstrel",
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
-   ],
-   "started": 1796008253
-  }
- ],
- "games_today": 2117,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0990",
-   "test": "nelly",
    "game": 1,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 42,
-   "t": 1796008133
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 45,
+   "t": 1796008949
   },
   {
    "job": "standing",
-   "batch": "nelly-0990",
+   "batch": "nelly-0992",
    "test": "nelly",
    "game": 2,
-   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "winner": "nelly",
    "turns": 41,
-   "t": 1796008133
+   "t": 1796008949
   },
   {
    "job": "standing",
-   "batch": "nelly-0990",
+   "batch": "nelly-0992",
    "test": "nelly",
    "game": 3,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 41,
-   "t": 1796008133
+   "winner": "nelly",
+   "turns": 33,
+   "t": 1796008949
   },
   {
    "job": "standing",
-   "batch": "nelly-0990",
+   "batch": "nelly-0992",
    "test": "nelly",
    "game": 4,
-   "winner": "o-ar12003910-kambal-profiteering-mayor",
-   "turns": 44,
-   "t": 1796008133
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0990",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar3997-dana-roach-edhre-isperia-supreme-judge",
-   "turns": 59,
-   "t": 1796008157
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0990",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar12003910-kambal-profiteering-mayor",
-   "turns": 40,
-   "t": 1796008157
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0990",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "winner": "nelly",
    "turns": 37,
-   "t": 1796008157
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0990",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 36,
-   "t": 1796008157
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0990",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar3997-dana-roach-edhre-isperia-supreme-judge",
-   "turns": 52,
-   "t": 1796008253
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0990",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar12003910-kambal-profiteering-mayor",
-   "turns": 38,
-   "t": 1796008253
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0990",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar6384788-feather-the-redeemed",
-   "turns": 47,
-   "t": 1796008253
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0990",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar12003910-kambal-profiteering-mayor",
-   "turns": 34,
-   "t": 1796008253
+   "t": 1796008949
   }
  ]
 }
