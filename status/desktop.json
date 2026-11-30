@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1796005457,
+ "updated": 1796006141,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0978",
+   "batch": "nelly-0982",
+   "test": "nelly",
+   "opponents": [
+    "ar8257183-phlage-titan-of-fire-s-fury",
+    "ar12497316-sergeant-john-benton",
+    "nec-buckle-up"
+   ],
+   "started": 1796005824
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0982",
    "test": "tyvar-main",
    "opponents": [
-    "ar4749325-xolo-th-oden-king-of-rohan",
-    "ar16113205-anti-venom-horrifying-healer",
-    "sld-goblin-storm"
+    "ar8257183-phlage-titan-of-fire-s-fury",
+    "ar12497316-sergeant-john-benton",
+    "nec-buckle-up"
    ],
-   "started": 1796005152
+   "started": 1796005884
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0984",
+   "test": "zurgo",
+   "opponents": [
+    "ar16139001-josh-lee-kwai-katara-the-fearless",
+    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+    "cmm-enduring-enchantments"
+   ],
+   "started": 1796005942
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0984",
+   "test": "zimone",
+   "opponents": [
+    "ar16139001-josh-lee-kwai-katara-the-fearless",
+    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+    "cmm-enduring-enchantments"
+   ],
+   "started": 1796005991
+  }
+ ],
+ "games_today": 2049,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zimone-0980",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 39,
+   "t": 1796005884
   },
   {
    "job": "standing",
    "batch": "zimone-0980",
    "test": "zimone",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "ar25039073-thranduil-the-elvenking",
-    "ar8092178-neriv-crackling-vanguard"
-   ],
-   "started": 1796005180
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0980",
-   "test": "nelly",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "ar25039073-thranduil-the-elvenking",
-    "ar8092178-neriv-crackling-vanguard"
-   ],
-   "started": 1796005218
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0980",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar11986722-kastral-the-windcrested",
-    "ar25039073-thranduil-the-elvenking",
-    "ar8092178-neriv-crackling-vanguard"
-   ],
-   "started": 1796005396
-  }
- ],
- "games_today": 2025,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0976",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 54,
-   "t": 1796005180
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0976",
-   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 40,
-   "t": 1796005180
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0976",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 52,
-   "t": 1796005180
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0976",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
    "turns": 42,
-   "t": 1796005180
+   "t": 1796005884
   },
   {
    "job": "standing",
-   "batch": "nelly-0978",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 36,
-   "t": 1796005218
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0978",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 45,
-   "t": 1796005218
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0978",
-   "test": "nelly",
+   "batch": "zimone-0980",
+   "test": "zimone",
    "game": 3,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 56,
+   "t": 1796005884
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0980",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 38,
+   "t": 1796005884
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0978",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 38,
+   "t": 1796005942
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0978",
+   "test": "tyvar-main",
+   "game": 2,
    "winner": "o-ar4749325-xolo-th-oden-king-of-rohan",
-   "turns": 33,
-   "t": 1796005218
+   "turns": 47,
+   "t": 1796005942
   },
   {
    "job": "standing",
-   "batch": "nelly-0978",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 39,
-   "t": 1796005218
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0980",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 32,
-   "t": 1796005396
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0980",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar25039073-thranduil-the-elvenking",
-   "turns": 42,
-   "t": 1796005396
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0980",
-   "test": "zurgo",
+   "batch": "tyvar-main-0978",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 42,
-   "t": 1796005396
+   "winner": "o-sld-goblin-storm",
+   "turns": 50,
+   "t": 1796005942
   },
   {
    "job": "standing",
-   "batch": "zurgo-0980",
-   "test": "zurgo",
+   "batch": "tyvar-main-0978",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 36,
-   "t": 1796005396
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 57,
+   "t": 1796005942
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0982",
+   "test": "zimone",
+   "game": 1,
+   "winner": "zimone",
+   "turns": 50,
+   "t": 1796005991
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0982",
+   "test": "zimone",
+   "game": 2,
+   "winner": "zimone",
+   "turns": 60,
+   "t": 1796005991
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0982",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 53,
+   "t": 1796005991
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0982",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
+   "turns": 72,
+   "t": 1796005991
   }
  ]
 }
