@@ -161,6 +161,24 @@
   }
 
   /**
+   * Cycle 42: the deck's cards as slim cards (for CS.deckProfile), one per
+   * export line that Scryfall matched, with `copies` when a line has more
+   * than one (29 Rat Colony). `matched`: CS.matchCollection's output.
+   */
+  CS.deckSlimsFrom = function (matched) {
+    return (matched || [])
+      .filter(function (m) {
+        return m && m.card;
+      })
+      .map(function (m) {
+        var s = CS.slimCard(m.card);
+        var q = m.line && typeof m.line.qty === "number" ? m.line.qty : 1;
+        if (q > 1) s.copies = q;
+        return s;
+      });
+  };
+
+  /**
    * The parts of a Scryfall card the page uses, flattened. Double-faced
    * cards use the front face for image, text and cost.
    */
@@ -1004,7 +1022,7 @@
     ["attacks", /\bwhenever you attack\b|\b(myriad|mobilize|battle cry|exalted|melee|dethrone)\b/],
     ["attacks", /\bwhenever ~ (enters|blocks) or attacks\b|\bwhenever ~ attacks or blocks\b/],
     ["attacks", /\b(have|has|gains?|gets?)\b[^.]*\bhaste\b/],
-    ["attacks", /\badditional combat phase\b/],
+    ["attacks", /\badditional combat phases?\b/], // cycle 42: Full Throttle's "two additional combat phases"
     // cycle 31 (Nick: Reconnaissance in Zurgo): pulling your attackers out of combat, untapping them
     // or giving the team vigilance makes attacking free, so it serves attack triggers like other attack help
     ["attacks", /\bremove (target|that|an|each) attacking creatures? you control from combat\b|\buntap (that creature|it) and remove it from combat\b|\bcreatures you control (have|gain) (vigilance|[^.]*\band vigilance)\b/],
@@ -1061,6 +1079,8 @@
     ["oppdraw", /\byou and (target|that|each) (opponent|player)s? each draws?\b|\beach opponent may draw\b|\bthat player draws (two|three|four|five|six|seven|x|\d+) cards\b/],
     // cycle 25 (outcome check: Bruvac, Phenax, Zellix read as graveyard): milling opponents
     ["oppmill", /\b(each opponent|target opponent|target player|each player|that player|defending player|each other player|any number of target players|those players|each of those players|controller) mills?\b|\bopponents? mills?\b|\bif an opponent would mill\b/],
+    // cycle 42 (Marrow-Gnawer's 29 Rat Colony): a card a deck can run any number of
+    ["samename", /\ba deck can have (any number of|up to [a-z]+) cards named ~/],
   ];
 
   var WANTS = [
@@ -1136,6 +1156,10 @@
     ["deter", /\byou become the monarch\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b|\bgoaded\b/],
     ["tap", /\bbecomes? tapped\b/],
     ["bigspell", /\bat least (\w+) mana (was )?spent\b|\b(four|five|six|\d+) or more mana (was )?spent\b|\bif (four|five|six|seven|\d+) or more mana was spent\b|\bamount of mana spent to cast (it|that spell)\b|\bwhere x is (that spell's|the) mana value( of that spell)?\b/],
+    // cycle 42: pays off copies of one card (Mirror Box, Thrumming Stone, Locket of Yesterdays, Echoing Return, Relentless Rats)
+    ["samename", /\bwith the same name as\b|\bcards? with the same name\b|\bripple \d\b|\bother (creatures?|cards?) (you control )?named ~|\bcreatures? you control named ~/],
+    // cycle 42 (Beast Whisperer in Sidisi's creature deck): pays off casting creature spells
+    ["crspell", /\bwhenever you cast (a|an|your first|your second) ([a-z]+ )?creature spells?\b|\bcreature spells you cast cost \{\d+\} less\b/],
   ];
 
   /**
@@ -1210,6 +1234,9 @@
     lowlands: { g: "Sacrifices or returns your own lands", w: "Better while an opponent has more lands than you", b: "Keeps your land count low and pays it off", short: "staying behind on lands" },
     // cycle 19 (Nick's Rayami and Elsha decks)
     keywords: { g: "A creature with combat keywords (flying, deathtouch, hexproof...)", w: "Borrows keywords from other creatures", b: "Has keywords and borrows more", short: "borrowed keywords" },
+    // cycle 42
+    samename: { g: "A deck can run any number of copies", w: "Pays off copies of one card", b: "Runs as many copies as you like and pays them off", short: "copies of one card" },
+    crspell: { g: "A creature spell", w: "Pays off casting creature spells", b: "A creature spell that pays off casting creature spells", short: "creature spells" },
     heroic: { g: "A spell that targets your creature (pump or protection)", w: "Pays off spells that target your creatures", b: "Targets your creatures and pays it off", short: "spells that target your creatures" },
   };
 
@@ -1231,15 +1258,26 @@
    * thumb, not a law): ramp 10, card draw 10, removal 8, board wipes 3,
    * tutors 2, protection 3.
    */
+  // cycle 42: keywords a deck can be built around ("creatures you control with deathtouch")
+  var KW_MATTERS = ["deathtouch", "flying", "lifelink", "trample", "first strike", "double strike", "menace", "vigilance", "haste", "reach"];
+  KW_MATTERS.forEach(function (k) {
+    CS.SYN_LABELS["kw" + k.replace(/ /g, "")] = {
+      g: "Has or gives " + k,
+      w: "Pays off creatures with " + k,
+      b: "Has " + k + " and pays it off",
+      short: k + " creatures",
+    };
+  });
+
   CS.SYN_ROLES = [
     { key: "ramp", label: "Ramp", target: 10, re: new RegExp("\\{t\\}[^:]*: add \\{|\\badd (one|two|three) mana\\b|\\badd \\{[wubrgc]\\}|\\badds? an additional (one )?(mana|\\{)|\\badds? (one|two) additional mana\\b|\\bsearch your library for [^.]*\\b" + LAND_WORD + " cards?\\b[^.]*battlefield|\\bcreate (a|two|x|that many) ([a-z]+ token or a )?treasure|\\bplay (an|up to (two|three)|two|three) additional lands?\\b|\\bput (a|up to (one|two)) (basic )?land cards? from your hand onto the battlefield\\b|\\bspells you cast cost \\{\\d+\\} less\\b|\\badd x mana\\b|\\beach spell you cast that'?s [^.]*\\bcosts \\{\\d+\\} less\\b") },
     { key: "draw", label: "Card draw", target: 10, re: /\bdraws? (a|an|one|two|three|four|five|six|seven|x|that many|\d+) cards?\b|\bdraws? (an|one|two|three|x|\d+) additional cards?\b|\bdraw cards equal\b|\bexile the top [^.]*\. (until [^.]*, )?you may play\b|\bat the beginning of your upkeep\b[^.]*\bsearch your library for up to (two|three) basic land cards\b[^.]*\binto your hand\b/ },
-    { key: "removal", label: "Removal", target: 8, re: /\b(destroy|exile) (up to (one|two) )?target ((white|blue|black|red|green|multicolored|monocolored|nonland|nontoken|tapped|nonartifact|noncreature|non[a-z]+) )*(creature|artifact|enchantment|planeswalker|permanent|nonland|attacking)|-1\/-1 counters? on (up to (one|two) )?target creature|\b(destroy|exile) each (nonland )?permanents? with the most votes\b|\beach (player|opponent) (sacrifices|exiles) (a|an|one) (creature|nonland permanent|attacking creature)\b|\bthe owner of target (nonland )?permanent shuffles it into\b|\bdeals? (\d+|x) damage to (any target|target (creature|attacking|blocking))|\btarget creature (an opponent controls )?gets -|\btarget creature gets -x\/-x|\bcounter target\b|\breturn (up to (one|two) )?target (creature|nonland permanent|permanent|artifact|enchantment|planeswalker)s?( or [a-z]+)?( an opponent controls| you don't control)? to (its|their) owner('s|s'|s)? hands?\b/ },
+    { key: "removal", label: "Removal", target: 8, re: /\b(destroy|exile) (up to (one|two) )?target ((white|blue|black|red|green|multicolored|monocolored|nonland|nontoken|tapped|nonartifact|noncreature|non[a-z]+) )*(creature|artifact|enchantment|planeswalker|permanent|nonland|attacking)(?! cards?\b)|-1\/-1 counters? on (up to (one|two) )?target creature|\b(destroy|exile) each (nonland )?permanents? with the most votes\b|\beach (player|opponent) (sacrifices|exiles) (a|an|one) (creature|nonland permanent|attacking creature)\b|\bthe owner of target (nonland )?permanent shuffles it into\b|\bdeals? (\d+|x) damage to (any target|target (creature|attacking|blocking))|\btarget creature (an opponent controls )?gets -|\btarget creature gets -x\/-x|\bcounter target\b|\breturn (up to (one|two) )?target (creature|nonland permanent|permanent|artifact|enchantment|planeswalker)s?( or [a-z]+)?( an opponent controls| you don't control)? to (its|their) owner('s|s'|s)? hands?\b/ },
     { key: "wipes", label: "Board wipes", target: 3, re: /\b(destroy|exile) all (other )?((tapped|untapped|attacking|non-[a-z]+|non[a-z]+) )?(creatures|nonland permanents|nontoken|artifacts|enchantments|permanents)|\beach creature gets -|\ball creatures get -|\bdamage to each creature\b|\bsacrifices? all (other )?creatures\b|\beach player sacrifices (x|\d+|ten|twenty|[a-z]*teen) creatures\b|\bairbend all (other )?creatures\b|\bthen sacrifices the rest\b|\breturn (all|each) (other )?(creatures?|nonland permanents?)[^.]*to (their|its) owners?('s|s'|s)? hands?\b/ },
-    { key: "tutors", label: "Tutors", target: 2, re: new RegExp("\\bsearch your library for (a|an|up to (one|two)) (?![^.]*\\b" + LAND_WORD + "\\b)[^.]*\\bcards?\\b" +
+    { key: "tutors", label: "Tutors", target: 2, re: new RegExp("\\bsearch your library for (a|an|up to (one|two)) (?!cards? named\\b)(?![^.]*\\b" + LAND_WORD + "\\b)[^.]*\\bcards?\\b" +
       // cycle 18 (Starfield Shepherd: "a basic Plains card or a creature card with mana value 1 or less"; Finale of Devastation; Demonic Consultation)
       "|\\bsearch your library for [^.]*\\b(or|and/or) (a|an) ([a-z0-9]+ )*(creature|artifact|enchantment|instant|sorcery|planeswalker|equipment|aura|legendary|nonland) cards?\\b" +
-      "|\\bsearch your library and/or graveyard for (a|an|up to one)\\b|\\buntil you reveal (a card with the chosen name|the named card)\\b" +
+      "|\\bsearch your library and/or graveyard for (a|an|up to one)\\b(?! cards? named\\b)|\\buntil you reveal (a card with the chosen name|the named card)\\b" +
       "|\\btransmute\\b|\\bsearch your library for (a|an) (nonbasic )?land card\\b|\\bsearch your library for (a|an) ([a-z0-9]+ )*(creature|artifact|enchantment|instant|sorcery|planeswalker|equipment|aura) card[^.]*\\bor (a|an)\\b") },
     { key: "protection", label: "Protection", target: 3, re: /\b(creatures|permanents) you control (gain|have|get)[^.]*\b(indestructible|hexproof|shroud|protection)\b|\bequipped creature has[^.]*\b(shroud|hexproof|indestructible|protection)\b|\btarget (creature|permanent|artifact or creature)( you control)? (becomes [^.]*and )?gains?[^.]*\b(indestructible|hexproof|protection)\b|\ball creatures gain protection\b|\b(enchanted|equipped) creature (gets [^.]*and )?has [^.]*\b(shroud|hexproof|indestructible|protection)\b|\bprevent all combat damage\b|\bphases? out\b|\btarget (creature|permanent)( you control)? gains? shroud\b|\byou (have|gain) (hexproof|shroud|protection)\b|\b(change (the|a) target of|choose new targets for) target spell\b|\bexile (any number of )?target spells?\b|\bcounter target (noncreature |creature |instant |sorcery |instant or sorcery |activated or triggered |activated |triggered )?(spell|ability)\b|\breturn target spell to its owner's hand\b|\bspells you (cast|control) can't be countered\b|\b(have|has|gains?) ward\b/ },
   ];
@@ -1334,6 +1372,11 @@
     // outside that type, and tokens of another type, are what make it go (the type itself is the payoff).
     var an = /\bwhenever (a|an|one or more|another) non-?([a-z]+) creatures? you control attacks?\b/.exec(t);
     if (an) hooks.attackNot = an[2];
+    // cycle 42 (Yennett: "you may cast it without paying its mana cost if its mana value is odd"): a commander that
+    // casts any card for free wants big instants and sorceries too, and only the odd (or even) ones when it says so
+    if (/\bcast (it|that card|those cards|them|that spell)( [a-z ]+)? without paying (its|their) mana costs?\b/.test(t)) hooks.freeSpell = true;
+    var par = /\bwithout paying its mana cost if (its|that card's) mana value is (odd|even)\b/.exec(t);
+    if (par) hooks.parity = par[2];
     return hooks;
   };
 
@@ -1354,6 +1397,11 @@
       });
       if (other || otherTokens) traits.gives.attacks = true;
     }
+    // cycle 42: see CS.commanderHooks (freeSpell, parity)
+    var f1 = front.split("//")[0];
+    if (hooks.freeSpell && typeof slim.cmc === "number" && slim.cmc >= BIG_CMC && /\b(instant|sorcery)\b/.test(f1)) traits.gives.big = true;
+    if (hooks.parity && traits.gives.big && typeof slim.cmc === "number" && (slim.cmc % 2 === 1 ? "odd" : "even") !== hooks.parity)
+      delete traits.gives.big;
     if (!hooks.castMin) return;
     if (/\bcreature\b/.test(front.split("//")[0]) && typeof slim.cmc === "number" && slim.cmc >= hooks.castMin) {
       traits.gives.cast = true;
@@ -1485,6 +1533,8 @@
     if (!isLand && !/\b(creature|instant|sorcery)\b/.test(mainTypes)) gives.noncreature = true;
     if (/\bplaneswalker\b/.test(mainTypes)) gives.walkers = true;
     if (/\bcreature\b/.test(mainTypes.split(" ")[0] + " " + mainTypes) && !isLand) gives.etb = true;
+    // cycle 42: a creature card is a creature spell (Beast Whisperer); set here, from the type alone, so it's typeOnly
+    if (/\bcreature\b/.test(mainTypes) && !isLand) gives.crspell = true;
     if (/\bsaga\b/.test(subLine)) gives.sagas = true;
     if (/\bsagas?\b|\blore counters?\b|\bfinal chapter\b|\bproliferate\b/.test(bare.replace(/\bsaga\b[^.]*\benters\b[^.]*\./, ""))) wants.sagas = true;
     if (gives.sagas) delete wants.sagas; // a Saga's own chapters aren't a payoff
@@ -1521,10 +1571,15 @@
     if (/\bwhenever you cast (an|a|your)[^.]*(instant|sorcery|noncreature)\b|\bprowess\b|\bmagecraft\b|\bwhenever you cast a spell\b(?! with)(?! that)|\b(instant and sorcery|instant and\/or sorcery|instant or sorcery) cards (are )?in your graveyard\b/.test(text))
       wants.spells = true;
     // a card only pays off its own label when it says so for others too
+    // cycle 42 (Boggart Trawler // Boggart Bog, Glasspool Mimic): a spell whose back face is a land is a land drop
+    // when played that way, not ramp; its roles come from the front face
+    var roleBare = bare;
+    if (!isLand && slim && slim.oracle != null && slim.text != null && slim.oracle !== slim.text && /\/\/[^\/]*\bland\b/i.test(String(slim.typeLine || "")))
+      roleBare = CS.synText({ name: slim.name, typeLine: slim.typeLine, text: slim.oracle }).replace(/\([^)]*\)/g, "");
     var allRoles = {};
     if (!isLand)
       CS.SYN_ROLES.forEach(function (r) {
-        if (r.re.test(r.key === "ramp" ? CS.rampText(bare) : bare)) allRoles[r.key] = true;
+        if (r.re.test(r.key === "ramp" ? CS.rampText(roleBare) : roleBare)) allRoles[r.key] = true;
       });
     // cycle 19 (Kozilek, Butcher of Truth in Zimone; Leap and Arcane Denial): a role that comes only
     // from a rider is a side job. "Draw a card." on a pump spell or a counterspell is a cantrip. A big
@@ -1535,9 +1590,9 @@
     var sideRoles = {};
     var castRoles = {};
     if (!isLand && Object.keys(allRoles).length) {
-      var mainText = bare;
+      var mainText = roleBare;
       if (permanentCard && typeof slim.cmc === "number" && slim.cmc >= BIG_CMC) {
-        var noCast = bare.replace(/\bwhen you cast (this spell|~)[^.]*\.?/g, "");
+        var noCast = roleBare.replace(/\bwhen you cast (this spell|~)[^.]*\.?/g, "");
         CS.SYN_ROLES.forEach(function (r) {
           if (allRoles[r.key] && !r.re.test(r.key === "ramp" ? CS.rampText(noCast) : noCast)) castRoles[r.key] = true;
         });
@@ -1558,7 +1613,7 @@
         })[0].re;
         if (!drawRe.test(noSacDraw)) mainText = noSacDraw;
       }
-      if (mainText !== bare) {
+      if (mainText !== roleBare) {
         roles = {};
         CS.SYN_ROLES.forEach(function (r) {
           if (allRoles[r.key] && r.re.test(r.key === "ramp" ? CS.rampText(mainText) : mainText)) roles[r.key] = true;
@@ -1569,6 +1624,16 @@
       }
     }
     if (allRoles.protection) gives.protect = true;
+    // cycle 42 (Aveline de Grandpre): one keyword the deck pays off. A creature with it, or a card that gives it
+    // to your creatures, gives "kw<keyword>"; a card that pays off your creatures with it wants it
+    var kwOwn = slim.keywords || [];
+    KW_MATTERS.forEach(function (k) {
+      var lab = "kw" + k.replace(/ /g, "");
+      if (new RegExp("\\bcreatures? you control with " + k + "\\b|\\b(other )?" + k + " creatures you control\\b").test(bare)) wants[lab] = true;
+      var hasKw = /\bcreature\b/.test(mainTypes) && !isLand && kwOwn.indexOf(k) !== -1;
+      var grants = new RegExp("\\b(creatures|[a-z]+s) you control (have|gain|get [^.]*and (have|gain)) [^.]*\\b" + k + "\\b|\\b(equipped|enchanted) creature (has|gains|gets [^.]*and (has|gains)) [^.]*\\b" + k + "\\b").test(bare);
+      if (hasKw || grants) gives[lab] = true;
+    });
     // cycle 19 (Rayami): commanders that borrow keywords (Rayami, Odric, Kathril, Majestic Myriarch,
     // Concerted Effort) want creatures with keywords; any creature with a combat keyword gives one
     var KW = "(flying|first strike|double strike|deathtouch|haste|hexproof|indestructible|lifelink|menace|protection|reach|trample|vigilance)";
@@ -1724,10 +1789,18 @@
       if (s && cmdKey !== "" && CS.nameKey(s.name) === cmdKey) hooks = CS.commanderHooks(s);
     });
     (deckSlims || []).forEach(function (s) {
-      if (!s || seen[s.id]) return;
+      if (!s) return;
+      // cycle 42 (Marrow-Gnawer's 29 Rat Colony): copies of one card count as that many cards
+      var q = typeof s.copies === "number" && s.copies > 1 ? Math.floor(s.copies) : 1;
+      if (seen[s.id]) {
+        if (seen[s.id] !== true) seen[s.id].copies += q;
+        return;
+      }
       seen[s.id] = true;
       if (CS.isBasicLand(s.name)) return;
       var t = CS.cardTraits(s);
+      seen[s.id] = t;
+      t.copies = q;
       t.id = s.id;
       t.name = s.name;
       t.commander = cmdKey !== "" && CS.nameKey(s.name) === cmdKey;
@@ -1750,7 +1823,8 @@
     var typeCount = {};
     var roleCount = {};
     cards.forEach(function (c) {
-      var w = c.commander ? 3 : 1;
+      var k = c.copies > 1 ? c.copies : 1; // cycle 42
+      var w = c.commander ? 3 : k;
       Object.keys(c.subtypes).forEach(function (s) {
         typeCount[s] = (typeCount[s] || 0) + w;
       });
@@ -1758,7 +1832,7 @@
         typeCount[s] = (typeCount[s] || 0) + w;
       });
       Object.keys(c.roles).forEach(function (r) {
-        roleCount[r] = (roleCount[r] || 0) + 1;
+        roleCount[r] = (roleCount[r] || 0) + k;
       });
     });
     var route = CS.deckRoute(cards, deckSlims); // cycle 19: Voltron; cycle 20: every archetype (kind, also, power)
@@ -1813,7 +1887,11 @@
     var cmdHits = [];
     var contrib = [];
     profile.cards.forEach(function (c) {
-      if (c.id === slim.id || c.id === skipId) return;
+      var k = c.copies > 1 ? c.copies : 1; // cycle 42: copies count; a card's own other copies count for it
+      if (c.id === slim.id || c.id === skipId) {
+        if (k < 2) return;
+        k -= 1;
+      }
       var w = c.commander ? 3 : 1;
       var hit = {};
       Object.keys(me.gives).forEach(function (l) {
@@ -1824,8 +1902,8 @@
       });
       Object.keys(hit).forEach(function (l) {
         if (!links[l]) links[l] = { n: 0, w8: 0, g: false, w: false };
-        links[l].n += 1;
-        links[l].w8 += w;
+        links[l].n += k;
+        links[l].w8 += w * k;
         if (hit[l].g) links[l].g = true;
         if (hit[l].w) links[l].w = true;
         if (c.commander) cmdHits.push(l);
@@ -1864,9 +1942,13 @@
         me.subtypes[t] = true;
       });
     profile.cards.forEach(function (c) {
-      if (c.id === slim.id || c.id === skipId) return;
+      var k = c.copies > 1 ? c.copies : 1; // cycle 42
+      if (c.id === slim.id || c.id === skipId) {
+        if (k < 2) return;
+        k -= 1;
+      }
       namedTypes(c.text, me.subtypes, c.commander).forEach(function (t) {
-        cares[t] = (cares[t] || 0) + (c.commander ? 3 : 1);
+        cares[t] = (cares[t] || 0) + (c.commander ? 3 : k);
       });
     });
     Object.keys(cares).forEach(function (t) {
@@ -1882,7 +1964,7 @@
     });
     // cycle 11: a card that names whatever type you choose works with the
     // deck's main creature type (at least 8 cards of it)
-    if (/\bchoose a creature type\b|\bshares a creature type\b|\bof the chosen (creature )?type\b/.test(me.text)) {
+    if (/\bchooses? a creature type\b|\bshares a creature type\b|\bof the chosen (creature )?type\b/.test(me.text)) { // cycle 42: Patriarch's Bidding (each player chooses a creature type)
       var mainT = null;
       Object.keys(profile.typeCount).forEach(function (t) {
         if (COMMON_TYPES[t] || t.length < 3) return;
@@ -2207,27 +2289,31 @@
       // cycle 15: the deck's Fit, as shown on cards, blends in strength
       var st = CS.strength(byId[c.id], c);
       strengths[c.id] = st.score;
-      blendSum += CS.blendFit(f, st).score;
-      blendN++;
+      var copies = c.copies > 1 ? c.copies : 1; // cycle 42
+      blendSum += CS.blendFit(f, st).score * copies;
+      blendN += copies;
       // a big card the deck cheats into play is a payload: its one job is
       // the commander's plan, so it's judged like a role card
       // cycle 18: a finisher (Nexus of Fate) has a job in the game plan whatever the themes
       var isRole = Object.keys(c.roles).length > 0 || CS.isCheatPayload(c, profile) || gk.win.length > 0;
       if (isRole && f.score < 50) staples.push(c.name);
-      else scored.push({ name: c.name, id: c.id, score: f.score });
+      else scored.push({ name: c.name, id: c.id, score: f.score, n: copies });
     });
     var sum = scored.reduce(function (a, x) {
-      return a + x.score;
+      return a + x.score * x.n;
+    }, 0);
+    var scoredN = scored.reduce(function (a, x) {
+      return a + x.n;
     }, 0);
     var plan = {};
     profile.cards.forEach(function (c) {
       Object.keys(c.gives).forEach(function (l) {
         plan[l] = plan[l] || { gives: 0, wants: 0 };
-        plan[l].gives++;
+        plan[l].gives += c.copies > 1 ? c.copies : 1; // cycle 42
       });
       Object.keys(c.wants).forEach(function (l) {
         plan[l] = plan[l] || { gives: 0, wants: 0 };
-        plan[l].wants++;
+        plan[l].wants += c.copies > 1 ? c.copies : 1; // cycle 42
       });
     });
     var planList = Object.keys(plan)
@@ -2280,7 +2366,7 @@
       return a.score - b.score;
     });
     return {
-      score: scored.length ? Math.round(sum / scored.length) : 0,
+      score: scoredN ? Math.round(sum / scoredN) : 0,
       plan: planList,
       weakest: scored.slice(0, 5),
       staples: staples,
@@ -2372,7 +2458,7 @@
       /(^|[^a-z])~ enters with (x|\d+|that many) \+1\/\+1 counters\b/.test(bare)) return "grows itself with counters";
     if (/(^|[^a-z])~ gets \+(\d+|x)\/\+(\d+|x) for each\b|(^|[^a-z])~ gets \+\d+\/\+0 for each\b|(^|[^a-z])~'s power (and toughness )?(is|are each) equal to\b/.test(bare)) return "grows with the game";
     if (/\bdouble ~'s power\b|\bdouble all (combat )?damage ~ would deal\b/.test(bare)) return "doubles its own damage";
-    if (/\badditional combat phase\b/.test(bare) && /\bwhenever ~ (attacks|becomes blocked|deals combat damage|is dealt damage)\b|\bif (he|she|it)'s attacking\b/.test(bare)) return "takes extra combats";
+    if (/\badditional combat phases?\b/.test(bare) && /\bwhenever ~ (attacks|becomes blocked|deals combat damage|is dealt damage)\b|\bif (he|she|it)'s attacking\b/.test(bare)) return "takes extra combats";
     return null;
   };
 
@@ -2494,16 +2580,22 @@
         return c.wants[l];
       });
     };
+    // cycle 42: copies of one card count as that many cards
+    var copiesIn = function (list) {
+      return list.reduce(function (a, c) {
+        return a + (c.copies > 1 ? c.copies : 1);
+      }, 0);
+    };
     var score = {};
     Object.keys(ROUTE_SIG).forEach(function (r) {
-      score[r] = deck.filter(function (c) {
+      score[r] = copiesIn(deck.filter(function (c) {
         return has(c, ROUTE_SIG[r]);
-      }).length + (has(cmd, ROUTE_SIG[r]) ? 12 : 0);
+      })) + (has(cmd, ROUTE_SIG[r]) ? 12 : 0);
     });
     var count = function (re) {
-      return deck.filter(function (c) {
+      return copiesIn(deck.filter(function (c) {
         return re.test(typeOf(c));
-      }).length;
+      }));
     };
     score.spells += Math.max(0, count(/\b(instant|sorcery)\b/) - 18);
     score.artifacts += Math.max(0, count(/\bartifact\b/) - 15);
@@ -2513,7 +2605,7 @@
     var tc = {};
     deck.forEach(function (c) {
       Object.keys(c.subtypes || {}).forEach(function (t) {
-        tc[t] = (tc[t] || 0) + 1;
+        tc[t] = (tc[t] || 0) + (c.copies > 1 ? c.copies : 1); // cycle 42
       });
     });
     var top = Object.keys(tc).sort(function (a, b) {
@@ -2825,7 +2917,7 @@
     if ((r.drain || r.lands || r.artifacts || r["go-wide"]) && /\bdeals? \d+ damage to each opponent\b|\beach opponent loses \d+ life\b/.test(bare) && /\bwhenever\b/.test(bare)) return "hits every opponent again and again";
     if (r.mill && g.oppmill) return "mills opponents out";
     // cycle 32 (Archidekt: owners file Aurelia, Aggravated Assault, Karlach and Relentless Assault as finishers)
-    if ((r.aggro || r["go-wide"] || r.kindred || r.voltron || r.counters || r.big) && /\badditional combat phase\b/.test(bare)) return "gives an extra combat";
+    if ((r.aggro || r["go-wide"] || r.kindred || r.voltron || r.counters || r.big) && /\badditional combat phases?\b/.test(bare)) return "gives an extra combat";
     // cycle 32 (Archidekt: Kaldra Compleat, Colossus Hammer): gear that makes the commander lethal in a few hits
     if (r.voltron && g.gear && /\b(equipped|enchanted) creature gets \+([4-9]|\d\d)\/|\b(equipped|enchanted) creature (has|gains) [^.]*\bdouble strike\b/.test(bare)) return "makes your commander lethal";
     // cycle 32 (Archidekt: Cyberdrive Awakener, filed as a finisher 13 times): artifacts that become an army
@@ -3508,8 +3600,10 @@
       var feeds = cmd && Object.keys(c.gives).some(function (l) {
         return cmd.wants[l];
       });
+      var kinNamed = cmdTypes.length ? namedTypes(c.text, profile.typeCount, true) : [];
       var kin = cmdTypes.some(function (t) {
-        return c.subtypes[t]; // a Dragon in a Dragon commander's deck is the plan
+        // a Dragon in a Dragon commander's deck is the plan; cycle 42: so is a card that finds or pays off that type (Ratcatcher)
+        return c.subtypes[t] || kinNamed.indexOf(t) !== -1;
       });
       var planHit = CS.planMatch(c, slim, profile); // cycle 34: the plan the player picked
       var offPlan = !!(planHit && planHit.match === -1);
@@ -3532,6 +3626,8 @@
       var keepBase;
       // a spell that can be played as a land (Hagra Mauling // Hagra Broodpit): a flexible land
       var mdfc = c.land && /\/\//.test(slim.name || "") && !/\bland\b/i.test(String(slim.frontType || "").split("\u2014")[0]);
+      // cycle 42 (Boggart Trawler // Boggart Bog): a creature or other spell whose back face is a land is also a land drop
+      var landBack = !c.land && /\/\/[^\/]*\bland\b/i.test(String(slim.typeLine || ""));
       if (c.land && !mdfc) {
         li = CS.landInfo(slim);
         var widely = CS.popularity(slim) >= 0.4; // Ancient Tomb, Gaea's Cradle
@@ -3561,11 +3657,13 @@
       else if (inc != null)
         keep = W.tie * tie + W.str * (str / 100) + W.inc * (inc > 0 ? Math.min(1, inc / 0.4) : fit >= avgTie && fit >= 40 ? tie : W.offPage);
       else keep = W.noEdhTie * tie + W.noEdhStr * ((isNew ? Math.max(str, 30) : str) / 100);
+      if (landBack) keep = Math.max(keep, 0.65 * 0.7 + 0.35 * (str / 100)); // cycle 42: kept like a spell-or-land card
       // ---- concrete reasons it could go
       var surplus = 0;
       var surplusRole = null;
       roles.forEach(function (r) {
         if (!KEEP_ROLES[r] && !(r === "protection" && !protectPlan)) return;
+        if (planJob === "win" || planJob === "voltron" || payload) return; // cycle 42: a finisher's job is the plan, not the role
         if (cmd && r === "draw" && (cmd.wants.drawing || cmd.wants.oppdraw)) return; // Sheoldred, Nekusar
         if (cmd && r === "removal" && cmd.wants.oppsac) return; // Tergrid
         var t = roleInfo[r].target;
@@ -3599,7 +3697,7 @@
         reasons.push("A finisher, though it ties in to little else here (tie-in " + fit + " of 100)");
       else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
         reasons.push("Suits up your commander, though it ties in to little else here (tie-in " + fit + " of 100)");
-      else if (!c.land && fit < 40 && !roles.length && !payload)
+      else if (!c.land && fit < 40 && !roles.length && !payload && !landBack)
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
           (tiesToCommander(c) ? "Works with your commander but little else here" : "Works with almost nothing else in this deck") +

@@ -3291,3 +3291,330 @@ test("cycle 35: keep notes list the cut ideas kept, with their reasons", () => {
     "Fills a role: card draw",
   ]);
 });
+// ---------------------------------------------------------------- cycle 42
+// Benchmark of 10 real decks from the sims-branch pools (Archidekt most viewed, Game Knights), run in the cloud.
+// Real cards from four of them: tests/fixtures/scryfall_2026-11-30_decks.json.
+const C42 = JSON.parse(read("scryfall_2026-11-30_decks.json"));
+function c42deck(key) {
+  const d = C42.decks[key];
+  const parsed = CS.parseExport(d.export);
+  const matched = CS.matchCollection(parsed.cards, d.cards);
+  const slims = CS.deckSlimsFrom(matched);
+  const profile = CS.deckProfile(slims, d.commander, null);
+  const syn = CS.deckSynergy(profile, slims);
+  const card = (n) => slims.find((s) => s.name.indexOf(n) === 0);
+  const cuts = () =>
+    CS.cutCandidates(profile, syn, slims, {
+      deckCards: parsed.cards,
+      today: "2026-11-30",
+    });
+  const cutOf = (n) => cuts().find((c) => c.name.indexOf(n) === 0);
+  return { d, parsed, matched, slims, profile, syn, card, cuts, cutOf };
+}
+function withTags(fn) {
+  CS.setCardTags(TAGS20);
+  try {
+    fn();
+  } finally {
+    CS.setCardTags(null);
+  }
+}
+
+test("cycle 42: copies of one card count as that many (Marrow-Gnawer's 29 Rat Colony)", () => {
+  withTags(() => {
+    const m = c42deck("marrow");
+    assert.equal(
+      m.card("Rat Colony").copies,
+      29,
+      "the export line's quantity rides on the slim card",
+    );
+    assert.equal(
+      m.card("Pack Rat").copies,
+      undefined,
+      "a single copy has no count",
+    );
+    assert.ok(
+      m.profile.typeCount.rat >= 30,
+      "Rats: " + m.profile.typeCount.rat,
+    );
+    assert.equal(
+      m.profile.route.kind,
+      "kindred",
+      "a Rat deck, not aristocrats first",
+    );
+    const ideas = CS.cutSuggestions(m.profile, m.syn, m.slims, {
+      deckCards: m.parsed.cards,
+      today: "2026-11-30",
+    });
+    assert.ok(
+      !ideas.some((x) => x.name === "Rat Colony"),
+      "the deck's 29-copy core isn't a cut idea",
+    );
+    // a card's own other copies count for it
+    assert.ok(CS.fitScore(m.card("Rat Colony"), m.profile).score >= 60);
+  });
+});
+
+test("cycle 42: same-name payoffs tie in to the copies (Mirror Box, Thrumming Stone, Echoing Return)", () => {
+  withTags(() => {
+    const m = c42deck("marrow");
+    assert.ok(CS.cardTraits(m.card("Rat Colony")).gives.samename);
+    [
+      "Mirror Box",
+      "Thrumming Stone",
+      "Locket of Yesterdays",
+      "Echoing Return",
+      "Secret Salvage",
+    ].forEach((n) => {
+      assert.ok(
+        CS.cardTraits(m.card(n)).wants.samename,
+        n + " pays off copies",
+      );
+    });
+    const f = CS.fitScore(m.card("Mirror Box"), m.profile);
+    assert.ok(f.score >= 50, "Mirror Box tie-in " + f.score);
+    assert.ok(
+      f.reasons.some((r) => /copies of one card; 29 of your cards/.test(r)),
+      f.reasons.join(" | "),
+    );
+  });
+});
+
+test("cycle 42: a card that finds the commander's type, and 'each player chooses a creature type', are the plan", () => {
+  withTags(() => {
+    const m = c42deck("marrow");
+    const rc = m.cutOf("Ratcatcher");
+    assert.ok(
+      !rc.reasons.some((r) => /isn't part of the deck's plan/.test(r)),
+      rc.reasons.join(" | "),
+    );
+    assert.ok(rc.engine, "Ratcatcher searches for a Rat card");
+    const pb = CS.fitScore(m.card("Patriarch's Bidding"), m.profile);
+    assert.ok(
+      pb.reasons.some((r) => /Cares about Rats/.test(r)),
+      pb.reasons.join(" | "),
+    );
+  });
+});
+
+test("cycle 42: a land back face isn't ramp, graveyard exile isn't removal, a card named X isn't a tutor", () => {
+  withTags(() => {
+    const s = c42deck("sidisi");
+    const m = c42deck("marrow");
+    const roles = (slim) => CS.cardTraits(slim).roles;
+    assert.ok(
+      !roles(s.card("Boggart Trawler")).ramp,
+      "Boggart Bog is a land drop",
+    );
+    assert.ok(!roles(s.card("Glasspool Mimic")).ramp);
+    assert.ok(
+      roles(s.card("Tangled Florahedron")).ramp,
+      "its front face is a mana creature",
+    );
+    assert.ok(
+      roles(s.card("Studious First-Year")).ramp,
+      "its other face is Rampant Growth",
+    );
+    assert.ok(
+      !roles(m.card("Secret Salvage")).removal,
+      "exiles a card from your own graveyard",
+    );
+    assert.ok(roles(m.card("Infernal Grasp")).removal);
+    assert.ok(roles(m.card("Feed the Swarm")).removal);
+    assert.ok(!roles(s.card("Tower Winder")).tutors, "it finds Command Tower");
+    assert.ok(roles(m.card("Vampiric Tutor")).tutors);
+    assert.ok(roles(m.card("Ratcatcher")).tutors);
+  });
+});
+
+test("cycle 42: creature-spell payoffs tie in to a creature deck (Beast Whisperer in Sidisi)", () => {
+  withTags(() => {
+    const s = c42deck("sidisi");
+    const bw = s.card("Beast Whisperer");
+    assert.ok(CS.cardTraits(bw).wants.crspell);
+    assert.ok(CS.cardTraits(s.card("Grave Titan")).gives.crspell);
+    assert.ok(
+      !CS.cardTraits(s.card("Living Death")).gives.crspell,
+      "a sorcery isn't a creature spell",
+    );
+    const f = CS.fitScore(bw, s.profile);
+    assert.ok(f.score >= 60, "Beast Whisperer tie-in " + f.score);
+  });
+});
+
+test("cycle 42: one keyword that matters (Aveline's deathtouch creatures)", () => {
+  withTags(() => {
+    const a = c42deck("aveline");
+    const t = (n) => CS.cardTraits(a.card(n));
+    assert.ok(
+      t(a.d.commander.split(" ")[0]).wants.kwdeathtouch,
+      "Aveline pays off deathtouch creatures",
+    );
+    assert.ok(t("Hit-Monkey").gives.kwdeathtouch);
+    assert.ok(
+      t("Hooded Blightfang").wants.kwdeathtouch &&
+        t("Hooded Blightfang").gives.kwdeathtouch,
+    );
+    assert.ok(
+      t("Ohran Frostfang").gives.kwdeathtouch,
+      "it gives attackers deathtouch",
+    );
+    assert.ok(!t("Sol Ring").gives.kwdeathtouch);
+    assert.ok(CS.fitScore(a.card("Hit-Monkey"), a.profile).score >= 40);
+    assert.ok(CS.fitScore(a.card("Hooded Blightfang"), a.profile).score >= 60);
+    // removal that names a keyword isn't a payoff
+    const plummet = {
+      id: "c42-plummet",
+      name: "C42 Plummet",
+      typeLine: "Instant",
+      text: "Destroy target creature with flying.",
+      cmc: 2,
+    };
+    assert.ok(!CS.cardTraits(plummet).wants.kwflying);
+    assert.ok(
+      CS.SYN_LABELS.kwdeathtouch && CS.SYN_LABELS.kwfirststrike,
+      "words for each keyword label",
+    );
+  });
+});
+
+test("cycle 42: Yennett's free casts follow odd mana values, big spells included", () => {
+  withTags(() => {
+    const y = c42deck("yennett");
+    assert.equal(y.profile.hooks.parity, "odd");
+    assert.ok(y.profile.hooks.freeSpell);
+    const big = (n) =>
+      !!y.profile.cards.find((c) => c.name.indexOf(n) === 0).gives.big;
+    assert.ok(big("Triplicate Titan"), "a 9");
+    assert.ok(big("Skull Storm"), "a 9-mana sorcery Yennett can cast free");
+    assert.ok(!big("One with the Multiverse"), "an 8 never gets the free cast");
+  });
+});
+
+test("cycle 42: in cuts, a finisher isn't spare removal and a land-back spell isn't filler (Yennett)", () => {
+  withTags(() => {
+    const y = c42deck("yennett");
+    const ss = y.cutOf("Skull Storm");
+    assert.ok(
+      !ss.reasons.some((r) => /^More removal than the deck needs/.test(r)),
+      ss.reasons.join(" | "),
+    );
+    const bt = y.cutOf("Boggart Trawler");
+    assert.ok(
+      !bt.reasons.some((r) => /^Works with almost nothing/.test(r)),
+      bt.reasons.join(" | "),
+    );
+    assert.ok(bt.keep >= 0.5, "kept like a spell-or-land card: " + bt.keep);
+  });
+});
+
+test("cycle 42: copies reach links, type payoffs, role counts, plan scores and the deck score", () => {
+  withTags(() => {
+    const m = c42deck("marrow");
+    // the deck score counts each copy (63 with every card once)
+    assert.ok(m.syn.score >= 68, "deck score " + m.syn.score);
+    const sn = m.syn.plan.find((x) => x.label === "samename");
+    assert.ok(sn && sn.gives === 29 && sn.wants === 5, JSON.stringify(sn));
+    // Pack Rat ties in more next to 29 Rat Colony than next to one
+    const single = m.slims.map((s) => {
+      const c = Object.assign({}, s);
+      delete c.copies;
+      return c;
+    });
+    const p1 = CS.deckProfile(single, m.d.commander, null);
+    const pack = m.card("Pack Rat");
+    assert.ok(
+      CS.fitScore(pack, m.profile, pack.id).raw >
+        CS.fitScore(pack, p1, pack.id).raw + 2,
+    );
+  });
+  const EM = String.fromCharCode(8212);
+  const cmd = {
+    id: "c42-cmd",
+    name: "C42 Ratlord",
+    typeLine: "Legendary Creature " + EM + " Rat",
+    text: "Rats you control get +1/+1.",
+    cmc: 3,
+  };
+  const rats = {
+    id: "c42-rr",
+    name: "C42 Relentless",
+    typeLine: "Creature " + EM + " Rat",
+    cmc: 3,
+    copies: 20,
+    text: "C42 Relentless gets +1/+1 for each other creature you control named C42 Relentless.\nA deck can have any number of cards named C42 Relentless.",
+  };
+  const bolt = {
+    id: "c42-bolt",
+    name: "C42 Bolt",
+    typeLine: "Instant",
+    cmc: 1,
+    copies: 25,
+    text: "C42 Bolt deals 3 damage to any target.",
+  };
+  const prof = CS.deckProfile([cmd, rats, bolt], cmd.name, null);
+  // a card's own other copies are links for it
+  assert.equal(CS.fitScore(rats, prof, rats.id).links.samename, 19);
+  assert.equal(
+    prof.roleCount.removal,
+    25,
+    "25 copies of a removal spell are 25 removal",
+  );
+  assert.ok(
+    prof.route.scores.spells >= 7,
+    "25 instants make a spells deck: " + prof.route.scores.spells,
+  );
+  // each copy of a card that names Rats counts for a Rat (a vanilla Rat next to 10 copies of a Rat payoff)
+  const colony = {
+    id: "c42-col",
+    name: "C42 Colony",
+    typeLine: "Creature " + EM + " Rat",
+    cmc: 2,
+    copies: 10,
+    text: "This creature gets +1/+0 for each other Rat you control.",
+  };
+  const ratling = {
+    id: "c42-rl",
+    name: "C42 Ratling",
+    typeLine: "Creature " + EM + " Rat",
+    cmc: 1,
+    text: "",
+  };
+  const many = CS.deckProfile([cmd, colony], cmd.name, null);
+  const one = CS.deckProfile(
+    [cmd, Object.assign({}, colony, { copies: 1 })],
+    cmd.name,
+    null,
+  );
+  assert.ok(CS.fitScore(ratling, many).raw > CS.fitScore(ratling, one).raw + 1);
+});
+
+test("cycle 42: searching for one named card isn't a tutor", () => {
+  const winder = {
+    id: "c42-tw",
+    name: "C42 Winder",
+    typeLine: "Creature",
+    cmc: 2,
+    text: "When this creature enters, you may search your library for a card named Command Tower, reveal it, put it into your hand, then shuffle.",
+  };
+  assert.ok(!CS.cardTraits(winder).roles.tutors);
+  const demonic = {
+    id: "c42-dt",
+    name: "C42 Tutor",
+    typeLine: "Sorcery",
+    cmc: 2,
+    text: "Search your library for a card, put that card into your hand, then shuffle.",
+  };
+  assert.ok(CS.cardTraits(demonic).roles.tutors);
+});
+
+test("cycle 42: two additional combat phases are an extra combat (Full Throttle)", () => {
+  const ft = {
+    id: "c42-ft",
+    name: "C42 Full Throttle",
+    typeLine: "Sorcery",
+    cmc: 6,
+    text: "After this main phase, there are two additional combat phases. At the beginning of each combat this turn, untap all creatures that attacked this turn.",
+  };
+  assert.ok(CS.cardTraits(ft).gives.attacks);
+});
