@@ -1,19 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1796000389,
+ "updated": 1796001038,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0645",
-   "test": "zimone",
-   "opponents": [
-    "ar13686965-vivi-ornitier",
-    "ar6540840-mia-edgar-markov",
-    "ar4748029-jimmy-wong-samwise-gamgee"
-   ],
-   "started": 1795999998
-  },
   {
    "job": "standing",
    "batch": "nelly-0645",
@@ -27,98 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0645",
-   "test": "tyvar-main",
+   "batch": "zurgo-0647",
+   "test": "zurgo",
    "opponents": [
-    "ar13686965-vivi-ornitier",
-    "ar6540840-mia-edgar-markov",
-    "ar4748029-jimmy-wong-samwise-gamgee"
+    "ar2508745-silvar-devourer-of-the-free",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar11302041-saheeli-radiant-creator"
    ],
-   "started": 1796000178
+   "started": 1796000865
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0647",
+   "test": "zimone",
+   "opponents": [
+    "ar2508745-silvar-devourer-of-the-free",
+    "ar8500075-josh-lee-kwai-niko-light-of-hope",
+    "ar11302041-saheeli-radiant-creator"
+   ],
+   "started": 1796000917
   }
  ],
- "games_today": 933,
+ "games_today": 941,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0645",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 29,
-   "rounds": 8,
-   "t": 1796000000
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0645",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 49,
-   "rounds": 16,
-   "t": 1796000000
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0645",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 27,
-   "rounds": 8,
-   "t": 1796000000
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0645",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 44,
-   "rounds": 13,
-   "t": 1796000000
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0643",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1796000038
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0643",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1796000038
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0643",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 37,
-   "rounds": 10,
-   "t": 1796000038
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0643",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4811209-aragorn-king-of-gondor",
-   "turns": 44,
-   "rounds": 14,
-   "t": 1796000038
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0643",
@@ -158,6 +78,86 @@
    "turns": 48,
    "rounds": 14,
    "t": 1796000180
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0645",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 27,
+   "rounds": 8,
+   "t": 1796000866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0645",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "tyvar-main",
+   "turns": 47,
+   "rounds": 16,
+   "t": 1796000866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0645",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar13686965-vivi-ornitier",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1796000866
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0645",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 29,
+   "rounds": 9,
+   "t": 1796000866
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0645",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1796000918
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0645",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 49,
+   "rounds": 15,
+   "t": 1796000918
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0645",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 44,
+   "rounds": 14,
+   "t": 1796000918
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0645",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar6540840-mia-edgar-markov",
+   "turns": 60,
+   "rounds": 18,
+   "t": 1796000918
   }
  ]
 }
