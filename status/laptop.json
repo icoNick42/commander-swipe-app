@@ -1,90 +1,44 @@
 {
  "machine": "laptop",
- "updated": 1795999115,
+ "updated": 1795999758,
  "workers": 3,
- "running": [],
- "games_today": 905,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "nelly-0641",
+   "test": "nelly",
+   "opponents": [
+    "ar7126846-andrew-arna-kenner-d-skycaptain",
+    "lcc-blood-rites",
+    "ar5801783-kutzil-malamet-exemplar"
+   ],
+   "started": 1795999129
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0643",
+   "test": "zimone",
+   "opponents": [
+    "ar4811209-aragorn-king-of-gondor",
+    "afc-draconic-rage",
+    "ar171880-sidisi-brood-tyrant"
+   ],
+   "started": 1795999416
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0643",
+   "test": "nelly",
+   "opponents": [
+    "ar4811209-aragorn-king-of-gondor",
+    "afc-draconic-rage",
+    "ar171880-sidisi-brood-tyrant"
+   ],
+   "started": 1795999428
+  }
+ ],
+ "games_today": 913,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0639",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar7340540-riku-of-many-paths",
-   "turns": 33,
-   "rounds": 11,
-   "t": 1795998896
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0639",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 53,
-   "rounds": 16,
-   "t": 1795998896
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0639",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 72,
-   "rounds": 19,
-   "t": 1795998896
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0639",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 50,
-   "rounds": 15,
-   "t": 1795998896
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0641",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795999006
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0641",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-lcc-blood-rites",
-   "turns": 54,
-   "rounds": 15,
-   "t": 1795999006
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0641",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
-   "turns": 42,
-   "rounds": 13,
-   "t": 1795999006
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0641",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar5801783-kutzil-malamet-exemplar",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795999006
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0639",
@@ -124,6 +78,86 @@
    "turns": 44,
    "rounds": 12,
    "t": 1795999106
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0643",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 46,
+   "rounds": 13,
+   "t": 1795999418
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0643",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 41,
+   "rounds": 11,
+   "t": 1795999418
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0643",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-afc-draconic-rage",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795999418
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0643",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar171880-sidisi-brood-tyrant",
+   "turns": 42,
+   "rounds": 11,
+   "t": 1795999418
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0641",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795999430
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0641",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-lcc-blood-rites",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1795999430
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0641",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 47,
+   "rounds": 14,
+   "t": 1795999430
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0641",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795999430
   }
  ]
 }
