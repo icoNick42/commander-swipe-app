@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795999813,
+ "updated": 1796000542,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0954",
-   "test": "zimone",
-   "opponents": [
-    "ar5702951-ladee-danger-shelob-child-of-ungoliant",
-    "ar13074677-cid-timeless-artificer",
-    "ar24359371-inga-and-esika"
-   ],
-   "started": 1795999206
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0954",
@@ -27,136 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0956",
-   "test": "zurgo",
+   "batch": "tyvar-main-0958",
+   "test": "tyvar-main",
    "opponents": [
-    "ltc-riders-of-rohan",
-    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
-    "40k-necron-dynasties"
+    "ar18577349-rachel-weeks-raph-mikey-troublemakers",
+    "ar4616620-matt-morgan-edhr-emiel-the-blessed",
+    "ar4749224-jacob-sauron-the-dark-lord"
    ],
-   "started": 1795999604
+   "started": 1796000413
   },
   {
    "job": "standing",
-   "batch": "zimone-0956",
+   "batch": "zurgo-0960",
+   "test": "zurgo",
+   "opponents": [
+    "ar6539797-josh-murphy-owyn-shieldmaiden",
+    "40k-necron-dynasties",
+    "ar5944521-ugl-k-of-the-white-hand"
+   ],
+   "started": 1796000461
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0960",
    "test": "zimone",
    "opponents": [
-    "ltc-riders-of-rohan",
-    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
-    "40k-necron-dynasties"
+    "ar6539797-josh-murphy-owyn-shieldmaiden",
+    "40k-necron-dynasties",
+    "ar5944521-ugl-k-of-the-white-hand"
    ],
-   "started": 1795999662
+   "started": 1796000511
   }
  ],
- "games_today": 1825,
+ "games_today": 1857,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0954",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 31,
-   "t": 1795999578
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0954",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
-   "turns": 61,
-   "t": 1795999578
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0954",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 26,
-   "t": 1795999578
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0954",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 35,
-   "t": 1795999578
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0952",
+   "batch": "tyvar-main-0956",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "tyvar-main",
-   "turns": 39,
-   "t": 1795999604
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0952",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 51,
-   "t": 1795999604
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0952",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
-   "turns": 47,
-   "t": 1795999604
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0952",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 47,
-   "t": 1795999604
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0954",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 56,
-   "t": 1795999662
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0954",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 57,
-   "t": 1795999662
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0954",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
+   "winner": "o-ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
    "turns": 37,
-   "t": 1795999662
+   "t": 1796000413
   },
   {
    "job": "standing",
-   "batch": "nelly-0954",
+   "batch": "tyvar-main-0956",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-40k-necron-dynasties",
+   "turns": 40,
+   "t": 1796000413
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0956",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-40k-necron-dynasties",
+   "turns": 40,
+   "t": 1796000413
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0956",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 45,
+   "t": 1796000413
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0958",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 41,
+   "t": 1796000461
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0958",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar4616620-matt-morgan-edhr-emiel-the-blessed",
+   "turns": 32,
+   "t": 1796000461
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0958",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 38,
+   "t": 1796000461
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0958",
    "test": "nelly",
    "game": 4,
-   "winner": "nelly",
-   "turns": 32,
-   "t": 1795999662
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 33,
+   "t": 1796000461
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0958",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 35,
+   "t": 1796000511
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0958",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 36,
+   "t": 1796000511
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0958",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar4616620-matt-morgan-edhr-emiel-the-blessed",
+   "turns": 50,
+   "t": 1796000511
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0958",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar18577349-rachel-weeks-raph-mikey-troublemakers",
+   "turns": 40,
+   "t": 1796000511
   }
  ]
 }
