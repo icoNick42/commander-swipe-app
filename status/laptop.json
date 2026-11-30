@@ -1,163 +1,129 @@
 {
  "machine": "laptop",
- "updated": 1796001688,
+ "updated": 1796002270,
  "workers": 3,
- "running": [
+ "running": [],
+ "games_today": 965,
+ "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0647",
-   "test": "zimone",
-   "opponents": [
-    "ar2508745-silvar-devourer-of-the-free",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope",
-    "ar11302041-saheeli-radiant-creator"
-   ],
-   "started": 1796000917
+   "batch": "nelly-0647",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 52,
+   "rounds": 15,
+   "t": 1796001902
   },
   {
    "job": "standing",
    "batch": "nelly-0647",
    "test": "nelly",
-   "opponents": [
-    "ar2508745-silvar-devourer-of-the-free",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope",
-    "ar11302041-saheeli-radiant-creator"
-   ],
-   "started": 1796001399
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0647",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar2508745-silvar-devourer-of-the-free",
-    "ar8500075-josh-lee-kwai-niko-light-of-hope",
-    "ar11302041-saheeli-radiant-creator"
-   ],
-   "started": 1796001508
-  }
- ],
- "games_today": 949,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zimone-0645",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 44,
-   "rounds": 12,
-   "t": 1796000918
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0645",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 49,
-   "rounds": 15,
-   "t": 1796000918
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0645",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 44,
-   "rounds": 14,
-   "t": 1796000918
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0645",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 60,
-   "rounds": 18,
-   "t": 1796000918
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0645",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar13686965-vivi-ornitier",
-   "turns": 31,
-   "rounds": 9,
-   "t": 1796001400
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0645",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar6540840-mia-edgar-markov",
-   "turns": 23,
-   "rounds": 7,
-   "t": 1796001400
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0645",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar13686965-vivi-ornitier",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1796001400
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0645",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar13686965-vivi-ornitier",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1796001400
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0647",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "zurgo",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1796001510
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0647",
-   "test": "zurgo",
    "game": 2,
    "winner": "o-ar2508745-silvar-devourer-of-the-free",
-   "turns": 37,
-   "rounds": 11,
-   "t": 1796001510
+   "turns": 50,
+   "rounds": 15,
+   "t": 1796001902
   },
   {
    "job": "standing",
-   "batch": "zurgo-0647",
+   "batch": "nelly-0647",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1796001902
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0647",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1796001902
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0647",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar11302041-saheeli-radiant-creator",
+   "turns": 45,
+   "rounds": 13,
+   "t": 1796001960
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0647",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 55,
+   "rounds": 17,
+   "t": 1796001960
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0647",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "turns": 71,
+   "rounds": 18,
+   "t": 1796001960
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0647",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar2508745-silvar-devourer-of-the-free",
+   "turns": 37,
+   "rounds": 10,
+   "t": 1796001960
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0649",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 50,
+   "rounds": 15,
+   "t": 1796002080
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0649",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 33,
+   "rounds": 10,
+   "t": 1796002080
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0649",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
-   "turns": 60,
-   "rounds": 19,
-   "t": 1796001510
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 43,
+   "rounds": 13,
+   "t": 1796002080
   },
   {
    "job": "standing",
-   "batch": "zurgo-0647",
+   "batch": "zurgo-0649",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar11302041-saheeli-radiant-creator",
-   "turns": 57,
-   "rounds": 16,
-   "t": 1796001510
+   "winner": "o-ar8500075-josh-lee-kwai-niko-light-of-hope",
+   "turns": 66,
+   "rounds": 20,
+   "t": 1796002080
   }
  ]
 }
