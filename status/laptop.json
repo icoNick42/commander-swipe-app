@@ -1,163 +1,163 @@
 {
  "machine": "laptop",
- "updated": 1795997599,
+ "updated": 1795998234,
  "workers": 3,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0635",
+   "batch": "nelly-0639",
+   "test": "nelly",
+   "opponents": [
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795997726
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0639",
    "test": "tyvar-main",
    "opponents": [
-    "ar14875868-ragost-deft-gastronaut",
-    "sld-goblin-storm",
-    "otc-grand-larceny"
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar7340540-riku-of-many-paths"
    ],
-   "started": 1795996231
+   "started": 1795998144
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0641",
+   "test": "zurgo",
+   "opponents": [
+    "ar7126846-andrew-arna-kenner-d-skycaptain",
+    "lcc-blood-rites",
+    "ar5801783-kutzil-malamet-exemplar"
+   ],
+   "started": 1795998173
+  }
+ ],
+ "games_today": 889,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0639",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
+   "turns": 38,
+   "rounds": 11,
+   "t": 1795997728
   },
   {
    "job": "standing",
    "batch": "zurgo-0639",
    "test": "zurgo",
-   "opponents": [
-    "ar4811306-matt-morgan-edhr-the-council-of-four",
-    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795997204
+   "game": 2,
+   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
+   "turns": 45,
+   "rounds": 12,
+   "t": 1795997728
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0639",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795997728
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0639",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
+   "turns": 42,
+   "rounds": 13,
+   "t": 1795997728
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0635",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 39,
+   "rounds": 11,
+   "t": 1795998146
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0635",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-sld-goblin-storm",
+   "turns": 47,
+   "rounds": 14,
+   "t": 1795998146
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0635",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "tyvar-main",
+   "turns": 44,
+   "rounds": 13,
+   "t": 1795998146
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0635",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "tyvar-main",
+   "turns": 75,
+   "rounds": 19,
+   "t": 1795998146
   },
   {
    "job": "standing",
    "batch": "zimone-0639",
    "test": "zimone",
-   "opponents": [
-    "ar4811306-matt-morgan-edhr-the-council-of-four",
-    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-    "ar7340540-riku-of-many-paths"
-   ],
-   "started": 1795997448
-  }
- ],
- "games_today": 877,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0637",
-   "test": "nelly",
    "game": 1,
-   "winner": "nelly",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795996966
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0637",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795996966
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0637",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-40k-the-ruinous-powers",
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
    "turns": 44,
    "rounds": 12,
-   "t": 1795996966
+   "t": 1795998174
   },
   {
    "job": "standing",
-   "batch": "nelly-0637",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 41,
-   "rounds": 12,
-   "t": 1795996966
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0637",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 36,
-   "rounds": 10,
-   "t": 1795997206
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0637",
+   "batch": "zimone-0639",
    "test": "zimone",
    "game": 2,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "winner": "zimone",
+   "turns": 75,
+   "rounds": 22,
+   "t": 1795998174
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0639",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
    "turns": 42,
    "rounds": 12,
-   "t": 1795997206
+   "t": 1795998174
   },
   {
    "job": "standing",
-   "batch": "zimone-0637",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-40k-the-ruinous-powers",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795997206
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0637",
+   "batch": "zimone-0639",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 47,
-   "rounds": 13,
-   "t": 1795997206
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0637",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 49,
-   "rounds": 14,
-   "t": 1795997450
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0637",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795997450
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0637",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795997450
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0637",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795997450
+   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+   "turns": 63,
+   "rounds": 18,
+   "t": 1795998174
   }
  ]
 }
