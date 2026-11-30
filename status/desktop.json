@@ -1,41 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1795997852,
+ "updated": 1795998539,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0950",
-   "test": "nelly",
-   "opponents": [
-    "ar10718169-zoraline-cosmos-caller",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "ar10704336-zada-hedron-grinder"
-   ],
-   "started": 1795997476
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0950",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar10718169-zoraline-cosmos-caller",
-    "ar4948719-josh-lee-kwai-gyome-master-chef",
-    "ar10704336-zada-hedron-grinder"
-   ],
-   "started": 1795997540
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0952",
-   "test": "zurgo",
-   "opponents": [
-    "ar11409740-hashaton-scarab-s-fist",
-    "ar7394582-laughing-jasper-flint",
-    "ar16185599-jimmy-wong-fire-lord-zuko"
-   ],
-   "started": 1795997676
-  },
   {
    "job": "standing",
    "batch": "zimone-0952",
@@ -48,115 +15,115 @@
    "started": 1795997732
   }
  ],
- "games_today": 1793,
+ "games_today": 1809,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0948",
-   "test": "zimone",
+   "batch": "tyvar-main-0950",
+   "test": "tyvar-main",
    "game": 1,
-   "winner": "zimone",
+   "winner": "o-ar10704336-zada-hedron-grinder",
    "turns": 43,
-   "t": 1795997540
+   "t": 1795998023
   },
   {
    "job": "standing",
-   "batch": "zimone-0948",
-   "test": "zimone",
+   "batch": "tyvar-main-0950",
+   "test": "tyvar-main",
    "game": 2,
-   "winner": "o-ar15303015-john-indominus-rex-alpha",
-   "turns": 53,
-   "t": 1795997540
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 37,
+   "t": 1795998023
   },
   {
    "job": "standing",
-   "batch": "zimone-0948",
-   "test": "zimone",
+   "batch": "tyvar-main-0950",
+   "test": "tyvar-main",
    "game": 3,
-   "winner": "o-afc-draconic-rage",
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 45,
+   "t": 1795998023
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0950",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "turns": 52,
+   "t": 1795998023
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0952",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "zurgo",
+   "turns": 65,
+   "t": 1795998072
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0952",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 45,
+   "t": 1795998072
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0952",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
    "turns": 59,
-   "t": 1795997540
+   "t": 1795998072
   },
   {
    "job": "standing",
-   "batch": "zimone-0948",
-   "test": "zimone",
+   "batch": "zurgo-0952",
+   "test": "zurgo",
    "game": 4,
-   "winner": "o-afc-draconic-rage",
-   "turns": 45,
-   "t": 1795997540
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 44,
+   "t": 1795998072
   },
   {
    "job": "standing",
-   "batch": "zimone-0950",
-   "test": "zimone",
+   "batch": "nelly-0952",
+   "test": "nelly",
    "game": 1,
-   "winner": "zimone",
-   "turns": 38,
-   "t": 1795997676
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0950",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 26,
-   "t": 1795997676
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0950",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 47,
-   "t": 1795997676
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0950",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
-   "turns": 45,
-   "t": 1795997676
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0950",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 64,
-   "t": 1795997732
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0950",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 55,
-   "t": 1795997732
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0950",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
    "turns": 40,
-   "t": 1795997732
+   "t": 1795998148
   },
   {
    "job": "standing",
-   "batch": "zurgo-0950",
-   "test": "zurgo",
+   "batch": "nelly-0952",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1795998148
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0952",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 40,
+   "t": 1795998148
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0952",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 39,
-   "t": 1795997732
+   "winner": "nelly",
+   "turns": 32,
+   "t": 1795998148
   }
  ]
 }
