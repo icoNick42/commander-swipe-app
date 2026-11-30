@@ -1,19 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1796006820,
+ "updated": 1796007493,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0984",
-   "test": "zurgo",
-   "opponents": [
-    "ar16139001-josh-lee-kwai-katara-the-fearless",
-    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-    "cmm-enduring-enchantments"
-   ],
-   "started": 1796005942
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0984",
@@ -24,139 +13,117 @@
     "cmm-enduring-enchantments"
    ],
    "started": 1796006463
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0986",
-   "test": "zimone",
-   "opponents": [
-    "ar27936225-tsagan-raider-warlord",
-    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
-    "com-mirror-mastery"
-   ],
-   "started": 1796006679
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0986",
-   "test": "nelly",
-   "opponents": [
-    "ar27936225-tsagan-raider-warlord",
-    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
-    "com-mirror-mastery"
-   ],
-   "started": 1796006789
   }
  ],
- "games_today": 2069,
+ "games_today": 2097,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0984",
+   "batch": "nelly-0988",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "winner": "nelly",
+   "turns": 35,
+   "t": 1796007216
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0988",
+   "test": "nelly",
+   "game": 2,
+   "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
+   "turns": 61,
+   "t": 1796007216
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0988",
+   "test": "nelly",
+   "game": 3,
+   "winner": "nelly",
+   "turns": 28,
+   "t": 1796007216
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0988",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1796007216
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0988",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar19890385-hei-bai-forest-guardian",
    "turns": 36,
-   "t": 1796006623
+   "t": 1796007362
   },
   {
    "job": "standing",
-   "batch": "nelly-0984",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-   "turns": 42,
-   "t": 1796006623
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0984",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 43,
-   "t": 1796006623
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0984",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 38,
-   "t": 1796006623
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0984",
+   "batch": "zimone-0988",
    "test": "zimone",
-   "game": 1,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "game": 2,
+   "winner": "o-eoc-world-shaper",
    "turns": 44,
-   "t": 1796006679
+   "t": 1796007362
   },
   {
    "job": "standing",
-   "batch": "zimone-0984",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-   "turns": 59,
-   "t": 1796006679
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0984",
+   "batch": "zimone-0988",
    "test": "zimone",
    "game": 3,
-   "winner": "zimone",
-   "turns": 48,
-   "t": 1796006679
+   "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
+   "turns": 57,
+   "t": 1796007362
   },
   {
    "job": "standing",
-   "batch": "zimone-0984",
+   "batch": "zimone-0988",
    "test": "zimone",
    "game": 4,
-   "winner": "o-cmm-enduring-enchantments",
-   "turns": 30,
-   "t": 1796006679
+   "winner": "o-eoc-world-shaper",
+   "turns": 49,
+   "t": 1796007362
   },
   {
    "job": "standing",
-   "batch": "zurgo-0986",
+   "batch": "zurgo-0988",
    "test": "zurgo",
    "game": 1,
-   "winner": "o-ar27936225-tsagan-raider-warlord",
-   "turns": 26,
-   "t": 1796006789
+   "winner": "zurgo",
+   "turns": 49,
+   "t": 1796007402
   },
   {
    "job": "standing",
-   "batch": "zurgo-0986",
+   "batch": "zurgo-0988",
    "test": "zurgo",
    "game": 2,
    "winner": "zurgo",
-   "turns": 34,
-   "t": 1796006789
+   "turns": 35,
+   "t": 1796007402
   },
   {
    "job": "standing",
-   "batch": "zurgo-0986",
+   "batch": "zurgo-0988",
    "test": "zurgo",
    "game": 3,
-   "winner": "zurgo",
-   "turns": 52,
-   "t": 1796006789
+   "winner": "o-eoc-world-shaper",
+   "turns": 54,
+   "t": 1796007402
   },
   {
    "job": "standing",
-   "batch": "zurgo-0986",
+   "batch": "zurgo-0988",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
-   "turns": 51,
-   "t": 1796006789
+   "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
+   "turns": 35,
+   "t": 1796007402
   }
  ]
 }
