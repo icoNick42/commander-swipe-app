@@ -5386,6 +5386,7 @@
         id: x.id,
         name: x.name,
         kind: "weak",
+        deep: deep,
         reasons: x.reasons && x.reasons.length ? x.reasons : [deep ? "Your deck is over 100, and this is the next weakest card (tie-in " + x.tie + ", strength " + x.strength + ")" : "Tie-in " + x.tie + " and strength " + x.strength + ": among the lowest in the deck"],
         stays: CS.whyStay(x),
         x: x,
