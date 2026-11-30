@@ -1,162 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1796003240,
+ "updated": 1796003904,
  "workers": 4,
  "running": [
   {
    "job": "standing",
-   "batch": "tyvar-main-0968",
-   "test": "tyvar-main",
+   "batch": "nelly-0972",
+   "test": "nelly",
    "opponents": [
-    "ar13557489-zidane-tantalus-thief",
-    "nec-buckle-up",
-    "fic-scions-spellcraft"
+    "ar6518487-adeline-resplendent-cathar",
+    "ar7394582-laughing-jasper-flint",
+    "ar4541848-zur-the-enchanter"
    ],
-   "started": 1796002480
+   "started": 1796003277
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0970",
+   "batch": "tyvar-main-0972",
    "test": "tyvar-main",
    "opponents": [
-    "ar12497316-sergeant-john-benton",
-    "ar5444936-kynaios-and-tiro-of-meletis",
-    "ar14414826-hearthhull-the-worldseed"
+    "ar6518487-adeline-resplendent-cathar",
+    "ar7394582-laughing-jasper-flint",
+    "ar4541848-zur-the-enchanter"
    ],
-   "started": 1796002909
+   "started": 1796003341
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0974",
+   "test": "zimone",
+   "opponents": [
+    "ar4753440-anje-falkenrath",
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar3888384-aveline-de-grandpr"
+   ],
+   "started": 1796003797
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0974",
+   "test": "nelly",
+   "opponents": [
+    "ar4753440-anje-falkenrath",
+    "ar16382399-josh-murphy-kangee-sky-warden",
+    "ar3888384-aveline-de-grandpr"
+   ],
+   "started": 1796003873
+  }
+ ],
+ "games_today": 1973,
+ "recent": [
+  {
+   "job": "standing",
+   "batch": "zurgo-0972",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 37,
+   "t": 1796003471
   },
   {
    "job": "standing",
    "batch": "zurgo-0972",
    "test": "zurgo",
-   "opponents": [
-    "ar6518487-adeline-resplendent-cathar",
-    "ar7394582-laughing-jasper-flint",
-    "ar4541848-zur-the-enchanter"
-   ],
-   "started": 1796002981
+   "game": 2,
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 58,
+   "t": 1796003471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0972",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 30,
+   "t": 1796003471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0972",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "zurgo",
+   "turns": 51,
+   "t": 1796003471
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0974",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 43,
+   "t": 1796003797
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0974",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 44,
+   "t": 1796003797
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0974",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 55,
+   "t": 1796003797
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0974",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 40,
+   "t": 1796003797
   },
   {
    "job": "standing",
    "batch": "zimone-0972",
    "test": "zimone",
-   "opponents": [
-    "ar6518487-adeline-resplendent-cathar",
-    "ar7394582-laughing-jasper-flint",
-    "ar4541848-zur-the-enchanter"
-   ],
-   "started": 1796003209
-  }
- ],
- "games_today": 1953,
- "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0970",
-   "test": "zurgo",
    "game": 1,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 68,
-   "t": 1796002909
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0970",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 43,
-   "t": 1796002909
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0970",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 34,
-   "t": 1796002909
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0970",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 39,
-   "t": 1796002909
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0970",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
+   "winner": "o-ar4541848-zur-the-enchanter",
    "turns": 42,
-   "t": 1796002981
+   "t": 1796003873
   },
   {
    "job": "standing",
-   "batch": "nelly-0970",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 23,
-   "t": 1796002981
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0970",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 47,
-   "t": 1796002981
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0970",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar5444936-kynaios-and-tiro-of-meletis",
-   "turns": 48,
-   "t": 1796002981
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0970",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 46,
-   "t": 1796003209
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0970",
+   "batch": "zimone-0972",
    "test": "zimone",
    "game": 2,
-   "winner": "zimone",
-   "turns": 49,
-   "t": 1796003209
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 64,
+   "t": 1796003873
   },
   {
    "job": "standing",
-   "batch": "zimone-0970",
+   "batch": "zimone-0972",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 34,
-   "t": 1796003209
+   "winner": "o-ar6518487-adeline-resplendent-cathar",
+   "turns": 69,
+   "t": 1796003873
   },
   {
    "job": "standing",
-   "batch": "zimone-0970",
+   "batch": "zimone-0972",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar12497316-sergeant-john-benton",
-   "turns": 42,
-   "t": 1796003209
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 45,
+   "t": 1796003873
   }
  ]
 }
