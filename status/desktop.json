@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1795998990,
+ "updated": 1795999813,
  "workers": 4,
- "running": [],
- "games_today": 1813,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0954",
+   "test": "zimone",
+   "opponents": [
+    "ar5702951-ladee-danger-shelob-child-of-ungoliant",
+    "ar13074677-cid-timeless-artificer",
+    "ar24359371-inga-and-esika"
+   ],
+   "started": 1795999206
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0954",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar5702951-ladee-danger-shelob-child-of-ungoliant",
+    "ar13074677-cid-timeless-artificer",
+    "ar24359371-inga-and-esika"
+   ],
+   "started": 1795999578
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0956",
+   "test": "zurgo",
+   "opponents": [
+    "ltc-riders-of-rohan",
+    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
+    "40k-necron-dynasties"
+   ],
+   "started": 1795999604
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0956",
+   "test": "zimone",
+   "opponents": [
+    "ltc-riders-of-rohan",
+    "ar6442702-josh-lee-kwai-jolrael-voice-of-zhalfir",
+    "40k-necron-dynasties"
+   ],
+   "started": 1795999662
+  }
+ ],
+ "games_today": 1825,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0952",
+   "batch": "zurgo-0954",
    "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 65,
-   "t": 1795998072
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 31,
+   "t": 1795999578
   },
   {
    "job": "standing",
-   "batch": "zurgo-0952",
+   "batch": "zurgo-0954",
    "test": "zurgo",
    "game": 2,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 45,
-   "t": 1795998072
+   "winner": "o-ar5702951-ladee-danger-shelob-child-of-ungoliant",
+   "turns": 61,
+   "t": 1795999578
   },
   {
    "job": "standing",
-   "batch": "zurgo-0952",
+   "batch": "zurgo-0954",
    "test": "zurgo",
    "game": 3,
    "winner": "zurgo",
-   "turns": 59,
-   "t": 1795998072
+   "turns": 26,
+   "t": 1795999578
   },
   {
    "job": "standing",
-   "batch": "zurgo-0952",
+   "batch": "zurgo-0954",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 44,
-   "t": 1795998072
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 35,
+   "t": 1795999578
   },
   {
    "job": "standing",
-   "batch": "nelly-0952",
+   "batch": "tyvar-main-0952",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "tyvar-main",
+   "turns": 39,
+   "t": 1795999604
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0952",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar11409740-hashaton-scarab-s-fist",
+   "turns": 51,
+   "t": 1795999604
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0952",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar16185599-jimmy-wong-fire-lord-zuko",
+   "turns": 47,
+   "t": 1795999604
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0952",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 47,
+   "t": 1795999604
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0954",
    "test": "nelly",
    "game": 1,
-   "winner": "o-ar11409740-hashaton-scarab-s-fist",
-   "turns": 40,
-   "t": 1795998148
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 56,
+   "t": 1795999662
   },
   {
    "job": "standing",
-   "batch": "nelly-0952",
+   "batch": "nelly-0954",
    "test": "nelly",
    "game": 2,
    "winner": "nelly",
-   "turns": 28,
-   "t": 1795998148
+   "turns": 57,
+   "t": 1795999662
   },
   {
    "job": "standing",
-   "batch": "nelly-0952",
+   "batch": "nelly-0954",
    "test": "nelly",
    "game": 3,
    "winner": "nelly",
-   "turns": 40,
-   "t": 1795998148
+   "turns": 37,
+   "t": 1795999662
   },
   {
    "job": "standing",
-   "batch": "nelly-0952",
+   "batch": "nelly-0954",
    "test": "nelly",
    "game": 4,
    "winner": "nelly",
    "turns": 32,
-   "t": 1795998148
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0952",
-   "test": "zimone",
-   "game": 1,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 38,
-   "t": 1795998976
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0952",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 71,
-   "t": 1795998976
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0952",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 51,
-   "t": 1795998976
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0952",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-ar7394582-laughing-jasper-flint",
-   "turns": 68,
-   "t": 1795998976
+   "t": 1795999662
   }
  ]
 }
