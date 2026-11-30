@@ -1911,7 +1911,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=37"></script>
+    <script src="core.js?v=42"></script>
     <script>
       (function () {
         "use strict";
@@ -2868,13 +2868,7 @@
 
         /** The deck's cards as slim cards (for the Fit score). */
         function deckSlims() {
-          return S.matched
-            .filter(function (m) {
-              return m.card;
-            })
-            .map(function (m) {
-              return CS.slimCard(m.card);
-            });
+          return CS.deckSlimsFrom(S.matched); // cycle 42: with copies (29 Rat Colony)
         }
 
         /** Cycle 34: reads the deck again with the plan answer, then reorders Best for your deck. */
