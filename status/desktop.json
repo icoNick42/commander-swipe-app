@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1795998539,
+ "updated": 1795998977,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0952",
-   "test": "zimone",
-   "opponents": [
-    "ar11409740-hashaton-scarab-s-fist",
-    "ar7394582-laughing-jasper-flint",
-    "ar16185599-jimmy-wong-fire-lord-zuko"
-   ],
-   "started": 1795997732
-  }
- ],
- "games_today": 1809,
+ "running": [],
+ "games_today": 1813,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0950",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar10704336-zada-hedron-grinder",
-   "turns": 43,
-   "t": 1795998023
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0950",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 37,
-   "t": 1795998023
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0950",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 45,
-   "t": 1795998023
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0950",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar10718169-zoraline-cosmos-caller",
-   "turns": 52,
-   "t": 1795998023
-  },
   {
    "job": "standing",
    "batch": "zurgo-0952",
@@ -124,6 +76,42 @@
    "winner": "nelly",
    "turns": 32,
    "t": 1795998148
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0952",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 38,
+   "t": 1795998976
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0952",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 71,
+   "t": 1795998976
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0952",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 51,
+   "t": 1795998976
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0952",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar7394582-laughing-jasper-flint",
+   "turns": 68,
+   "t": 1795998976
   }
  ]
 }
