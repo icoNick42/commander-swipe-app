@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795998234,
+ "updated": 1795998876,
  "workers": 3,
  "running": [
   {
@@ -27,58 +27,18 @@
   },
   {
    "job": "standing",
-   "batch": "zurgo-0641",
-   "test": "zurgo",
+   "batch": "zimone-0641",
+   "test": "zimone",
    "opponents": [
     "ar7126846-andrew-arna-kenner-d-skycaptain",
     "lcc-blood-rites",
     "ar5801783-kutzil-malamet-exemplar"
    ],
-   "started": 1795998173
+   "started": 1795998455
   }
  ],
- "games_today": 889,
+ "games_today": 893,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "zurgo-0639",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 38,
-   "rounds": 11,
-   "t": 1795997728
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0639",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 45,
-   "rounds": 12,
-   "t": 1795997728
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0639",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
-   "turns": 35,
-   "rounds": 10,
-   "t": 1795997728
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0639",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4811306-matt-morgan-edhr-the-council-of-four",
-   "turns": 42,
-   "rounds": 13,
-   "t": 1795997728
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0635",
@@ -158,6 +118,46 @@
    "turns": 63,
    "rounds": 18,
    "t": 1795998174
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0641",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795998456
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0641",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar5801783-kutzil-malamet-exemplar",
+   "turns": 32,
+   "rounds": 9,
+   "t": 1795998456
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0641",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795998456
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0641",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar7126846-andrew-arna-kenner-d-skycaptain",
+   "turns": 37,
+   "rounds": 11,
+   "t": 1795998456
   }
  ]
 }
