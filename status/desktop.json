@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1796004785,
+ "updated": 1796005457,
  "workers": 4,
- "running": [],
- "games_today": 2005,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0978",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar4749325-xolo-th-oden-king-of-rohan",
+    "ar16113205-anti-venom-horrifying-healer",
+    "sld-goblin-storm"
+   ],
+   "started": 1796005152
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0980",
+   "test": "zimone",
+   "opponents": [
+    "ar11986722-kastral-the-windcrested",
+    "ar25039073-thranduil-the-elvenking",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1796005180
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0980",
+   "test": "nelly",
+   "opponents": [
+    "ar11986722-kastral-the-windcrested",
+    "ar25039073-thranduil-the-elvenking",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1796005218
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0980",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar11986722-kastral-the-windcrested",
+    "ar25039073-thranduil-the-elvenking",
+    "ar8092178-neriv-crackling-vanguard"
+   ],
+   "started": 1796005396
+  }
+ ],
+ "games_today": 2025,
  "recent": [
   {
    "job": "standing",
-   "batch": "nelly-0976",
-   "test": "nelly",
+   "batch": "tyvar-main-0976",
+   "test": "tyvar-main",
    "game": 1,
    "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 50,
-   "t": 1796004484
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0976",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 41,
-   "t": 1796004484
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0976",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 50,
-   "t": 1796004484
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0976",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 36,
-   "t": 1796004484
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0976",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar13074677-cid-timeless-artificer",
-   "turns": 57,
-   "t": 1796004562
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0976",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 25,
-   "t": 1796004562
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0976",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
    "turns": 54,
-   "t": 1796004562
+   "t": 1796005180
   },
   {
    "job": "standing",
-   "batch": "zurgo-0976",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 39,
-   "t": 1796004562
+   "batch": "tyvar-main-0976",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar13074677-cid-timeless-artificer",
+   "turns": 40,
+   "t": 1796005180
   },
   {
    "job": "standing",
-   "batch": "zimone-0976",
-   "test": "zimone",
-   "game": 1,
+   "batch": "tyvar-main-0976",
+   "test": "tyvar-main",
+   "game": 3,
    "winner": "o-ar14709448-the-command-zone-mister-negative",
    "turns": 52,
-   "t": 1796004780
+   "t": 1796005180
   },
   {
    "job": "standing",
-   "batch": "zimone-0976",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 57,
-   "t": 1796004780
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0976",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar14709448-the-command-zone-mister-negative",
-   "turns": 46,
-   "t": 1796004780
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0976",
-   "test": "zimone",
+   "batch": "tyvar-main-0976",
+   "test": "tyvar-main",
    "game": 4,
-   "winner": "zimone",
-   "turns": 50,
-   "t": 1796004780
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 42,
+   "t": 1796005180
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0978",
+   "test": "nelly",
+   "game": 1,
+   "winner": "o-ar16113205-anti-venom-horrifying-healer",
+   "turns": 36,
+   "t": 1796005218
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0978",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 45,
+   "t": 1796005218
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0978",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar4749325-xolo-th-oden-king-of-rohan",
+   "turns": 33,
+   "t": 1796005218
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0978",
+   "test": "nelly",
+   "game": 4,
+   "winner": "nelly",
+   "turns": 39,
+   "t": 1796005218
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0980",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 32,
+   "t": 1796005396
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0980",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar25039073-thranduil-the-elvenking",
+   "turns": 42,
+   "t": 1796005396
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0980",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 42,
+   "t": 1796005396
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0980",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "turns": 36,
+   "t": 1796005396
   }
  ]
 }
