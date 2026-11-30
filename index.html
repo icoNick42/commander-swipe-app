@@ -1594,6 +1594,47 @@
       .actions #undoBtn {
         border-color: transparent;
       }
+      /* cycle 37: the words. A short line that opens to its reason (the same marker as the Fit line), and a
+         small "What's this?" for a section's explanation */
+      details.fold > summary,
+      details.tip > summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      details.fold > summary::-webkit-details-marker,
+      details.tip > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.fold > summary::before {
+        content: "\25B8  ";
+        color: var(--muted);
+      }
+      details.fold[open] > summary::before {
+        content: "\25BE  ";
+      }
+      details.fold > .because {
+        margin: 2px 0 4px 1em;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      /* the Fit line's one-line rule (.why summary) must not cut off a cut idea's reason */
+      span.why details.fold > summary {
+        white-space: normal;
+        overflow: visible;
+      }
+      details.tip {
+        margin: 0 0 6px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      details.tip > summary {
+        display: inline;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+      }
+      details.tip > div {
+        margin-top: 2px;
+      }
       /* a small +1 that floats up from Add */
       .plusone {
         position: absolute;
@@ -1662,9 +1703,8 @@
         </ol>
         <h2><label for="exportText">Paste your Moxfield Export</label></h2>
         <p class="muted">
-          On your deck in Moxfield: More &rarr; Export &rarr; Copy for Moxfield.
-          Then come back, paste it into the box (or press Paste from
-          clipboard), and press Load deck.
+          In Moxfield: More &rarr; Export &rarr; Copy for Moxfield, then paste
+          it here. Any list of &ldquo;1 Card Name&rdquo; lines works too.
         </p>
         <textarea
           id="exportText"
@@ -1781,8 +1821,7 @@
               ></textarea>
               <ul class="list" id="addedList"></ul>
               <p class="muted small emptyhint" id="addedEmpty">
-                Swipe right (or press Add) to keep a card. Picks collect here,
-                ready to copy into Moxfield.
+                Swipe right to add. Copy them into Moxfield from here.
               </p>
               <p class="muted small" id="inDeckNote" hidden></p>
             </section>
@@ -1819,15 +1858,13 @@
               <h2 id="maybeHead">Maybe (<span id="maybeCount">0</span>)</h2>
               <ul class="list" id="maybeList"></ul>
               <p class="muted small emptyhint" id="maybeEmpty">
-                Swipe up for cards you're not sure about. Each one gets an Add
-                button here for later.
+                Swipe up to decide later.
               </p>
             </section>
             <details class="skipped" id="skipSec">
               <summary>Skipped (<span id="skipCount">0</span>)</summary>
               <p class="muted small">
-                Nothing you skip is lost. Put a card back and it returns to
-                its pile, or add it from here.
+                Nothing you skip is lost: put it back or add it from here.
               </p>
               <ul class="list" id="skipList"></ul>
             </details>
@@ -1874,7 +1911,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=36"></script>
+    <script src="core.js?v=37"></script>
     <script>
       (function () {
         "use strict";
@@ -2879,12 +2916,18 @@
           var name = CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0];
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick check before the picks" }));
+          // cycle 37 (Nick: "so wordy at times"): the read in one line; why it matters behind a tap
           box.appendChild(
             el("p", {
-              class: "muted small",
-              text: (readWords ? "I read this " + name + " deck as " + readWords + "." : "I couldn't read a clear plan for this " + name + " deck.") +
-                " Fix anything that's off: cards for the plan you pick move up, and cards that only serve a plan you turn down can become cut ideas. You can come back to this from Your deck.",
+              class: "small",
+              text: readWords ? "Looks like: " + readWords + ". Right?" : "No clear plan found for this " + name + " deck. What is it?",
             }),
+          );
+          box.appendChild(
+            tip(
+              "Cards for the plan you pick move up. Cards that only serve a plan you turn down can become cut ideas. You can change it later from Your deck.",
+              "Why ask?",
+            ),
           );
           var redraw = function () {
             dr.touched = true;
@@ -4585,15 +4628,16 @@
               }),
             );
           };
+          body.appendChild(tip("Two or three cards that together win or make something endless. Tap a combo for its pieces and the table it suits."));
           body.appendChild(
             el("div", {
               class: "small",
               text:
-                "Two or three cards that together win or make something endless. Complete in your deck: " +
+                "In the deck: " +
                 d.inDeck.length +
-                ". Cards that would complete one: " +
+                " \u00b7 cards that would finish one: " +
                 d.oneAway.length +
-                (d.oneAway.length ? " (swipe them in the Combos pile)." : "."),
+                (d.oneAway.length ? " (in the Combos pile)" : ""),
             }),
           );
           if (d.inDeck.length) {
@@ -4617,10 +4661,10 @@
               el("div", {
                 class: "small",
                 text:
-                  "Close: you have the named cards for " +
+                  "Close: " +
                   d.needsPiece.length +
-                  (d.needsPiece.length === 1 ? " more combo" : " more combos") +
-                  ", but each also needs a kind of card the deck doesn't have yet:",
+                  (d.needsPiece.length === 1 ? " more combo needs" : " more combos need") +
+                  " one kind of card the deck doesn't run yet:",
               }),
             );
             body.appendChild(
@@ -4634,14 +4678,16 @@
                     pieces.push(CS.comboNeedWords(n));
                   });
                   // cycle 33 (UI review: jargon first, outcome last): what it makes, then the pieces, then the table it suits
+                  // cycle 37: the outcome is the line; the pieces and the table open from it
                   return el("li", null, [
-                    el("strong", { text: (CS.comboWords(g.produces) || "A combo (see Spellbook for what it does)") + ": " }),
-                    pieces.join(" + ") + ". ",
-                    el("span", {
-                      class: "muted",
-                      text: (g.ids.length > 1 ? g.ids.length + " versions, " : "") + CS.comboBracketWords(g.bracketN) + ". ",
-                    }),
-                    el("a", { href: CS.comboLink(g.ids[0]), target: "_blank", rel: "noopener", text: "How it works" }),
+                    fold(
+                      el("strong", { text: CS.comboWords(g.produces) || "A combo (see Spellbook for what it does)" }),
+                      el("span", null, [
+                        pieces.join(" + ") + ". ",
+                        (g.ids.length > 1 ? g.ids.length + " versions, " : "") + CS.comboBracketWords(g.bracketN) + ". ",
+                        el("a", { href: CS.comboLink(g.ids[0]), target: "_blank", rel: "noopener", text: "How it works" }),
+                      ]),
+                    ),
                   ]);
                 }),
               ),
@@ -4723,6 +4769,20 @@
           return d;
         }
 
+        /**
+         * Cycle 37 (Nick: the reasons are good but "so wordy at times"): a short line that opens to its
+         * reason. `head` and `why` are text or nodes; with no reason it's just the line.
+         */
+        function fold(head, why) {
+          if (!why) return el("span", null, [head]);
+          return el("details", { class: "fold" }, [el("summary", null, [head]), el("div", { class: "because" }, [why])]);
+        }
+
+        /** Cycle 37: a section's explanation behind a small "What's this?" (or another label). */
+        function tip(text, label) {
+          return el("details", { class: "tip" }, [el("summary", { text: label || "What's this?" }), el("div", { text: text })]);
+        }
+
         /** The Your deck panel: the deck's own Fit, its plan, weakest links and roles. */
         function renderDeckFit() {
           var d = S.deckFit;
@@ -4741,7 +4801,7 @@
             return names && names.length ? " (like " + names.map(shortName).join(" and ") + ")" : "";
           };
           var comboN = S.combos && S.combos.deck ? S.combos.deck.inDeck.length : 0;
-          var planLines = d.game ? CS.gamePlanLines(d.game, comboN) : [];
+          var planItems = d.game ? CS.gamePlanItems(d.game, comboN) : []; // cycle 37: short heads, the full lines behind a tap
           var ideas = cutIdeas();
           // cycle 33 (UI review: about 600 words to read): the deck in 3-4 lines first; each part opens on its own
           body.appendChild(
@@ -4751,11 +4811,11 @@
               CS.deckSummary(
                 fitNow,
                 d.roleCount,
-                planLines[0] && /^(Your plan|Plan): /.test(planLines[0]) ? planLines[0] : "",
+                planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
                 S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
                 Math.min(ideas.length, 6),
               ).map(function (t) {
-                return el("p", { text: t });
+                return el("p", null, [fold(t.text, t.why)]);
               }),
             ),
           );
@@ -4792,18 +4852,13 @@
           // before the themes: the engine, its protection, the tutors, the mana and the ways to win
           if (d.game) {
             var gp = section("plan", "Game plan");
-            gp.appendChild(
-              el("div", {
-                class: "muted small",
-                text: "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish.",
-              }),
-            );
+            gp.appendChild(tip("How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Tap a line for the cards behind it."));
             gp.appendChild(
               el(
                 "ul",
                 { id: "gamePlan" },
-                planLines.map(function (t) {
-                  return el("li", { text: t });
+                planItems.map(function (t) {
+                  return el("li", null, [fold(t.head, t.why)]);
                 }),
               ),
             );
@@ -4835,35 +4890,32 @@
           }
           if (d.plan.length) {
             var th = section("themes", "Themes");
-            th.appendChild(
-              el("div", {
-                class: "muted small",
-                text: "What your cards do together. Some cards make each thing happen; others reward it. A deck whose cards feed each other scores higher.",
-              }),
-            );
+            th.appendChild(tip("What your cards do together. Some cards make each thing happen; others reward it. A deck whose cards feed each other scores higher."));
             th.appendChild(
               el(
                 "ul",
                 null,
                 d.plan.slice(0, 4).map(function (x) {
                   var name = x.noun.charAt(0).toUpperCase() + x.noun.slice(1);
-                  return el("li", {
-                    text:
-                      name + ": " + x.gives + (x.gives === 1 ? " card makes" : " cards make") + " it happen" + examples(x.giveNames) +
-                      "; " + x.wants + (x.wants === 1 ? " card rewards" : " reward") + " it" + examples(x.wantNames) + ".",
-                  });
+                  var like = function (names) {
+                    return names && names.length ? names.map(shortName).join(" and ") : "";
+                  };
+                  var why = [];
+                  if (like(x.giveNames)) why.push("Makers like " + like(x.giveNames) + ".");
+                  if (like(x.wantNames)) why.push("Rewards like " + like(x.wantNames) + ".");
+                  return el("li", null, [
+                    fold(
+                      name + ": " + x.gives + " make it happen, " + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it",
+                      why.join(" "),
+                    ),
+                  ]);
                 }),
               ),
             );
           }
           renderCutIdeas(section("cuts", "Cut ideas (" + Math.min(ideas.length, 6) + ")"), ideas);
           var ro = section("roles", "Roles");
-          ro.appendChild(
-            el("div", {
-              class: "muted small",
-              text: "Jobs every deck needs, whatever its plan. The typical counts are a common rule of thumb, not a law, and one card can do two jobs.",
-            }),
-          );
+          ro.appendChild(tip("Jobs every deck needs, whatever its plan. The typical counts are a common rule of thumb, not a law, and one card can do two jobs."));
           ro.appendChild(
             el(
               "ul",
@@ -4871,24 +4923,23 @@
               CS.SYN_ROLES.map(function (r) {
                 var have = d.roleCount[r.key] || 0;
                 var a = CS.roleAdvice(have, r.target); // cycle 33: say whether that's good or bad
-                return el("li", {
-                  text: r.label + ": " + have + ", " + a.word + " (most decks run about " + r.target + ")" + (a.advice ? "; " + a.advice : "") + ".",
-                });
+                return el("li", null, [
+                  fold(
+                    r.label + ": " + have + " \u00b7 " + a.word + (a.advice ? "; " + a.advice : ""),
+                    "Most decks run about " + r.target + ".",
+                  ),
+                ]);
               }),
             ),
           );
           if (d.staples.length)
             ro.appendChild(
-              el("div", {
-                class: "muted small",
-                title: d.staples.join("\n"),
-                text:
-                  d.staples.length +
-                  " cards do one of these basic jobs (" +
-                  d.staples.slice(0, 3).map(shortName).join(", ") +
-                  (d.staples.length > 3 ? " and others" : "") +
-                  "), so they aren't suggested as cuts even when they don't tie in to the plan.",
-              }),
+              el("div", { class: "small" }, [
+                fold(
+                  d.staples.length + " cards do a basic job, so they're never cut ideas",
+                  CS.listWords(d.staples.map(shortName)) + ". They stay even when they don't tie in to the plan.",
+                ),
+              ]),
             );
           renderDeckCombos(section("combos", "Combos"));
           renderAllCards(body);
@@ -4980,12 +5031,7 @@
         }
 
         function renderCutIdeas(body, all) {
-          body.appendChild(
-            el("div", {
-              class: "muted small",
-              text: "The cards doing the least for this deck, each with the reason. Nothing is cut until you press Cut, and the Cuts list can put a card back.",
-            }),
-          );
+          body.appendChild(tip("The cards doing the least for this deck, each with the reason. Nothing is cut until you press Cut, and the Cuts list can put a card back."));
           var ideas = (all || cutIdeas()).slice(0, 6);
           if (!ideas.length) {
             body.appendChild(
@@ -5005,7 +5051,8 @@
                   thumbFor(S.cardInfo[x.id]),
                   el("span", null, [
                     x.name,
-                    el("span", { class: "why", text: x.reasons.join(". ") }),
+                    // cycle 37: the first reason shows; any others open from it
+                    el("span", { class: "why" }, [fold(x.reasons[0] || "", x.reasons.slice(1).join(". "))]),
                   ]),
                   el("button", {
                     type: "button",

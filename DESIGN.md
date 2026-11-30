@@ -113,6 +113,18 @@ Nick's picks from the design-council review: look A, the art banner with color t
 
 Checked (cycle 36): the page check's 7 screen sizes (buttons and Fit line in view), plus 11 new checks. Also looked at live with real card art at 1280x860 and 375x667.
 
+## Words (cycle 37)
+
+Nick likes that the app explains its choices, but the explanations were "so wordy at times". The rule for any text the page shows:
+
+1. **Verdict first.** Each line leads with the answer in about 8 words, 14 at most ("Deck score 62/100 · above most popular decks"). The page check counts the words of the summary and game plan lines.
+2. **The why is one tap away.** The full reason, card names and typical counts go behind the line, using `fold(head, why)` (a line with the same ▸ marker as the Fit line). Nothing the app knows is deleted, only moved. A section's general explanation goes behind a small closed "What's this?" (`tip(text)`).
+3. **Numbers bare.** Write "board wipes 1" and put "most decks run about 3" behind the tap. No chains of parentheses.
+4. **No "I".** Write "Looks like: going wide. Right?", not "I read this deck as..." (the full game plan line behind the tap still says what the app read when the player's answer differs).
+5. **Say good or bad.** Use "Short on" and "Plenty of", or "fewer than most; consider 1-2 more", not "light" and "heavy".
+
+In code: `CS.deckSummary` returns `[{text, why}]`, and `CS.gamePlanItems(g, combos)` pairs a short head with each full line of `CS.gamePlanLines` (which the benchmarks still read). `CS.planShort(route)` gives a plan in the plan check's own words.
+
 ## Audit, cycle 9 (against these notes)
 
 Every color in the page is now a token above, apart from the action-button tints (the add/skip/maybe colors at 12-34% opacity) the badge colors listed in the table, and the black behind the card and its shadows. Contrast: no visible text below 4.5:1 (checked live). Still off the notes, left as they are because `--chrome` sizing depends on them: about 40 spacing values outside the 4/8/12/16/24 steps (2, 3, 5, 6, 7, 10, 14, 18 px), and 8 text sizes in use where the notes name 3 (0.75 and 0.8 rem are smaller than the footer's 0.78). Tidy these in one pass with a full size check.

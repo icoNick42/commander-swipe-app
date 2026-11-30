@@ -2415,6 +2415,32 @@ test("cycle 18: The Speed Demon's game plan: drain, find, protect", () => {
   assert.match(lines[lines.length - 1], /, or one of 2 combos in the deck\.$/);
 });
 
+test("cycle 37: the game plan as short heads, the full lines behind a tap", () => {
+  const g = {
+    route: { kind: "go-wide", also: ["aristocrats", "aggro"], answered: true },
+    engineCount: 20, kinds: { cards: ["A"], mana: [], creatures: [], removal: [], doubling: ["D"], fuel: ["F1", "F2"] },
+    protection: ["P1, the First", "P2"], tutors: [], wins: [{ name: "Sephiroth, Fabled SOLDIER", why: "drains" }, { name: "Ping", why: "x", backup: true }],
+    ramp: 10, removal: 6, wipes: 1, notes: [],
+  };
+  assert.equal(CS.planShort(g.route), "going wide + sacrificing creatures; wins by attacking with the team");
+  assert.equal(CS.planShort({ kind: "combo" }), "wins by a combo");
+  assert.equal(CS.planShort(null), "");
+  const items = CS.gamePlanItems(g, 1);
+  const lines = CS.gamePlanLines(g, 1);
+  assert.deepEqual(items.map((x) => x.key), ["plan", "engine", "protection", "tutors", "mana", "wins"]);
+  assert.equal(items[0].head, "Your plan: going wide + sacrificing creatures; wins by attacking with the team");
+  assert.equal(items[1].head, "Engine: 20 cards \u00b7 2 feed the commander \u00b7 1 doubler");
+  assert.equal(items[2].head, "Protection: 2");
+  assert.equal(items[3].head, "Tutors: 0");
+  assert.equal(items[3].why, null); // nothing to show behind a 0
+  assert.equal(items[4].head, "Mana: 10 \u00b7 removal 6 \u00b7 wipes 1");
+  assert.equal(items[5].head, "Wins with: Sephiroth, or a combo");
+  // every full line is kept as a reason, in order (nothing the app knows is dropped)
+  assert.deepEqual(items.filter((x) => x.why).map((x) => x.why), lines.filter((l) => !/^Tutors to find the pieces: 0/.test(l)));
+  assert.equal(CS.gamePlanItems(Object.assign({}, g, { wins: [], route: null }), 0).slice(-1)[0].head, "Wins with: no clear finisher");
+  assert.deepEqual(CS.gamePlanItems(null, 0), []);
+});
+
 test("cycle 18: game plan words", () => {
   const g = { engineCount: 1, kinds: { cards: ["A"], mana: [], creatures: [], doubling: [] }, protection: [], tutors: [], wins: [], ramp: 9, removal: 2, wipes: 0, notes: [] };
   const l = CS.gamePlanLines(g, 0);
@@ -3041,12 +3067,20 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   assert.deepEqual(CS.roleAdvice(4, 10), { word: "fewer than most", advice: "consider 2-3 more" });
   assert.deepEqual(CS.roleAdvice(14, 10), { word: "more than most", advice: "fine, unless you need room" });
   assert.deepEqual(CS.roleAdvice(10, 10), { word: "about right", advice: "" });
-  const sum = CS.deckSummary(62, { ramp: 10, draw: 14, removal: 8, wipes: 1, tutors: 2, protection: 3 }, "Plan: going wide.", { inDeck: 0, oneAway: 45 }, 1);
+  // cycle 37 (Nick: "so wordy at times"): short lines, each with its reason (if any) behind a tap
+  const sum = CS.deckSummary(62, { ramp: 10, draw: 14, removal: 8, wipes: 1, tutors: 2, protection: 3 }, "Plan: going wide", { inDeck: 0, oneAway: 45 }, 1);
   assert.equal(sum.length, 4);
-  assert.equal(sum[1], "Plan: going wide.");
-  assert.equal(sum[2], "Fewer than most: board wipes (1; most run 3). More than most: card draw (14).");
-  assert.equal(sum[3], "Combos: 0 complete in the deck, 45 cards would complete one; 1 cut idea.");
-  assert.match(CS.deckSummary(48, { ramp: 10, draw: 10, removal: 8, wipes: 3, tutors: 2, protection: 3 }, "", null, 0)[1], /all about what most decks run/);
+  assert.equal(sum[0].text, "Deck score 62/100 \u00b7 above most popular decks");
+  assert.match(sum[0].why, /^How well your cards work together, and how strong they are\. Most well-liked decks score 45-52\.$/);
+  assert.deepEqual(sum[1], { text: "Plan: going wide", why: null });
+  assert.deepEqual(sum[2], { text: "Short on: board wipes 1. Plenty of: card draw 14.", why: "Most decks run about 10 card draw and 3 board wipes." });
+  assert.equal(sum[3].text, "Combos: 0 in the deck, 45 cards would finish one \u00b7 1 cut idea");
+  assert.equal(CS.deckSummary(48, {}, "", null, 0)[0].text, "Deck score 48/100 \u00b7 about the same as most popular decks");
+  assert.equal(CS.deckSummary(40, {}, "", null, 0)[0].text, "Deck score 40/100 \u00b7 below most popular decks");
+  const fine = CS.deckSummary(48, { ramp: 10, draw: 10, removal: 8, wipes: 3, tutors: 2, protection: 3 }, "", null, 0);
+  assert.equal(fine[1].text, "Roles: all about what most decks run.");
+  assert.match(fine[1].why, /^Ramp, card draw/);
+  for (const line of sum) assert.ok(line.text.split(/\s+/).length <= 14, "short: " + line.text);
   assert.equal(CS.comboWords(["Infinite creature ETB", "Infinite creature LTB"]), "Infinite creatures entering, creatures leaving");
   assert.equal(CS.comboWords(["Infinite artifact ETB", "Lock"]), "Infinite artifacts entering, a lock (opponents can't do much)");
   assert.equal(CS.comboWords(["a", "b", "c", "d", "e"]), "A, b, c, and 2 more");

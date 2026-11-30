@@ -3108,25 +3108,88 @@
    * counts or null; `cuts`: how many cut ideas. Returns an array of strings.
    */
   CS.deckSummary = function (score, roleCount, plan, combos, cuts) {
-    var lines = [CS.deckScoreLine(score)];
-    if (plan) lines.push(plan);
-    var more = [], fewer = [];
+    // cycle 37 (Nick: the reasons are good but "so wordy at times"): each line is a short verdict; `why`, when
+    // there is one, is the longer reason the page shows behind a tap. Returns [{text, why}].
+    var b = CS.DECK_FIT_BENCH;
+    var where = score > b.high ? "above most popular decks" : score >= b.low ? "about the same as most popular decks" : "below most popular decks";
+    var lines = [{
+      text: "Deck score " + score + "/100 \u00b7 " + where,
+      why: "How well your cards work together, and how strong they are. Most well-liked decks score " + b.low + "-" + b.high + ".",
+    }];
+    if (plan) lines.push({ text: plan, why: null });
+    var more = [], fewer = [], typical = [];
     CS.SYN_ROLES.forEach(function (r) {
       var have = (roleCount || {})[r.key] || 0;
       var a = CS.roleAdvice(have, r.target);
       var name = r.label.toLowerCase();
-      if (a.word === "more than most") more.push(name + " (" + have + ")");
-      if (a.word === "fewer than most") fewer.push(name + " (" + have + "; most run " + r.target + ")");
+      if (a.word === "more than most") more.push(name + " " + have);
+      if (a.word === "fewer than most") fewer.push(name + " " + have);
+      if (a.word !== "about right") typical.push(r.target + " " + name);
     });
     var roles = [];
-    if (fewer.length) roles.push("Fewer than most: " + fewer.join(", ") + ".");
-    if (more.length) roles.push("More than most: " + more.join(", ") + ".");
-    lines.push(roles.length ? roles.join(" ") : "Ramp, draw, removal, wipes, tutors and protection: all about what most decks run.");
+    if (fewer.length) roles.push("Short on: " + fewer.join(", ") + ".");
+    if (more.length) roles.push("Plenty of: " + more.join(", ") + ".");
+    lines.push(roles.length
+      ? { text: roles.join(" "), why: "Most decks run about " + CS.listWords(typical) + "." }
+      : { text: "Roles: all about what most decks run.", why: "Ramp, card draw, removal, board wipes, tutors and protection." });
     var tail = [];
-    if (combos) tail.push("Combos: " + combos.inDeck + " complete in the deck, " + combos.oneAway + " cards would complete one");
+    if (combos) tail.push("Combos: " + combos.inDeck + " in the deck, " + combos.oneAway + " cards would finish one");
     if (typeof cuts === "number") tail.push(cuts ? cuts + (cuts === 1 ? " cut idea" : " cut ideas") : "no clear cuts");
-    if (tail.length) lines.push(tail.join("; ") + ".");
+    if (tail.length) lines.push({ text: tail.join(" \u00b7 "), why: null });
     return lines;
+  };
+
+  /**
+   * Cycle 37: a plan in a few words, from the plan check's own words: "going wide + sacrificing creatures;
+   * wins by attacking with the team". `route`: CS.deckRoute's result.
+   */
+  CS.planShort = function (route) {
+    if (!route || !route.kind) return "";
+    var ks = [route.kind].concat(route.also || []);
+    var w = function (k) {
+      return CS.PLAN_WORDS[k] || CS.ROUTE_WORDS[k] || k;
+    };
+    var runs = ks.filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) === -1;
+    }).map(w);
+    var wins = ks.filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    })[0];
+    return runs.join(" + ") + (wins ? (runs.length ? "; wins by " : "wins by ") + w(wins) : "");
+  };
+
+  /**
+   * Cycle 37: the game plan as a short head per line, with CS.gamePlanLines' full line kept as the reason
+   * behind a tap (so nothing the app knows is lost). Returns [{key, head, why}] in the same order.
+   */
+  CS.gamePlanItems = function (g, combos) {
+    if (!g) return [];
+    var lines = CS.gamePlanLines(g, combos);
+    var short = function (n) {
+      return String(n).split(",")[0];
+    };
+    var items = [];
+    var i = 0;
+    if (g.route && g.route.kind) items.push({ key: "plan", head: (g.route.answered ? "Your plan: " : "Plan: ") + CS.planShort(g.route), why: lines[i++] });
+    var eng = ["Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards")];
+    if (g.kinds.fuel && g.kinds.fuel.length) eng.push(g.kinds.fuel.length + " feed the commander");
+    if (g.kinds.doubling.length) eng.push(g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " doubler" : " doublers"));
+    items.push({ key: "engine", head: eng.join(" \u00b7 "), why: lines[i++] });
+    items.push({ key: "protection", head: "Protection: " + g.protection.length, why: g.protection.length ? lines[i] : null });
+    i++;
+    items.push({ key: "tutors", head: "Tutors: " + g.tutors.length, why: g.tutors.length ? lines[i] : null });
+    i++;
+    items.push({ key: "mana", head: "Mana: " + g.ramp + " \u00b7 removal " + g.removal + " \u00b7 wipes " + g.wipes, why: lines[i++] });
+    var main = g.wins.filter(function (x) {
+      return !x.backup;
+    });
+    var pool = main.length ? main : g.wins;
+    var names = pool.slice(0, 3).map(function (x) {
+      return short(x.name);
+    });
+    var wh = names.length ? "Wins with: " + CS.listWords(names) + (combos ? ", or a combo" : "") : combos ? "Wins with: a combo" : "Wins with: no clear finisher";
+    items.push({ key: "wins", head: wh, why: lines[i++] });
+    return items;
   };
 
   /**
