@@ -1731,6 +1731,8 @@
         <div class="deckbar">
           <label for="commanderSelect">Commander</label>
           <select id="commanderSelect"></select>
+          <label for="partnerSelect" id="partnerLabel" hidden>with</label>
+          <select id="partnerSelect" hidden></select>
           <span class="pips" id="deckPips" hidden></span>
           <button id="changeDeckBtn" type="button">Update or switch deck</button>
         </div>
@@ -1911,7 +1913,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=42"></script>
+    <script src="core.js?v=43"></script>
     <script>
       (function () {
         "use strict";
@@ -2187,7 +2189,8 @@
          * used for the theme pages.
          */
         function edhrecPage(name) {
-          var slug = CS.commanderSlug(name);
+          // cycle 43: a list of two names is the pair's page
+          var slug = Array.isArray(name) ? CS.pairSlug(name) : CS.commanderSlug(name);
           return edhrecCached(CS.edhrecUrl(name)).then(function (j) {
             // Some EDHREC pages are a pointer to the real page.
             if (
@@ -2237,10 +2240,13 @@
             tabStore.remove("last");
             return;
           }
+          var pick = S.commander && S.partnerPick ? S.partnerPick[(S.commander.base || S.commander).id] : null;
           tabStore.set("last", {
             v: 1,
             text: S.text,
-            commander: S.commander ? S.commander.name : "",
+            commander: S.commander ? (S.commander.base || S.commander).name : "",
+            // cycle 43 (review S3): optional; the second commander's name, or "none" (older pages ignore it)
+            partner: S.commander && S.commander.partner ? S.commander.partner.name : pick === "none" ? "none" : "",
           });
         }
 
@@ -2256,6 +2262,7 @@
           return {
             text: last.text,
             commander: typeof last.commander === "string" ? last.commander : "",
+            partner: typeof last.partner === "string" ? last.partner : "", // cycle 43
           };
         }
 
@@ -2362,10 +2369,18 @@
               candidates.forEach(function (c) {
                 sel.appendChild(el("option", { value: c.id, text: c.name }));
               });
+              var headed = {}; // cycle 43: the export's Commander heading
+              parsed.cards.forEach(function (c) {
+                if (c.cmdSection) headed[CS.nameKey(c.name)] = true;
+              });
               var pick =
                 candidates.filter(function (c) {
                   return c.name === preferCommander;
-                })[0] || candidates[0];
+                })[0] ||
+                candidates.filter(function (c) {
+                  return headed[CS.nameKey(c.name)];
+                })[0] ||
+                candidates[0];
               sel.value = pick.id;
               sel.disabled = candidates.length < 2; // cycle 14
               sel.classList.toggle("single", candidates.length < 2);
@@ -2401,9 +2416,36 @@
           if (notFound.length)
             parts.push(notFound.length + " not found on Scryfall");
           if (S.carried) parts.push("swipes kept from your last version");
+          else if (S.resumed) parts.push("your swipes from last time"); // cycle 43
           $("deckSummary").textContent = parts.join(" \u00b7 ");
           var box = $("deckProblems");
+          homeStartOverAsk(); // cycle 43: the confirm may sit in this box; keep it before the box is cleared
           box.textContent = "";
+          if (S.pairCut && S.pairCut.length)
+            box.appendChild(
+              el("p", {
+                text:
+                  S.pairCut.join(" and ") + (S.pairCut.length === 1 ? " could be" : " could each be") +
+                  " your second commander, but you've cut " + (S.pairCut.length === 1 ? "it" : "them") +
+                  ". Undo the cut (Cuts, under Your deck) to pick it in the with menu.",
+              }),
+            ); // cycle 43 (review M2)
+          if (S.resumed && !S.carried)
+            box.appendChild(
+              el("p", null, [
+                "You've swiped this exact list before, so its picks, skips and cuts are back. ",
+                el("button", {
+                  type: "button",
+                  id: "resumeStartOver",
+                  text: "Start over on this deck",
+                  onclick: function () {
+                    var line = $("resumeStartOver").parentNode;
+                    line.parentNode.insertBefore($("startOverAsk"), line.nextSibling);
+                    startOverAsk();
+                  },
+                }),
+              ]),
+            );
           if (S.carried)
             box.appendChild(
               el("p", null, [
@@ -2541,6 +2583,8 @@
             CS.readDeckState(store, S.deckId) ||
             CS.migrateDeckState(store.get(CS.oldDeckKey(S.deckId), null));
           var state = saved;
+          // cycle 43: this exact list's save came back with swipes, picks or cuts in it (only after a Load: review S4)
+          S.resumed = !!(S.fromLoad && saved && (Object.keys(saved.decisions || {}).length || Object.keys(saved.cuts || {}).length));
           if (!state) {
             var from = CS.findCarrySource(
               CS.savedDecksFor(store, slug),
@@ -2637,19 +2681,93 @@
           }
         }
 
-        function selectCommander(cmd) {
+        /**
+         * Cycle 43 (cycle 37's design): the second commander. Fills the "with" menu with the cards in the list
+         * that can pair with `cmd` (the first one by default; "no second commander" drops it) and returns the
+         * card to read the deck with: `cmd` itself, or a copy with both colors and `partner` / `base`.
+         */
+        function pairUp(cmd) {
+          var sel = $("partnerSelect");
+          S.pairCut = [];
+          var underHead = {};
+          S.parsed.cards.forEach(function (c) {
+            if (c.cmdSection) underHead[CS.nameKey(c.name)] = true;
+          });
+          // cycle 43: a card listed under the export's Commander heading comes first
+          var opts = CS.pairOptions(cmd, deckSlims()).sort(function (a, b) {
+            return (underHead[CS.nameKey(b.name)] ? 1 : 0) - (underHead[CS.nameKey(a.name)] ? 1 : 0);
+          });
+          // review M2: a card that's cut isn't offered (its cut would still count, and Copy whole deck drop it)
+          var cutKeys = {};
+          Object.keys((S.state && S.state.cuts) || {}).forEach(function (n) {
+            if (S.state.cuts[n] > 0) cutKeys[CS.nameKey(n)] = true;
+          });
+          S.pairCut = opts.filter(function (o) {
+            return cutKeys[CS.nameKey(o.name)];
+          }).map(function (o) {
+            return o.name;
+          });
+          opts = opts.filter(function (o) {
+            return !cutKeys[CS.nameKey(o.name)];
+          });
+          sel.textContent = "";
+          $("partnerLabel").hidden = sel.hidden = !opts.length;
+          if (!opts.length) return cmd;
+          opts.forEach(function (o) {
+            sel.appendChild(el("option", { value: o.id, text: o.name }));
+          });
+          sel.appendChild(el("option", { value: "none", text: "no second commander" }));
+          S.partnerPick = S.partnerPick || {};
+          // review S3: the choice from before a reload (cs:last), by name
+          if (S.lastPartner && !(cmd.id in S.partnerPick)) {
+            var lp = S.lastPartner === "none" ? "none" : (opts.filter(function (o) {
+              return o.name === S.lastPartner;
+            })[0] || {}).id;
+            if (lp) S.partnerPick[cmd.id] = lp;
+          }
+          S.lastPartner = null;
+          var want = S.partnerPick[cmd.id];
+          var pick = want === "none" ? null : opts.filter(function (o) {
+            return o.id === want;
+          })[0] || opts[0];
+          sel.value = pick ? pick.id : "none";
+          if (!pick) return cmd;
+          var team = {};
+          Object.keys(cmd).forEach(function (k) {
+            team[k] = cmd[k];
+          });
+          team.colorIdentity = CS.teamColors([cmd, pick]);
+          team.partner = pick;
+          team.base = cmd;
+          return team;
+        }
+
+        /** Cycle 43: the commander name to read the deck with (both names for a pair, main first). */
+        function teamNames() {
+          if (!S.commander) return "";
+          return S.commander.partner ? [S.commander.base.name, S.commander.partner.name] : S.commander.name;
+        }
+
+        function selectCommander(cmd, partnerOnly) {
           flushPending(); // save a swipe still animating to the deck it belongs to
           var token = ++S.token;
-          S.commander = cmd;
-          showDeckIdentity(cmd); // cycle 36
-          S.deckId = CS.deckId(cmd.name, S.parsed.cards);
+          var base = cmd.base || cmd; // cycle 43: the main commander
+          // review M1: changing only the second commander keeps this deck's state as it is on screen
+          var keepDeck = !!(partnerOnly && S.state && S.commander && (S.commander.base || S.commander).id === base.id &&
+            S.deckId === CS.deckId(base.name, S.parsed.cards));
+          S.deckId = CS.deckId(base.name, S.parsed.cards);
           S.startOverPlan = null; // cycle 30: a confirm left open belongs to the old deck
           $("startOverAsk").hidden = true;
           S.swap = null;
           S.swapPaired = {};
           S.swapOff = false;
-          openDeckState(cmd);
+          if (!keepDeck) openDeckState(base);
+          S.fromLoad = false;
+          cmd = pairUp(base); // cycle 43: after the state, so a cut card isn't offered (review M2)
+          S.commander = cmd;
+          showDeckIdentity(cmd); // cycle 36
           fillDeckReport();
+          if (S.resumed && !S.carried && !keepDeck) $("deckReport").open = true; // cycle 43
           S.edhrecMap = {};
           S.edhrecNote = "";
           S.combos = null;
@@ -2664,9 +2782,11 @@
           S.planAsk = !S.planAnswer && !S.planLocked;
           S.planFocused = false;
           S.planDraft = null;
-          loadKeep(cmd); // cycle 35
-          S.mode = "add"; // review N3: a new deck starts with adding (and its plan check)
-          S.profile = CS.deckProfile(slims, cmd.name, S.planAnswer);
+          if (!keepDeck) {
+            loadKeep(cmd); // cycle 35
+            S.mode = "add"; // review N3: a new deck starts with adding (and its plan check)
+          }
+          S.profile = CS.deckProfile(slims, teamNames(), S.planAnswer); // cycle 43: both commanders
           S.fitCache = {};
           S.deckFit = CS.deckSynergy(S.profile, slims);
           renderDeckFit();
@@ -2679,7 +2799,19 @@
           render();
 
           var namesP = loadDecidedNames();
-          var edhrecP = edhrecPage(cmd.name)
+          // cycle 43: a pair's own page first, then the main commander's (slims, so a Background goes second)
+          var pageNames = cmd.partner ? [cmd.base, cmd.partner] : cmd.name;
+          var edhrecP = edhrecPage(pageNames)
+            .then(
+              function (found) {
+                if (Array.isArray(pageNames) && !CS.edhrecLists(found.page).length) return edhrecPage(cmd.name);
+                return found;
+              },
+              function (err) {
+                if (Array.isArray(pageNames)) return edhrecPage(cmd.name);
+                throw err;
+              },
+            )
             .then(function (found) {
               if (token !== S.token) return;
               var page = found.page;
@@ -2874,7 +3006,7 @@
         /** Cycle 34: reads the deck again with the plan answer, then reorders Best for your deck. */
         function rebuildProfile() {
           if (!S.commander || !S.deckSlimList) return;
-          S.profile = CS.deckProfile(S.deckSlimList, S.commander.name, S.planAnswer);
+          S.profile = CS.deckProfile(S.deckSlimList, teamNames(), S.planAnswer); // cycle 43
           S.fitCache = {};
           S.sortView = null;
           S.deckFit = CS.deckSynergy(S.profile, S.deckSlimList);
@@ -2893,6 +3025,11 @@
 
         function planWord(k) {
           var r = S.profile && S.profile.route;
+          if (k === "kindred" && r && r.topTypes && r.topTypes.length > 1) {
+            // cycle 43: every type the commander names
+            var ws = r.topTypes.map(typePlural);
+            return ws.slice(0, -1).join(", ") + " and " + ws[ws.length - 1];
+          }
           if (k === "kindred" && r && r.topType) return typePlural(r.topType);
           return CS.PLAN_WORDS[k] || k;
         }
@@ -2907,7 +3044,7 @@
           var dr = S.planDraft;
           var readWords = read.runs.map(planWord).join(" and ");
           if (read.wins) readWords += (readWords ? ", winning by " : "winning by ") + planWord(read.wins);
-          var name = CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0];
+          var name = S.commander.partner ? CS.teamName(teamNames()) : CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0]; // cycle 43
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick check before the picks" }));
           // cycle 37 (Nick: "so wordy at times"): the read in one line; why it matters behind a tap
@@ -3644,6 +3781,7 @@
             S.startOverPlan = null;
             $("startOverAsk").hidden = true;
             setupMsg("Nothing to clear yet for " + name + ".");
+            status("Nothing to clear yet for " + name + "."); // cycle 43: the paste screen may be hidden
             return;
           }
           $("startOverText").textContent =
@@ -3661,10 +3799,20 @@
           $("startOverNo").focus();
         }
 
+        /** Cycle 43: puts the Start over confirm back in the paste screen's back bar (its home). */
+        function homeStartOverAsk() {
+          var ask = $("startOverAsk");
+          if (ask && ask.parentNode !== $("backBar")) {
+            ask.hidden = true;
+            $("backBar").appendChild(ask);
+          }
+        }
+
         function startOverCancel() {
           S.startOverPlan = null;
           $("startOverAsk").hidden = true;
-          $("startOverBtn").focus();
+          var from = $("resumeStartOver"); // cycle 43: back to the button that asked
+          (from && $("deckProblems").contains($("startOverAsk")) ? from : $("startOverBtn")).focus();
         }
 
         function startOverDo() {
@@ -3700,6 +3848,7 @@
           // so another tab on this deck takes it up instead of saving its old swipes back
           persist();
           S.carried = null;
+          S.resumed = false; // cycle 43
           S.swap = null;
           S.swapPaired = {};
           $("setup").hidden = true;
@@ -3793,6 +3942,8 @@
           S.cutLater = [];
           S.cutCounts = { cut: 0, keep: 0, later: 0 };
           S.keepAsk = null;
+          S.cutFrom100 = null; // cycle 43: did this visit start over 100? Read at its first render (review S1)
+          S.cutGoOn = false;
         }
 
         function setMode(m) {
@@ -3825,8 +3976,10 @@
         /** The deal, worked out once per change (review Note: it ran twice per render). */
         function cutDeal() {
           if (!S.profile || !S.deckFit || !S.state) return [];
+          var over = Math.max(0, deckTotals().total - 100); // cycle 43: deal until the deck is back to 100
           var sig = [
             S.deckId,
+            over,
             JSON.stringify(S.state.cuts),
             S.keep ? S.keep.updated + ":" + keepCount() : "",
             S.cutLater.join("|"),
@@ -3846,13 +3999,27 @@
           var pool = CS.cutCandidates(S.profile, S.deckFit, S.deckSlimList, noCuts);
           var deal = CS.cutDeal(ideas, pool, {
             cuts: S.state.cuts,
-            kept: S.keep && !S.keep.newer ? S.keep.kept : S.keepSession,
+            kept: keptForDeal(),
             later: S.cutLater,
+            over: over,
           }).filter(function (d) {
             return !!S.exportNames[CS.nameKey(d.name)]; // only cards in the pasted list can be cut
           });
           S.dealMemo = { sig: sig, deal: deal, fit: S.deckFit };
           return deal;
+        }
+
+        /** Cycle 43: saved keeps plus this visit's (keeps made only to get back to 100 aren't saved: review S2). */
+        function keptForDeal() {
+          var out = {};
+          if (S.keep && !S.keep.newer)
+            Object.keys(S.keep.kept).forEach(function (k) {
+              out[k] = S.keep.kept[k];
+            });
+          Object.keys(S.keepSession || {}).forEach(function (k) {
+            out[k] = true;
+          });
+          return out;
         }
 
         /** The deal's cards not yet passed with Not sure (review S6: a pass ends when only those are left). */
@@ -3872,9 +4039,12 @@
             return;
           }
           var deal = cutDeal();
-          if (!cutFresh().length) {
+          if (S.cutFrom100 == null) S.cutFrom100 = deckTotals().total > 100;
+          // cycle 43: a visit that started over 100 stops once the deck is back to 100 (Keep looking goes on)
+          var back = S.cutFrom100 && !S.cutGoOn && deckTotals().total <= 100;
+          if (back || !cutFresh().length) {
             setButtons(false);
-            stage.appendChild(cutEndBox());
+            stage.appendChild(cutEndBox(back));
             return;
           }
           setButtons(true);
@@ -3967,14 +4137,14 @@
           );
         }
 
-        function cutEndBox() {
+        function cutEndBox(back) {
           var c = S.cutCounts;
           var t = deckTotals();
           var notes = CS.keepNotes(S.keep, S.commander ? S.commander.name : "");
           var msg = el("p", { class: "muted small", id: "keepNotesMsg" });
           var box = el("textarea", { class: "copybox", id: "keepNotesBox", readonly: "", rows: "4", hidden: "" });
           var kids = [
-            el("p", { text: "That's every card the app would look at for cuts." }),
+            el("p", { text: back ? "Your deck is back to 100 cards." : "That's every card the app would look at for cuts." }), // cycle 43
             el("p", {
               class: "muted",
               text:
@@ -3984,6 +4154,18 @@
             }),
           ];
           var row = [];
+          if (back && cutFresh().length)
+            row.push(
+              el("button", {
+                type: "button",
+                id: "cutGoOn",
+                text: "Keep looking at cuts",
+                onclick: function () {
+                  S.cutGoOn = true; // cycle 43
+                  render();
+                },
+              }),
+            );
           if (S.cutLater.length)
             row.push(
               el("button", {
@@ -4036,7 +4218,8 @@
             noteChange();
             S.cutCounts.cut++;
           } else if (choice === "add") {
-            if (S.keep && !S.keep.newer) {
+            if (d.deep) S.keepSession[CS.nameKey(d.name)] = true; // cycle 43: only dealt to get back to 100, kept this visit
+            else if (S.keep && !S.keep.newer) {
               S.keep = CS.keepCard(S.keep, d.name, d.kind === "idea", Date.now());
               saveKeep();
               if (d.kind === "idea") S.keepAsk = d.name;
@@ -4050,7 +4233,7 @@
             S.cutLater.push(k);
             S.cutCounts.later++;
           }
-          S.cutHist.push({ choice: choice, name: d.name, exportName: e.name, before: before });
+          S.cutHist.push({ choice: choice, name: d.name, exportName: e.name, before: before, session: !!d.deep });
           var total = deckTotals().total;
           status(
             (choice === "skip" ? "Cut: " : choice === "add" ? "Kept: " : "Not sure, later: ") + d.name +
@@ -4105,7 +4288,7 @@
             S.cutCounts.cut = Math.max(0, S.cutCounts.cut - 1);
           } else if (h.choice === "add") {
             delete S.keepSession[CS.nameKey(h.name)];
-            if (S.keep && !S.keep.newer) {
+            if (S.keep && !S.keep.newer && !h.session) {
               S.keep = h.before.kept
                 ? CS.keepWhy(CS.keepCard(S.keep, h.before.kept.name, h.before.kept.idea, h.before.kept.at), h.name, h.before.kept.why, Date.now())
                 : CS.unkeepCard(S.keep, h.name, Date.now());
@@ -5067,6 +5250,7 @@
         function renderAllCards(body) {
           var cuts = S.state ? S.state.cuts : {};
           var cmdKey = S.commander ? CS.nameKey(S.commander.name) : "";
+          var partnerKey = S.commander && S.commander.partner ? CS.nameKey(S.commander.partner.name) : null; // cycle 43
           var names = Object.keys(S.exportNames).map(function (k) {
             return S.exportNames[k];
           });
@@ -5090,7 +5274,7 @@
               names.map(function (e) {
                 var n = cuts[e.name] || 0;
                 var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
-                if (CS.nameKey(e.name) === cmdKey)
+                if (CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey)
                   return el("li", null, [
                     el("span", { text: label }),
                     el("span", { class: "price", text: "commander" }),
@@ -5752,6 +5936,7 @@
         // ------------------------------------------------------------ wiring
 
         $("loadBtn").addEventListener("click", function () {
+          S.fromLoad = true; // cycle 43: a paste the player loaded (not a reload)
           loadDeck("");
         });
         $("sampleBtn").addEventListener("click", function () {
@@ -5835,6 +6020,15 @@
           })[0];
           if (cmd) selectCommander(cmd);
         });
+        // cycle 43: the second commander; remembered for this visit, per main commander
+        $("partnerSelect").addEventListener("change", function () {
+          if (!S.commander) return;
+          var base = S.commander.base || S.commander;
+          S.partnerPick = S.partnerPick || {};
+          S.partnerPick[base.id] = this.value;
+          S.lastPartner = null;
+          selectCommander(base, true); // review M1: the same deck, only the pair changes
+        });
         // Change deck keeps the deck on screen loaded, so Back returns to it
         // as it was. Loading another paste replaces it.
         $("changeDeckBtn").addEventListener("click", function () {
@@ -5863,7 +6057,10 @@
           );
           $("exportText").focus();
         });
-        $("startOverBtn").addEventListener("click", startOverAsk);
+        $("startOverBtn").addEventListener("click", function () {
+          homeStartOverAsk(); // cycle 43
+          startOverAsk();
+        });
         $("startOverYes").addEventListener("click", startOverDo);
         $("startOverNo").addEventListener("click", startOverCancel);
         $("backBtn").addEventListener("click", function () {
@@ -6011,6 +6208,7 @@
         var last = loadLast();
         if (last && last.text.trim()) {
           $("exportText").value = last.text;
+          S.lastPartner = last.partner || null; // cycle 43
           loadDeck(last.commander);
         }
       })();

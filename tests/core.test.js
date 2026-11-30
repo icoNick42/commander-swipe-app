@@ -1939,10 +1939,13 @@ test("cycle 12: the monarch and keeping attackers away (Queen Marchesa)", () => 
   const qm = t12("Queen Marchesa");
   assert.ok(qm.gives.monarch && qm.wants.monarch && qm.wants.deter);
   assert.ok(t12("Court of Grace").gives.monarch);
-  ["Ghostly Prison", "Deflecting Palm", "Brash Taunter", "Selfless Squire", "Curse of Opulence", "Karazikar"].forEach((n) =>
+  ["Ghostly Prison", "Deflecting Palm", "Brash Taunter", "Selfless Squire", "Curse of Opulence"].forEach((n) =>
     assert.ok(t12(n).gives.deter, n + " keeps attackers off you"),
   );
-  assert.ok(t12("Karazikar").wants.deter, "pays off opponents attacking each other");
+  // cycle 43 (cycle 37's rule): a card that goads counts for goad, not pillow fort
+  const kz = t12("Karazikar");
+  assert.ok(kz.gives.forced && kz.wants.forced, "Karazikar goads and pays off opponents attacking each other");
+  assert.ok(!kz.gives.deter && !kz.wants.deter, "Karazikar's goad isn't pillow fort");
   assert.ok(t12("Deflecting Palm").gives.burn && t12("Brash Taunter").gives.burn, "reflected damage hits an opponent");
   assert.ok(t12("Loran of the Third Path").gives.oppdraw, "you and target opponent each draw");
   // Forced Fruition: "that player draws seven cards" (cycle 12 moved it off the tax label)
@@ -2464,9 +2467,9 @@ test("cycle 18: cuts respect the game plan (a finisher, a protection card in a d
   const cands = CS.cutCandidates(p2, s2, all, {});
   const nexus = cands.find((x) => x.name === "Nexus of Fate");
   assert.equal(nexus.planJob, "win");
-  // an honest reason: it's a finisher that ties in to little (not "works with almost nothing", not "isn't part of the plan")
-  assert.ok(nexus.reasons.some((r) => /^A finisher, though it ties in to little else here/.test(r)), nexus.reasons.join("; "));
-  assert.ok(!nexus.reasons.some((r) => /Works with almost nothing|isn't part of the deck's plan/.test(r)), nexus.reasons.join("; "));
+  // cycle 43 (agent "sweep", K1): a finisher ties in to little by nature, so that's no reason to cut it
+  assert.ok(!nexus.reasons.some((r) => /^A finisher, though it ties in to little|Works with almost nothing|isn't part of the deck's plan/.test(r)), nexus.reasons.join("; "));
+  assert.ok(!CS.cutSuggestions(p2, s2, all, {}).some((x) => x.name === "Nexus of Fate"), "not a cut idea without a concrete reason");
   assert.ok(nexus.cut < 0.75, "a finisher's job softens the cut score (0.95 without it): " + nexus.cut);
   const rep = cands.find((x) => x.name === "Reprieve");
   assert.ok(!rep.reasons.some((r) => /More (card draw|protection) than the deck needs/.test(r)), rep.reasons.join("; "));
@@ -3236,6 +3239,28 @@ test("cycle 35: the cut deal puts cut ideas first, then the weakest others, and 
   assert.deepEqual(later.slice(-2).map((d) => d.name), [deal[1].name, deal[0].name]);
 });
 
+test("cycle 43: while the deck is over 100, the cut deal goes on through the whole deck", () => {
+  const ideas = CS.cutSuggestions(zurgoProfile, zurgoSyn, zurgoSlims, {});
+  const pool = CS.cutCandidates(zurgoProfile, zurgoSyn, zurgoSlims, {});
+  const short = CS.cutDeal(ideas, pool, {});
+  const long = CS.cutDeal(ideas, pool, { over: 4 });
+  const names = long.map((d) => d.name);
+  assert.equal(new Set(names).size, names.length, "each card once");
+  assert.deepEqual(names.slice(0, short.length), short.map((d) => d.name), "the same deal first");
+  assert.equal(long.length, new Set(pool.map((x) => CS.nameKey(x.name)).concat(ideas.map((x) => CS.nameKey(x.name)))).size, "then every other card");
+  assert.ok(long.some((d) => d.x.land) && long.some((d) => d.x.locked || d.x.staple), "lands and role cards too, last");
+  const tail = long.slice(short.length);
+  const firstRole = tail.findIndex((d) => d.x.land || d.x.locked || d.x.staple);
+  assert.ok(firstRole > 0 && tail.slice(firstRole).every((d) => d.x.land || d.x.locked || d.x.staple), "every weak card before role cards and lands");
+  const plain = tail.filter((d) => !(d.x.reasons && d.x.reasons.length));
+  assert.ok(plain.length && plain.every((d) => /^Your deck is over 100, and this is the next weakest card/.test(d.reasons[0])), "says why it's dealt");
+  const rest = long.filter((d) => d.x.land || d.x.locked || d.x.staple).map((d) => d.x.cut);
+  rest.slice(0, -1).forEach((c, i) => assert.ok(c >= rest[i + 1], "the rest of the deck comes weakest first"));
+  const keep = CS.keepCard(CS.emptyKeep(), long[long.length - 1].name, true, 5);
+  assert.ok(!CS.cutDeal(ideas, pool, { over: 4, kept: keep.kept }).some((d) => d.name === long[long.length - 1].name), "kept cards stay out");
+  assert.equal(CS.cutDeal(ideas, pool, { over: 0 }).length, short.length, "at 100 or under, the usual deal");
+});
+
 test("cycle 35: keep saves are checked, capped and never written over when newer", () => {
   assert.equal(CS.keepKey("Zurgo Stormrender"), "keep:zurgo-stormrender");
   assert.equal(CS.cleanKeep(null), null);
@@ -3617,4 +3642,248 @@ test("cycle 42: two additional combat phases are an extra combat (Full Throttle)
     text: "After this main phase, there are two additional combat phases. At the beginning of each combat this turn, untap all creatures that attacked this turn.",
   };
   assert.ok(CS.cardTraits(ft).gives.attacks);
+});
+
+// ---------------------------------------------------------------- cycle 43
+// Real cards: tests/fixtures/scryfall_2026-11-30_c43.json (public Archidekt pool decks and a precon).
+const C43 = JSON.parse(read("scryfall_2026-11-30_c43.json"));
+const s43 = (n) => CS.slimCard(C43.cards[n] || Object.values(C43.decks).flatMap((d) => d.cards).find((c) => c.name === n));
+function c43deck(key, names) {
+  const d = C43.decks[key];
+  const parsed = CS.parseExport(d.export);
+  const matched = CS.matchCollection(parsed.cards, d.cards);
+  const slims = CS.deckSlimsFrom(matched);
+  const profile = CS.deckProfile(slims, names === undefined ? d.commanders : names, null);
+  const syn = CS.deckSynergy(profile, slims);
+  const ideas = () => CS.cutSuggestions(profile, syn, slims, { deckCards: parsed.cards, protect: {}, cuts: {}, edhrec: null }).map((x) => x.name);
+  return { d, parsed, slims, profile, syn, ideas, card: (n) => slims.find((s) => s.name === n) };
+}
+
+test("cycle 43: each way two cards share the command zone", () => {
+  const kind = (n) => (CS.pairRule(s43(n)) || {}).kind || null;
+  assert.equal(kind("Burakos, Party Leader"), "chooser");
+  assert.equal(kind("Karlach, Fury of Avernus"), "chooser");
+  assert.equal(kind("Folk Hero"), "background");
+  assert.equal(kind("Sword Coast Sailor"), "background");
+  assert.equal(kind("Thrasios, Triton Hero"), "partner", "Partner on its last line, reminder text dropped");
+  assert.equal(kind("Vial Smasher the Fierce"), "partner");
+  assert.deepEqual(CS.pairRule(s43("Ukkima, Stalking Shadow")), { kind: "with", name: "cazur, ruthless stalker" });
+  assert.deepEqual(CS.pairRule(s43("Kratos, Stoic Father")), { kind: "variant", variant: "father & son" });
+  assert.equal(kind("Dan Lewis"), "companion");
+  assert.equal(kind("The First Doctor"), "doctor");
+  assert.equal(kind("Gallia of the Endless Dance"), null);
+  assert.equal(kind("Grizzly Bears"), null);
+});
+
+test("cycle 43: which pairs are legal", () => {
+  const ok = (a, b) => CS.canPair(s43(a), s43(b));
+  [["Burakos, Party Leader", "Folk Hero"], ["Sword Coast Sailor", "Karlach, Fury of Avernus"], ["Thrasios, Triton Hero", "Vial Smasher the Fierce"],
+    ["Kraum, Ludevic's Opus", "Tymna the Weaver"], ["Kratos, Stoic Father", "Atreus, Impulsive Son"], ["Ukkima, Stalking Shadow", "Cazur, Ruthless Stalker"],
+    ["Sam, Loyal Attendant", "Frodo, Adventurous Hobbit"], ["Pir, Imaginative Rascal", "Toothy, Imaginary Friend"], ["The First Doctor", "Dan Lewis"]].forEach(([a, b]) =>
+    assert.ok(ok(a, b) && ok(b, a), a + " + " + b));
+  [["Thrasios, Triton Hero", "Ukkima, Stalking Shadow"], ["Burakos, Party Leader", "Thrasios, Triton Hero"], ["Folk Hero", "Sword Coast Sailor"],
+    ["Kratos, Stoic Father", "Thrasios, Triton Hero"], ["Ukkima, Stalking Shadow", "Sam, Loyal Attendant"], ["Gallia of the Endless Dance", "Thrasios, Triton Hero"],
+    ["Dan Lewis", "Thrasios, Triton Hero"], ["Thrasios, Triton Hero", "Thrasios, Triton Hero"]].forEach(([a, b]) =>
+    assert.ok(!ok(a, b), a + " + " + b + " can't pair"));
+});
+
+test("cycle 43: the second commander's menu, colors, name and EDHREC page", () => {
+  const b = c43deck("burakos", "Burakos, Party Leader");
+  const opts = CS.pairOptions(b.card("Burakos, Party Leader"), b.slims).map((s) => s.name);
+  assert.equal(opts[0], "Folk Hero", "the deck's own Background first (it's listed first)");
+  assert.ok(opts.every((n) => CS.pairRule(b.card(n)).kind === "background"));
+  assert.deepEqual(CS.teamColors([s43("Karlach, Fury of Avernus"), s43("Sword Coast Sailor")]), ["U", "R"]);
+  assert.equal(CS.teamName(["Karlach, Fury of Avernus", "Sword Coast Sailor"]), "Karlach + Sword Coast Sailor");
+  assert.equal(CS.edhrecUrl(["Sword Coast Sailor", "Karlach, Fury of Avernus"]), "https://json.edhrec.com/pages/commanders/karlach-fury-of-avernus-sword-coast-sailor.json");
+  assert.equal(CS.edhrecUrl("Karlach, Fury of Avernus"), "https://json.edhrec.com/pages/commanders/karlach-fury-of-avernus.json");
+});
+
+test("cycle 43: a pair reads as one team, and neither is a deck card", () => {
+  const b = c43deck("burakos");
+  const team = b.profile.commander;
+  assert.deepEqual(team.team, ["Burakos, Party Leader", "Folk Hero"]);
+  assert.equal(team.id, b.card("Burakos, Party Leader").id, "saves stay keyed to the main commander");
+  assert.ok(team.gives.drawing, "Folk Hero's card draw is the team's");
+  assert.equal(b.profile.cards.filter((c) => c.commander).length, 2);
+  assert.ok(!b.ideas().includes("Folk Hero"));
+  const k = c43deck("kratos");
+  assert.ok(!k.ideas().includes("Atreus, Impulsive Son"));
+  const alone = c43deck("kratos", "Kratos, Stoic Father");
+  assert.equal(alone.profile.commander.team, undefined, "one commander: the card itself");
+  const u = c43deck("ukkima");
+  assert.ok(u.profile.commander.gives.lifegain && u.profile.commander.gives.counters && u.profile.commander.wants.evasion, "both commanders' labels");
+});
+
+test("cycle 43: a pairing line and its reminder aren't card text (Partner with read as an enter trigger)", () => {
+  ["Sam, Loyal Attendant", "Ukkima, Stalking Shadow", "Cazur, Ruthless Stalker"].forEach((n) => {
+    const t = CS.cardTraits(s43(n));
+    assert.ok(!t.wants.blink, n + " has no enter trigger of its own");
+    assert.ok(!/partner/.test(t.text), n);
+  });
+  assert.ok(!/choose a background/.test(CS.cardTraits(s43("Karlach, Fury of Avernus")).text));
+  const resto = { id: "c43-ra", name: "C43 Angel", typeLine: "Creature - Angel", cmc: 4, text: "Flash\nFlying\nWhen this creature enters, exile target non-Angel creature you control, then return that card to the battlefield under your control." };
+  assert.ok(CS.cardTraits(resto).wants.blink, "a real enter trigger stays");
+  // still read as pairs: pairing comes from the card's own text, not the label text
+  assert.ok(CS.canPair(s43("Sam, Loyal Attendant"), s43("Frodo, Adventurous Hobbit")));
+});
+
+test("cycle 43: a Background pair's EDHREC page is the creature's, then the Background's", () => {
+  assert.equal(CS.pairSlug([s43("Raised by Giants"), s43("Wilson, Refined Grizzly")]), "wilson-refined-grizzly-raised-by-giants");
+  assert.equal(CS.pairSlug([s43("Vial Smasher the Fierce"), s43("Thrasios, Triton Hero")]), "thrasios-triton-hero-vial-smasher-the-fierce");
+  assert.equal(CS.edhrecUrl([s43("Wilson, Refined Grizzly"), s43("Raised by Giants")]), "https://json.edhrec.com/pages/commanders/wilson-refined-grizzly-raised-by-giants.json");
+});
+
+test("cycle 43: commanders from a Commander heading, Vehicles, and no companion in the 100", () => {
+  const text = "Commander\n1 Burakos, Party Leader\n1 Folk Hero\n\nDeck\n1 Sol Ring\n\nCompanion\n1 Lutri, the Spellchaser\n";
+  const parsed = CS.parseExport(text);
+  assert.deepEqual(parsed.cards.filter((c) => c.cmdSection).map((c) => c.name), ["Burakos, Party Leader", "Folk Hero"]);
+  assert.ok(parsed.cards.find((c) => c.name === "Lutri, the Spellchaser").side, "a companion sits outside the 100");
+  assert.equal(CS.deckSize(parsed.cards), 3);
+  const lutri = { id: "c43-lu", name: "Lutri, the Spellchaser", type_line: "Legendary Creature \u2014 Elemental Otter", oracle_text: "Companion", color_identity: ["U", "R"] };
+  const matched = CS.matchCollection(parsed.cards, [lutri]);
+  assert.equal(CS.commanderCandidates(matched).length, 0, "not offered as the commander");
+  assert.equal(CS.deckSlimsFrom(matched).length, 0, "not read into the plan");
+  const shorikai = { id: "c43-sh", name: "C43 Vehicle", type_line: "Legendary Artifact \u2014 Vehicle", oracle_text: "Crew 8", power: "8", toughness: "8", color_identity: ["W", "U"] };
+  const ds9 = { id: "c43-ds", name: "C43 Station", type_line: "Legendary Artifact \u2014 Spacecraft", oracle_text: "Station", color_identity: [] };
+  const vm = CS.matchCollection(CS.parseExport("1 C43 Vehicle\n1 C43 Station").cards, [shorikai, ds9]);
+  assert.deepEqual(CS.commanderCandidates(vm).map((c) => c.name), ["C43 Vehicle"], "a Spacecraft with no power/toughness box can't");
+});
+
+test("cycle 43: toughness matters is its own plan, and its pieces aren't cuts", () => {
+  const doran = CS.cardTraits(s43("Doran, the Siege Tower"));
+  assert.ok(doran.wants.tough && !doran.wants.defender);
+  const wall = { id: "c43-wl", name: "C43 Wall", typeLine: "Creature - Wall", cmc: 2, power: 0, toughness: 6, text: "Defender" };
+  const wt = CS.cardTraits(wall);
+  assert.ok(wt.gives.tough && wt.typeOnly.tough && wt.gives.defender, "a sturdy body counts for fit, by type only");
+  const pump = { id: "c43-tp", name: "C43 Tower", typeLine: "Instant", cmc: 2, text: "Creatures you control get +0/+5 until end of turn." };
+  assert.ok(CS.cardTraits(pump).gives.tough);
+  const growth = { id: "c43-gg", name: "C43 Growth", typeLine: "Instant", cmc: 1, text: "Target creature gets +3/+3 until end of turn." };
+  assert.ok(!CS.cardTraits(growth).gives.tough, "an even pump isn't");
+  assert.ok(CS.PLAN_RUNS.includes("toughness") && CS.PLAN_WORDS.toughness);
+  // the Abzan Armor precon (Felothar): toughness, not going wide
+  const a = c43deck("abzan");
+  const read = CS.planRead(a.profile.route);
+  assert.ok(read.runs.includes("toughness") && !read.runs.includes("go-wide"), JSON.stringify(a.profile.route.scores));
+});
+
+test("cycle 43: triggers that name a creature type pay off like creature triggers", () => {
+  const card = (text) => CS.cardTraits({ id: "c43-t", name: "C43 Lord", typeLine: "Creature - Human", cmc: 3, text });
+  assert.ok(card("Whenever another Human you control enters, put a +1/+1 counter on it.").wants.etb);
+  assert.ok(card("Whenever another Human you control enters, put a +1/+1 counter on it.").wants.bodies);
+  assert.ok(card("Whenever another Zombie you control dies, each opponent loses 1 life.").wants.deaths);
+  assert.ok(card("Whenever a Dragon you control attacks, it gets +2/+0 until end of turn.").wants.attacks);
+  assert.ok(!card("Whenever a land you control enters, you gain 1 life.").wants.etb, "a land isn't a creature type");
+  assert.ok(!card("Whenever an artifact you control enters, scry 1.").wants.etb);
+});
+
+test("cycle 43: kindred, amass, casting from exile, and a drawback attack", () => {
+  // kindred across every type the commander names (Raphael-style), changelings count
+  const cmd = { id: "c43-rp", name: "C43 Fiend", typeLine: "Legendary Creature " + DASH + " Devil", cmc: 4, text: "Other Demons, Devils and Imps you control get +1/+0." };
+  const mk = (i, type, text) => ({ id: "c43-k" + i, name: "C43 K" + i, typeLine: "Creature " + DASH + " " + type, cmc: 2, text: text || "" });
+  const deck = [cmd];
+  for (let i = 0; i < 6; i++) deck.push(mk(i, "Human Soldier"));
+  for (let i = 6; i < 9; i++) deck.push(mk(i, "Demon"));
+  for (let i = 9; i < 12; i++) deck.push(mk(i, "Imp"));
+  deck.push(mk(12, "Shapeshifter", "Changeling"));
+  const route = CS.deckProfile(deck, "C43 Fiend").route;
+  assert.equal(route.scores.kindred, 7 + 8, JSON.stringify(route.scores));
+  assert.deepEqual(route.topTypes.slice().sort(), ["demon", "imp"], "both named types the deck runs, kept for the plan words");
+  // amass grows one Army (counters), it doesn't go wide
+  const am = CS.cardTraits({ id: "c43-am", name: "C43 Amass", typeLine: "Sorcery", cmc: 2, text: "Amass Orcs 2. Draw a card." });
+  assert.ok(am.gives.counters && !am.gives.bodies);
+  // impulse draw is casting from exile, not theft; taking an opponent's creature is theft
+  const imp = CS.cardTraits({ id: "c43-ip", name: "C43 Impulse", typeLine: "Sorcery", cmc: 2, text: "Exile the top two cards of your library. Until the end of your next turn, you may play those cards." });
+  assert.ok(imp.gives.exile && !imp.gives.theft);
+  const steal = CS.cardTraits({ id: "c43-st", name: "C43 Steal", typeLine: "Sorcery", cmc: 4, text: "Gain control of target creature an opponent controls." });
+  assert.ok(steal.gives.theft);
+  assert.ok(CS.PLAN_RUNS.includes("exile"));
+  // "~ attacks each combat if able" is a drawback (Toski), not keeping attackers away
+  const toski = CS.cardTraits({ id: "c43-to", name: "C43 Toski", typeLine: "Legendary Creature - Squirrel", cmc: 2, text: "Indestructible\nThis creature attacks each combat if able." });
+  assert.ok(!toski.gives.deter);
+  const melee = CS.cardTraits({ id: "c43-gm", name: "C43 Melee", typeLine: "Enchantment", cmc: 4, text: "Creatures your opponents control attack each combat if able." });
+  assert.ok(melee.gives.forced, "opponents' creatures forced to attack is goad's");
+});
+
+test("cycle 43: a card with two pairing abilities can use either (Amy Pond)", () => {
+  const amy = { id: "c43-amy", name: "C43 Amy", typeLine: "Legendary Creature - Human", text: "Partner with C43 Rory (When this creature enters, target player may put C43 Rory into their hand from their library, then shuffle.)\nDoctor's companion (You can have two commanders if the other is the Doctor.)" };
+  const rory = { id: "c43-rory", name: "C43 Rory", typeLine: "Legendary Creature - Human", text: "Partner with C43 Amy" };
+  const doctor = s43("The First Doctor");
+  assert.ok(CS.canPair(amy, rory) && CS.canPair(amy, doctor));
+  assert.ok(!CS.canPair(rory, doctor));
+});
+
+test("cycle 43: a type grant covers the whole team, read from the sentence's start", () => {
+  const jasper = { id: "c43-jf", name: "C43 Jasper", typeLine: "Legendary Creature - Lizard Mercenary", text: "Creatures you control but don't own are Mercenaries in addition to their other types." };
+  assert.equal(CS.commanderHooks(jasper).grantType, undefined, "only creatures you took");
+  const all = { id: "c43-mc", name: "C43 Captain", typeLine: "Legendary Creature - Human Mercenary", text: "Other creatures you control are Mercenaries in addition to their other types." };
+  assert.equal(CS.commanderHooks(all).grantType, "mercenary");
+  const those = { id: "c43-sg", name: "C43 Sire", typeLine: "Legendary Creature - Vampire", text: "Whenever another creature you control dies, return it to the battlefield at the beginning of the next end step. Those creatures are Vampires in addition to their other types." };
+  assert.equal(CS.commanderHooks(those).grantType, undefined, "Shilgengar-style: only the creatures it returns");
+});
+
+test("cycle 43: small-creature triggers, discard as a pile-on, and blink needs blinkers", () => {
+  const ezuri = { id: "c43-ez", name: "C43 Ezuri", typeLine: "Legendary Creature - Elf", cmc: 4, text: "Whenever a creature you control with power 2 or less enters, you get an experience counter." };
+  assert.equal(CS.commanderHooks(ezuri).smallMax, 2);
+  const kudoHooks = CS.commanderHooks(s43("Kudo, King Among Bears"));
+  assert.ok(kudoHooks.level && kudoHooks.level.p <= 3);
+  const reverence = { id: "c43-rv", name: "C43 Reverence", typeLine: "Enchantment", cmc: 4, text: "Creatures with power 2 or less can't attack you." };
+  assert.ok(CS.cardTraits(reverence).wants.small);
+  const skeins = { id: "c43-ds", name: "C43 Skeins", typeLine: "Sorcery", cmc: 3, text: "Each player discards three cards." };
+  const st = CS.cardTraits(skeins);
+  assert.ok(st.gives.oppsac && st.wants.oppsac);
+  // Kudo's list has creatures with enter triggers but almost nothing that blinks them
+  const k = c43deck("kudo");
+  assert.ok(k.profile.route.scores.blink <= 9, JSON.stringify(k.profile.route.scores));
+  assert.ok(!CS.planRead(k.profile.route).runs.includes("blink"));
+});
+
+test("cycle 43: goad counts for goad, and a goad deck wins by letting opponents fight", () => {
+  const va = CS.cardTraits(s43("Vengeful Ancestor"));
+  assert.ok(va.gives.forced && !va.gives.deter, "goad isn't pillow fort");
+  assert.ok(CS.cardTraits(s43("Grand Melee")).gives.forced);
+  const aura = { id: "c43-ga", name: "C43 Goad Aura", typeLine: "Enchantment - Aura", cmc: 2, text: "Enchant creature\nEnchanted creature gets +2/+2 and is goaded." };
+  assert.ok(CS.cardTraits(aura).gives.forced, "is goaded goads");
+  const g = c43deck("blame");
+  const read = CS.planRead(g.profile.route);
+  assert.ok(read.runs.includes("goad"), JSON.stringify(read));
+  assert.equal(read.wins, "fights");
+  assert.equal(CS.cleanPlanAnswer({ v: 1, runs: ["goad", "combats"], wins: "fights" }).wins, "fights");
+});
+
+test("cycle 43: extra combats, and a Background that makes its commander huge", () => {
+  assert.ok(CS.cardTraits(s43("Karlach, Fury of Avernus")).gives.combats);
+  const w = CS.cardTraits(s43("Wilson, Refined Grizzly"));
+  const rbg = CS.cardTraits(s43("Raised by Giants"));
+  assert.equal(CS.selfGrows({ text: w.text + "\n" + rbg.text }), "is a 10/10 from its Background");
+  assert.equal(CS.selfGrows(w), null);
+  const h = CS.commanderHooks(s43("Raised by Giants"));
+  assert.ok(!h.level && !h.grantType, "its own commander only: not a leveler or a type for the team");
+});
+
+test("cycle 43: Kudo levels the table, so the deck wins by pumping its own team", () => {
+  const h = CS.commanderHooks(s43("Kudo, King Among Bears"));
+  assert.deepEqual(h.level, { p: 2, t: 2 });
+  assert.equal(h.grantType, "bear");
+  const k = c43deck("kudo");
+  const route = k.profile.route;
+  assert.equal(route.kind, "pump", JSON.stringify(route.scores));
+  assert.equal(CS.planRead(route).wins, "aggro");
+  assert.ok(k.profile.commander.wants.pump);
+  assert.ok(CS.cardTraits(s43("King Darien XLVIII")).gives.pump, "an anthem");
+  assert.ok(CS.cardTraits(s43("Beorn the Fierce")).gives.pump, "a lord");
+  assert.ok(CS.cardTraits(s43("Kutzil, Malamet Exemplar")).wants.pump, "power greater than base power");
+  const norn = k.profile.cards.find((c) => c.name === "Elesh Norn, Grand Cenobite");
+  assert.equal(CS.routeWin(norn, k.card("Elesh Norn, Grand Cenobite"), route), "pumps the team");
+  const shrink = { id: "c43-sh", name: "C43 Shrink", typeLine: "Enchantment", cmc: 4, text: "Creatures your opponents control get -2/-2." };
+  assert.equal(CS.routeWin(CS.cardTraits(shrink), shrink, route), "wipes opponents' creatures (yours stay bigger)");
+  // every creature is a Bear: a Bear payoff counts the whole team, and the anthems aren't cut ideas
+  const fitBears = CS.fitScore(s43("Grizzly Bears"), k.profile);
+  assert.ok(k.profile.typeCount.bear >= 40, "the whole team counts as Bears for fit");
+  assert.ok(fitBears.score >= 0);
+  const ideas = k.ideas();
+  ["Elesh Norn, Grand Cenobite", "King Darien XLVIII", "Beorn the Fierce", "Beastmaster Ascension"].forEach((n) => assert.ok(!ideas.includes(n), n + " isn't a cut idea"));
+  // "with mana value 3 or less enter" pays off small creatures entering, like "with power 2 or less"
+  assert.ok(k.profile.cards.find((c) => c.name === "Tocasia's Welcome").wants.bodies);
+  // the counters it adds grow creatures past the level
+  assert.ok(k.profile.cards.find((c) => c.name === "Dancing from Dark to Dawn").gives.pump);
 });

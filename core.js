@@ -69,7 +69,7 @@
   var SECTION_WORDS =
     /^(commanders?|companions?|deck|main ?deck|mainboard|sideboard|maybeboard|considering|tokens?)$/i;
   // Sections that aren't part of the 100 (cycle 8: counts, cuts and the whole-deck copy skip them).
-  var SIDE_WORDS = /^(sideboard|maybeboard|considering|tokens?)$/i;
+  var SIDE_WORDS = /^(sideboard|maybeboard|considering|tokens?|companions?)$/i; // cycle 43: a companion sits outside the 100
 
   /**
    * Reads a Moxfield Export.
@@ -83,6 +83,7 @@
     var cards = [];
     var unread = [];
     var side = false;
+    var cmdSec = false; // cycle 43: under a "Commander" heading
     String(text || "")
       .replace(/^\uFEFF/, "")
       .split(/\r?\n/)
@@ -91,19 +92,22 @@
         if (!line || line.indexOf("//") === 0) return;
         var m = CARD_LINE.exec(line);
         if (m) {
-          cards.push({
+          var card = {
             qty: parseInt(m[1], 10),
             name: m[2].trim(),
             set: m[3] ? m[3].toLowerCase() : null,
             number: m[4] || null,
             lineNo: i + 1,
             side: side,
-          });
+          };
+          if (cmdSec) card.cmdSection = true;
+          cards.push(card);
           return;
         }
         var bare = line.replace(/:$/, "").trim();
         if (/:$/.test(line) || SECTION_WORDS.test(bare)) {
           side = SIDE_WORDS.test(bare); // section header
+          cmdSec = /^commanders?$/i.test(bare);
           return;
         }
         unread.push({ lineNo: i + 1, text: raw });
@@ -168,7 +172,7 @@
   CS.deckSlimsFrom = function (matched) {
     return (matched || [])
       .filter(function (m) {
-        return m && m.card;
+        return m && m.card && !(m.line && m.line.side); // cycle 43: a sideboard or companion card isn't part of the deck
       })
       .map(function (m) {
         var s = CS.slimCard(m.card);
@@ -220,6 +224,7 @@
       cmc: typeof sc.cmc === "number" ? sc.cmc : null,
       // cycle 19: for big bodies (Kozilek), keyword donors (Rayami) and new cards (Graduation Day)
       power: /^\d+$/.test(String(sc.power != null ? sc.power : f.power)) ? parseInt(sc.power != null ? sc.power : f.power, 10) : null,
+      toughness: /^\d+$/.test(String(sc.toughness != null ? sc.toughness : f.toughness)) ? parseInt(sc.toughness != null ? sc.toughness : f.toughness, 10) : null, // cycle 43
       keywords: (sc.keywords || []).map(function (k) {
         return String(k).toLowerCase();
       }),
@@ -228,20 +233,23 @@
   };
 
   /**
-   * Cards that could be the commander, in deck order: legendary creatures
-   * and cards whose text says they can be your commander. Takes the output
+   * Cards that could be the commander, in deck order: legendary creatures, legendary Vehicles and Spacecraft
+   * with power and toughness (cycle 43), and cards whose text says they can be your commander. Takes the output
    * of CS.matchCollection; returns slim cards.
    */
   CS.commanderCandidates = function (matched) {
     var seen = {};
     var out = [];
     matched.forEach(function (m) {
-      if (!m.card) return;
+      if (!m.card || (m.line && m.line.side)) return; // cycle 43: not from the sideboard
       var sc = m.card;
       var type = face0(sc).type_line || sc.type_line || "";
       var text = (sc.oracle_text || "") + "\n" + (face0(sc).oracle_text || "");
+      var pt = face0(sc).power != null ? face0(sc).power : sc.power;
       var ok =
         (/\bLegendary\b/.test(type) && /\bCreature\b/.test(type)) ||
+        // cycle 43: legendary Vehicles and Spacecraft with a power/toughness box (Commander rules, June 2025)
+        (/\bLegendary\b/.test(type) && /\b(Vehicle|Spacecraft)\b/.test(type) && pt != null) ||
         /can be your commander/i.test(text);
       if (ok && !seen[sc.id]) {
         seen[sc.id] = true;
@@ -249,6 +257,153 @@
       }
     });
     return out;
+  };
+
+  // ---------------------------------------------------------------- pairs (cycle 43, cycle 37's design)
+
+  /**
+   * Cycle 43 (Nick: "still can't pick up on background commanders"; cycle 37's fix never left the desktop):
+   * how a card can share the command zone, read from its text. Returns null or {kind, name?, variant?}:
+   * "partner", "with" (Partner with <name>, `name` as a name key), "variant" (Partner\u2014<variant>), "friends"
+   * (Friends forever), "chooser" (Choose a Background), "background" (a Background enchantment),
+   * "companion" (Doctor's companion) or "doctor" (a Time Lord Doctor creature).
+   */
+  CS.pairRule = function (slim) {
+    return CS.pairRules(slim)[0] || null;
+  };
+
+  /** Cycle 43: every pairing ability a card has (Amy Pond: Partner with Rory, and Doctor's companion). */
+  CS.pairRules = function (slim) {
+    if (!slim) return [];
+    var out = [];
+    var add = function (r) {
+      if (r && r.kind === "variant" && r.variant === "friends forever") r = { kind: "friends" };
+      if (r && !out.some(function (o) {
+        return o.kind === r.kind;
+      })) out.push(r);
+    };
+    var rest = slim;
+    for (var i = 0; i < 4 && rest; i++) {
+      var r = pairRuleOne(rest);
+      if (!r) break;
+      add(r);
+      rest = r.line ? { name: slim.name, frontType: r.kind === "background" ? "legendary" : slim.frontType || slim.typeLine, text: r.rest } : null;
+    }
+    out.forEach(function (o) {
+      delete o.line;
+      delete o.rest;
+    });
+    return out;
+  };
+
+  function pairRuleOne(slim) {
+    var type = String(slim.frontType || slim.typeLine || slim.types || "").toLowerCase().split("//")[0];
+    if (!/\blegendary\b/.test(type)) return null;
+    var text = String((slim.text != null ? slim.text : slim.oracle) || "").toLowerCase();
+    var bare = ("\n" + text.replace(/\([^)]*\)/g, "") + "\n").replace(/[ \t]+\n/g, "\n");
+    // `line` and `rest`: the matched line and the text without it, so CS.pairRules can look for a second ability
+    var found = function (r, re) {
+      r.line = true;
+      r.rest = bare.replace(re, "\n");
+      return r;
+    };
+    if (/\benchantment\b/.test(type) && /\bbackground\b/.test(type)) {
+      var bg = { kind: "background", line: true, rest: bare };
+      return bg; // Faceless One is a Background with Choose a Background too: CS.pairRules reads on without the type
+    }
+    var m = /\n(?:[a-z ]+, )*partner with ([^\n(]+?)\s*\n/.exec(bare);
+    if (m) return found({ kind: "with", name: CS.nameKey(m[1]) }, m[0]);
+    m = /\n(?:[a-z ]+, )*partner ?(?:\u2014|-|\u2013) ?([^\n(]+?)\s*\n/.exec(bare);
+    if (m) return found({ kind: "variant", variant: m[1].trim() }, m[0]);
+    m = /\n(?:[a-z ]+, )*partner(?:, [a-z ,]+)?\n/.exec(bare);
+    if (m) return found({ kind: "partner" }, m[0]);
+    m = /\n(?:[a-z ]+, )*friends forever(?:, [a-z ,]+)?\n/.exec(bare);
+    if (m) return found({ kind: "friends" }, m[0]);
+    m = /\nchoose a background\n/.exec(bare);
+    if (m) return found({ kind: "chooser" }, m[0]);
+    m = /\ndoctor's companion\n/.exec(bare);
+    if (m) return found({ kind: "companion" }, m[0]);
+    if (/\bcreature\b/.test(type) && /\btime lord\b/.test(type) && /\bdoctor\b/.test(type)) return { kind: "doctor" };
+    return null;
+  }
+
+  /** Cycle 43: true when two cards (slims) can be commanders together. */
+  CS.canPair = function (a, b) {
+    if (!a || !b || a.id === b.id || CS.nameKey(a.name) === CS.nameKey(b.name)) return false;
+    var rbs = CS.pairRules(b);
+    return CS.pairRules(a).some(function (ra) {
+      return rbs.some(function (rb) {
+        return pairsWith(ra, rb, a, b);
+      });
+    });
+  };
+
+  function pairsWith(ra, rb, a, b) {
+    if (ra.kind === "with" || rb.kind === "with")
+      return ra.kind === "with" && rb.kind === "with" && ra.name === CS.nameKey(b.name) && rb.name === CS.nameKey(a.name);
+    if (ra.kind === "variant" || rb.kind === "variant") return ra.kind === "variant" && rb.kind === "variant" && ra.variant === rb.variant;
+    if (ra.kind === rb.kind) return ra.kind === "partner" || ra.kind === "friends";
+    var k = [ra.kind, rb.kind].sort().join("+");
+    return k === "background+chooser" || k === "companion+doctor";
+  }
+
+  /**
+   * Cycle 43 (agent "pairs"): a pair's EDHREC slug. A Background pair is the creature's slug, then the
+   * Background's (wilson-refined-grizzly-raised-by-giants); other pairs are in alphabetical order. Takes slims or names.
+   */
+  CS.pairSlug = function (list) {
+    var items = (list || []).filter(Boolean).map(function (x) {
+      var name = typeof x === "string" ? x : x.name;
+      var bg = typeof x === "object" && CS.pairRules(x).some(function (r) {
+        return r.kind === "background";
+      }) && !CS.pairRules(x).some(function (r) {
+        return r.kind === "chooser";
+      });
+      return { slug: CS.commanderSlug(name), bg: !!bg };
+    });
+    var bgs = items.filter(function (i) {
+      return i.bg;
+    });
+    if (bgs.length === 1 && items.length === 2)
+      return items.filter(function (i) {
+        return !i.bg;
+      })[0].slug + "-" + bgs[0].slug;
+    return items.map(function (i) {
+      return i.slug;
+    }).sort().join("-");
+  };
+
+  /** Cycle 43: the cards in a deck list (slims, deck order) that can pair with the main commander, each once. */
+  CS.pairOptions = function (main, slims) {
+    var seen = {};
+    return (slims || []).filter(function (s) {
+      if (!s || seen[s.id] || !CS.canPair(main, s)) return false;
+      seen[s.id] = true;
+      return true;
+    });
+  };
+
+  /** Cycle 43: both commanders' color identities, in WUBRG order. */
+  CS.teamColors = function (cards) {
+    var have = {};
+    (cards || []).forEach(function (c) {
+      ((c && c.colorIdentity) || []).forEach(function (x) {
+        have[x] = true;
+      });
+    });
+    return ["W", "U", "B", "R", "G"].filter(function (x) {
+      return have[x];
+    });
+  };
+
+  /** Cycle 43: "Karlach + Sword Coast Sailor" (each name up to its comma, front face). */
+  CS.teamName = function (names) {
+    return (Array.isArray(names) ? names : [names])
+      .filter(Boolean)
+      .map(function (n) {
+        return CS.frontName(n).split(",")[0].trim();
+      })
+      .join(" + ");
   };
 
   /**
@@ -316,11 +471,9 @@
   };
 
   CS.edhrecUrl = function (commanderName) {
-    return (
-      "https://json.edhrec.com/pages/commanders/" +
-      CS.commanderSlug(commanderName) +
-      ".json"
-    );
+    // cycle 43: a list of two commanders (slims or names) gives the pair's page (CS.pairSlug)
+    var slug = Array.isArray(commanderName) ? CS.pairSlug(commanderName) : CS.commanderSlug(commanderName);
+    return "https://json.edhrec.com/pages/commanders/" + slug + ".json";
   };
 
   var SUB_OK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -985,6 +1138,9 @@
     names.forEach(function (n) {
       t = t.split(n).join("~");
     });
+    // cycle 43 (agent "pairs": Partner with's reminder, "when this creature enters, ...", read as an enter trigger):
+    // a pairing line with its reminder text is a deckbuilding rule, not something the card does
+    t = t.replace(/(^|\n)(partner( with [^\n(]+| ?(\u2014|\u2013|-) ?[^\n(]+)?|choose a background|doctor's companion|friends forever)[ \t]*(\([^)]*\))?[ \t]*(?=\n|$)/g, "$1");
     return t.replace(
       /\bthis (creature|artifact|enchantment|land|equipment|aura|permanent|card|spell|vehicle)\b/g,
       "~",
@@ -1081,13 +1237,27 @@
     ["oppmill", /\b(each opponent|target opponent|target player|each player|that player|defending player|each other player|any number of target players|those players|each of those players|controller) mills?\b|\bopponents? mills?\b|\bif an opponent would mill\b/],
     // cycle 42 (Marrow-Gnawer's 29 Rat Colony): a card a deck can run any number of
     ["samename", /\ba deck can have (any number of|up to [a-z]+) cards named ~/],
+    // cycle 43 (Kudo): pumps your team or a group of your creatures (anthems, lords, Overrun, counters on each)
+    ["pump", /\b(other )?(creatures|[a-z]+s) you control (of the chosen type )?get \+(\d+|x)\/\+(\d+|x)\b|\beach (other )?creature you control gets \+(\d+|x)\/\+(\d+|x)\b|\bdouble the power (and toughness )?of each creature you control\b/],
+    ["pump", /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/],
   ];
+
+  // cycle 43: the pillow-fort reading, for telling goad apart from it
+  var DETER_GIVES = GIVES.filter(function (g) {
+    return g[0] === "deter";
+  })[0][1];
+
+  // cycle 43: "whenever another <Type> you control <verb>", where the word isn't a card type or token kind
+  var NOT_A_TYPE = "(?!(?:land|artifact|enchantment|permanent|card|planeswalker|equipment|aura|vehicle|treasure|clue|food|token|nontoken|saga|battle|spell|room|class|case|attraction|contraption|blood|map|powerstone|gold|incubator|shard|role|background|creature|source|player|opponent)s?\\b)";
+  function TYPED(verb) {
+    return new RegExp("\\bwhenever (a|an|another|one or more)( other)?( nontoken)? " + NOT_A_TYPE + "[a-z]+ you control " + verb + "\\b");
+  }
 
   var WANTS = [
     // go-wide and token payoffs
     ["bodies", /\bcreature tokens? you control\b|\bwhenever you create (one or more )?(creature )?tokens?\b/],
     ["bodies", /\bfor each (other )?creature you control\b(?! with)|\bnumber of (other )?creatures you control\b(?! with)|\bcreatures you control get \+\d/],
-    ["bodies", /\bwhenever (a|an|one or more|another)( other)?( nontoken)? creatures?( you control)?( with power \d or less)? enters?\b/],
+    ["bodies", /\bwhenever (a|an|one or more|another)( other)?( nontoken)? creatures?( you control)?( with (power|mana value|toughness) \d or less)? enters?\b/], // cycle 43: mana value
     ["bodies", /\bwould create one or more (creature )?tokens\b/],
     ["bodies", /\bconvoke\b|\b(twenty|ten|\d+) or more (other )?creatures\b/],
     // sacrifice outlets want fodder
@@ -1144,7 +1314,7 @@
     ["drain", /\bstart your engines\b|\bmax speed\b/],
     // cycle 18: defenders (Arcades, the Strategist) and colorless spells (Kozilek's Eldrazi)
     ["defender", /\bcreatures you control with power (or toughness )?\d or less\b[^.]*\bcan't be blocked\b|\bcan't block creatures with power \d or less\b|\bcreatures with power [3-9] or greater (don't untap|can't attack)\b|\b(destroy all creatures|creatures) with power [3-9] or greater\b|\btotal power \d or less\b/],
-    ["defender", /\b(creatures?|each creature|walls?) (you control )?with defender\b|\bassigns? combat damage equal to (its|their) toughness\b|\bas though (it|they) didn't have defender\b|\btoughness greater than (its|their) power\b/],
+    ["defender", /\b(creatures?|each creature|walls?) (you control )?with defender\b|\bas though (it|they) didn't have defender\b/], // cycle 43: toughness damage moved to "tough"
     ["colorless", /\bcolorless (spells?|creatures?|permanents?)\b|\bwhenever you tap a permanent for \{c\}|\bpermanents? that'?s? one or more colors\b|\bpermanents? they control that are one or more colors\b/],
     ["instant", /\bwhenever you cast a spell (while|during)\b|\bwhenever you cast a spell during an opponent's turn\b/],
     ["enchantments", /\benchantment cards? (from|in) your graveyard\b|\benchantment spells? you cast\b/],
@@ -1158,6 +1328,15 @@
     ["bigspell", /\bat least (\w+) mana (was )?spent\b|\b(four|five|six|\d+) or more mana (was )?spent\b|\bif (four|five|six|seven|\d+) or more mana was spent\b|\bamount of mana spent to cast (it|that spell)\b|\bwhere x is (that spell's|the) mana value( of that spell)?\b/],
     // cycle 42: pays off copies of one card (Mirror Box, Thrumming Stone, Locket of Yesterdays, Echoing Return, Relentless Rats)
     ["samename", /\bwith the same name as\b|\bcards? with the same name\b|\bripple \d\b|\bother (creatures?|cards?) (you control )?named ~|\bcreatures? you control named ~/],
+    // cycle 43 (Kutzil, Malamet Exemplar): pays off creatures bigger than their base size
+    ["pump", /\bpower greater than (its|their) base power\b|\btoughness greater than (its|their) base toughness\b|\bcreatures with power less than ~'s power can't block\b|\battacks with another creature with greater power\b/],
+    ["counters", /\bpower greater than (its|their) base power\b/], // cycle 43: a +1/+1 counter does it
+    // cycle 43 (agent "sweep": Theoden's "another Human you control enters" tied in to nothing): a trigger that names
+    // a creature type pays off like the "creature" one
+    ["bodies", TYPED("enters?")],
+    ["etb", TYPED("enters?")],
+    ["deaths", TYPED("(dies|die)")],
+    ["attacks", TYPED("attacks?")],
     // cycle 42 (Beast Whisperer in Sidisi's creature deck): pays off casting creature spells
     ["crspell", /\bwhenever you cast (a|an|your first|your second) ([a-z]+ )?creature spells?\b|\bcreature spells you cast cost \{\d+\} less\b/],
   ];
@@ -1228,6 +1407,7 @@
     // cycle 16 synergy audit (10 hand-mapped decks; Nick's Nelly Borca and Land Tax notes)
     untapc: { g: "Untaps your creatures", w: "A creature with a tap ability worth untapping", b: "Untaps creatures and has a tap ability", short: "untapping creatures" },
     dietrig: { g: "Has a death trigger", w: "Doubles death triggers (each one happens twice)", b: "Doubles death triggers and has one", short: "doubling death triggers" },
+    combats: { g: "Gives an extra combat", w: "Pays off extra combats", b: "Gives and pays off extra combats", short: "extra combats" }, // cycle 43
     forced: { g: "Makes opponents' creatures attack (goad, forced attacks)", w: "Pays off opponents' creatures attacking each other", b: "Forces attacks and pays them off", short: "forcing opponents to attack" },
     defender: { g: "A creature with defender", w: "Pays off defenders (draws, attacks using toughness, or helps low-power creatures)", b: "Defender that pays off defenders", short: "defenders" },
     colorless: { g: "A colorless spell", w: "Pays off colorless spells", b: "Colorless spell that pays off colorless spells", short: "colorless spells" },
@@ -1237,6 +1417,9 @@
     // cycle 42
     samename: { g: "A deck can run any number of copies", w: "Pays off copies of one card", b: "Runs as many copies as you like and pays them off", short: "copies of one card" },
     crspell: { g: "A creature spell", w: "Pays off casting creature spells", b: "A creature spell that pays off casting creature spells", short: "creature spells" },
+    tough: { g: "High toughness, or raises toughness", w: "Deals damage with toughness", b: "High toughness and pays it off", short: "high toughness" }, // cycle 43
+    small: { g: "A small creature (or makes every creature small)", w: "Pays off or locks out small creatures", b: "Small creature that pays off small creatures", short: "small creatures" }, // cycle 43
+    pump: { g: "Pumps your team (anthem, lord or counters on each)", w: "Wants your creatures bigger than their base size", b: "Pumps the team and pays it off", short: "pumping your team" }, // cycle 43
     heroic: { g: "A spell that targets your creature (pump or protection)", w: "Pays off spells that target your creatures", b: "Targets your creatures and pays it off", short: "spells that target your creatures" },
   };
 
@@ -1377,8 +1560,33 @@
     if (/\bcast (it|that card|those cards|them|that spell)( [a-z ]+)? without paying (its|their) mana costs?\b/.test(t)) hooks.freeSpell = true;
     var par = /\bwithout paying its mana cost if (its|that card's) mana value is (odd|even)\b/.exec(t);
     if (par) hooks.parity = par[2];
+    // cycle 43 (Kudo): sets every other creature's base size, so the deck wins by pumping its own past that
+    var lv = levelOf(t);
+    if (lv) hooks.level = lv;
+    // cycle 43 (Kudo: "and are Bears in addition to their other types"): every creature is that type
+    var gt = grantOf(t);
+    if (gt) hooks.grantType = gt;
+    // cycle 43 (Ezuri: "whenever a creature you control with power 2 or less enters"): small creatures are the fuel
+    var sm = /\bwhenever (a|an|another|one or more)( other)? creatures? (you control )?with power (\d) or less (you control )?enters?\b/.exec(t);
+    if (sm) hooks.smallMax = parseInt(sm[4], 10);
     return hooks;
   };
+
+  /** Cycle 43: {p, t} when a text sets the base size of creatures other than its own side's (Kudo: 2/2). */
+  function levelOf(t) {
+    var m = /\b(all other creatures|all creatures|other creatures|each other creature|creatures your opponents control|nonlegendary creatures)( [a-z]+)? (have|has) base power and toughness (\d+)\/(\d+)\b/.exec(String(t || ""));
+    return m ? { p: parseInt(m[4], 10), t: parseInt(m[5], 10) } : null;
+  }
+
+  /** Cycle 43: the creature type a text makes all your creatures ("are Bears in addition to their other types"), singular. */
+  function grantOf(t) {
+    var m = /(^|\n|\. )(all other creatures|all creatures|other creatures|each other creature|other creatures you control|creatures you control)( (have|has) [^.]*? and)? are ([a-z]+) in addition to their other (creature )?types\b/.exec(String(t || ""));
+    if (!m) return null;
+    var w = m[5];
+    if (/(l|r)ves$/.test(w)) return w.replace(/ves$/, "f"); // elves, dwarves, wolves
+    if (/ies$/.test(w)) return w.replace(/ies$/, "y"); // mercenaries
+    return w.replace(/s$/, "");
+  }
 
   /** Adds the labels a commander's hooks give a card (a creature it helps cast). */
   function applyHooks(traits, slim, hooks) {
@@ -1402,6 +1610,18 @@
     if (hooks.freeSpell && typeof slim.cmc === "number" && slim.cmc >= BIG_CMC && /\b(instant|sorcery)\b/.test(f1)) traits.gives.big = true;
     if (hooks.parity && traits.gives.big && typeof slim.cmc === "number" && (slim.cmc % 2 === 1 ? "odd" : "even") !== hooks.parity)
       delete traits.gives.big;
+    // cycle 43 (Kudo): every creature is the commander's type; a creature's counters grow it past the level
+    if (hooks.grantType && /\bcreature\b/.test(f1) && !(traits.subtypes || {})[hooks.grantType]) {
+      var st = {};
+      Object.keys(traits.subtypes || {}).forEach(function (k) {
+        st[k] = traits.subtypes[k];
+      });
+      st[hooks.grantType] = true;
+      traits.subtypes = st;
+      traits.granted = hooks.grantType;
+    }
+    if (hooks.level && traits.gives.counters && !traits.gives.pump && /\+1\/\+1 counters?\b/.test(traits.text || "")) traits.gives.pump = true;
+    if (hooks.smallMax != null && /\bcreature\b/.test(f1) && typeof slim.power === "number" && slim.power <= hooks.smallMax) traits.gives.small = true; // cycle 43
     if (!hooks.castMin) return;
     if (/\bcreature\b/.test(front.split("//")[0]) && typeof slim.cmc === "number" && slim.cmc >= hooks.castMin) {
       traits.gives.cast = true;
@@ -1441,6 +1661,23 @@
     GIVES.forEach(function (g) {
       if (g[1].test(ownText)) gives[g[0]] = true;
     });
+    // cycle 43 (agent "sweep"): playing cards exiled from an opponent's library, or taking an opponent's permanent, is theft
+    if (/\b(target opponent's|each opponent's|that player's|defending player's|an opponent's|target player's|each player's|their) library\b/.test(ownText) &&
+      /\byou may (play|cast)\b|\bmay cast (it|that card|spells from among)\b/.test(ownText)) gives.theft = true;
+    if (/\bgain control of (target|all|each|up to (one|two|x)( other)?( target)?|another target)\b[^.]*\b(an opponent controls|you don't control|your opponents control|target opponent controls|nonland permanents|permanents?|creatures?)\b/.test(ownText) &&
+      !/\bgain control of [^.]*\byou control\b(?! but)/.test(ownText.replace(/you don't control/g, ""))) gives.theft = true;
+    // cycle 43 (Toski): "~ attacks each combat if able" (or your creatures do) is a drawback, not keeping attackers away
+    if (gives.deter) {
+      var dt = ownText.replace(/(^|[^a-z])(~|(other )?([a-z]+ )*creatures? you control|[a-z]+s you control) attacks? each combat if able\b/g, "$1");
+      if (!DETER_GIVES.test(dt)) delete gives.deter;
+    }
+    // cycle 43 (Sauron, the Dark Lord): amass grows one Army token (counters); it doesn't go wide
+    if (/\bamass\b/.test(ownText) && !/\bcreates?\b[^.]*\bcreature tokens?\b/.test(ownText) &&
+      !/\b(myriad|mobilize|squad|populate|incubate|afterlife|fabricate|embalm|eternalize|encore)\b/.test(ownText)) {
+      delete gives.bodies;
+      if (!/\b(persist|undying|escape)\b|\bwhen ~ dies\b/.test(ownText)) delete gives.fodder;
+      gives.counters = true;
+    }
     // cycle 16: "untap / destroy target attacking creature" (Maze of Ith) is defense, not an attack payoff
     var wantText = text.replace(/\b(target|each|all) attacking (or blocking )?creatures?( target player controls)?\b/g, "");
     WANTS.forEach(function (w) {
@@ -1458,6 +1695,21 @@
     var isLand = /\bland\b/.test(types.split("\u2014")[0]);
     if (isLand && (/\bsacrifice ~[^.]*\bsearch your library\b/.test(bare) || /\b(cycling|channel)\b/.test(bare)))
       gives.landyard = true; // a fetch land or a cycling land ends up in the graveyard
+    // cycle 43 (agent "symmetric": Doran, Rasaad, Arcades, Felothar): toughness matters. Raising toughness more than
+    // power, or sparing low-power creatures, gives it; dealing damage by toughness wants it.
+    if (/\+0\/\+[1-9x]|\+1\/\+([3-9]|\d\d)|\+2\/\+([4-9]|\d\d)|\+3\/\+([5-9]|\d\d)|\bdouble the toughness\b|\bdestroy all creatures with power greater than\b|\beach creature deals damage to itself equal to its power\b|\bcan't be blocked by creatures with greater power\b|\bskulk\b/.test(bare))
+      gives.tough = true;
+    if (/\b(assigns?|deals?) (combat )?damage equal to (its|their) toughness\b|\btoughness greater than (its|their) power\b|\bequal to (its|the|that creature's|the sacrificed creature's) toughness\b|\bgreatest toughness\b/.test(bare))
+      wants.tough = true;
+    // cycle 43 (agent "symmetric": Malfegor's discard cards tied in to nothing): making opponents discard is a pile-on,
+    // like stax and milling (each piece empties hands faster)
+    if (/\b(each|target) (opponent|player)s? (discards?|reveals? [^.]*discards?)\b|\beach player discards\b|\bthat player discards\b/.test(bare)) {
+      gives.oppsac = true;
+      wants.oppsac = true;
+    }
+    // cycle 43 (Ezuri, Kudo, Reverence): pays off or locks out small creatures
+    if (/\bcreatures? you control with power \d or less\b|\bcreatures? with power \d or less (you control )?enters?\b|\bcreatures with power \d or less can't (attack|block)\b|\bwith power \d or less can't be blocked\b/.test(bare))
+      wants.small = true;
     if (STAX.test(bare)) {
       gives.stax = true;
       wants.stax = true;
@@ -1465,7 +1717,7 @@
     // cycle 16 (Nick's Nelly Borca list): forced combat. Goad, attack-if-able
     // effects on opponents' creatures (Grand Melee), and attack-if-able tokens
     // handed to opponents (Goblin Spymaster; the token strip above drops those)
-    if (/\bgoads?\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
+    if (/\bgoads?\b|\b(is|are) goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
       /\b(that player|each opponent|target opponent|its controller) creates?\b[^.]*"[^"]*\battacks? each combat if able\b/.test(bare))
       gives.forced = true;
     if (/\bgoaded creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
@@ -1535,6 +1787,8 @@
     if (/\bcreature\b/.test(mainTypes.split(" ")[0] + " " + mainTypes) && !isLand) gives.etb = true;
     // cycle 42: a creature card is a creature spell (Beast Whisperer); set here, from the type alone, so it's typeOnly
     if (/\bcreature\b/.test(mainTypes) && !isLand) gives.crspell = true;
+    // cycle 43: a sturdy body (toughness 3+, at least 2 over its power) counts for toughness payoffs; type-only
+    if (/\bcreature\b/.test(mainTypes) && !isLand && typeof slim.toughness === "number" && slim.toughness >= 3 && slim.toughness >= (slim.power || 0) + 2) gives.tough = true;
     if (/\bsaga\b/.test(subLine)) gives.sagas = true;
     if (/\bsagas?\b|\blore counters?\b|\bfinal chapter\b|\bproliferate\b/.test(bare.replace(/\bsaga\b[^.]*\benters\b[^.]*\./, ""))) wants.sagas = true;
     if (gives.sagas) delete wants.sagas; // a Saga's own chapters aren't a payoff
@@ -1733,6 +1987,13 @@
           else if (kind === "r" && !sideRoles[key] && !castRoles[key]) roles[key] = true;
           else if (kind === "j") tagJobs[key] = true;
         });
+    // cycle 43 (cycle 37's goad fix: Nelly read as pillow fort because the deter label matches goad text)
+    if ((gives.forced || wants.forced) && (gives.deter || wants.deter)) {
+      var notGoad = bare.replace(/\bgoad(s|ed)?\b[^.]*|\battacks? each combat if able\b|\battacks? a player other than you\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/g, "");
+      if (!DETER_GIVES.test(notGoad) && !/\bno more than (one|two|three) creatures? can attack\b|\buntap target attacking creature\b|\bcreatures? can't attack you\b/.test(notGoad)) delete gives.deter;
+      if (!/\byou become the monarch\b/.test(notGoad)) delete wants.deter;
+    }
+    if (/\badditional combat (phases?|steps?)\b/.test(bare)) gives.combats = true; // cycle 43 (37): extra combats
     return {
       tagJobs: tagJobs, // cycle 20: plan jobs from tags ("win": an alternate win, extra turns, poison)
       gives: gives,
@@ -1777,16 +2038,72 @@
   };
 
   /**
+   * Cycle 43 (cycle 37's design): the deck's commander as one card. One commander: that card (the same object).
+   * Two: a merged team view with both cards' labels, roles, types and text, `team` (names, main first),
+   * `teamIds` and `parts`; `id` and `name` stay the main commander's, so anything keyed to it is unchanged.
+   */
+  var TEAM_MERGE = ["gives", "wants", "roles", "sideRoles", "castRoles", "subtypes", "tokenTypes", "typeOnly", "tagJobs"];
+  CS.teamOf = function (cards) {
+    var cmds = (cards || []).filter(function (c) {
+      return c && c.commander;
+    });
+    if (cmds.length < 2) return cmds[0] || null;
+    var main = cmds.filter(function (c) {
+      return c.main;
+    })[0] || cmds[0];
+    var parts = [main].concat(cmds.filter(function (c) {
+      return c !== main;
+    }));
+    var team = {};
+    Object.keys(main).forEach(function (k) {
+      team[k] = main[k];
+    });
+    TEAM_MERGE.forEach(function (k) {
+      if (!main[k] || typeof main[k] !== "object") return;
+      var o = {};
+      parts.forEach(function (c) {
+        Object.keys(c[k] || {}).forEach(function (l) {
+          if (c[k][l]) o[l] = c[k][l];
+        });
+      });
+      team[k] = o;
+    });
+    team.text = parts.map(function (c) {
+      return c.text || "";
+    }).join("\n");
+    team.team = parts.map(function (c) {
+      return c.name;
+    });
+    team.teamIds = parts.map(function (c) {
+      return c.id;
+    });
+    team.parts = parts;
+    return team;
+  };
+
+  /**
    * `answer` (cycle 34, optional): the player's plan answer (CS.cleanPlanAnswer). When it differs from the
    * app's read, the route is the answer's and `route.steer` says which plans were added and turned down.
    */
   CS.deckProfile = function (deckSlims, commanderName, answer) {
-    var cmdKey = CS.nameKey(commanderName || "");
+    // cycle 43: one name or a list (main commander first): every listed commander is a commander card
+    var cmdKeys = (Array.isArray(commanderName) ? commanderName : [commanderName]).map(function (n) {
+      return CS.nameKey(n || "");
+    }).filter(function (k, i, a) {
+      return k !== "" && a.indexOf(k) === i;
+    });
+    var cmdKey = cmdKeys[0] || "";
     var cards = [];
     var seen = {};
     var hooks = {};
-    (deckSlims || []).forEach(function (s) {
-      if (s && cmdKey !== "" && CS.nameKey(s.name) === cmdKey) hooks = CS.commanderHooks(s);
+    cmdKeys.forEach(function (key) {
+      (deckSlims || []).forEach(function (s) {
+        if (!s || CS.nameKey(s.name) !== key) return;
+        var h = CS.commanderHooks(s);
+        Object.keys(h).forEach(function (k) {
+          if (!(k in hooks)) hooks[k] = h[k]; // the main commander's hooks first
+        });
+      });
     });
     (deckSlims || []).forEach(function (s) {
       if (!s) return;
@@ -1803,7 +2120,8 @@
       t.copies = q;
       t.id = s.id;
       t.name = s.name;
-      t.commander = cmdKey !== "" && CS.nameKey(s.name) === cmdKey;
+      t.commander = cmdKeys.indexOf(CS.nameKey(s.name)) !== -1;
+      if (t.commander && cmdKeys.length > 1) t.main = CS.nameKey(s.name) === cmdKey; // cycle 43
       if (t.commander) {
         Object.keys(t.typeOnly || {}).forEach(function (l) {
           delete t.gives[l];
@@ -1811,6 +2129,9 @@
         if (hooks.castMin) t.wants.cast = true;
         if (hooks.permMin) t.wants.animate = true;
         if (hooks.oneTurn) t.wants.oneturn = true;
+        if (hooks.level) t.wants.pump = true; // cycle 43 (Kudo)
+        if (hooks.level && hooks.level.p <= 3) t.gives.small = true; // cycle 43: every other creature on the table is small
+        if (hooks.smallMax != null) t.wants.small = true; // cycle 43 (Ezuri)
         // cycle 15: a commander with a triggered or activated ability wants it copied
         if (/\bwhenever\b|\bat the beginning of\b|(^|\n)[^\n:]*\}[^\n:]*: /.test(t.text.replace(/\([^)]*\)/g, ""))) t.wants.copyab = true;
       } else applyHooks(t, s, hooks);
@@ -1837,14 +2158,14 @@
     });
     var route = CS.deckRoute(cards, deckSlims); // cycle 19: Voltron; cycle 20: every archetype (kind, also, power)
     if (answer && !answer.skipped && (answer.runs.length || answer.wins)) route = answerRoute(route, answer, cards, deckSlims); // cycle 34
-    var cmdCard = cards.filter(function (c) {
-      return c.commander;
-    })[0] || null;
+    var cmdCard = CS.teamOf(cards); // cycle 43: two commanders read as one team
     // cycle 23 (Shroofus: the pump spells were its top cut ideas): when the deck wins by suiting up the
     // commander, spells that target it and gear feed the commander itself
     if (route && route.kind === "voltron" && cmdCard) {
-      cmdCard.wants.heroic = true;
-      cmdCard.wants.gear = true;
+      (cmdCard.parts || [cmdCard]).concat(cmdCard.parts ? [cmdCard] : []).forEach(function (c) {
+        c.wants.heroic = true;
+        c.wants.gear = true;
+      });
     }
     return {
       cards: cards,
@@ -1885,6 +2206,7 @@
     if (!profile.commander || slim.id !== profile.commander.id) applyHooks(me, slim, profile.hooks);
     var links = {};
     var cmdHits = [];
+    var cmdBy = {};
     var contrib = [];
     profile.cards.forEach(function (c) {
       var k = c.copies > 1 ? c.copies : 1; // cycle 42: copies count; a card's own other copies count for it
@@ -1906,7 +2228,10 @@
         links[l].w8 += w * k;
         if (hit[l].g) links[l].g = true;
         if (hit[l].w) links[l].w = true;
-        if (c.commander) cmdHits.push(l);
+        if (c.commander) {
+          cmdHits.push(l);
+          cmdBy[l] = cmdBy[l] || c.name; // cycle 43: which commander it ties in with
+        }
       });
     });
     var raw = 0;
@@ -1925,11 +2250,16 @@
     raw += CMD_BONUS * Math.min(2, cmdLabels.length);
     var cmdTie = null;
     var cmdName = profile.commander ? CS.frontName(profile.commander.name).toLowerCase() : "";
-    if (cmdName && (!profile.commander || slim.id !== profile.commander.id)) {
-      var short = cmdName.split(",")[0].trim();
-      if (me.text.indexOf(cmdName) !== -1 || (short.length > 3 && me.text.indexOf(short) !== -1))
-        cmdTie = "Names " + CS.frontName(profile.commander.name).split(",")[0];
-      else if (/\blieutenant\b|\byou control your commander\b|\byour commander\b|\bcommander creatures you own\b/.test(me.text.replace(/\([^)]*\)/g, "")))
+    var teamIds = (profile.commander && profile.commander.teamIds) || (profile.commander ? [profile.commander.id] : []);
+    if (cmdName && teamIds.indexOf(slim.id) === -1) {
+      // cycle 43: either commander's name
+      (profile.commander.team || [profile.commander.name]).some(function (n) {
+        var full = CS.frontName(n).toLowerCase();
+        var short = full.split(",")[0].trim();
+        if (me.text.indexOf(full) !== -1 || (short.length > 3 && me.text.indexOf(short) !== -1)) cmdTie = "Names " + CS.frontName(n).split(",")[0];
+        return !!cmdTie;
+      });
+      if (!cmdTie && /\blieutenant\b|\byou control your commander\b|\byour commander\b|\bcommander creatures you own\b/.test(me.text.replace(/\([^)]*\)/g, "")))
         cmdTie = "Better while your commander is out";
       if (cmdTie) raw += CMD_BONUS;
     }
@@ -2008,7 +2338,7 @@
     if (cmd && cmdHits.length) {
       reasons.push(
         "Works with " +
-          CS.frontName(cmd.name).split(",")[0] +
+          CS.frontName(cmdBy[cmdHits[0]] || cmd.name).split(",")[0] +
           ": " +
           cmdHits
             .filter(function (l, i) {
@@ -2458,6 +2788,10 @@
       /(^|[^a-z])~ enters with (x|\d+|that many) \+1\/\+1 counters\b/.test(bare)) return "grows itself with counters";
     if (/(^|[^a-z])~ gets \+(\d+|x)\/\+(\d+|x) for each\b|(^|[^a-z])~ gets \+\d+\/\+0 for each\b|(^|[^a-z])~'s power (and toughness )?(is|are each) equal to\b/.test(bare)) return "grows with the game";
     if (/\bdouble ~'s power\b|\bdouble all (combat )?damage ~ would deal\b/.test(bare)) return "doubles its own damage";
+    // cycle 43: a Background's text, read with the creature it's paired with
+    var big = /\bcommander creatures you own have base power and toughness ([6-9]|\d\d)\/(\d+)\b/.exec(bare);
+    if (big) return "is a " + big[1] + "/" + big[2] + " from its Background";
+    if (/\bcommander creatures you own get \+([2-9]|x)\/\+/.test(bare)) return "gets bigger from its Background";
     if (/\badditional combat phases?\b/.test(bare) && /\bwhenever ~ (attacks|becomes blocked|deals combat damage|is dealt damage)\b|\bif (he|she|it)'s attacking\b/.test(bare)) return "takes extra combats";
     return null;
   };
@@ -2482,9 +2816,7 @@
     return { gear: gear, threatGear: threatGear, heroic: heroic };
   }
   function voltronRoute(cards, slims) {
-    var cmd = (cards || []).filter(function (c) {
-      return c.commander;
-    })[0];
+    var cmd = CS.teamOf(cards); // cycle 43
     if (!cmd) return null;
     var cs = (slims || []).filter(function (s) {
       return s && s.id === cmd.id;
@@ -2528,7 +2860,8 @@
   var ROUTE_SIG = {
     lands: [["landfall", "landyard", "landhand"], ["landfall", "landyard", "landhand"]],
     aristocrats: [["deaths", "dietrig"], ["fodder", "deaths", "dietrig"]],
-    "go-wide": [["bodies", "defender"], ["bodies", "defender"]],
+    "go-wide": [["bodies"], ["bodies"]], // cycle 43: defenders moved to toughness
+    toughness: [["tough", "defender"], ["tough", "defender"]], // cycle 43 (agent "symmetric")
     spells: [[], ["spells", "instant", "bigspell", "xspells"]],
     counters: [["counters"], ["counters"]],
     artifacts: [[], ["artifacts"]],
@@ -2538,14 +2871,18 @@
     lifegain: [["lifegain"], ["lifegain"]],
     drain: [["drain", "burn", "lifeloss"], ["drain", "burn"]],
     mill: [["oppmill"], ["oppmill"]],
-    theft: [["theft", "exile"], ["theft", "exile"]],
+    theft: [["theft"], ["theft"]], // cycle 43: casting your own cards from exile is its own plan
+    exile: [["exile"], ["exile"]], // cycle 43 (agent "sweep": Zuko, Spider-Man 2099, Ognis)
     superfriends: [[], ["walkers"]],
     stax: [["stax"], []],
     pillowfort: [["deter"], ["deter"]],
     "group-hug": [["hug", "oppdraw"], ["hug"]],
     wheels: [["oppdraw"], ["oppdraw"]],
     dungeon: [["dungeon"], ["dungeon"]],
-    aggro: [[], ["attacks", "evasion", "oneturn", "forced"]],
+    aggro: [[], ["attacks", "evasion", "oneturn"]], // cycle 43 (37): forced-attack payoffs are goad's
+    goad: [["forced"], ["forced"]], // cycle 43 (37)
+    pump: [["pump"], ["pump"]], // cycle 43 (Kudo)
+    combats: [["combats"], []], // cycle 43 (37)
   };
   CS.ROUTE_WORDS = {
     voltron: "Voltron (one creature suited up for commander damage)", lands: "lands and landfall", aristocrats: "aristocrats (sacrifice and death triggers)",
@@ -2554,13 +2891,15 @@
     mill: "milling opponents", theft: "playing opponents' cards", superfriends: "planeswalkers", stax: "stax (taxing and locking opponents)", pillowfort: "pillow fort (keeping attackers away)",
     "group-hug": "group hug", wheels: "wheels and punishing draws", dungeon: "dungeons and the initiative", aggro: "attacking", kindred: "a creature type", big: "big creatures and big mana",
     combo: "fast combo (the cEDH shape)",
+    goad: "goad (making opponents' creatures attack each other)", combats: "extra combats", fights: "letting opponents knock each other out",
+    pump: "pumping your team (anthems, lords and counters)",
+    toughness: "high-toughness creatures that deal damage with toughness",
+    exile: "casting from exile (impulse draw, foretell, suspend)",
   };
   var GROW_SKIP = { etb: true, copyab: true, untapc: true, tap: true, targets: true };
   CS.deckRoute = function (cards, slims) {
     var volt = voltronRoute(cards, slims);
-    var cmd = (cards || []).filter(function (c) {
-      return c.commander;
-    })[0];
+    var cmd = CS.teamOf(cards); // cycle 43
     if (!cmd) return volt;
     var byId = {};
     (slims || []).forEach(function (s) {
@@ -2597,25 +2936,79 @@
         return re.test(typeOf(c));
       }));
     };
+    // cycle 43: an attack trigger that goads serves goad (Nelly Borca), unless the commander pays off attacking otherwise
+    if (score.aggro && cmd.gives.forced && !cmd.wants.evasion && !cmd.wants.oneturn) {
+      var trig = String(cmd.text || "").replace(/\([^)]*\)/g, "").split("\n").filter(function (s) {
+        return /\bwhenever (~|you) attacks?\b|\bwhenever ~ and\b[^,]*\battack\b/.test(s);
+      });
+      if (trig.length && trig.every(function (s) {
+        return /\bgoads?\b/.test(s);
+      })) score.aggro -= 12;
+    }
     score.spells += Math.max(0, count(/\b(instant|sorcery)\b/) - 18);
     score.artifacts += Math.max(0, count(/\bartifact\b/) - 15);
     score.enchantments += Math.max(0, count(/\benchantment\b/) - 12);
     score.superfriends += 2 * count(/\bplaneswalker\b/);
+    // cycle 43: creatures with their own enter triggers aren't a blink plan without cards that blink them
+    var blinkers = copiesIn(deck.filter(function (c) {
+      return c.gives.blink && !(c.typeOnly && c.typeOnly.blink);
+    }));
+    if (blinkers < 4 && !cmd.gives.blink && !cmd.wants.blink) score.blink = Math.min(score.blink, 3 * blinkers);
     // kindred: the deck's most common creature type, when the commander shares or names it
     var tc = {};
     deck.forEach(function (c) {
       Object.keys(c.subtypes || {}).forEach(function (t) {
+        if (c.granted === t) return; // cycle 43: a type the commander gives doesn't make a card part of a tribe
         tc[t] = (tc[t] || 0) + (c.copies > 1 ? c.copies : 1); // cycle 42
       });
     });
     var top = Object.keys(tc).sort(function (a, b) {
       return tc[b] - tc[a];
     })[0];
+    // cycle 43 (Kudo): under a type grant the tribe is the granted type: its real members plus its payoffs
+    var grant = grantOf(cmd.text);
+    if (grant) {
+      top = grant;
+      var gp = grant + "s";
+      if (/(f|fe)$/.test(grant)) gp = grant.replace(/fe?$/, "ves");
+      var namedGrant = new RegExp("\\b(" + grant + "|" + gp + ")\\b");
+      tc[grant] = copiesIn(deck.filter(function (c) {
+        return ((c.subtypes || {})[grant] && c.granted !== grant) || namedGrant.test(String(c.text || "").replace(/\bcreate\b[^.]*\btokens?\b/g, ""));
+      }));
+    }
     score.kindred = 0;
     if (top) {
       var plural = /(f|fe)$/.test(top) ? top.replace(/fe?$/, "ves") : top + "s";
       var named = new RegExp("\\b(" + top + "|" + plural + ")\\b").test(String(cmd.text || ""));
       if (named || (cmd.subtypes || {})[top]) score.kindred = tc[top] + (named ? 8 : 0);
+    }
+    // cycle 43 (agent "sweep": Raphael's Demons, Devils, Imps and Tieflings; Kenessos's sea monsters; Cid's Artificers):
+    // every type the commander names counts, together, and changelings are every type
+    var cmdBare = String(cmd.text || "").replace(/\([^)]*\)/g, "").replace(/\bcreates?\b[^.]*\btokens?\b/g, "");
+    var isCh = function (c) {
+      return /\bchangeling\b|\bis every creature type\b/.test(String(c.text || ""));
+    };
+    var plOf = function (t) {
+      return /(f|fe)$/.test(t) ? t.replace(/fe?$/, "ves") : /(s|x|ch|sh)$/.test(t) ? t + "es" : /[^aeiou]y$/.test(t) ? t.replace(/y$/, "ies") : t + "s";
+    };
+    var namedT = Object.keys(tc).filter(function (t) {
+      return t.length > 2 && !COMMON_TYPES[t] && t !== grant && new RegExp("\\b(" + t + "|" + plOf(t) + ")\\b").test(cmdBare);
+    });
+    // only where the rule above misses: the commander names 2+ types, or one that isn't the deck's most common
+    var topTypes = null;
+    if (namedT.length && (namedT.length > 1 || namedT[0] !== top)) {
+      var nCount = copiesIn(deck.filter(function (c) {
+        return isCh(c) || namedT.some(function (t) {
+          return (c.subtypes || {})[t] && c.granted !== t;
+        });
+      }));
+      if (nCount + 8 > score.kindred) {
+        score.kindred = nCount + 8;
+        top = namedT.sort(function (a, b) {
+          return tc[b] - tc[a];
+        })[0];
+        if (namedT.length > 1) topTypes = namedT.slice();
+      }
     }
     // combo: the cEDH shape
     var tutors = deck.filter(function (c) {
@@ -2642,8 +3035,29 @@
     }).length;
     var cmdCmc = (byId[cmd.id] && byId[cmd.id].cmc) || 0;
     score.big = (cmd.wants.big ? 12 : 0) + (big >= 8 ? big : 0) + (cmdCmc >= 7 ? cmdCmc * 2 : 0);
-    // cycle 25: a creature commander that grows itself wins by commander damage without gear
-    var grows = !volt && /\bcreature\b/.test(String((byId[cmd.id] && (byId[cmd.id].frontType || byId[cmd.id].typeLine)) || "").toLowerCase().split("//")[0]) ? CS.selfGrows(cmd) : null;
+    // cycle 25: a creature commander that grows itself wins by commander damage without gear.
+    // Cycle 43 (37): checked per commander; a Background's text counts for the creature it's paired with.
+    var grows = null;
+    var grower = null;
+    var isCreature = function (c) {
+      return /\bcreature\b/.test(String((byId[c.id] && (byId[c.id].frontType || byId[c.id].typeLine)) || "").toLowerCase().split("//")[0]);
+    };
+    if (!volt) {
+      var others = (cmd.parts || []).filter(function (c) {
+        return !isCreature(c);
+      });
+      (cmd.parts || [cmd]).some(function (c) {
+        if (!isCreature(c)) return false;
+        var g = CS.selfGrows(others.length ? { text: [c.text].concat(others.map(function (o) {
+          return o.text;
+        })).join("\n") } : c);
+        if (g) {
+          grows = g;
+          grower = c;
+        }
+        return !!g;
+      });
+    }
     if (grows) {
       var suits = deck.filter(function (c) {
         return c.roles.protection || c.gives.gear || c.gives.heroic; // protection, gear and pump spells
@@ -2667,10 +3081,20 @@
       }).length;
       if (others >= VOLTRON_CREATURE_CAP) score.voltron = Math.min(score.voltron, Math.floor(0.95 * topOther));
     }
+    // cycle 43 (37): a tied plan goes to the one the commander does over one it only wants
+    var cmdDoes = function (k) {
+      var sig = ROUTE_SIG[k];
+      if (!sig) return 0;
+      return sig[0].some(function (l) {
+        return cmd.gives[l] && !(cmd.typeOnly && cmd.typeOnly[l]);
+      }) ? 2 : sig[1].some(function (l) {
+        return cmd.wants[l];
+      }) ? 1 : 0;
+    };
     var ranked = Object.keys(score).map(function (k) {
       return [k, score[k]];
     }).sort(function (a, b) {
-      return b[1] - a[1];
+      return b[1] - a[1] || cmdDoes(b[0]) - cmdDoes(a[0]);
     });
     var theme = ranked.filter(function (x) {
       return x[0] !== "combo";
@@ -2693,9 +3117,22 @@
     }).filter(function (k) {
       return k !== kind && score[k] >= 0.6 * lead;
     }).slice(0, 2);
+    // cycle 43 (37): a goad deck wins by letting opponents knock each other out, unless another win made the read
+    if (kind === "goad" || also.indexOf("goad") !== -1) also = also.concat(["fights"]);
+    // cycle 43 (Kudo): a deck that pumps its team wins by attacking with it
+    var hasWin = [kind].concat(also).some(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    });
+    if ((kind === "pump" || also.indexOf("pump") !== -1) && !hasWin) also = also.concat(["aggro"]);
     var res = { kind: kind, also: also, scores: score, power: power };
+    var lvl = levelOf(cmd.text);
+    if (lvl) res.level = lvl; // cycle 43
     if (top) res.topType = top; // cycle 34: the deck's most common creature type, for a kindred answer
-    if (grows && (kind === "voltron" || also.indexOf("voltron") !== -1)) res.grows = grows;
+    if (topTypes) res.topTypes = topTypes; // cycle 43: every type the commander names, most common first
+    if (grows && (kind === "voltron" || also.indexOf("voltron") !== -1)) {
+      res.grows = grows;
+      if (cmd.parts) res.grower = grower.name; // cycle 43: which commander grows (Toothy, Rose Tyler)
+    }
     if (volt) {
       res.gear = volt.gear;
       res.heroic = volt.heroic;
@@ -2712,13 +3149,14 @@
    * app's read changes nothing; a plan the player adds moves its cards up (recs, keeps), and a plan the player
    * turns down stops protecting cards that only serve it.
    */
-  CS.PLAN_WINS = ["aggro", "voltron", "drain", "combo", "big", "mill"];
-  CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon"];
+  CS.PLAN_WINS = ["aggro", "voltron", "drain", "combo", "big", "mill", "fights"]; // cycle 43: fights (37)
+  CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon", "goad", "combats", "pump", "toughness", "exile"]; // cycle 43: goad, combats (37), pump, toughness, exile
   CS.PLAN_WORDS = {
     aggro: "attacking with the team", voltron: "commander damage (Voltron)", drain: "draining the table", combo: "a combo", big: "big creatures", mill: "milling",
     "go-wide": "going wide", aristocrats: "sacrificing creatures", spells: "instants and sorceries", counters: "+1/+1 counters", artifacts: "artifacts",
     enchantments: "enchantments", lands: "lands and landfall", graveyard: "the graveyard", blink: "blink", lifegain: "life gain", kindred: "a creature type",
     superfriends: "planeswalkers", theft: "opponents' cards", wheels: "wheels", stax: "stax", pillowfort: "pillow fort", "group-hug": "group hug", dungeon: "dungeons",
+    goad: "goad", combats: "extra combats", fights: "letting opponents fight each other", pump: "pumping your team", toughness: "high toughness", exile: "casting from exile", // cycle 43
   };
   CS.PLAN_COMMON = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "lands", "graveyard", "blink"]; // shown as chips; the rest in a list
 
@@ -2791,9 +3229,13 @@
     if (ROUTE_SIG[k]) return routeHas(c, ROUTE_SIG[k]);
     var types = String((slim && (slim.frontType || slim.typeLine)) || "").toLowerCase().split("//")[0];
     if (k === "voltron") return !!(c.gives.heroic || isThreatGear(c)); // review Should 7: not Greaves or Skullclamp
-    if (k === "kindred") return !!(topType && c.subtypes && c.subtypes[topType]);
+    if (k === "kindred") // cycle 43: one type or several
+      return !!(topType && c.subtypes && (Array.isArray(topType) ? topType.some(function (t) {
+        return c.subtypes[t];
+      }) : c.subtypes[topType]));
     if (k === "big") return !!(c.gives.big || (/\bcreature\b/.test(types) && slim && typeof slim.cmc === "number" && slim.cmc >= 6));
     if (k === "combo") return !!(c.roles && c.roles.tutors);
+    if (k === "fights") return routeHas(c, ROUTE_SIG.goad); // cycle 43
     return false;
   }
 
@@ -2838,6 +3280,7 @@
       read: cur,
       steer: { added: added, dropped: dropped, picked: kinds },
     };
+    if (route && route.topTypes) out.topTypes = route.topTypes; // cycle 43
     if (route && route.topType) out.topType = route.topType;
     else {
       var tc = {};
@@ -2856,10 +3299,13 @@
       var sc = suitCounts(cards);
       out.gear = sc.gear;
       out.heroic = sc.heroic;
-      var cmd = cards.filter(function (c) {
-        return c.commander;
-      })[0];
-      var grows = cmd ? CS.selfGrows(cmd) : null;
+      var cmd = CS.teamOf(cards); // cycle 43
+      var grows = null;
+      (cmd && cmd.parts ? cmd.parts : cmd ? [cmd] : []).some(function (c) {
+        grows = CS.selfGrows(c);
+        if (grows && cmd.parts) out.grower = c.name;
+        return !!grows;
+      });
       if (grows) out.grows = grows;
     }
     return out;
@@ -2874,7 +3320,7 @@
     var route = profile && profile.route;
     var st = route && route.steer;
     if (!st || !traits || traits.land || (traits.commander)) return null;
-    var top = route.topType || null;
+    var top = route.topTypes || route.topType || null; // cycle 43
     var on = st.added.filter(function (k) {
       return servesPlan(k, traits, slim, top);
     })[0];
@@ -2922,7 +3368,10 @@
     if (r.voltron && g.gear && /\b(equipped|enchanted) creature gets \+([4-9]|\d\d)\/|\b(equipped|enchanted) creature (has|gains) [^.]*\bdouble strike\b/.test(bare)) return "makes your commander lethal";
     // cycle 32 (Archidekt: Cyberdrive Awakener, filed as a finisher 13 times): artifacts that become an army
     if (r.artifacts && /\beach noncreature artifact you control becomes\b|\bnoncreature artifacts you control (are|become) [^.]*\bcreatures?\b/.test(bare)) return "turns your artifacts into an army";
-    if ((r["go-wide"] || r.kindred || r.aggro || r.counters) && /\b(other )?(creatures|[a-z]+s) you control get \+(\d+|x)\/\+(\d+|x)\b/.test(bare)) return "pumps the team";
+    if ((r["go-wide"] || r.kindred || r.aggro || r.counters || r.pump) && /\b(other )?(creatures|[a-z]+s) you control get \+(\d+|x)\/\+(\d+|x)\b/.test(bare)) return "pumps the team";
+    // cycle 43 (Kudo + Elesh Norn): with every creature leveled, -N/-N to opponents' creatures wipes their board
+    var shrink = /\bcreatures your opponents control get -(\d+)\/-(\d+)\b/.exec(bare);
+    if (route.level && shrink && parseInt(shrink[2], 10) >= route.level.t) return "wipes opponents' creatures (yours stay bigger)";
     if (r.big && /\bcreature\b/.test(String(slim.frontType || slim.typeLine || "").toLowerCase()) && typeof slim.power === "number" && slim.power >= 6 && /\b(flying|trample)\b/.test(bare)) return "a huge flier or trampler";
     return null;
   };
@@ -3087,7 +3536,7 @@
       var suit = route.gear + " Equipment and Auras" + (route.heroic ? " and " + route.heroic + " spells that target it" : "");
       wins.unshift({ name: cmd.name, id: cmd.id, why: route.grows && !route.gear ? "attacking for commander damage (it " + route.grows + ")" : route.gear || route.heroic ? "attacking for commander damage, suited up by " + suit : "attacking for commander damage", commander: true });
     } else if (route && route.grows && cmd) {
-      wins.unshift({ name: cmd.name, id: cmd.id, why: "attacking for commander damage (it " + route.grows + ")", commander: true });
+      wins.unshift({ name: route.grower || cmd.name, id: cmd.id, why: "attacking for commander damage (it " + route.grows + ")", commander: true });
     }
     return {
       engine: engine,
@@ -3603,7 +4052,7 @@
       var kinNamed = cmdTypes.length ? namedTypes(c.text, profile.typeCount, true) : [];
       var kin = cmdTypes.some(function (t) {
         // a Dragon in a Dragon commander's deck is the plan; cycle 42: so is a card that finds or pays off that type (Ratcatcher)
-        return c.subtypes[t] || kinNamed.indexOf(t) !== -1;
+        return (c.subtypes[t] && c.granted !== t) || kinNamed.indexOf(t) !== -1 || (c.tokenTypes || {})[t] || /\bchangeling\b/.test(String(c.text || "")); // cycle 43
       });
       var planHit = CS.planMatch(c, slim, profile); // cycle 34: the plan the player picked
       var offPlan = !!(planHit && planHit.match === -1);
@@ -3640,8 +4089,9 @@
         if (!li.any && !produced && colorCount >= 2 && !li.utility && !widely) q -= 0.25;
         if (li.any || produced >= 2) q += 0.1;
         if (li.utility && fit >= 40) q += 0.15;
+        if (feeds && fit >= 40 && li.tapped === "always") q += 0.3; // cycle 43 (Undercity Sewers for Mirko)
         keepBase = { q: Math.max(0, Math.min(1, q)) };
-        if (li.tapped === "always") reasons.push(li.utility ? "Enters tapped every time (it does have another use)" : "Enters tapped every time");
+        if (li.tapped === "always" && !(feeds && fit >= 40)) reasons.push(li.utility ? "Enters tapped every time (it does have another use)" : "Enters tapped every time");
         if (!li.any && !produced && colorCount >= 2 && !li.utility && !widely) reasons.push("Makes only colorless mana in a " + colorCount + "-color deck");
       } else if (mdfc) {
         keepBase = { q: 0.7 };
@@ -3693,11 +4143,13 @@
       var staple = roles.length > 0 && str >= 70;
       var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (gc && gcCount > 3 ? 0.1 : 0);
       if (offPlan) reasons.push("Mostly for " + CS.PLAN_WORDS[planHit.kind] + ", which you said isn't the plan");
-      if (!c.land && fit < 40 && !roles.length && !payload && planJob === "win")
-        reasons.push("A finisher, though it ties in to little else here (tie-in " + fit + " of 100)");
-      else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
+      // cycle 43 (agent "sweep": Exsanguinate, Overrun, Approach of the Second Sun offered as cuts): a finisher ties in
+      // to little by nature, so that isn't a reason to cut it
+      if (!c.land && fit < 40 && !roles.length && !payload && planJob === "win") {
+        // no reason
+      } else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
         reasons.push("Suits up your commander, though it ties in to little else here (tie-in " + fit + " of 100)");
-      else if (!c.land && fit < 40 && !roles.length && !payload && !landBack)
+      else if (!c.land && fit < 40 && !roles.length && !payload && !landBack && !kin) // cycle 43: not the commander's own type
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
           (tiesToCommander(c) ? "Works with your commander but little else here" : "Works with almost nothing else in this deck") +
@@ -3710,7 +4162,7 @@
       }
       // cycle 19: not for a finisher or a piece that suits up the commander (its job is the plan, not the role)
       // (nor for an engine piece that ties in at or above the deck's average: Electro for Elsha)
-      if (!c.land && roles.length && !payload && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60))) {
+      if (!c.land && roles.length && !payload && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60)) && !kin) {
         if (isNew && CS.strength(slim, c).quality < 45) reasons.push("There are cheaper or better cards for its job (it's new, so few decks run it yet)");
         else if (!isNew && str < 30) reasons.push("There are stronger cards for its job (strength " + str + " of 100)");
       }
@@ -3781,6 +4233,7 @@
       // engine) that ties in less than the deck's average
       if (x.roles.length || x.engine || x.land) return false;
       if ((x.planJob === "win" || x.planJob === "voltron") && x.tie >= 50) return false; // cycle 18: a finisher that ties in (Assault Formation for walls)
+      if (x.planJob === "win") return false; // cycle 43: a finisher is cut only for a concrete reason
       // cycle 19 (Graduation Day): a card at or above the deck's average tie-in stays, however few decks run it
       if (syn && typeof syn.score === "number" && x.tie >= syn.score) return false;
       return x.cut >= 0.55;
@@ -4884,7 +5337,9 @@
    * `ideas`: CS.cutSuggestions result. `pool`: CS.cutCandidates worked out
    * WITHOUT the cuts, so cutting a card doesn't deal a new weak card in its
    * place (review Should 4). `o`: {cuts, kept (keep.kept), later (name keys
-   * sent to the back this visit, in order), extras}.
+   * sent to the back this visit, in order), extras, over}.
+   * Cycle 43: `over` (how many cards the deck is over 100): while it's over, every weak card is dealt, then the rest
+   * of the deck (role cards it's short on, staples, lands), weakest first, so cut mode can get it back to 100.
    * Returns [{id, name, kind: "idea" | "weak", reasons, stays, x}].
    */
   CS.cutDeal = function (ideas, pool, o) {
@@ -4903,22 +5358,36 @@
       if (cutKeys[k] || kept[k]) return;
       out.push({ id: x.id, name: x.name, kind: "idea", reasons: x.reasons || [], stays: CS.whyStay(x), x: x });
     });
+    var over = typeof o.over === "number" && o.over > 0;
+    var weakFirst = function (a, b) {
+      return b.cut - a.cut || (a.name < b.name ? -1 : 1);
+    };
     var extras = (pool || [])
       .filter(function (x) {
         return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
       })
-      .sort(function (a, b) {
-        return b.cut - a.cut || (a.name < b.name ? -1 : 1);
-      })
-      .slice(0, typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS);
-    extras.forEach(function (x) {
+      .sort(weakFirst)
+      .slice(0, typeof o.extras === "number" ? o.extras : over ? Infinity : CS.DEAL_EXTRAS);
+    if (over)
+      // cycle 43: still over 100, so the rest of the deck too, weakest first
+      extras = extras.concat(
+        (pool || [])
+          .filter(function (x) {
+            return !seen[CS.nameKey(x.name)] && extras.indexOf(x) === -1;
+          })
+          .sort(weakFirst),
+      );
+    extras.forEach(function (x, i) {
       var k = CS.nameKey(x.name);
-      if (cutKeys[k] || kept[k]) return;
+      if (cutKeys[k] || kept[k] || seen[k]) return;
+      seen[k] = true;
+      var deep = i >= (typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS); // cycle 43: dealt only to get back to 100
       out.push({
         id: x.id,
         name: x.name,
         kind: "weak",
-        reasons: x.reasons && x.reasons.length ? x.reasons : ["Tie-in " + x.tie + " and strength " + x.strength + ": among the lowest in the deck"],
+        deep: deep,
+        reasons: x.reasons && x.reasons.length ? x.reasons : [deep ? "Your deck is over 100, and this is the next weakest card (tie-in " + x.tie + ", strength " + x.strength + ")" : "Tie-in " + x.tie + " and strength " + x.strength + ": among the lowest in the deck"],
         stays: CS.whyStay(x),
         x: x,
       });
