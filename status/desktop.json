@@ -1,30 +1,8 @@
 {
  "machine": "desktop",
- "updated": 1796006141,
+ "updated": 1796006820,
  "workers": 4,
  "running": [
-  {
-   "job": "standing",
-   "batch": "nelly-0982",
-   "test": "nelly",
-   "opponents": [
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar12497316-sergeant-john-benton",
-    "nec-buckle-up"
-   ],
-   "started": 1796005824
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0982",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar8257183-phlage-titan-of-fire-s-fury",
-    "ar12497316-sergeant-john-benton",
-    "nec-buckle-up"
-   ],
-   "started": 1796005884
-  },
   {
    "job": "standing",
    "batch": "zurgo-0984",
@@ -38,125 +16,147 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0984",
-   "test": "zimone",
+   "batch": "tyvar-main-0984",
+   "test": "tyvar-main",
    "opponents": [
     "ar16139001-josh-lee-kwai-katara-the-fearless",
     "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
     "cmm-enduring-enchantments"
    ],
-   "started": 1796005991
+   "started": 1796006463
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0986",
+   "test": "zimone",
+   "opponents": [
+    "ar27936225-tsagan-raider-warlord",
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
+    "com-mirror-mastery"
+   ],
+   "started": 1796006679
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0986",
+   "test": "nelly",
+   "opponents": [
+    "ar27936225-tsagan-raider-warlord",
+    "ar15378147-josh-murphy-hamza-guardian-of-arashin",
+    "com-mirror-mastery"
+   ],
+   "started": 1796006789
   }
  ],
- "games_today": 2049,
+ "games_today": 2069,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0980",
-   "test": "zimone",
+   "batch": "nelly-0984",
+   "test": "nelly",
    "game": 1,
-   "winner": "zimone",
-   "turns": 39,
-   "t": 1796005884
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "turns": 36,
+   "t": 1796006623
   },
   {
    "job": "standing",
-   "batch": "zimone-0980",
-   "test": "zimone",
+   "batch": "nelly-0984",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
    "turns": 42,
-   "t": 1796005884
+   "t": 1796006623
   },
   {
    "job": "standing",
-   "batch": "zimone-0980",
-   "test": "zimone",
+   "batch": "nelly-0984",
+   "test": "nelly",
    "game": 3,
-   "winner": "o-ar8092178-neriv-crackling-vanguard",
-   "turns": 56,
-   "t": 1796005884
+   "winner": "nelly",
+   "turns": 43,
+   "t": 1796006623
   },
   {
    "job": "standing",
-   "batch": "zimone-0980",
-   "test": "zimone",
+   "batch": "nelly-0984",
+   "test": "nelly",
    "game": 4,
-   "winner": "zimone",
+   "winner": "nelly",
    "turns": 38,
-   "t": 1796005884
+   "t": 1796006623
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0978",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 38,
-   "t": 1796005942
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0978",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4749325-xolo-th-oden-king-of-rohan",
-   "turns": 47,
-   "t": 1796005942
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0978",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-sld-goblin-storm",
-   "turns": 50,
-   "t": 1796005942
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0978",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar16113205-anti-venom-horrifying-healer",
-   "turns": 57,
-   "t": 1796005942
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0982",
+   "batch": "zimone-0984",
    "test": "zimone",
    "game": 1,
-   "winner": "zimone",
-   "turns": 50,
-   "t": 1796005991
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "turns": 44,
+   "t": 1796006679
   },
   {
    "job": "standing",
-   "batch": "zimone-0982",
+   "batch": "zimone-0984",
    "test": "zimone",
    "game": 2,
-   "winner": "zimone",
-   "turns": 60,
-   "t": 1796005991
+   "winner": "o-ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
+   "turns": 59,
+   "t": 1796006679
   },
   {
    "job": "standing",
-   "batch": "zimone-0982",
+   "batch": "zimone-0984",
    "test": "zimone",
    "game": 3,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 53,
-   "t": 1796005991
+   "winner": "zimone",
+   "turns": 48,
+   "t": 1796006679
   },
   {
    "job": "standing",
-   "batch": "zimone-0982",
+   "batch": "zimone-0984",
    "test": "zimone",
    "game": 4,
-   "winner": "o-ar8257183-phlage-titan-of-fire-s-fury",
-   "turns": 72,
-   "t": 1796005991
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 30,
+   "t": 1796006679
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0986",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar27936225-tsagan-raider-warlord",
+   "turns": 26,
+   "t": 1796006789
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0986",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 34,
+   "t": 1796006789
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0986",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "zurgo",
+   "turns": 52,
+   "t": 1796006789
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0986",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-ar15378147-josh-murphy-hamza-guardian-of-arashin",
+   "turns": 51,
+   "t": 1796006789
   }
  ]
 }
