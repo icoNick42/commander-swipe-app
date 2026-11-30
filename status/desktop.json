@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1796004562,
+ "updated": 1796004780,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0976",
-   "test": "zimone",
-   "opponents": [
-    "ar13074677-cid-timeless-artificer",
-    "dsc-death-toll",
-    "ar14709448-the-command-zone-mister-negative"
-   ],
-   "started": 1796004210
-  }
- ],
- "games_today": 2001,
+ "running": [],
+ "games_today": 2005,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0972",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "tyvar-main",
-   "turns": 49,
-   "t": 1796004425
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0972",
-   "test": "tyvar-main",
-   "game": 2,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 49,
-   "t": 1796004425
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0972",
-   "test": "tyvar-main",
-   "game": 3,
-   "winner": "o-ar4541848-zur-the-enchanter",
-   "turns": 40,
-   "t": 1796004425
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0972",
-   "test": "tyvar-main",
-   "game": 4,
-   "winner": "o-ar6518487-adeline-resplendent-cathar",
-   "turns": 66,
-   "t": 1796004425
-  },
   {
    "job": "standing",
    "batch": "nelly-0976",
@@ -124,6 +76,42 @@
    "winner": "zurgo",
    "turns": 39,
    "t": 1796004562
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0976",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 52,
+   "t": 1796004780
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0976",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 57,
+   "t": 1796004780
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0976",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar14709448-the-command-zone-mister-negative",
+   "turns": 46,
+   "t": 1796004780
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0976",
+   "test": "zimone",
+   "game": 4,
+   "winner": "zimone",
+   "turns": 50,
+   "t": 1796004780
   }
  ]
 }
