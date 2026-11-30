@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1796001884,
+ "updated": 1796002547,
  "workers": 4,
- "running": [],
- "games_today": 1909,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "zimone-0968",
+   "test": "zimone",
+   "opponents": [
+    "ar13557489-zidane-tantalus-thief",
+    "nec-buckle-up",
+    "fic-scions-spellcraft"
+   ],
+   "started": 1796002378
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0968",
+   "test": "nelly",
+   "opponents": [
+    "ar13557489-zidane-tantalus-thief",
+    "nec-buckle-up",
+    "fic-scions-spellcraft"
+   ],
+   "started": 1796002422
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0968",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar13557489-zidane-tantalus-thief",
+    "nec-buckle-up",
+    "fic-scions-spellcraft"
+   ],
+   "started": 1796002480
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0970",
+   "test": "zurgo",
+   "opponents": [
+    "ar12497316-sergeant-john-benton",
+    "ar5444936-kynaios-and-tiro-of-meletis",
+    "ar14414826-hearthhull-the-worldseed"
+   ],
+   "started": 1796002516
+  }
+ ],
+ "games_today": 1933,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0964",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 36,
-   "t": 1796001784
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0964",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 54,
-   "t": 1796001784
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0964",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 42,
-   "t": 1796001784
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0964",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 48,
-   "t": 1796001784
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0964",
-   "test": "nelly",
-   "game": 1,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 34,
-   "t": 1796001856
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0964",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 49,
-   "t": 1796001856
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0964",
-   "test": "nelly",
-   "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 31,
-   "t": 1796001856
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0964",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 63,
-   "t": 1796001856
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0964",
+   "batch": "zimone-0966",
    "test": "zimone",
    "game": 1,
-   "winner": "o-ar14414826-hearthhull-the-worldseed",
-   "turns": 55,
-   "t": 1796001870
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0964",
-   "test": "zimone",
-   "game": 2,
-   "winner": "o-ar7179788-raphael-fiendish-savior",
-   "turns": 26,
-   "t": 1796001870
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0964",
-   "test": "zimone",
-   "game": 3,
-   "winner": "zimone",
-   "turns": 42,
-   "t": 1796001870
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0964",
-   "test": "zimone",
-   "game": 4,
-   "winner": "zimone",
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
    "turns": 59,
-   "t": 1796001870
+   "t": 1796002422
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0966",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 38,
+   "t": 1796002422
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0966",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-ar16382399-josh-murphy-kangee-sky-warden",
+   "turns": 42,
+   "t": 1796002422
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0966",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 65,
+   "t": 1796002422
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0968",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 37,
+   "t": 1796002480
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0968",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "zurgo",
+   "turns": 28,
+   "t": 1796002480
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0968",
+   "test": "zurgo",
+   "game": 3,
+   "winner": "o-ar13557489-zidane-tantalus-thief",
+   "turns": 32,
+   "t": 1796002480
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0968",
+   "test": "zurgo",
+   "game": 4,
+   "winner": "o-fic-scions-spellcraft",
+   "turns": 51,
+   "t": 1796002480
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0966",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 36,
+   "t": 1796002516
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0966",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 54,
+   "t": 1796002516
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0966",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 49,
+   "t": 1796002516
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0966",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar14414826-hearthhull-the-worldseed",
+   "turns": 52,
+   "t": 1796002516
   }
  ]
 }
