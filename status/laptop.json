@@ -1,6 +1,6 @@
 {
  "machine": "laptop",
- "updated": 1795996964,
+ "updated": 1795997599,
  "workers": 3,
  "running": [
   {
@@ -16,98 +16,29 @@
   },
   {
    "job": "standing",
-   "batch": "zimone-0637",
+   "batch": "zurgo-0639",
+   "test": "zurgo",
+   "opponents": [
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar7340540-riku-of-many-paths"
+   ],
+   "started": 1795997204
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0639",
    "test": "zimone",
    "opponents": [
-    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
-    "40k-the-ruinous-powers",
-    "ar8418780-gr-ma-saruman-s-footman"
+    "ar4811306-matt-morgan-edhr-the-council-of-four",
+    "ar3689944-joey-schultz-edh-vohar-vodalian-desecrator",
+    "ar7340540-riku-of-many-paths"
    ],
-   "started": 1795996387
+   "started": 1795997448
   }
  ],
- "games_today": 869,
+ "games_today": 877,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0635",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 48,
-   "rounds": 13,
-   "t": 1795996388
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0635",
-   "test": "nelly",
-   "game": 2,
-   "winner": "nelly",
-   "turns": 33,
-   "rounds": 9,
-   "t": 1795996388
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0635",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 42,
-   "rounds": 11,
-   "t": 1795996388
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0635",
-   "test": "nelly",
-   "game": 4,
-   "winner": "o-ar14875868-ragost-deft-gastronaut",
-   "turns": 34,
-   "rounds": 10,
-   "t": 1795996388
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0637",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 43,
-   "rounds": 12,
-   "t": 1795996702
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0637",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 50,
-   "rounds": 13,
-   "t": 1795996702
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0637",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "zurgo",
-   "turns": 40,
-   "rounds": 11,
-   "t": 1795996702
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0637",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
-   "turns": 58,
-   "rounds": 16,
-   "t": 1795996702
-  },
   {
    "job": "standing",
    "batch": "nelly-0637",
@@ -147,6 +78,86 @@
    "turns": 41,
    "rounds": 12,
    "t": 1795996966
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0637",
+   "test": "zimone",
+   "game": 1,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 36,
+   "rounds": 10,
+   "t": 1795997206
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0637",
+   "test": "zimone",
+   "game": 2,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 42,
+   "rounds": 12,
+   "t": 1795997206
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0637",
+   "test": "zimone",
+   "game": 3,
+   "winner": "o-40k-the-ruinous-powers",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795997206
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0637",
+   "test": "zimone",
+   "game": 4,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 47,
+   "rounds": 13,
+   "t": 1795997206
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0637",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 49,
+   "rounds": 14,
+   "t": 1795997450
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0637",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795997450
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0637",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795997450
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0637",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-ar8418780-gr-ma-saruman-s-footman",
+   "turns": 51,
+   "rounds": 15,
+   "t": 1795997450
   }
  ]
 }
