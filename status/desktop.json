@@ -1,117 +1,162 @@
 {
  "machine": "desktop",
- "updated": 1796007658,
+ "updated": 1796008343,
  "workers": 4,
- "running": [],
- "games_today": 2101,
+ "running": [
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0988",
+   "test": "tyvar-main",
+   "opponents": [
+    "ar19890385-hei-bai-forest-guardian",
+    "ar7717454-jimmy-wong-sam-loyal-attendant",
+    "eoc-world-shaper"
+   ],
+   "started": 1796007720
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0992",
+   "test": "zurgo",
+   "opponents": [
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
+   ],
+   "started": 1796008133
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0992",
+   "test": "zimone",
+   "opponents": [
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
+   ],
+   "started": 1796008157
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0992",
+   "test": "nelly",
+   "opponents": [
+    "ar3081449-marchesa-the-black-rose",
+    "ar13854904-the-wandering-minstrel",
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth"
+   ],
+   "started": 1796008253
+  }
+ ],
+ "games_today": 2117,
  "recent": [
   {
    "job": "standing",
-   "batch": "zimone-0988",
-   "test": "zimone",
+   "batch": "nelly-0990",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar19890385-hei-bai-forest-guardian",
-   "turns": 36,
-   "t": 1796007362
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 42,
+   "t": 1796008133
   },
   {
    "job": "standing",
-   "batch": "zimone-0988",
-   "test": "zimone",
+   "batch": "nelly-0990",
+   "test": "nelly",
    "game": 2,
-   "winner": "o-eoc-world-shaper",
+   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "turns": 41,
+   "t": 1796008133
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0990",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 41,
+   "t": 1796008133
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0990",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-ar12003910-kambal-profiteering-mayor",
    "turns": 44,
-   "t": 1796007362
+   "t": 1796008133
   },
   {
    "job": "standing",
-   "batch": "zimone-0988",
-   "test": "zimone",
-   "game": 3,
-   "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
-   "turns": 57,
-   "t": 1796007362
-  },
-  {
-   "job": "standing",
-   "batch": "zimone-0988",
-   "test": "zimone",
-   "game": 4,
-   "winner": "o-eoc-world-shaper",
-   "turns": 49,
-   "t": 1796007362
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0988",
+   "batch": "zurgo-0990",
    "test": "zurgo",
    "game": 1,
-   "winner": "zurgo",
-   "turns": 49,
-   "t": 1796007402
+   "winner": "o-ar3997-dana-roach-edhre-isperia-supreme-judge",
+   "turns": 59,
+   "t": 1796008157
   },
   {
    "job": "standing",
-   "batch": "zurgo-0988",
+   "batch": "zurgo-0990",
    "test": "zurgo",
    "game": 2,
-   "winner": "zurgo",
-   "turns": 35,
-   "t": 1796007402
+   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "turns": 40,
+   "t": 1796008157
   },
   {
    "job": "standing",
-   "batch": "zurgo-0988",
+   "batch": "zurgo-0990",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-eoc-world-shaper",
-   "turns": 54,
-   "t": 1796007402
+   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "turns": 37,
+   "t": 1796008157
   },
   {
    "job": "standing",
-   "batch": "zurgo-0988",
+   "batch": "zurgo-0990",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
-   "turns": 35,
-   "t": 1796007402
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 36,
+   "t": 1796008157
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0984",
+   "batch": "tyvar-main-0990",
    "test": "tyvar-main",
    "game": 1,
-   "winner": "o-cmm-enduring-enchantments",
-   "turns": 54,
-   "t": 1796007650
+   "winner": "o-ar3997-dana-roach-edhre-isperia-supreme-judge",
+   "turns": 52,
+   "t": 1796008253
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0984",
+   "batch": "tyvar-main-0990",
    "test": "tyvar-main",
    "game": 2,
-   "winner": "o-cmm-enduring-enchantments",
-   "turns": 53,
-   "t": 1796007650
+   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "turns": 38,
+   "t": 1796008253
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0984",
+   "batch": "tyvar-main-0990",
    "test": "tyvar-main",
    "game": 3,
-   "winner": "o-cmm-enduring-enchantments",
-   "turns": 62,
-   "t": 1796007650
+   "winner": "o-ar6384788-feather-the-redeemed",
+   "turns": 47,
+   "t": 1796008253
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0984",
+   "batch": "tyvar-main-0990",
    "test": "tyvar-main",
    "game": 4,
-   "winner": "o-cmm-enduring-enchantments",
-   "turns": 35,
-   "t": 1796007650
+   "winner": "o-ar12003910-kambal-profiteering-mayor",
+   "turns": 34,
+   "t": 1796008253
   }
  ]
 }
