@@ -1,30 +1,8 @@
 {
  "machine": "laptop",
- "updated": 1795996322,
+ "updated": 1795996964,
  "workers": 3,
  "running": [
-  {
-   "job": "standing",
-   "batch": "zimone-0635",
-   "test": "zimone",
-   "opponents": [
-    "ar14875868-ragost-deft-gastronaut",
-    "sld-goblin-storm",
-    "otc-grand-larceny"
-   ],
-   "started": 1795995542
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0635",
-   "test": "nelly",
-   "opponents": [
-    "ar14875868-ragost-deft-gastronaut",
-    "sld-goblin-storm",
-    "otc-grand-larceny"
-   ],
-   "started": 1795996073
-  },
   {
    "job": "standing",
    "batch": "tyvar-main-0635",
@@ -35,129 +13,140 @@
     "otc-grand-larceny"
    ],
    "started": 1795996231
+  },
+  {
+   "job": "standing",
+   "batch": "zimone-0637",
+   "test": "zimone",
+   "opponents": [
+    "ar4664054-ladee-danger-meren-of-clan-nel-toth",
+    "40k-the-ruinous-powers",
+    "ar8418780-gr-ma-saruman-s-footman"
+   ],
+   "started": 1795996387
   }
  ],
- "games_today": 853,
+ "games_today": 869,
  "recent": [
   {
    "job": "standing",
-   "batch": "zurgo-0633",
-   "test": "zurgo",
+   "batch": "nelly-0635",
+   "test": "nelly",
    "game": 1,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 45,
-   "rounds": 13,
-   "t": 1795995544
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0633",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 41,
-   "rounds": 11,
-   "t": 1795995544
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0633",
-   "test": "zurgo",
-   "game": 3,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
+   "winner": "nelly",
    "turns": 48,
    "rounds": 13,
-   "t": 1795995544
+   "t": 1795996388
   },
   {
    "job": "standing",
-   "batch": "zurgo-0633",
-   "test": "zurgo",
-   "game": 4,
-   "winner": "zurgo",
-   "turns": 69,
-   "rounds": 21,
-   "t": 1795995544
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0633",
-   "test": "tyvar-main",
-   "game": 1,
-   "winner": "o-ar4753440-anje-falkenrath",
-   "turns": 65,
-   "rounds": 21,
-   "t": 1795996074
-  },
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0633",
-   "test": "tyvar-main",
+   "batch": "nelly-0635",
+   "test": "nelly",
    "game": 2,
-   "winner": "tyvar-main",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795996074
+   "winner": "nelly",
+   "turns": 33,
+   "rounds": 9,
+   "t": 1795996388
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0633",
-   "test": "tyvar-main",
+   "batch": "nelly-0635",
+   "test": "nelly",
    "game": 3,
-   "winner": "tyvar-main",
-   "turns": 57,
-   "rounds": 16,
-   "t": 1795996074
+   "winner": "nelly",
+   "turns": 42,
+   "rounds": 11,
+   "t": 1795996388
   },
   {
    "job": "standing",
-   "batch": "tyvar-main-0633",
-   "test": "tyvar-main",
+   "batch": "nelly-0635",
+   "test": "nelly",
    "game": 4,
-   "winner": "o-ar5280232-jimmy-wong-brenard-ginger-sculptor",
-   "turns": 73,
-   "rounds": 21,
-   "t": 1795996074
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0635",
-   "test": "zurgo",
-   "game": 1,
-   "winner": "o-otc-grand-larceny",
-   "turns": 51,
-   "rounds": 15,
-   "t": 1795996232
-  },
-  {
-   "job": "standing",
-   "batch": "zurgo-0635",
-   "test": "zurgo",
-   "game": 2,
-   "winner": "zurgo",
-   "turns": 36,
+   "winner": "o-ar14875868-ragost-deft-gastronaut",
+   "turns": 34,
    "rounds": 10,
-   "t": 1795996232
+   "t": 1795996388
   },
   {
    "job": "standing",
-   "batch": "zurgo-0635",
+   "batch": "zurgo-0637",
+   "test": "zurgo",
+   "game": 1,
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 43,
+   "rounds": 12,
+   "t": 1795996702
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0637",
+   "test": "zurgo",
+   "game": 2,
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 50,
+   "rounds": 13,
+   "t": 1795996702
+  },
+  {
+   "job": "standing",
+   "batch": "zurgo-0637",
    "test": "zurgo",
    "game": 3,
-   "winner": "o-otc-grand-larceny",
-   "turns": 64,
-   "rounds": 17,
-   "t": 1795996232
+   "winner": "zurgo",
+   "turns": 40,
+   "rounds": 11,
+   "t": 1795996702
   },
   {
    "job": "standing",
-   "batch": "zurgo-0635",
+   "batch": "zurgo-0637",
    "test": "zurgo",
    "game": 4,
-   "winner": "o-otc-grand-larceny",
-   "turns": 53,
-   "rounds": 17,
-   "t": 1795996232
+   "winner": "o-ar4664054-ladee-danger-meren-of-clan-nel-toth",
+   "turns": 58,
+   "rounds": 16,
+   "t": 1795996702
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0637",
+   "test": "nelly",
+   "game": 1,
+   "winner": "nelly",
+   "turns": 35,
+   "rounds": 10,
+   "t": 1795996966
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0637",
+   "test": "nelly",
+   "game": 2,
+   "winner": "nelly",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795996966
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0637",
+   "test": "nelly",
+   "game": 3,
+   "winner": "o-40k-the-ruinous-powers",
+   "turns": 44,
+   "rounds": 12,
+   "t": 1795996966
+  },
+  {
+   "job": "standing",
+   "batch": "nelly-0637",
+   "test": "nelly",
+   "game": 4,
+   "winner": "o-40k-the-ruinous-powers",
+   "turns": 41,
+   "rounds": 12,
+   "t": 1795996966
   }
  ]
 }
