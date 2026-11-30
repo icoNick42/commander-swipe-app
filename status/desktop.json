@@ -1,58 +1,10 @@
 {
  "machine": "desktop",
- "updated": 1796007493,
+ "updated": 1796007653,
  "workers": 4,
- "running": [
-  {
-   "job": "standing",
-   "batch": "tyvar-main-0984",
-   "test": "tyvar-main",
-   "opponents": [
-    "ar16139001-josh-lee-kwai-katara-the-fearless",
-    "ar4811209-matt-morgan-edhr-aragorn-king-of-gondor",
-    "cmm-enduring-enchantments"
-   ],
-   "started": 1796006463
-  }
- ],
- "games_today": 2097,
+ "running": [],
+ "games_today": 2101,
  "recent": [
-  {
-   "job": "standing",
-   "batch": "nelly-0988",
-   "test": "nelly",
-   "game": 1,
-   "winner": "nelly",
-   "turns": 35,
-   "t": 1796007216
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0988",
-   "test": "nelly",
-   "game": 2,
-   "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
-   "turns": 61,
-   "t": 1796007216
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0988",
-   "test": "nelly",
-   "game": 3,
-   "winner": "nelly",
-   "turns": 28,
-   "t": 1796007216
-  },
-  {
-   "job": "standing",
-   "batch": "nelly-0988",
-   "test": "nelly",
-   "game": 4,
-   "winner": "nelly",
-   "turns": 45,
-   "t": 1796007216
-  },
   {
    "job": "standing",
    "batch": "zimone-0988",
@@ -124,6 +76,42 @@
    "winner": "o-ar7717454-jimmy-wong-sam-loyal-attendant",
    "turns": 35,
    "t": 1796007402
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0984",
+   "test": "tyvar-main",
+   "game": 1,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 54,
+   "t": 1796007650
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0984",
+   "test": "tyvar-main",
+   "game": 2,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 53,
+   "t": 1796007650
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0984",
+   "test": "tyvar-main",
+   "game": 3,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 62,
+   "t": 1796007650
+  },
+  {
+   "job": "standing",
+   "batch": "tyvar-main-0984",
+   "test": "tyvar-main",
+   "game": 4,
+   "winner": "o-cmm-enduring-enchantments",
+   "turns": 35,
+   "t": 1796007650
   }
  ]
 }
