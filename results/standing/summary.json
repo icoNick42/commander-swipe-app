@@ -1,7 +1,7 @@
 {
  "job": "standing",
  "note": "Always-on background job: Nick's decks vs. the rotation, the creators' decks and gauntlets A and B (inside the default power window), with one of Nick's picks at every table once he has any, whenever there's nothing else to run. Builds up per-card data; report refreshed every 6 hours. Add a deck by putting its Moxfield export in decks/nick/<name>.txt and its label here.",
- "made": "2026-11-30 21:20",
+ "made": "2026-12-01 03:25",
  "batches_in": 3663,
  "batches_total": 4000,
  "decks": {
