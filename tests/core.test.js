@@ -1777,9 +1777,19 @@ test("cycle 10: cut ideas", () => {
   // over three Game Changers: bracket 4
   // cycle 23: Zimone's rocks are no longer spare ramp (a lands deck makes lots of mana), so mark a card that is a cut idea
   const firstIdea = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {})[0];
-  const gcSlims = zimoneSlims.map((s, i) => ((i > 0 && i < 5) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
+  // cycle 44 (tester run): only at exactly 4 does cutting one bring the deck to bracket 3, so only then is it a reason
+  assert.equal(zimoneSlims.filter((s) => s.gameChanger).length, 3, "Zimone's list has 3 Game Changers");
+  assert.ok(!firstIdea.reasons.some((r) => /^Game Changer/.test(r)), "the first idea isn't a Game Changer yet");
+  const gcSlims = zimoneSlims.map((s) => (s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const gcIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, gcSlims, {});
-  assert.ok(gcIdeas.some((i) => i.reasons.some((r) => /^Game Changer: the deck has \d+ \(over 3 means bracket 4\)$/.test(r))));
+  assert.ok(gcIdeas.some((i) => i.reasons.some((r) => /^Game Changer: the deck has 4 \(over 3 means bracket 4\)$/.test(r))));
+  // with more, one cut can't change the bracket: a note only
+  const gcMany = zimoneSlims.map((s, i) => ((i > 0 && i < 5) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
+  const manyCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcMany, {});
+  assert.ok(manyCands.some((i) => i.reasons.some((r) => /^Game Changer: the deck has \d+ \(bracket 4 even without this one\)$/.test(r))));
+  assert.ok(!manyCands.some((i) => i.reasons.some((r) => /over 3 means/.test(r))));
+  const manyIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, gcMany, {});
+  manyIdeas.forEach((i) => assert.ok(!/^Game Changer/.test(i.reasons[0]), i.name + ": a Game Changer count isn't the lead reason"));
   // a role card a little over the usual count isn't a surplus; a strong-fit one isn't cut for it
   const zIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {});
   assert.ok(!zIdeas.some((i) => /^Removal: 9/.test(i.reasons.join(" "))), "9 removal (8 typical) isn't a surplus");
@@ -3886,4 +3896,173 @@ test("cycle 43: Kudo levels the table, so the deck wins by pumping its own team"
   assert.ok(k.profile.cards.find((c) => c.name === "Tocasia's Welcome").wants.bodies);
   // the counters it adds grow creatures past the level
   assert.ok(k.profile.cards.find((c) => c.name === "Dancing from Dark to Dawn").gives.pump);
+});
+
+// ---- cycle 44: the tester run (seven helper agents, each with a deck it knows well) ----
+const C44 = JSON.parse(read("scryfall_2026-12-01_c44.json"));
+const s44 = (n) => CS.slimCard(C44.cards[n] || Object.values(C44.decks).flatMap((d) => d.cards).find((c) => c.name === n));
+function c44deck(key) {
+  const d = C44.decks[key];
+  const parsed = CS.parseExport(d.export);
+  const slims = CS.deckSlimsFrom(CS.matchCollection(parsed.cards, d.cards));
+  const profile = CS.deckProfile(slims, d.commanders.length > 1 ? d.commanders : d.commanders[0], null);
+  const syn = CS.deckSynergy(profile, slims);
+  const opts = (extra) => Object.assign({ deckCards: parsed.cards, protect: {}, cuts: {}, edhrec: null }, extra || {});
+  const ideas = (extra) => CS.cutSuggestions(profile, syn, slims, opts(extra)).map((x) => x.name);
+  return { d, parsed, slims, profile, syn, opts, ideas };
+}
+const roles44 = (n) => Object.keys(CS.cardTraits(s44(n)).roles);
+
+test("cycle 44: role patterns (bite, fight, divided damage, lockdown Auras, investigate, an opponent's draw, lands, Scapeshift)", () => {
+  ["Ram Through", "Rabid Bite", "Electrolyze", "Pacifism", "Fire // Ice"].forEach((n) => assert.ok(roles44(n).includes("removal"), n + " is removal"));
+  assert.ok(roles44("Tireless Tracker").includes("draw"), "investigate is card draw");
+  assert.ok(roles44("Harrow").includes("ramp"), "Harrow still ramps");
+  CS.setCardTags(TAGS20);
+  try {
+    assert.ok(!roles44("Smothering Tithe").includes("draw"), "an opponent's draw isn't yours");
+    ["Ghost Quarter", "Strip Mine"].forEach((n) => assert.ok(!roles44(n).includes("removal"), n + ": a land isn't counted as removal"));
+    assert.ok(!roles44("Scapeshift").includes("ramp"), "Scapeshift swaps lands, it doesn't ramp");
+    assert.ok(roles44("Darksteel Mutation").includes("removal"), "the tags still read a removal Aura");
+  } finally {
+    CS.setCardTags(null);
+  }
+  // an Aura that shuts a creature down is removal, not gear; Rancor is still gear
+  ["Pacifism", "Darksteel Mutation"].forEach((n) => assert.ok(!CS.cardTraits(s44(n)).gives.gear, n + " isn't gear"));
+  assert.ok(CS.cardTraits(s44("Rancor")).gives.gear);
+});
+
+test("cycle 44: role targets from the commander's EDHREC decks", () => {
+  // a made-up commander page: 50 nonland cards, each in half the decks; 10 draw, 10 removal, 30 ramp
+  const map = {};
+  const info = {};
+  for (let i = 0; i < 50; i++) {
+    const base = s44(i < 10 ? "Tireless Tracker" : i < 20 ? "Lightning Bolt" : "Sol Ring");
+    const id = "c44-target-" + i;
+    info[id] = Object.assign({}, base, { id: id });
+    map[id] = { id: id, name: base.name, inclusion: 0.5 };
+  }
+  // 25 cards' worth over 62 nonland slots: scaled up, at most 2x
+  const t = CS.edhrecRoleTargets(map, info, { lands: 37 });
+  assert.equal(t.draw, 10);
+  assert.equal(t.removal, 10);
+  assert.equal(t.ramp, 30);
+  assert.equal(t.wipes, 1, "never below 1");
+  // too thin a page keeps the fixed targets
+  const thin = {};
+  Object.keys(map).slice(0, 30).forEach((id) => (thin[id] = map[id]));
+  assert.equal(CS.edhrecRoleTargets(thin, info, {}), null);
+  // a profile uses them when set, the rule of thumb when not
+  const v = c44deck("veyran");
+  assert.equal(CS.roleTarget(v.profile, "draw"), 10);
+  const before = v.ideas();
+  const surplusDraw = (ideas) => CS.cutSuggestions(v.profile, v.syn, v.slims, v.opts()).filter((x) => x.reasons.some((r) => /^More card draw than the deck needs/.test(r)));
+  assert.ok(surplusDraw().length > 0, "18 draw cards against the rule of thumb of 10");
+  v.profile.roleTargets = { ramp: 13, draw: 17, removal: 11, wipes: 2, tutors: 1, protection: 4 };
+  assert.equal(CS.roleTarget(v.profile, "draw"), 17);
+  assert.equal(surplusDraw().length, 0, "Veyran's decks run about 17");
+  const said = CS.cutSuggestions(v.profile, v.syn, v.slims, v.opts()).flatMap((x) => x.reasons).filter((r) => /than the deck needs/.test(r));
+  said.forEach((r) => assert.ok(/decks with this commander run about/.test(r), r));
+  assert.ok(before.length > 0);
+  const sum = CS.deckSummary(60, { draw: 3 }, null, null, null, { draw: 17 });
+  assert.ok(sum.some((x) => /^Decks with this commander run about .*\b17 card draw\b/.test(x.why || "")), JSON.stringify(sum));
+});
+
+test("cycle 44: free spells count, Game Changers past 4 are a note, a fast combo deck keeps its cheap cards", () => {
+  const k = c44deck("kraum");
+  assert.equal(k.profile.route.kind, "combo");
+  assert.ok(k.profile.route.power.free >= 5, "Force of Will, Fierce Guardianship...: " + JSON.stringify(k.profile.route.power));
+  const pool = CS.cutCandidates(k.profile, k.syn, k.slims, k.opts());
+  assert.ok(!pool.some((x) => x.reasons.some((r) => /over 3 means/.test(r))), "with 20+ Game Changers one cut can't change the bracket");
+  const ideas = k.ideas();
+  ["Thassa's Oracle", "Demonic Consultation", "Tainted Pact", "Grim Monolith", "Brain Freeze", "Underworld Breach", "Necropotence", "Wheel of Fortune", "Snuff Out"].forEach((n) =>
+    assert.ok(!ideas.includes(n), n + " isn't a cut idea"),
+  );
+});
+
+test("cycle 44: plan misreads (planeswalker ultimates, land recursion, the enchantress Voltron shortcut, spell support, graveyard hate)", () => {
+  const lw = CS.cardTraits(s44("Lord Windgrace"));
+  assert.ok(!lw.wants.deaths, "returning land cards isn't a death payoff");
+  assert.ok(!lw.gives.bodies && !lw.gives.fodder, "its -11 (six Cat tokens) isn't what it does");
+  const full = Object.assign({}, s44("Lord Windgrace"), { loyalty: null });
+  assert.ok(CS.cardTraits(full).gives.fodder, "without its starting loyalty the ultimate still reads");
+  assert.ok(!CS.cardTraits(s44("Splendid Reclamation")).wants.deaths, "returning lands isn't a death payoff");
+  assert.ok(CS.cardTraits(s44("Reassembling Skeleton")).wants.deaths, "a creature that returns itself still is");
+  const sy = c44deck("sythis");
+  assert.notEqual(sy.profile.route.kind, "voltron");
+  assert.ok(!/Voltron/.test(CS.planShort(sy.profile.route)), CS.planShort(sy.profile.route));
+  ["Dualcaster Mage", "Archaeomancer", "Goblin Electromancer"].forEach((n) => assert.ok(CS.cardTraits(s44(n)).wants.spells, n + " is the spells plan"));
+  assert.ok(!CS.cardTraits(s44("Secrets of the Dead")).wants.spells, "casting from the graveyard isn't an instants and sorceries payoff");
+  assert.ok(!CS.cardTraits(s44("Scavenging Ooze")).wants.graveyard, "exiling cards from a graveyard isn't using yours");
+  assert.ok(CS.cardTraits(s44("Fact or Fiction")).gives.graveyard, "the other pile goes to your graveyard");
+  assert.ok(CS.cardTraits(s44("Realms Uncharted")).gives.landyard, "the rest of its lands go to your graveyard");
+  // a lands deck's land ramp and utility lands aren't cut ideas
+  const w = c44deck("windgrace");
+  const wi = w.ideas();
+  ["Burgeoning", "Oracle of Mul Daya", "Strip Mine", "Ghost Quarter", "Field of the Dead", "Three Visits", "Nature's Lore"].forEach((n) => assert.ok(!wi.includes(n), n + " isn't a cut idea"));
+  assert.ok(CS.cardTraits(s44("Field of the Dead")).wants.landfall, "\"~ or another land you control enters\" pays off landfall");
+  // "Wins with" says when there are more finishers than the three it names
+  const wins = CS.gamePlanLines(w.syn.game, 0).filter((l) => /^Wins with/.test(l));
+  assert.ok(wins.length && /, and \d+ more\.$/.test(wins[0]), JSON.stringify(wins));
+  // a commander that plays from its graveyard: a sacrifice outlet fills it (Muldrotha)
+  const mk44 = (name, type, text, colors) =>
+    CS.slimCard({ id: "c44-" + name, name: name, type_line: type, oracle_text: text, cmc: 2, mana_cost: "{1}{G}", color_identity: colors || ["G"] });
+  const mul = [s44("Muldrotha, the Gravetide"), s44("Viscera Seer")].concat(Array.from({ length: 20 }, (_, i) => mk44("Bear " + i, "Creature \u2014 Bear", "Trample.")));
+  const mp = CS.deckProfile(mul, "Muldrotha, the Gravetide", null);
+  const seer = CS.cutCandidates(mp, CS.deckSynergy(mp, mul), mul, { protect: {}, cuts: {}, edhrec: null }).find((x) => x.name === "Viscera Seer");
+  assert.ok(seer && seer.engine, "Viscera Seer feeds Muldrotha's graveyard");
+  // a lord for the deck's main type is worth more than a member
+  const gobs = [mk44("Goblin Boss", "Legendary Creature \u2014 Goblin", "{T}: Create a 1/1 red Goblin creature token.", ["R"])].concat(
+    Array.from({ length: 12 }, (_, i) => mk44("Gob " + i, "Creature \u2014 Goblin", "Haste.", ["R"])),
+  );
+  const gp = CS.deckProfile(gobs, "Goblin Boss", null);
+  assert.ok(CS.fitScore(s44("Goblin King"), gp).score >= CS.fitScore(s44("Goblin Sledder"), gp).score + 10);
+  // the short-on line names the commander's own count
+  const vp = c44deck("veyran").profile;
+  vp.roleTargets = { ramp: 13, draw: 40, removal: 11, wipes: 2, tutors: 1, protection: 4 };
+  const why = CS.fitScore(s44("Tireless Tracker"), vp).reasons.join(" | ");
+  assert.ok(/about 40 is typical/.test(why), why);
+  // the front face decides a land; a split card is as strong as its better half
+  assert.equal(CS.cardTraits(s44("Primal Amulet // Primal Wellspring")).land, false);
+  assert.ok(CS.strength(s44("Fire // Ice")).score >= 35, String(CS.strength(s44("Fire // Ice")).score));
+});
+
+test("cycle 44: off-color jobs, pooled combos, and cut mode's weakest others", () => {
+  const off = (n, colors) => CS.offColorJob(C44.cards[n], colors);
+  assert.ok(off("Jet Medallion", ["U", "R"]));
+  assert.equal(off("Sapphire Medallion", ["U", "R"]), null);
+  assert.ok(off("Farseek", ["G"]), "Farseek can't find a Forest");
+  assert.equal(off("Farseek", ["G", "U"]), null);
+  assert.ok(off("Windswept Heath", ["U", "R"]));
+  assert.equal(off("Windswept Heath", ["G"]), null);
+  assert.equal(off("Prismatic Vista", ["U"]), null);
+  assert.ok(off("Urborg, Tomb of Yawgmoth", ["G"]));
+  assert.equal(off("Urborg, Tomb of Yawgmoth", ["B"]), null);
+  assert.equal(off("Sol Ring", []), null);
+  // the pooled lists find combos already whole in a deck whose commander has none of its own
+  const pool = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "combos", "_pool.json"), "utf8"));
+  const v = c44deck("veyran");
+  const names = {};
+  v.slims.forEach((s) => (names[CS.nameKey(s.name)] = true));
+  const file = CS.withPooledCombos(null, pool, names, ["U", "R"]);
+  const dc = CS.deckCombos(file, names, ["U", "R"]);
+  const has = (a, b) => dc.inDeck.some((c) => c.cards.includes(a) && c.cards.includes(b));
+  assert.ok(has("Dualcaster Mage", "Twinflame") && has("Isochron Scepter", "Dramatic Reversal"), dc.inDeck.map((c) => c.cards.join(" + ")).join("; "));
+  assert.equal(CS.withPooledCombos(null, pool, {}, ["U"]), null, "nothing whole, no list");
+  file.combos.forEach((c) => assert.ok(Array.isArray(c.needs) && Array.isArray(c.commanderOnly) && Array.isArray(c.produces) && typeof c.note === "string", "a pooled combo has every field the page reads"));
+  const own = { v: 1, made: "x", combos: [dc.inDeck[0]] };
+  assert.equal(CS.withPooledCombos(own, pool, names, ["U", "R"]).combos.filter((c) => c.id === dc.inDeck[0].id).length, 1, "no combo twice");
+  const protect = {};
+  dc.inDeck.forEach((c) => c.cards.forEach((n) => (protect[CS.nameKey(n)] = true)));
+  const vi = v.ideas({ protect });
+  ["Dualcaster Mage", "Twinflame", "Isochron Scepter", "Dramatic Reversal"].forEach((n) => assert.ok(!vi.includes(n), n + " is a combo piece"));
+  // cut mode's weakest others: never a card the deck clearly wants, an engine piece or a finisher
+  ["veyran", "windgrace", "sythis", "kraum"].forEach((key) => {
+    const k = c44deck(key);
+    const ideas = CS.cutSuggestions(k.profile, k.syn, k.slims, k.opts());
+    const deal = CS.cutDeal(ideas, CS.cutCandidates(k.profile, k.syn, k.slims, k.opts()), {});
+    deal.filter((d) => d.kind === "weak" && !d.deep).forEach((d) => {
+      const x = d.x || d;
+      assert.ok(!(x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win"), key + ": " + d.name + " isn't one of the weakest");
+    });
+  });
 });

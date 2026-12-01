@@ -225,10 +225,21 @@
       // cycle 19: for big bodies (Kozilek), keyword donors (Rayami) and new cards (Graduation Day)
       power: /^\d+$/.test(String(sc.power != null ? sc.power : f.power)) ? parseInt(sc.power != null ? sc.power : f.power, 10) : null,
       toughness: /^\d+$/.test(String(sc.toughness != null ? sc.toughness : f.toughness)) ? parseInt(sc.toughness != null ? sc.toughness : f.toughness, 10) : null, // cycle 43
+      loyalty: /^\d+$/.test(String(sc.loyalty != null ? sc.loyalty : f.loyalty)) ? parseInt(sc.loyalty != null ? sc.loyalty : f.loyalty, 10) : null, // cycle 44: a planeswalker's starting loyalty
       keywords: (sc.keywords || []).map(function (k) {
         return String(k).toLowerCase();
       }),
       released: sc.reprint ? null : sc.released_at || null, // a reprint's date isn't the card's first printing
+      // cycle 44 (tester run: Fire // Ice scored as a 4-mana card): a split card is cast one half at a time
+      faces: (sc.layout === "split" || sc.layout === "aftermath") && Array.isArray(sc.card_faces) ? sc.card_faces.map(function (x) {
+        var cost = x.mana_cost || "";
+        var mv = (cost.match(/\{[^}]+\}/g) || []).reduce(function (a, p) {
+          var v = p.slice(1, -1);
+          return a + (/^\d+$/.test(v) ? parseInt(v, 10) : v === "X" ? 0 : 1);
+        }, 0);
+        return { id: sc.id + ":" + x.name, name: x.name, typeLine: x.type_line || "", frontType: x.type_line || "", oracle: x.oracle_text || "", text: x.oracle_text || "",
+          manaCost: cost, cmc: mv, colorIdentity: sc.color_identity || [], edhrecRank: sc.edhrec_rank != null ? sc.edhrec_rank : null, gameChanger: sc.game_changer === true, keywords: [] };
+      }) : null,
     };
   };
 
@@ -896,6 +907,45 @@
     return slug ? "combos/" + slug + ".json" : null;
   };
 
+  /** Cycle 44: every commander's combo list pooled (a slug never starts with "_"). */
+  CS.COMBO_POOL_URL = "combos/_pool.json";
+
+  /**
+   * Cycle 44 (tester run: "Combos: 0" while a Veyran deck held Dualcaster Mage + Twinflame, and Twinflame was dealt as
+   * a cut): the combos from every commander's list (combos/_pool.json) that are already whole in the deck join the
+   * commander's own list, so their pieces are protected and listed, even for a commander with no list of its own.
+   * Only whole ones with no extra requirement: what's a card away still comes from the commander's own list.
+   * Returns a combo file for CS.deckCombos, or null when there's nothing.
+   */
+  CS.withPooledCombos = function (own, pool, deckNames, colorIdentity) {
+    var ownOk = !!(own && own.v === 1 && Array.isArray(own.combos));
+    var seen = {};
+    if (ownOk)
+      own.combos.forEach(function (c) {
+        if (c && c.id) seen[c.id] = true;
+      });
+    var names = deckNames || {};
+    var extra =
+      pool && pool.v === 1 && Array.isArray(pool.combos)
+        ? pool.combos.filter(function (c) {
+            return (
+              c && Array.isArray(c.cards) && c.cards.length && !(c.id && seen[c.id]) && !(c.needs && c.needs.length) &&
+              CS.identityFits(c.identity, colorIdentity) &&
+              c.cards.every(function (n) {
+                return names[CS.nameKey(n)] === true;
+              })
+            );
+          })
+        : [];
+    if (!ownOk && !extra.length) return null;
+    var base = ownOk ? own : { v: 1, made: (pool && pool.made) || "", pooled: true, combos: [] };
+    // the pool leaves out empty fields to stay small; the page reads them, so they come back here
+    extra = extra.map(function (c) {
+      return Object.assign({ produces: [], needs: [], commanderOnly: [], note: "", popularity: 0 }, c);
+    });
+    return Object.assign({}, base, { combos: base.combos.concat(extra) });
+  };
+
   /** A combo's page on Commander Spellbook. */
   CS.comboLink = function (id) {
     return "https://commanderspellbook.com/combo/" + encodeURIComponent(id) + "/";
@@ -1138,6 +1188,12 @@
     names.forEach(function (n) {
       t = t.split(n).join("~");
     });
+    // cycle 44 (tester run: Lord Windgrace read as tokens and sacrifice from its -11): a planeswalker's ultimate (a
+    // minus more than its starting loyalty + 3) rarely happens, so it isn't what the card does
+    if (slim && typeof slim.loyalty === "number")
+      t = t.replace(/(^|\n)-(\d+): [^\n]*/g, function (m, a, n) {
+        return +n > slim.loyalty + 3 ? a : m;
+      });
     // cycle 43 (agent "pairs": Partner with's reminder, "when this creature enters, ...", read as an enter trigger):
     // a pairing line with its reminder text is a deckbuilding rule, not something the card does
     t = t.replace(/(^|\n)(partner( with [^\n(]+| ?(\u2014|\u2013|-) ?[^\n(]+)?|choose a background|doctor's companion|friends forever)[ \t]*(\([^)]*\))?[ \t]*(?=\n|$)/g, "$1");
@@ -1195,6 +1251,8 @@
     // graveyard fillers
     ["graveyard", /\brad counters?\b/],
     ["graveyard", /\bput (the rest|all other cards revealed this way|all other revealed cards|the other cards?|those cards|them|that card) [^.]*\binto your graveyard\b/],
+    // cycle 44 (tester run: Fact or Fiction, Gifts Ungiven, Mulch, Gravebreaker Lamia read as no tie-in in Muldrotha)
+    ["graveyard", /\band the (rest|other|others|other pile) into your graveyard\b|\bthe rest into your graveyard\b|\binto your graveyard and the (rest|others?) into your hand\b/],
     // cycle 25: milling yourself fills your graveyard; "each opponent mills" doesn't (that's oppmill)
     ["graveyard", /\b(you|~|target player|each player|that player|its owner|their owner|controller)( may)? mills?\b|(^|[.:,;\n]\s*|\b(then|and|may|or) )mill (a|an|one|two|three|four|five|six|seven|eight|nine|ten|x|that many|half|cards|\d+)\b|\bwhenever you mill\b|\bsurveil\b|\bdiscard (a|two|three|x|your hand|that many)\b|\bdiscards? (their|your) hands?\b/],
     // blink
@@ -1269,7 +1327,8 @@
     ["counters", /\bwhenever (a|one or more) \+1\/\+1 counters? (is|are) put on\b/], // cycle 16: Fathom Mage
     ["deaths", /\bwhenever (a|an|another)( other)?( nontoken)? creature you control (with|without) [a-z ]{1,20}? dies\b/],
     ["deaths", /\bwhenever ~ or another (nontoken )?creature( or planeswalker)?( you control)? dies\b|\bwhenever a creature an opponent controls dies\b|\ba creature dying\b|\bcreatures? (that )?(died|have died) this turn\b|\bwhenever equipped creature dies\b|\bput into a graveyard from the battlefield\b/],
-    ["deaths", /\bcreature cards? [^.]*from your graveyard\b|\bfrom your graveyard to the battlefield\b/],
+    // cycle 44 (tester run: Lord Windgrace's -3 and Splendid Reclamation read as death payoffs): not land cards
+    ["deaths", /\bcreature cards? [^.]*from your graveyard\b|\b(?!lands?\b)[a-z]+ cards? ([^.]*? )?from your graveyard to the battlefield\b|(~|\b(it|them|that card|those cards)) from your graveyard to the battlefield\b/],
     ["deaths", /\bcreature cards? from (their|all|each player's|a) graveyards?\b|\ball creature cards from\b/],
     ["deaths", /\bwhenever a creature token you control leaves\b/],
     // attack payoffs
@@ -1292,7 +1351,8 @@
     // blink payoffs: the card's own enter trigger
     ["blink", /\bwhen ~ enters\b|\bentering( the battlefield)? causes a triggered ability\b/],
     // landfall payoffs
-    ["landfall", /\bwhenever (a land|one or more lands) (you control )?enters?\b|\blandfall\b|\ba land entering\b/],
+    // cycle 44 (tester run: Field of the Dead tied in at 13 in a lands deck): "~ or another land you control enters"
+    ["landfall", /\bwhenever (a land|one or more lands) (you control )?enters?\b|\bwhenever (~ or )?(another|one or more other) lands? (you control )?enters?\b|\blandfall\b|\ba land entering\b/],
     // cycle 11 payoffs
     ["dungeon", /\broom abilit(y|ies)\b|\bcompleted? (a|that) dungeon\b|\bdungeons? you own\b/],
     ["oppdraw", /\bwhenever (an opponent|a player) draws\b/],
@@ -1454,8 +1514,11 @@
 
   CS.SYN_ROLES = [
     { key: "ramp", label: "Ramp", target: 10, re: new RegExp("\\{t\\}[^:]*: add \\{|\\badd (one|two|three) mana\\b|\\badd \\{[wubrgc]\\}|\\badds? an additional (one )?(mana|\\{)|\\badds? (one|two) additional mana\\b|\\bsearch your library for [^.]*\\b" + LAND_WORD + " cards?\\b[^.]*battlefield|\\bcreate (a|two|x|that many) ([a-z]+ token or a )?treasure|\\bplay (an|up to (two|three)|two|three) additional lands?\\b|\\bput (a|up to (one|two)) (basic )?land cards? from your hand onto the battlefield\\b|\\bspells you cast cost \\{\\d+\\} less\\b|\\badd x mana\\b|\\beach spell you cast that'?s [^.]*\\bcosts \\{\\d+\\} less\\b") },
-    { key: "draw", label: "Card draw", target: 10, re: /\bdraws? (a|an|one|two|three|four|five|six|seven|x|that many|\d+) cards?\b|\bdraws? (an|one|two|three|x|\d+) additional cards?\b|\bdraw cards equal\b|\bexile the top [^.]*\. (until [^.]*, )?you may play\b|\bat the beginning of your upkeep\b[^.]*\bsearch your library for up to (two|three) basic land cards\b[^.]*\binto your hand\b/ },
-    { key: "removal", label: "Removal", target: 8, re: /\b(destroy|exile) (up to (one|two) )?target ((white|blue|black|red|green|multicolored|monocolored|nonland|nontoken|tapped|nonartifact|noncreature|non[a-z]+) )*(creature|artifact|enchantment|planeswalker|permanent|nonland|attacking)(?! cards?\b)|-1\/-1 counters? on (up to (one|two) )?target creature|\b(destroy|exile) each (nonland )?permanents? with the most votes\b|\beach (player|opponent) (sacrifices|exiles) (a|an|one) (creature|nonland permanent|attacking creature)\b|\bthe owner of target (nonland )?permanent shuffles it into\b|\bdeals? (\d+|x) damage to (any target|target (creature|attacking|blocking))|\btarget creature (an opponent controls )?gets -|\btarget creature gets -x\/-x|\bcounter target\b|\breturn (up to (one|two) )?target (creature|nonland permanent|permanent|artifact|enchantment|planeswalker)s?( or [a-z]+)?( an opponent controls| you don't control)? to (its|their) owner('s|s'|s)? hands?\b/ },
+    // cycle 44 (tester run: Tireless Tracker): investigate is card draw (a Clue); "its controller investigates" isn't yours
+    { key: "draw", label: "Card draw", target: 10, re: /\binvestigate\b|\bdraws? (a|an|one|two|three|four|five|six|seven|x|that many|\d+) cards?\b|\bdraws? (an|one|two|three|x|\d+) additional cards?\b|\bdraw cards equal\b|\bexile the top [^.]*\. (until [^.]*, )?you may play\b|\bat the beginning of your upkeep\b[^.]*\bsearch your library for up to (two|three) basic land cards\b[^.]*\binto your hand\b/ },
+    // cycle 44 (tester run): bite and fight spells (Ram Through, Rabid Bite), divided damage (Fire // Ice, Electrolyze)
+    // and Auras that stop a creature from attacking or blocking (Pacifism) are removal too
+    { key: "removal", label: "Removal", target: 8, re: /\bdeals? damage equal to (its|his|her|their|that creature's) (power|toughness) to (up to one )?(another )?target (creature|planeswalker)|\bfights? (up to one )?(another )?target (creature|planeswalker)\b|\bdeals? (\d+|x) damage divided as you choose among\b|\benchanted creature can't attack or block\b|\b(destroy|exile) (up to (one|two) )?target ((white|blue|black|red|green|multicolored|monocolored|nonland|nontoken|tapped|nonartifact|noncreature|non[a-z]+) )*(creature|artifact|enchantment|planeswalker|permanent|nonland|attacking)(?! cards?\b)|-1\/-1 counters? on (up to (one|two) )?target creature|\b(destroy|exile) each (nonland )?permanents? with the most votes\b|\beach (player|opponent) (sacrifices|exiles) (a|an|one) (creature|nonland permanent|attacking creature)\b|\bthe owner of target (nonland )?permanent shuffles it into\b|\bdeals? (\d+|x) damage to (any target|target (creature|attacking|blocking))|\btarget creature (an opponent controls )?gets -|\btarget creature gets -x\/-x|\bcounter target\b|\breturn (up to (one|two) )?target (creature|nonland permanent|permanent|artifact|enchantment|planeswalker)s?( or [a-z]+)?( an opponent controls| you don't control)? to (its|their) owner('s|s'|s)? hands?\b/ },
     { key: "wipes", label: "Board wipes", target: 3, re: /\b(destroy|exile) all (other )?((tapped|untapped|attacking|non-[a-z]+|non[a-z]+) )?(creatures|nonland permanents|nontoken|artifacts|enchantments|permanents)|\beach creature gets -|\ball creatures get -|\bdamage to each creature\b|\bsacrifices? all (other )?creatures\b|\beach player sacrifices (x|\d+|ten|twenty|[a-z]*teen) creatures\b|\bairbend all (other )?creatures\b|\bthen sacrifices the rest\b|\breturn (all|each) (other )?(creatures?|nonland permanents?)[^.]*to (their|its) owners?('s|s'|s)? hands?\b/ },
     { key: "tutors", label: "Tutors", target: 2, re: new RegExp("\\bsearch your library for (a|an|up to (one|two)) (?!cards? named\\b)(?![^.]*\\b" + LAND_WORD + "\\b)[^.]*\\bcards?\\b" +
       // cycle 18 (Starfield Shepherd: "a basic Plains card or a creature card with mana value 1 or less"; Finale of Devastation; Demonic Consultation)
@@ -1464,6 +1527,81 @@
       "|\\btransmute\\b|\\bsearch your library for (a|an) (nonbasic )?land card\\b|\\bsearch your library for (a|an) ([a-z0-9]+ )*(creature|artifact|enchantment|instant|sorcery|planeswalker|equipment|aura) card[^.]*\\bor (a|an)\\b") },
     { key: "protection", label: "Protection", target: 3, re: /\b(creatures|permanents) you control (gain|have|get)[^.]*\b(indestructible|hexproof|shroud|protection)\b|\bequipped creature has[^.]*\b(shroud|hexproof|indestructible|protection)\b|\btarget (creature|permanent|artifact or creature)( you control)? (becomes [^.]*and )?gains?[^.]*\b(indestructible|hexproof|protection)\b|\ball creatures gain protection\b|\b(enchanted|equipped) creature (gets [^.]*and )?has [^.]*\b(shroud|hexproof|indestructible|protection)\b|\bprevent all combat damage\b|\bphases? out\b|\btarget (creature|permanent)( you control)? gains? shroud\b|\byou (have|gain) (hexproof|shroud|protection)\b|\b(change (the|a) target of|choose new targets for) target spell\b|\bexile (any number of )?target spells?\b|\bcounter target (noncreature |creature |instant |sorcery |instant or sorcery |activated or triggered |activated |triggered )?(spell|ability)\b|\breturn target spell to its owner's hand\b|\bspells you (cast|control) can't be countered\b|\b(have|has|gains?) ward\b/ },
   ];
+
+  /**
+   * Cycle 44 (tester run; cycle 42's pick): role targets from the commander's own EDHREC decks. Each card on the
+   * page counts toward its roles by how many of the commander's decks run it (inclusion). The page lists most of
+   * what those decks run, not all of it, so the sums are scaled up to a whole deck's nonland cards (at most 2x).
+   * `edhrecMap`: CS.edhrecById; `cardInfo`: slim cards by id; `o.lands`: the page's average land count, if known.
+   * Returns {ramp: n, draw: n, ...}, or null when the page is too thin to say (then the fixed targets stand).
+   */
+  CS.edhrecRoleTargets = function (edhrecMap, cardInfo, o) {
+    var opts = o || {};
+    var sums = {};
+    var total = 0;
+    var n = 0;
+    Object.keys(edhrecMap || {}).forEach(function (id) {
+      var e = edhrecMap[id];
+      var s = cardInfo && cardInfo[id];
+      if (!e || !s || e.onEdhrec === false || !(e.inclusion > 0)) return;
+      var t = CS.cardTraits(s);
+      if (t.land) return;
+      n++;
+      total += e.inclusion;
+      Object.keys(t.roles).forEach(function (r) {
+        sums[r] = (sums[r] || 0) + e.inclusion;
+      });
+    });
+    if (n < 40 || total < 20) return null;
+    var lands = typeof opts.lands === "number" && opts.lands >= 25 && opts.lands <= 45 ? opts.lands : 37;
+    var scale = Math.min(2, Math.max(1, (99 - lands) / total));
+    var out = {};
+    CS.SYN_ROLES.forEach(function (r) {
+      out[r.key] = Math.max(1, Math.round((sums[r.key] || 0) * scale));
+    });
+    return out;
+  };
+
+  /** Cycle 44: the usual count for a role, from the commander's own decks when known, else the fixed rule of thumb. */
+  CS.roleTarget = function (profile, key) {
+    var t = profile && profile.roleTargets && profile.roleTargets[key];
+    if (typeof t === "number" && t > 0) return t;
+    for (var i = 0; i < CS.SYN_ROLES.length; i++) if (CS.SYN_ROLES[i].key === key) return CS.SYN_ROLES[i].target;
+    return 0;
+  };
+
+  var COLOR_WORD = { white: "W", blue: "U", black: "B", red: "R", green: "G" };
+  var BASIC_COLOR = { plains: "W", island: "U", swamp: "B", mountain: "R", forest: "G" };
+  /**
+   * Cycle 44 (tester run: Jet and Pearl Medallion, off-color fetch lands, Urborg and Farseek offered to decks that
+   * can't use them): why a card's job needs colors or basic land types outside `colors`, or null. Reads a cost
+   * reducer for one color, a search for basic land types, and a land that adds a basic land type to every land.
+   * Takes a Scryfall card or a slim card.
+   */
+  CS.offColorJob = function (card, colors) {
+    if (!card || !Array.isArray(colors)) return null;
+    var has = function (c) {
+      return colors.indexOf(c) !== -1;
+    };
+    var t = card.oracle_text != null ? card.oracle_text : card.oracle != null ? card.oracle : card.text;
+    if (t == null && Array.isArray(card.card_faces))
+      t = card.card_faces.map(function (f) {
+        return f.oracle_text || "";
+      }).join("\n");
+    t = String(t || "").toLowerCase();
+    var cheap = /\b(white|blue|black|red|green) spells you cast cost\b/.exec(t);
+    if (cheap && !has(COLOR_WORD[cheap[1]])) return "makes " + cheap[1] + " spells cheaper";
+    var find = /\bsearch your library for an? ((plains|island|swamp|mountain|forest)(,? (or )?(plains|island|swamp|mountain|forest))*) card/.exec(t);
+    if (find) {
+      var kinds = find[1].match(/plains|island|swamp|mountain|forest/g) || [];
+      if (!kinds.some(function (k) {
+        return has(BASIC_COLOR[k]);
+      })) return "finds " + find[1] + " cards";
+    }
+    var every = /\beach land is an? (plains|island|swamp|mountain|forest) in addition\b/.exec(t);
+    if (every && !has(BASIC_COLOR[every[1]])) return "makes every land a " + every[1];
+    return null;
+  };
 
   /**
    * The part of a card's text (reminder text already removed) that counts
@@ -1479,7 +1617,8 @@
       return steady && !forOthers ? s : "";
     });
     t = t.replace(/\bsacrifice (a|an|another) (creature|artifact|permanent|nonland permanent)[^:.]*: add\b[^.]*/g, "");
-    if (/\bsacrifice an? land\b/.test(t) && !/\bsearch your library for up to (two|three)\b/.test(t))
+    // cycle 44 (tester run): Scapeshift swaps any number of lands, it doesn't ramp
+    if (/\bsacrifice (an?|any number of|x) lands?\b/.test(t) && !/\bsearch your library for up to (two|three)\b/.test(t))
       t = t.replace(/[^.]*\bsearch your library for\b[^.]*/g, "");
     return t;
   };
@@ -1497,7 +1636,8 @@
     // manifest dread puts the other card in the graveyard
     ["graveyard", /\bmanifest dread\b/],
     // lands into the graveyard: sacrificing or discarding lands (fetch lands are added below)
-    ["landyard", /\bsacrifice (a|an|two|x|one or more) (lands?|forests?|plains|islands?|swamps?|mountains?)\b|\bdiscard (a|x|two|one or more) land cards?\b|\bdiscarding a land card\b/],
+    // cycle 44 (tester run: Realms Uncharted): a land search that puts the rest into your graveyard
+    ["landyard", /\bsearch your library for [^.]*\bland cards?\b[^\n]*\binto your graveyard\b|\bsacrifice (a|an|two|x|one or more) (lands?|forests?|plains|islands?|swamps?|mountains?)\b|\bdiscard (a|x|two|one or more) land cards?\b|\bdiscarding a land card\b/],
     // land cards into hand: Life from the Loam, Kodama's Reach, Borborygmos
     ["landhand", /\bexplores?\b/],
     ["landhand", /\bland cards?\b[^.]*\binto your hand\b|\breturn [^.]*\blands?\b[^.]*\bto (your|its owner's|their owners'|their owner's) hands?\b|\bland cards? [^.]*\bto your hand\b|\bwhenever a land is tapped for mana, return it to its owner's hand\b/],
@@ -1679,9 +1819,12 @@
       gives.counters = true;
     }
     // cycle 16: "untap / destroy target attacking creature" (Maze of Ith) is defense, not an attack payoff
-    var wantText = text.replace(/\b(target|each|all) attacking (or blocking )?creatures?( target player controls)?\b/g, "");
+    // cycle 44 (tester run: Scavenging Ooze, Soul-Guide Lantern, Cremate read as using your graveyard): exiling cards
+    // from any graveyard, or whole graveyards, is graveyard hate, not a payoff
+    var hateFree = text.replace(/\bexile (target|each|all|up to (one|two|three) target) ([a-z]+ )?cards? from (a|any|target player's|an opponent's|each opponent's|target opponent's) graveyards?\b[^.]*\.?|\bexile (each|all|target player's|each opponent's|target opponent's) graveyards?\b[^.]*\.?|\bexile all cards from all graveyards\b[^.]*\.?/g, "");
+    var wantText = hateFree.replace(/\b(target|each|all) attacking (or blocking )?creatures?( target player controls)?\b/g, "");
     WANTS.forEach(function (w) {
-      if (w[1].test(w[0] === "attacks" ? wantText : text)) wants[w[0]] = true;
+      if (w[1].test(w[0] === "attacks" ? wantText : hateFree)) wants[w[0]] = true;
     });
     var bare = text.replace(/\([^)]*\)/g, "");
     // "whenever you manifest dread" pays off manifesting; it doesn't do it
@@ -1692,7 +1835,11 @@
     BARE_WANTS.forEach(function (w) {
       if (w[1].test(bare)) wants[w[0]] = true;
     });
-    var isLand = /\bland\b/.test(types.split("\u2014")[0]);
+    // cycle 44 (tester run: Primal Amulet // Primal Wellspring counted as a land): the front face decides, except a
+    // spell-front modal card whose back is a land (Hagra Mauling // Hagra Broodpit) is still a land
+    var faceTypes = types.split("//");
+    var isLand = /\bland\b/.test(faceTypes[0].split("\u2014")[0]) ||
+      (faceTypes.length > 1 && /\b(instant|sorcery)\b/.test(faceTypes[0]) && /\bland\b/.test(faceTypes[1].split("\u2014")[0]));
     if (isLand && (/\bsacrifice ~[^.]*\bsearch your library\b/.test(bare) || /\b(cycling|channel)\b/.test(bare)))
       gives.landyard = true; // a fetch land or a cycling land ends up in the graveyard
     // cycle 43 (agent "symmetric": Doran, Rasaad, Arcades, Felothar): toughness matters. Raising toughness more than
@@ -1734,10 +1881,12 @@
     if (/\bwhen(ever)? [^.]{0,60}?\bdies?\b/.test(bare) || /\b(afterlife|persist|undying)\b/.test(text)) gives.dietrig = true;
     // cycle 16 (held-back decks): a creature that sacrifices itself (Sakura-Tribe Elder, Spore Frog) dies
     if (/\bcreature\b/.test(types.split("\u2014")[0]) && /(^|\n|, )sacrifice ~[,:]/.test(bare)) gives.deaths = true;
+
     // putting a creature card onto the battlefield (Birthing Pod, Natural Order) or granting undying/persist
     // (Mikaeus) re-buys enter triggers, like blink
     if (/\bsearch your library for (a|an|up to one) [^.]*\bcreature card\b[^.]*\bput (it|that card) onto the battlefield\b/.test(bare) ||
       /\b(have|has|gains?|gets? [^.]* and (have|has)) [^.]*\b(undying|persist)\b/.test(bare)) gives.blink = true;
+
     // a creature that returns itself from the graveyard (Reassembling Skeleton) is fodder
     if (/\breturn ~ from your graveyard to the battlefield\b/.test(bare)) gives.fodder = true;
     if (/\bcreature\b/.test(types.split("\u2014")[0]) && /\byou may cast ~ from your graveyard\b/.test(bare)) gives.fodder = true; // cycle 23 (Gravecrawler)
@@ -1750,8 +1899,12 @@
       (/\bland\b/.test(types.split("\u2014")[0]) && /\bsacrifice ~[^.]*\bsearch your library\b/.test(bare)))
       gives.lowlands = true;
     // an Aura on a land (Utopia Sprawl, Wild Growth) is ramp, not gear
-    var landAura = /\baura\b/.test(types) && /\benchant (land|forest|plains|island|swamp|mountain)\b/.test(text);
-    if (/\b(equipment|aura)\b/.test(types) && !landAura) {
+    var landAura = /\baura\b/.test(types) && /\benchant ((basic|nonbasic) )?(land|forest|plains|island|swamp|mountain)\b/.test(text);
+    // cycle 44 (tester run: Pacifism and Darksteel Mutation counted as gear): an Aura that shuts down or reshapes the
+    // creature it enchants is removal, not gear
+    var removalAura = /\baura\b/.test(types) && /\benchanted (creature|permanent) (can't attack|can't block|loses all|doesn't untap|is an?\b|becomes an?\b|has base power and toughness)/.test(text) &&
+      !/\benchanted creature (gets|has|gains) \+\d/.test(text);
+    if (/\b(equipment|aura)\b/.test(types) && !landAura && !removalAura) {
       gives.gear = true;
       if (!/\benchant (land|artifact|enchantment|player|permanent you don't control|creature you don't control|creature an opponent controls)\b/.test(text))
         wants.protect = true; // the creature wearing it has to survive
@@ -1822,14 +1975,19 @@
     var permanentCard = /\b(creature|artifact|enchantment|planeswalker|battle)\b/.test(types);
     if (!isLand && permanentCard && typeof slim.cmc === "number" && slim.cmc >= BIG_CMC)
       gives.big = true;
-    if (/\bwhenever you cast (an|a|your)[^.]*(instant|sorcery|noncreature)\b|\bprowess\b|\bmagecraft\b|\bwhenever you cast a spell\b(?! with)(?! that)|\b(instant and sorcery|instant and\/or sorcery|instant or sorcery) cards (are )?in your graveyard\b/.test(text))
+    // cycle 44 (tester run: Secrets of the Dead): "whenever you cast a spell from your graveyard" pays off the graveyard
+    if (/\bwhenever you cast (an|a|your)[^.]*(instant|sorcery|noncreature)\b|\bprowess\b|\bmagecraft\b|\bwhenever you cast a spell\b(?! with)(?! that)(?! from)|\b(instant and sorcery|instant and\/or sorcery|instant or sorcery) cards (are )?in your graveyard\b/.test(text))
+      wants.spells = true;
+    // cycle 44 (tester run: Dualcaster Mage, Archaeomancer, Baral, Goblin Electromancer offered as cuts in Veyran): a
+    // permanent that makes instants and sorceries cheaper, copies them or gets them back is the spells plan too
+    if (!/\b(instant|sorcery)\b/.test(mainTypes) && /\b(instant and sorcery|instant or sorcery|instant|sorcery) spells you cast cost \{\d+\} less\b|\bcopy target (instant or sorcery |instant |sorcery )?spell\b|\breturn (up to (one|two) )?target (instant or sorcery|instant|sorcery) card\b|\b(instant or sorcery|instant|sorcery) card [^.]*\bgains? flashback\b/.test(bare))
       wants.spells = true;
     // a card only pays off its own label when it says so for others too
     // cycle 42 (Boggart Trawler // Boggart Bog, Glasspool Mimic): a spell whose back face is a land is a land drop
     // when played that way, not ramp; its roles come from the front face
-    var roleBare = bare;
+    var roleBare = bare.replace(/\bwhenever (an|each) opponent draws (a|their)[^.]*\.?/g, ""); // cycle 44: Smothering Tithe isn't your card draw
     if (!isLand && slim && slim.oracle != null && slim.text != null && slim.oracle !== slim.text && /\/\/[^\/]*\bland\b/i.test(String(slim.typeLine || "")))
-      roleBare = CS.synText({ name: slim.name, typeLine: slim.typeLine, text: slim.oracle }).replace(/\([^)]*\)/g, "");
+      roleBare = CS.synText({ name: slim.name, typeLine: slim.typeLine, text: slim.oracle }).replace(/\([^)]*\)/g, "").replace(/\bwhenever (an|each) opponent draws (a|their)[^.]*\.?/g, "");
     var allRoles = {};
     if (!isLand)
       CS.SYN_ROLES.forEach(function (r) {
@@ -1984,7 +2142,8 @@
           var key = TAG_CODE[code.slice(1)] || code.slice(1);
           if (kind === "g") gives[key] = true;
           else if (kind === "w") wants[key] = true;
-          else if (kind === "r" && !sideRoles[key] && !castRoles[key]) roles[key] = true;
+          // cycle 44 (tester run: Strip Mine and Ghost Quarter counted as removal, then cut as spare removal): a land is a land
+          else if (kind === "r" && !sideRoles[key] && !castRoles[key] && !(isLand && key === "removal")) roles[key] = true;
           else if (kind === "j") tagJobs[key] = true;
         });
     // cycle 43 (cycle 37's goad fix: Nelly read as pillow fort because the deter label matches goad text)
@@ -2306,16 +2465,21 @@
       }
     }
     if (tribal) raw += tribal[0];
+    // cycle 44 (tester run: Goblin King 70, Goblin Sledder 65): a lord for the deck's main type is worth more than a member
+    if (tribal && profile.typeCount[tribal[1]] >= 8 &&
+      new RegExp("\\b(other )?" + tribal[1] + "s? (creatures )?(you control )?(get|have|gain)\\b").test(String(me.text || "").replace(/\([^)]*\)/g, "")))
+      raw += 2;
     // roles the deck is short on
     var role = null;
     if (!me.land)
       CS.SYN_ROLES.forEach(function (r) {
         if (!me.roles[r.key]) return;
         var have = profile.roleCount[r.key] || 0;
-        var gap = (r.target - have) / r.target;
+        var tgt = CS.roleTarget(profile, r.key); // cycle 44
+        var gap = (tgt - have) / tgt;
         if (gap > 0) {
           var v = 2 * gap;
-          if (!role || v > role[0]) role = [v, r, have];
+          if (!role || v > role[0]) role = [v, r, have, tgt];
         }
       });
     if (role) raw += role[0];
@@ -2369,7 +2533,7 @@
     if (role)
       rest.push([
         role[0] + 1, // a real gap is worth saying even when it adds little
-        role[1].label + ": your deck has " + role[2] + " (about " + role[1].target + " is typical)",
+        role[1].label + ": your deck has " + role[2] + " (about " + role[3] + " is typical)",
       ]);
     rest.sort(function (a, b) {
       return b[0] - a[0];
@@ -2452,6 +2616,13 @@
    */
   CS.strength = function (slim, traits) {
     if (!slim) return { score: 0, reasons: [] };
+    // cycle 44 (tester run: Fire // Ice at strength 19): a split card is as strong as its better half
+    if (slim.faces && slim.faces.length > 1 && !slim._face)
+      return slim.faces.map(function (f) {
+        return CS.strength(Object.assign({ _face: true }, f));
+      }).sort(function (a, b) {
+        return b.score - a.score;
+      })[0];
     var t = traits || CS.cardTraits(slim);
     var text = CS.synText(slim).replace(/\([^)]*\)/g, "");
     var types = String(slim.frontType || slim.typeLine || "").toLowerCase();
@@ -2844,6 +3015,15 @@
     // the commander's combat-damage trigger, a value trigger there): when that trigger is the only sign, the
     // path needs at least 3 pieces of gear that make the wearer hit harder or get through
     var hitOnly = !selfHit && !cmd.wants.gear && !cmd.wants.keywords && !cmd.wants.heroic;
+    // cycle 44 (tester run: Sythis read as Voltron through 7 Auras that boost power): a commander that pays off
+    // enchantments, in a deck of 25+ enchantments, has Auras as its theme, not a suit-up plan
+    if (!threat && cmd.wants.enchantments) {
+      var ench = cards.filter(function (c) {
+        var s = (slims || []).filter(function (x) { return x && x.id === c.id; })[0];
+        return !c.commander && !c.land && s && /\benchantment\b/.test(String(s.frontType || s.typeLine || "").toLowerCase().split("//")[0]);
+      }).length;
+      if (ench >= 25) return null;
+    }
     if (threatGear >= 6 || (threat && gear + heroic >= 6 && (!hitOnly || threatGear >= 3))) return { kind: "voltron", gear: gear, heroic: heroic };
     return null;
   };
@@ -3019,7 +3199,9 @@
       return c.roles.ramp && byId[c.id] && byId[c.id].cmc != null && byId[c.id].cmc <= 1 && /\badds?\b/.test(String(c.text || ""));
     }).length;
     var free = deck.filter(function (c) {
-      return /\brather than pay (this spell's|its) mana cost\b/.test(String(c.text || ""));
+      // cycle 44 (tester run: 0 free spells in a cEDH list): card text says "~'s" by now, and "without paying"
+      // (a card that casts other spells free, like a theft card, doesn't count: only "cast ~ without paying")
+      return /\b(cast|play) ~ without paying (its|their) mana cost\b|\brather than pay (this spell's|~'s|its) mana cost\b/.test(String(c.text || ""));
     }).length;
     var mvs = deck.map(function (c) {
       return (byId[c.id] && byId[c.id].cmc) || 0;
@@ -3605,8 +3787,10 @@
     var w = main.slice(0, 3).map(function (x) {
       return short(x.name) + " (" + x.why + ")";
     });
+    // cycle 44 (tester run: Avenger and Craterhoof hidden): say when there are more finishers than the three named
+    if (main.length > 3) w.push("and " + (main.length - 3) + " more");
     // cycle 25: a lone ping or drain outside a drain plan is a backup finisher
-    if (backup.length) w.push("backup " + two(backup.map(function (x) { return x.name; })) + (backup.length > 2 ? " and " + (backup.length - 2) + " more" : ""));
+    if (backup.length && main.length < 3) w.push("backup " + two(backup.map(function (x) { return x.name; })) + (backup.length > 2 ? " and " + (backup.length - 2) + " more" : ""));
     var comboWords = combos === 1 ? "the 1 combo in the deck" : "one of " + combos + " combos in the deck";
     var win = "Wins with: " + (w.length ? w.join(", ") + (combos ? ", or " + comboWords : "") : combos ? comboWords : "no clear finisher found, so combat or the engine's advantage");
     lines.push(win + ".");
@@ -3648,7 +3832,7 @@
    * `roleCount`: CS.deckProfile's; `plan`: the game plan's first line ("Plan: ..."); `combos`: {inDeck, oneAway}
    * counts or null; `cuts`: how many cut ideas. Returns an array of strings.
    */
-  CS.deckSummary = function (score, roleCount, plan, combos, cuts) {
+  CS.deckSummary = function (score, roleCount, plan, combos, cuts, targets) {
     // cycle 37 (Nick: the reasons are good but "so wordy at times"): each line is a short verdict; `why`, when
     // there is one, is the longer reason the page shows behind a tap. Returns [{text, why}].
     var b = CS.DECK_FIT_BENCH;
@@ -3661,17 +3845,18 @@
     var more = [], fewer = [], typical = [];
     CS.SYN_ROLES.forEach(function (r) {
       var have = (roleCount || {})[r.key] || 0;
-      var a = CS.roleAdvice(have, r.target);
+      var tgt = targets && typeof targets[r.key] === "number" ? targets[r.key] : r.target; // cycle 44
+      var a = CS.roleAdvice(have, tgt);
       var name = r.label.toLowerCase();
       if (a.word === "more than most") more.push(name + " " + have);
       if (a.word === "fewer than most") fewer.push(name + " " + have);
-      if (a.word !== "about right") typical.push(r.target + " " + name);
+      if (a.word !== "about right") typical.push(tgt + " " + name);
     });
     var roles = [];
     if (fewer.length) roles.push("Short on: " + fewer.join(", ") + ".");
     if (more.length) roles.push("Plenty of: " + more.join(", ") + ".");
     lines.push(roles.length
-      ? { text: roles.join(" "), why: "Most decks run about " + CS.listWords(typical) + "." }
+      ? { text: roles.join(" "), why: (targets ? "Decks with this commander run about " : "Most decks run about ") + CS.listWords(typical) + "." }
       : { text: "Roles: all about what most decks run.", why: "Ramp, card draw, removal, board wipes, tutors and protection." });
     var tail = [];
     if (combos) tail.push("Combos: " + combos.inDeck + " in the deck, " + combos.oneAway + " cards would finish one");
@@ -3777,10 +3962,18 @@
     return "cEDH only (bracket " + n + ")";
   };
 
+  /**
+   * Cycle 44: how many cards in a role are more than a deck needs: a quarter over the usual count, and at least 2 over
+   * (with the commander's own counts some are small: Sythis decks run about 1 board wipe, and a quarter of 1 is no card).
+   */
+  CS.roleOver = function (target) {
+    return Math.max(target * 1.25, target + 2);
+  };
+
   /** "light", "about right" or "heavy" for a role count against its rough target. */
   CS.roleWord = function (have, target) {
     if (have < target * 0.75) return "light";
-    if (have > target * 1.25) return "heavy";
+    if (have > CS.roleOver(target)) return "heavy";
     return "about right";
   };
 
@@ -4023,6 +4216,12 @@
     var avgTie = syn && typeof syn.score === "number" ? syn.score : 50;
     var today = o.today || newestRelease(slims);
     var gameIds = (game && game.ids) || {};
+    // cycle 44 (tester run: Burgeoning, Oracle of Mul Daya and the land ramp called surplus in Lord Windgrace): in a
+    // lands deck, cards that put lands into play or give land drops are the plan, not spare ramp
+    var landsPlan = !!(profile.route && [profile.route.kind].concat(profile.route.also || []).indexOf("lands") !== -1);
+    // cycle 44 (tester run: Snuff Out, cantrips and Tainted Pact offered as cuts in a cEDH list): in a fast combo deck,
+    // cheap and free interaction and card flow is the deck's shape, not spare
+    var fastCombo = !!(profile.route && profile.route.kind === "combo" && profile.route.power && profile.route.power.total >= 14);
     function tiesToCommander(c) {
       if (!cmd) return false;
       return Object.keys(c.gives).some(function (l) {
@@ -4046,9 +4245,12 @@
       var roles = Object.keys(c.roles);
       var cmc = typeof slim.cmc === "number" ? slim.cmc : null;
       var payload = CS.isCheatPayload(c, profile);
-      var feeds = cmd && Object.keys(c.gives).some(function (l) {
+      // cycle 44 (tester run: Viscera Seer and the Altars offered as cuts in Muldrotha): for a commander that plays
+      // from the graveyard, a permanent that sacrifices itself or has a sacrifice cost fills it (cut model only:
+      // as a card trait it moved 34 plan reads and the Fit stand-in)
+      var feeds = cmd && (Object.keys(c.gives).some(function (l) {
         return cmd.wants[l];
-      });
+      }) || (cmd.wants.graveyard && !c.land && /(^|\n|, )sacrifice ~[,:]|(^|\n)(\{[^}\n]*\}[^:\n]*, )?sacrifice (a|an|another) [^:\n]*:/.test(String(c.text || "").replace(/\([^)]*\)/g, ""))));
       var kinNamed = cmdTypes.length ? namedTypes(c.text, profile.typeCount, true) : [];
       var kin = cmdTypes.some(function (t) {
         // a Dragon in a Dragon commander's deck is the plan; cycle 42: so is a card that finds or pays off that type (Ratcatcher)
@@ -4091,7 +4293,11 @@
         if (li.utility && fit >= 40) q += 0.15;
         if (feeds && fit >= 40 && li.tapped === "always") q += 0.3; // cycle 43 (Undercity Sewers for Mirko)
         keepBase = { q: Math.max(0, Math.min(1, q)) };
-        if (li.tapped === "always" && !(feeds && fit >= 40)) reasons.push(li.utility ? "Enters tapped every time (it does have another use)" : "Enters tapped every time");
+        // cycle 44 (tester run: Field of the Dead, bounce lands in a landfall deck): a utility land that ties in well
+        // earns its tapped entry
+        if (li.utility && li.tapped === "always" && fit >= 60) q = Math.min(1, q + 0.15);
+        keepBase = { q: Math.max(0, Math.min(1, q)) };
+        if (li.tapped === "always" && !(feeds && fit >= 40) && !(li.utility && fit >= 60)) reasons.push(li.utility ? "Enters tapped every time (it does have another use)" : "Enters tapped every time");
         if (!li.any && !produced && colorCount >= 2 && !li.utility && !widely) reasons.push("Makes only colorless mana in a " + colorCount + "-color deck");
       } else if (mdfc) {
         keepBase = { q: 0.7 };
@@ -4116,14 +4322,16 @@
         if (planJob === "win" || planJob === "voltron" || payload) return; // cycle 42: a finisher's job is the plan, not the role
         if (cmd && r === "draw" && (cmd.wants.drawing || cmd.wants.oppdraw)) return; // Sheoldred, Nekusar
         if (cmd && r === "removal" && cmd.wants.oppsac) return; // Tergrid
-        var t = roleInfo[r].target;
-        if (r === "ramp" && cmdCmc >= 6) t += cmdCmc - 4; // Gishath, Sauron
+        var t = CS.roleTarget(profile, r); // cycle 44: the commander's own decks' count when EDHREC is in
+        if (r === "ramp" && cmdCmc >= 6 && !profile.roleTargets) t += cmdCmc - 4; // Gishath, Sauron (their decks' count already has it)
         if (r === "ramp" && game && game.bigMana) return; // cycle 18: Kozilek, Kinnan, a lands deck: mana is the plan
+        if (r === "ramp" && landsPlan && (c.gives.landfall || c.gives.landhand)) return; // cycle 44: land ramp in a lands deck
+        if (fastCombo && cmc != null && (cmc <= 3 || /\b(cast|play) ~ without paying (its|their) mana cost\b|\brather than pay (this spell's|~'s|its) mana cost\b/.test(String(c.text || "")))) return; // cycle 44
         if (r === "ramp" && fuel) return; // cycle 19: Exploration and Farseek in Zimone feed landfall, not spare ramp
         // an engine that ties in (Lotus Cobra in a landfall deck) is the plan; cycle 23: any role, when it ties in
         // well and works with the commander (Grave Pact in Wilhelt); a weak or off-plan engine can still be spare (cut test)
         if (planJob === "engine" && (r === "ramp" || (tiesToCommander(c) && fit >= Math.min(avgTie, 60)))) return;
-        var x = Math.min(1, Math.max(0, ((roleCount[r] || 0) - 1.25 * t) / t)); // a quarter over
+        var x = Math.min(1, Math.max(0, ((roleCount[r] || 0) - CS.roleOver(t)) / Math.max(t, 4))); // a quarter over (cycle 44: and 2 cards)
         if (x > surplus) {
           surplus = x;
           surplusRole = r;
@@ -4138,10 +4346,11 @@
       var offCurve = !c.land && cmc != null && cmc >= 6 && fit < 60 && !payload && !inPlan && !planJob ? 1 : 0;
       var gc = slim.gameChanger ? 1 : 0;
       var locked = roles.some(function (r) {
-        return (KEEP_ROLES[r] || r === "protection" || r === "tutors") && (roleCount[r] || 0) <= roleInfo[r].target;
+        return (KEEP_ROLES[r] || r === "protection" || r === "tutors") && (roleCount[r] || 0) <= CS.roleTarget(profile, r);
       });
       var staple = roles.length > 0 && str >= 70;
-      var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (gc && gcCount > 3 ? 0.1 : 0);
+      // cycle 44 (tester run: 23 Game Changers in a cEDH list): only at 4 does one cut bring the deck to bracket 3
+      var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (gc && gcCount === 4 ? 0.1 : 0);
       if (offPlan) reasons.push("Mostly for " + CS.PLAN_WORDS[planHit.kind] + ", which you said isn't the plan");
       // cycle 43 (agent "sweep": Exsanguinate, Overrun, Approach of the Second Sun offered as cuts): a finisher ties in
       // to little by nature, so that isn't a reason to cut it
@@ -4149,7 +4358,7 @@
         // no reason
       } else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
         reasons.push("Suits up your commander, though it ties in to little else here (tie-in " + fit + " of 100)");
-      else if (!c.land && fit < 40 && !roles.length && !payload && !landBack && !kin) // cycle 43: not the commander's own type
+      else if (!c.land && fit < 40 && !roles.length && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
           (tiesToCommander(c) ? "Works with your commander but little else here" : "Works with almost nothing else in this deck") +
@@ -4162,21 +4371,25 @@
       }
       // cycle 19: not for a finisher or a piece that suits up the commander (its job is the plan, not the role)
       // (nor for an engine piece that ties in at or above the deck's average: Electro for Elsha)
-      if (!c.land && roles.length && !payload && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60)) && !kin) {
+      var landDrops = landsPlan && roles.indexOf("ramp") !== -1 &&
+        /\bplay (an|up to (two|three)|two|three|any number of) additional lands?\b|\bplay lands from (your graveyard|the top of your library)\b|\bplay lands from among\b/.test(String(c.text || "")); // cycle 44
+      if (!c.land && roles.length && !payload && !landDrops && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60)) && !kin) {
         if (isNew && CS.strength(slim, c).quality < 45) reasons.push("There are cheaper or better cards for its job (it's new, so few decks run it yet)");
         else if (!isNew && str < 30) reasons.push("There are stronger cards for its job (strength " + str + " of 100)");
       }
       if (surplusRole && surplus > 0)
         reasons.push(
           "More " + roleInfo[surplusRole].label.toLowerCase() + " than the deck needs: " + roleCount[surplusRole] +
-            " cards, most decks run about " + roleInfo[surplusRole].target,
+            " cards, " + (profile.roleTargets ? "decks with this commander" : "most decks") + " run about " + CS.roleTarget(profile, surplusRole),
         );
       if (offCurve) reasons.push("Costs " + cmc + " and isn't part of the deck's plan");
       if (gc)
         reasons.push(
-          gcCount > 3
-            ? "Game Changer: the deck has " + gcCount + " (over 3 means bracket 4)"
-            : "Game Changer: the deck has " + gcCount + " (any means bracket 3 or higher)",
+          gcCount === 4
+            ? "Game Changer: the deck has 4 (over 3 means bracket 4)"
+            : gcCount > 4
+              ? "Game Changer: the deck has " + gcCount + " (bracket 4 even without this one)" // cycle 44: a note, not a reason
+              : "Game Changer: the deck has " + gcCount + " (any means bracket 3 or higher)",
         );
       if (note) reasons.push(note);
       out.push({
@@ -4218,6 +4431,7 @@
   CS.cutSuggestions = function (profile, syn, slims, opts) {
     var o = opts || {};
     var cands = CS.cutCandidates(profile, syn, slims, o);
+    var fastCombo = !!(profile && profile.route && profile.route.kind === "combo" && profile.route.power && profile.route.power.total >= 14); // cycle 44
     var lands = o.deckCards ? CS.landCount(profile, o.deckCards, o.cuts, slims) : null;
     var spareLands = lands ? lands.count - lands.target : 0;
     var out = cands.filter(function (x) {
@@ -4226,7 +4440,7 @@
       // (dropping that guard for them pushed more of a deck's own hand-labeled plan cards into the cut test's top 10)
       if (x.locked || x.staple || x.keep >= 0.7 || x.tie >= 75) return false;
       var concrete = x.reasons.some(function (r) {
-        return !/^Game Changer: the deck has \d+ \(any|^Few decks with this commander run it/.test(r);
+        return !/^Game Changer: the deck has \d+ \((any|bracket 4 even)|^Few decks with this commander run it/.test(r);
       });
       if (concrete) return true;
       // no concrete reason: only a plain card (no role, not the commander's
@@ -4236,13 +4450,16 @@
       if (x.planJob === "win") return false; // cycle 43: a finisher is cut only for a concrete reason
       // cycle 19 (Graduation Day): a card at or above the deck's average tie-in stays, however few decks run it
       if (syn && typeof syn.score === "number" && x.tie >= syn.score) return false;
+      // cycle 44 (tester run: Tainted Pact, Brain Freeze, Lim-Dul's Vault offered in a cEDH list): in a fast combo deck
+      // a cheap card is the deck's shape; it's cut only for a concrete reason
+      if (fastCombo && x.cmc != null && x.cmc <= 3) return false;
       return x.cut >= 0.55;
     });
     out.forEach(function (x) {
       x.score = Math.round(Math.min(1, x.cut) * 100);
       // cycle 19: a note (few decks run it, a Game Changer under 4) is never the reason on its own
       var hasConcrete = x.reasons.some(function (r) {
-        return !/^Game Changer: the deck has \d+ \(any|^Few decks with this commander run it/.test(r);
+        return !/^Game Changer: the deck has \d+ \((any|bracket 4 even)|^Few decks with this commander run it/.test(r);
       });
       // cycle 26 (Nick: Mirri's Guile and Roil Elemental called weak in Zimone): for a card with no role, strength
       // is only how widely it's played, so say that instead of calling it weak
@@ -4475,7 +4692,7 @@
       }
       // cycle 19: a note (few decks run it, a Game Changer count) is never the swap's reason on its own
       var firm = x.reasons.filter(function (r) {
-        return !/^Game Changer: the deck has \d+ \(any|^Few decks with this commander run it/.test(r);
+        return !/^Game Changer: the deck has \d+ \((any|bracket 4 even)|^Few decks with this commander run it/.test(r);
       })[0];
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
         typeof y.tie === "number" ? "one of the weaker cards in the deck (tie-in " + y.tie + " of 100)" : "one of the weaker cards in the deck";
@@ -5362,18 +5579,28 @@
     var weakFirst = function (a, b) {
       return b.cut - a.cut || (a.name < b.name ? -1 : 1);
     };
-    var extras = (pool || [])
-      .filter(function (x) {
-        return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
-      })
-      .sort(weakFirst)
-      .slice(0, typeof o.extras === "number" ? o.extras : over ? Infinity : CS.DEAL_EXTRAS);
+    var dealN = typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS;
+    // cycle 44 (tester run: Goblin Rabblemaster, tie-in 92, dealt as "among the lowest in the deck"): a card the deck
+    // clearly wants (the bar cut ideas use: tie-in 75+ or keep 0.7+), an engine piece or a finisher isn't one of the
+    // weakest others; it comes only to get back to 100
+    var wanted = function (x) {
+      return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win";
+    };
+    var plain = (pool || []).filter(function (x) {
+      return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
+    });
+    var weak = plain.filter(function (x) {
+      return !wanted(x);
+    }).sort(weakFirst);
+    var normalN = Math.min(weak.length, dealN);
+    var extras = over ? weak : weak.slice(0, dealN);
     if (over)
-      // cycle 43: still over 100, so the rest of the deck too, weakest first
+      // cycle 43: still over 100, so the rest of the deck too, weakest first (cycle 44: the cards it wants, then role cards and lands)
       extras = extras.concat(
+        plain.filter(wanted).sort(weakFirst),
         (pool || [])
           .filter(function (x) {
-            return !seen[CS.nameKey(x.name)] && extras.indexOf(x) === -1;
+            return !seen[CS.nameKey(x.name)] && plain.indexOf(x) === -1;
           })
           .sort(weakFirst),
       );
@@ -5381,7 +5608,7 @@
       var k = CS.nameKey(x.name);
       if (cutKeys[k] || kept[k] || seen[k]) return;
       seen[k] = true;
-      var deep = i >= (typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS); // cycle 43: dealt only to get back to 100
+      var deep = i >= normalN; // cycle 43: dealt only to get back to 100
       out.push({
         id: x.id,
         name: x.name,
