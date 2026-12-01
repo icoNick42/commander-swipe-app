@@ -1913,7 +1913,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=43"></script>
+    <script src="core.js?v=44"></script>
     <script>
       (function () {
         "use strict";
@@ -2769,6 +2769,7 @@
           fillDeckReport();
           if (S.resumed && !S.carried && !keepDeck) $("deckReport").open = true; // cycle 43
           S.edhrecMap = {};
+          S.roleTargets = null; // cycle 44: from the commander's EDHREC page, once its cards are known
           S.edhrecNote = "";
           S.combos = null;
           S.comboNote = "";
@@ -2856,7 +2857,9 @@
                 CS.edhrecIdentifiers(page).map(function (x) {
                   return x.id;
                 }),
-              );
+              ).then(function () {
+                if (token === S.token) applyRoleTargets(page); // cycle 44
+              });
             })
             .catch(function (err) {
               if (token !== S.token) return;
@@ -2897,11 +2900,25 @@
         function loadCombos(cmd, token) {
           var url = CS.comboFileUrl(cmd.name);
           if (!url) return;
+          // cycle 44 (tester run: "Combos: 0" with Dualcaster Mage + Twinflame in the deck): every commander's lists,
+          // pooled, find the combos already whole in this deck; a failure there leaves the commander's own list
+          var poolP = fetch(CS.COMBO_POOL_URL, { headers: { Accept: "application/json" } })
+            .then(function (res) {
+              return res.ok ? res.json() : null;
+            })
+            .catch(function () {
+              return null;
+            });
           fetch(url, { headers: { Accept: "application/json" } })
             .then(function (res) {
               if (res.status === 404) return null;
               if (!res.ok) throw new Error("the site answered " + res.status);
               return res.json();
+            })
+            .then(function (own) {
+              return poolP.then(function (pool) {
+                return CS.withPooledCombos(own, pool, S.deckNames, cmd.colorIdentity);
+              });
             })
             .then(function (file) {
               if (token !== S.token) return;
@@ -3003,10 +3020,31 @@
           return CS.deckSlimsFrom(S.matched); // cycle 42: with copies (29 Rat Colony)
         }
 
+        /**
+         * Cycle 44 (tester run): role targets from the commander's EDHREC decks, once the page's cards are known.
+         * Too thin a page (or a failure) keeps the fixed targets.
+         */
+        function applyRoleTargets(page) {
+          var t = null;
+          try {
+            t = CS.edhrecRoleTargets(S.edhrecMap, S.cardInfo, { lands: page && typeof page.land === "number" ? page.land : null });
+          } catch (e) {
+            t = null;
+          }
+          S.roleTargets = t;
+          if (!t || !S.profile) return;
+          S.profile.roleTargets = t;
+          S.fitCache = {};
+          S.deckFit = CS.deckSynergy(S.profile, S.deckSlimList);
+          renderDeckFit();
+          if (S.state) renderCutsAll();
+        }
+
         /** Cycle 34: reads the deck again with the plan answer, then reorders Best for your deck. */
         function rebuildProfile() {
           if (!S.commander || !S.deckSlimList) return;
           S.profile = CS.deckProfile(S.deckSlimList, teamNames(), S.planAnswer); // cycle 43
+          S.profile.roleTargets = S.roleTargets || null; // cycle 44
           S.fitCache = {};
           S.sortView = null;
           S.deckFit = CS.deckSynergy(S.profile, S.deckSlimList);
@@ -3353,6 +3391,11 @@
               var list = res.data || [];
               list.forEach(function (sc) {
                 if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
+              });
+              // cycle 44 (tester run: Jet Medallion and Farseek offered to mono-green): a card whose job needs
+              // colors or basic land types the deck can't have is left out of the Scryfall piles
+              list = list.filter(function (sc) {
+                return !CS.offColorJob(sc, S.commander && S.commander.colorIdentity);
               });
               var add =
                 first && pile.role
@@ -4789,7 +4832,7 @@
                 class: "muted small",
                 text:
                   S.comboNote === "none"
-                    ? "No combo list for this commander yet. Combo lists come from Commander Spellbook and are made ahead of time, one commander at a time."
+                    ? "No combo list for this commander yet, and no combo from the other commanders' lists is whole in this deck. Combo lists come from Commander Spellbook and are made ahead of time, one commander at a time."
                     : S.comboNote || "Loading the combo list...",
               }),
             );
@@ -4875,6 +4918,7 @@
               class: "muted small",
               text:
                 "From Commander Spellbook" +
+                (S.combos.file.pooled ? " (found with other commanders' lists)" : "") +
                 (S.combos.file.made ? ", list made " + S.combos.file.made : "") +
                 ". Brackets are Spellbook's estimates.",
             }),
@@ -4991,6 +5035,7 @@
                 planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
                 S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
                 Math.min(ideas.length, 6),
+                S.profile && S.profile.roleTargets, // cycle 44
               ).map(function (t) {
                 return el("p", null, [fold(t.text, t.why)]);
               }),
@@ -5099,11 +5144,12 @@
               null,
               CS.SYN_ROLES.map(function (r) {
                 var have = d.roleCount[r.key] || 0;
-                var a = CS.roleAdvice(have, r.target); // cycle 33: say whether that's good or bad
+                var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
+                var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
                 return el("li", null, [
                   fold(
                     r.label + ": " + have + " \u00b7 " + a.word + (a.advice ? "; " + a.advice : ""),
-                    "Most decks run about " + r.target + ".",
+                    (S.profile && S.profile.roleTargets ? "Decks with this commander run about " : "Most decks run about ") + tgt + ".",
                   ),
                 ]);
               }),
@@ -5113,8 +5159,9 @@
             ro.appendChild(
               el("div", { class: "small" }, [
                 fold(
-                  d.staples.length + " cards do a basic job, so they're never cut ideas",
-                  CS.listWords(d.staples.map(shortName)) + ". They stay even when they don't tie in to the plan.",
+                  // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
+                  d.staples.length + " cards do a basic job, so the deck score leaves them out",
+                  CS.listWords(d.staples.map(shortName)) + ". A card that does a basic job isn't marked down for not tying in to the plan.",
                 ),
               ]),
             );
