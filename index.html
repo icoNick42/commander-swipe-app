@@ -1913,7 +1913,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=44"></script>
+    <script src="core.js?v=44.1"></script>
     <script>
       (function () {
         "use strict";
@@ -3759,39 +3759,80 @@
           }
           if (S.edhrecNote)
             box.appendChild(el("div", { class: "notice", text: S.edhrecNote }));
-          if (startOverBackup())
+          clearTimeout(S.undoTimer);
+          var undo = startOverBackup();
+          if (undo) {
+            // Dec 1 2026: the note goes when the undo window ends, even with no swipes in between
+            var left = CS.startOverUndoLeft(undo, Date.now());
+            S.undoTimer = setTimeout(renderNotices, left + 500);
+            var until = new Date(Date.now() + left).toLocaleTimeString([], {
+              hour: "numeric",
+              minute: "2-digit",
+            });
             box.appendChild(
               el("div", { class: "notice" }, [
-                "You started over on this deck. Undo puts the old swipes back (and drops any made since) until you close this tab.",
+                "You started over on this deck. Undo puts the old swipes back (and drops any made since) until " +
+                  until +
+                  ".",
                 el("button", {
                   type: "button",
                   id: "undoStartBtn",
                   text: "Undo start over",
                   onclick: undoStartOver,
                 }),
+                el("button", {
+                  type: "button",
+                  id: "dismissStartBtn",
+                  text: "Dismiss",
+                  onclick: dismissStartOver,
+                }),
               ]),
             );
+          }
         }
 
         // ----------------------------------------------- start over (cycle 30)
         // Nick's picks 3A and 6A: clear this deck's swipes, picks and cuts
         // (and earlier versions that would carry into it), after a confirm,
-        // with undo until the tab closes. The undo copy lives in this tab's
-        // sessionStorage (cs:undo:<deck id>), and in memory if that fails.
+        // with undo for CS.START_OVER_UNDO_MS (30 minutes) after the latest
+        // Start over, or until Dismiss (Dec 1 2026; it was until the tab closed).
+        // The undo copy lives in this tab's sessionStorage (cs:undo:<deck id>),
+        // and in memory if that fails.
 
         // The undo copy for the deck on screen; kept in S.undoMem too (the
         // full copy, so Undo works even when tab storage fails) and read from
-        // tab storage only after a reload.
+        // tab storage only after a reload. Past its window it's dropped.
         function startOverBackup() {
           if (!S.deckId) return null;
-          if (S.undoMem && S.undoMem.deckId === S.deckId) return S.undoMem;
-          if (S.undoRead === S.deckId) return null;
-          S.undoRead = S.deckId; // read tab storage once per deck, not on every render
-          S.undoMem = CS.checkStartOverBackup(
-            tabStore.get("undo:" + S.deckId, null),
-            S.deckId,
-          );
-          return S.undoMem;
+          var b;
+          if (S.undoMem && S.undoMem.deckId === S.deckId) b = S.undoMem;
+          else if (S.undoRead === S.deckId) return null;
+          else {
+            S.undoRead = S.deckId; // read tab storage once per deck, not on every render
+            b = S.undoMem = CS.checkStartOverBackup(
+              tabStore.get("undo:" + S.deckId, null),
+              S.deckId,
+            );
+          }
+          if (b && !CS.startOverUndoLeft(b, Date.now())) {
+            dropStartOverBackup();
+            return null;
+          }
+          return b;
+        }
+
+        /** Forgets the deck on screen's undo copy, so the note goes and the next Start over begins fresh. */
+        function dropStartOverBackup() {
+          tabStore.remove("undo:" + S.deckId);
+          S.undoMem = null;
+          S.undoRead = S.deckId;
+        }
+
+        function dismissStartOver() {
+          dropStartOverBackup();
+          renderNotices();
+          status("Kept the fresh start. The note is gone, and Undo with it.");
+          $("changeDeckBtn").focus();
         }
 
         function startOverAsk() {
@@ -3911,7 +3952,10 @@
 
         function undoStartOver() {
           var b = startOverBackup();
-          if (!b) return;
+          if (!b) {
+            renderNotices(); // its window just ended
+            return;
+          }
           flushPending();
           hideSwap();
           var back = CS.undoStartOver(store, b);

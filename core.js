@@ -5740,6 +5740,7 @@
       v: 1,
       deckId: String(deckId),
       at: prev ? prev.at : now || 0,
+      last: now || 0, // Dec 1 2026: the latest Start over, which the undo window counts from
       saves: {},
       failed: [],
     };
@@ -5757,6 +5758,25 @@
       if (prev.state) backup.state = prev.state;
     }
     return backup;
+  };
+
+  /**
+   * Dec 1 2026 (Nick: the "You started over" note never went away, since a phone
+   * tab is never closed): the note and its Undo last this long after the latest
+   * Start over. After that, or after Dismiss, the undo copy is dropped, so a later
+   * Start over begins a fresh one.
+   */
+  CS.START_OVER_UNDO_MS = 30 * 60 * 1000;
+
+  /** Milliseconds left to undo a Start over (0 when it's past or the copy is odd). Copies
+   * saved before Dec 1 have no `last`, so their first Start over (`at`) counts. */
+  CS.startOverUndoLeft = function (b, now) {
+    if (!b || typeof b !== "object") return 0;
+    var from = typeof b.last === "number" ? b.last : b.at;
+    if (typeof from !== "number" || !isFinite(from)) return 0;
+    var left = from + CS.START_OVER_UNDO_MS - (Number(now) || 0);
+    if (left <= 0) return 0;
+    return Math.min(left, CS.START_OVER_UNDO_MS); // a clock set back can't stretch it
   };
 
   /** Checks an undo copy from tab storage; null if it can't be used. */

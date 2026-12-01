@@ -3004,6 +3004,42 @@ test("cycle 30: Start over clears this deck and versions that would carry into i
   assert.deepEqual(CS.readDeckState(store, id).decisions, st.decisions);
 });
 
+test("Dec 1 2026: the Start over undo lasts 30 minutes from the latest Start over, then a new one begins fresh", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const keys = CS.deckKeys(parsed.cards);
+  const id = CS.deckId("Zurgo Stormrender", parsed.cards);
+  const W = CS.START_OVER_UNDO_MS;
+  assert.equal(W, 30 * 60 * 1000);
+  let st = CS.decide(CS.newDeckState("Zurgo Stormrender", 1, keys), "a", "add", 2);
+  CS.saveDeckState(store, id, st);
+  const t0 = 1764590000000;
+  const first = CS.startOver(store, CS.startOverPlan(store, "zurgo-stormrender", id, keys, st), id, t0);
+  assert.equal(first.last, t0);
+  assert.equal(CS.startOverUndoLeft(first, t0), W, "the full window right after");
+  assert.equal(CS.startOverUndoLeft(first, t0 + W - 1000), 1000);
+  assert.equal(CS.startOverUndoLeft(first, t0 + W), 0, "gone at 30 minutes");
+  assert.equal(CS.startOverUndoLeft(first, t0 - 5 * W), W, "a clock set back can't stretch it");
+  // a second Start over inside the window keeps the first copy's saves (one Undo goes all the way back)
+  // but restarts the window from the second one
+  const fresh = CS.decide(CS.newDeckState("Zurgo Stormrender", t0 + 1, keys), "n", "add", t0 + 2);
+  CS.saveDeckState(store, id, fresh);
+  const second = CS.startOver(store, CS.startOverPlan(store, "zurgo-stormrender", id, keys, fresh), id, t0 + W - 60000, JSON.parse(JSON.stringify(first)));
+  assert.equal(second.at, t0);
+  assert.equal(second.last, t0 + W - 60000);
+  assert.ok(CS.startOverUndoLeft(second, t0 + W + 60000) > 0, "counts from the latest Start over");
+  assert.deepEqual(second.saves[CS.deckKey(id)].decisions, st.decisions);
+  // copies saved before this change have no `last`: their `at` counts
+  assert.equal(CS.startOverUndoLeft({ v: 1, deckId: id, at: t0, saves: {} }, t0 + 1000), W - 1000);
+  for (const bad of [null, undefined, 7, "x", {}, { at: "soon" }, { last: NaN }])
+    assert.equal(CS.startOverUndoLeft(bad, t0), 0, JSON.stringify(bad));
+  // the page drops a copy past its window, so the next Start over passes no `older` and begins fresh
+  CS.saveDeckState(store, id, fresh);
+  const later = CS.startOver(store, CS.startOverPlan(store, "zurgo-stormrender", id, keys, fresh), id, t0 + 3 * W, null);
+  assert.equal(later.at, t0 + 3 * W);
+  assert.deepEqual(later.saves[CS.deckKey(id)].decisions, fresh.decisions, "only the swipes since");
+});
+
 test("cycle 30: Start over with nothing saved, odd undo copies, and storage that throws", () => {
   const store = CS.makeStore(memoryStorage());
   const keys = CS.deckKeys(parsed.cards);
