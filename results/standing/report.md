@@ -2,7 +2,7 @@
 
 Always-on background job: Nick's decks vs. the rotation, the creators' decks and gauntlets A and B (inside the default power window), with one of Nick's picks at every table once he has any, whenever there's nothing else to run. Builds up per-card data; report refreshed every 6 hours. Add a deck by putting its Moxfield export in decks/nick/<name>.txt and its label here.
 
-Made 2026-12-01 21:37. 3663 of 4000 batches in. Forge AI pilots every deck; read the numbers as "played by a mediocre bot": best for mana, curve and version-vs-version tests.
+Made 2026-12-02 03:41. 3663 of 4000 batches in. Forge AI pilots every deck; read the numbers as "played by a mediocre bot": best for mana, curve and version-vs-version tests.
 
 ## Decks
 
