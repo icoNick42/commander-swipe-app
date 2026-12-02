@@ -234,6 +234,77 @@
   };
 
   /**
+   * Cycle 37 (Nick: Karlach + Sword Coast Sailor "can't get past the first few questions"): commander
+   * pairs. A pair is two cards that can lead a deck together: Choose a Background with a Background,
+   * Partner with Partner, "Partner with <name>" with that card, a "Partner\u2014<kind>" variant with the
+   * same kind, Friends forever with Friends forever, and Doctor's companion with a Time Lord Doctor.
+   * Returns the pairing rule a card offers, or null.
+   */
+  CS.pairRule = function (slim) {
+    if (!slim) return null;
+    var type = String(slim.frontType || slim.typeLine || slim.types || "");
+    var text = String(slim.oracle || slim.text || "").replace(/\([^)]*\)/g, "");
+    if (/\bBackground\b/.test(type) && /\bLegendary\b/.test(type) && /\bEnchantment\b/.test(type)) return { kind: "background" };
+    if (/(^|\n)\s*Choose a Background\b/i.test(text)) return { kind: "chooser" };
+    var w = /(^|\n)\s*Partner with ([^\n]+)/i.exec(text);
+    if (w) return { kind: "with", name: CS.nameKey(w[2].trim()) };
+    var v = /(^|\n)\s*Partner\u2014([^\n]+)/i.exec(text);
+    if (v) return { kind: "variant", name: v[2].trim().toLowerCase() };
+    if (/(^|\n)\s*Partner\s*($|\n)/i.test(text)) return { kind: "partner" };
+    if (/(^|\n)\s*Friends forever\b/i.test(text)) return { kind: "friends" };
+    if (/(^|\n)\s*Doctor's companion\b/i.test(text)) return { kind: "companion" };
+    if (/\bTime Lord Doctor\b/.test(type) && /\bCreature\b/.test(type)) return { kind: "doctor" };
+    return null;
+  };
+
+  /** True when slims a and b can be commanders together. */
+  CS.canPair = function (a, b) {
+    if (!a || !b || a.id === b.id || CS.nameKey(a.name) === CS.nameKey(b.name)) return false;
+    var x = CS.pairRule(a), y = CS.pairRule(b);
+    if (!x || !y) return false;
+    var both = function (p, q) {
+      return (x.kind === p && y.kind === q) || (x.kind === q && y.kind === p);
+    };
+    if (both("chooser", "background") || both("companion", "doctor")) return true;
+    if (x.kind === "with" || y.kind === "with")
+      return (x.kind === "with" && x.name === CS.nameKey(b.name)) || (y.kind === "with" && y.name === CS.nameKey(a.name)) ||
+        (x.kind === "with" && x.name === CS.nameKey(CS.frontName(b.name))) || (y.kind === "with" && y.name === CS.nameKey(CS.frontName(a.name)));
+    if (x.kind !== y.kind) return false;
+    if (x.kind === "variant") return x.name === y.name;
+    return x.kind === "partner" || x.kind === "friends";
+  };
+
+  /** The deck's cards that can lead with `cmd` (slims, deck order, one per name). */
+  CS.pairOptions = function (cmd, slims) {
+    var seen = {};
+    return (slims || []).filter(function (s) {
+      if (!s || seen[CS.nameKey(s.name)] || !CS.canPair(cmd, s)) return false;
+      seen[CS.nameKey(s.name)] = true;
+      return true;
+    });
+  };
+
+  /** Both commanders' color identity, in WUBRG order. */
+  CS.teamColors = function (list) {
+    var have = {};
+    (list || []).forEach(function (s) {
+      ((s && s.colorIdentity) || []).forEach(function (c) {
+        have[c] = true;
+      });
+    });
+    return ["W", "U", "B", "R", "G"].filter(function (c) {
+      return have[c];
+    });
+  };
+
+  /** "Karlach + Sword Coast Sailor": the short names of a commander and its partner. */
+  CS.teamName = function (names) {
+    return [].concat(names || []).filter(Boolean).map(function (n, i) {
+      return i === 0 && CS.shortCommander ? CS.shortCommander(n) : CS.frontName(n).split(",")[0];
+    }).join(" + ");
+  };
+
+  /**
    * Role piles: Scryfall Tagger tags (otag:), searched inside the
    * commander's colors. `extra` narrows a noisy tag (fetch lands count as
    * "tutors"; so do Path to Exile and Wayfarer's Bauble, which fetch a land).
@@ -298,9 +369,11 @@
   };
 
   CS.edhrecUrl = function (commanderName) {
+    // cycle 37: a pair (an array of names) has its own page
+    var names = Array.isArray(commanderName) ? commanderName : [commanderName];
     return (
       "https://json.edhrec.com/pages/commanders/" +
-      CS.commanderSlug(commanderName) +
+      names.map(CS.commanderSlug).filter(Boolean).join("-") +
       ".json"
     );
   };
@@ -1417,7 +1490,8 @@
     // cycle 16 (Nick's Nelly Borca list): forced combat. Goad, attack-if-able
     // effects on opponents' creatures (Grand Melee), and attack-if-able tokens
     // handed to opponents (Goblin Spymaster; the token strip above drops those)
-    if (/\bgoads?\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
+    // cycle 37 (Nelly, Karazikar, Marisi): goad Auras and Equipment say "is goaded"
+    if (/\bgoads?\b|\b(is|are|becomes?) goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
       /\b(that player|each opponent|target opponent|its controller) creates?\b[^.]*"[^"]*\battacks? each combat if able\b/.test(bare))
       gives.forced = true;
     if (/\bgoaded creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
@@ -1716,12 +1790,23 @@
    * app's read, the route is the answer's and `route.steer` says which plans were added and turned down.
    */
   CS.deckProfile = function (deckSlims, commanderName, answer) {
-    var cmdKey = CS.nameKey(commanderName || "");
+    // cycle 37: `commanderName` can be a list (a commander and its partner or Background; the first leads)
+    var cmdKeys = [].concat(commanderName || []).map(function (n) {
+      return CS.nameKey(n || "");
+    }).filter(function (k) {
+      return k !== "";
+    });
     var cards = [];
     var seen = {};
     var hooks = {};
-    (deckSlims || []).forEach(function (s) {
-      if (s && cmdKey !== "" && CS.nameKey(s.name) === cmdKey) hooks = CS.commanderHooks(s);
+    cmdKeys.forEach(function (k) {
+      (deckSlims || []).forEach(function (s) {
+        if (!s || CS.nameKey(s.name) !== k) return;
+        var h = CS.commanderHooks(s);
+        Object.keys(h).forEach(function (x) {
+          if (hooks[x] == null) hooks[x] = h[x]; // the main commander's hooks first
+        });
+      });
     });
     (deckSlims || []).forEach(function (s) {
       if (!s || seen[s.id]) return;
@@ -1730,8 +1815,10 @@
       var t = CS.cardTraits(s);
       t.id = s.id;
       t.name = s.name;
-      t.commander = cmdKey !== "" && CS.nameKey(s.name) === cmdKey;
+      var rank = cmdKeys.indexOf(CS.nameKey(s.name));
+      t.commander = rank !== -1;
       if (t.commander) {
+        if (rank > 0) t.cmdRank = rank;
         Object.keys(t.typeOnly || {}).forEach(function (l) {
           delete t.gives[l];
         });
@@ -1764,7 +1851,7 @@
     var route = CS.deckRoute(cards, deckSlims); // cycle 19: Voltron; cycle 20: every archetype (kind, also, power)
     if (answer && !answer.skipped && (answer.runs.length || answer.wins)) route = answerRoute(route, answer, cards, deckSlims); // cycle 34
     var cmdCard = cards.filter(function (c) {
-      return c.commander;
+      return c.commander && !c.cmdRank;
     })[0] || null;
     // cycle 23 (Shroofus: the pump spells were its top cut ideas): when the deck wins by suiting up the
     // commander, spells that target it and gear feed the commander itself
@@ -1774,7 +1861,7 @@
     }
     return {
       cards: cards,
-      commander: cmdCard,
+      commander: (cmdCard && teamCommander(cards)) || cmdCard, // cycle 37: both commanders' traits
       typeCount: typeCount,
       roleCount: roleCount,
       hooks: hooks,
@@ -1811,6 +1898,7 @@
     if (!profile.commander || slim.id !== profile.commander.id) applyHooks(me, slim, profile.hooks);
     var links = {};
     var cmdHits = [];
+    var cmdBy = {}; // cycle 37: which commander the ties are with
     var contrib = [];
     profile.cards.forEach(function (c) {
       if (c.id === slim.id || c.id === skipId) return;
@@ -1828,7 +1916,10 @@
         links[l].w8 += w;
         if (hit[l].g) links[l].g = true;
         if (hit[l].w) links[l].w = true;
-        if (c.commander) cmdHits.push(l);
+        if (c.commander) {
+          cmdHits.push(l);
+          cmdBy[c.name] = (cmdBy[c.name] || 0) + 1;
+        }
       });
     });
     var raw = 0;
@@ -1847,10 +1938,14 @@
     raw += CMD_BONUS * Math.min(2, cmdLabels.length);
     var cmdTie = null;
     var cmdName = profile.commander ? CS.frontName(profile.commander.name).toLowerCase() : "";
-    if (cmdName && (!profile.commander || slim.id !== profile.commander.id)) {
-      var short = cmdName.split(",")[0].trim();
-      if (me.text.indexOf(cmdName) !== -1 || (short.length > 3 && me.text.indexOf(short) !== -1))
-        cmdTie = "Names " + CS.frontName(profile.commander.name).split(",")[0];
+    if (cmdName && (!profile.commander || (slim.id !== profile.commander.id && !(profile.commander.teamIds || {})[slim.id]))) {
+      var namedCmd = (profile.commander.team || [profile.commander.name]).filter(function (n) {
+        var full = CS.frontName(n).toLowerCase();
+        var short = full.split(",")[0].trim();
+        return me.text.indexOf(full) !== -1 || (short.length > 3 && me.text.indexOf(short) !== -1);
+      })[0];
+      if (namedCmd)
+        cmdTie = "Names " + CS.frontName(namedCmd).split(",")[0];
       else if (/\blieutenant\b|\byou control your commander\b|\byour commander\b|\bcommander creatures you own\b/.test(me.text.replace(/\([^)]*\)/g, "")))
         cmdTie = "Better while your commander is out";
       if (cmdTie) raw += CMD_BONUS;
@@ -1926,7 +2021,9 @@
     if (cmd && cmdHits.length) {
       reasons.push(
         "Works with " +
-          CS.frontName(cmd.name).split(",")[0] +
+          CS.frontName(Object.keys(cmdBy).sort(function (a, b) {
+            return cmdBy[b] - cmdBy[a];
+          })[0] || cmd.name).split(",")[0] +
           ": " +
           cmdHits
             .filter(function (l, i) {
@@ -2395,10 +2492,57 @@
     });
     return { gear: gear, threatGear: threatGear, heroic: heroic };
   }
-  function voltronRoute(cards, slims) {
-    var cmd = (cards || []).filter(function (c) {
+  /**
+   * Cycle 37: the commanders as one: the main commander's traits with its partner's (or Background's)
+   * gives, wants, roles, types and text added, so the plan read, recs and cuts see both. One commander:
+   * that card itself.
+   */
+  function teamCommander(cards) {
+    var cs = (cards || []).filter(function (c) {
       return c.commander;
-    })[0];
+    }).sort(function (a, b) {
+      return (a.cmdRank || 0) - (b.cmdRank || 0);
+    });
+    if (cs.length < 2) return cs[0];
+    var m = {};
+    Object.keys(cs[0]).forEach(function (k) {
+      m[k] = cs[0][k];
+    });
+    ["gives", "wants", "roles", "subtypes"].forEach(function (k) {
+      var u = {};
+      cs.forEach(function (c) {
+        Object.keys(c[k] || {}).forEach(function (l) {
+          u[l] = c[k][l];
+        });
+      });
+      m[k] = u;
+    });
+    m.text = cs.map(function (c) {
+      return String(c.text || "");
+    }).join("\n");
+    m.team = cs.map(function (c) {
+      return c.name;
+    });
+    m.teamIds = {};
+    cs.forEach(function (c) {
+      m.teamIds[c.id] = true;
+    });
+    return m;
+  }
+  /** Cycle 37: the commander cards, main commander first. */
+  function teamCards(cards) {
+    return (cards || []).filter(function (c) {
+      return c.commander;
+    }).sort(function (a, b) {
+      return (a.cmdRank || 0) - (b.cmdRank || 0);
+    });
+  }
+  // cycle 37 (Karlach): a card that gives an extra combat phase
+  function isExtraCombat(c) {
+    return !!c && /\badditional combat (phase|step)\b/.test(String(c.text || "").toLowerCase().replace(/\([^)]*\)/g, ""));
+  }
+  function voltronRoute(cards, slims) {
+    var cmd = teamCommander(cards);
     if (!cmd) return null;
     var cs = (slims || []).filter(function (s) {
       return s && s.id === cmd.id;
@@ -2456,10 +2600,12 @@
     superfriends: [[], ["walkers"]],
     stax: [["stax"], []],
     pillowfort: [["deter"], ["deter"]],
+    // cycle 37 (Nick's Nelly Borca: "feeds opponents big things to hit each other with"): goad and forced attacks
+    goad: [["forced"], ["forced"]],
     "group-hug": [["hug", "oppdraw"], ["hug"]],
     wheels: [["oppdraw"], ["oppdraw"]],
     dungeon: [["dungeon"], ["dungeon"]],
-    aggro: [[], ["attacks", "evasion", "oneturn", "forced"]],
+    aggro: [[], ["attacks", "evasion", "oneturn"]], // cycle 37: forced attacks are goad's
   };
   CS.ROUTE_WORDS = {
     voltron: "Voltron (one creature suited up for commander damage)", lands: "lands and landfall", aristocrats: "aristocrats (sacrifice and death triggers)",
@@ -2467,14 +2613,12 @@
     enchantments: "enchantments", graveyard: "the graveyard", blink: "blink (enter-the-battlefield triggers)", lifegain: "life gain", drain: "draining and burning opponents",
     mill: "milling opponents", theft: "playing opponents' cards", superfriends: "planeswalkers", stax: "stax (taxing and locking opponents)", pillowfort: "pillow fort (keeping attackers away)",
     "group-hug": "group hug", wheels: "wheels and punishing draws", dungeon: "dungeons and the initiative", aggro: "attacking", kindred: "a creature type", big: "big creatures and big mana",
-    combo: "fast combo (the cEDH shape)",
+    combo: "fast combo (the cEDH shape)", goad: "goad (making opponents attack each other)", combats: "extra combats",
   };
   var GROW_SKIP = { etb: true, copyab: true, untapc: true, tap: true, targets: true };
   CS.deckRoute = function (cards, slims) {
     var volt = voltronRoute(cards, slims);
-    var cmd = (cards || []).filter(function (c) {
-      return c.commander;
-    })[0];
+    var cmd = teamCommander(cards); // cycle 37: a pair reads as one
     if (!cmd) return volt;
     var byId = {};
     (slims || []).forEach(function (s) {
@@ -2495,10 +2639,21 @@
       });
     };
     var score = {};
+    var byCmd = {}; // cycle 37: plans the commander does (2) or wants (1); they win ties
+    // cycle 37 (Nelly read as pillow fort only): a card that goads or pays off forced attacks also keeps
+    // attackers off you, but it's there for goad, so it counts for goad and not for pillow fort
+    var goads = function (c) {
+      return has(c, ROUTE_SIG.goad);
+    };
     Object.keys(ROUTE_SIG).forEach(function (r) {
-      score[r] = deck.filter(function (c) {
-        return has(c, ROUTE_SIG[r]);
-      }).length + (has(cmd, ROUTE_SIG[r]) ? 12 : 0);
+      var counts = function (c) {
+        return has(c, ROUTE_SIG[r]) && !(r === "pillowfort" && goads(c));
+      };
+      score[r] = deck.filter(counts).length + (counts(cmd) ? 12 : 0);
+      if (counts(cmd))
+        byCmd[r] = ROUTE_SIG[r][0].some(function (l) {
+          return cmd.gives[l] && !(cmd.typeOnly && cmd.typeOnly[l]);
+        }) ? 2 : 1;
     });
     var count = function (re) {
       return deck.filter(function (c) {
@@ -2509,6 +2664,9 @@
     score.artifacts += Math.max(0, count(/\bartifact\b/) - 15);
     score.enchantments += Math.max(0, count(/\benchantment\b/) - 12);
     score.superfriends += 2 * count(/\bplaneswalker\b/);
+    // cycle 37 (Karlach): extra combats as a plan of their own
+    score.combats = deck.filter(isExtraCombat).length + (isExtraCombat(cmd) ? 12 : 0);
+    if (isExtraCombat(cmd)) byCmd.combats = 2;
     // kindred: the deck's most common creature type, when the commander shares or names it
     var tc = {};
     deck.forEach(function (c) {
@@ -2551,7 +2709,16 @@
     var cmdCmc = (byId[cmd.id] && byId[cmd.id].cmc) || 0;
     score.big = (cmd.wants.big ? 12 : 0) + (big >= 8 ? big : 0) + (cmdCmc >= 7 ? cmdCmc * 2 : 0);
     // cycle 25: a creature commander that grows itself wins by commander damage without gear
-    var grows = !volt && /\bcreature\b/.test(String((byId[cmd.id] && (byId[cmd.id].frontType || byId[cmd.id].typeLine)) || "").toLowerCase().split("//")[0]) ? CS.selfGrows(cmd) : null;
+    // cycle 37: with a partner, each commander is checked on its own (Toothy grows, Pir doesn't)
+    var grower = null;
+    var grows = null;
+    if (!volt)
+      teamCards(cards).some(function (c) {
+        if (!/\bcreature\b/.test(String((byId[c.id] && (byId[c.id].frontType || byId[c.id].typeLine)) || "").toLowerCase().split("//")[0])) return false;
+        grows = CS.selfGrows(c);
+        if (grows) grower = c;
+        return !!grows;
+      });
     if (grows) {
       var suits = deck.filter(function (c) {
         return c.roles.protection || c.gives.gear || c.gives.heroic; // protection, gear and pump spells
@@ -2559,7 +2726,7 @@
       var fed = deck.filter(function (c) {
         // the cards that feed its growth (life gain for Karlov)
         return !(c.roles.protection || c.gives.gear || c.gives.heroic) && Object.keys(c.gives).some(function (l) {
-          return cmd.wants[l] && !GROW_SKIP[l];
+          return grower.wants[l] && !GROW_SKIP[l];
         });
       }).length;
       // the fuel is already counted by the theme it comes from (spells for a spells commander), so it can
@@ -2578,7 +2745,8 @@
     var ranked = Object.keys(score).map(function (k) {
       return [k, score[k]];
     }).sort(function (a, b) {
-      return b[1] - a[1];
+      // cycle 37 (Karlach: extra combats tied going wide): a tie goes to the plan the commander itself does
+      return b[1] - a[1] || (byCmd[b[0]] || 0) - (byCmd[a[0]] || 0);
     });
     var theme = ranked.filter(function (x) {
       return x[0] !== "combo";
@@ -2603,7 +2771,10 @@
     }).slice(0, 2);
     var res = { kind: kind, also: also, scores: score, power: power };
     if (top) res.topType = top; // cycle 34: the deck's most common creature type, for a kindred answer
-    if (grows && (kind === "voltron" || also.indexOf("voltron") !== -1)) res.grows = grows;
+    if (grows && (kind === "voltron" || also.indexOf("voltron") !== -1)) {
+      res.grows = grows;
+      res.grower = { id: grower.id, name: grower.name }; // cycle 37: which commander grows
+    }
     if (volt) {
       res.gear = volt.gear;
       res.heroic = volt.heroic;
@@ -2620,13 +2791,14 @@
    * app's read changes nothing; a plan the player adds moves its cards up (recs, keeps), and a plan the player
    * turns down stops protecting cards that only serve it.
    */
-  CS.PLAN_WINS = ["aggro", "voltron", "drain", "combo", "big", "mill"];
-  CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon"];
+  CS.PLAN_WINS = ["aggro", "voltron", "drain", "combo", "big", "mill", "fights"]; // cycle 37: fights (goad)
+  CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon", "goad", "combats"];
   CS.PLAN_WORDS = {
     aggro: "attacking with the team", voltron: "commander damage (Voltron)", drain: "draining the table", combo: "a combo", big: "big creatures", mill: "milling",
     "go-wide": "going wide", aristocrats: "sacrificing creatures", spells: "instants and sorceries", counters: "+1/+1 counters", artifacts: "artifacts",
     enchantments: "enchantments", lands: "lands and landfall", graveyard: "the graveyard", blink: "blink", lifegain: "life gain", kindred: "a creature type",
     superfriends: "planeswalkers", theft: "opponents' cards", wheels: "wheels", stax: "stax", pillowfort: "pillow fort", "group-hug": "group hug", dungeon: "dungeons",
+    goad: "goad (opponents attacking each other)", combats: "extra combats", fights: "letting opponents knock each other out",
   };
   CS.PLAN_COMMON = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "lands", "graveyard", "blink"]; // shown as chips; the rest in a list
 
@@ -2650,9 +2822,11 @@
       runs: ks.filter(function (k) {
         return CS.PLAN_RUNS.indexOf(k) !== -1;
       }).slice(0, 2),
-      wins: ks.filter(function (k) {
+      // cycle 37 (Nelly: "can emerge as the last one standing"): a deck built on goad wins by letting the
+      // others knock each other out; with goad as a side plan, the deck's own win comes first
+      wins: (ks[0] === "goad" ? "fights" : null) || ks.filter(function (k) {
         return CS.PLAN_WINS.indexOf(k) !== -1;
-      })[0] || null,
+      })[0] || (ks.indexOf("goad") !== -1 ? "fights" : null),
     };
   };
 
@@ -2702,6 +2876,8 @@
     if (k === "kindred") return !!(topType && c.subtypes && c.subtypes[topType]);
     if (k === "big") return !!(c.gives.big || (/\bcreature\b/.test(types) && slim && typeof slim.cmc === "number" && slim.cmc >= 6));
     if (k === "combo") return !!(c.roles && c.roles.tutors);
+    if (k === "fights") return routeHas(c, ROUTE_SIG.goad); // cycle 37
+    if (k === "combats") return isExtraCombat(c);
     return false;
   }
 
@@ -2764,10 +2940,12 @@
       var sc = suitCounts(cards);
       out.gear = sc.gear;
       out.heroic = sc.heroic;
-      var cmd = cards.filter(function (c) {
-        return c.commander;
-      })[0];
-      var grows = cmd ? CS.selfGrows(cmd) : null;
+      var grows = null;
+      teamCards(cards).some(function (c) {
+        grows = CS.selfGrows(c);
+        if (grows) out.grower = { id: c.id, name: c.name };
+        return !!grows;
+      });
       if (grows) out.grows = grows;
     }
     return out;
@@ -2991,11 +3169,12 @@
         }).concat(pings);
       }
     }
+    var growCmd = (route && route.grower) || cmd; // cycle 37: the commander that grows (a partner may)
     if (route && route.kind === "voltron" && cmd) {
       var suit = route.gear + " Equipment and Auras" + (route.heroic ? " and " + route.heroic + " spells that target it" : "");
-      wins.unshift({ name: cmd.name, id: cmd.id, why: route.grows && !route.gear ? "attacking for commander damage (it " + route.grows + ")" : route.gear || route.heroic ? "attacking for commander damage, suited up by " + suit : "attacking for commander damage", commander: true });
+      wins.unshift({ name: route.grows && !route.gear ? growCmd.name : cmd.name, id: route.grows && !route.gear ? growCmd.id : cmd.id, why: route.grows && !route.gear ? "attacking for commander damage (it " + route.grows + ")" : route.gear || route.heroic ? "attacking for commander damage, suited up by " + suit : "attacking for commander damage", commander: true });
     } else if (route && route.grows && cmd) {
-      wins.unshift({ name: cmd.name, id: cmd.id, why: "attacking for commander damage (it " + route.grows + ")", commander: true });
+      wins.unshift({ name: growCmd.name, id: growCmd.id, why: "attacking for commander damage (it " + route.grows + ")", commander: true });
     }
     return {
       engine: engine,

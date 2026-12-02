@@ -65,7 +65,7 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 
 - No account, no server and no cost. Everything runs in your browser.
 - Your swipes are saved in this browser only. Clearing site data erases them, and they don't move to another device. Copying your picks into Moxfield is the real save.
-- One commander per deck for now. Partner and Background pairs fall back to the Scryfall role piles.
+- Two commanders work too: Partner, Partner with, Choose a Background, Friends forever and Doctor's companion. The app finds the pair in your list and shows a "with" menu to change or drop the second one. It uses both commanders' colors, EDHREC's page for the pair, and both commanders' text when reading the plan. Your swipes are saved under the first commander.
 
 ## For developers
 
@@ -79,7 +79,7 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 
 ## Credits
 
-- Card recommendations: [EDHREC](https://edhrec.com/) (unofficial data feed; the page fetches one commander page per visit).
+- Card recommendations: [EDHREC](https://edhrec.com/) (unofficial data feed; the page fetches one commander page per visit, or for a pair EDHREC has no page for, the pair's and then the first commander's).
 - Card data and images: [Scryfall](https://scryfall.com/). Card images are shown whole, with the artist and copyright line.
 - Card tags: [Scryfall Tagger](https://tagger.scryfall.com/), the community's card-function tags, from Scryfall's bulk data.
 - Combos and their bracket tags: [Commander Spellbook](https://commanderspellbook.com/). Each combo links to its page there for the full steps.

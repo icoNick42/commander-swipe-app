@@ -3257,3 +3257,54 @@ test("cycle 35: keep notes list the cut ideas kept, with their reasons", () => {
     "Fills a role: card draw",
   ]);
 });
+
+test("cycle 37: commander pairs (Background, Partner, Partner with, Doctor's companion)", () => {
+  const karlach = { id: "k", name: "Karlach, Fury of Avernus", types: "Legendary Creature \u2014 Tiefling Barbarian", colorIdentity: ["R"],
+    text: "Whenever you attack, if it's the first combat phase of the turn, untap all attacking creatures. They gain first strike until end of turn. After this phase, there is an additional combat phase.\nChoose a Background (You can have a Background as a second commander.)" };
+  const sailor = { id: "s", name: "Sword Coast Sailor", types: "Legendary Enchantment \u2014 Background", colorIdentity: ["U"],
+    text: "Commander creatures you own have \"Whenever this creature attacks a player, if no opponent has more life than that player, this creature can't be blocked this turn.\"" };
+  const artisan = { id: "g", name: "Guild Artisan", types: "Legendary Enchantment \u2014 Background", colorIdentity: ["R"], text: "Commander creatures you own have ..." };
+  const tymna = { id: "t", name: "Tymna the Weaver", types: "Legendary Creature \u2014 Human Cleric", colorIdentity: ["W", "B"], text: "Lifelink\nPartner (You can have two commanders if both have partner.)" };
+  const thrasios = { id: "h", name: "Thrasios, Triton Hero", types: "Legendary Creature \u2014 Merfolk Wizard", colorIdentity: ["G", "U"], text: "{4}: Scry 1.\nPartner (You can have two commanders if both have partner.)" };
+  const pir = { id: "p", name: "Pir, Imaginative Rascal", types: "Legendary Creature \u2014 Human", colorIdentity: ["G"], text: "Partner with Toothy, Imaginary Friend (When this creature enters, target player may put Toothy into their hand from their library, then shuffle.)" };
+  const toothy = { id: "y", name: "Toothy, Imaginary Friend", types: "Legendary Creature \u2014 Illusion", colorIdentity: ["U"], text: "Partner with Pir, Imaginative Rascal (When this creature enters, ...)" };
+  const doctor = { id: "d", name: "The Tenth Doctor", types: "Legendary Creature \u2014 Time Lord Doctor", colorIdentity: ["U", "R", "G"], text: "Allons-y! ..." };
+  const rose = { id: "r", name: "Rose Tyler", types: "Legendary Creature \u2014 Human", colorIdentity: ["W"], text: "Doctor's companion (You can have two commanders if the other is the Doctor.)" };
+  const bear = { id: "b", name: "Bear", types: "Creature \u2014 Bear", text: "" };
+  assert.ok(CS.canPair(karlach, sailor) && CS.canPair(sailor, karlach));
+  assert.ok(CS.canPair(tymna, thrasios) && CS.canPair(pir, toothy) && CS.canPair(doctor, rose));
+  assert.ok(!CS.canPair(karlach, tymna) && !CS.canPair(pir, tymna) && !CS.canPair(sailor, artisan) && !CS.canPair(tymna, tymna));
+  assert.deepEqual(CS.pairOptions(karlach, [karlach, bear, sailor, artisan, sailor]).map((s) => s.name), ["Sword Coast Sailor", "Guild Artisan"]);
+  assert.deepEqual(CS.pairOptions(bear, [karlach, sailor]), []);
+  assert.deepEqual(CS.teamColors([karlach, sailor]), ["U", "R"]);
+  assert.equal(CS.teamName([karlach.name, sailor.name]), "Karlach + Sword Coast Sailor");
+  assert.equal(CS.edhrecUrl([karlach.name, sailor.name]), "https://json.edhrec.com/pages/commanders/karlach-fury-of-avernus-sword-coast-sailor.json");
+  assert.equal(CS.edhrecUrl("Zurgo Stormrender"), "https://json.edhrec.com/pages/commanders/zurgo-stormrender.json");
+  // both lead the deck: the Background is never a deck card, and the plan read sees both
+  const combats = [1, 2, 3, 4].map((i) => ({ id: "x" + i, name: "Extra Combat " + i, types: "Sorcery", text: "Untap all creatures you control. After this main phase, there is an additional combat phase." }));
+  const prof = CS.deckProfile([karlach, sailor, bear].concat(combats), [karlach.name, sailor.name]);
+  assert.deepEqual(prof.cards.filter((c) => c.commander).map((c) => c.name).sort(), ["Karlach, Fury of Avernus", "Sword Coast Sailor"]);
+  assert.equal(prof.commander.id, "k");
+  assert.deepEqual(prof.commander.team, [karlach.name, sailor.name]);
+  assert.ok(CS.planRead(prof.route).runs.indexOf("combats") !== -1, "Karlach's extra combats are a plan");
+  // one commander: the same as before
+  const solo = CS.deckProfile([karlach, sailor, bear], karlach.name);
+  assert.deepEqual(solo.cards.filter((c) => c.commander).map((c) => c.name), [karlach.name]);
+  assert.equal(solo.commander.team, undefined);
+});
+
+test("cycle 37: goad is its own plan, and a goad deck wins by letting opponents fight", () => {
+  const nelly = { id: "n", name: "Nelly Borca, Impulsive Accuser", types: "Legendary Creature \u2014 Human Detective", colorIdentity: ["R", "W"],
+    text: "Vigilance\nWhenever Nelly Borca attacks, suspect target creature. Then goad all suspected creatures.\nWhenever one or more creatures an opponent controls deal combat damage to one or more of your opponents, you and the controller of those creatures each draw a card." };
+  const auras = [1, 2, 3, 4].map((i) => ({ id: "a" + i, name: "Goad Aura " + i, types: "Enchantment \u2014 Aura", text: "Enchant creature\nEnchanted creature gets +1/+1 and is goaded." }));
+  const spells = [1, 2, 3].map((i) => ({ id: "g" + i, name: "Goad Spell " + i, types: "Instant", text: "Goad target creature. Draw a card." }));
+  const prison = { id: "q", name: "Ghostly Prison", types: "Enchantment", text: "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you." };
+  assert.ok(CS.cardTraits(auras[0]).gives.forced, "\"is goaded\" goads");
+  const prof = CS.deckProfile([nelly, prison].concat(auras, spells), nelly.name);
+  assert.equal(prof.route.kind, "goad");
+  assert.equal(CS.planRead(prof.route).wins, "fights");
+  // the new answers keep through a save
+  const saved = CS.cleanPlanAnswer({ v: 1, runs: ["goad", "combats"], wins: "fights", skipped: false, updated: 1 });
+  assert.deepEqual([saved.runs, saved.wins], [["goad", "combats"], "fights"]);
+  assert.ok(CS.PLAN_WORDS.goad && CS.PLAN_WORDS.combats && CS.PLAN_WORDS.fights);
+});

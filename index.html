@@ -1193,7 +1193,8 @@
       #altCuts {
         max-height: none;
       }
-      #commanderSelect.single {
+      #commanderSelect.single,
+      #partnerSelect.single {
         appearance: none;
         -webkit-appearance: none;
         background: transparent;
@@ -1691,6 +1692,7 @@
         <div class="deckbar">
           <label for="commanderSelect">Commander</label>
           <select id="commanderSelect"></select>
+          <span id="partnerBox" hidden><label for="partnerSelect">with</label> <select id="partnerSelect"></select></span>
           <span class="pips" id="deckPips" hidden></span>
           <button id="changeDeckBtn" type="button">Update or switch deck</button>
         </div>
@@ -1874,7 +1876,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=36"></script>
+    <script src="core.js?v=37"></script>
     <script>
       (function () {
         "use strict";
@@ -2150,8 +2152,24 @@
          * used for the theme pages.
          */
         function edhrecPage(name) {
-          var slug = CS.commanderSlug(name);
-          return edhrecCached(CS.edhrecUrl(name)).then(function (j) {
+          var names = [].concat(name);
+          // cycle 37: a commander with a partner or Background: the pair's own
+          // page, else the main commander's
+          if (names.length > 1)
+            return edhrecPage1(names).then(
+              function (f) {
+                return f && f.page && CS.edhrecLists(f.page).length ? f : edhrecPage1(names.slice(0, 1));
+              },
+              function () {
+                return edhrecPage1(names.slice(0, 1));
+              },
+            );
+          return edhrecPage1(names);
+        }
+
+        function edhrecPage1(names) {
+          var slug = names.map(CS.commanderSlug).join("-");
+          return edhrecCached(CS.edhrecUrl(names)).then(function (j) {
             // Some EDHREC pages are a pointer to the real page.
             if (
               j &&
@@ -2600,9 +2618,56 @@
           }
         }
 
+        /**
+         * Cycle 37: the commanders leading this deck, main one first. A
+         * partner or Background rides on S.commander.partner; saves stay
+         * keyed to the main commander.
+         */
+        function teamNames() {
+          if (!S.commander) return [];
+          return [S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : []);
+        }
+
+        /** The main commander's card with both commanders' colors. */
+        function teamSlim(base, partner) {
+          var t = {};
+          Object.keys(base).forEach(function (k) {
+            t[k] = base[k];
+          });
+          t.colorIdentity = CS.teamColors([base, partner]);
+          t.partner = partner;
+          t.base = base;
+          return t;
+        }
+
+        /** The partner menu: shown only when this commander can pair with a card in the deck. */
+        function fillPartnerSelect(options, partner) {
+          var sel = $("partnerSelect");
+          sel.textContent = "";
+          $("partnerBox").hidden = !options.length;
+          if (!options.length) return;
+          options.forEach(function (o) {
+            sel.appendChild(el("option", { value: o.name, text: o.name }));
+          });
+          sel.appendChild(el("option", { value: "", text: "no second commander" }));
+          sel.value = partner ? partner.name : "";
+        }
+
         function selectCommander(cmd) {
           flushPending(); // save a swipe still animating to the deck it belongs to
           var token = ++S.token;
+          // cycle 37: a partner or Background from the deck (the first one, or the one picked)
+          var base = cmd.base || cmd;
+          var options = CS.pairOptions(base, deckSlims());
+          var partner = null;
+          if (options.length) {
+            var want = S.partnerPick && S.partnerPick.cmd === base.id ? S.partnerPick.name : null;
+            partner = want === "" ? null : options.filter(function (o) {
+              return o.name === want;
+            })[0] || options[0];
+          }
+          fillPartnerSelect(options, partner);
+          cmd = partner ? teamSlim(base, partner) : base;
           S.commander = cmd;
           showDeckIdentity(cmd); // cycle 36
           S.deckId = CS.deckId(cmd.name, S.parsed.cards);
@@ -2629,7 +2694,7 @@
           S.planDraft = null;
           loadKeep(cmd); // cycle 35
           S.mode = "add"; // review N3: a new deck starts with adding (and its plan check)
-          S.profile = CS.deckProfile(slims, cmd.name, S.planAnswer);
+          S.profile = CS.deckProfile(slims, teamNames(), S.planAnswer);
           S.fitCache = {};
           S.deckFit = CS.deckSynergy(S.profile, slims);
           renderDeckFit();
@@ -2642,7 +2707,7 @@
           render();
 
           var namesP = loadDecidedNames();
-          var edhrecP = edhrecPage(cmd.name)
+          var edhrecP = edhrecPage(teamNames())
             .then(function (found) {
               if (token !== S.token) return;
               var page = found.page;
@@ -2843,7 +2908,7 @@
         /** Cycle 34: reads the deck again with the plan answer, then reorders Best for your deck. */
         function rebuildProfile() {
           if (!S.commander || !S.deckSlimList) return;
-          S.profile = CS.deckProfile(S.deckSlimList, S.commander.name, S.planAnswer);
+          S.profile = CS.deckProfile(S.deckSlimList, teamNames(), S.planAnswer);
           S.fitCache = {};
           S.sortView = null;
           S.deckFit = CS.deckSynergy(S.profile, S.deckSlimList);
@@ -2876,7 +2941,7 @@
           var dr = S.planDraft;
           var readWords = read.runs.map(planWord).join(" and ");
           if (read.wins) readWords += (readWords ? ", winning by " : "winning by ") + planWord(read.wins);
-          var name = CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0];
+          var name = CS.teamName(teamNames()); // cycle 37: "Karlach + Sword Coast Sailor"
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick check before the picks" }));
           box.appendChild(
@@ -5025,7 +5090,10 @@
         /** Every card in the deck, with a Cut button (the commander has none). */
         function renderAllCards(body) {
           var cuts = S.state ? S.state.cuts : {};
-          var cmdKey = S.commander ? CS.nameKey(S.commander.name) : "";
+          var cmdKeys = {}; // cycle 37: a partner or Background has no Cut button either
+          teamNames().forEach(function (n) {
+            cmdKeys[CS.nameKey(n)] = true;
+          });
           var names = Object.keys(S.exportNames).map(function (k) {
             return S.exportNames[k];
           });
@@ -5049,7 +5117,7 @@
               names.map(function (e) {
                 var n = cuts[e.name] || 0;
                 var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
-                if (CS.nameKey(e.name) === cmdKey)
+                if (cmdKeys[CS.nameKey(e.name)])
                   return el("li", null, [
                     el("span", { text: label }),
                     el("span", { class: "price", text: "commander" }),
@@ -5793,6 +5861,13 @@
             return c.id === id;
           })[0];
           if (cmd) selectCommander(cmd);
+        });
+        // cycle 37: picking the partner or Background (or none)
+        $("partnerSelect").addEventListener("change", function () {
+          if (!S.commander) return;
+          var base = S.commander.base || S.commander;
+          S.partnerPick = { cmd: base.id, name: this.value };
+          selectCommander(base);
         });
         // Change deck keeps the deck on screen loaded, so Back returns to it
         // as it was. Loading another paste replaces it.
