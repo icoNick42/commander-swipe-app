@@ -4608,7 +4608,6 @@
       if (x.roles.length || x.engine || x.land) return false;
       if ((x.planJob === "win" || x.planJob === "voltron") && x.tie >= 50) return false; // cycle 18: a finisher that ties in (Assault Formation for walls)
       if (x.planJob === "win") return false; // cycle 43: a finisher is cut only for a concrete reason
-      if (x.planJob === "engine" && x.tie >= 50) return false; // cycle 45 (Kefka's blink and punisher engines)
       // cycle 19 (Graduation Day): a card at or above the deck's average tie-in stays, however few decks run it
       if (syn && typeof syn.score === "number" && x.tie >= syn.score) return false;
       // cycle 44 (tester run: Tainted Pact, Brain Freeze, Lim-Dul's Vault offered in a cEDH list): in a fast combo deck
