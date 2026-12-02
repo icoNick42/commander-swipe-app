@@ -1533,7 +1533,8 @@ test("synergy (Zimone): face-down, top of library, free cheats and landfall are 
   assert.ok(t("Azusa, Lost but Seeking").gives.landfall && t("Azusa, Lost but Seeking").roles.ramp, "up to two additional lands");
   assert.ok(t("Ancient Greenwarden").wants.landfall, "'a land entering' doubles landfall");
   assert.ok(t("Farseek").roles.ramp && !t("Farseek").roles.tutors, "fetching a Mountain card is ramp, not a tutor");
-  assert.ok(t("Counterspell").roles.removal && t("Snap").roles.removal, "counters and bounce count as removal");
+  // cycle 45 (EDHREC tester run: counterspells padded removal, so Infernal Grasp was "more removal than the deck needs")
+  assert.ok(t("Counterspell").roles.protection && !t("Counterspell").roles.removal && t("Snap").roles.removal, "a counterspell is protection, not removal; bounce is removal");
   assert.ok(!CS.cardTraits({ id: "s", name: "Self", types: "Instant", text: "Return target creature you control to its owner's hand." }).roles.removal, "bouncing your own creature isn't removal");
   assert.ok(t("Scroll Rack").gives.top && t("Sensei's Divining Top").gives.top);
   assert.ok(t("The Reality Chip").wants.top);
@@ -1555,7 +1556,8 @@ test("synergy (Zimone): the deck's plan and score reflect the engine", () => {
   // blink now counts as flipping face-down cards, so the two swap places
   assert.deepEqual(plan.slice(0, 2).sort(), ["facedown", "landfall"]);
   assert.ok(zimoneSyn.score >= 40, "Zimone deck score " + zimoneSyn.score);
-  assert.ok(zimoneProfile.roleCount.removal >= 8, "counters and bounce counted");
+  assert.equal(zimoneProfile.roleCount.removal, 2, "cycle 45: bounce counts, counterspells don't (they count as protection)");
+  assert.ok(zimoneProfile.roleCount.protection >= 7, "the counterspells are protection");
   // cycle 18: a search for any land card (Crop Rotation, Elvish Reclaimer find Dark Depths) is a tutor;
   // fetching a basic land type (fetch lands, Farseek) still isn't
   assert.deepEqual(
@@ -1611,13 +1613,13 @@ test("cycle 9: ramp counts steady mana, not every Treasure", () => {
     assert.ok(roles(n).ramp, n + " is ramp");
   // Treasure for an opponent, and a land swap, aren't ramp
   assert.ok(!roles("An Offer You Can't Refuse").ramp && !roles("Crop Rotation").ramp);
-  assert.ok(roles("An Offer You Can't Refuse").removal, "still a counterspell");
+  assert.ok(roles("An Offer You Can't Refuse").protection && !roles("An Offer You Can't Refuse").removal, "still a counterspell (cycle 45: protection, not removal)");
   assert.equal(zurgoProfile.roleCount.ramp, 10);
   // cycle 23: putting a land from your hand onto the battlefield is ramp too (Sakura-Tribe Scout, Burgeoning)
   assert.ok(zimoneProfile.roleCount.ramp >= 17 && zimoneProfile.roleCount.ramp <= 19, "Zimone ramp " + zimoneProfile.roleCount.ramp);
   // other roles read the same with or without reminder text
   assert.equal(zurgoProfile.roleCount.draw, 14);
-  assert.equal(zimoneProfile.roleCount.removal, 8); // cycle 19: Ulamog's cast trigger is a side job (Zimone puts it into play)
+  assert.equal(zimoneProfile.roleCount.removal, 2); // cycle 19: Ulamog's cast trigger is a side job (Zimone puts it into play); cycle 45: counterspells aren't removal
 });
 
 test("cycle 9: land creatures are lands", () => {
@@ -2017,7 +2019,8 @@ test("cycle 12: recScore orders the Best for your deck pile", () => {
 });
 
 test("cycle 12: one cut idea per card name (nine Nazgul are one choice)", () => {
-  const w = card12("Kinjalli's Sunwing");
+  // cycle 45: a creature without flying (Sauron's Army now ties in to fliers)
+  const w = card12("Agonasaur Rex");
   const slims = [card12("Sauron, the Dark Lord"), w, Object.assign({}, w, { id: w.id + "-2" }), Object.assign({}, w, { id: w.id + "-3" })];
   const prof = CS.deckProfile(slims, card12("Sauron, the Dark Lord").name);
   const ideas = CS.cutSuggestions(prof, CS.deckSynergy(prof, slims), slims, {});
@@ -2539,7 +2542,7 @@ test("cycle 19: side jobs: a big card's cast trigger and a cantrip don't make a 
   assert.ok(!zk("Ulamog, the Infinite Gyre").roles.removal && zk("Ulamog, the Infinite Gyre").sideRoles.removal);
   assert.ok(!t("Leap").roles.draw && t("Psychotic Fury").sideRoles.draw, "a pump spell's cantrip");
   const denial = t("Arcane Denial");
-  assert.ok(denial.roles.protection && denial.roles.removal && !denial.roles.draw);
+  assert.ok(denial.roles.protection && !denial.roles.removal && !denial.roles.draw, "a counterspell is protection, not removal or draw"); // cycle 45
   assert.ok(t("Brainstorm").roles.draw && t("Consider").roles.draw, "a card whose job is drawing still draws");
   assert.ok(t("Rhystic Study").roles.draw);
 });
@@ -4101,4 +4104,19 @@ test("cycle 44: off-color jobs, pooled combos, and cut mode's weakest others", (
       assert.ok(!(x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win"), key + ": " + d.name + " isn't one of the weakest");
     });
   });
+});
+
+test("cycle 45 review: an opponent's second spell, a self-only equip discount and incidental legendary checks", () => {
+  const card = (name, types, text) => CS.cardTraits({ id: name, name: name, types: types, text: text });
+  const mangara = card("Mangara, the Diplomat", "Legendary Creature \u2014 Human Cleric", "Lifelink\nWhenever an opponent attacks you and/or planeswalkers you control with two or more creatures, draw a card.\nWhenever an opponent casts their second spell each turn, draw a card.");
+  assert.ok(!mangara.wants.spells, "an opponent's second spell isn't a spells payoff for you");
+  const taigam = card("Taigam, Master Opportunist", "Legendary Creature \u2014 Human Monk", "Flurry \u2014 Whenever you cast your second spell each turn, copy it, then exile the spell you cast with four time counters on it.");
+  assert.ok(taigam.wants.spells, "your own second spell still is");
+  const champ = card("Fervent Champion", "Creature \u2014 Human Knight", "First strike, haste\nWhenever Fervent Champion attacks, another target attacking Equipped creature you control gets +1/+0 until end of turn.\nEquip abilities you activate that target Fervent Champion cost {3} less to activate.");
+  assert.ok(!champ.gives.gear, "an equip discount for itself only isn't gear for the deck");
+  const boseiju = card("Boseiju, Who Endures", "Legendary Land", "{T}: Add {G}.\nChannel \u2014 {1}{G}, Discard Boseiju, Who Endures: Destroy target artifact, enchantment, or nonbasic land an opponent controls. This ability costs {1} less to activate for each legendary creature you control.");
+  const shire = card("The Shire", "Legendary Land", "The Shire enters tapped unless you control a legendary creature.\n{T}: Add {G}.");
+  assert.ok(!boseiju.wants.legend && !shire.wants.legend, "a channel discount or an untapped-land check isn't a legends plan");
+  const plaza = card("Plaza of Heroes", "Land", "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a legendary spell.");
+  assert.ok(plaza.wants.legend, "mana only for legendary spells still is");
 });
