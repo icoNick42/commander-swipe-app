@@ -5041,6 +5041,11 @@
     var s = settings || CS.defaultSettings();
     if (!slim) return false;
     if (s.hideGameChangers && slim.gameChanger) return false;
+    // cycle 47: a build's bracket (CS.buildFilters; never saved)
+    if (s.hideMld || s.hideExtraTurns) {
+      var bf = CS.bracketFlags(slim);
+      if ((s.hideMld && bf.mld) || (s.hideExtraTurns && bf.extra)) return false;
+    }
     if (s.types && s.types.length) {
       var t = CS.cardTypes(slim);
       if (
@@ -5493,8 +5498,14 @@
    * foil marks, section headers), cut copies taken off the main list, and
    * one "1 Card Name" line per pick right after the main list's last card
    * (before a sideboard or maybeboard section, if there is one).
+   * Cycle 47: `basics` ({name: n}, a build's basic lands from Fill) follow the picks as "N Name" lines, so the
+   * export's own lines stay as they are.
    */
-  CS.updatedDeckText = function (exportText, cuts, pickNames) {
+  CS.updatedDeckText = function (exportText, cuts, pickNames, basics) {
+    var more = {};
+    Object.keys(basics || {}).forEach(function (n) {
+      if (basics[n] > 0 && CS.isBasicLand(n)) more[CS.nameKey(n)] = { name: n, n: Math.floor(basics[n]) };
+    });
     var left = {};
     Object.keys(cuts || {}).forEach(function (n) {
       var k = CS.nameKey(n);
@@ -5530,6 +5541,10 @@
         }
       });
     var picks = CS.copyOutText(pickNames || []);
+    var extra = Object.keys(more).map(function (k) {
+      return more[k].n + " " + more[k].name;
+    });
+    if (extra.length) picks = (picks ? picks + "\n" : "") + extra.join("\n");
     if (picks) {
       var at = lastMain + 1;
       if (lastMain === -1) {
@@ -6040,6 +6055,871 @@
     return store.set("settings", settings);
   };
 
+  // ---------------------------------------------------------------- deck builder (cycle 47)
+
+  /*
+   * Cycle 47 (Nick, Nov 29 and Dec 4: "use the app for deck building", from a commander, not just tuning a
+   * finished deck). A pasted list under 90 cards, or one started from the commander search, is a build: its picks
+   * count as part of the deck when it's read, a meter shows what it's short on, a "For your build" pile follows the
+   * biggest gap, and Fill the rest can finish it inside a chosen bracket. Each build keeps a small record under
+   * cs:build:<deck id> (CS.cleanBuild).
+   */
+  CS.BUILD_UNDER = 90;
+  CS.BUILD_SIZE = 100;
+
+  /** True when a parsed export's cards (CS.parseExport().cards) are few enough to be a build, not a deck to tune. */
+  CS.isBuildList = function (cards) {
+    return CS.deckSize(cards) < CS.BUILD_UNDER;
+  };
+
+  /**
+   * Wizards' Commander Brackets (beta), as the builder keeps to them: Game Changers allowed, whether mass land denial
+   * is out, how many extra-turn cards (brackets 2 and 3 say "low, not chained": one here, the synergy research's
+   * LGS-friendly preset), and the highest Commander Spellbook bracket tag a combo the build completes may carry.
+   * Tutors have no limit since the Oct 21 2025 update; the Feb 9 2026 update changed no bracket rules.
+   */
+  CS.BRACKETS = [
+    { n: 1, name: "Exhibition", gc: 0, mld: false, extra: 0, combo: 1 },
+    { n: 2, name: "Core", gc: 0, mld: false, extra: 1, combo: 2 },
+    { n: 3, name: "Upgraded", gc: 3, mld: false, extra: 1, combo: 3 },
+    { n: 4, name: "Optimized", gc: 99, mld: true, extra: 99, combo: 5 },
+    { n: 5, name: "cEDH", gc: 99, mld: true, extra: 99, combo: 5 },
+  ];
+  CS.BUILD_BRACKET = 3; // Upgraded: where most LGS tables sit (the synergy research's "lgs-friendly" preset)
+  CS.bracketRules = function (n) {
+    var k = parseInt(n, 10);
+    if (!(k >= 1 && k <= 5)) k = CS.BUILD_BRACKET;
+    return CS.BRACKETS[k - 1];
+  };
+
+  // mass land denial: Armageddon, Jokulhaups, Decree of Annihilation, Sunder, Wildfire, Cataclysm, Blood Moon,
+  // Back to Basics, Rising Waters, Winter Orb, Static Orb, Stasis
+  var MLD_RE =
+    /\b(destroy|exile) all (other )?(nonbasic )?lands\b|\b(destroy|exile) all [a-z, ]*\band (nonbasic )?lands\b|\b(destroy|exile) all permanents\b|\breturn all lands\b|\beach player sacrifices (all|half|x|two|three|four|five|six|seven|\d+) (of the )?lands\b|\bsacrifices all other permanents\b|\bnonbasic lands are (plains|islands|swamps|mountains|forests)\b|(^|\n|\. )(nonbasic )?lands don't untap\b|\bplayers can't untap more than\b|\bplayers skip their untap steps\b/;
+  var EXTRA_TURN_RE = /\btakes? an extra turn\b|\bextra turn after this one\b/;
+  var FLAG_CACHE = {};
+  /**
+   * Cycle 47: what a card means for a bracket: {gc: a Game Changer, mld: mass land denial, extra: an extra-turn
+   * card}. Reads every face's text, reminder text left out.
+   */
+  CS.bracketFlags = function (slim) {
+    if (!slim) return { gc: false, mld: false, extra: false };
+    var key = slim.id ? slim.id + "|" + (slim.name || "") : null;
+    if (key && FLAG_CACHE[key]) return FLAG_CACHE[key];
+    var t = String((slim.text != null ? slim.text : slim.oracle) || "")
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, "");
+    var out = {
+      gc: slim.gameChanger === true,
+      mld: MLD_RE.test(t),
+      extra: EXTRA_TURN_RE.test(t),
+    };
+    if (key) FLAG_CACHE[key] = out;
+    return out;
+  };
+
+  /**
+   * Cycle 47: the filters a build's piles use: the saved filters with the bracket's limits on top. Game Changers
+   * show while the build has room for one (none in brackets 1-2, three in bracket 3, any above); mass land denial
+   * hides below bracket 4; extra-turn cards hide once the build has as many as its bracket allows. Never saved.
+   * `have`: {gc, extra}, what the build holds now.
+   */
+  CS.buildFilters = function (settings, bracket, have) {
+    var s = settings || CS.defaultSettings();
+    var r = CS.bracketRules(bracket);
+    var h = have || {};
+    return {
+      v: s.v,
+      hideGameChangers: (h.gc || 0) >= r.gc,
+      maxPrice: s.maxPrice,
+      types: s.types || [],
+      hideMld: !r.mld,
+      hideExtraTurns: (h.extra || 0) >= r.extra,
+      bracket: r.n,
+    };
+  };
+
+  function isLandSlim(s) {
+    return /\bland\b/i.test(
+      String((s && (s.frontType || s.typeLine)) || "").split("//")[0],
+    );
+  }
+
+  /** A card's roles the way the deck's own count takes them (a wipe isn't removal too). */
+  function rolesOf(slim) {
+    var t = CS.cardTraits(slim);
+    var out = {};
+    Object.keys(t.roles || {}).forEach(function (r) {
+      if (r === "removal" && t.roles.wipes) return;
+      out[r] = true;
+    });
+    return out;
+  }
+  CS.buildRoles = rolesOf;
+
+  /** `n` split by `weights`, whole numbers that add up to `n` (largest remainder). */
+  function spread(weights, n) {
+    var sum = weights.reduce(function (a, b) {
+      return a + b;
+    }, 0);
+    if (!(sum > 0) || !(n > 0))
+      return weights.map(function () {
+        return 0;
+      });
+    var raw = weights.map(function (w) {
+      return (w / sum) * n;
+    });
+    var out = raw.map(Math.floor);
+    var left =
+      n -
+      out.reduce(function (a, b) {
+        return a + b;
+      }, 0);
+    raw
+      .map(function (x, i) {
+        return { i: i, f: x - Math.floor(x) };
+      })
+      .sort(function (a, b) {
+        return b.f - a.f || a.i - b.i;
+      })
+      .slice(0, left)
+      .forEach(function (o) {
+        out[o.i]++;
+      });
+    return out;
+  }
+
+  /** Cycle 47: the meter's curve columns: mana value 0-1, 2, 3, 4, 5, and 6 or more. */
+  CS.CURVE_LABELS = ["0-1", "2", "3", "4", "5", "6+"];
+  CS.curveBucket = function (cmc) {
+    var v = typeof cmc === "number" && isFinite(cmc) ? Math.floor(cmc) : 0;
+    return Math.max(0, Math.min(5, v - 1));
+  };
+
+  /**
+   * Cycle 47: the curve decks with this commander run, for `slots` spells: the EDHREC page's mana curve panel (the
+   * average deck's spells by mana value) scaled to the slots. Without it (EDHREC down, a thin page) the synergy
+   * research's starting curve stands in (9/18/15/10/5/5 for 62 spells).
+   * Returns {counts: [6 numbers], avg (average mana value), from: "edhrec" or "default"}.
+   */
+  CS.curveTargets = function (page, slots) {
+    var raw = page && page.panels && page.panels.mana_curve;
+    var w = [0, 0, 0, 0, 0, 0];
+    var sum = 0;
+    var mv = 0;
+    if (raw && typeof raw === "object")
+      Object.keys(raw).forEach(function (k) {
+        var m = parseInt(k, 10);
+        var v = Number(raw[k]);
+        if (isNaN(m) || !(v > 0)) return;
+        w[CS.curveBucket(m)] += v;
+        sum += v;
+        mv += m * v;
+      });
+    var from = "edhrec";
+    if (sum < 20) {
+      w = [9, 18, 15, 10, 5, 5];
+      sum = 62;
+      mv = 9 + 36 + 45 + 40 + 25 + 33;
+      from = "default";
+    }
+    return {
+      counts: spread(w, slots > 0 ? Math.round(slots) : Math.round(sum)),
+      avg: Math.round((mv / sum) * 100) / 100,
+      from: from,
+    };
+  };
+
+  /**
+   * Cycle 47: what a build holds, for the meter. `slims`: the deck as read (pasted cards and picks, commanders
+   * included, `copies` counted); `profile`: CS.deckProfile of them (for which cards are commanders and the role
+   * counts); `basics`: {name: n} from the build record; `tie`: {id: tie-in} for the cards that tie in to the plan.
+   * Returns {total, lands, basics, nonland, curve: [6], avg (spells' average mana value), roles: {key: n}, plan,
+   * gc, extra, mld}.
+   */
+  CS.buildCounts = function (slims, profile, basics, tie) {
+    var out = {
+      total: 0,
+      lands: 0,
+      basics: 0,
+      nonland: 0,
+      curve: [0, 0, 0, 0, 0, 0],
+      avg: null,
+      roles: {},
+      plan: 0,
+      gc: 0,
+      extra: 0,
+      mld: 0,
+    };
+    var cmd = {};
+    ((profile && profile.cards) || []).forEach(function (c) {
+      if (c.commander) cmd[c.id] = true;
+    });
+    var mvSum = 0;
+    var mvN = 0;
+    (slims || []).forEach(function (s) {
+      if (!s) return;
+      var k = s.copies > 1 ? s.copies : 1;
+      out.total += k;
+      if (isLandSlim(s)) {
+        out.lands += k;
+        return;
+      }
+      out.nonland += k;
+      var f = CS.bracketFlags(s);
+      if (f.gc) out.gc++;
+      if (f.extra) out.extra++;
+      if (f.mld) out.mld++;
+      if (cmd[s.id]) return;
+      out.curve[CS.curveBucket(s.cmc)] += k;
+      if (typeof s.cmc === "number") {
+        mvSum += s.cmc * k;
+        mvN += k;
+      }
+      if (tie && tie[s.id] >= CS.FIT_TIERS.some) out.plan += k;
+    });
+    Object.keys(basics || {}).forEach(function (n) {
+      var v = basics[n] > 0 ? Math.floor(basics[n]) : 0;
+      out.basics += v;
+      out.lands += v;
+      out.total += v;
+    });
+    Object.keys((profile && profile.roleCount) || {}).forEach(function (r) {
+      out.roles[r] = profile.roleCount[r];
+    });
+    out.avg = mvN ? Math.round((mvSum / mvN) * 100) / 100 : null;
+    return out;
+  };
+
+  /**
+   * Cycle 47: the "For your build" pile's order. Alternates a card for the role the build is furthest short of (by
+   * share of its target) with the next card in Best for your deck's order, so plan cards keep coming. Lands go last:
+   * the mana base has its own button. `ranked`: [{id, slim}] in Best order; `o`: {roles: {key: have}, targets:
+   * {key: n}, skip: function (id) true for a card not to deal, rolesOf: function (slim) (optional, cached)}.
+   * Returns ids.
+   */
+  CS.buildQueue = function (ranked, o) {
+    var opts = o || {};
+    var skip =
+      opts.skip ||
+      function () {
+        return false;
+      };
+    var rf = opts.rolesOf || rolesOf;
+    var targets = {};
+    var need = {};
+    CS.SYN_ROLES.forEach(function (r) {
+      targets[r.key] = (opts.targets && opts.targets[r.key]) || r.target;
+      need[r.key] = Math.max(
+        0,
+        targets[r.key] - ((opts.roles && opts.roles[r.key]) || 0),
+      );
+    });
+    var spells = [];
+    var lands = [];
+    (ranked || []).forEach(function (c) {
+      if (!c || !c.slim || skip(c.id)) return;
+      (isLandSlim(c.slim) ? lands : spells).push(c);
+    });
+    var roleOf = {};
+    spells.forEach(function (c) {
+      roleOf[c.id] = rf(c.slim) || {};
+    });
+    var used = {};
+    var out = [];
+    var ptr = {};
+    var bi = 0;
+    var takeRole = function () {
+      var keys = Object.keys(need)
+        .filter(function (k) {
+          return need[k] > 0;
+        })
+        .sort(function (a, b) {
+          return need[b] / targets[b] - need[a] / targets[a];
+        });
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var j = ptr[k] || 0;
+        while (
+          j < spells.length &&
+          (used[spells[j].id] || !roleOf[spells[j].id][k])
+        )
+          j++;
+        ptr[k] = j;
+        if (j < spells.length) return spells[j];
+        need[k] = 0; // nothing left for it
+      }
+      return null;
+    };
+    var count = function (c) {
+      used[c.id] = true;
+      out.push(c.id);
+      Object.keys(roleOf[c.id]).forEach(function (r) {
+        if (need[r] > 0) need[r]--;
+      });
+    };
+    for (;;) {
+      var r = takeRole();
+      if (r) count(r);
+      while (bi < spells.length && used[spells[bi].id]) bi++;
+      if (bi < spells.length) count(spells[bi]);
+      else if (!r) break;
+    }
+    lands.forEach(function (c) {
+      out.push(c.id);
+    });
+    return out;
+  };
+
+  /**
+   * Cycle 47: how good a nonbasic land is for a build in `colors` (the commanders' identity), for the mana base Fill
+   * builds. Price never counts (Nick proxies), so the best duals win over the cheap ones. Untapped lands that make
+   * two or more of the colors (or any color) come first; then lands whose utility ties in (`tie`, 0-100) or that
+   * decks with the commander run (`inc`, 0-1). Colorless-only lands and lands that always enter tapped lose ground
+   * in decks of two or more colors. Worth a slot at CS.LAND_BAR or more.
+   */
+  CS.LAND_BAR = 20;
+  CS.landValue = function (slim, colors, tie, inc) {
+    var li = CS.landInfo(slim);
+    var cols = colors || [];
+    var useful = li.any
+      ? cols.length
+      : cols.filter(function (c) {
+          return li.colors[c];
+        }).length;
+    var off =
+      !li.any &&
+      Object.keys(li.colors).some(function (c) {
+        return c !== "C" && cols.indexOf(c) === -1;
+      });
+    var v = 0;
+    if (cols.length >= 2) {
+      if (useful >= 2) v += 45;
+      else if (useful === 1) v += li.utility ? 5 : -10;
+      else v -= 25; // colorless only
+    } else if (useful >= 1 || li.any) v += 5; // one color or none: a basic does the colored job, so a land earns its slot by what else it does
+    if (li.tapped === "always") v -= li.selfFetch ? 5 : 25;
+    else if (li.tapped === "sometimes") v -= 3;
+    if (li.utility) v += 0.4 * Math.max(0, Math.min(100, tie || 0));
+    v += 40 * Math.max(0, Math.min(1, inc || 0));
+    if (off) v -= 30;
+    return Math.round(v);
+  };
+
+  var BASIC_OF = {
+    W: "Plains",
+    U: "Island",
+    B: "Swamp",
+    R: "Mountain",
+    G: "Forest",
+  };
+  /**
+   * Cycle 47: `n` basic lands for a build, split by the colored mana symbols on its spells, with at least one of
+   * each color the spells use when there's room. A colorless deck gets Wastes. Returns {name: n}.
+   */
+  CS.basicsFor = function (slims, colors, n) {
+    var out = {};
+    if (!(n > 0)) return out;
+    var cols = (colors || []).filter(function (c) {
+      return BASIC_OF[c];
+    });
+    if (!cols.length) {
+      out.Wastes = n;
+      return out;
+    }
+    var pips = deckPips(slims);
+    var w = cols.map(function (c) {
+      return pips[c] || 0;
+    });
+    if (
+      !w.some(function (x) {
+        return x > 0;
+      })
+    )
+      w = cols.map(function () {
+        return 1;
+      });
+    var counts = spread(w, n);
+    cols.forEach(function (c, i) {
+      if (w[i] > 0 && counts[i] === 0) {
+        var j = counts.indexOf(Math.max.apply(null, counts));
+        if (counts[j] > 1) {
+          counts[j]--;
+          counts[i]++;
+        }
+      }
+    });
+    cols.forEach(function (c, i) {
+      if (counts[i] > 0) out[BASIC_OF[c]] = counts[i];
+    });
+    return out;
+  };
+
+  /**
+   * Cycle 47: how many lands a build wants. Until it has 20 spells, the average of the commander's EDHREC decks
+   * (when the page says, 30 to 42); then Frank Karsten's regression on the build's own curve, ramp and draw
+   * (CS.landCount), the number the cuts already use.
+   */
+  CS.buildLandTarget = function (slims, profile, pageLand) {
+    var all = (slims || []).filter(Boolean);
+    var spells = all.filter(function (s) {
+      return !isLandSlim(s);
+    }).length;
+    if (spells < 21 && pageLand >= 30 && pageLand <= 42) return Math.round(pageLand);
+    var lines = all.map(function (s) {
+      return { name: s.name, qty: s.copies > 1 ? s.copies : 1 };
+    });
+    return CS.landCount(profile, lines, {}, all).target;
+  };
+
+  // nonbasic lands for a mana base when the EDHREC page doesn't say (by number of colors)
+  var NONBASIC_GUESS = [6, 6, 14, 18, 20, 22];
+
+  function makeFiller(o) {
+    var size = CS.BUILD_SIZE;
+    var rules = CS.bracketRules(o.bracket);
+    var colors = o.colors || [];
+    var deck = (o.deck || []).filter(Boolean);
+    var page = o.page || {};
+    var rf = o.rolesOf || rolesOf;
+    var inDeck = {};
+    deck.forEach(function (s) {
+      inDeck[CS.nameKey(s.name)] = true;
+    });
+    var adds = [];
+    var added = [];
+    var short = [];
+    var reads = 0;
+    var basics = {};
+    var pool = [];
+    var seenName = {};
+    (o.pool || []).forEach(function (p) {
+      if (!p || !p.slim) return;
+      var k = CS.nameKey(p.slim.name);
+      if (
+        inDeck[k] ||
+        seenName[k] ||
+        CS.isBasicLand(p.slim.name) ||
+        CS.offColorJob(p.slim, colors)
+      )
+        return;
+      seenName[k] = true;
+      pool.push({
+        id: p.id || p.slim.id,
+        slim: p.slim,
+        rec: p.rec || null,
+        land: isLandSlim(p.slim),
+        roles: null,
+        score: 0,
+        tie: 0,
+      });
+    });
+    var gc = 0;
+    var extra = 0;
+    deck.forEach(function (s) {
+      var f = CS.bracketFlags(s);
+      if (f.gc) gc++;
+      if (f.extra) extra++;
+    });
+    // combos over the bracket, by piece: a card that would complete one stays out
+    var comboBy = {};
+    (o.combos || []).forEach(function (c) {
+      if (
+        !c ||
+        !Array.isArray(c.cards) ||
+        CS.comboBracket(c.bracket).n <= rules.combo
+      )
+        return;
+      var keys = c.cards.map(CS.nameKey);
+      keys.forEach(function (k) {
+        (comboBy[k] = comboBy[k] || []).push(keys);
+      });
+    });
+    var cmdCount = 0;
+    var profile = null;
+    var have = null;
+    var recount = function () {
+      var h = {
+        roles: {},
+        nonland: 0,
+        lands: 0,
+        nonbasic: 0,
+        curve: [0, 0, 0, 0, 0, 0],
+      };
+      Object.keys(profile.roleCount || {}).forEach(function (r) {
+        h.roles[r] = profile.roleCount[r];
+      });
+      var cmd = {};
+      profile.cards.forEach(function (c) {
+        if (c.commander) cmd[c.id] = true;
+      });
+      cmdCount = Object.keys(cmd).length;
+      deck.concat(added).forEach(function (s) {
+        var k = s.copies > 1 ? s.copies : 1;
+        if (isLandSlim(s)) {
+          h.lands += k;
+          if (!CS.isBasicLand(s.name)) h.nonbasic += k;
+        } else {
+          h.nonland += k;
+          if (!cmd[s.id]) h.curve[CS.curveBucket(s.cmc)] += k;
+        }
+      });
+      return h;
+    };
+    var read = function () {
+      profile = CS.deckProfile(deck.concat(added), o.commander, o.answer);
+      if (o.roleTargets) profile.roleTargets = o.roleTargets;
+      reads++;
+      pool.forEach(function (p) {
+        if (p.taken) return;
+        var f = CS.blendFit(CS.fitScore(p.slim, profile), CS.strength(p.slim));
+        p.tie = f.tieIn;
+        p.score = CS.recScore(
+          f.tieIn,
+          p.rec && p.rec.onEdhrec ? p.rec : null,
+          p.slim,
+          f.strength,
+          f.plan,
+        );
+      });
+      pool.sort(function (a, b) {
+        return b.score - a.score;
+      });
+      have = recount();
+    };
+    var ok = function (p) {
+      if (p.taken) return false;
+      var f = CS.bracketFlags(p.slim);
+      if (
+        (f.gc && gc >= rules.gc) ||
+        (f.mld && !rules.mld) ||
+        (f.extra && extra >= rules.extra)
+      )
+        return false;
+      var me = CS.nameKey(p.slim.name);
+      var cs = comboBy[me];
+      return !(
+        cs &&
+        cs.some(function (pieces) {
+          return pieces.every(function (k) {
+            return k === me || inDeck[k];
+          });
+        })
+      );
+    };
+    var rolesFor = function (p) {
+      if (!p.roles) p.roles = p.land ? {} : rf(p.slim) || {};
+      return p.roles;
+    };
+    var take = function (p, job) {
+      p.taken = true;
+      added.push(p.slim);
+      adds.push({ id: p.id, job: job });
+      inDeck[CS.nameKey(p.slim.name)] = true;
+      var f = CS.bracketFlags(p.slim);
+      if (f.gc) gc++;
+      if (f.extra) extra++;
+      if (p.land) {
+        have.lands++;
+        have.nonbasic++;
+        return;
+      }
+      have.nonland++;
+      have.curve[CS.curveBucket(p.slim.cmc)]++;
+      Object.keys(rolesFor(p)).forEach(function (r) {
+        have.roles[r] = (have.roles[r] || 0) + 1;
+      });
+    };
+    // the best card `pred` allows, keeping under the curve's caps when one is (else the best over them)
+    var best = function (pred, caps) {
+      var over = null;
+      for (var i = 0; i < pool.length; i++) {
+        var p = pool[i];
+        if (!pred(p) || !ok(p)) continue;
+        if (
+          caps &&
+          !p.land &&
+          have.curve[CS.curveBucket(p.slim.cmc)] >=
+            caps[CS.curveBucket(p.slim.cmc)]
+        ) {
+          if (!over) over = p;
+          continue;
+        }
+        return p;
+      }
+      return over;
+    };
+    var landTarget = function () {
+      return CS.buildLandTarget(deck.concat(added), profile, page.land);
+    };
+    var capsFor = function (lt) {
+      return CS.curveTargets(
+        page.curve ? { panels: { mana_curve: page.curve } } : null,
+        size - lt - cmdCount,
+      ).counts;
+    };
+    var bestLand = function () {
+      var top = null;
+      var topV = CS.LAND_BAR - 1;
+      pool.forEach(function (p) {
+        if (!p.land || !ok(p)) return;
+        var v = CS.landValue(
+          p.slim,
+          colors,
+          p.tie,
+          p.rec && p.rec.onEdhrec ? p.rec.inclusion : 0,
+        );
+        if (v > topV) {
+          top = p;
+          topV = v;
+        }
+      });
+      return top;
+    };
+    var F = {};
+    F.roles = function () {
+      if (!profile) read();
+      var lt = landTarget();
+      var caps = capsFor(lt);
+      CS.SYN_ROLES.map(function (r) {
+        var t = CS.roleTarget(profile, r.key);
+        return {
+          key: r.key,
+          t: t,
+          gap: (t - (have.roles[r.key] || 0)) / Math.max(1, t),
+        };
+      })
+        .filter(function (x) {
+          return x.gap > 0;
+        })
+        .sort(function (a, b) {
+          return b.gap - a.gap;
+        })
+        .forEach(function (r) {
+          var n = 0;
+          while ((have.roles[r.key] || 0) < r.t && have.nonland < size - lt) {
+            var p = best(function (q) {
+              return !q.land && rolesFor(q)[r.key];
+            }, caps);
+            if (!p) {
+              short.push(r.key);
+              break;
+            }
+            take(p, r.key);
+            n++;
+          }
+          if (n) read(); // the deck read again before the next role
+        });
+    };
+    F.plan = function () {
+      if (!profile) read();
+      var lt = landTarget();
+      var caps = capsFor(lt);
+      var since = 0;
+      while (have.nonland < size - lt) {
+        var p = best(function (q) {
+          return !q.land;
+        }, caps);
+        if (!p) {
+          short.push("plan");
+          break;
+        }
+        take(p, "plan");
+        if (++since >= 12) {
+          since = 0;
+          read();
+        }
+      }
+      if (since) read();
+    };
+    F.lands = function () {
+      if (!profile) read();
+      var lt = o.only === "lands" ? landTarget() : size - have.nonland;
+      var need = Math.max(0, lt - have.lands);
+      var nb =
+        page.nonbasic >= 0 && page.nonbasic <= 40
+          ? Math.round(page.nonbasic)
+          : NONBASIC_GUESS[Math.min(5, colors.length)];
+      var room = Math.max(0, Math.min(need, nb - have.nonbasic));
+      while (room > 0) {
+        var p = bestLand();
+        if (!p) break;
+        take(p, "land");
+        need--;
+        room--;
+      }
+      basics = CS.basicsFor(deck.concat(added), colors, need);
+      F.lt = lt;
+    };
+    F.one = function (job) {
+      read();
+      var lt = landTarget();
+      var caps = capsFor(lt);
+      var p = null;
+      if (job === "land") p = bestLand();
+      else {
+        if (job !== "plan")
+          p = best(function (q) {
+            return !q.land && rolesFor(q)[job];
+          }, caps);
+        if (!p) {
+          p = best(function (q) {
+            return !q.land;
+          }, caps);
+          job = "plan";
+        }
+      }
+      return p ? { id: p.id, job: job } : null;
+    };
+    F.result = function () {
+      return {
+        adds: adds,
+        basics: basics,
+        landTarget: F.lt || null,
+        short: short,
+        reads: reads,
+      };
+    };
+    return F;
+  }
+
+  /**
+   * Cycle 47: Fill the rest (Nick's Nov 29 plan): each role up to its usual count from the best-ranked cards that do
+   * it, reading the deck again after each role; then cards for the plan in Best for your deck's order (CS.recScore),
+   * keeping near the curve decks with this commander run; then the mana base: the best nonbasic lands
+   * (CS.landValue), then basics split by the spells' colored symbols. Inside the bracket the whole way.
+   * o: {deck: slims of the build so far (commanders included), commander: name or [names], answer: the plan answer,
+   *   roleTargets: {key: n} or null, pool: [{id, slim, rec}] cards that could go in (`rec`: EDHREC numbers or null),
+   *   colors: the commanders' identity, bracket: 1-5, combos: [{cards: [names], bracket: tag}],
+   *   page: {land, nonbasic, curve} from the EDHREC page (any may be missing), only: "lands" for the mana base
+   *   alone, rolesOf: function (slim) (optional, cached)}.
+   * Returns {adds: [{id, job}], basics: {name: n} (the build's whole basic count), landTarget, short: [jobs nothing
+   * was left for], reads: n}.
+   */
+  CS.fillBuild = function (o) {
+    var F = makeFiller(o || {});
+    if (!o || o.only !== "lands") {
+      F.roles();
+      F.plan();
+    }
+    F.lands();
+    return F.result();
+  };
+
+  /** Cycle 47: one card in place of a fill that was turned down, for the same job (a role key, "plan" or "land"). Returns {id, job} or null. */
+  CS.refillBuild = function (o, job) {
+    return makeFiller(o || {}).one(job);
+  };
+
+  /** Cycle 47: a build started from the commander search gets its own id, so two builds of one commander don't share a save. */
+  CS.newBuildId = function (commanderName, now) {
+    return (
+      "build-" +
+      (CS.commanderSlug(commanderName) || "deck") +
+      "-" +
+      Math.max(0, Math.floor(now || 0)).toString(36)
+    );
+  };
+  CS.buildKey = function (deckId) {
+    return "build:" + deckId;
+  };
+  CS.BUILD_V = 1;
+  CS.BUILD_LIST_MAX = 200;
+  /**
+   * Cycle 47: a build's record, saved as cs:build:<deck id>: {v: 1, commander, partner, text (the list it started
+   * from, so it can be opened again), search (started from the commander search), bracket (1-5), basics ({name: n}
+   * added by Fill), filled ([{id, job}] the cards Fill added, oldest first), seen ([id] fills already checked),
+   * created, updated}.
+   */
+  CS.newBuild = function (o, now) {
+    var x = o || {};
+    return {
+      v: 1,
+      commander: String(x.commander || ""),
+      partner: String(x.partner || ""),
+      text: String(x.text || ""),
+      search: x.search === true,
+      bracket: CS.bracketRules(x.bracket).n,
+      basics: {},
+      filled: [],
+      seen: [],
+      created: now || 0,
+      updated: now || 0,
+    };
+  };
+  /** Cycle 47: a build record as read back: checked field by field; null when unusable; {newer: true} from a newer page. */
+  CS.cleanBuild = function (raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (typeof raw.v === "number" && raw.v > CS.BUILD_V) return { newer: true };
+    if (raw.v !== 1) return null;
+    var str = function (x, max) {
+      return typeof x === "string" ? x.slice(0, max) : "";
+    };
+    var num = function (x) {
+      return typeof x === "number" && isFinite(x) && x >= 0 ? x : 0;
+    };
+    var basics = {};
+    var b =
+      raw.basics && typeof raw.basics === "object" && !Array.isArray(raw.basics)
+        ? raw.basics
+        : {};
+    Object.keys(b).forEach(function (n) {
+      if (
+        CS.isBasicLand(n) &&
+        typeof b[n] === "number" &&
+        b[n] >= 1 &&
+        b[n] <= 99
+      )
+        basics[n] = Math.floor(b[n]);
+    });
+    return {
+      v: 1,
+      commander: str(raw.commander, 300),
+      partner: str(raw.partner, 300),
+      text: str(raw.text, 200000),
+      search: raw.search === true,
+      bracket: CS.bracketRules(raw.bracket).n,
+      basics: basics,
+      filled: (Array.isArray(raw.filled) ? raw.filled : [])
+        .filter(function (f) {
+          return (
+            f &&
+            typeof f.id === "string" &&
+            f.id &&
+            typeof f.job === "string" &&
+            f.job
+          );
+        })
+        .map(function (f) {
+          return { id: f.id.slice(0, 80), job: f.job.slice(0, 20) };
+        })
+        .slice(-CS.BUILD_LIST_MAX),
+      seen: (Array.isArray(raw.seen) ? raw.seen : [])
+        .filter(function (x) {
+          return typeof x === "string" && x;
+        })
+        .slice(-CS.BUILD_LIST_MAX),
+      created: num(raw.created),
+      updated: num(raw.updated),
+    };
+  };
+  /** Cycle 47: the builds that can be opened again (those with a list), newest first: [{id, rec}]. */
+  CS.savedBuilds = function (store) {
+    return store
+      .keys()
+      .filter(function (k) {
+        return k.indexOf("build:") === 0;
+      })
+      .map(function (k) {
+        return { id: k.slice(6), rec: CS.cleanBuild(store.get(k, null)) };
+      })
+      .filter(function (e) {
+        return e.rec && !e.rec.newer && e.rec.text.trim();
+      })
+      .sort(function (a, b) {
+        return (b.rec.updated || 0) - (a.rec.updated || 0);
+      });
+  };
   // ---------------------------------------------------------------- export
 
   if (typeof module !== "undefined" && module.exports) module.exports = CS;

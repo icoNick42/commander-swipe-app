@@ -1662,6 +1662,150 @@
           display: none;
         }
       }
+      /* cycle 47: the deck builder. Filled for you swaps the swipe words for Keep / Drop */
+      #app:not(.revmode) .w-rev,
+      #app.revmode .w-add {
+        display: none;
+      }
+      .buildsec .bhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .buildsec h2 {
+        margin: 0;
+      }
+      .bmeter {
+        list-style: none;
+        margin: 8px 0 4px;
+        padding: 0;
+      }
+      .bmeter li {
+        margin: 0 0 4px;
+      }
+      .bmeter button.row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-height: 0;
+        padding: 2px 0;
+        background: none;
+        border: 0;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.85rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .bmeter button.row:hover .lbl {
+        text-decoration: underline;
+      }
+      .bmeter .num {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .bmeter .num.short {
+        color: var(--accent-text);
+      }
+      .bar {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line-soft);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+      .curve {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 48px;
+        margin: 8px 0 0;
+      }
+      .curve > div {
+        position: relative;
+        flex: 1;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+      }
+      .curve b {
+        display: block;
+        width: 100%;
+        background: var(--accent-bg);
+        border: 1px solid var(--accent-line);
+        border-bottom: 0;
+        border-radius: 4px 4px 0 0;
+      }
+      .curve i.mark {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 2px dashed var(--muted);
+      }
+      .curvelabels {
+        display: flex;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .curvelabels span {
+        flex: 1;
+        text-align: center;
+      }
+      .bactions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px 0 4px;
+      }
+      .bracketpick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 4px 0;
+      }
+      .bracketpick button,
+      .cmdresults button {
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        border-radius: 999px;
+      }
+      .bracketpick button[aria-pressed="true"],
+      .cmdresults button[aria-pressed="true"] {
+        background: var(--accent-bg);
+        border-color: var(--accent-line);
+      }
+      /* setup: start a build from a commander */
+      .buildstart {
+        margin: 24px 0 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--line-soft);
+      }
+      .buildstart input[type="search"] {
+        width: min(100%, 440px);
+      }
+      .cmdresults {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px 0;
+        padding: 0;
+      }
+      .buildlist {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+      }
+      .buildlist li {
+        margin: 0 0 4px;
+      }
     </style>
   </head>
   <body>
@@ -1724,6 +1868,41 @@
           ></span>
         </div>
         <div id="setupError" class="msg error" role="alert"></div>
+        <section class="buildstart" aria-labelledby="buildStartHead">
+          <h2 id="buildStartHead">
+            <label for="cmdSearch">Or build a new deck from a commander</label>
+          </h2>
+          <p class="muted">
+            Pick a commander and a bracket. The page deals what the deck still
+            needs, and Fill the rest can finish it for you.
+          </p>
+          <input
+            id="cmdSearch"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Commander name"
+          />
+          <ul class="cmdresults" id="cmdResults"></ul>
+          <div id="pairBox" hidden>
+            <label for="pairSearch" class="muted small" id="pairLabel"
+              >Second commander (optional)</label
+            >
+            <input id="pairSearch" type="search" autocomplete="off" spellcheck="false" />
+            <ul class="cmdresults" id="pairResults"></ul>
+          </div>
+          <p class="muted small" id="bracketLabel">Bracket</p>
+          <div id="bracketPick"></div>
+          <p class="muted small" id="bracketNote"></p>
+          <div class="row">
+            <button id="buildBtn" class="primary" type="button" disabled>Start building</button>
+            <span id="buildMsg" class="muted" role="status" aria-live="polite"></span>
+          </div>
+          <div id="buildListBox" hidden>
+            <h3 class="small">Builds in progress</h3>
+            <ul class="buildlist" id="buildList"></ul>
+          </div>
+        </section>
       </section>
 
       <!-- Step 2: swipe -->
@@ -1763,13 +1942,13 @@
             <div class="stage" id="stage"></div>
             <div class="actions" id="actions">
               <button type="button" class="skip" data-choice="skip">
-                <span class="arr" aria-hidden="true">&larr; </span><span class="w-add">Skip</span><span class="w-cut">Cut</span>
+                <span class="arr" aria-hidden="true">&larr; </span><span class="w-add">Skip</span><span class="w-cut">Cut</span><span class="w-rev">Drop</span>
               </button>
               <button type="button" class="maybe" data-choice="maybe">
-                <span class="arr" aria-hidden="true">&uarr; </span><span class="w-add">Maybe</span><span class="w-cut">Not sure</span>
+                <span class="arr" aria-hidden="true">&uarr; </span><span class="w-add">Maybe</span><span class="w-cut">Not sure</span><span class="w-rev">Maybe</span>
               </button>
               <button type="button" class="add" data-choice="add">
-                <span class="w-add">Add</span><span class="w-cut">Keep</span><span class="arr" aria-hidden="true"> &rarr;</span>
+                <span class="w-add">Add</span><span class="w-cut">Keep</span><span class="w-rev">Keep</span><span class="arr" aria-hidden="true"> &rarr;</span>
               </button>
               <button type="button" id="undoBtn" aria-keyshortcuts="z">
                 Undo
@@ -1790,6 +1969,13 @@
                 &uarr; not sure, Z undo.</span
               ><span class="touch w-cut"
                 >Swipe left to cut, right to keep, up if you're not sure.</span
+              ><span class="mouse w-rev"
+                >Drag the card, or use the arrow keys: &rarr; keep, &larr; drop
+                (the next best card for the same job goes in), &uarr; maybe, Z
+                undo.</span
+              ><span class="touch w-rev"
+                >Swipe right to keep, left to drop: the next best card for the
+                same job goes in.</span
               >
             </p>
             <div class="swap" id="swapLine" hidden></div>
@@ -1802,6 +1988,13 @@
           </div>
 
           <div class="side">
+            <section aria-labelledby="buildHead" id="buildSec" class="buildsec" hidden>
+              <div class="bhead">
+                <h2 id="buildHead">Your build</h2>
+                <span class="muted small" id="buildCount"></span>
+              </div>
+              <div id="buildBody"></div>
+            </section>
             <section aria-labelledby="addedHead">
               <div class="listhead">
                 <h2 id="addedHead">Added (<span id="addedCount">0</span>)</h2>
@@ -1913,7 +2106,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=46"></script>
+    <script src="core.js?v=47"></script>
     <script>
       (function () {
         "use strict";
@@ -2005,6 +2198,18 @@
           planDraft: null, // cycle 34: {runs, wins} while the plan check is open
           planLocked: false, // cycle 34: the plan save is from a newer version (left alone)
           planFocused: false, // cycle 34: focus went to the check once
+          build: null, // cycle 47: {id, rec, saved, locked} while the deck is a build (openBuild), else null
+          loadBuildId: null, // cycle 47: the build id the load in progress opens (the commander search or the builds list)
+          readIds: {}, // cycle 47: pick ids the last read of a build took in
+          readN: 0, // cycle 47: how many
+          haveMemo: null, // cycle 47: {sig, val} buildHave's last answer
+          traitRoles: {}, // cycle 47: id -> CS.buildRoles, cached
+          fillBusy: false, // cycle 47: Fill the rest is working
+          fillUndo: null, // cycle 47: {ids, basics} the last fill, for Undo fill (this visit)
+          revHist: [], // cycle 47: this visit's swipes on Filled for you, for Undo
+          landPool: null, // cycle 47: Scryfall ids of nonbasic lands in the colors, for the mana base
+          pageInfo: null, // cycle 47: {land, nonbasic, curve} from the commander's EDHREC page
+          bracketOpen: false, // cycle 47: the bracket chips are showing in Your build
         };
 
         // A sample deck (Nick's Zurgo list) for trying the page without Moxfield.
@@ -2216,6 +2421,8 @@
         /** Saves this deck's swipes; shows a notice if saving stops working. */
         function persist() {
           if (!S.deckId || !S.state) return;
+          S.haveMemo = null; // cycle 47
+          scheduleReread(false); // cycle 47: every 5 picks, a build is read again
           var ok = CS.saveDeckState(store, S.deckId, S.state);
           if (ok !== S.saveFailed) return;
           S.saveFailed = !ok;
@@ -2247,6 +2454,7 @@
             commander: S.commander ? (S.commander.base || S.commander).name : "",
             // cycle 43 (review S3): optional; the second commander's name, or "none" (older pages ignore it)
             partner: S.commander && S.commander.partner ? S.commander.partner.name : pick === "none" ? "none" : "",
+            build: S.build && S.build.rec.search ? S.build.id : "", // cycle 47: optional; a search build's own id (older pages ignore it)
           });
         }
 
@@ -2263,6 +2471,7 @@
             text: last.text,
             commander: typeof last.commander === "string" ? last.commander : "",
             partner: typeof last.partner === "string" ? last.partner : "", // cycle 43
+            build: typeof last.build === "string" && last.build.indexOf("build-") === 0 ? last.build : "", // cycle 47
           };
         }
 
@@ -2313,7 +2522,7 @@
 
         var loadSeq = 0; // bumps per deck load; Back cancels a load still on its way
 
-        function loadDeck(preferCommander) {
+        function loadDeck(preferCommander, buildId) {
           var text = $("exportText").value;
           setupError("");
           var parsed = CS.parseExport(text);
@@ -2387,6 +2596,7 @@
               $("setup").hidden = true;
               $("app").hidden = false;
               setupMsg("");
+              S.loadBuildId = buildId || null; // cycle 47: a build from the commander search or the builds list opens its own save
               selectCommander(pick);
             })
             .catch(function (err) {
@@ -2410,7 +2620,13 @@
             return !m.card;
           });
           // Short when all is well; problems and the carry-over are named.
-          var parts = ["Deck: " + CS.deckSize(S.parsed.cards) + " cards"];
+          var parts = [
+            S.build // cycle 47
+              ? S.build.rec.search
+                ? "New build"
+                : "Build from a " + CS.deckSize(S.parsed.cards) + "-card list"
+              : "Deck: " + CS.deckSize(S.parsed.cards) + " cards",
+          ];
           if (S.parsed.unread.length)
             parts.push(S.parsed.unread.length + " lines not understood");
           if (notFound.length)
@@ -2753,15 +2969,19 @@
           var token = ++S.token;
           var base = cmd.base || cmd; // cycle 43: the main commander
           // review M1: changing only the second commander keeps this deck's state as it is on screen
+          var wantId = buildIdFor(base); // cycle 47: a search build keeps its own id
           var keepDeck = !!(partnerOnly && S.state && S.commander && (S.commander.base || S.commander).id === base.id &&
-            S.deckId === CS.deckId(base.name, S.parsed.cards));
-          S.deckId = CS.deckId(base.name, S.parsed.cards);
+            S.deckId === wantId);
+          S.deckId = wantId;
           S.startOverPlan = null; // cycle 30: a confirm left open belongs to the old deck
           $("startOverAsk").hidden = true;
           S.swap = null;
           S.swapPaired = {};
           S.swapOff = false;
-          if (!keepDeck) openDeckState(base);
+          if (!keepDeck) {
+            openDeckState(base);
+            openBuild(base); // cycle 47
+          }
           S.fromLoad = false;
           cmd = pairUp(base); // cycle 43: after the state, so a cut card isn't offered (review M2)
           S.commander = cmd;
@@ -2769,6 +2989,7 @@
           fillDeckReport();
           if (S.resumed && !S.carried && !keepDeck) $("deckReport").open = true; // cycle 43
           S.edhrecMap = {};
+          S.pageInfo = null; // cycle 47
           S.roleTargets = null; // cycle 44: from the commander's EDHREC page, once its cards are known
           S.edhrecNote = "";
           S.combos = null;
@@ -2787,11 +3008,13 @@
             loadKeep(cmd); // cycle 35
             S.mode = "add"; // review N3: a new deck starts with adding (and its plan check)
           }
-          S.profile = CS.deckProfile(slims, teamNames(), S.planAnswer); // cycle 43: both commanders
+          var readNow = readList(); // cycle 47: a build's picks are part of the deck it's becoming
+          S.profile = CS.deckProfile(readNow, teamNames(), S.planAnswer); // cycle 43: both commanders
           S.fitCache = {};
-          S.deckFit = CS.deckSynergy(S.profile, slims);
+          S.deckFit = CS.deckSynergy(S.profile, readNow);
+          markRead();
           renderDeckFit();
-          S.piles = [fitPileShell()].concat(searchPiles(cmd));
+          S.piles = (S.build ? [reviewPileShell(), buildPileShell()] : []).concat([fitPileShell()], searchPiles(cmd)); // cycle 47
           S.current = null;
           S.userPicked = false;
           S.detailsLoading = true;
@@ -2827,6 +3050,7 @@
               if (!piles.length)
                 throw new Error("no recommendations on the page");
               S.edhrecMap = CS.edhrecById(page);
+              S.pageInfo = { land: page.land, nonbasic: page.nonbasic, curve: page.panels && page.panels.mana_curve }; // cycle 47
               // cycle 29: no Budget pile (Nick proxies). Good in any deck
               // may have loaded first: take out cards this page has.
               var any = pileByKey("any");
@@ -2843,14 +3067,15 @@
                 })
                 .filter(Boolean);
               // Best for your deck leads the pile row and opens first
-              var fitFirst = S.piles.filter(function (p) {
-                return p.kind === "fit";
-              });
+              var lead = function (p) {
+                return p.kind === "fit" || p.kind === "build" || p.kind === "review"; // cycle 47: a build's piles lead
+              };
+              var fitFirst = S.piles.filter(lead);
               var rest = S.piles.filter(function (p) {
-                return p.kind !== "fit";
+                return !lead(p);
               });
               S.piles = fitFirst.concat(piles, rest, themes);
-              S.current = S.current || (fitFirst.length ? fitFirst[0].key : piles[0].key);
+              S.current = S.current || (S.build ? (reviewLeft().length ? "fills" : "build") : fitFirst.length ? fitFirst[0].key : piles[0].key);
               render();
               if (S.state) renderCutsAll(); // cycle 15: cut ideas weigh EDHREC's numbers
               return loadCardInfo(
@@ -2994,9 +3219,1097 @@
          * pile opened on its own (Best, say) is used up, move on to the next
          * main pile with cards left, or to Good in any deck.
          */
+        // ------------------------------------------------------------ the deck builder (cycle 47)
+
+        /** Cycle 47: the deck id: a search build's own id (when its record names this commander), else the list's. */
+        function buildIdFor(base) {
+          var id = S.loadBuildId;
+          if (id) {
+            var rec = CS.cleanBuild(store.get(CS.buildKey(id), null));
+            if (
+              rec &&
+              !rec.newer &&
+              CS.nameKey(rec.commander) === CS.nameKey(base.name)
+            )
+              return id;
+          }
+          return CS.deckId(base.name, S.parsed.cards);
+        }
+
+        /**
+         * Cycle 47: is this deck a build? One started from the commander search, a list with a build record, or a pasted
+         * list under 90 cards. S.build = {id, rec (CS.cleanBuild's shape), saved, locked (a newer page's record: read, never
+         * written)}; null for a deck to tune.
+         */
+        function openBuild(base) {
+          S.build = null;
+          S.fillUndo = null;
+          S.revHist = [];
+          S.readIds = {};
+          S.readN = 0;
+          S.haveMemo = null;
+          S.landPool = null;
+          S.bracketOpen = false;
+          S.traitRoles = {};
+          var rec = CS.cleanBuild(store.get(CS.buildKey(S.deckId), null));
+          var search = S.loadBuildId === S.deckId;
+          if (!rec && !search && !CS.isBuildList(S.parsed.cards)) return;
+          if (rec && rec.newer) {
+            S.build = {
+              id: S.deckId,
+              rec: CS.newBuild({ commander: base.name }, 0),
+              saved: false,
+              locked: true,
+            };
+            return;
+          }
+          S.build = {
+            id: S.deckId,
+            rec:
+              rec ||
+              CS.newBuild(
+                { commander: base.name, text: S.text, bracket: CS.BUILD_BRACKET },
+                Date.now(),
+              ),
+            saved: !!rec,
+            locked: false,
+          };
+        }
+
+        /** Cycle 47: saves the build record (never over a newer page's). True when it stuck. */
+        function saveBuild() {
+          if (!S.build || S.build.locked) return false;
+          S.build.rec.updated = Date.now();
+          if (!S.build.rec.text) S.build.rec.text = S.text;
+          S.build.saved = store.set(CS.buildKey(S.build.id), S.build.rec);
+          S.haveMemo = null;
+          return S.build.saved;
+        }
+
+        /** Cycle 47: the open pile is Filled for you (the cards Fill added, to check). */
+        function isReview() {
+          var p = pileByKey(S.current);
+          return !!(p && p.kind === "review" && S.mode !== "cut");
+        }
+
+        /** Cycle 47: the deck as read: the pasted cards, plus a build's picks (they're part of the deck it's becoming). */
+        function readList() {
+          if (!S.build || !S.state) return S.deckSlimList;
+          var out = S.deckSlimList.slice();
+          deckTotals().pending.forEach(function (id) {
+            if (S.cardInfo[id]) out.push(S.cardInfo[id]);
+          });
+          return out;
+        }
+
+        /** Cycle 47: notes which picks the deck read just took in. */
+        function markRead() {
+          S.readIds = {};
+          S.readN = 0;
+          S.haveMemo = null;
+          if (!S.build || !S.state) return;
+          deckTotals().pending.forEach(function (id) {
+            if (!S.cardInfo[id]) return;
+            S.readIds[id] = true;
+            S.readN++;
+          });
+        }
+
+        var rereadTimer = null;
+        /**
+         * Cycle 47 (the plan: "rebuild the profile after every 5 adds, and when leaving a stack"): reads a build again once
+         * 5 picks came or went since the last read (`any`: once 1 did), after a swipe's animation is done.
+         */
+        function scheduleReread(any) {
+          if (!S.build || !S.state || !S.profile) return;
+          var fresh = 0;
+          var still = 0;
+          deckTotals().pending.forEach(function (id) {
+            if (!S.cardInfo[id]) return;
+            if (S.readIds[id]) still++;
+            else fresh++;
+          });
+          if (fresh + (S.readN - still) < (any ? 1 : 5)) return;
+          clearTimeout(rereadTimer);
+          rereadTimer = setTimeout(function () {
+            rereadTimer = null;
+            if (!S.build) return;
+            if (S.busy || S.dragging) {
+              scheduleReread(true);
+              return;
+            }
+            rebuildProfile();
+          }, 300);
+        }
+
+        /** Cycle 47: a card's roles as the deck's own count takes them (cached per card). */
+        function rolesFor(slim) {
+          if (!slim) return {};
+          if (!S.traitRoles[slim.id]) S.traitRoles[slim.id] = CS.buildRoles(slim);
+          return S.traitRoles[slim.id];
+        }
+
+        /** Cycle 47: what the build holds now (CS.buildCounts), the picks since the last read counted too. */
+        function buildHave() {
+          var t = deckTotals();
+          var h = S.state.history;
+          var sig = [
+            S.deckId,
+            h.length,
+            h[h.length - 1] || "",
+            t.pending.length,
+            t.basics,
+            S.readN,
+            Object.keys(S.cardInfo).length,
+            S.deckFit ? 1 : 0,
+          ].join("|");
+          if (S.haveMemo && S.haveMemo.sig === sig) return S.haveMemo.val;
+          var slims = readList();
+          var c = CS.buildCounts(
+            slims,
+            S.profile,
+            S.build.rec.basics,
+            (S.deckFit && S.deckFit.fits) || {},
+          );
+          slims.forEach(function (s) {
+            if (
+              S.state.decisions[s.id] !== "add" ||
+              S.readIds[s.id] ||
+              /\bland\b/i.test(String(s.frontType || "").split("//")[0])
+            )
+              return;
+            Object.keys(rolesFor(s)).forEach(function (r) {
+              c.roles[r] = (c.roles[r] || 0) + 1;
+            });
+            var f = fitFor(s.id);
+            if (f && f.tieIn >= CS.FIT_TIERS.some) c.plan++;
+          });
+          S.haveMemo = { sig: sig, val: c };
+          return c;
+        }
+
+        /** Cycle 47: a build's basic lands from Fill, counted. */
+        function buildBasicsCount() {
+          if (!S.build) return 0;
+          var b = S.build.rec.basics || {};
+          return Object.keys(b).reduce(function (a, n) {
+            return a + (b[n] > 0 ? b[n] : 0);
+          }, 0);
+        }
+
+        /** Cycle 47: the filters piles use: the saved ones, with a build's bracket on top (CS.buildFilters). */
+        function filt() {
+          if (!S.build || !S.state || !S.profile) return settings;
+          var h = buildHave();
+          return CS.buildFilters(settings, S.build.rec.bracket, {
+            gc: h.gc,
+            extra: h.extra,
+          });
+        }
+
+        /** Cycle 47: how many lands the build wants (CS.buildLandTarget on the deck as read). */
+        function landGoal() {
+          return CS.buildLandTarget(
+            readList(),
+            S.profile,
+            S.pageInfo ? S.pageInfo.land : null,
+          );
+        }
+
+        /**
+         * Cycle 47: For your build, a build's first pile: the card for whatever the build is furthest short of, then the next
+         * card from Best for your deck, and so on (CS.buildQueue). Worked out again with each read of the deck.
+         */
+        function buildPileShell() {
+          return {
+            key: "build",
+            label: "For your build",
+            group: "main",
+            kind: "build",
+            cards: [],
+            loaded: false,
+            error: "",
+          };
+        }
+
+        /** Cycle 47: Filled for you: the cards Fill the rest added, to keep or drop one by one. */
+        function reviewPileShell() {
+          return {
+            key: "fills",
+            label: "Filled for you",
+            group: "main",
+            kind: "review",
+            cards: [],
+            loaded: true,
+            error: "",
+          };
+        }
+
+        function rebuildBuildPile(pile, fitFresh) {
+          var fit = pileByKey("fit");
+          if (!fit || !S.state || !S.profile) return;
+          if (!fitFresh) rebuildFitPile(fit);
+          var f = filt();
+          var have = buildHave();
+          var byId = {};
+          var ranked = [];
+          fit.cards.forEach(function (c) {
+            byId[c.id] = c;
+            if (S.cardInfo[c.id]) ranked.push({ id: c.id, slim: S.cardInfo[c.id] });
+          });
+          var ids = CS.buildQueue(ranked, {
+            roles: have.roles,
+            targets: S.roleTargets,
+            skip: function (id) {
+              return !!S.state.decisions[id] || !CS.passesFilters(S.cardInfo[id], f);
+            },
+            rolesOf: rolesFor,
+          });
+          pile.cards = ids.map(function (id) {
+            return Object.assign({}, byId[id], { section: "build" });
+          });
+          pile.loaded = true;
+        }
+
+        /** Cycle 47: the cards Fill added that are still in the build and not checked yet, oldest first. */
+        function reviewLeft() {
+          if (!S.build || !S.state) return [];
+          var seen = {};
+          S.build.rec.seen.forEach(function (id) {
+            seen[id] = true;
+          });
+          var out = [];
+          S.build.rec.filled.forEach(function (f) {
+            if (seen[f.id] || S.state.decisions[f.id] !== "add" || !S.cardInfo[f.id])
+              return;
+            seen[f.id] = true;
+            out.push(f.id);
+          });
+          return out;
+        }
+
+        function reviewNext(n) {
+          return reviewLeft()
+            .slice(0, n)
+            .map(function (id) {
+              var e = S.edhrecMap[id];
+              return e && e.onEdhrec ? e : { id: id, name: S.cardInfo[id].name };
+            });
+        }
+
+        /** Cycle 47: the job Fill added a card for (a role key, "plan" or "land"). */
+        function fillJob(id) {
+          var job = "plan";
+          S.build.rec.filled.forEach(function (f) {
+            if (f.id === id) job = f.job;
+          });
+          return job;
+        }
+
+        function jobWord(job) {
+          if (job === "plan") return "the plan";
+          if (job === "land") return "the mana base";
+          for (var i = 0; i < CS.SYN_ROLES.length; i++)
+            if (CS.SYN_ROLES[i].key === job) return CS.SYN_ROLES[i].label.toLowerCase();
+          return job;
+        }
+
+        /** Cycle 47: what Fill the rest and its refills work from (CS.fillBuild's argument). */
+        function fillArgs() {
+          var read = readList();
+          var inDeck = {};
+          read.forEach(function (s) {
+            inDeck[CS.nameKey(s.name)] = true;
+          });
+          var seen = {};
+          var pool = [];
+          var add = function (id) {
+            if (seen[id]) return;
+            seen[id] = true;
+            var s = S.cardInfo[id];
+            if (
+              !s ||
+              S.state.decisions[id] ||
+              inDeck[CS.nameKey(s.name)] ||
+              S.deckNames[CS.nameKey(s.name)]
+            )
+              return;
+            var e = S.edhrecMap[id];
+            pool.push({ id: id, slim: s, rec: e && e.onEdhrec ? e : null });
+          };
+          Object.keys(S.edhrecMap).forEach(add);
+          S.piles.forEach(function (p) {
+            if (p.kind === "fit" || p.kind === "build" || p.kind === "review") return;
+            (p.cards || []).forEach(function (c) {
+              add(c.id);
+            });
+          });
+          (S.landPool || []).forEach(add);
+          return {
+            deck: read,
+            commander: teamNames(),
+            answer: S.planAnswer,
+            roleTargets: S.roleTargets,
+            pool: pool,
+            colors: (S.commander && S.commander.colorIdentity) || [],
+            bracket: S.build.rec.bracket,
+            combos: (S.combos && S.combos.file && S.combos.file.combos) || [],
+            page: S.pageInfo || {},
+            rolesOf: rolesFor,
+          };
+        }
+
+        /** Cycle 47: the nonbasic lands in the build's colors, most played first (one Scryfall search per deck), for the mana base. */
+        function loadLandPool() {
+          if (S.landPool) return Promise.resolve();
+          var token = S.token;
+          var cols = (S.commander && S.commander.colorIdentity) || [];
+          var q =
+            "t:land -t:basic f:commander id<=" + (cols.join("").toLowerCase() || "c");
+          return scryfall(CS.searchUrl(q) + "&order=edhrec")
+            .then(function (res) {
+              if (token !== S.token) return;
+              S.landPool = [];
+              (res.data || []).forEach(function (sc) {
+                if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
+                if (!CS.offColorJob(sc, cols)) S.landPool.push(sc.id);
+              });
+            })
+            .catch(function () {
+              if (token === S.token) S.landPool = []; // the EDHREC page's lands still count
+            });
+        }
+
+        /** Cycle 47: before a fill, the first page of each role pile the known cards are thin on (EDHREC down, a new commander). */
+        function loadRolePools() {
+          var count = {};
+          fillArgs().pool.forEach(function (p) {
+            Object.keys(rolesFor(p.slim)).forEach(function (r) {
+              count[r] = (count[r] || 0) + 1;
+            });
+          });
+          var jobs = [];
+          CS.SYN_ROLES.forEach(function (r) {
+            var t = (S.roleTargets && S.roleTargets[r.key]) || r.target;
+            var pile = pileByKey("role:" + r.key);
+            if (
+              (count[r.key] || 0) >= 2 * t + 4 ||
+              !pile ||
+              pile.loaded ||
+              pile.loading
+            )
+              return;
+            jobs.push(
+              Promise.resolve(
+                loadSearchPage(pile, CS.searchUrl(pile.query), true),
+              ).catch(function () {
+                return null;
+              }),
+            );
+          });
+          return Promise.all(jobs);
+        }
+
+        /**
+         * Cycle 47: Fill the rest for me (Nick's Nov 29 pick, with the bracket, the mana base and the curve from Dec 4):
+         * CS.fillBuild on the build as it stands; the cards go in as picks and open in Filled for you. `only` "lands": the
+         * mana base alone.
+         */
+        function fillRest(only) {
+          if (!S.build || S.build.locked || S.fillBusy || !S.state) return;
+          if (S.detailsLoading) {
+            status("Still loading " + cmdShort() + "'s cards. Try again in a moment.");
+            return;
+          }
+          flushPending();
+          if (S.mode === "cut") setMode("add");
+          var token = S.token;
+          S.fillBusy = true;
+          status(only ? "Choosing lands..." : "Filling the rest...");
+          renderBuild();
+          loadLandPool()
+            .then(function () {
+              return only ? null : loadRolePools();
+            })
+            .then(function () {
+              return sleep(30); // lets the status show before the work
+            })
+            .then(function () {
+              if (token !== S.token) return;
+              var a = fillArgs();
+              a.only = only ? "lands" : null;
+              var res = CS.fillBuild(a);
+              var now = Date.now();
+              var st = latestState();
+              res.adds.forEach(function (x) {
+                st = CS.decide(st, x.id, "add", now);
+              });
+              S.state = st;
+              S.fillUndo = {
+                ids: res.adds.map(function (x) {
+                  return x.id;
+                }),
+                basics: S.build.rec.basics,
+              };
+              S.build.rec.basics = res.basics;
+              S.build.rec.filled = S.build.rec.filled
+                .concat(res.adds)
+                .slice(-CS.BUILD_LIST_MAX);
+              persist();
+              noteChange();
+              saveBuild();
+              S.revHist = [];
+              rebuildProfile();
+              var nb = Object.keys(res.basics).reduce(function (x, n) {
+                return x + res.basics[n];
+              }, 0);
+              var msg =
+                (res.adds.length
+                  ? "Added " +
+                    res.adds.length +
+                    (res.adds.length === 1 ? " card" : " cards")
+                  : "Nothing to add") +
+                (nb ? (res.adds.length ? " and " : ", ") + nb + " basic lands" : "") +
+                ". The build has " +
+                deckTotals().total +
+                ".";
+              if (res.short.length)
+                msg +=
+                  " Nothing was left for " +
+                  CS.listWords(res.short.map(jobWord)) +
+                  " inside your bracket.";
+              if (res.adds.length) {
+                msg +=
+                  " Check them in Filled for you: swipe left on one you don't want, and the next best card for the same job takes its place.";
+                openPile("fills", true);
+              }
+              status(msg);
+            })
+            .catch(function (e) {
+              status(
+                "The fill didn't finish: " + String((e && e.message) || e),
+                "skip",
+              );
+            })
+            .then(function () {
+              S.fillBusy = false;
+              if (token === S.token) render();
+            });
+        }
+
+        /** Cycle 47: takes the last fill back (this visit): its cards, the cards that replaced dropped ones, and its basics. */
+        function undoFill() {
+          var u = S.fillUndo;
+          if (!u || !S.build) return;
+          flushPending();
+          S.fillUndo = null;
+          var st = latestState();
+          var now = Date.now();
+          var n = 0;
+          var gone = {};
+          u.ids.forEach(function (id) {
+            gone[id] = true;
+            if (st.decisions[id] !== "add") return;
+            st = CS.clearDecision(st, id, now);
+            n++;
+          });
+          S.state = st;
+          S.build.rec.basics = u.basics || {};
+          S.build.rec.filled = S.build.rec.filled.filter(function (f) {
+            return !gone[f.id];
+          });
+          persist();
+          noteChange();
+          saveBuild();
+          S.revHist = [];
+          if (S.current === "fills") S.current = "build";
+          rebuildProfile();
+          status(
+            "Took the fill back: " +
+              n +
+              (n === 1 ? " card" : " cards") +
+              " and its basic lands.",
+          );
+        }
+
+        /**
+         * Cycle 47: a swipe on Filled for you. Keep leaves the card in; Drop (left) or Maybe takes it out, and the next best
+         * card for the same job goes in instead (at the end of this pile, to check too).
+         */
+        function reviewDecide(id, choice) {
+          var info = S.cardInfo[id];
+          var name = info ? info.name : "that card";
+          var entry = {
+            id: id,
+            choice: choice,
+            refill: null,
+            job: fillJob(id),
+            cancelled: false,
+          };
+          if (choice !== "add") {
+            S.state = CS.decide(
+              latestState(),
+              id,
+              choice === "maybe" ? "maybe" : "skip",
+              Date.now(),
+            );
+            persist();
+          }
+          S.build.rec.seen = S.build.rec.seen.concat([id]).slice(-CS.BUILD_LIST_MAX);
+          saveBuild();
+          S.revHist.push(entry);
+          if (choice === "add") {
+            status("Kept: " + name, "add");
+            return;
+          }
+          var said = (choice === "maybe" ? "To Maybe: " : "Dropped: ") + name + ". ";
+          status(
+            said + "Finding the next best card for " + jobWord(entry.job) + "...",
+            choice,
+          );
+          setTimeout(function () {
+            if (entry.cancelled || !S.build || !S.state) return;
+            var r = null;
+            try {
+              r = CS.refillBuild(fillArgs(), entry.job);
+            } catch (e) {
+              r = null;
+            }
+            if (r && !S.state.decisions[r.id]) {
+              S.state = CS.decide(latestState(), r.id, "add", Date.now());
+              persist();
+              entry.refill = r.id;
+              S.build.rec.filled = S.build.rec.filled
+                .concat([r])
+                .slice(-CS.BUILD_LIST_MAX);
+              saveBuild();
+              if (S.fillUndo) S.fillUndo.ids.push(r.id);
+              status(
+                said +
+                  "In its place: " +
+                  (S.cardInfo[r.id] ? S.cardInfo[r.id].name : "a card") +
+                  " (last in this pile).",
+                choice,
+              );
+            } else
+              status(
+                said +
+                  "Nothing else for " +
+                  jobWord(entry.job) +
+                  " inside your bracket.",
+                choice,
+              );
+            if (S.busy || S.dragging) S.needsRender = true;
+            else render();
+          }, 260);
+        }
+
+        /** Cycle 47: Undo on Filled for you: the last keep or drop, and the card that replaced it. */
+        function reviewUndo() {
+          var e = S.revHist.pop();
+          if (!e) return;
+          e.cancelled = true;
+          var now = Date.now();
+          var st = latestState();
+          if (e.refill && st.decisions[e.refill] === "add")
+            st = CS.clearDecision(st, e.refill, now);
+          if (e.choice !== "add") st = CS.decide(st, e.id, "add", now);
+          S.state = st;
+          persist();
+          noteChange();
+          S.build.rec.seen = S.build.rec.seen.filter(function (x) {
+            return x !== e.id;
+          });
+          if (e.refill)
+            S.build.rec.filled = S.build.rec.filled.filter(function (f) {
+              return f.id !== e.refill;
+            });
+          saveBuild();
+          var info = S.cardInfo[e.id];
+          status("Undid: " + (info ? info.name : "last swipe"));
+          S.justSwiped = false;
+          render();
+        }
+
+        var BRACKET_WORDS = {
+          1: "No Game Changers, two-card combos, mass land denial or extra turns.",
+          2: "No Game Changers, two-card combos or mass land denial; one extra-turn card at most.",
+          3: "Up to 3 Game Changers, no early two-card combos, no mass land denial; one extra-turn card at most.",
+          4: "Anything legal goes.",
+          5: "Anything legal goes, built for competitive tables.",
+        };
+
+        /** Cycle 47: the build's bracket changed: saved, and the piles follow it. */
+        function setBracket(n) {
+          if (!S.build || S.build.locked) return;
+          var r = CS.bracketRules(n);
+          S.build.rec.bracket = r.n;
+          saveBuild();
+          S.bracketOpen = false;
+          var bp = pileByKey("build");
+          if (bp && bp.loaded) rebuildBuildPile(bp, true);
+          render();
+          status("Bracket " + r.n + " (" + r.name + "). " + BRACKET_WORDS[r.n]);
+        }
+
+        function bracketChips(current, onPick) {
+          return el(
+            "div",
+            { class: "bracketpick", role: "group", "aria-label": "Bracket" },
+            CS.BRACKETS.map(function (b) {
+              return el("button", {
+                type: "button",
+                "aria-pressed": String(b.n === current),
+                title: BRACKET_WORDS[b.n],
+                text: b.n + " " + b.name,
+                onclick: function () {
+                  onPick(b.n);
+                },
+              });
+            }),
+          );
+        }
+
+        /** Cycle 47: the Your build section: what the build has against what decks with this commander run, and the fill buttons. */
+        function renderBuild() {
+          var sec = $("buildSec");
+          sec.hidden = !S.build || !S.state;
+          if (sec.hidden) return;
+          var body = $("buildBody");
+          body.textContent = "";
+          var t = deckTotals();
+          $("buildCount").textContent = t.total + " of 100";
+          if (S.build.locked) {
+            body.appendChild(
+              el("p", {
+                class: "small muted",
+                text: "A newer version of the page saved this build, so this one leaves it alone. Reload the page to get the new version.",
+              }),
+            );
+            return;
+          }
+          if (!S.profile) return;
+          var h = buildHave();
+          body.appendChild(
+            el("details", { class: "tip" }, [
+              el("summary", { text: "What's this?" }),
+              el("div", {
+                text:
+                  "What the build has, against what decks with " +
+                  cmdShort() +
+                  " usually run (EDHREC). Outside the usual count is a question to ask, not a mistake. Tap a row to swipe that pile. For your build deals whatever is furthest short.",
+              }),
+            ]),
+          );
+          var rows = el("ul", { class: "bmeter" });
+          var row = function (label, have, want, onclick) {
+            var bar = el("i");
+            bar.style.width =
+              (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
+            return el("li", null, [
+              el("button", { type: "button", class: "row", onclick: onclick }, [
+                el("span", { class: "lbl", text: label }),
+                el("span", {
+                  class: "num" + (have < want ? " short" : ""),
+                  text: have + " of about " + want,
+                }),
+              ]),
+              el("div", { class: "bar", "aria-hidden": "true" }, [bar]),
+            ]);
+          };
+          var lt = landGoal();
+          rows.appendChild(
+            row("Lands", h.lands, lt, function () {
+              openPile(pileByKey("lands") ? "lands" : "any");
+            }),
+          );
+          CS.SYN_ROLES.forEach(function (r) {
+            rows.appendChild(
+              row(
+                r.label,
+                h.roles[r.key] || 0,
+                CS.roleTarget(S.profile, r.key),
+                function () {
+                  openPile("role:" + r.key);
+                },
+              ),
+            );
+          });
+          body.appendChild(rows);
+          body.appendChild(
+            el("p", {
+              class: "small",
+              text:
+                h.plan +
+                (h.plan === 1 ? " card ties" : " cards tie") +
+                " in well with the rest (Some fit or Strong fit).",
+            }),
+          );
+          // the curve: bars for the build's spells, a dash for what decks with this commander run
+          var cmds = ((S.profile && S.profile.cards) || []).filter(function (c) {
+            return c.commander;
+          }).length;
+          var ct = CS.curveTargets(
+            S.pageInfo && S.pageInfo.curve
+              ? { panels: { mana_curve: S.pageInfo.curve } }
+              : null,
+            Math.max(1, 100 - lt - cmds),
+          );
+          var top = Math.max.apply(null, h.curve.concat(ct.counts)) || 1;
+          var chart = el("div", {
+            class: "curve",
+            role: "img",
+            "aria-label":
+              "Mana curve: " +
+              CS.CURVE_LABELS.map(function (l, i) {
+                return (
+                  "mana value " + l + ", " + h.curve[i] + " of about " + ct.counts[i]
+                );
+              }).join("; "),
+          });
+          CS.CURVE_LABELS.forEach(function (l, i) {
+            var b = el("b");
+            b.style.height = Math.round((h.curve[i] / top) * 100) + "%";
+            var m = el("i", { class: "mark" });
+            m.style.bottom = Math.round((ct.counts[i] / top) * 100) + "%";
+            chart.appendChild(el("div", null, [m, b]));
+          });
+          body.appendChild(chart);
+          body.appendChild(
+            el(
+              "div",
+              { class: "curvelabels", "aria-hidden": "true" },
+              CS.CURVE_LABELS.map(function (l) {
+                return el("span", { text: l });
+              }),
+            ),
+          );
+          body.appendChild(
+            el("p", {
+              class: "small muted",
+              text:
+                (h.avg != null ? "Mana curve: average " + h.avg : "Mana curve: no spells yet") +
+                (ct.from === "edhrec"
+                  ? "; " + cmdShort() + " decks average " + ct.avg + " (the dashes)."
+                  : "; the dashes are a typical curve (EDHREC's isn't loaded)."),
+            }),
+          );
+          // the bracket
+          var br = CS.bracketRules(S.build.rec.bracket);
+          var gcLine = br.gc >= 99 ? "" : br.gc ? " Game Changers " + h.gc + " of " + br.gc + "." : h.gc ? " Game Changers " + h.gc + ", none allowed." : " No Game Changers.";
+          body.appendChild(
+            el("p", { class: "small" }, [
+              "Bracket " + br.n + " (" + br.name + ")." + gcLine + " ",
+              el("button", {
+                type: "button",
+                class: "linkbtn",
+                text: S.bracketOpen ? "Close" : "Change",
+                "aria-expanded": String(!!S.bracketOpen),
+                onclick: function () {
+                  S.bracketOpen = !S.bracketOpen;
+                  renderBuild();
+                },
+              }),
+            ]),
+          );
+          if (S.bracketOpen) {
+            body.appendChild(bracketChips(br.n, setBracket));
+            body.appendChild(
+              el("p", {
+                class: "small muted",
+                text:
+                  BRACKET_WORDS[br.n] +
+                  " Commander Spellbook's tags decide which combos count.",
+              }),
+            );
+          }
+          // the buttons
+          var full = t.total >= 100;
+          var fillBtn = el("button", {
+            type: "button",
+            class: "primary",
+            id: "fillBtn",
+            text: S.fillBusy ? "Filling..." : "Fill the rest for me",
+            onclick: function () {
+              fillRest(false);
+            },
+          });
+          fillBtn.disabled = !!(S.fillBusy || full || S.detailsLoading);
+          var landBtn = el("button", {
+            type: "button",
+            text: "Fill lands",
+            title: "The best lands for your colors, then basics split by your spells' mana symbols",
+            onclick: function () {
+              fillRest(true);
+            },
+          });
+          landBtn.disabled = !!(S.fillBusy || h.lands >= lt || S.detailsLoading);
+          var undoFillBtn = null;
+          if (S.fillUndo) {
+            undoFillBtn = el("button", { type: "button", text: "Undo fill", onclick: undoFill });
+            undoFillBtn.disabled = !!S.fillBusy;
+          }
+          body.appendChild(el("div", { class: "bactions" }, [fillBtn, landBtn, undoFillBtn]));
+          var b = S.build.rec.basics || {};
+          var names = Object.keys(b).filter(function (n) {
+            return b[n] > 0;
+          });
+          if (names.length)
+            body.appendChild(
+              el("p", { class: "small" }, [
+                "Basic lands: " +
+                  names
+                    .map(function (n) {
+                      return b[n] + " " + n;
+                    })
+                    .join(", ") +
+                  ". ",
+                el("button", {
+                  type: "button",
+                  class: "linkbtn",
+                  text: "Clear basics",
+                  onclick: function () {
+                    S.build.rec.basics = {};
+                    saveBuild();
+                    render();
+                  },
+                }),
+              ]),
+            );
+          if (full)
+            body.appendChild(
+              el("p", {
+                class: "small muted",
+                text:
+                  t.total > 100
+                    ? "Over 100: Deck total below has cut ideas."
+                    : "That's 100. Copy whole deck (below) pastes it into Moxfield.",
+              }),
+            );
+        }
+
+        // ------------------------------------------------------------ starting a build (cycle 47)
+
+        var cmdPick = {
+          main: null,
+          partner: null,
+          bracket: CS.BUILD_BRACKET,
+          seq: 0,
+          pseq: 0,
+          timer: null,
+          ptimer: null,
+        };
+
+        function cmdFirstName(name) {
+          return CS.frontName(name).split(",")[0];
+        }
+
+        /** Cycle 47: commanders by name (Scryfall, most played first); `partnerOf`: only cards that can pair with it. */
+        function searchCommanders(input, list, partnerOf, seqKey) {
+          var text = input.value.replace(/["()]/g, " ").trim();
+          var seq = ++cmdPick[seqKey];
+          list.textContent = "";
+          if (text.length < 2) return;
+          var chooser =
+            partnerOf &&
+            CS.pairRules(partnerOf).some(function (r) {
+              return r.kind === "chooser";
+            });
+          var q =
+            (chooser ? "t:background" : "is:commander") + " legal:commander " + text;
+          $("buildMsg").textContent = "Searching...";
+          scryfall(CS.searchUrl(q) + "&order=edhrec")
+            .catch(function (err) {
+              if (err.status === 404) return { data: [] };
+              throw err;
+            })
+            .then(
+              function (res) {
+                if (seq !== cmdPick[seqKey]) return;
+                var found = (res.data || [])
+                  .map(CS.slimCard)
+                  .filter(function (s) {
+                    return !partnerOf || CS.canPair(partnerOf, s);
+                  })
+                  .slice(0, 8);
+                $("buildMsg").textContent = found.length
+                  ? ""
+                  : partnerOf
+                    ? "No card by that name can pair with " +
+                      cmdFirstName(partnerOf.name) +
+                      "."
+                    : "No commander by that name.";
+                found.forEach(function (s) {
+                  list.appendChild(
+                    el("li", null, [
+                      el("button", {
+                        type: "button",
+                        "aria-pressed": "false",
+                        text: s.name,
+                        onclick: function () {
+                          pickCmd(s, !!partnerOf);
+                        },
+                      }),
+                    ]),
+                  );
+                });
+                renderBuildStart();
+              },
+              function (err) {
+                if (seq !== cmdPick[seqKey]) return;
+                $("buildMsg").textContent =
+                  "Couldn't reach Scryfall: " + err.message + ".";
+              },
+            );
+        }
+
+        function pickCmd(s, isPartner) {
+          if (isPartner)
+            cmdPick.partner = cmdPick.partner && cmdPick.partner.id === s.id ? null : s;
+          else {
+            cmdPick.main = s;
+            cmdPick.partner = null;
+            $("pairSearch").value = "";
+            $("pairResults").textContent = "";
+          }
+          renderBuildStart();
+        }
+
+        /** Cycle 47: the build start's state on screen: the picks marked, the pair search when it can pair, the button. */
+        function renderBuildStart() {
+          var m = cmdPick.main;
+          [
+            ["cmdResults", m],
+            ["pairResults", cmdPick.partner],
+          ].forEach(function (x) {
+            Array.prototype.forEach.call(
+              $(x[0]).querySelectorAll("button"),
+              function (b) {
+                b.setAttribute(
+                  "aria-pressed",
+                  String(!!x[1] && b.textContent === x[1].name),
+                );
+              },
+            );
+          });
+          var rules = m ? CS.pairRules(m) : [];
+          $("pairBox").hidden = !rules.length;
+          if (rules.length)
+            $("pairLabel").textContent = rules.some(function (r) {
+              return r.kind === "chooser";
+            })
+              ? "Background (optional)"
+              : "Second commander (optional)";
+          var box = $("bracketPick");
+          box.textContent = "";
+          box.appendChild(
+            bracketChips(cmdPick.bracket, function (n) {
+              cmdPick.bracket = n;
+              renderBuildStart();
+            }),
+          );
+          $("bracketNote").textContent = BRACKET_WORDS[cmdPick.bracket];
+          $("buildBtn").disabled = !m;
+          $("buildBtn").textContent = m
+            ? "Start building " +
+              CS.teamName(
+                [m.name].concat(cmdPick.partner ? [cmdPick.partner.name] : []),
+              )
+            : "Start building";
+        }
+
+        /** Cycle 47: a new build: its own id and record, then the commander loads like a pasted one-card list. */
+        function startBuild() {
+          var m = cmdPick.main;
+          if (!m) return;
+          var names = [m.name].concat(cmdPick.partner ? [cmdPick.partner.name] : []);
+          var text = names
+            .map(function (n) {
+              return "1 " + n;
+            })
+            .join("\n");
+          var now = Date.now();
+          var id = CS.newBuildId(m.name, now);
+          var rec = CS.newBuild(
+            {
+              commander: m.name,
+              partner: cmdPick.partner ? cmdPick.partner.name : "",
+              text: text,
+              search: true,
+              bracket: cmdPick.bracket,
+            },
+            now,
+          );
+          if (!store.set(CS.buildKey(id), rec))
+            $("buildMsg").textContent =
+              "Saving isn't working in this browser, so this build lasts only while the page is open.";
+          $("exportText").value = text;
+          S.fromLoad = true;
+          loadDeck(m.name, id);
+        }
+
+        /** Cycle 47: the builds to open again, newest first (the eight latest). */
+        function renderBuildList() {
+          var list = $("buildList");
+          list.textContent = "";
+          var builds = CS.savedBuilds(store).slice(0, 8);
+          $("buildListBox").hidden = !builds.length;
+          builds.forEach(function (b) {
+            var st = CS.readDeckState(store, b.id);
+            var bas = b.rec.basics || {};
+            var n =
+              CS.deckSize(CS.parseExport(b.rec.text).cards) +
+              (st ? CS.idsWith(st, "add").length : 0) +
+              Object.keys(bas).reduce(function (a, k) {
+                return a + bas[k];
+              }, 0);
+            list.appendChild(
+              el("li", null, [
+                el("button", {
+                  type: "button",
+                  class: "linkbtn",
+                  text: CS.teamName(
+                    [b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []),
+                  ),
+                  onclick: function () {
+                    $("exportText").value = b.rec.text;
+                    S.fromLoad = true;
+                    loadDeck(b.rec.commander, b.rec.search ? b.id : null);
+                  },
+                }),
+                el("span", {
+                  class: "muted small",
+                  text:
+                    " \u00b7 about " +
+                    n +
+                    " of 100 \u00b7 bracket " +
+                    b.rec.bracket +
+                    (b.rec.updated
+                      ? " \u00b7 " + new Date(b.rec.updated).toLocaleDateString()
+                      : ""),
+                }),
+              ]),
+            );
+          });
+        }
+
+        /** Good in any deck's first page, loaded to rank with the rest (Best for your deck, For your build). */
+        function loadAnyForRanking() {
+          var all = pileByKey("any");
+          if (all && !all.loaded && !all.loading) {
+            all.rebuildFit = true;
+            loadSearchPage(all, CS.searchUrl(all.query), true);
+          }
+        }
+
         function settleFirstPile() {
+          if (!S.current && S.build) S.current = reviewLeft().length ? "fills" : "build"; // cycle 47
           var cur = pileByKey(S.current);
           if (cur && cur.kind === "fit") rebuildFitPile(cur);
+          if (cur && cur.kind === "build") {
+            loadAnyForRanking(); // cycle 47: Good in any deck's first page joins the ranking
+            rebuildBuildPile(cur);
+          }
           if (cur && (S.userPicked || !cur.loaded || remaining(cur) > 0)) {
             render();
             return;
@@ -3005,6 +4318,8 @@
             return (
               p.group === "main" &&
               p.kind !== "fit" &&
+              p.kind !== "build" &&
+              p.kind !== "review" &&
               p.loaded &&
               remaining(p) > 0
             );
@@ -3035,21 +4350,31 @@
           if (!t || !S.profile) return;
           S.profile.roleTargets = t;
           S.fitCache = {};
-          S.deckFit = CS.deckSynergy(S.profile, S.deckSlimList);
+          S.deckFit = CS.deckSynergy(S.profile, readList()); // cycle 47: a build's picks too
           renderDeckFit();
           if (S.state) renderCutsAll();
+          var bp = pileByKey("build"); // cycle 47: the build's gaps changed with the targets
+          if (bp && bp.loaded) {
+            rebuildBuildPile(bp);
+            render();
+          }
         }
 
         /** Cycle 34: reads the deck again with the plan answer, then reorders Best for your deck. */
         function rebuildProfile() {
           if (!S.commander || !S.deckSlimList) return;
-          S.profile = CS.deckProfile(S.deckSlimList, teamNames(), S.planAnswer); // cycle 43
+          var readNow = readList(); // cycle 47: a build's picks too
+          S.profile = CS.deckProfile(readNow, teamNames(), S.planAnswer); // cycle 43
           S.profile.roleTargets = S.roleTargets || null; // cycle 44
           S.fitCache = {};
           S.sortView = null;
-          S.deckFit = CS.deckSynergy(S.profile, S.deckSlimList);
+          S.deckFit = CS.deckSynergy(S.profile, readNow);
+          markRead();
           var fit = pileByKey("fit");
-          if (fit && fit.loaded && !S.detailsLoading) rebuildFitPile(fit);
+          var fitFresh = !!(fit && fit.loaded && !S.detailsLoading);
+          if (fitFresh) rebuildFitPile(fit);
+          var bp = pileByKey("build"); // cycle 47
+          if (bp && bp.loaded && !S.detailsLoading) rebuildBuildPile(bp, fitFresh);
           renderDeckFit();
           render();
         }
@@ -3338,6 +4663,7 @@
           var token = S.token;
           return loadCardInfo(Object.keys(S.state.decisions)).then(function () {
             if (token === S.token) renderLists();
+            if (token === S.token) scheduleReread(true); // cycle 47: a build's picks, now with their details
           });
         }
 
@@ -3352,17 +4678,17 @@
         function openPile(key, auto) {
           var pile = pileByKey(key);
           if (!pile) return;
+          if (S.build && S.current && S.current !== key) scheduleReread(true); // cycle 47: leaving a stack reads a build again
           S.current = key;
           S.justSwiped = false; // cycle 17: a new pile's first card fades in
           if (!auto) S.userPicked = true;
-          if (pile.kind === "fit") {
+          if (pile.kind === "fit" || pile.kind === "build") {
             // rank what's loaded now; also load Good in any deck's first page to rank
-            var all = pileByKey("any");
-            if (all && !all.loaded && !all.loading) {
-              all.rebuildFit = true;
-              loadSearchPage(all, CS.searchUrl(all.query), true);
+            loadAnyForRanking();
+            if (!S.detailsLoading) {
+              if (pile.kind === "build") rebuildBuildPile(pile); // cycle 47
+              else rebuildFitPile(pile);
             }
-            if (!S.detailsLoading) rebuildFitPile(pile);
           } else if (!pile.loaded && !pile.loading) {
             if (pile.kind === "search")
               loadSearchPage(pile, CS.searchUrl(pile.query), true);
@@ -3381,7 +4707,7 @@
           pile.loading = true;
           if (first) pile.error = "";
           pile.moreError = "";
-          scryfall(url)
+          return scryfall(url) // cycle 47: Fill waits for role piles
             .catch(function (err) {
               if (err.status === 404) return { data: [] };
               throw err;
@@ -3440,6 +4766,8 @@
                 var fit = pileByKey("fit");
                 if (fit && S.current === "fit" && !S.detailsLoading)
                   rebuildFitPile(fit);
+                var bp = pileByKey("build"); // cycle 47
+                if (bp && S.current === "build" && !S.detailsLoading) rebuildBuildPile(bp);
               }
               render();
             });
@@ -3540,15 +4868,20 @@
           if (!rec || !S.state) return;
           // Save first, animate after, so a swipe is never lost to a quick
           // deck change or a closed tab.
-          S.state = CS.decide(latestState(), rec.id, choice, Date.now());
-          persist();
+          var rev = isReview(); // cycle 47: Filled for you keeps or drops what Fill added
+          if (rev) reviewDecide(rec.id, choice);
+          else {
+            S.state = CS.decide(latestState(), rec.id, choice, Date.now());
+            persist();
+          }
           noteChange();
           var cur = pileByKey(S.current);
           if (cur) cur.autoPages = 0;
           var info = S.cardInfo[rec.id];
-          status(VERB[choice] + ": " + (info ? info.name : rec.name), choice);
+          if (!rev) status(VERB[choice] + ": " + (info ? info.name : rec.name), choice);
           feedback(choice, !!fromDrag);
-          if (choice === "add") {
+          if (rev) refreshSwap();
+          else if (choice === "add") {
             S.swapOff = false; // a new pick brings a closed prompt back
             showSwapFor(rec.id);
           } else refreshSwap(); // cycle 14: still over 100? the prompt stays
@@ -3649,6 +4982,12 @@
             cutUndo(); // cycle 35
             return;
           }
+          if (isReview()) {
+            // cycle 47: the last keep or drop here; the fill itself goes with Undo fill
+            if (S.revHist.length) reviewUndo();
+            else status("Nothing to undo here. Undo fill (in Your build) takes the whole fill back.");
+            return;
+          }
           var r = CS.undo(latestState(), Date.now());
           if (!r.id) {
             status("Nothing to undo.");
@@ -3743,6 +5082,7 @@
           renderPiles();
           renderStage();
           renderLists();
+          renderBuild(); // cycle 47
           maybeLoadMore();
         }
 
@@ -3920,6 +5260,15 @@
             S.keep = CS.emptyKeep();
           }
           resetCutVisit();
+          if (S.build && !S.build.locked) {
+            // cycle 47: a build starts over without its basics and fill list (Fill lands puts basics back)
+            S.build.rec.basics = {};
+            S.build.rec.filled = [];
+            S.build.rec.seen = [];
+            S.fillUndo = null;
+            S.revHist = [];
+            saveBuild();
+          }
           S.undoMem = backup; // review Must 1: the full copy, always
           S.undoRead = S.deckId;
           tabStore.set("undo:" + S.deckId, backup);
@@ -4054,6 +5403,7 @@
         function renderMode() {
           var cut = S.mode === "cut";
           $("app").classList.toggle("cutmode", cut);
+          $("app").classList.toggle("revmode", isReview()); // cycle 47
           $("modeAdd").setAttribute("aria-checked", String(!cut));
           $("modeCut").setAttribute("aria-checked", String(cut));
           var n = S.profile && S.deckFit ? cutFresh().length : 0;
@@ -4397,7 +5747,8 @@
         }
 
         function remaining(pile) {
-          return CS.nextCards(pile, S.state, settings, S.cardInfo, Infinity)
+          if (pile.kind === "review") return reviewLeft().length; // cycle 47
+          return CS.nextCards(pile, S.state, filt(), S.cardInfo, Infinity)
             .length;
         }
 
@@ -4406,7 +5757,7 @@
             return ""; // cycle 17: loads when opened, so no count yet
           if (
             !p.loaded ||
-            ((p.kind === "edhrec" || p.kind === "fit") && S.detailsLoading)
+            ((p.kind === "edhrec" || p.kind === "fit" || p.kind === "build") && S.detailsLoading)
           )
             return "\u2026";
           return String(remaining(p)) + (p.next ? "+" : "");
@@ -4622,7 +5973,7 @@
             );
             return;
           }
-          var next = CS.nextCards(sortedPile(pile), S.state, settings, S.cardInfo, 3);
+          var next = pile.kind === "review" ? reviewNext(3) : CS.nextCards(sortedPile(pile), S.state, filt(), S.cardInfo, 3); // cycle 47
           if (!next.length) {
             setButtons(false);
             if (pile.next && pile.loading) {
@@ -4644,18 +5995,35 @@
                   }),
                 ]),
               );
-            } else if (pile.kind === "fit" && !pile.cards.length) {
+            } else if ((pile.kind === "fit" || pile.kind === "build") && !pile.cards.length) {
               stage.appendChild(
                 el("p", {
                   class: "empty",
-                  text: "No cards to rank yet. Best for your deck ranks the cards the other piles have loaded, so open one or two of them first.",
+                  text: "No cards to rank yet. " + pile.label + " ranks the cards the other piles have loaded, so open one or two of them first.",
                 }),
+              );
+            } else if (pile.kind === "review") {
+              // cycle 47: every filled card checked
+              stage.appendChild(
+                el("p", { class: "empty" }, [
+                  "Every card Fill added is checked.",
+                  el("button", {
+                    type: "button",
+                    class: "more primary",
+                    text: "Back to For your build",
+                    onclick: function () {
+                      openPile("build", false);
+                    },
+                  }),
+                ]),
               );
             } else {
               var nextPile = S.piles.filter(function (p) {
                 return (
                   p.key !== pile.key &&
                   p.kind !== "fit" &&
+                  p.kind !== "build" &&
+                  p.kind !== "review" &&
                   p.loaded &&
                   remaining(p) > 0
                 );
@@ -4684,6 +6052,7 @@
             return;
           }
           setButtons(true);
+          var rev = pile.kind === "review"; // cycle 47: Filled for you
           var rec = next[0];
           S.shown = rec;
           var info = S.cardInfo[rec.id];
@@ -4707,12 +6076,12 @@
             face,
             el("div", {
               class: "hint add",
-              text: "ADD",
+              text: rev ? "KEEP" : "ADD",
               "aria-hidden": "true",
             }),
             el("div", {
               class: "hint skip",
-              text: "SKIP",
+              text: rev ? "DROP" : "SKIP",
               "aria-hidden": "true",
             }),
             el("div", {
@@ -4757,6 +6126,7 @@
               (info.edhrecRank ? "Across all Commander decks it's #" + info.edhrecRank.toLocaleString() + " by how many decks play it (EDHREC rank)." : "");
           }
           var badges = [];
+          if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
           if (info.gameChanger)
             badges.push(
               el("span", { class: "badge gc", text: "Game Changer" }),
@@ -5404,11 +6774,13 @@
           );
           var size = CS.deckSize(S.parsed.cards);
           var cuts = CS.cutCount(S.state.cuts);
+          var basics = buildBasicsCount(); // cycle 47: a build's basic lands from Fill
           return {
             size: size,
             cuts: cuts,
             picks: split.pending.length,
-            total: size - cuts + split.pending.length,
+            basics: basics,
+            total: size - cuts + split.pending.length + basics,
             pending: split.pending,
             inDeck: split.inDeck,
             gone: split.gone,
@@ -5756,13 +7128,14 @@
             );
           });
           // deck after changes
-          $("totalSec").hidden = !t.picks && !t.cuts && t.total <= 100;
+          $("totalSec").hidden = !t.picks && !t.cuts && !t.basics && t.total <= 100;
           var total = $("deckTotal");
           total.textContent = String(t.total);
           total.className = t.total > 100 ? "over" : "";
           // cycle 21: plain sum ("100 in your deck + 2 added = 102"), no "-0 cuts"
           var sum = t.size + " in your deck";
           if (t.picks) sum += " + " + t.picks + " added";
+          if (t.basics) sum += " + " + t.basics + " basic lands"; // cycle 47
           if (t.cuts) sum += " - " + t.cuts + (t.cuts === 1 ? " cut" : " cuts");
           $("totalNote").textContent =
             sum +
@@ -5876,6 +7249,7 @@
           refreshSwap();
           // progress, for narrow screens where the lists are below the card
           var bits = [];
+          if (S.build) bits.push("Building: " + t.total + " of 100"); // cycle 47
           if (t.picks) bits.push(t.picks + " added");
           var maybes = CS.idsWith(S.state, "maybe").length;
           if (maybes) bits.push(maybes + " maybe");
@@ -5884,7 +7258,8 @@
             ? bits.join(" \u00b7 ") + " \u2193"
             : "";
           $("keysLine").classList.toggle("has-progress", bits.length > 0);
-          $("quickCopyBtn").hidden = !t.pending.length; // cycle 33: copy without scrolling down to Added
+          $("quickCopyBtn").hidden = !t.pending.length && !t.basics; // cycle 33: copy without scrolling down to Added
+          $("quickCopyBtn").textContent = S.build ? "Copy deck" : "Copy picks"; // cycle 47: a build copies whole
         }
 
         // ------------------------------------------------------------ copy out
@@ -5926,6 +7301,7 @@
             t.pending.map(function (id) {
               return S.cardInfo[id].name;
             }),
+            S.build ? S.build.rec.basics : null, // cycle 47
           );
           copyOut(
             text,
@@ -6133,6 +7509,7 @@
           $("copyMsg").textContent = "";
           $("copyDeckBox").hidden = true;
           $("copyDeckMsg").textContent = "";
+          renderBuildList(); // cycle 47
           $("exportText").focus();
           $("exportText").select(); // typing or pasting replaces the old deck
         });
@@ -6172,7 +7549,7 @@
         });
         $("progressLink").addEventListener("click", function (e) {
           e.preventDefault();
-          $("addedHead").scrollIntoView({
+          (S.build ? $("buildHead") : $("addedHead")).scrollIntoView({ // cycle 47
             behavior: reduceMotion ? "auto" : "smooth",
             block: "start",
           });
@@ -6253,11 +7630,13 @@
         // cycle 33 (UI review: on a phone the picks and Copy are below the card): copy from the line under
         // the buttons and say so there; if the browser blocks copying, go to the list, which shows it selected
         $("quickCopyBtn").addEventListener("click", function () {
-          copyForMoxfield();
+          var whole = !!S.build; // cycle 47: a build copies as a whole deck, basics included
+          if (whole) copyWholeDeck();
+          else copyForMoxfield();
           setTimeout(function () {
-            var msg = $("copyMsg").textContent;
-            if (!$("copyBox").hidden)
-              $("addedHead").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+            var msg = (whole ? $("copyDeckMsg") : $("copyMsg")).textContent;
+            if (!(whole ? $("copyDeckBox") : $("copyBox")).hidden)
+              (whole ? $("totalSec") : $("addedHead")).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
             else if (msg) status(msg);
           }, 400);
         });
@@ -6293,6 +7672,27 @@
           }
         });
 
+        // cycle 47: building from a commander
+        ["cmdSearch", "pairSearch"].forEach(function (id) {
+          var partner = id === "pairSearch";
+          $(id).addEventListener("input", function () {
+            var key = partner ? "ptimer" : "timer";
+            clearTimeout(cmdPick[key]);
+            cmdPick[key] = setTimeout(function () {
+              searchCommanders($(id), $(partner ? "pairResults" : "cmdResults"), partner ? cmdPick.main : null, partner ? "pseq" : "seq");
+            }, 350);
+          });
+          $(id).addEventListener("keydown", function (e) {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            var first = $(partner ? "pairResults" : "cmdResults").querySelector("button");
+            if (first) first.click();
+          });
+        });
+        $("buildBtn").addEventListener("click", startBuild);
+        renderBuildStart();
+        renderBuildList();
+
         buildFilters();
 
         // Reloading this tab: open the deck again so swipes pick up where they left off.
@@ -6300,7 +7700,7 @@
         if (last && last.text.trim()) {
           $("exportText").value = last.text;
           S.lastPartner = last.partner || null; // cycle 43
-          loadDeck(last.commander);
+          loadDeck(last.commander, last.build || null); // cycle 47: a search build reopens its own save
         }
       })();
     </script>

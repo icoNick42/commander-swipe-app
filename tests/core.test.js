@@ -4176,3 +4176,413 @@ test("cycle 46: attacks on you and 'a Samurai or Warrior attacks alone' (Isshin)
   assert.ok(t46("Heiko Yamazaki, the General").gives.attacks);
   assert.ok(!t46("Trouble in Pairs").gives.attacks, "a card that draws when you're attacked doesn't help Zurgo attack");
 });
+// ------------------------------------------------------------- cycle 47: the deck builder
+
+const slimOf = (o) =>
+  Object.assign(
+    {
+      id: o.name,
+      name: o.name,
+      front: o.name,
+      typeLine: "Sorcery",
+      frontType: "Sorcery",
+      oracle: "",
+      text: "",
+      types: "Sorcery",
+      manaCost: "",
+      cmc: 3,
+      colorIdentity: [],
+      keywords: [],
+    },
+    o,
+    {
+      oracle: o.text || "",
+      types: o.typeLine || "Sorcery",
+      frontType: o.frontType || o.typeLine || "Sorcery",
+    },
+  );
+
+test("cycle 47: bracket rules and what a card means for a bracket", () => {
+  assert.equal(CS.bracketRules().n, 3, "Upgraded by default");
+  assert.equal(CS.bracketRules(9).n, 3);
+  assert.equal(CS.bracketRules(2).gc, 0);
+  assert.equal(CS.bracketRules(3).gc, 3);
+  const flag = (name, text, extra) =>
+    CS.bracketFlags(
+      slimOf(Object.assign({ name: name, text: text }, extra || {})),
+    );
+  [
+    "Destroy all lands.",
+    "Destroy all artifacts, creatures, and lands. They can't be regenerated.",
+    "Nonbasic lands are Mountains.",
+    "As long as Winter Orb is untapped, players can't untap more than one land during their untap steps.",
+    "Nonbasic lands don't untap during their controllers' untap steps.",
+    "Each player sacrifices four lands.",
+    "Players skip their untap steps.",
+  ].forEach((t, i) => {
+    assert.ok(flag("mld" + i, t).mld, t);
+  });
+  [
+    "Destroy target land.",
+    "Destroy all creatures. They can't be regenerated.",
+    "Lands you control don't untap during your untap step.",
+  ].forEach((t, i) => {
+    assert.ok(!flag("notmld" + i, t).mld, t);
+  });
+  assert.ok(
+    flag("Time Warp", "Target player takes an extra turn after this one.")
+      .extra,
+  );
+  assert.ok(flag("gc", "", { gameChanger: true }).gc);
+});
+
+test("cycle 47: a build's filters: Game Changers to the bracket's count, no mass land denial below 4, one extra turn", () => {
+  const gc = slimOf({ name: "Rhystic Study", gameChanger: true });
+  const mld = slimOf({ name: "Armageddon", text: "Destroy all lands." });
+  const turn = slimOf({
+    name: "Time Warp",
+    text: "Target player takes an extra turn after this one.",
+  });
+  const plain = CS.defaultSettings();
+  const f3 = CS.buildFilters(plain, 3, { gc: 2, extra: 0 });
+  assert.ok(
+    CS.passesFilters(gc, f3),
+    "bracket 3 with 2 Game Changers has room for a third",
+  );
+  assert.ok(!CS.passesFilters(gc, CS.buildFilters(plain, 3, { gc: 3 })));
+  assert.ok(!CS.passesFilters(gc, CS.buildFilters(plain, 2, {})));
+  assert.ok(
+    CS.passesFilters(
+      gc,
+      CS.buildFilters({ ...plain, hideGameChangers: true }, 4, { gc: 9 }),
+    ),
+    "bracket 4 shows them even with the filter on",
+  );
+  assert.ok(
+    !CS.passesFilters(mld, f3) &&
+      CS.passesFilters(mld, CS.buildFilters(plain, 4, {})),
+  );
+  assert.ok(
+    CS.passesFilters(turn, f3) &&
+      !CS.passesFilters(turn, CS.buildFilters(plain, 3, { extra: 1 })),
+  );
+  assert.ok(!CS.passesFilters(turn, CS.buildFilters(plain, 1, {})));
+  assert.ok(
+    CS.passesFilters(mld, plain),
+    "the saved filters alone never hide mass land denial",
+  );
+});
+
+test("cycle 47: the curve: buckets, EDHREC's panel scaled to the slots, and the stand-in", () => {
+  assert.deepEqual([0, 1, 2, 3, 6, 9].map(CS.curveBucket), [0, 0, 1, 2, 5, 5]);
+  const c = CS.curveTargets(
+    {
+      panels: {
+        mana_curve: { 1: 4, 2: 13, 3: 14, 4: 8, 5: 9, 6: 7, 7: 3, 8: 2, 11: 1 },
+      },
+    },
+    61,
+  );
+  assert.equal(c.from, "edhrec");
+  assert.deepEqual(c.counts, [4, 13, 14, 8, 9, 13]);
+  const half = CS.curveTargets(
+    {
+      panels: {
+        mana_curve: { 1: 4, 2: 13, 3: 14, 4: 8, 5: 9, 6: 7, 7: 3, 8: 2, 11: 1 },
+      },
+    },
+    30,
+  );
+  assert.equal(
+    half.counts.reduce((a, b) => a + b, 0),
+    30,
+  );
+  const d = CS.curveTargets(null, 62);
+  assert.equal(d.from, "default");
+  assert.deepEqual(d.counts, [9, 18, 15, 10, 5, 5]);
+});
+
+test("cycle 47: For your build alternates the biggest gap with Best's order, lands last", () => {
+  const mk = (name, roles, land) => ({
+    id: name,
+    slim: slimOf({ name: name, typeLine: land ? "Land" : "Creature" }),
+    roles: roles,
+  });
+  const ranked = [
+    mk("A"),
+    mk("B"),
+    mk("L", {}, true),
+    mk("W1", { wipes: true }),
+    mk("R1", { ramp: true }),
+    mk("C"),
+    mk("W2", { wipes: true }),
+  ];
+  const byId = {};
+  ranked.forEach((r) => (byId[r.id] = r.roles || {}));
+  const q = CS.buildQueue(ranked, {
+    roles: {
+      ramp: 10,
+      draw: 10,
+      removal: 8,
+      wipes: 0,
+      tutors: 2,
+      protection: 3,
+    },
+    targets: {
+      ramp: 10,
+      draw: 10,
+      removal: 8,
+      wipes: 3,
+      tutors: 2,
+      protection: 3,
+    },
+    rolesOf: (s) => byId[s.id],
+  });
+  assert.deepEqual(q, ["W1", "A", "W2", "B", "R1", "C", "L"]);
+  const skipped = CS.buildQueue(ranked, {
+    roles: { ramp: 10, draw: 10, removal: 8, wipes: 0, tutors: 2, protection: 3 },
+    targets: { ramp: 10, draw: 10, removal: 8, wipes: 1, tutors: 2, protection: 3 },
+    skip: (id) => id === "W1",
+    rolesOf: (s) => byId[s.id],
+  });
+  assert.ok(skipped.indexOf("W1") === -1 && skipped[0] === "W2");
+});
+
+test("cycle 47: land values for a mana base and basics by the spells' symbols", () => {
+  const land = (name, text, typeLine) =>
+    slimOf({ name: name, text: text, typeLine: typeLine || "Land", cmc: 0 });
+  const tower = land(
+    "Command Tower",
+    "{T}: Add one mana of any color in your commander's color identity.",
+  );
+  const tri = land(
+    "Savai Triome",
+    "({T}: Add {R}, {G}, or {W}.)\nSavai Triome enters tapped.\nCycling {3}",
+    "Land \u2014 Mountain Forest Plains",
+  );
+  const shock = land(
+    "Sacred Foundry",
+    "({T}: Add {R} or {W}.)\nAs Sacred Foundry enters, you may pay 2 life. If you don't, it enters tapped.",
+    "Land \u2014 Mountain Plains",
+  );
+  const wastes = land("Rogue's Passage", "{T}: Add {C}.\n{4}, {T}: Target creature can't be blocked this turn.");
+  const off = land(
+    "Breeding Pool",
+    "({T}: Add {G} or {U}.)",
+    "Land \u2014 Forest Island",
+  );
+  const mardu = ["W", "B", "R"];
+  assert.ok(CS.landValue(tower, mardu) >= CS.LAND_BAR);
+  assert.ok(CS.landValue(shock, mardu) > CS.landValue(wastes, mardu));
+  assert.ok(
+    CS.landValue(wastes, mardu) < CS.LAND_BAR,
+    "a colorless land in three colors needs a reason",
+  );
+  assert.ok(CS.landValue(off, mardu) < 0);
+  assert.ok(
+    CS.landValue(wastes, ["R"], 80) >= CS.LAND_BAR,
+    "a utility land that ties in earns a slot in mono-red",
+  );
+  assert.ok(
+    CS.landValue(tri, ["R", "G", "W"]) < CS.landValue(shock, ["R", "W"]),
+    "always tapped costs",
+  );
+  const spells = [
+    slimOf({ name: "a", manaCost: "{W}{W}" }),
+    slimOf({ name: "b", manaCost: "{B}" }),
+    slimOf({ name: "c", manaCost: "{1}{W}" }),
+  ];
+  const b = CS.basicsFor(spells, mardu, 20);
+  assert.equal(
+    Object.values(b).reduce((x, y) => x + y, 0),
+    20,
+  );
+  assert.ok(
+    b.Plains > b.Swamp && b.Swamp >= 1 && !b.Mountain,
+    JSON.stringify(b),
+  );
+  assert.deepEqual(CS.basicsFor(spells, [], 3), { Wastes: 3 });
+  assert.deepEqual(CS.basicsFor(spells, mardu, 0), {});
+});
+
+test("cycle 47: Fill the rest finishes Zurgo from the commander alone, inside bracket 2", () => {
+  const all = recScry.data.concat(deckScry.data || deckScry).map(CS.slimCard);
+  const zurgo = all.find((s) => s.name === "Zurgo Stormrender");
+  assert.ok(zurgo);
+  const pool = all
+    .filter((s) => s.id !== zurgo.id)
+    .map((s) => ({ id: s.id, slim: s, rec: null }));
+  const res = CS.fillBuild({
+    deck: [zurgo],
+    commander: zurgo.name,
+    pool: pool,
+    colors: zurgo.colorIdentity,
+    bracket: 2,
+    combos: [],
+    page: {},
+  });
+  const basics = Object.values(res.basics).reduce((a, b) => a + b, 0);
+  assert.equal(1 + res.adds.length + basics, 100, "exactly 100");
+  const byId = {};
+  all.forEach((s) => (byId[s.id] = s));
+  const added = res.adds.map((a) => byId[a.id]);
+  assert.equal(
+    new Set(added.map((s) => CS.nameKey(s.name))).size,
+    added.length,
+    "one of each",
+  );
+  assert.ok(!added.some((s) => s.gameChanger), "no Game Changers in bracket 2");
+  assert.ok(
+    added.every((s) =>
+      s.colorIdentity.every((c) => zurgo.colorIdentity.includes(c)),
+    ),
+    "inside Zurgo's colors",
+  );
+  Object.keys(res.basics).forEach((n) =>
+    assert.ok(["Plains", "Swamp", "Mountain"].includes(n), n),
+  );
+  const jobs = new Set(res.adds.map((a) => a.job));
+  ["ramp", "removal", "plan", "land"].forEach((j) => assert.ok(jobs.has(j), j));
+  assert.ok(res.reads >= 3, "the deck is read again as it fills");
+  const b4 = CS.fillBuild({
+    deck: [zurgo],
+    commander: zurgo.name,
+    pool: pool,
+    colors: zurgo.colorIdentity,
+    bracket: 4,
+    combos: [],
+    page: {},
+  });
+  assert.ok(
+    b4.adds.some((a) => byId[a.id].gameChanger),
+    "bracket 4 may take Game Changers",
+  );
+});
+
+test("cycle 47: Fill lands alone, a combo over the bracket stays incomplete, and a refill for the same job", () => {
+  const all = recScry.data.concat(deckScry.data || deckScry).map(CS.slimCard);
+  const byName = {};
+  all.forEach((s) => (byName[s.name] = s));
+  const zurgo = byName["Zurgo Stormrender"];
+  const spells = all
+    .filter((s) => !/Land/.test(s.frontType) && s.id !== zurgo.id)
+    .slice(0, 60);
+  const deck = [zurgo].concat(spells);
+  const pool = all
+    .filter((s) => !deck.includes(s))
+    .map((s) => ({ id: s.id, slim: s, rec: null }));
+  const lands = CS.fillBuild({
+    deck: deck,
+    commander: zurgo.name,
+    pool: pool,
+    colors: zurgo.colorIdentity,
+    bracket: 3,
+    only: "lands",
+    page: {},
+  });
+  assert.ok(lands.adds.every((a) => a.job === "land"));
+  const total =
+    deck.length +
+    lands.adds.length +
+    Object.values(lands.basics).reduce((a, b) => a + b, 0);
+  assert.ok(total >= 92 && total <= 103, String(total));
+  // a two-card combo tagged Ruthless (bracket 4) with one piece in the deck: the other piece stays out below bracket 4
+  const piece = pool.find((p) => !/Land/.test(p.slim.frontType));
+  const combos = [{ cards: [spells[0].name, piece.slim.name], bracket: "R" }];
+  const small = [zurgo].concat(spells.slice(0, 40)); // room for more spells
+  const top = (bracket) =>
+    CS.fillBuild({
+      deck: small,
+      commander: zurgo.name,
+      pool: [piece],
+      colors: zurgo.colorIdentity,
+      bracket: bracket,
+      combos: combos,
+      page: {},
+    });
+  assert.ok(
+    !top(3).adds.some((a) => a.id === piece.id),
+    "bracket 3 doesn't complete a Ruthless combo",
+  );
+  assert.ok(
+    top(4).adds.some((a) => a.id === piece.id),
+    "bracket 4 does",
+  );
+  const r = CS.refillBuild(
+    {
+      deck: deck,
+      commander: zurgo.name,
+      pool: pool,
+      colors: zurgo.colorIdentity,
+      bracket: 3,
+      page: {},
+    },
+    "removal",
+  );
+  assert.ok(r && !deck.some((s) => s.id === r.id));
+  assert.ok(r.job === "removal" || r.job === "plan");
+});
+
+test("cycle 47: build records: cs:build:<deck id>, checked when read, listed newest first", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const id = CS.newBuildId("Zurgo Stormrender", 1765000000000);
+  assert.ok(/^build-zurgo-stormrender-[0-9a-z]+$/.test(id), id);
+  assert.ok(
+    !/^zurgo-stormrender-[0-9a-f]{8}$/.test(id),
+    "never taken for a pasted deck's save (carry-over)",
+  );
+  const rec = CS.newBuild(
+    {
+      commander: "Zurgo Stormrender",
+      text: "1 Zurgo Stormrender",
+      search: true,
+      bracket: 2,
+    },
+    5,
+  );
+  rec.basics = { Plains: 7, Island: 0, "Sol Ring": 3, Swamp: 6.6 };
+  rec.filled = [{ id: "x", job: "ramp" }, { id: 3 }, null];
+  assert.ok(store.set(CS.buildKey(id), rec));
+  assert.ok(mem.keys().includes("cs:build:" + id));
+  const back = CS.cleanBuild(store.get(CS.buildKey(id), null));
+  assert.deepEqual(back.basics, { Plains: 7, Swamp: 6 });
+  assert.deepEqual(back.filled, [{ id: "x", job: "ramp" }]);
+  assert.equal(back.bracket, 2);
+  assert.deepEqual(CS.cleanBuild({ v: 2 }), { newer: true });
+  assert.equal(CS.cleanBuild({ v: 0 }), null);
+  assert.equal(CS.cleanBuild("x"), null);
+  store.set(
+    CS.buildKey("older"),
+    CS.newBuild(
+      { commander: "Zimone", text: "1 Zimone, Mystery Unraveler" },
+      1,
+    ),
+  );
+  store.set(CS.buildKey("blank"), CS.newBuild({ commander: "Kenrith" }, 9));
+  assert.deepEqual(
+    CS.savedBuilds(store).map((b) => b.id),
+    [id, "older"],
+    "newest first; one with no list can't be opened again",
+  );
+});
+
+test("cycle 47: Copy whole deck with a build's basics; a build is a list under 90 cards", () => {
+  const text = "1 Zurgo Stormrender\n1 Sol Ring\n2 Mountain (THB) 253";
+  assert.equal(
+    CS.updatedDeckText(text, {}, ["Swords to Plowshares"]),
+    "1 Zurgo Stormrender\n1 Sol Ring\n2 Mountain (THB) 253\n1 Swords to Plowshares",
+  );
+  assert.equal(
+    CS.updatedDeckText(text, {}, ["Swords to Plowshares"], {
+      Mountain: 5,
+      Plains: 3,
+    }),
+    "1 Zurgo Stormrender\n1 Sol Ring\n2 Mountain (THB) 253\n1 Swords to Plowshares\n5 Mountain\n3 Plains",
+  );
+  assert.ok(CS.isBuildList(CS.parseExport("1 Zurgo Stormrender").cards));
+  assert.ok(
+    !CS.isBuildList(parsed.cards),
+    "Nick's Zurgo list is a deck to tune",
+  );
+});
