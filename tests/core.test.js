@@ -4630,7 +4630,7 @@ test("cycle 47 review: a search build never takes over a pasted one-card list's 
   assert.deepEqual(planPasted.keys, [CS.deckKey(pastedId)]);
   // the build, its picks named in the record (S2)
   let st = CS.newDeckState("Zurgo Stormrender", 4, keys1);
-  const picks = ["Sol Ring", "Arcane Signet", "Swords to Plowshares", "Skullclamp", "Blood Artist"];
+  const picks = ["Sol Ring", "Arcane Signet", "Swords to Plowshares", "Skullclamp", "Blood Artist", "Zulaport Cutthroat", "Viscera Seer", "Mentor of the Meek", "Path to Exile", "Lightning Greaves"];
   picks.forEach((n, i) => (st = CS.decide(st, "id" + i, "add", 5 + i)));
   CS.saveDeckState(store, buildId, st);
   const rec = CS.newBuild({ commander: "Zurgo Stormrender", text: "1 Zurgo Stormrender", search: true }, 9);
@@ -4643,4 +4643,12 @@ test("cycle 47 review: a search build never takes over a pasted one-card list's 
   assert.equal(CS.findBuildSource(store, "Zimone, Mystery Unraveler", CS.deckKeys(finished)), null, "never another commander's build");
   const unrelated = CS.parseExport("1 Zurgo Stormrender\n1 Lightning Bolt\n1 Shock\n1 Opt\n1 Ponder\n1 Brainstorm\n1 Duress").cards;
   assert.equal(CS.findBuildSource(store, "Zurgo Stormrender", CS.deckKeys(unrelated)), null, "below 60% shared");
+  // repeat review note 1: a build with only a few picks is never found by a one-card paste
+  const thinId = CS.newBuildId("Zurgo Stormrender", 1765000999000);
+  let thin = CS.newDeckState("Zurgo Stormrender", 4, keys1);
+  thin = CS.decide(thin, "x1", "skip", 5);
+  CS.saveDeckState(store, thinId, thin);
+  store.set(CS.buildKey(thinId), CS.newBuild({ commander: "Zurgo Stormrender", text: "1 Zurgo Stormrender", search: true }, 9));
+  const again = CS.findBuildSource(store, "Zurgo Stormrender", keys1);
+  assert.ok(!again || again.id !== thinId, "an empty build is not a one-card paste coming back");
 });

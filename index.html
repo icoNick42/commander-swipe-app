@@ -2193,6 +2193,7 @@
           dealMemo: null, // cycle 35: {sig, fit, deal} so the deal is worked out once per change
           keepSession: {}, // cycle 35: name key -> true, kept this visit while the keep save is a newer version's
           keepSaveFailed: false, // cycle 35: the last keep save didn't stick
+          buildSaveFailed: false, // cycle 47 (repeat review S1): the last build save didn't stick
           sortView: null, // cycle 17: {key, cards} the last sorted copy of a pile
           planAnswer: null, // cycle 34: the player's plan answer for this commander (CS.cleanPlanAnswer), or null
           planAsk: false, // cycle 34: show the plan check in the card's place
@@ -2863,7 +2864,7 @@
           );
           S.carried = null;
           persist();
-          if (S.build && S.build.copiedFrom)
+          if (S.build && S.build.copiedFrom && !S.build.bracketSet)
             // cycle 47 (review S1): the bracket copied with the swipes goes too
             changeBuild(function (rec) {
               rec.bracket = CS.BUILD_BRACKET;
@@ -3318,8 +3319,9 @@
           if (!S.build.rec.text) S.build.rec.text = S.text;
           S.build.saved = store.set(CS.buildKey(S.build.id), S.build.rec);
           S.haveMemo = null;
-          if (!S.build.saved && !S.saveFailed) {
-            S.saveFailed = true; // review S3: the same notice as a deck save that failed
+          if (S.build.saved === S.buildSaveFailed) {
+            // review S3, repeat review S1: its own flag, so the deck save right after can't hide the notice
+            S.buildSaveFailed = !S.build.saved;
             renderNotices();
           }
           return S.build.saved;
@@ -3331,7 +3333,10 @@
          */
         function changeBuild(fn) {
           if (!S.build || S.build.locked) return false;
-          var saved = storageAvailable && !S.saveFailed ? CS.cleanBuild(store.get(CS.buildKey(S.build.id), null)) : null;
+          var saved =
+            storageAvailable && !S.saveFailed && !S.buildSaveFailed
+              ? CS.cleanBuild(store.get(CS.buildKey(S.build.id), null))
+              : null;
           if (saved && saved.newer) {
             S.build.locked = true;
             return false;
@@ -3344,11 +3349,16 @@
 
         /** Cycle 47 (review S2): the build record keeps its picks' names, so the finished deck pasted back finds this build. */
         function syncBuildNames() {
-          if (!S.build || S.build.locked || !S.state) return;
+          // repeat review M1: while another deck opens, S.build is still the last one's; S2: skip until every pick's
+          // details are in, so a swipe right after a reload doesn't save a short list
+          if (!S.build || S.build.locked || !S.state || S.build.id !== S.deckId) return;
           var names = [];
+          var missing = false;
           deckTotals().pending.forEach(function (id) {
             if (S.cardInfo[id]) names.push(CS.nameKey(S.cardInfo[id].name));
+            else missing = true;
           });
+          if (missing) return;
           names.sort();
           var sig = names.join("|");
           if (sig === (S.build.namesSig != null ? S.build.namesSig : S.build.rec.names.slice().sort().join("|"))) return;
@@ -3576,6 +3586,7 @@
         /** Cycle 47 (review S4): resolves once the combo list has loaded or failed (5 seconds at most). */
         function combosSettled() {
           var token = S.token;
+          if (!S.commander || !CS.comboFileUrl(S.commander.name)) return Promise.resolve(); // repeat review note 5
           return new Promise(function (ok) {
             var n = 0;
             (function wait() {
@@ -3995,6 +4006,7 @@
           changeBuild(function (rec) {
             rec.bracket = r.n;
           });
+          S.build.bracketSet = true; // repeat review note 3: Start fresh keeps a bracket the player chose
           S.bracketOpen = false;
           var bp = pileByKey("build");
           if (bp && bp.loaded) rebuildBuildPile(bp, true);
@@ -4867,6 +4879,7 @@
         function loadDecidedNames() {
           var token = S.token;
           return loadCardInfo(Object.keys(S.state.decisions)).then(function () {
+            if (token === S.token) syncBuildNames(); // cycle 47 (repeat review S2)
             if (token === S.token) renderLists();
             if (token === S.token) scheduleReread(true); // cycle 47: a build's picks, now with their details
           });
@@ -5294,7 +5307,7 @@
         function renderNotices() {
           var box = $("notices");
           box.textContent = "";
-          if (!storageAvailable || S.saveFailed) {
+          if (!storageAvailable || S.saveFailed || S.buildSaveFailed) {
             box.appendChild(
               el("div", {
                 class: "notice",
@@ -5542,7 +5555,9 @@
                 rec.basics = was.basics;
                 rec.filled = was.filled;
                 rec.seen = was.seen;
+                rec.names = was.names; // repeat review note 2
               });
+            S.build.namesSig = null;
           }
           resetCutVisit();
           tabStore.remove("undo:" + S.deckId);

@@ -6535,8 +6535,13 @@
    * by the deck's route (CS.routeWin).
    */
   CS.WIN_MIN = 2;
-  CS.ENGINE_MIN = 4; // cycle 47: tuned on the build test below
-  CS.FILL_PLAN_WEIGHT = 0.2; // cycle 47: tuned on the build test below
+  // cycle 47, from the build test on 83 benchmark decks (tools/benchmark/buildtest.js): real decks run 11 engine pieces
+  // (median) and at least 7 three times in four, and 4 ways to win (median), at least 2 three times in four; Fill
+  // reaches 10+ engine pieces on its own in three builds of four, so these floors catch the thin cases
+  CS.ENGINE_MIN = 7;
+  // more weight on tying in to the plan in Fill's order: real-deck cards picked 42.2% (none) / 42.1% (0.1) / 42.0%
+  // (0.2) / 41.8% (0.5), while engine pieces rise (median 13 to 14): cohesion at about no cost
+  CS.FILL_PLAN_WEIGHT = 0.2;
   CS.isFinisher = function (slim, profile) {
     if (!slim || isLandSlim(slim)) return false;
     var t = CS.cardTraits(slim);
@@ -6664,6 +6669,7 @@
         if (p.taken) return;
         var f = CS.blendFit(CS.fitScore(p.slim, profile), CS.strength(p.slim));
         p.tie = f.tieIn;
+        p.win = null; // repeat review note 5: a finisher can depend on the plan's route, which this read can change
         // cycle 47 (Nick: "a deck without a gameplan is just a series of cards"): Best for your deck's order, with
         // more weight on tying in to the plan, since a build has only its commander and picks to cohere around
         p.score =
@@ -6855,14 +6861,14 @@
         byId[s.id] = s;
       });
       var syn = CS.deckSynergy(profile, all);
-      var have = syn.game
+      var wins = syn.game
         ? syn.game.wins.filter(function (w) {
             return !w.backup;
           }).length
         : 0;
       var lt = landTarget();
       var n = 0;
-      while (have + n < CS.WIN_MIN && F.room(lt) > 0) {
+      while (wins + n < CS.WIN_MIN && F.room(lt) > 0) {
         var p = best(function (q) {
           if (q.land) return false;
           if (q.win == null) q.win = CS.isFinisher(q.slim, profile);
@@ -6873,7 +6879,7 @@
         n++;
       }
       if (n) read();
-      F.winsHad = have;
+      F.winsHad = wins;
     };
     // cycle 47 (Nick: the game plan): an engine of cards that tie in and keep paying off (CS.gamePlan's engine), at
     // least CS.ENGINE_MIN pieces before the plan cards, the best-ranked first
@@ -6931,6 +6937,11 @@
         if (job === "win")
           p = best(function (q) {
             return !q.land && CS.isFinisher(q.slim, profile);
+          }, caps);
+        else if (job === "engine")
+          // repeat review note 5: an engine piece for an engine piece
+          p = best(function (q) {
+            return !q.land && q.tie >= 40 && CS.gameKinds(CS.cardTraits(q.slim), q.slim).engine.length > 0;
           }, caps);
         else if (job !== "plan")
           p = best(function (q) {
@@ -7093,6 +7104,7 @@
    * pasted back): its starting list plus its picks (`names`) share at least 60% of the new list's cards, as for any
    * edited deck. Returns {key: its cs:deck2 key, id, state, overlap} or null.
    */
+  CS.BUILD_SOURCE_MIN = 10; // picks a build needs before a pasted deck can be it coming back
   CS.findBuildSource = function (store, commanderName, newKeys) {
     var newSet = {};
     (newKeys || []).forEach(function (k) {
@@ -7108,6 +7120,9 @@
         var id = k.slice(6);
         var rec = CS.cleanBuild(store.get(k, null));
         if (!rec || rec.newer || CS.nameKey(rec.commander) !== CS.nameKey(commanderName)) return;
+        // repeat review note 1: a build with only a few picks (a one-card paste matched an empty one) isn't a
+        // finished deck coming back
+        if (rec.names.length < CS.BUILD_SOURCE_MIN) return;
         var state = CS.readDeckState(store, id);
         if (!state || !Object.keys(state.decisions).length) return;
         var have = {};
