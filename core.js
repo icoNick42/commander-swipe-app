@@ -1215,6 +1215,7 @@
 
   // [label, regex] pairs. Order doesn't matter.
   var GIVES = [
+    ["evoke", /\bevoke\b/], // cycle 46 (tester run 29, Ashling)
     // creature bodies: tokens and anything that makes extra creatures
     ["bodies", /\bcreates?\b[^.]*\bcreature tokens?\b/],
     ["bodies", /\b(myriad|mobilize|squad|populate|amass|incubate|afterlife|fabricate|embalm|eternalize|encore)\b/],
@@ -1226,6 +1227,9 @@
     // deaths: sacrifice outlets and wipes
     ["deaths", /\bsacrifice (a|an|another|one or more|x|two|three)( other)? ((nontoken|white|blue|black|red|green|artifact|legendary) )?(creatures?|artifact or creature|creature or artifact|permanents?|nonland permanents?)\b/],
     ["deaths", /\b(destroy|exile) all (other )?(creatures|nonland permanents)\b/],
+    // cycle 46 (wording sweep: Goblin Trashmaster, Shadow-Rite Priest, Empty the Laboratory, devour): a creature type, any number of creatures
+    ["deaths", new RegExp("\\bsacrifice (a|an|another|one or more|x|two|three|four|five|any number of)( other)?( nontoken| suspected)? " + "(?!(?:land|artifact|enchantment|permanent|card|planeswalker|equipment|aura|vehicle|treasure|clue|food|token|saga|battle|spell|blood|map|powerstone|gold|incubator|junk|shard|role|creature|it|them|this|that|island|swamp|mountain|plain|forest|room|desert|gate|cave|waste|lair|locus|sphere)s?\\b)[a-z]+s?\\b(?! (card|spell|token)s?\\b)(?=[^.]*:)")],
+    ["deaths", /\bsacrifice any number of (other )?(creatures|artifacts and\/or creatures|creatures and\/or artifacts)\b/],
     ["deaths", /\bsacrifice (it|them) at (the beginning of the next end step|end of combat)\b|\bdecayed\b/],
     ["deaths", /\beach creature gets -|\ball creatures get -|\bdamage to each creature\b/],
     ["deaths", /\bsacrifices? all (other )?creatures\b|\beach (player|opponent) sacrifices (a|an|one|two|three|x|\d+|[a-z]*teen) creatures?\b/], // cycle 19: Blasphemous Edict (thirteen)
@@ -1274,6 +1278,8 @@
     // cycle 45 (tester run, Teval): returning land cards from the graveyard to the battlefield is landfall
     ["landfall", /\breturn (a|an|all|up to (one|two|three)|target|each) [^.]*\bland cards? [^.]*from (your|a) graveyard (to|onto) the battlefield\b|\bland cards? (is|are) put into your graveyard from your library, put (it|them) onto the battlefield\b/],
     ["drain", /\b(each opponent|target opponent|target player|that player|each player|they) loses? (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player|they) lose (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player) loses life equal to\b/], // cycle 45: "loses life equal to"
+    // cycle 46 (wording sweep, tester run 28 Valgavoth: Manabarbs, Sulfuric Vortex, Zo-Zu): damage to a player makes them lose life
+    ["drain", /\bdeals? ([^.]{0,40}? )?damage to (each opponent|each player|target player|target opponent|that player|its controller|that creature's controller|that permanent's controller|that land's controller|that spell's controller|defending player|each other player|enchanted player|each of your opponents)\b|\b(its controller|that creature's controller|that permanent's controller|enchanted player) loses (\d+|x|that much) life\b/],
     ["lifegain", /\bdouble (target player's|your) life total\b/],
     ["lifeloss", /\byou lose (\d+|x|half your|that much) life\b|\bpays? (\d+|x) life\b|\bpay life equal\b/],
     // cycle 11: dungeons, opponents drawing, opponents sacrificing or discarding,
@@ -1291,6 +1297,11 @@
     ["monarch", /\bmonarch\b/],
     ["deter", /\bgoads?\b|\battacks? each combat if able\b|\battacks? a player other than you\b|\bcan't attack you\b|\bprevent all (combat )?damage that would be dealt to you\b|\bwhenever enchanted player is attacked\b|\bdeals? that much damage to (that source's|the source's|its) controller\b|\bdeals damage equal to its power to its controller\b|\bwhenever ~ is dealt damage, it deals that much damage\b|\bdeals that much damage to each other creature and each player\b/],
     ["tap", /\bcrew \d+\b|\bstation\b|\bconvoke\b|\btap (an|one|two|three|x|any number of|one or more) untapped (creatures?|artifacts? or creatures?|creatures? or artifacts?)( you control)?\b|\btap an untapped creature you control\b/],
+    // cycle 46 (wording sweep, tester runs 25 Isshin and 27-30): any creature attacking, a creature of a kind ("with reach",
+    // "with a +1/+1 counter", "a Samurai or Warrior ... alone"), attacks on you, and battalion
+    ["attacks", /\bwhenever (a|an|one or more|another)( other)?( nontoken| modified| tapped| untapped| attacking| legendary| artifact| [a-z]+ or [a-z]+| non-?[a-z]+)? creatures?( you control)?( with [^.,]{1,40}?| that's [^.,]{1,30}?)? attacks?\b(?! you\b)|\bwhenever (a|an) [a-z]+( or [a-z]+)+ you control attacks\b|\bwhenever (a|an) [a-z]+ you control attacks alone\b|\bwhenever a creature attacks (one of your opponents|an opponent)\b|\bbattalion\b|\band at least two other creatures attack\b/],
+    // cycle 46 (wave 5 Isshin: Hissing Miasma, Caltrops, Blood Reckoning cut): triggers when you're attacked; Isshin doubles them
+    ["attacked", /\bwhenever (a|an|one or more) creatures? (an opponent controls |your opponents control )?attacks? (you|you or a planeswalker you control|you or a permanent you control)\b|\bwhenever (a|an|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (you|with)\b|\bwhenever (enchanted player|you) (is|are) attacked\b/],
     ["attacks", /\briot\b/],
     ["lifegain", /\b(target player|you) gains? (\d+|x|twice x|that much|life)\b/],
     ["oppdraw", /\byou and (target|that|each) (opponent|player)s? each draws?\b|\beach opponent may draw\b|\bthat player draws (two|three|four|five|six|seven|x|\d+) cards\b/],
@@ -1319,7 +1330,7 @@
     ["bodies", /\bcreature tokens? you control\b|\bwhenever you create (one or more )?(creature )?tokens?\b/],
     ["bodies", /\bfor each (other )?creature you control\b(?! with)|\bnumber of (other )?creatures you control\b(?! with)|\bcreatures you control get \+\d/],
     ["bodies", /\bwhenever (a|an|one or more|another)( other)?( nontoken)? creatures?( you control)?( with (power|mana value|toughness) \d or less)? enters?\b/], // cycle 43: mana value
-    ["bodies", /\bwould create one or more (creature )?tokens\b/],
+    ["bodies", /\bwould create one or more (creature )?tokens\b|\bif one or more (creature )?tokens would be created\b|\bwhenever you create( or sacrifice)? (a|one or more) (creature )?tokens?\b|\bwhenever a (creature )?token you control leaves\b/], // cycle 46 (wording sweep)
     ["bodies", /\bconvoke\b|\b(twenty|ten|\d+) or more (other )?creatures\b/],
     // sacrifice outlets want fodder
     ["fodder", /\bsacrifice (a|an|another|one or more|x|two|three)( other)? ((nontoken|white|blue|black|red|green|artifact|legendary) )?(creatures?|artifact or creature|creature or artifact)\b/],
@@ -1327,6 +1338,9 @@
     // death payoffs
     ["deaths", /\bwhenever (a|an|another|one or more)( other)?( nontoken)? creatures?( you control)?( or planeswalkers?)? (dies|die)\b/],
     ["deaths", /\bwhenever you sacrifice (a|an|another|one or more)( other)? (creatures?|permanents?)\b/], // cycle 16: Dina, Essence Brewer
+    // cycle 46 (wording sweep; tester run 29 Ashling: "whenever you sacrifice a nontoken Elemental")
+    ["deaths", new RegExp("\\bwhenever (you|a player) sacrifices? (a|an|another|one or more)( other)?( nontoken)? " + NOT_A_TYPE + "[a-z]+\\b")],
+    ["deaths", /\bwhenever a player sacrifices (a|an|another|one or more)( other)?( nontoken)? (creatures?|permanents?)\b|\bif you('ve)? sacrificed (a|an|another) (creature|permanent|nontoken permanent) this turn\b|\b(creatures|permanents) you('ve)? sacrificed this turn\b/],
     ["counters", /\bwhenever (a|one or more) \+1\/\+1 counters? (is|are) put on\b/], // cycle 16: Fathom Mage
     ["deaths", /\bwhenever (a|an|another)( other)?( nontoken)? creature you control (with|without) [a-z ]{1,20}? dies\b/],
     ["deaths", /\bwhenever ~ or another (nontoken )?creature( or (planeswalker|artifact|enchantment))*( you control)? dies\b|\bwhenever a creature an opponent controls dies\b|\ba creature dying\b|\bcreatures? (that )?(died|have died) this turn\b|\bwhenever equipped creature dies\b|\bput into a graveyard from the battlefield\b/],
@@ -1337,6 +1351,10 @@
     // attack payoffs
     ["attacks", /\bwhenever (~|you|one or more (other )?creatures( you control)?|a creature you control|another creature you control|equipped creature|enchanted creature|a (\w+ )?token you control) attacks?\b/],
     ["attacks", /\bwhenever ~ (enters|blocks) or attacks\b|\bwhenever ~ attacks or blocks\b/],
+    // cycle 46 (wording sweep, tester runs 25 Isshin and 27-30): any creature attacking, a creature of a kind ("with reach",
+    // "with a +1/+1 counter", "a Samurai or Warrior ... alone"), attacks on you, and battalion
+    ["attacks", /\bwhenever (a|an|one or more|another)( other)?( nontoken| modified| tapped| untapped| attacking| legendary| artifact| [a-z]+ or [a-z]+| non-?[a-z]+)? creatures?( you control)?( with [^.,]{1,40}?| that's [^.,]{1,30}?)? attacks?\b(?! you\b)|\bwhenever (a|an) [a-z]+( or [a-z]+)+ you control attacks\b|\bwhenever (a|an) [a-z]+ you control attacks alone\b|\bwhenever a creature attacks (one of your opponents|an opponent)\b|\bbattalion\b|\band at least two other creatures attack\b/],
+    ["attacks", /\braid\b|\bif you attacked (this turn|with)\b|\bcreatures? that attacked this turn\b/],
     // cycle 23 (Winota): "whenever a non-Human creature you control attacks" pays off attacking too
     ["attacks", /\bwhenever (a|an|one or more|another) non-?[a-z]+ creatures? you control attacks?\b/],
     ["attacks", /\bwhenever you attack\b|\b(myriad|mobilize|battle cry|exalted|melee|dethrone|firebending)\b|\battacking creatures?\b|\bcreature attacking causes\b|\bwhenever a creature you control that's [^.]*\battacks\b|\bdeals? combat damage to (a player|an opponent)\b|\bif it was attacking\b|\b(equipped|enchanted) creature is attacking\b/],
@@ -1372,7 +1390,7 @@
     ["enchantments", /\bwhenever you cast an? enchantment spell\b|\benchantments? you control\b|\bfor each enchantment\b|\bconstellation\b|\bwhenever an(other)? enchantment (you control )?enters\b/],
     ["xspells", /\bwith \{x\} in (its|their) mana costs?\b|\bspells? with \{x\}\b/],
     ["devotion", /\bdevotion to (white|blue|black|red|green|that color|the chosen color)\b|\byour devotion\b/],
-    ["drain", /\bwhenever (an opponent|a player|one or more opponents|each opponent) loses? (\d+ or more )?life\b|\bwhenever an opponent is dealt damage or loses life\b|\bif an opponent lost (\d+ or more )?life\b|\bif (a|an|any) (player|opponent) lost (\d+ or more )?life this turn\b/], // cycle 45: Y'shtola
+    ["drain", /\bwhenever (one or more opponents|one or more players) each lose (exactly )?(\d+|one) or more life\b|\bwhenever (one or more opponents|one or more players) each lose (exactly )?(\d+|one) life\b|\bwhenever (an opponent|a player|one or more opponents|each opponent) loses? (\d+ or more )?life\b|\bwhenever an opponent is dealt damage or loses life\b|\bif an opponent lost (\d+ or more )?life\b|\bif (a|an|any) (player|opponent) lost (\d+ or more )?life this turn\b/], // cycle 45: Y'shtola
     ["lifeloss", /\blife you('ve)? lost this turn\b|\bwhenever you lose life\b|\bif you('ve)? lost life\b/],
     // cycle 18: speed goes up when an opponent loses life during your turn (The Speed Demon)
     ["drain", /\bstart your engines\b|\bmax speed\b/],
@@ -1397,6 +1415,8 @@
     ["counters", /\bpower greater than (its|their) base power\b/], // cycle 43: a +1/+1 counter does it
     // cycle 43 (agent "sweep": Theoden's "another Human you control enters" tied in to nothing): a trigger that names
     // a creature type pays off like the "creature" one
+    ["evoke", /\b(gain|have|has) evoke\b/], // cycle 46 (tester run 29, Ashling)
+    ["attacked", /\bcreature attacking causes a triggered ability\b/], // cycle 46 (wave 5 Isshin)
     ["bodies", TYPED("enters?")],
     ["etb", TYPED("enters?")],
     ["deaths", TYPED("(dies|die)")],
@@ -1464,7 +1484,7 @@
     tap: { g: "Taps your creatures (crew, station, tap abilities)", w: "Pays off your creatures becoming tapped", b: "Taps creatures and pays it off", short: "tapping your creatures" },
     bigspell: { g: "A noncreature spell costing 4 or more (or X)", w: "Pays off spells with 4 or more mana spent", b: "Big spell payoff", short: "big noncreature spells" },
 
-    evasion: { g: "A hard-to-block creature", w: "Pays off creatures connecting (combat damage, ninjutsu)", b: "Evasive creature with a combat-damage payoff", short: "evasive attackers" },
+    evasion: { g: "Hard to block, or makes attackers hard to block", w: "Pays off creatures connecting (combat damage, ninjutsu)", b: "Evasive creature with a combat-damage payoff", short: "evasive attackers" },
     noncreature: { g: "A noncreature spell", w: "Pays off noncreature spells", b: "Noncreature spell that pays off noncreature spells", short: "noncreature spells" }, // cycle 23
     copyab: { g: "Copies or doubles abilities", w: "Has abilities worth copying", b: "Copies abilities and has its own", short: "copying abilities" },
     untap: { g: "Untaps your artifacts or other permanents", w: "Has a tap ability worth untapping", b: "Untaps and has a tap ability", short: "untapping" },
@@ -1521,6 +1541,9 @@
   CS.SYN_LABELS.bigp = { g: "A creature with 4 or more power", w: "Pays off creatures with big power", b: "Big creature that pays off big creatures", short: "big-power creatures" };
   CS.SYN_LABELS.poison = { g: "Poison, infect or toxic", w: "Pays off poison counters", b: "Poison source that pays off poison", short: "poison" };
   CS.SYN_LABELS.legend = { g: "A legendary card", w: "Pays off legendary spells and creatures", b: "A legendary card that pays off legends", short: "legendary cards" };
+  CS.SYN_LABELS.evoke = { g: "Can be evoked (cast cheap, then sacrificed)", w: "Gives evoke", b: "Evoke card that gives evoke", short: "evoke" }; // cycle 46
+  CS.SYN_LABELS.attacked = { g: "Triggers when you're attacked", w: "Doubles triggers from attacks, yours or theirs", b: "Triggers on attacks and doubles them", short: "triggers when you're attacked" }; // cycle 46
+  CS.SYN_LABELS.actcost = { g: "Makes activated abilities cheaper", w: "Has abilities worth activating again and again", b: "Cheapens activated abilities and has some", short: "activated abilities" }; // cycle 46
   CS.SYN_LABELS.landsac = { g: "Sacrifices lands", w: "Pays off sacrificing lands", b: "Sacrifices lands and pays it off", short: "sacrificing lands" };
   [2, 3, 4, 5, 6, 7].forEach(function (n) {
     CS.SYN_LABELS["nc" + n] = {
@@ -1668,7 +1691,10 @@
     ["landhand", /\bexplores?\b/],
     ["landhand", /\bland cards?\b[^.]*\binto your hand\b|\breturn [^.]*\blands?\b[^.]*\bto (your|its owner's|their owners'|their owner's) hands?\b|\bland cards? [^.]*\bto your hand\b|\bwhenever a land is tapped for mana, return it to its owner's hand\b/],
     // discarding as a cost or an effect (Borborygmos, Mox Diamond, cycling)
-    ["discard", /\bdiscard (a|x|two|one or more|that) (land )?cards?\b|\bdiscarding a (land )?card\b|\b(cycling|channel)\b|\bdiscards? (their|your) hands?\b/],
+    // cycle 46 (wording sweep, tester run 27 Hashaton: Troll's swampcycling, Lore Broker, Tortured Existence, Ledger Shredder):
+    // any card word ("a creature card", "two artifact cards"), any amount, every typecycling, "each player discards",
+    // and the keywords whose reminder text discards (connive, learn, recruit, jump-start, retrace, Blood tokens)
+    ["discard", /(^|[^a-z])discard (a|an|x|one|two|three|four|five|seven|one or more|that many|any number of|up to (one|two|three|x)|all|that) ([a-z-]+ (or [a-z-]+ )?)?cards?\b|\bdiscarding (a|an|that|x) ([a-z-]+ )?cards?\b|\b[a-z]*cycling\b|\bchannel\b|\bdiscards? (their|your) hands?\b|\bdiscard all the cards in your hand\b|\beach player discards (a|an|x|two|three|their hand|all)\b|\bthen discards? (a|an|x|two|three) ([a-z-]+ )?cards?\b|\bconnives?\b|\blearn\b|\brecruit\b|\bjump-start\b|\bretrace\b|\bblood tokens?\b/],
     // color changers: Painter's Servant, Eight-and-a-Half-Tails, Distorting Lens
     ["color", /\bbecomes? (the color of your choice|the chosen color|white|blue|black|red|green|colorless)\b|\b(are|is) the chosen color\b|\bin addition to (its|their) other colors\b|\bnonland permanents you control are (white|blue|black|red|green)\b/],
   ];
@@ -1680,7 +1706,7 @@
     // uses lands from the graveyard: Crucible, Ramunap, Life from the Loam, Splendid Reclamation
     ["landyard", /\bplay lands? from your graveyard\b|\bland cards? (from|in) your graveyard\b|\breturn [^.]*\bland cards?\b[^.]*\bgraveyard\b|\blands? in your graveyard\b/],
     // discard payoffs: Glint-Horn Buccaneer, madness
-    ["discard", /\bwhenever you (discard|cycle or discard|cycle)\b|\bmadness\b/],
+    ["discard", /\bwhenever you (discard|cycle or discard|cycle)\b|\bmadness\b|\bwhenever (a player|one or more players|an opponent or you) discards?\b|\bwhen you discard (this card|~|a [a-z]+ card this way)\b|\bmayhem\b|\b(you've |a player |you )discarded (a card|one or more cards|it|this card|cards)( this turn)?\b|\bcards? you've discarded this turn\b/], // cycle 46 (wording sweep)
     // wants land cards in hand: discarding lands as a cost or for value
     ["landhand", /\bdiscard (a|x|two|one or more) land cards?\b|\bdiscarding a land card\b|\bput a land card from your hand onto the battlefield\b/],
     // cares about colors: color hosers and color protection (with a color changer, these hit or dodge anything)
@@ -1701,6 +1727,10 @@
    * creature spells (Henzie gives creatures with mana value 4+ blitz;
    * Hamza makes creature spells cheaper). Returns {castMin} or {}.
    */
+  CS._applyHooks = function (traits, slim, hooks) {
+    applyHooks(traits, slim, hooks);
+  }; // cycle 46: for tools/tests
+
   CS.commanderHooks = function (slim) {
     var t = CS.synText(slim).replace(/\([^)]*\)/g, "");
     var hooks = {};
@@ -1742,6 +1772,8 @@
     // cycle 43 (Ezuri: "whenever a creature you control with power 2 or less enters"): small creatures are the fuel
     var sm = /\bwhenever (a|an|another|one or more)( other)? creatures? (you control )?with power (\d) or less (you control )?enters?\b/.exec(t);
     if (sm) hooks.smallMax = parseInt(sm[4], 10);
+    // cycle 46 (tester run 31, Chatterfang; Peregrin Took, Adrix and Nev): adds to every token you make
+    if (/\bif (one or more|an effect would create one or more) tokens would be created under your control\b|\bif you would create one or more tokens\b/.test(t)) hooks.tokenReplace = true;
     return hooks;
   };
 
@@ -1764,6 +1796,10 @@
   /** Adds the labels a commander's hooks give a card (a creature it helps cast). */
   function applyHooks(traits, slim, hooks) {
     if (!hooks || traits.land) return;
+    // cycle 46 (tester run 31, Chatterfang): a token-replacement commander turns any token maker into a body maker
+    if (hooks.tokenReplace && !traits.gives.bodies &&
+      /\bcreates?\b[^.]*\btokens?\b|\b(investigate|amass|incubate|fabricate|populate|food tokens?|treasure tokens?|clue tokens?)\b/.test(String(traits.text || "").replace(/\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner|target player) creates?\b[^.]*/g, "")))
+      traits.gives.bodies = true;
     var front = String((slim && (slim.frontType || slim.typeLine || slim.types)) || "").toLowerCase();
     // cycle 45 (tester run, Y'shtola): a noncreature spell of the commander's mana value or more (or with X) feeds it
     if (hooks.ncMin && !/\bcreature\b/.test(front.split("//")[0]) && (typeof slim.cmc !== "number" || slim.cmc >= hooks.ncMin || /\{x\}/i.test(String(slim.manaCost || ""))))
@@ -2170,6 +2206,18 @@
       gives.evasion = true;
     // cycle 45 (tester run, Sauron: Rogue's Passage at tie-in 0): a noncreature that makes a creature unblockable is evasion
     if (!/\bcreature\b/.test(mainTypes) && /\btarget creature( you control)? can't be blocked\b|\bcreatures? you control (gain|have) [^.]*\bcan't be blocked\b/.test(bare)) gives.evasion = true;
+    // cycle 46 (wording sweep; wave 5 Yuriko: Tetsuko Umezawa, Wingcrafter): making other creatures hard to block, creature or not
+    var EV = "(flying|menace|fear|shadow|intimidate|skulk|horsemanship|can't be blocked)";
+    if (!isLand && (new RegExp("\\bcreatures you control with (power|toughness|power or toughness) \\d or less (have [^.]*)?can't be blocked\\b|\\b(other )?([a-z]+ )?creatures you control (have|gain) [^.]*\\b" + EV + "|\\b(both creatures|enchanted creature|equipped creature|that creature|target creature( you control)?|another target (attacking )?creature)( gets [^.]* and)? (has|have|gains?|can't be blocked)\\b[^.]*?" + EV + "|\\btarget creature( you control)?( with [^.]{1,30}?)? can't be blocked\\b|\\bput (a|your choice of a) [^.]*\\b(flying|menace) counter").test(bare)))
+      gives.evasion = true;
+    // cycle 46 (wave 5 Kenrith: Training Grounds at "little fit"): cheaper activated abilities, and the cards that pay for them
+    if (!isLand && /\b(activated|[a-z-]+) abilities (of [^.]*?)?(you activate )?cost \{(\d+|x)\} less\b|(?<!(this ability|~|it) )\bcosts? \{(\d+|x)\} less to activate\b|\bhave all activated abilities of\b|\bspend this mana only to activate abilities\b/.test(bare))
+      gives.actcost = true;
+    var paid = (bare.match(/(^|\n)([^\n:]*\{[^\n:]*):(?! add\b)[^\n]*/g) || []).filter(function (l) {
+      return !/\badd \{|\badd (one|two|three|x) mana\b|^\s*(equip|ninjutsu|cycling|[a-z]+cycling|level up|outlast|reconfigure|crew|channel|exhaust|boast|grandeur)\b|\bactivate (each exhaust ability )?only once\b/.test(l) && /\{\d+\}|\{[wubrgcx]\}/.test(l.split(":")[0]);
+    }).length;
+    if (/\bcreature\b/.test(mainTypes) && paid >= 2) wants.actcost = true;
+    if (/\bwhenever you activate an ability\b|\bactivated abilities of creatures you control\b/.test(bare)) wants.actcost = true;
     if (/\bninjutsu\b|\bwhenever (a|one or more|another)( other)? creatures?( you control)? deals? combat damage to (a player|an opponent|one of your opponents)\b|\bwhenever (a|an|one or more)( other)? (army|armies) you control deals? combat damage to (a player|an opponent|one of your opponents)\b|\bwhenever a creature deals combat damage to one of your opponents\b/.test(bare))
       wants.evasion = true;
     if (/\bcopy (target|that|it|the) (activated or triggered |triggered |activated )?abilit(y|ies)\b|\bcopy that ability\b|\btriggers? an additional time\b/.test(bare))

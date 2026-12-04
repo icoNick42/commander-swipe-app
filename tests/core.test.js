@@ -4120,3 +4120,59 @@ test("cycle 45 review: an opponent's second spell, a self-only equip discount an
   const plaza = card("Plaza of Heroes", "Land", "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a legendary spell.");
   assert.ok(plaza.wants.legend, "mana only for legendary spells still is");
 });
+
+// cycle 46: the wording sweep. Each tester-run Must from waves 5 and 6 was a commander's want read in one wording
+// while its enablers use others. Real oracle text (Scryfall, Nov 21 2026) for the cards each Must named.
+const C46 = JSON.parse(read("cards_2026-12-04_c46.json"));
+const t46 = (n) => CS.cardTraits(C46[n]);
+
+test("cycle 46: damage to a player is life loss (Valgavoth); 'each lose exactly 1 life' pays it off (Ob Nixilis)", () => {
+  assert.ok(t46("Valgavoth, Harrower of Souls").wants.drain);
+  ["Manabarbs", "Sulfuric Vortex", "Underworld Dreams"].forEach((n) => assert.ok(t46(n).gives.drain, n + " makes opponents lose life"));
+  assert.ok(t46("Ob Nixilis, Captive Kingpin").wants.drain);
+});
+
+test("cycle 46: Ashling's evoke and 'whenever you sacrifice a nontoken Elemental'", () => {
+  const a = t46("Ashling, the Limitless");
+  assert.ok(a.wants.evoke && a.wants.deaths, JSON.stringify(a.wants));
+  assert.ok(t46("Mulldrifter").gives.evoke);
+});
+
+test("cycle 46: discard in every wording (Hashaton): landcycling, each player discards, a creature card, connive", () => {
+  assert.ok(t46("Hashaton, Scarab's Fist").wants.discard);
+  ["Troll of Khazad-dûm", "Lore Broker", "Tortured Existence", "Ledger Shredder"].forEach((n) => assert.ok(t46(n).gives.discard, n + " discards"));
+});
+
+test("cycle 46: a token-replacement commander makes every token maker a body maker (Chatterfang)", () => {
+  const ch = C46["Chatterfang, Squirrel General"];
+  const hooks = CS.commanderHooks(ch);
+  assert.ok(hooks.tokenReplace && CS.cardTraits(ch).wants.bodies);
+  ["Academy Manufactor", "Tireless Tracker"].forEach((n) => {
+    const t = t46(n);
+    assert.ok(!t.gives.bodies, n + " makes no creature tokens by itself");
+    CS._applyHooks(t, C46[n], hooks);
+    assert.ok(t.gives.bodies, n + " makes Squirrels under Chatterfang");
+  });
+  const ring = t46("Sol Ring");
+  CS._applyHooks(ring, C46["Sol Ring"], hooks);
+  assert.ok(!ring.gives.bodies, "a card that makes no tokens stays out");
+});
+
+test("cycle 46: creatures that make others hard to block are evasion (Yuriko: Tetsuko, Wingcrafter)", () => {
+  assert.ok(t46("Yuriko, the Tiger's Shadow").wants.evasion);
+  ["Tetsuko Umezawa, Fugitive", "Wingcrafter"].forEach((n) => assert.ok(t46(n).gives.evasion, n));
+});
+
+test("cycle 46: activated-ability cost reducers and mana-sink commanders (Kenrith, Training Grounds)", () => {
+  assert.ok(t46("Kenrith, the Returned King").wants.actcost);
+  assert.ok(t46("Training Grounds").gives.actcost);
+  assert.ok(!t46("Takenuma, Abandoned Mire").gives.actcost, "a channel land's own discount isn't for the deck");
+});
+
+test("cycle 46: attacks on you and 'a Samurai or Warrior attacks alone' (Isshin); attacks on you stay apart from attacking", () => {
+  const isshin = t46("Isshin, Two Heavens as One");
+  assert.ok(isshin.wants.attacked && isshin.wants.attacks);
+  assert.ok(t46("Hissing Miasma").gives.attacked && !t46("Hissing Miasma").gives.attacks);
+  assert.ok(t46("Heiko Yamazaki, the General").gives.attacks);
+  assert.ok(!t46("Trouble in Pairs").gives.attacks, "a card that draws when you're attacked doesn't help Zurgo attack");
+});

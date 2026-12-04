@@ -1,0 +1,218 @@
+{
+"Valgavoth, Harrower of Souls": {
+"id": "8d7c1f6c-af45-4449-8cf8-e13830b3df8a",
+"name": "Valgavoth, Harrower of Souls",
+"types": "Legendary Creature — Elder Demon",
+"text": "Flying\nWard—Pay 2 life.\nWhenever an opponent loses life for the first time during each of their turns, put a +1/+1 counter on Valgavoth and draw a card.",
+"cmc": 4.0,
+"power": "4"
+},
+"Manabarbs": {
+"id": "adf081d5-e644-4f46-8bc8-a754b089acb4",
+"name": "Manabarbs",
+"types": "Enchantment",
+"text": "Whenever a player taps a land for mana, this enchantment deals 1 damage to that player.",
+"cmc": 4.0,
+"power": null
+},
+"Sulfuric Vortex": {
+"id": "3253a624-50cc-4a8a-9b0c-9902aa53775f",
+"name": "Sulfuric Vortex",
+"types": "Enchantment",
+"text": "At the beginning of each player's upkeep, this enchantment deals 2 damage to that player.\nIf a player would gain life, that player gains no life instead.",
+"cmc": 3.0,
+"power": null
+},
+"Underworld Dreams": {
+"id": "03919c86-1c4a-43b0-a2db-54ca6ae1ac57",
+"name": "Underworld Dreams",
+"types": "Enchantment",
+"text": "Whenever an opponent draws a card, this enchantment deals 1 damage to that player.",
+"cmc": 3.0,
+"power": null
+},
+"Ob Nixilis, Captive Kingpin": {
+"id": "ddb68233-3683-41bd-9b6e-4f07a1b54244",
+"name": "Ob Nixilis, Captive Kingpin",
+"types": "Legendary Creature — Demon",
+"text": "Flying, trample\nWhenever one or more opponents each lose exactly 1 life, put a +1/+1 counter on Ob Nixilis. Exile the top card of your library. Until your next end step, you may play that card.",
+"cmc": 4.0,
+"power": "4"
+},
+"Ashling, the Limitless": {
+"id": "5924c01f-2815-4e37-b700-3ba6cc81e0e4",
+"name": "Ashling, the Limitless",
+"types": "Legendary Creature — Elemental Sorcerer",
+"text": "Elemental permanent spells you cast from your hand gain evoke {4} as you cast them. (If you cast a spell for its evoke cost, it's sacrificed when it enters.)\nWhenever you sacrifice a nontoken Elemental, create a token that's a copy of it. The token gains haste until end of turn. At the beginning of your next end step, sacrifice it unless you pay {W}{U}{B}{R}{G}.",
+"cmc": 3.0,
+"power": "2"
+},
+"Mulldrifter": {
+"id": "3de308cc-14ac-407e-99e7-568572ecd0e7",
+"name": "Mulldrifter",
+"types": "Creature — Elemental",
+"text": "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+"cmc": 5.0,
+"power": "2"
+},
+"Hashaton, Scarab's Fist": {
+"id": "02645651-cd55-4bd0-8a4d-fa257270a0e0",
+"name": "Hashaton, Scarab's Fist",
+"types": "Legendary Creature — Zombie Wizard",
+"text": "Whenever you discard a creature card, you may pay {2}{U}. If you do, create a tapped token that's a copy of that card, except it's a 4/4 black Zombie.",
+"cmc": 2.0,
+"power": "1"
+},
+"Troll of Khazad-dûm": {
+"id": "5edb0c1d-be6a-42b1-829c-ffbea3647ad8",
+"name": "Troll of Khazad-dûm",
+"types": "Creature — Troll",
+"text": "This creature can't be blocked except by three or more creatures.\nSwampcycling {1} ({1}, Discard this card: Search your library for a Swamp card, reveal it, put it into your hand, then shuffle.)",
+"cmc": 6.0,
+"power": "6"
+},
+"Lore Broker": {
+"id": "c7935b2b-aebe-44b3-b91b-52978bb4ded5",
+"name": "Lore Broker",
+"types": "Creature — Human Rogue",
+"text": "{T}: Each player draws a card, then discards a card.",
+"cmc": 2.0,
+"power": "1"
+},
+"Tortured Existence": {
+"id": "1754b92b-d6f9-4503-af01-dee03f72a048",
+"name": "Tortured Existence",
+"types": "Enchantment",
+"text": "{B}, Discard a creature card: Return target creature card from your graveyard to your hand.",
+"cmc": 1.0,
+"power": null
+},
+"Ledger Shredder": {
+"id": "7ea4b5bc-18a4-45db-a56a-ab3f8bd2fb0d",
+"name": "Ledger Shredder",
+"types": "Creature — Bird Advisor",
+"text": "Flying\nWhenever a player casts their second spell each turn, this creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)",
+"cmc": 2.0,
+"power": "1"
+},
+"Chatterfang, Squirrel General": {
+"id": "1785cf85-1ac0-4246-9b89-1a8221a8e1b2",
+"name": "Chatterfang, Squirrel General",
+"types": "Legendary Creature — Squirrel Warrior",
+"text": "Forestwalk (This creature can't be blocked as long as defending player controls a Forest.)\nIf one or more tokens would be created under your control, those tokens plus that many 1/1 green Squirrel creature tokens are created instead.\n{B}, Sacrifice X Squirrels: Target creature gets +X/-X until end of turn.",
+"cmc": 3.0,
+"power": "3"
+},
+"Academy Manufactor": {
+"id": "76480f4d-ad6d-4ed6-82c6-fa12abc22557",
+"name": "Academy Manufactor",
+"types": "Artifact Creature — Assembly-Worker",
+"text": "If you would create a Clue, Food, or Treasure token, instead create one of each.",
+"cmc": 3.0,
+"power": "1"
+},
+"Tireless Tracker": {
+"id": "b0da1ea2-6a42-4551-a6ae-5a7ddb70b56b",
+"name": "Tireless Tracker",
+"types": "Creature — Human Scout",
+"text": "Landfall — Whenever a land you control enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nWhenever you sacrifice a Clue, put a +1/+1 counter on this creature.",
+"cmc": 3.0,
+"power": "3"
+},
+"Sol Ring": {
+"id": "fc817e07-c1f3-469f-9cf7-0945dea7400f",
+"name": "Sol Ring",
+"types": "Artifact",
+"text": "{T}: Add {C}{C}.",
+"cmc": 1.0,
+"power": null
+},
+"Yuriko, the Tiger's Shadow": {
+"id": "fe9be3e0-076c-4703-9750-2a6b0a178bc9",
+"name": "Yuriko, the Tiger's Shadow",
+"types": "Legendary Creature — Human Ninja",
+"text": "Commander ninjutsu {U}{B} ({U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand or the command zone tapped and attacking.)\nWhenever a Ninja you control deals combat damage to a player, reveal the top card of your library and put that card into your hand. Each opponent loses life equal to that card's mana value.",
+"cmc": 3.0,
+"power": "1"
+},
+"Tetsuko Umezawa, Fugitive": {
+"id": "3983d71e-3c23-4b36-b331-08e0707d8245",
+"name": "Tetsuko Umezawa, Fugitive",
+"types": "Legendary Creature — Human Rogue",
+"text": "Creatures you control with power or toughness 1 or less can't be blocked.",
+"cmc": 2.0,
+"power": "1"
+},
+"Wingcrafter": {
+"id": "0b79a71b-568f-4700-9b1d-e7965159da0a",
+"name": "Wingcrafter",
+"types": "Creature — Human Wizard",
+"text": "Soulbond (You may pair this creature with another unpaired creature when either enters. They remain paired for as long as you control both of them.)\nAs long as this creature is paired with another creature, both creatures have flying.",
+"cmc": 1.0,
+"power": "1"
+},
+"Kenrith, the Returned King": {
+"id": "0e259db1-14db-4314-998c-6a076a28d8cb",
+"name": "Kenrith, the Returned King",
+"types": "Legendary Creature — Human Noble",
+"text": "{R}: All creatures gain trample and haste until end of turn.\n{1}{G}: Put a +1/+1 counter on target creature.\n{2}{W}: Target player gains 5 life.\n{3}{U}: Target player draws a card.\n{4}{B}: Put target creature card from a graveyard onto the battlefield under its owner's control.",
+"cmc": 5.0,
+"power": "5"
+},
+"Training Grounds": {
+"id": "991c27ed-f53c-48c6-8c12-282f44b8d441",
+"name": "Training Grounds",
+"types": "Enchantment",
+"text": "Activated abilities of creatures you control cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana.",
+"cmc": 1.0,
+"power": null
+},
+"Isshin, Two Heavens as One": {
+"id": "a062a004-984e-4b62-960c-af7288f7a3e9",
+"name": "Isshin, Two Heavens as One",
+"types": "Legendary Creature — Human Samurai",
+"text": "If a creature attacking causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+"cmc": 3.0,
+"power": "3"
+},
+"Hissing Miasma": {
+"id": "f394fd39-842f-4c98-b857-bdad3fd09758",
+"name": "Hissing Miasma",
+"types": "Enchantment",
+"text": "Whenever a creature attacks you, its controller loses 1 life.",
+"cmc": 3.0,
+"power": null
+},
+"Heiko Yamazaki, the General": {
+"id": "9ea5e61c-d903-410b-9acf-96a917ce05cc",
+"name": "Heiko Yamazaki, the General",
+"types": "Legendary Creature — Human Samurai",
+"text": "Trample\nWhenever a Samurai or Warrior you control attacks alone, you may cast target artifact card from your graveyard this turn.",
+"cmc": 4.0,
+"power": "3"
+},
+"Trouble in Pairs": {
+"id": "0f61e93f-5f97-4c7d-b3d5-0e05242faeb3",
+"name": "Trouble in Pairs",
+"types": "Enchantment",
+"text": "If an opponent would begin an extra turn, that player skips that turn instead.\nWhenever an opponent attacks you with two or more creatures, draws their second card each turn, or casts their second spell each turn, you draw a card.",
+"cmc": 4.0,
+"power": null
+},
+"Takenuma, Abandoned Mire": {
+"id": "499037cc-a577-41cb-8ca2-5e117945634f",
+"name": "Takenuma, Abandoned Mire",
+"types": "Legendary Land",
+"text": "{T}: Add {B}.\nChannel — {3}{B}, Discard this card: Mill three cards, then return a creature or planeswalker card from your graveyard to your hand. This ability costs {1} less to activate for each legendary creature you control.",
+"cmc": 0.0,
+"power": null
+},
+"Zurgo Stormrender": {
+"id": "dc8eb325-75c9-4331-830d-3f7d62d77290",
+"name": "Zurgo Stormrender",
+"types": "Legendary Creature — Orc Warrior",
+"text": "Mobilize 1 (Whenever this creature attacks, create a tapped and attacking 1/1 red Warrior creature token. Sacrifice it at the beginning of the next end step.)\nWhenever a creature token you control leaves the battlefield, draw a card if it was attacking. Otherwise, each opponent loses 1 life.",
+"cmc": 3.0,
+"power": "3"
+}
+}
