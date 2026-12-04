@@ -4444,19 +4444,11 @@ test("cycle 47: Fill the rest finishes Zurgo from the commander alone, inside br
   const jobs = new Set(res.adds.map((a) => a.job));
   ["ramp", "removal", "plan", "land"].forEach((j) => assert.ok(jobs.has(j), j));
   assert.ok(res.reads >= 3, "the deck is read again as it fills");
-  const b4 = CS.fillBuild({
-    deck: [zurgo],
-    commander: zurgo.name,
-    pool: pool,
-    colors: zurgo.colorIdentity,
-    bracket: 4,
-    combos: [],
-    page: {},
-  });
-  assert.ok(
-    b4.adds.some((a) => byId[a.id].gameChanger),
-    "bracket 4 may take Game Changers",
-  );
+  const gcCard = pool.find((p) => p.slim.gameChanger && !/Land/.test(p.slim.frontType));
+  assert.ok(gcCard, "the fixture has a Game Changer spell");
+  const only = (bracket) => CS.fillBuild({ deck: [zurgo], commander: zurgo.name, pool: [gcCard], colors: zurgo.colorIdentity, bracket: bracket, page: {} });
+  assert.ok(only(4).adds.some((a) => a.id === gcCard.id), "bracket 4 may take a Game Changer");
+  assert.ok(!only(2).adds.some((a) => a.id === gcCard.id), "bracket 2 never does");
 });
 
 test("cycle 47: Fill lands alone, a combo over the bracket stays incomplete, and a refill for the same job", () => {
@@ -4585,4 +4577,70 @@ test("cycle 47: Copy whole deck with a build's basics; a build is a list under 9
     !CS.isBuildList(parsed.cards),
     "Nick's Zurgo list is a deck to tune",
   );
+});
+
+test("cycle 47: fundamentals: basics go to the colors the other lands make least of; color sources counted", () => {
+  const land = (name, text, typeLine) => slimOf({ name: name, text: text, typeLine: typeLine || "Land", cmc: 0 });
+  const spells = [slimOf({ name: "w", manaCost: "{W}{W}" }), slimOf({ name: "b", manaCost: "{B}{B}" })];
+  // eight lands that make white already: basics go to black first
+  const whites = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => land("White land " + i, "{T}: Add {W}."));
+  const b = CS.basicsFor(spells.concat(whites), ["W", "B"], 10);
+  assert.ok(b.Swamp > (b.Plains || 0), JSON.stringify(b));
+  assert.equal(Object.values(b).reduce((x, y) => x + y, 0), 10);
+  const cs = CS.colorSources(spells.concat(whites, [land("Godless Shrine", "({T}: Add {W} or {B}.)", "Land \u2014 Plains Swamp")]), { Swamp: 3 }, ["W", "B"]);
+  assert.deepEqual(cs.sources, { W: 9, B: 4 });
+  assert.equal(cs.lands, 12);
+  assert.equal(cs.share.W, 0.5);
+});
+
+test("cycle 47: the game plan: finishers read by the deck's route, and For your build deals what the plan lacks", () => {
+  const all = recScry.data.concat(deckScry.data || deckScry).map(CS.slimCard);
+  const byName = {};
+  all.forEach((s) => (byName[s.name] = s));
+  const zurgo = byName["Zurgo Stormrender"];
+  const prof = CS.deckProfile([zurgo], zurgo.name);
+  const fin = all.filter((s) => CS.isFinisher(s, prof)).map((s) => s.name);
+  assert.ok(fin.length >= 3, "Zurgo's pool has finishers: " + fin.slice(0, 5).join(", "));
+  assert.ok(!CS.isFinisher(byName["Sol Ring"] || all.find((s) => /Land/.test(s.frontType)), prof));
+  const mk = (name, roles) => ({ id: name, slim: slimOf({ name: name, typeLine: "Creature" }), roles: roles });
+  const ranked = [mk("A"), mk("B"), mk("Win1", { win: true }), mk("C")];
+  const byId = {};
+  ranked.forEach((r) => (byId[r.id] = r.roles || {}));
+  const full = { ramp: 10, draw: 10, removal: 8, wipes: 3, tutors: 2, protection: 3 };
+  const q = CS.buildQueue(ranked, { roles: full, targets: full, extra: [{ key: "win", target: 2, have: 0 }], rolesOf: (s) => byId[s.id] });
+  assert.equal(q[0], "Win1", "a build with no way to win is dealt a finisher first");
+  const q2 = CS.buildQueue(ranked, { roles: full, targets: full, extra: [{ key: "win", target: 2, have: 2 }], rolesOf: (s) => byId[s.id] });
+  assert.equal(q2[0], "A", "with two ways to win, Best's order");
+});
+
+test("cycle 47 review: a search build never takes over a pasted one-card list's save, and a finished build pasted back finds its swipes", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const one = CS.parseExport("1 Zurgo Stormrender").cards;
+  const keys1 = CS.deckKeys(one);
+  const pastedId = CS.deckId("Zurgo Stormrender", one);
+  let old = CS.newDeckState("Zurgo Stormrender", 1, keys1);
+  old = CS.decide(old, "sol", "add", 2);
+  CS.saveDeckState(store, pastedId, old);
+  const buildId = CS.newBuildId("Zurgo Stormrender", 1765000000000);
+  // Start over on the search build clears its own save only (M1)
+  const plan = CS.startOverPlan(store, "zurgo-stormrender", buildId, keys1, CS.newDeckState("Zurgo Stormrender", 3, keys1));
+  assert.deepEqual(plan.keys, []);
+  const planPasted = CS.startOverPlan(store, "zurgo-stormrender", pastedId, keys1, old);
+  assert.deepEqual(planPasted.keys, [CS.deckKey(pastedId)]);
+  // the build, its picks named in the record (S2)
+  let st = CS.newDeckState("Zurgo Stormrender", 4, keys1);
+  const picks = ["Sol Ring", "Arcane Signet", "Swords to Plowshares", "Skullclamp", "Blood Artist"];
+  picks.forEach((n, i) => (st = CS.decide(st, "id" + i, "add", 5 + i)));
+  CS.saveDeckState(store, buildId, st);
+  const rec = CS.newBuild({ commander: "Zurgo Stormrender", text: "1 Zurgo Stormrender", search: true }, 9);
+  rec.names = picks.map(CS.nameKey);
+  store.set(CS.buildKey(buildId), rec);
+  assert.deepEqual(CS.cleanBuild(store.get(CS.buildKey(buildId), null)).names, picks.map(CS.nameKey));
+  const finished = CS.parseExport(["Zurgo Stormrender"].concat(picks, ["Mountain"]).map((n) => "1 " + n).join("\n")).cards;
+  const found = CS.findBuildSource(store, "Zurgo Stormrender", CS.deckKeys(finished));
+  assert.ok(found && found.id === buildId && found.key === CS.deckKey(buildId), JSON.stringify(found && found.id));
+  assert.equal(CS.findBuildSource(store, "Zimone, Mystery Unraveler", CS.deckKeys(finished)), null, "never another commander's build");
+  const unrelated = CS.parseExport("1 Zurgo Stormrender\n1 Lightning Bolt\n1 Shock\n1 Opt\n1 Ponder\n1 Brainstorm\n1 Duress").cards;
+  assert.equal(CS.findBuildSource(store, "Zurgo Stormrender", CS.deckKeys(unrelated)), null, "below 60% shared");
 });

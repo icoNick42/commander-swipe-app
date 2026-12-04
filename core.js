@@ -5926,6 +5926,8 @@
       newSet[k] = true;
     });
     var prefix = CS.deckKey(slug + "-");
+    // cycle 47 (review M1): a build from the commander search has no earlier versions; its Start over clears its own save only
+    if (!/^build-/.test(String(deckId)))
     CS.savedDecksFor(store, slug).forEach(function (e) {
       if (out.indexOf(e.key) !== -1) return;
       if (!/^[0-9a-f]{8}$/.test(e.key.slice(prefix.length))) return; // another commander's slug
@@ -6315,6 +6317,11 @@
         targets[r.key] - ((opts.roles && opts.roles[r.key]) || 0),
       );
     });
+    // cycle 47 (Nick: the game plan): the plan's own needs join the gaps, [{key, target, have}] (an engine, ways to win)
+    (opts.extra || []).forEach(function (x) {
+      targets[x.key] = x.target;
+      need[x.key] = Math.max(0, x.target - (x.have || 0));
+    });
     var spells = [];
     var lands = [];
     (ranked || []).forEach(function (c) {
@@ -6428,6 +6435,37 @@
       return out;
     }
     var pips = deckPips(slims);
+    // cycle 47 (fundamentals: Frank Karsten's colored sources): when the build already has lands, basics go to the
+    // colors those lands make least of for what the spells ask, one at a time, so duals aren't counted twice
+    var src = CS.colorSources(slims, null, cols);
+    if (src.lands > 0) {
+      var total = cols.reduce(function (a, c) {
+        return a + (pips[c] || 0);
+      }, 0);
+      if (total > 0) {
+        var landsAll = src.lands + n;
+        var have = {};
+        cols.forEach(function (c) {
+          have[c] = src.sources[c] || 0;
+        });
+        for (var k = 0; k < n; k++) {
+          var pick = null;
+          var gap = -Infinity;
+          cols.forEach(function (c) {
+            if (!(pips[c] > 0)) return;
+            var want = (landsAll * pips[c]) / total;
+            var g = (want - have[c]) / want;
+            if (g > gap) {
+              gap = g;
+              pick = c;
+            }
+          });
+          have[pick]++;
+          out[BASIC_OF[pick]] = (out[BASIC_OF[pick]] || 0) + 1;
+        }
+        return out;
+      }
+    }
     var w = cols.map(function (c) {
       return pips[c] || 0;
     });
@@ -6453,6 +6491,56 @@
       if (counts[i] > 0) out[BASIC_OF[c]] = counts[i];
     });
     return out;
+  };
+
+  /**
+   * Cycle 47 (fundamentals: Frank Karsten, "How Many Sources Do You Need to Consistently Cast Your Spells?", 2022): how
+   * many of the build's lands can make each of its colors (a dual counts for both, a land that makes any color for
+   * all), with `basics` ({name: n}) on top, and each color's share of the spells' colored mana symbols.
+   * Returns {sources: {W: n...}, share: {W: 0-1...}, lands: n}.
+   */
+  CS.colorSources = function (slims, basics, colors) {
+    var cols = colors || [];
+    var sources = {};
+    var lands = 0;
+    (slims || []).forEach(function (s) {
+      if (!s || !isLandSlim(s)) return;
+      var k = s.copies > 1 ? s.copies : 1;
+      lands += k;
+      var li = CS.landInfo(s);
+      cols.forEach(function (c) {
+        if (li.any || li.colors[c]) sources[c] = (sources[c] || 0) + k;
+      });
+    });
+    Object.keys(basics || {}).forEach(function (n) {
+      var v = basics[n] > 0 ? Math.floor(basics[n]) : 0;
+      lands += v;
+      var c = BASIC_COLOR[CS.nameKey(n).replace(/^snow-covered /, "")];
+      if (c && cols.indexOf(c) !== -1) sources[c] = (sources[c] || 0) + v;
+    });
+    var pips = deckPips(slims);
+    var total = cols.reduce(function (a, c) {
+      return a + (pips[c] || 0);
+    }, 0);
+    var share = {};
+    cols.forEach(function (c) {
+      share[c] = total ? (pips[c] || 0) / total : 0;
+    });
+    return { sources: sources, share: share, lands: lands };
+  };
+
+  /**
+   * Cycle 47 (fundamentals: "How do I win?" comes first, EDHREC's How to Build a Commander Deck; a main plan and a
+   * believable backup): a card that would close games for this deck: a finisher by its own text (CS.gameKinds) or
+   * by the deck's route (CS.routeWin).
+   */
+  CS.WIN_MIN = 2;
+  CS.ENGINE_MIN = 4; // cycle 47: tuned on the build test below
+  CS.FILL_PLAN_WEIGHT = 0.2; // cycle 47: tuned on the build test below
+  CS.isFinisher = function (slim, profile) {
+    if (!slim || isLandSlim(slim)) return false;
+    var t = CS.cardTraits(slim);
+    return CS.gameKinds(t, slim).win.length > 0 || !!CS.routeWin(t, slim, profile && profile.route);
   };
 
   /**
@@ -6482,6 +6570,8 @@
     var deck = (o.deck || []).filter(Boolean);
     var page = o.page || {};
     var rf = o.rolesOf || rolesOf;
+    var planW = typeof o.planWeight === "number" ? o.planWeight : CS.FILL_PLAN_WEIGHT;
+    var engineMin = typeof o.engineMin === "number" ? o.engineMin : CS.ENGINE_MIN;
     var inDeck = {};
     deck.forEach(function (s) {
       inDeck[CS.nameKey(s.name)] = true;
@@ -6574,13 +6664,11 @@
         if (p.taken) return;
         var f = CS.blendFit(CS.fitScore(p.slim, profile), CS.strength(p.slim));
         p.tie = f.tieIn;
-        p.score = CS.recScore(
-          f.tieIn,
-          p.rec && p.rec.onEdhrec ? p.rec : null,
-          p.slim,
-          f.strength,
-          f.plan,
-        );
+        // cycle 47 (Nick: "a deck without a gameplan is just a series of cards"): Best for your deck's order, with
+        // more weight on tying in to the plan, since a build has only its commander and picks to cohere around
+        p.score =
+          CS.recScore(f.tieIn, p.rec && p.rec.onEdhrec ? p.rec : null, p.slim, f.strength, f.plan) +
+          planW * (f.tieIn / 100);
       });
       pool.sort(function (a, b) {
         return b.score - a.score;
@@ -6629,6 +6717,31 @@
       Object.keys(rolesFor(p)).forEach(function (r) {
         have.roles[r] = (have.roles[r] || 0) + 1;
       });
+    };
+    // cycle 47: takes back the last card added for the plan (when the finished curve wants one more land)
+    var untakePlan = function () {
+      for (var i = adds.length - 1; i >= 0; i--) {
+        if (adds[i].job !== "plan") continue;
+        var id = adds.splice(i, 1)[0].id;
+        for (var j = added.length - 1; j >= 0; j--) if (added[j].id === id) added.splice(j, 1);
+        var p = null;
+        pool.forEach(function (q) {
+          if (q.id === id) p = q;
+        });
+        if (!p) return true;
+        p.taken = false;
+        delete inDeck[CS.nameKey(p.slim.name)];
+        var f = CS.bracketFlags(p.slim);
+        if (f.gc) gc--;
+        if (f.extra) extra--;
+        have.nonland--;
+        have.curve[CS.curveBucket(p.slim.cmc)]--;
+        Object.keys(rolesFor(p)).forEach(function (r) {
+          have.roles[r] = Math.max(0, (have.roles[r] || 0) - 1);
+        });
+        return true;
+      }
+      return false;
     };
     // the best card `pred` allows, keeping under the curve's caps when one is (else the best over them)
     var best = function (pred, caps) {
@@ -6732,8 +6845,65 @@
       }
       if (since) read();
     };
+    // cycle 47 (fundamentals): at least CS.WIN_MIN ways to win (the commander counts when it's the threat) before
+    // the plan cards, the best-ranked finishers first
+    F.wins = function () {
+      if (!profile) read();
+      var all = deck.concat(added);
+      var byId = {};
+      all.forEach(function (s) {
+        byId[s.id] = s;
+      });
+      var syn = CS.deckSynergy(profile, all);
+      var have = syn.game
+        ? syn.game.wins.filter(function (w) {
+            return !w.backup;
+          }).length
+        : 0;
+      var lt = landTarget();
+      var n = 0;
+      while (have + n < CS.WIN_MIN && F.room(lt) > 0) {
+        var p = best(function (q) {
+          if (q.land) return false;
+          if (q.win == null) q.win = CS.isFinisher(q.slim, profile);
+          return q.win;
+        }, capsFor(lt));
+        if (!p) break;
+        take(p, "win");
+        n++;
+      }
+      if (n) read();
+      F.winsHad = have;
+    };
+    // cycle 47 (Nick: the game plan): an engine of cards that tie in and keep paying off (CS.gamePlan's engine), at
+    // least CS.ENGINE_MIN pieces before the plan cards, the best-ranked first
+    F.engine = function () {
+      if (!profile) read();
+      var all = deck.concat(added);
+      var syn = CS.deckSynergy(profile, all);
+      var had = syn.game ? syn.game.engineCount : 0;
+      var lt = landTarget();
+      var n = 0;
+      while (had + n < engineMin && F.room(lt) > 0) {
+        var p = best(function (q) {
+          if (q.land || q.tie < 40) return false;
+          if (q.eng == null) q.eng = CS.gameKinds(CS.cardTraits(q.slim), q.slim).engine.length > 0;
+          return q.eng;
+        }, capsFor(lt));
+        if (!p) break;
+        take(p, "engine");
+        n++;
+      }
+      if (n) read();
+      F.engineHad = had;
+    };
+    F.room = function (lt) {
+      return size - lt - (have ? have.nonland : 0);
+    };
     F.lands = function () {
       if (!profile) read();
+      // the land count is worked out on the finished spells: a plan card makes room when it wants one more land
+      if (o.only !== "lands") for (var t = 0; t < 4 && landTarget() > size - have.nonland && untakePlan(); t++);
       var lt = o.only === "lands" ? landTarget() : size - have.nonland;
       var need = Math.max(0, lt - have.lands);
       var nb =
@@ -6748,7 +6918,7 @@
         need--;
         room--;
       }
-      basics = CS.basicsFor(deck.concat(added), colors, need);
+      basics = CS.basicsFor(deck.concat(added), colors, need); // sources the other lands give count (cycle 47)
       F.lt = lt;
     };
     F.one = function (job) {
@@ -6758,7 +6928,11 @@
       var p = null;
       if (job === "land") p = bestLand();
       else {
-        if (job !== "plan")
+        if (job === "win")
+          p = best(function (q) {
+            return !q.land && CS.isFinisher(q.slim, profile);
+          }, caps);
+        else if (job !== "plan")
           p = best(function (q) {
             return !q.land && rolesFor(q)[job];
           }, caps);
@@ -6800,6 +6974,8 @@
     var F = makeFiller(o || {});
     if (!o || o.only !== "lands") {
       F.roles();
+      F.engine();
+      F.wins();
       F.plan();
     }
     F.lands();
@@ -6843,6 +7019,7 @@
       basics: {},
       filled: [],
       seen: [],
+      names: [],
       created: now || 0,
       updated: now || 0,
     };
@@ -6899,10 +7076,60 @@
           return typeof x === "string" && x;
         })
         .slice(-CS.BUILD_LIST_MAX),
+      names: (Array.isArray(raw.names) ? raw.names : [])
+        .filter(function (x) {
+          return typeof x === "string" && x;
+        })
+        .map(function (x) {
+          return x.slice(0, 200);
+        })
+        .slice(-CS.BUILD_LIST_MAX),
       created: num(raw.created),
       updated: num(raw.updated),
     };
   };
+  /**
+   * Cycle 47 (review S2): a build of this commander that a pasted list grew from (the build copied to Moxfield and
+   * pasted back): its starting list plus its picks (`names`) share at least 60% of the new list's cards, as for any
+   * edited deck. Returns {key: its cs:deck2 key, id, state, overlap} or null.
+   */
+  CS.findBuildSource = function (store, commanderName, newKeys) {
+    var newSet = {};
+    (newKeys || []).forEach(function (k) {
+      newSet[k] = true;
+    });
+    var best = null;
+    store
+      .keys()
+      .filter(function (k) {
+        return k.indexOf("build:") === 0;
+      })
+      .forEach(function (k) {
+        var id = k.slice(6);
+        var rec = CS.cleanBuild(store.get(k, null));
+        if (!rec || rec.newer || CS.nameKey(rec.commander) !== CS.nameKey(commanderName)) return;
+        var state = CS.readDeckState(store, id);
+        if (!state || !Object.keys(state.decisions).length) return;
+        var have = {};
+        CS.parseExport(rec.text).cards.forEach(function (c) {
+          if (!c.side) have[CS.nameKey(c.name)] = true;
+        });
+        rec.names.forEach(function (n) {
+          have[n] = true;
+        });
+        var keys = Object.keys(have);
+        var shared = keys.filter(function (x) {
+          return newSet[x];
+        }).length;
+        var size = Math.max(keys.length, (newKeys || []).length);
+        var overlap = size ? shared / size : 0;
+        if (overlap < CARRY_MIN) return;
+        if (!best || overlap > best.overlap || (overlap === best.overlap && (state.updated || 0) > (best.state.updated || 0)))
+          best = { key: CS.deckKey(id), id: id, state: state, overlap: overlap };
+      });
+    return best;
+  };
+
   /** Cycle 47: the builds that can be opened again (those with a list), newest first: [{id, rec}]. */
   CS.savedBuilds = function (store) {
     return store
