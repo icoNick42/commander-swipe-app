@@ -794,7 +794,7 @@ test("synergy: Zurgo's real picks rank the way a player would expect", () => {
   assert.match(w.reasons[0], /^Works with Zurgo Stormrender: /, "commander reason comes first");
   // a role the deck is short on is named
   const path = CS.fitScore(byName(recSlims, "Path to Exile"), zurgoProfile);
-  assert.match(path.reasons.join(" "), /Removal: your deck has \d+ \(about 8 is typical\)/);
+  assert.match(path.reasons.join(" "), /Removal \u00b7 deck has \d+, ~8 typical/);
   // Warrior payoff: Kor names Warriors, and the deck has plenty
   const kor = CS.cardTraits(byName(recSlims, "Kor, Cause of Vengeance"));
   assert.ok(/warriors you control/.test(kor.text));
@@ -820,8 +820,8 @@ test("synergy: the commander counts three times; one card can be left out", () =
   const lifer = { id: "l", name: "Lifer", types: "Enchantment", text: "Whenever you gain life, draw a card." };
   const both = { id: "b", name: "Both", types: "Artifact", text: "Sacrifice a creature: You gain 1 life." };
   const r = CS.fitScore(both, CS.deckProfile(payoffs.concat([lifer]), "")).reasons;
-  assert.match(r[0], /^Makes creatures die; 4 of your cards use that/);
-  assert.match(r[1], /^Gains life; 1 of your cards uses that/);
+  assert.match(r[0], /^Makes creatures die \u00b7 4 cards use it$/);
+  assert.match(r[1], /^Gains life \u00b7 1 card uses it$/);
   // empty or broken input doesn't throw
   assert.equal(CS.fitScore({ id: "z", name: "" }, CS.deckProfile([], "")).score, 0);
   assert.equal(CS.deckSynergy(CS.deckProfile([], ""), []).score, 0);
@@ -1583,7 +1583,7 @@ test("synergy (Zimone): big cards she flips for free aren't cut ideas", () => {
   for (const n of ["Blightsteel Colossus", "Darksteel Colossus", "Omniscience", "Quirion Ranger"])
     assert.ok(!top.includes(n), n + " isn't a top cut idea: " + top.join(", "));
   const bsIdea = ideas.find((i) => i.name === "Blightsteel Colossus");
-  if (bsIdea) assert.ok(!bsIdea.reasons.some((r) => /isn't part of the deck's plan|\(tie-in \d+ of 100\)/.test(r)), bsIdea.reasons.join("; "));
+  if (bsIdea) assert.ok(!bsIdea.reasons.some((r) => /\u00b7 off-plan$|\u00b7 tie-in \d+$/.test(r)), bsIdea.reasons.join("; "));
 });
 
 test("synergy (Zimone): recommendations that feed the engine beat generic good cards", () => {
@@ -1641,7 +1641,7 @@ test("cycle 9: cut ideas don't call plan cards off the plan", () => {
   const ideas = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {});
   for (const n of ["Roil Elemental", "Deadeye Navigator", "Brine Elemental"]) {
     const i = ideas.find((x) => x.name === n);
-    if (i) assert.ok(!i.reasons.some((r) => /isn't part of the deck's plan/.test(r)), n + ": " + i.reasons.join("; "));
+    if (i) assert.ok(!i.reasons.some((r) => /\u00b7 off-plan$/.test(r)), n + ": " + i.reasons.join("; "));
   }
   // a 6+ drop with none of the plan's labels still gets the reason
   const zIdeas = CS.cutSuggestions(zurgoProfile, CS.deckSynergy(zurgoProfile, deckSlims), deckSlims, {});
@@ -1649,7 +1649,7 @@ test("cycle 9: cut ideas don't call plan cards off the plan", () => {
   // one-plan engine cards: gentler words
   const guile = ideas.find((x) => x.name === "Mirri's Guile");
   if (guile && /\(tie-in \d+ of 100\)/.test(guile.reasons[0]))
-    assert.ok(/Works with your commander but little else/.test(guile.reasons[0]), guile.reasons[0]);
+    assert.ok(/^Works with your commander only \u00b7 tie-in \d+$/.test(guile.reasons[0]), guile.reasons[0]);
   // land bouncers and other cards that feed the commander rank below a surplus role card
   const top3 = ideas.slice(0, 3).map((i) => i.name);
   assert.ok(!top3.includes("Quirion Ranger") && !top3.includes("Burgeoning"), top3.join(", "));
@@ -1771,7 +1771,7 @@ test("cycle 10: cut ideas", () => {
   CS.cutSuggestions(prof, syn, slims, {}).forEach((i) =>
     i.reasons.filter((r) => /Game Changer/.test(r)).forEach((r) => assert.match(r, /the deck has \d+/)));
   const cropC = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
-  assert.ok(cropC && cropC.reasons.includes("Game Changer: the deck has 3 (any means bracket 3 or higher)"), cropC && cropC.reasons.join("; "));
+  assert.ok(cropC && cropC.reasons.includes("Game Changer \u00b7 deck has 3 \u00b7 any is bracket 3+"), cropC && cropC.reasons.join("; "));
   // cycle 15 (Nick: strong cards aren't held back): up to 3 Game Changers is
   // a note, not a reason to cut on its own
   const crop = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
@@ -1784,11 +1784,11 @@ test("cycle 10: cut ideas", () => {
   assert.ok(!firstIdea.reasons.some((r) => /^Game Changer/.test(r)), "the first idea isn't a Game Changer yet");
   const gcSlims = zimoneSlims.map((s) => (s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const gcIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, gcSlims, {});
-  assert.ok(gcIdeas.some((i) => i.reasons.some((r) => /^Game Changer: the deck has 4 \(over 3 means bracket 4\)$/.test(r))));
+  assert.ok(gcIdeas.some((i) => i.reasons.some((r) => /^Game Changer \u00b7 deck has 4 \u00b7 over 3 is bracket 4$/.test(r))));
   // with more, one cut can't change the bracket: a note only
   const gcMany = zimoneSlims.map((s, i) => ((i > 0 && i < 5) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const manyCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcMany, {});
-  assert.ok(manyCands.some((i) => i.reasons.some((r) => /^Game Changer: the deck has \d+ \(bracket 4 even without this one\)$/.test(r))));
+  assert.ok(manyCands.some((i) => i.reasons.some((r) => /^Game Changer \u00b7 deck has \d+ \u00b7 bracket 4 anyway$/.test(r))));
   assert.ok(!manyCands.some((i) => i.reasons.some((r) => /over 3 means/.test(r))));
   const manyIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, gcMany, {});
   manyIdeas.forEach((i) => assert.ok(!/^Game Changer/.test(i.reasons[0]), i.name + ": a Game Changer count isn't the lead reason"));
@@ -1881,7 +1881,7 @@ test("cycle 11: kindred: land types, changelings, choose-a-type, cut ideas", () 
   assert.ok(CS.fitScore(card11("Mirage Mesa"), hz).score > 0, "a Desert for a Desert commander");
   const rin = prof11("Rin and Seri, Inseparable", ["Elvish Mystic"]);
   const me = CS.fitScore(card11("Mirror Entity"), rin);
-  assert.ok(me.reasons.some((r) => /your deck cares about (Cats|Dogs)/.test(r)), "a changeling is a Cat and a Dog: " + me.reasons.join("; "));
+  assert.ok(me.reasons.some((r) => /\u00b7 deck cares about (Cats|Dogs)$/.test(r)), "a changeling is a Cat and a Dog: " + me.reasons.join("; "));
   const elves = ["Elvish Mystic", "Elvish Archdruid", "Llanowar Elves", "Wood Elves"].filter((n) => c11.some((x) => x.name === n));
   const lp = CS.deckProfile(["Lathril, Blade of the Elves"].concat(elves).map(card11), "Lathril, Blade of the Elves");
   for (let i = 0; i < 6; i++) lp.typeCount.elf = (lp.typeCount.elf || 0) + 1; // stand in for a full elf deck
@@ -1891,7 +1891,7 @@ test("cycle 11: kindred: land types, changelings, choose-a-type, cut ideas", () 
   const ms = ["Miirym, Sentinel Wyrm", "Lathliss, Dragon Queen", "Dragon Tempest", "Scourge of Valkas", "Sol Ring"].map(card11);
   const mp = CS.deckProfile(ms, "Miirym, Sentinel Wyrm");
   const lath = CS.cutSuggestions(mp, CS.deckSynergy(mp, ms), ms, {}).find((i) => i.name === "Lathliss, Dragon Queen");
-  assert.ok(!lath || !lath.reasons.some((r) => /isn't part of the deck's plan/.test(r)), lath && lath.reasons.join("; "));
+  assert.ok(!lath || !lath.reasons.some((r) => /\u00b7 off-plan$/.test(r)), lath && lath.reasons.join("; "));
 });
 
 test("cycle 11: token doublers, lands from hand, protection wordings", () => {
@@ -2070,7 +2070,7 @@ test("cycle 15: strength scores what the power sites score", () => {
   assert.ok(st(sol) > st(signet) && st(signet) > st(cult), [st(sol), st(signet), st(cult)].join(" "));
   assert.ok(CS.strength(sol).reasons.includes("Fast mana"));
   assert.ok(st(swords) > st(murder), "cheap removal beats 3-mana removal");
-  assert.match(CS.strength(swords).reasons[0], /^Cheap, flexible interaction at instant speed/);
+  assert.match(CS.strength(swords).reasons[0], /^Cheap, flexible interaction \u00b7 instant speed$/);
   assert.ok(st(chupa) > st(murder), "removal with a body");
   assert.ok(st(vanilla) < 20, "a little-played card with no job is weak: " + st(vanilla));
   const gc = Object.assign({}, murder, { gameChanger: true });
@@ -2139,7 +2139,7 @@ test("cycle 15: one cut model: like for like, the same job, the land count", () 
   assert.ok(!cands.some((x) => x.name === "Cmdr"), "never the commander");
   const gate = cands.find((x) => x.name === "Gate");
   const tower = cands.find((x) => x.name === "Tower");
-  assert.ok(gate.land && gate.cut > tower.cut && gate.reasons.includes("Enters tapped every time"));
+  assert.ok(gate.land && gate.cut > tower.cut && gate.reasons.includes("Always enters tapped"));
   const swap = (card, cuts) => CS.swapSuggestions(card, CS.cutCandidates(d.prof, d.syn, d.cards, Object.assign({}, d.opts, { cuts: cuts || {} })), d.prof, d.lines, cuts || {}, d.opts);
   // a dual land: the tapped land first, and only lands
   const dual = fc("Dual", "Land \u2014 Swamp Forest", "({T}: Add {B} or {G}.)", 0, { edhrecRank: 100 });
@@ -2153,11 +2153,11 @@ test("cycle 15: one cut model: like for like, the same job, the land count", () 
   const bolt = fc("Quick Kill", "Instant", "Destroy target creature.", 1, { edhrecRank: 50, manaCost: "{B}" });
   const rs = swap(bolt);
   assert.equal(rs[0].name, "Slow Removal", JSON.stringify(rs));
-  assert.match(rs[0].why, /^does the same job \(removal\), and Quick Kill costs less/);
+  assert.match(rs[0].why, /^same job \(removal\) \u00b7 Quick Kill costs less$/);
   // the same job wins even when the new card isn't cheaper or stronger
   const big = swap(fc("Big Kill", "Sorcery", "Destroy target creature.", 6, { edhrecRank: 20000, manaCost: "{5}{B}" }));
   assert.equal(big[0].name, "Slow Removal", JSON.stringify(big));
-  assert.match(big[0].why, /^does the same job \(removal\), and works less well with this deck$/);
+  assert.match(big[0].why, /^same job \(removal\) \u00b7 ties in less here$/);
   // a land is offered only lands, even when fewer than 3 are left to offer
   const few = CS.swapSuggestions(dual, CS.cutCandidates(d.prof, d.syn, d.cards, Object.assign({}, d.opts, { protect: { [CS.nameKey("Tower")]: true } })),
     d.prof, d.lines.filter((l) => l.name !== "Forest").concat([{ qty: 17, name: "Swamp" }]), {}, d.opts);
@@ -2198,13 +2198,13 @@ test("cycle 15: cut ideas weigh EDHREC's numbers and strength, and don't hold st
   edh[CS.nameKey("Doom Blade")] = { inclusion: 0.6 };
   const withE = CS.cutCandidates(d.prof, d.syn, d.cards, Object.assign({ edhrec: edh }, d.opts));
   const off = withE.find((x) => x.name === "Off Plan");
-  assert.ok(off.inc === 0 && off.reasons.some((r) => /^Few decks with this commander run it/.test(r)), off.reasons.join("; "));
+  assert.ok(off.inc === 0 && off.reasons.some((r) => /^Rare with this commander \u00b7 not on its EDHREC page$/.test(r)), off.reasons.join("; "));
   assert.ok(withE.find((x) => x.name === "Doom Blade").keep > withE.find((x) => x.name === "Removal 0").keep, "an often-run card is kept over the same card EDHREC doesn't list");
   const ideas = CS.cutSuggestions(d.prof, d.syn, d.cards, Object.assign({ edhrec: edh }, d.opts));
   // cycle 26: 36 lands at a 2.1 curve with 20 cheap ramp and draw is more than Karsten's count, so a land can be a cut idea
   const dl = CS.landCount(d.prof, d.lines, {}, d.cards);
   assert.ok(ideas.length && ideas.every((x) => x.tie < 75 && !x.locked && !x.staple && (!x.land || dl.count > dl.target)), JSON.stringify(dl));
-  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Few decks with this commander run it/.test(x.reasons[0]) && x.roles.length), "a note alone doesn't make a role card a cut idea");
+  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Rare with this commander/.test(x.reasons[0]) && x.roles.length), "a note alone doesn't make a role card a cut idea");
 });
 
 test("cycle 15: missed synergies: evasion, copying abilities, untapping", () => {
@@ -2410,7 +2410,7 @@ test("cycle 18: Arcades reads as defenders that attack using toughness, and keep
   const ideas = CS.cutSuggestions(profile, syn, slims, {});
   for (const n of ["Assault Formation", "Walking Bulwark", "Stalwart Shield-Bearers", "Crystal Barricade"])
     assert.ok(!ideas.some((x) => x.name === n), n + " isn't a cut idea");
-  assert.ok(!ideas.some((x) => x.reasons.some((r) => /More (protection|ramp) than the deck needs/.test(r))), "protection is never surplus; mana engines make ramp the plan");
+  assert.ok(!ideas.some((x) => x.reasons.some((r) => /^Surplus (protection|ramp) \u00b7 /.test(r))), "protection is never surplus; mana engines make ramp the plan");
   assert.ok(syn.game.bigMana);
 });
 
@@ -2424,11 +2424,11 @@ test("cycle 18: The Speed Demon's game plan: drain, find, protect", () => {
   for (const n of ["Imp's Mischief", "Demonic Consultation"]) assert.ok(!ideas.some((x) => x.name === n), n + " isn't a cut idea");
   // Snuff Out can be an idea only because the deck runs 13 removal, never as "works with almost nothing"
   const snuff = ideas.find((x) => x.name === "Snuff Out");
-  assert.ok(!snuff || snuff.reasons.every((r) => /More removal than the deck needs/.test(r)), snuff && snuff.reasons.join("; "));
+  assert.ok(!snuff || snuff.reasons.every((r) => /^Surplus removal \u00b7 /.test(r)), snuff && snuff.reasons.join("; "));
   const lines = CS.gamePlanLines(syn.game, 2);
   assert.match(lines[0], /^Plan: draining and burning opponents/); // cycle 20: the route line comes first
-  assert.match(lines[1], /^Engine: \d+ cards keep making cards \(The Speed Demon/);
-  assert.match(lines[lines.length - 1], /, or one of 2 combos in the deck\.$/);
+  assert.match(lines[1], /^Engine: \d+ cards \u00b7 making cards \(The Speed Demon/);
+  assert.match(lines[lines.length - 1], / \u00b7 or 1 of 2 combos$/);
 });
 
 test("cycle 37: the game plan as short heads, the full lines behind a tap", () => {
@@ -2452,7 +2452,7 @@ test("cycle 37: the game plan as short heads, the full lines behind a tap", () =
   assert.equal(items[4].head, "Mana: 10 \u00b7 removal 6 \u00b7 wipes 1");
   assert.equal(items[5].head, "Wins with: Sephiroth, or a combo");
   // every full line is kept as a reason, in order (nothing the app knows is dropped)
-  assert.deepEqual(items.filter((x) => x.why).map((x) => x.why), lines.filter((l) => !/^Tutors to find the pieces: 0/.test(l)));
+  assert.deepEqual(items.filter((x) => x.why).map((x) => x.why), lines.filter((l) => !/^Tutors: 0$/.test(l)));
   assert.equal(CS.gamePlanItems(Object.assign({}, g, { wins: [], route: null }), 0).slice(-1)[0].head, "Wins with: no clear finisher");
   assert.deepEqual(CS.gamePlanItems(null, 0), []);
 });
@@ -2460,11 +2460,11 @@ test("cycle 37: the game plan as short heads, the full lines behind a tap", () =
 test("cycle 18: game plan words", () => {
   const g = { engineCount: 1, kinds: { cards: ["A"], mana: [], creatures: [], doubling: [] }, protection: [], tutors: [], wins: [], ramp: 9, removal: 2, wipes: 0, notes: [] };
   const l = CS.gamePlanLines(g, 0);
-  assert.equal(l[0], "Engine: 1 card keeps making cards (A).");
-  assert.equal(l[1], "Protection: 0.");
-  assert.equal(l[3], "Mana: 9 sources. Interaction: 2 removal, 0 board wipes.");
-  assert.equal(l[4], "Wins with: no clear finisher found, so combat or the engine's advantage.");
-  assert.equal(CS.gamePlanLines(g, 1)[4], "Wins with: the 1 combo in the deck.");
+  assert.equal(l[0], "Engine: 1 card \u00b7 making cards (A)");
+  assert.equal(l[1], "Protection: 0");
+  assert.equal(l[3], "Mana: 9 sources \u00b7 removal 2 \u00b7 wipes 0");
+  assert.equal(l[4], "Wins with: no clear finisher \u00b7 combat or engine value");
+  assert.equal(CS.gamePlanLines(g, 1)[4], "Wins with: the 1 combo");
   assert.deepEqual(CS.gamePlanLines(null, 0), []);
 });
 
@@ -2481,13 +2481,13 @@ test("cycle 18: cuts respect the game plan (a finisher, a protection card in a d
   const nexus = cands.find((x) => x.name === "Nexus of Fate");
   assert.equal(nexus.planJob, "win");
   // cycle 43 (agent "sweep", K1): a finisher ties in to little by nature, so that's no reason to cut it
-  assert.ok(!nexus.reasons.some((r) => /^A finisher, though it ties in to little|Works with almost nothing|isn't part of the deck's plan/.test(r)), nexus.reasons.join("; "));
+  assert.ok(!nexus.reasons.some((r) => /^Ties in to little|\u00b7 off-plan$/.test(r)), nexus.reasons.join("; "));
   assert.ok(!CS.cutSuggestions(p2, s2, all, {}).some((x) => x.name === "Nexus of Fate"), "not a cut idea without a concrete reason");
   assert.ok(nexus.cut < 0.75, "a finisher's job softens the cut score (0.95 without it): " + nexus.cut);
   const rep = cands.find((x) => x.name === "Reprieve");
-  assert.ok(!rep.reasons.some((r) => /More (card draw|protection) than the deck needs/.test(r)), rep.reasons.join("; "));
+  assert.ok(!rep.reasons.some((r) => /^Surplus (card draw|protection) \u00b7 /.test(r)), rep.reasons.join("; "));
   const plain = cands.find((x) => x.name === "Test Draw 1");
-  assert.ok(plain.reasons.some((r) => /More card draw than the deck needs/.test(r)), "a plain draw spell still is");
+  assert.ok(plain.reasons.some((r) => /^Surplus card draw \u00b7 \d+ vs ~\d+/.test(r)), "a plain draw spell still is");
 });
 
 test("cycle 18 (held-back decks): clones, Spellskite, transmute, X mana, team finishers", () => {
@@ -2593,7 +2593,7 @@ test("cycle 19: Zimone: free-flipped titans are finishers, extra land drops are 
   const lone = CS.swapSuggestions(c19card("They Came from the Pipes"), cands.filter((x) => x.name === "Kozilek, Butcher of Truth"), profile, [], {}, { slims });
   assert.deepEqual(lone, []);
   const titan = CS.swapSuggestions(c19card("Ulamog, the Infinite Gyre"), cands.filter((x) => x.name === "Kozilek, Butcher of Truth"), profile, [], {}, { slims });
-  assert.match(titan[0].why, /same job in your game plan \(a finisher\)/);
+  assert.match(titan[0].why, /^same plan job \(finisher\)/);
 });
 
 test("cycle 19: Elsha: Graduation Day stays; popularity alone is never why a card goes", () => {
@@ -2607,7 +2607,7 @@ test("cycle 19: Elsha: Graduation Day stays; popularity alone is never why a car
   const edhrec = {}; // a page that lists nothing: every card is "missing from it"
   const ideas = CS.cutSuggestions(profile, syn, slims, { edhrec, slims });
   assert.ok(!ideas.some((x) => x.name === "Graduation Day"), JSON.stringify(ideas.map((x) => x.name)));
-  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Few decks with this commander run it/.test(x.reasons[0])), "a note alone is never the reason");
+  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Rare with this commander/.test(x.reasons[0])), "a note alone is never the reason");
   // a card in its first year isn't marked down for EDHREC's silence or its low popularity
   const cand = (today) => CS.cutCandidates(profile, syn, slims, { edhrec, slims, today }).find((x) => x.name === "Graduation Day");
   assert.ok(CS.isNewCard(grad, "2026-11-21") && !CS.isNewCard(grad, "2027-06-01"));
@@ -2627,7 +2627,7 @@ test("cycle 19: Rayami: Voltron with borrowed keywords", () => {
   assert.equal(profile.route.kind, "voltron");
   assert.ok(profile.route.gear >= 6, "gear " + profile.route.gear);
   assert.equal(syn.game.wins[0].name, "Rayami, First of the Fallen");
-  assert.match(CS.gamePlanLines(syn.game, 0)[5], /^Wins with: Rayami \(attacking for commander damage, suited up by \d+ Equipment and Auras/);
+  assert.match(CS.gamePlanLines(syn.game, 0)[5], /^Wins with: Rayami \(commander damage, suited up by \d+ Equipment and Auras\)/);
   const ideas = CS.cutSuggestions(profile, syn, slims, {});
   for (const n of ["Sword of Feast and Famine", "Genji Glove", "Blade of the Bloodchief", "Helm of the Host", "Swiftfoot Boots", "Alpha Authority",
     "Slippery Bogle", "Rhonas the Indomitable", "Wilson, Refined Grizzly", "Venomthrope", "Sire of Seven Deaths", "Nightveil Predator", "Stonecoil Serpent"])
@@ -2635,7 +2635,7 @@ test("cycle 19: Rayami: Voltron with borrowed keywords", () => {
   assert.ok(syn.plan.some((p) => p.label === "keywords"), "borrowed keywords is one of the deck's themes");
   // a recommendation says what it does for the plan
   const spear = fc("Test Spear", "Artifact \u2014 Equipment", "Equipped creature gets +1/+1 and has trample and lifelink.\nEquip {2}", 1);
-  assert.ok(CS.fitScore(spear, profile).reasons.some((r) => /^For the game plan: suits up Rayami for commander damage$/.test(r)));
+  assert.ok(CS.fitScore(spear, profile).reasons.some((r) => /^Suits up Rayami \u00b7 commander damage$/.test(r)));
 });
 
 test("cycle 19: routes only where the deck is built for one", () => {
@@ -2845,7 +2845,7 @@ test("cycle 25: commanders that grow themselves read as a commander-damage threa
   assert.ok(prof.route.kind === "voltron" || prof.route.also.includes("voltron"), JSON.stringify(prof.route.scores));
   assert.ok(prof.route.grows);
   const syn = CS.deckSynergy(prof, deck);
-  assert.match(syn.game.wins[0].why, /commander damage \(it grows itself/);
+  assert.match(syn.game.wins[0].why, /^commander damage, it grows itself/);
 });
 
 test("cycle 25: milling opponents is its own route, apart from filling your graveyard", () => {
@@ -2912,7 +2912,7 @@ test("cycle 26: other cuts are offered only with a reason that's true of the car
     { name: "Big Finisher", id: "b", cut: 0.5, tie: 40, roles: [], reasons: [], planJob: "win" },
     { name: "Plain Low", id: "c", cut: 0.55, tie: 30, roles: [], reasons: [], planJob: null },
     { name: "Plain High", id: "d", cut: 0.5, tie: 80, roles: [], reasons: [], planJob: null },
-    { name: "Extra Draw", id: "e", cut: 0.4, tie: 50, roles: ["draw"], reasons: ["More card draw than the deck needs: 13 cards, most decks run about 10"], planJob: null },
+    { name: "Extra Draw", id: "e", cut: 0.4, tie: 50, roles: ["draw"], reasons: ["Surplus card draw \u00b7 13 vs ~10 typical"], planJob: null },
   ];
   const alts = CS.cutAlternates([], cands, zurgoProfile, null, {}, [], 10, { avgTie: 60 });
   const names = alts.map((a) => a.name);
@@ -3114,7 +3114,7 @@ test("cycle 32: finishers owners file that the app missed (Archidekt tag test)",
 });
 
 test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", () => {
-  assert.match(CS.deckScoreLine(62), /^Deck score 62\/100: how well your cards work together, and how strong they are\. That's above /);
+  assert.match(CS.deckScoreLine(62), /^Deck score 62\/100 \u00b7 tie-in and strength \u00b7 above /);
   assert.deepEqual(CS.roleAdvice(1, 3), { word: "fewer than most", advice: "consider 1-2 more" });
   assert.deepEqual(CS.roleAdvice(4, 10), { word: "fewer than most", advice: "consider 2-3 more" });
   assert.deepEqual(CS.roleAdvice(14, 10), { word: "more than most", advice: "fine, unless you need room" });
@@ -3123,14 +3123,14 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   const sum = CS.deckSummary(62, { ramp: 10, draw: 14, removal: 8, wipes: 1, tutors: 2, protection: 3 }, "Plan: going wide", { inDeck: 0, oneAway: 45 }, 1);
   assert.equal(sum.length, 4);
   assert.equal(sum[0].text, "Deck score 62/100 \u00b7 above most popular decks");
-  assert.match(sum[0].why, /^How well your cards work together, and how strong they are\. Most well-liked decks score 45-52\.$/);
+  assert.equal(sum[0].why, "Tie-in and card strength \u00b7 well-liked decks: 45-52");
   assert.deepEqual(sum[1], { text: "Plan: going wide", why: null });
-  assert.deepEqual(sum[2], { text: "Short on: board wipes 1. Plenty of: card draw 14.", why: "Most decks run about 10 card draw and 3 board wipes." });
+  assert.deepEqual(sum[2], { text: "Short on: board wipes 1 \u00b7 Plenty of: card draw 14", why: "Most decks: ~10 card draw, ~3 board wipes" });
   assert.equal(sum[3].text, "Combos: 0 in the deck, 45 cards would finish one \u00b7 1 cut idea");
   assert.equal(CS.deckSummary(48, {}, "", null, 0)[0].text, "Deck score 48/100 \u00b7 about the same as most popular decks");
   assert.equal(CS.deckSummary(40, {}, "", null, 0)[0].text, "Deck score 40/100 \u00b7 below most popular decks");
   const fine = CS.deckSummary(48, { ramp: 10, draw: 10, removal: 8, wipes: 3, tutors: 2, protection: 3 }, "", null, 0);
-  assert.equal(fine[1].text, "Roles: all about what most decks run.");
+  assert.equal(fine[1].text, "Roles: all typical");
   assert.match(fine[1].why, /^Ramp, card draw/);
   for (const line of sum) assert.ok(line.text.split(/\s+/).length <= 14, "short: " + line.text);
   assert.equal(CS.comboWords(["Infinite creature ETB", "Infinite creature LTB"]), "Infinite creatures entering, creatures leaving");
@@ -3196,8 +3196,8 @@ test("cycle 34: saying yes to the app's read changes nothing; a different answer
   assert.equal(volt.commander.wants.gear, true, "the commander wants gear once Voltron is the plan");
   const synV = CS.deckSynergy(volt, deckSlims);
   const lines = CS.gamePlanLines(synV.game, 0);
-  assert.match(lines[0], /^Your plan: Voltron .*\(I read it as sacrificing creatures, going wide and attacking with the team\)\.$/);
-  assert.match(lines[lines.length - 1], /Zurgo Stormrender \(attacking for commander damage, suited up by \d+ Equipment/);
+  assert.match(lines[0], /^Your plan: Voltron .* \u00b7 my read: sacrificing creatures, going wide and attacking with the team$/);
+  assert.match(lines[lines.length - 1], /Zurgo Stormrender \(commander damage, suited up by \d+ Equipment/);
   const sl = (name) => deckSlims.find((s) => s.name === name);
   const tr = (name) => volt.cards.find((c) => c.name === name);
   assert.deepEqual(CS.planMatch(tr("Mace of the Valiant"), sl("Mace of the Valiant"), volt), { match: 1, kind: "voltron" });
@@ -3216,14 +3216,14 @@ test("cycle 34: saying yes to the app's read changes nothing; a different answer
   const altar0 = CS.cutCandidates(base, synB, deckSlims, {}).find((x) => x.name === "Blood Artist");
   assert.equal(altar.offPlan, true);
   assert.equal(altar0.offPlan, false);
-  assert.ok(altar.reasons.includes("Mostly for sacrificing creatures, which you said isn't the plan"));
+  assert.ok(altar.reasons.includes("Mostly sacrificing creatures \u00b7 not your plan"));
   assert.ok(altar.cut > altar0.cut);
   assert.ok(!CS.cutSuggestions(volt, synV, deckSlims, {}).some((x) => x.name === "Blood Artist"));
   // a pick: the fit reason and the rec score
   const blade = CS.slimCard({ id: "c34-blade", name: "Test Blade", type_line: "Artifact \u2014 Equipment", oracle_text: "Equipped creature gets +3/+0 and has double strike.\nEquip {2}", cmc: 2, color_identity: [] });
   const f = CS.fitScore(blade, volt);
   assert.equal(f.plan, 1);
-  assert.equal(f.reasons[0], "For the plan you picked: commander damage (Voltron)");
+  assert.equal(f.reasons[0], "Your plan: commander damage (Voltron)");
   assert.equal(CS.fitScore(blade, base).plan, 0);
   const rec = { onEdhrec: true, inclusion: 0.3, synergy: 0.1 };
   assert.ok(Math.abs(CS.recScore(50, rec, blade, 50, 1) - CS.recScore(50, rec, blade, 50) - CS.PLAN_REC_WEIGHT) < 1e-9);
@@ -3302,7 +3302,7 @@ test("cycle 43: while the deck is over 100, the cut deal goes on through the who
   const firstRole = tail.findIndex((d) => d.x.land || d.x.locked || d.x.staple);
   assert.ok(firstRole > 0 && tail.slice(firstRole).every((d) => d.x.land || d.x.locked || d.x.staple), "every weak card before role cards and lands");
   const plain = tail.filter((d) => !(d.x.reasons && d.x.reasons.length));
-  assert.ok(plain.length && plain.every((d) => /^Your deck is over 100, and this is the next weakest card/.test(d.reasons[0])), "says why it's dealt");
+  assert.ok(plain.length && plain.every((d) => /^Over 100 \u00b7 next weakest \u00b7 tie-in \d+, strength \d+$/.test(d.reasons[0])), "says why it's dealt");
   const rest = long.filter((d) => d.x.land || d.x.locked || d.x.staple).map((d) => d.x.cut);
   rest.slice(0, -1).forEach((c, i) => assert.ok(c >= rest[i + 1], "the rest of the deck comes weakest first"));
   const keep = CS.keepCard(CS.emptyKeep(), long[long.length - 1].name, true, 5);
@@ -3360,9 +3360,9 @@ test("cycle 35: keep notes list the cut ideas kept, with their reasons", () => {
   );
   assert.equal(CS.keepNotes(CS.emptyKeep(), "Zurgo Stormrender"), "");
   assert.deepEqual(CS.whyStay({ planJob: "win", engine: true, roles: ["draw"], tie: 80, strength: 90, inc: 0.5 }), [
-    "One of the deck's finishers",
+    "Finisher",
     "Works with your commander",
-    "Fills a role: card draw",
+    "Role: card draw",
   ]);
 });
 // ---------------------------------------------------------------- cycle 42
@@ -3448,7 +3448,7 @@ test("cycle 42: same-name payoffs tie in to the copies (Mirror Box, Thrumming St
     const f = CS.fitScore(m.card("Mirror Box"), m.profile);
     assert.ok(f.score >= 50, "Mirror Box tie-in " + f.score);
     assert.ok(
-      f.reasons.some((r) => /copies of one card; 29 of your cards/.test(r)),
+      f.reasons.some((r) => /copies of one card \u00b7 29 cards/.test(r)),
       f.reasons.join(" | "),
     );
   });
@@ -3459,7 +3459,7 @@ test("cycle 42: a card that finds the commander's type, and 'each player chooses
     const m = c42deck("marrow");
     const rc = m.cutOf("Ratcatcher");
     assert.ok(
-      !rc.reasons.some((r) => /isn't part of the deck's plan/.test(r)),
+      !rc.reasons.some((r) => /\u00b7 off-plan$/.test(r)),
       rc.reasons.join(" | "),
     );
     assert.ok(rc.engine, "Ratcatcher searches for a Rat card");
@@ -3570,12 +3570,12 @@ test("cycle 42: in cuts, a finisher isn't spare removal and a land-back spell is
     const y = c42deck("yennett");
     const ss = y.cutOf("Skull Storm");
     assert.ok(
-      !ss.reasons.some((r) => /^More removal than the deck needs/.test(r)),
+      !ss.reasons.some((r) => /^Surplus removal \u00b7 /.test(r)),
       ss.reasons.join(" | "),
     );
     const bt = y.cutOf("Boggart Trawler");
     assert.ok(
-      !bt.reasons.some((r) => /^Works with almost nothing/.test(r)),
+      !bt.reasons.some((r) => /^Ties in to little/.test(r)),
       bt.reasons.join(" | "),
     );
     assert.ok(bt.keep >= 0.5, "kept like a spell-or-land card: " + bt.keep);
@@ -3994,16 +3994,16 @@ test("cycle 44: role targets from the commander's EDHREC decks", () => {
   const v = c44deck("veyran");
   assert.equal(CS.roleTarget(v.profile, "draw"), 10);
   const before = v.ideas();
-  const surplusDraw = (ideas) => CS.cutSuggestions(v.profile, v.syn, v.slims, v.opts()).filter((x) => x.reasons.some((r) => /^More card draw than the deck needs/.test(r)));
+  const surplusDraw = (ideas) => CS.cutSuggestions(v.profile, v.syn, v.slims, v.opts()).filter((x) => x.reasons.some((r) => /^Surplus card draw \u00b7 /.test(r)));
   assert.ok(surplusDraw().length > 0, "18 draw cards against the rule of thumb of 10");
   v.profile.roleTargets = { ramp: 13, draw: 17, removal: 11, wipes: 2, tutors: 1, protection: 4 };
   assert.equal(CS.roleTarget(v.profile, "draw"), 17);
   assert.equal(surplusDraw().length, 0, "Veyran's decks run about 17");
-  const said = CS.cutSuggestions(v.profile, v.syn, v.slims, v.opts()).flatMap((x) => x.reasons).filter((r) => /than the deck needs/.test(r));
+  const said = CS.cutSuggestions(v.profile, v.syn, v.slims, v.opts()).flatMap((x) => x.reasons).filter((r) => /^Surplus /.test(r));
   said.forEach((r) => assert.ok(/decks with this commander run about/.test(r), r));
   assert.ok(before.length > 0);
   const sum = CS.deckSummary(60, { draw: 3 }, null, null, null, { draw: 17 });
-  assert.ok(sum.some((x) => /^Decks with this commander run about .*\b17 card draw\b/.test(x.why || "")), JSON.stringify(sum));
+  assert.ok(sum.some((x) => /^This commander's decks: .*\b17 card draw\b/.test(x.why || "")), JSON.stringify(sum));
 });
 
 test("cycle 44: free spells count, Game Changers past 4 are a note, a fast combo deck keeps its cheap cards", () => {
@@ -4041,7 +4041,7 @@ test("cycle 44: plan misreads (planeswalker ultimates, land recursion, the encha
   assert.ok(CS.cardTraits(s44("Field of the Dead")).wants.landfall, "\"~ or another land you control enters\" pays off landfall");
   // "Wins with" says when there are more finishers than the three it names
   const wins = CS.gamePlanLines(w.syn.game, 0).filter((l) => /^Wins with/.test(l));
-  assert.ok(wins.length && /, and \d+ more\.$/.test(wins[0]), JSON.stringify(wins));
+  assert.ok(wins.length && / \u00b7 \+\d+ more$/.test(wins[0]), JSON.stringify(wins));
   // a commander that plays from its graveyard: a sacrifice outlet fills it (Muldrotha)
   const mk44 = (name, type, text, colors) =>
     CS.slimCard({ id: "c44-" + name, name: name, type_line: type, oracle_text: text, cmc: 2, mana_cost: "{1}{G}", color_identity: colors || ["G"] });
@@ -4059,7 +4059,7 @@ test("cycle 44: plan misreads (planeswalker ultimates, land recursion, the encha
   const vp = c44deck("veyran").profile;
   vp.roleTargets = { ramp: 13, draw: 40, removal: 11, wipes: 2, tutors: 1, protection: 4 };
   const why = CS.fitScore(s44("Tireless Tracker"), vp).reasons.join(" | ");
-  assert.ok(/about 40 is typical/.test(why), why);
+  assert.ok(/Card draw \u00b7 deck has \d+, ~40 typical/.test(why), why);
   // the front face decides a land; a split card is as strong as its better half
   assert.equal(CS.cardTraits(s44("Primal Amulet // Primal Wellspring")).land, false);
   assert.ok(CS.strength(s44("Fire // Ice")).score >= 35, String(CS.strength(s44("Fire // Ice")).score));
@@ -4717,9 +4717,9 @@ test("cycle 48: a deck carried by pump spells wins by commander damage and says 
   assert.equal(CS.planWord("voltron", r), "commander damage (pump spells)");
   const syn = CS.deckSynergy(prof, deck);
   const w = syn.game.wins.find((x) => x.commander);
-  assert.match(w.why, /^attacking for commander damage, pumped by 10 spells that target it and 2 Equipment and Auras$/);
+  assert.match(w.why, /^commander damage, pumped by 10 spells that target it and 2 Equipment and Auras$/);
   const f = CS.fitScore(pumps[0], prof);
-  assert.ok(f.reasons.some((x) => /^For the game plan: pumps Test Paladin for commander damage$/.test(x)), f.reasons.join(" | "));
+  assert.ok(f.reasons.some((x) => /^Pumps Test Paladin \u00b7 commander damage$/.test(x)), f.reasons.join(" | "));
 });
 
 test("cycle 48: a commander that pays off spells targeting it by name wants pump spells (the ~ word-boundary fix)", () => {

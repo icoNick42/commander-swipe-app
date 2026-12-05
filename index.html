@@ -2107,7 +2107,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=49"></script>
+    <script src="core.js?v=51"></script>
     <script>
       (function () {
         "use strict";
@@ -6602,7 +6602,7 @@
 
         /** "Strong fit - first reason", opening to all the reasons. */
         function fitDetails(f, edh) {
-          var first = f.reasons[0] || "No tie-ins with your deck found in its text";
+          var first = f.reasons[0] || "No tie-ins found in its text";
           var tie = f.tieIn != null ? f.tieIn : f.score;
           // cycle 31: a strong card with few ties says so, so "Little fit" doesn't read as "bad card"
           var sw = tie < CS.FIT_TIERS.strong ? CS.strengthWord(f.strength) : null;
@@ -6732,7 +6732,7 @@
                 }),
               ),
             );
-            if (d.game.notes.length) gp.appendChild(el("div", { class: "small", text: d.game.notes.join(" ") }));
+            if (d.game.notes.length) gp.appendChild(el("div", { class: "small", text: d.game.notes.join("; ") })); // cycle 51: tags
             // cycle 34: cards that serve only a plan the player turned down
             var offCards = S.profile && S.profile.route && S.profile.route.steer ? cutCands().filter(function (x) {
               return x.offPlan;
@@ -6771,12 +6771,12 @@
                     return names && names.length ? names.map(shortName).join(" and ") : "";
                   };
                   var why = [];
-                  if (like(x.giveNames)) why.push("Makers like " + like(x.giveNames) + ".");
-                  if (like(x.wantNames)) why.push("Rewards like " + like(x.wantNames) + ".");
+                  if (like(x.giveNames)) why.push("Makers: " + like(x.giveNames));
+                  if (like(x.wantNames)) why.push("Rewards: " + like(x.wantNames));
                   return el("li", null, [
                     fold(
-                      name + ": " + x.gives + " make it happen, " + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it",
-                      why.join(" "),
+                      name + ": " + x.gives + " make it happen" + CS.DOT + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it",
+                      why.join(CS.DOT),
                     ),
                   ]);
                 }),
@@ -6796,8 +6796,8 @@
                 var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
                 return el("li", null, [
                   fold(
-                    r.label + ": " + have + " \u00b7 " + a.word + (a.advice ? "; " + a.advice : ""),
-                    (S.profile && S.profile.roleTargets ? "Decks with this commander run about " : "Most decks run about ") + tgt + ".",
+                    r.label + ": " + have + " \u00b7 " + a.word + (a.advice ? CS.DOT + a.advice : ""),
+                    (S.profile && S.profile.roleTargets ? "This commander's decks: ~" : "Most decks: ~") + tgt,
                   ),
                 ]);
               }),
@@ -6808,8 +6808,8 @@
               el("div", { class: "small" }, [
                 fold(
                   // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
-                  d.staples.length + " cards do a basic job, so the deck score leaves them out",
-                  CS.listWords(d.staples.map(shortName)) + ". A card that does a basic job isn't marked down for not tying in to the plan.",
+                  d.staples.length + " basic-job cards" + CS.DOT + "left out of the deck score",
+                  CS.listWords(d.staples.map(shortName)) + CS.DOT + "not marked down for skipping the plan",
                 ),
               ]),
             );
@@ -6924,7 +6924,7 @@
                   el("span", null, [
                     x.name,
                     // cycle 37: the first reason shows; any others open from it
-                    el("span", { class: "why" }, [fold(x.reasons[0] || "", x.reasons.slice(1).join(". "))]),
+                    el("span", { class: "why" }, [fold(x.reasons[0] || "", x.reasons.slice(1).join("; "))]), // cycle 51: tags, so "; " between reasons
                   ]),
                   el("button", {
                     type: "button",

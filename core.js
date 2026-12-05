@@ -1507,17 +1507,21 @@
     heroic: { g: "A spell that targets your creature (pump or protection)", w: "Pays off spells that target your creatures", b: "Targets your creatures and pays it off", short: "spells that target your creatures" },
   };
 
-  /** "Makes creature tokens; 15 of your cards use them" and the like. */
+  /**
+   * "Makes creature tokens \u00b7 15 cards use it" and the like. Cycle 51 (Nick: "I want the reasoning in the app
+   * to not include many full sentences. Keep it brief."): every reason is a few short tags joined by CS.DOT.
+   */
+  CS.DOT = " \u00b7 ";
   CS.reasonFor = function (label, link) {
     var lab = CS.SYN_LABELS[label];
     var n = link.n;
-    var cards = n === 1 ? "1 of your cards" : n + " of your cards";
-    if (label === "attacks") return "Helps or rewards attacking, like " + cards;
-    if (label === "stax") return "Taxes or slows opponents, like " + cards;
-    if (label === "hug" || label === "oppmill" || label === "theft") return lab.g + ", like " + cards;
-    if (link.g && link.w) return lab.b + "; ties in with " + cards;
-    if (link.g) return lab.g + "; " + cards + (n === 1 ? " uses" : " use") + " that";
-    return lab.w + "; " + cards + (n === 1 ? " feeds" : " feed") + " it";
+    var cards = n === 1 ? "1 card" : n + " cards";
+    if (label === "attacks") return "Helps or rewards attacking" + CS.DOT + n + " more in deck";
+    if (label === "stax") return "Taxes or slows opponents" + CS.DOT + n + " more in deck";
+    if (label === "hug" || label === "oppmill" || label === "theft") return lab.g + CS.DOT + n + " more in deck";
+    if (link.g && link.w) return lab.b + CS.DOT + "ties in with " + cards;
+    if (link.g) return lab.g + CS.DOT + cards + (n === 1 ? " uses" : " use") + " it";
+    return lab.w + CS.DOT + cards + (n === 1 ? " feeds" : " feed") + " it";
   };
 
   /**
@@ -2585,7 +2589,7 @@
         return !!cmdTie;
       });
       if (!cmdTie && /\blieutenant\b|\byou control your commander\b|\byour commander\b|\bcommander creatures you own\b/.test(me.text.replace(/\([^)]*\)/g, "").replace(/\byour commander'?s? (color identity|colors?)\b/g, "").replace(/\bput your commander into your hand from the command zone\b/g, "")))
-        cmdTie = "Better while your commander is out";
+        cmdTie = "Better with your commander out";
       if (cmdTie) raw += CMD_BONUS;
     }
     // tribal: shares a type the deck cares about, or cares about a type the deck has
@@ -2659,12 +2663,12 @@
     var cmd = profile.commander;
     var planJob = CS.planJobFor(me, slim, profile); // cycle 19
     var planHit = CS.planMatch(me, slim, profile); // cycle 34: the plan the player picked
-    if (planHit && planHit.match === 1) reasons.push("For the plan you picked: " + CS.planWord(planHit.kind, profile.route));
-    else if (planHit && planHit.match === -1) reasons.push("Mostly for " + CS.planWord(planHit.kind, profile.route) + ", which you said isn't the plan");
+    if (planHit && planHit.match === 1) reasons.push("Your plan: " + CS.planWord(planHit.kind, profile.route));
+    else if (planHit && planHit.match === -1) reasons.push("Mostly " + CS.planWord(planHit.kind, profile.route) + CS.DOT + "not your plan");
     if (cmd && planJob === "voltron")
-      reasons.push("For the game plan: " + (me.gives.gear ? "suits up " : "pumps ") + CS.frontName(cmd.name).split(",")[0] + " for commander damage");
+      reasons.push((me.gives.gear ? "Suits up " : "Pumps ") + CS.frontName(cmd.name).split(",")[0] + CS.DOT + "commander damage");
     else if (cmd && planJob === "win" && CS.isBigBody(me, slim))
-      reasons.push("For the game plan: a finisher " + CS.frontName(cmd.name).split(",")[0] + " can put into play for free");
+      reasons.push("Finisher" + CS.DOT + CS.frontName(cmd.name).split(",")[0] + " puts it in free");
     if (cmd && cmdHits.length) {
       reasons.push(
         "Works with " +
@@ -2691,15 +2695,15 @@
       rest.push([
         tribal[0],
         tribal[2] === "deck"
-          ? "It's " + (/^[AEIOU]/.test(T) ? "an " : "a ") + T + ", and your deck cares about " + Ts
-          : "Cares about " + Ts + "; your deck has " + profile.typeCount[tribal[1]],
+          ? T + CS.DOT + "deck cares about " + Ts
+          : "Cares about " + Ts + CS.DOT + profile.typeCount[tribal[1]] + " in deck",
       ]);
     }
     if (cmdTie) rest.push([CMD_BONUS + 0.5, cmdTie]);
     if (role)
       rest.push([
         role[0] + 1, // a real gap is worth saying even when it adds little
-        role[1].label + ": your deck has " + role[2] + " (about " + role[3] + " is typical)",
+        role[1].label + CS.DOT + "deck has " + role[2] + ", ~" + role[3] + " typical",
       ]);
     rest.sort(function (a, b) {
       return b[0] - a[0];
@@ -2816,7 +2820,7 @@
         // a creature that removes something when it enters is removal plus a body
         if (/\bcreature\b/.test(types) && /\bwhen ~ enters\b[^.]*\b(destroy|exile|return)\b/.test(text)) v += 0.45;
         v = Math.min(1, v);
-        take(v, v >= 0.85 ? "Cheap, flexible interaction" + (instant ? " at instant speed" : "") : null);
+        take(v, v >= 0.85 ? "Cheap, flexible interaction" + (instant ? CS.DOT + "instant speed" : "") : null);
       }
       if (r.wipes) {
         var w = costTier(cmc, [3, 4, 5]);
@@ -2838,11 +2842,11 @@
       if (r.protection) take(Math.min(1, costTier(cmc, [1, 2, 3]) * 0.8 + (instant ? 0.15 : 0)), null);
       if ((r.removal || r.protection || r.draw) &&
         /\bwithout paying (its|their) mana cost\b|\brather than pay (this spell's|~'s) mana cost\b|\bif you control a commander, you may cast this spell without\b/.test(text))
-        take(1, "Can be cast for free");
+        take(1, "Free to cast");
     }
     var p = CS.popularity(slim);
     var s = 0.55 * p + 0.45 * q + (slim.gameChanger ? 0.12 : 0);
-    if (p >= 0.55) why.push("One of the most played cards in Commander"); // overall rank 100 or better
+    if (p >= 0.55) why.push("Top ~100 most played"); // overall rank about 105 or better (popularity 0.55)
     if (slim.gameChanger) why.push("Game Changer");
     // cycle 19: quality is how good it is at its job, without popularity (for cards too new to be widely played)
     return { score: Math.round(100 * Math.max(0, Math.min(1, s))), reasons: why, quality: Math.round(100 * q) };
@@ -3915,11 +3919,11 @@
     var selfProtect = !!(cmd && cmd.roles && cmd.roles.protection);
     if (protection.length + (selfProtect ? 1 : 0) < 3)
       notes.push(
-        "Only " + protection.length + (protection.length === 1 ? " card protects" : " cards protect") + " the engine" +
-          (cmdEngine ? ", and the commander is part of it" : "") + "; decks that build an engine usually run 3 or more (counterspells, hexproof, phasing).",
+        "Engine protection: " + protection.length + (cmdEngine ? " (commander is in the engine)" : "") +
+          CS.DOT + "engine decks run 3+ (counterspells, hexproof, phasing)",
       );
     if (engine.length < 4)
-      notes.push("Few repeat engines (" + engine.length + "): most of the deck's advantage comes from one-time cards.");
+      notes.push("Few repeat engines: " + engine.length + CS.DOT + "mostly one-time cards");
     var route = profile.route || null;
     // cycle 25 (outcome check: 952 of 1,497 decks got a drain finisher, most from one ping card such as Impact
     // Tremors in an artifacts deck): a small repeat drain or ping closes games only when the deck is built to
@@ -3969,9 +3973,9 @@
       var suit = route.gear + " Equipment and Auras" + (route.heroic ? " and " + route.heroic + " spells that target it" : "");
       // cycle 48: a deck carried by pump spells says so first
       if (route.suit === "pump") suit = route.heroic + " spells that target it" + (route.gear ? " and " + route.gear + " Equipment and Auras" : "");
-      wins.unshift({ name: cmd.name, id: cmd.id, why: route.grows && !route.gear ? "attacking for commander damage (it " + route.grows + ")" : route.gear || route.heroic ? "attacking for commander damage, " + (route.suit === "pump" ? "pumped by " : "suited up by ") + suit : "attacking for commander damage", commander: true });
+      wins.unshift({ name: cmd.name, id: cmd.id, why: route.grows && !route.gear ? "commander damage, it " + route.grows : route.gear || route.heroic ? "commander damage, " + (route.suit === "pump" ? "pumped by " : "suited up by ") + suit : "commander damage", commander: true });
     } else if (route && route.grows && cmd) {
-      wins.unshift({ name: route.grower || cmd.name, id: cmd.id, why: "attacking for commander damage (it " + route.grows + ")", commander: true });
+      wins.unshift({ name: route.grower || cmd.name, id: cmd.id, why: "commander damage, it " + route.grows, commander: true });
     }
     return {
       engine: engine,
@@ -4008,29 +4012,32 @@
         return CS.planWord(k, g.route, true); // cycle 48
       };
       var pw = g.route.power;
-      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (g.route.also && g.route.also.length ? ", with " + g.route.also.map(rw).join(" and ") : "");
+      // cycle 51: tags, no closing period
+      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (g.route.also && g.route.also.length ? CS.DOT + "also " + g.route.also.map(rw).join(", ") : "");
       // cycle 34: when the player's answer differs from the app's read, say what the app read
-      if (g.route.read && g.route.read.length) plan += " (I read it as " + CS.listWords(g.route.read.map(function (k) {
+      if (g.route.read && g.route.read.length) plan += CS.DOT + "my read: " + CS.listWords(g.route.read.map(function (k) {
         return CS.planWord(k, g.route);
-      })) + ")";
-      else if (g.route.steer) plan += " (I couldn't read a plan)";
-      if (g.route.kind === "combo" && pw) plan += " (" + pw.tutors + " tutors, " + pw.fast + " fast mana, " + pw.free + " free spells, average mana value " + pw.avg + ")";
-      lines.push(plan + ".");
+      }));
+      else if (g.route.steer) plan += CS.DOT + "no plan read";
+      if (g.route.kind === "combo" && pw) plan += CS.DOT + pw.tutors + " tutors, " + pw.fast + " fast mana, " + pw.free + " free spells, average mana value " + pw.avg;
+      lines.push(plan);
     }
     var parts = [];
     ["cards", "mana", "creatures", "removal"].forEach(function (k) {
       if ((g.kinds[k] || []).length) parts.push(KIND_WORDS[k] + " (" + two(g.kinds[k]) + ")");
     });
-    var eng = "Engine: " + g.engineCount + (g.engineCount === 1 ? " card keeps" : " cards keep") + " making " +
-      (parts.length ? parts.join(", ") : "an advantage");
-    if (g.kinds.doubling.length) eng += "; " + g.kinds.doubling.length + " double what other cards do (" + two(g.kinds.doubling) + ")";
+    var eng = "Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards") + (parts.length ? CS.DOT + "making " + parts.join(", ") : "");
+    if (g.kinds.doubling.length) eng += CS.DOT + g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " doubler (" : " doublers (") + two(g.kinds.doubling) + ")";
     // cycle 19: cards that make the commander's own ability go (Exploration for Zimone)
-    if (g.kinds.fuel && g.kinds.fuel.length) eng += "; " + g.kinds.fuel.length + " feed the commander (" + two(g.kinds.fuel) + ")";
-    lines.push(eng + ".");
-    lines.push("Protection: " + g.protection.length + (g.protection.length ? " (" + g.protection.slice(0, 3).map(short).join(", ") + (g.protection.length > 3 ? " and others" : "") + ")" : "") + ".");
-    lines.push("Tutors to find the pieces: " + g.tutors.length + (g.tutors.length ? " (" + g.tutors.slice(0, 3).map(short).join(", ") + (g.tutors.length > 3 ? " and others" : "") + ")" : "") + ".");
-    lines.push("Mana: " + g.ramp + " sources" + (g.ramp >= 18 && g.bigMana !== false ? ", built to make a lot of mana" : g.kinds.mana.length >= 3 ? ", plus " + g.kinds.mana.length + " mana engines" : "") +
-      ". Interaction: " + g.removal + " removal, " + g.wipes + " board wipes.");
+    if (g.kinds.fuel && g.kinds.fuel.length) eng += CS.DOT + g.kinds.fuel.length + " feed the commander (" + two(g.kinds.fuel) + ")";
+    lines.push(eng);
+    var some = function (list) {
+      return list.length ? " (" + list.slice(0, 3).map(short).join(", ") + (list.length > 3 ? " +" + (list.length - 3) + " more" : "") + ")" : "";
+    };
+    lines.push("Protection: " + g.protection.length + some(g.protection));
+    lines.push("Tutors: " + g.tutors.length + some(g.tutors));
+    lines.push("Mana: " + g.ramp + " sources" + (g.ramp >= 18 && g.bigMana !== false ? CS.DOT + "built for big mana" : g.kinds.mana.length >= 3 ? CS.DOT + g.kinds.mana.length + " mana engines" : "") +
+      CS.DOT + "removal " + g.removal + CS.DOT + "wipes " + g.wipes);
     var main = g.wins.filter(function (x) {
       return !x.backup;
     });
@@ -4041,12 +4048,12 @@
       return short(x.name) + " (" + x.why + ")";
     });
     // cycle 44 (tester run: Avenger and Craterhoof hidden): say when there are more finishers than the three named
-    if (main.length > 3) w.push("and " + (main.length - 3) + " more");
+    if (main.length > 3) w.push("+" + (main.length - 3) + " more");
     // cycle 25: a lone ping or drain outside a drain plan is a backup finisher
-    if (backup.length && main.length < 3) w.push("backup " + two(backup.map(function (x) { return x.name; })) + (backup.length > 2 ? " and " + (backup.length - 2) + " more" : ""));
-    var comboWords = combos === 1 ? "the 1 combo in the deck" : "one of " + combos + " combos in the deck";
-    var win = "Wins with: " + (w.length ? w.join(", ") + (combos ? ", or " + comboWords : "") : combos ? comboWords : "no clear finisher found, so combat or the engine's advantage");
-    lines.push(win + ".");
+    if (backup.length && main.length < 3) w.push("backup " + two(backup.map(function (x) { return x.name; })) + (backup.length > 2 ? " +" + (backup.length - 2) + " more" : ""));
+    var comboWords = combos === 1 ? "the 1 combo" : "1 of " + combos + " combos";
+    var win = "Wins with: " + (w.length ? w.join(CS.DOT) + (combos ? CS.DOT + "or " + comboWords : "") : combos ? comboWords : "no clear finisher" + CS.DOT + "combat or engine value");
+    lines.push(win);
     return lines;
   };
 
@@ -4065,7 +4072,7 @@
 
   /** Cycle 33: the deck's score as one plain line for the top of the Your deck panel. */
   CS.deckScoreLine = function (score) {
-    return "Deck score " + score + "/100: how well your cards work together, and how strong they are. That's " + CS.deckFitWords(score) + ".";
+    return "Deck score " + score + "/100" + CS.DOT + "tie-in and strength" + CS.DOT + CS.deckFitWords(score);
   };
 
   /**
@@ -4092,7 +4099,7 @@
     var where = score > b.high ? "above most popular decks" : score >= b.low ? "about the same as most popular decks" : "below most popular decks";
     var lines = [{
       text: "Deck score " + score + "/100 \u00b7 " + where,
-      why: "How well your cards work together, and how strong they are. Most well-liked decks score " + b.low + "-" + b.high + ".",
+      why: "Tie-in and card strength" + CS.DOT + "well-liked decks: " + b.low + "-" + b.high,
     }];
     if (plan) lines.push({ text: plan, why: null });
     var more = [], fewer = [], typical = [];
@@ -4106,11 +4113,11 @@
       if (a.word !== "about right") typical.push(tgt + " " + name);
     });
     var roles = [];
-    if (fewer.length) roles.push("Short on: " + fewer.join(", ") + ".");
-    if (more.length) roles.push("Plenty of: " + more.join(", ") + ".");
+    if (fewer.length) roles.push("Short on: " + fewer.join(", "));
+    if (more.length) roles.push("Plenty of: " + more.join(", "));
     lines.push(roles.length
-      ? { text: roles.join(" "), why: (targets ? "Decks with this commander run about " : "Most decks run about ") + CS.listWords(typical) + "." }
-      : { text: "Roles: all about what most decks run.", why: "Ramp, card draw, removal, board wipes, tutors and protection." });
+      ? { text: roles.join(CS.DOT), why: (targets ? "This commander's decks: ~" : "Most decks: ~") + typical.join(", ~") }
+      : { text: "Roles: all typical", why: "Ramp, card draw, removal, board wipes, tutors, protection" });
     var tail = [];
     if (combos) tail.push("Combos: " + combos.inDeck + " in the deck, " + combos.oneAway + " cards would finish one");
     if (typeof cuts === "number") tail.push(cuts ? cuts + (cuts === 1 ? " cut idea" : " cut ideas") : "no clear cuts");
@@ -4436,7 +4443,7 @@
   CS.isNewCard = isNewCard;
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
-  CS.CUT_NOTE_RE = /^Game Changer: the deck has \d+ \((any|bracket 4 even)|^Few decks with this commander run it|^Only \d+% of this commander/;
+  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Rare with this commander|^Only in \d+% of this commander/; // cycle 51 wording
   CS.cutCandidates = function (profile, syn, slims, opts) {
     var W = CS.CUT_WEIGHTS;
     var o = opts || {};
@@ -4567,8 +4574,8 @@
         // earns its tapped entry
         if (li.utility && li.tapped === "always" && fit >= 60) q = Math.min(1, q + 0.15);
         keepBase = { q: Math.max(0, Math.min(1, q)) };
-        if (li.tapped === "always" && !(feeds && fit >= 40) && !(li.utility && fit >= 60) && !li.selfFetch /* cycle 45 */) reasons.push(li.utility ? "Enters tapped every time (it does have another use)" : "Enters tapped every time");
-        if (!li.any && !produced && colorCount >= 2 && !li.utility && !widely) reasons.push("Makes only colorless mana in a " + colorCount + "-color deck");
+        if (li.tapped === "always" && !(feeds && fit >= 40) && !(li.utility && fit >= 60) && !li.selfFetch /* cycle 45 */) reasons.push(li.utility ? "Always enters tapped" + CS.DOT + "has another use" : "Always enters tapped");
+        if (!li.any && !produced && colorCount >= 2 && !li.utility && !widely) reasons.push("Colorless mana only" + CS.DOT + colorCount + "-color deck");
       } else if (mdfc) {
         keepBase = { q: 0.7 };
       }
@@ -4629,45 +4636,41 @@
       var staple = roles.length > 0 && str >= 70;
       // cycle 44 (tester run: 23 Game Changers in a cEDH list): only at 4 does one cut bring the deck to bracket 3
       var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (gc && gcCount === 4 && planJob !== "engine" && planJob !== "win" ? 0.1 : 0); // cycle 45: not an engine piece
-      if (offPlan) reasons.push("Mostly for " + CS.planWord(planHit.kind, profile.route) + ", which you said isn't the plan");
+      if (offPlan) reasons.push("Mostly " + CS.planWord(planHit.kind, profile.route) + CS.DOT + "not your plan");
       // cycle 43 (agent "sweep": Exsanguinate, Overrun, Approach of the Second Sun offered as cuts): a finisher ties in
       // to little by nature, so that isn't a reason to cut it
       if (!c.land && fit < 40 && !roles.length && !payload && planJob === "win") {
         // no reason
       } else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
-        reasons.push("Suits up your commander, though it ties in to little else here (tie-in " + fit + " of 100)");
+        reasons.push("Suits up your commander only" + CS.DOT + "tie-in " + fit);
       else if (!c.land && fit < 40 && !roles.length && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
-          (tiesToCommander(c) ? "Works with your commander but little else here" : "Works with almost nothing else in this deck") +
-            " (tie-in " + fit + " of 100)",
+          (tiesToCommander(c) ? "Works with your commander only" : "Ties in to little here") + CS.DOT + "tie-in " + fit,
         );
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
-        if (inc > 0) reasons.push("Only " + Math.round(inc * 100) + "% of this commander's EDHREC decks run it");
-        else note = "Few decks with this commander run it (it isn't on the commander's EDHREC page)";
+        if (inc > 0) reasons.push("Only in " + Math.round(inc * 100) + "% of this commander's decks");
+        else note = "Rare with this commander" + CS.DOT + "not on its EDHREC page";
       }
       // cycle 19: not for a finisher or a piece that suits up the commander (its job is the plan, not the role)
       // (nor for an engine piece that ties in at or above the deck's average: Electro for Elsha)
       var landDrops = landsPlan && roles.indexOf("ramp") !== -1 &&
         /\bplay (an|up to (two|three)|two|three|any number of) additional lands?\b|\bplay lands from (your graveyard|the top of your library)\b|\bplay lands from among\b/.test(String(c.text || "")); // cycle 44
       if (!c.land && roles.length && !payload && !landDrops && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60) - 10) && !kin) { // cycle 45: - 10
-        if (isNew && CS.strength(slim, c).quality < 45) reasons.push("There are cheaper or better cards for its job (it's new, so few decks run it yet)");
-        else if (!isNew && str < 30) reasons.push("There are stronger cards for its job (strength " + str + " of 100)");
+        if (isNew && CS.strength(slim, c).quality < 45) reasons.push("Better options for its job" + CS.DOT + "new, so little play data");
+        else if (!isNew && str < 30) reasons.push("Weak for its job" + CS.DOT + "strength " + str);
       }
       if (surplusRole && surplus > 0)
         reasons.push(
-          "More " + roleInfo[surplusRole].label.toLowerCase() + " than the deck needs: " + roleCount[surplusRole] +
-            " cards, " + (profile.roleTargets ? "decks with this commander" : "most decks") + " run about " + CS.roleTarget(profile, surplusRole),
+          "Surplus " + roleInfo[surplusRole].label.toLowerCase() + CS.DOT + roleCount[surplusRole] + " vs ~" + CS.roleTarget(profile, surplusRole) +
+            (profile.roleTargets ? " for this commander" : " typical"),
         );
-      if (offCurve) reasons.push("Costs " + cmc + " and isn't part of the deck's plan");
+      if (offCurve) reasons.push("Costs " + cmc + CS.DOT + "off-plan");
       if (gc && !(gcCount === 4 && (planJob === "engine" || planJob === "win"))) // cycle 45 (Edgar: Bolas's Citadel)
         reasons.push(
-          gcCount === 4
-            ? "Game Changer: the deck has 4 (over 3 means bracket 4)"
-            : gcCount > 4
-              ? "Game Changer: the deck has " + gcCount + " (bracket 4 even without this one)" // cycle 44: a note, not a reason
-              : "Game Changer: the deck has " + gcCount + " (any means bracket 3 or higher)",
+          "Game Changer" + CS.DOT + "deck has " + gcCount + CS.DOT +
+            (gcCount === 4 ? "over 3 is bracket 4" : gcCount > 4 ? "bracket 4 anyway" /* cycle 44: a note, not a reason */ : "any is bracket 3+"),
         );
       if (note) reasons.push(note);
       out.push({
@@ -4842,7 +4845,7 @@
     CS.applyCastSide(me, profile.cards);
     myRoles = Object.keys(me.roles);
     var myJob = CS.planJobFor(me, added, profile);
-    var jobWords = { win: "a finisher", voltron: me.gives.gear ? "suits up your commander" : "pumps your commander", fuel: "feeds your commander" };
+    var jobWords = { win: "finisher", voltron: me.gives.gear ? "suits up your commander" : "pumps your commander", fuel: "feeds your commander" };
     var myLabels = Object.keys(me.gives).concat(Object.keys(me.wants));
     var myStr = CS.strength(added, me).score;
     var myTie = CS.fitScore(added, profile).score; // cycle 19
@@ -4889,10 +4892,10 @@
       var makes = myColors && col && (myColors.any || myColors.colors[col]);
       var cut = 0.45 + 0.6 * over + (makes ? 0.08 : 0) + (left === 1 ? -0.1 : 0);
       var why = over > 0.05 && left >= 2
-        ? "a basic " + CS.frontName(n).replace(/^Snow-Covered /, "") + ": you have " + left + ", more than its color's share of your spells"
+        ? "a basic " + CS.frontName(n).replace(/^Snow-Covered /, "") + CS.DOT + left + " in deck, over its color's share"
         : makes
-          ? "a basic of a color " + added.name + " also makes"
-          : "a basic land, for a land";
+          ? "a basic" + CS.DOT + added.name + " makes its color too"
+          : "a basic, for a land";
       list.push({ name: b.name, id: null, land: true, basic: true, cut: cut, why: why, roles: [], reasons: [] });
     });
     (cands || []).forEach(function (y) {
@@ -4924,13 +4927,13 @@
         else if (short) pair += 0.2; // the deck needed this land; a spell makes room
         else return; // like for like: a land for a land
         if (x.land && !x.basic && !why)
-          why = (y.reasons && y.reasons[0] ? y.reasons[0].charAt(0).toLowerCase() + y.reasons[0].slice(1) : "one of your weaker lands for this deck");
+          why = (y.reasons && y.reasons[0] ? y.reasons[0].charAt(0).toLowerCase() + y.reasons[0].slice(1) : "a weaker land here");
       } else {
         if (x.land) {
           if (spare >= 2 && me.roles.ramp) {
-            why = why || "a land: with " + lands.count + " lands and more ramp coming, the deck can spare one";
+            why = why || "a land" + CS.DOT + lands.count + " lands plus ramp, so one can go";
           } else if (spare >= 3) {
-            why = why || "a land: " + lands.count + " lands, about " + lands.target + " fits this curve and ramp";
+            why = why || "a land" + CS.DOT + lands.count + " lands, ~" + lands.target + " fits the curve and ramp";
             pair -= 0.2;
           } else return; // like for like: don't cut a land for a spell
         }
@@ -4943,7 +4946,7 @@
           if (!sameRole && !samePlan && (y.planJob === "engine" || (typeof y.tie === "number" && y.tie >= 75))) return; // cycle 45
           if (samePlan && !sameRole) {
             pair += 0.15;
-            why = "does the same job in your game plan (" + jobWords[myJob] + ")" + (myStr >= (y.strength || 0) + 10 ? ", and " + added.name + " is stronger" : "");
+            why = "same plan job (" + jobWords[myJob] + ")" + (myStr >= (y.strength || 0) + 10 ? CS.DOT + added.name + " is stronger" : "");
           }
           var cheaper = cmc != null && y.cmc != null && cmc < y.cmc;
           var stronger = myStr >= (y.strength || 0) + 10;
@@ -4959,9 +4962,9 @@
           if (sameRole && (!keeper || better)) {
             pair += 0.2;
             if (cheaper || stronger) pair += 0.15;
-            why = "does the same job (" + roleLabel[sameRole] + ")" +
-              (keeper && stronger ? ", and " + added.name + " is stronger" : keeper && fitsBetter && !cheaper ? ", and " + added.name + " fits this deck better" :
-                cheaper ? ", and " + added.name + " costs less" : stronger ? ", and " + added.name + " is stronger" : ", and works less well with this deck");
+            why = "same job (" + roleLabel[sameRole] + ")" + CS.DOT +
+              (keeper && stronger ? added.name + " is stronger" : keeper && fitsBetter && !cheaper ? added.name + " fits better" :
+                cheaper ? added.name + " costs less" : stronger ? added.name + " is stronger" : "ties in less here");
           }
           var sameTheme = myLabels.some(function (l) {
             return (y.gives && y.gives[l]) || (y.wants && y.wants[l]);
@@ -4975,7 +4978,7 @@
         return !CS.CUT_NOTE_RE.test(r);
       })[0];
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
-        typeof y.tie === "number" ? "one of the weaker cards in the deck (tie-in " + y.tie + " of 100)" : "one of the weaker cards in the deck";
+        typeof y.tie === "number" ? "weaker here" + CS.DOT + "tie-in " + y.tie : "one of the weaker cards";
       out.push({ name: x.name, id: x.id, why: why, pair: pair });
     });
     out.sort(function (a, b) {
@@ -5910,7 +5913,7 @@
         name: x.name,
         kind: "weak",
         deep: deep,
-        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [deep ? "Your deck is over 100, and this is the next weakest card (tie-in " + x.tie + ", strength " + x.strength + ")" : "Tie-in " + x.tie + " and strength " + x.strength + ": among the lowest in the deck"].concat(x.reasons || []), // cycle 45: a note isn't the reason
+        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + "tie-in " + x.tie + ", strength " + x.strength].concat(x.reasons || []), // cycle 45: a note isn't the reason
         stays: CS.whyStay(x),
         x: x,
       });
@@ -5937,9 +5940,9 @@
   CS.whyStay = function (x) {
     var out = [];
     if (!x) return out;
-    if (x.planJob === "win") out.push("One of the deck's finishers");
-    else if (x.planJob === "voltron") out.push("Suits up or pumps your commander for commander damage"); // cycle 48
-    else if (x.planJob === "fuel") out.push("Feeds what your commander wants");
+    if (x.planJob === "win") out.push("Finisher");
+    else if (x.planJob === "voltron") out.push("Suits up or pumps your commander"); // cycle 48
+    else if (x.planJob === "fuel") out.push("Feeds your commander");
     if (x.engine && x.planJob !== "fuel") out.push("Works with your commander");
     if (x.roles && x.roles.length) {
       var words = x.roles.map(function (r) {
@@ -5948,12 +5951,12 @@
         })[0];
         return found ? found.label.toLowerCase() : r;
       });
-      out.push("Fills a role: " + words.join(", "));
+      out.push("Role: " + words.join(", "));
     }
-    if (typeof x.tie === "number" && x.tie >= 50) out.push("Ties in to the deck (tie-in " + x.tie + ")");
-    if (typeof x.strength === "number" && x.strength >= 60) out.push("A strong card (strength " + x.strength + ")");
+    if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
+    if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
     if (typeof x.inc === "number" && x.inc >= 0.25)
-      out.push("In " + Math.round(x.inc * 100) + "% of this commander's decks on EDHREC");
+      out.push("In " + Math.round(x.inc * 100) + "% of this commander's decks");
     return out.slice(0, 3);
   };
 
