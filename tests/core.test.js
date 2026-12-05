@@ -4731,3 +4731,43 @@ test("cycle 48: a commander that pays off spells targeting it by name wants pump
   const zadaDeck = [zada].concat(c48many("Zap", 12, "Instant", "Target creature you control gets +2/+0 and gains haste until end of turn."), c48many("Goblin", 20, "Creature \u2014 Goblin", "Haste"));
   assert.ok(!c48plan(zadaDeck, zada.name).plan.includes("voltron"), c48plan(zadaDeck, zada.name).plan.join("+"));
 });
+
+// ---------------------------------------------------------------- cycle 49: the terminology audit
+test("cycle 49: aristocrats needs both sides, sacrifice outlets and death payoffs (Playgroup's definition)", () => {
+  const cmd = c48("Test Baron", "Legendary Creature \u2014 Human Noble", "Vigilance", { power: 2, toughness: 2 });
+  const outlets = c48many("Altar", 8, "Artifact", "Sacrifice a creature: Add {C}.");
+  const pays = (n) => c48many("Mourner", n, "Creature \u2014 Human Cleric", "Whenever another creature you control dies, each opponent loses 1 life and you gain 1 life.");
+  const fodder = c48many("Peasant", 10, "Creature \u2014 Human Peasant", "When this creature dies, create a 1/1 white Spirit creature token with flying.");
+  const full = c48plan([cmd].concat(outlets, pays(8), fodder), cmd.name);
+  assert.ok(full.plan.includes("aristocrats"), full.plan.join("+") + " " + JSON.stringify(full.r.scores));
+  const thin = c48plan([cmd].concat(outlets, pays(2), fodder), cmd.name);
+  assert.ok(!thin.plan.includes("aristocrats"), thin.plan.join("+"));
+  assert.match(CS.ROUTE_WORDS.aristocrats, /sacrificing creatures for death-trigger payoffs/);
+});
+
+test("cycle 49: life gain is a plan only with cards that pay it off", () => {
+  const cmd = c48("Test Abbess", "Legendary Creature \u2014 Human Cleric", "Vigilance", { power: 2, toughness: 2 });
+  const linkers = c48many("Lifelinker", 14, "Creature \u2014 Human Cleric", "Lifelink");
+  const pays = c48many("Celebrant", 6, "Creature \u2014 Human Cleric", "Whenever you gain life, each opponent loses 1 life.");
+  const without = c48plan([cmd].concat(linkers, pays.slice(0, 1)), cmd.name);
+  assert.ok(!without.plan.includes("lifegain"), without.plan.join("+"));
+  const withPay = c48plan([cmd].concat(linkers, pays), cmd.name);
+  assert.ok(withPay.plan.includes("lifegain"), withPay.plan.join("+") + " " + JSON.stringify(withPay.r.scores));
+});
+
+test("cycle 49: going wide takes 8+ cards that make creatures or tokens, unless the commander makes or wants them", () => {
+  const cmd = c48("Test Reeve", "Legendary Creature \u2014 Human Advisor", "Vigilance", { power: 2, toughness: 2 });
+  const makers = (n) => c48many("Muster", n, "Sorcery", "Create two 1/1 white Soldier creature tokens.");
+  const anthems = c48many("Banner", 4, "Enchantment", "Creatures you control get +1/+1.");
+  const few = c48plan([cmd].concat(makers(5), anthems, c48many("Guard", 12, "Creature \u2014 Human Soldier", "Vigilance")), cmd.name);
+  assert.ok(!few.plan.includes("go-wide"), few.plan.join("+"));
+  const many = c48plan([cmd].concat(makers(12), anthems, c48many("Guard", 12, "Creature \u2014 Human Soldier", "Vigilance")), cmd.name);
+  assert.ok(many.plan.includes("go-wide"), many.plan.join("+") + " " + JSON.stringify(many.r.scores));
+});
+
+test("cycle 49: plan names say what the community means by them", () => {
+  assert.match(CS.ROUTE_WORDS.blink, /^blink \(exiling and returning creatures to reuse their enter effects\)$/);
+  assert.ok(!/big mana/.test(CS.ROUTE_WORDS.big), "the big plan measures big creatures, not ramp");
+  assert.ok(!/\bfight/.test(CS.PLAN_WORDS.fights), "fight is a card mechanic (Prey Upon); goaded creatures attack");
+  assert.match(CS.ROUTE_WORDS["go-wide"], /many small creatures and tokens for one big attack/);
+});

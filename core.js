@@ -3263,11 +3263,11 @@
     combats: [["combats"], []], // cycle 43 (37)
   };
   CS.ROUTE_WORDS = {
-    voltron: "commander damage (one creature as the threat)", lands: "lands and landfall", aristocrats: "aristocrats (sacrifice and death triggers)",
-    "go-wide": "going wide with tokens and creatures", spells: "spells (instants and sorceries)", counters: "+1/+1 counters", artifacts: "artifacts",
-    enchantments: "enchantments", graveyard: "the graveyard", blink: "blink (enter-the-battlefield triggers)", lifegain: "life gain", drain: "draining and burning opponents",
+    voltron: "commander damage (one creature as the threat)", lands: "lands and landfall", aristocrats: "aristocrats (sacrificing creatures for death-trigger payoffs)",
+    "go-wide": "going wide (many small creatures and tokens for one big attack)", spells: "spells (instants and sorceries)", counters: "+1/+1 counters", artifacts: "artifacts",
+    enchantments: "enchantments", graveyard: "the graveyard", blink: "blink (exiling and returning creatures to reuse their enter effects)", lifegain: "life gain and cards that pay it off", drain: "draining and burning opponents",
     mill: "milling opponents", poison: "poison (infect, toxic and proliferate)", legends: "legendary cards (legends matter)", theft: "playing opponents' cards", superfriends: "planeswalkers", stax: "stax (taxing and locking opponents)", pillowfort: "pillow fort (keeping attackers away)",
-    "group-hug": "group hug", wheels: "wheels and punishing draws", dungeon: "dungeons and the initiative", aggro: "attacking", kindred: "a creature type", big: "big creatures and big mana",
+    "group-hug": "group hug", wheels: "wheels and punishing draws", dungeon: "dungeons and the initiative", aggro: "attacking", kindred: "a creature type", big: "big creatures (6+ mana, or cheated into play)",
     combo: "fast combo (the cEDH shape)",
     goad: "goad (making opponents' creatures attack each other)", combats: "extra combats", fights: "letting opponents knock each other out",
     pump: "pumping your team (anthems, lords and counters)",
@@ -3332,6 +3332,30 @@
       return c.gives.blink && !(c.typeOnly && c.typeOnly.blink);
     }));
     if (blinkers < 4 && !cmd.gives.blink) score.blink = Math.min(score.blink, 3 * blinkers);
+    // cycle 49 (the terminology audit, Nick: "make sure things are accurately defined"): a plan with two sides needs
+    // both, as Playgroup defines it, unless the commander is that side; below the floors, 1,047 Archidekt decks'
+    // owners agreed with the name 10-33% of the time. Aristocrats is "sacrificing creatures to trigger drains": 6+
+    // cards that make creatures die and 5+ that pay off deaths. Lifegain is "turning life gain into cards, counters,
+    // or damage": 3+ payoffs. Going wide is "many small creatures and anthem effects for one big attack": 8+ cards
+    // that make creatures or tokens. Under the floor the plan scores 7 at most, one short of being named.
+    var sideOf = function (fn) {
+      return copiesIn(deck.filter(fn));
+    };
+    var outlets = sideOf(function (c) {
+      return c.gives.deaths && !(c.typeOnly && c.typeOnly.deaths);
+    });
+    var deathPay = sideOf(function (c) {
+      return c.wants.deaths || c.wants.dietrig;
+    });
+    if ((outlets < 6 && !cmd.gives.deaths) || (deathPay < 5 && !cmd.wants.deaths && !cmd.wants.dietrig)) score.aristocrats = Math.min(score.aristocrats, 7);
+    var lifePay = sideOf(function (c) {
+      return c.wants.lifegain;
+    });
+    if (lifePay < 3 && !cmd.wants.lifegain) score.lifegain = Math.min(score.lifegain, 7);
+    var makers = sideOf(function (c) {
+      return c.gives.bodies && !(c.typeOnly && c.typeOnly.bodies);
+    });
+    if (makers < 8 && !cmd.gives.bodies && !cmd.wants.bodies) score["go-wide"] = Math.min(score["go-wide"], 7);
     // kindred: the deck's most common creature type, when the commander shares or names it
     var tc = {};
     deck.forEach(function (c) {
@@ -3561,7 +3585,7 @@
     "go-wide": "going wide", aristocrats: "sacrificing creatures", spells: "instants and sorceries", counters: "+1/+1 counters", artifacts: "artifacts",
     enchantments: "enchantments", lands: "lands and landfall", graveyard: "the graveyard", blink: "blink", lifegain: "life gain", kindred: "a creature type",
     superfriends: "planeswalkers", theft: "opponents' cards", wheels: "wheels", stax: "stax", pillowfort: "pillow fort", "group-hug": "group hug", dungeon: "dungeons",
-    goad: "goad", combats: "extra combats", fights: "letting opponents fight each other", pump: "pumping your team", toughness: "high toughness", exile: "casting from exile", // cycle 43
+    goad: "goad", combats: "extra combats", fights: "letting opponents attack each other", pump: "pumping your team", toughness: "high toughness", exile: "casting from exile", // cycle 43
   };
   CS.PLAN_COMMON = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "lands", "graveyard", "blink"]; // shown as chips; the rest in a list
 
