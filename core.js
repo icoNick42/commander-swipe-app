@@ -2186,7 +2186,8 @@
     if (!isLand && (/\b(instant|sorcery)\b/.test(mainTypes) || (/\baura\b/.test(types) && /\benchant creature\b/.test(text))) &&
       /\btarget creature( you control)? (gets \+|gains?|has|can't be blocked|becomes)|\bput (a|an|one|two|three|x) \+1\/\+1 counters? on target creature\b|\buntap target creature\b|\benchanted creature (gets \+|has|gains?)/.test(bare))
       gives.heroic = true;
-    if (/\bwhenever you cast (a|an) ([a-z]+ )*spells? that targets? (~|a creature|one or more creatures|only ~|a creature you control)\b|(^|\n)heroic\b|\bwhenever ~ becomes the target of a spell( or ability)? you control\b/.test(bare))
+    // cycle 48 (the Voltron sweep): "targets ~," never matched \b after the ~ (Zada, Hedron Grinder; heroic legends)
+    if (/\bwhenever you cast (a|an) ([a-z]+ )*spells? that targets? (~|a creature|one or more creatures|only ~|a creature you control)(?![a-z])|(^|\n)heroic\b|\bwhenever ~ becomes the target of a spell( or ability)? you control\b/.test(bare))
       wants.heroic = true;
     // cycle 12: a creature with a {T} ability (a mana Elf) taps itself, which
     // "whenever ... becomes tapped" commanders (Dionus) pay off
@@ -2484,7 +2485,8 @@
     var cmdCard = CS.teamOf(cards); // cycle 43: two commanders read as one team
     // cycle 23 (Shroofus: the pump spells were its top cut ideas): when the deck wins by suiting up the
     // commander, spells that target it and gear feed the commander itself
-    if (route && route.kind === "voltron" && cmdCard) {
+    // cycle 48: not when the commander grows itself (Animar, Korvold, Zimone): that's no suit-up plan
+    if (route && route.kind === "voltron" && route.suit !== "self" && cmdCard) {
       (cmdCard.parts || [cmdCard]).concat(cmdCard.parts ? [cmdCard] : []).forEach(function (c) {
         c.wants.heroic = true;
         c.wants.gear = true;
@@ -2657,10 +2659,10 @@
     var cmd = profile.commander;
     var planJob = CS.planJobFor(me, slim, profile); // cycle 19
     var planHit = CS.planMatch(me, slim, profile); // cycle 34: the plan the player picked
-    if (planHit && planHit.match === 1) reasons.push("For the plan you picked: " + CS.PLAN_WORDS[planHit.kind]);
-    else if (planHit && planHit.match === -1) reasons.push("Mostly for " + CS.PLAN_WORDS[planHit.kind] + ", which you said isn't the plan");
+    if (planHit && planHit.match === 1) reasons.push("For the plan you picked: " + CS.planWord(planHit.kind, profile.route));
+    else if (planHit && planHit.match === -1) reasons.push("Mostly for " + CS.planWord(planHit.kind, profile.route) + ", which you said isn't the plan");
     if (cmd && planJob === "voltron")
-      reasons.push("For the game plan: suits up " + CS.frontName(cmd.name).split(",")[0] + " for commander damage");
+      reasons.push("For the game plan: " + (me.gives.gear ? "suits up " : "pumps ") + CS.frontName(cmd.name).split(",")[0] + " for commander damage");
     else if (cmd && planJob === "win" && CS.isBigBody(me, slim))
       reasons.push("For the game plan: a finisher " + CS.frontName(cmd.name).split(",")[0] + " can put into play for free");
     if (cmd && cmdHits.length) {
@@ -3143,9 +3145,16 @@
   var VOLTRON_CREATURE_CAP = 28; // cycle 32: tagged voltron decks run 3-27 other creatures, mostly under 25
   // Equipment and Auras (gear), the gear that makes its wearer hit harder or get through (not Greaves,
   // Skullclamp, Blade of Selves), and spells that target your creature (heroic). Cycle 34: its own function.
+  // cycle 48 (the Voltron sweep: Killian, Eriette, Nelly Borca and Queen Marchesa read Voltron through the Impetus
+  // Auras and Bloodthirsty Blade): gear that goads or holds back the creature wearing it goes on opponents'
+  // creatures, so it never suits up one of yours
+  function forOpponents(c) {
+    var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
+    return /\bis goaded\b|\battacks each combat if able\b|\bcan't attack you\b|\benchant creature (an opponent controls|you don't control)\b/.test(gt);
+  }
   function isThreatGear(c) {
     var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
-    return !!c.gives.gear && /\b(gets|get) \+\d+\/\+\d+|\+1\/\+1 counters?\b|\bdouble strike\b|\badditional combat\b|\bcan't be blocked\b|\bhas flying\b|\btrample\b|\bdeals combat damage to a player\b/.test(gt) &&
+    return !!c.gives.gear && !forOpponents(c) && /\b(gets|get) \+\d+\/\+\d+|\+1\/\+1 counters?\b|\bdouble strike\b|\badditional combat\b|\bcan't be blocked\b|\bhas flying\b|\btrample\b|\bdeals combat damage to a player\b/.test(gt) &&
       !/\bwhenever equipped creature dies\b|\bmyriad\b/.test(gt);
   }
   function suitCounts(cards) {
@@ -3153,6 +3162,7 @@
     (cards || []).forEach(function (c) {
       if (c.commander || c.land) return;
       if (c.gives.gear) {
+        if (forOpponents(c)) return; // cycle 48
         gear++;
         if (isThreatGear(c)) threatGear++;
       } else if (c.gives.heroic) heroic++;
@@ -3174,7 +3184,10 @@
     // many"): when the commander is that type, pumping it is the plan
     var typeHit = /\bwhenever (a|an|another) ([a-z]+) you control deals combat damage to (a player|an opponent)\b/.exec(bare);
     var selfHit = !!(typeHit && typeHit[2] !== "creature" && (cmd.subtypes || {})[typeHit[2]]);
-    var threat = selfHit || cmd.wants.gear || cmd.wants.keywords || cmd.wants.heroic ||
+    // cycle 48: Zada copies a spell aimed at it onto every other creature, so its pump spells are the team's (the
+    // one commander with that payoff; it read as Voltron once the ~ fix let its heroic payoff read)
+    var spreads = /\bcopy that spell for each other creature\b/.test(bare);
+    var threat = selfHit || cmd.wants.gear || cmd.wants.keywords || (cmd.wants.heroic && !spreads) ||
       /\bwhenever ~ deals (combat )?damage to (a player|an opponent|one or more players)\b/.test(bare);
     // cycle 32 (Archidekt: Satoru, Morska, Jin, Ezio decks with 28+ creatures read Voltron; owners tagged their
     // ninjas, clues and assassins, and they win by commander damage 1-34% of the time): a deck with that many
@@ -3184,6 +3197,12 @@
       return !c.commander && !c.land && s && /\bcreature\b/.test(String(s.frontType || s.typeLine || "").toLowerCase().split("//")[0]);
     }).length;
     if (threatGear < 6 && creatures >= VOLTRON_CREATURE_CAP && !selfHit && !cmd.wants.gear && !cmd.wants.heroic) return null; // (6+ damage gear still says Voltron: Eight-and-a-Half-Tails)
+    // cycle 48 (the Voltron sweep: Isshin, Urtet, Satoru and Captain America's hero decks read Voltron through 6+
+    // Equipment spread over 30-50 creatures; their real commander-damage wins are 1-6%, an average deck's 4%): with
+    // that many creatures the gear is the team's, unless the commander has a reason of its own to carry it or keeps
+    // one creature alive (Eight-and-a-Half-Tails: "target permanent you control gains protection")
+    var shields = /\btarget (creature|permanent) you control gains (protection|hexproof|indestructible|shroud)\b/.test(bare);
+    if (creatures >= VOLTRON_CREATURE_CAP && !threat && !shields) return null;
     // cycle 32 (Archidekt tag test: Brago, Gonti, Lathril decks with Swords and protection read Voltron through
     // the commander's combat-damage trigger, a value trigger there): when that trigger is the only sign, the
     // path needs at least 3 pieces of gear that make the wearer hit harder or get through
@@ -3244,7 +3263,7 @@
     combats: [["combats"], []], // cycle 43 (37)
   };
   CS.ROUTE_WORDS = {
-    voltron: "Voltron (one creature suited up for commander damage)", lands: "lands and landfall", aristocrats: "aristocrats (sacrifice and death triggers)",
+    voltron: "commander damage (one creature as the threat)", lands: "lands and landfall", aristocrats: "aristocrats (sacrifice and death triggers)",
     "go-wide": "going wide with tokens and creatures", spells: "spells (instants and sorceries)", counters: "+1/+1 counters", artifacts: "artifacts",
     enchantments: "enchantments", graveyard: "the graveyard", blink: "blink (enter-the-battlefield triggers)", lifegain: "life gain", drain: "draining and burning opponents",
     mill: "milling opponents", poison: "poison (infect, toxic and proliferate)", legends: "legendary cards (legends matter)", theft: "playing opponents' cards", superfriends: "planeswalkers", stax: "stax (taxing and locking opponents)", pillowfort: "pillow fort (keeping attackers away)",
@@ -3499,8 +3518,18 @@
       res.gear = volt.gear;
       res.heroic = volt.heroic;
     }
+    // cycle 48 (Nick's friend, a long-time player: "Voltron" is used much too broadly): how the deck gets to
+    // commander damage. Only "gear" is Voltron (Equipment and Auras stacked on one creature, as EDHREC and
+    // Playgroup define it); "pump" is spells that target it; "self" is a commander that grows itself
+    var suit = suitOf(volt, res.grows, kind === "voltron" || also.indexOf("voltron") !== -1);
+    if (suit) res.suit = suit;
     return res;
   };
+  function suitOf(volt, grows, isPlan) {
+    if (!isPlan) return null;
+    if (volt && volt.gear + volt.heroic >= 6) return volt.gear >= volt.heroic ? "gear" : "pump";
+    return grows ? "self" : volt ? "gear" : null;
+  }
 
   // ---------------------------------------------------------------- plan answers (cycle 34)
 
@@ -3511,10 +3540,24 @@
    * app's read changes nothing; a plan the player adds moves its cards up (recs, keeps), and a plan the player
    * turns down stops protecting cards that only serve it.
    */
+  /**
+   * Cycle 48 (the Voltron sweep): a plan's words with the deck's route in view, so "Voltron" means what long-time
+   * players mean by it (Equipment and Auras stacked on one creature) and other commander-damage plans say what they
+   * are. `long`: the route form ("Plan: ..."); otherwise the short form (the plan check's chips, reasons).
+   */
+  CS.planWord = function (k, route, long) {
+    if (k === "voltron") {
+      var s = route && route.suit;
+      if (long)
+        return s === "gear" ? "Voltron (one creature suited up with Equipment and Auras)" : s === "pump" ? "one creature pumped by spells that target it, for commander damage" : s === "self" ? "a commander that grows itself, for commander damage" : CS.ROUTE_WORDS.voltron;
+      return s === "gear" ? "commander damage (Voltron)" : s === "pump" ? "commander damage (pump spells)" : s === "self" ? "commander damage (it grows itself)" : CS.PLAN_WORDS.voltron;
+    }
+    return (long ? CS.ROUTE_WORDS[k] || CS.PLAN_WORDS[k] : CS.PLAN_WORDS[k] || CS.ROUTE_WORDS[k]) || k;
+  };
   CS.PLAN_WINS = ["aggro", "voltron", "drain", "combo", "big", "mill", "fights", "poison"]; // cycle 45: poison // cycle 43: fights (37)
   CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon", "goad", "combats", "pump", "toughness", "exile", "legends"]; // cycle 45: legends; cycle 43: goad, combats (37), pump, toughness, exile
   CS.PLAN_WORDS = {
-    aggro: "attacking with the team", voltron: "commander damage (Voltron)", drain: "draining the table", combo: "a combo", big: "big creatures", mill: "milling", poison: "poison counters", legends: "legendary cards",
+    aggro: "attacking with the team", voltron: "commander damage", drain: "draining the table", combo: "a combo", big: "big creatures", mill: "milling", poison: "poison counters", legends: "legendary cards",
     "go-wide": "going wide", aristocrats: "sacrificing creatures", spells: "instants and sorceries", counters: "+1/+1 counters", artifacts: "artifacts",
     enchantments: "enchantments", lands: "lands and landfall", graveyard: "the graveyard", blink: "blink", lifegain: "life gain", kindred: "a creature type",
     superfriends: "planeswalkers", theft: "opponents' cards", wheels: "wheels", stax: "stax", pillowfort: "pillow fort", "group-hug": "group hug", dungeon: "dungeons",
@@ -3669,6 +3712,8 @@
         return !!grows;
       });
       if (grows) out.grows = grows;
+      var suit = suitOf(sc, grows, true); // cycle 48
+      if (suit) out.suit = suit;
     }
     return out;
   }
@@ -3761,7 +3806,7 @@
     var g = CS.gameKinds(traits, slim);
     if (g.win.length || (CS.isBigBody(traits, slim) && CS.isCheatPayload(traits, profile))) return "win";
     var cmd = profile.commander;
-    if (profile.route && profile.route.kind === "voltron" && (traits.gives.gear || traits.gives.heroic)) return "voltron";
+    if (profile.route && profile.route.kind === "voltron" && profile.route.suit !== "self" && (traits.gives.gear || traits.gives.heroic)) return "voltron"; // cycle 48: not for a self-grower
     if (cmd && cmd.id !== traits.id && Object.keys(traits.gives).some(function (l) {
       // cycle 20: a card's type counts when the commander pays off that type (Sagas for Tom Bombadil,
       // Auras for Light-Paws); measured on the plan labels, fuel found 42% -> 49%
@@ -3898,7 +3943,9 @@
     }
     if (route && route.kind === "voltron" && cmd) {
       var suit = route.gear + " Equipment and Auras" + (route.heroic ? " and " + route.heroic + " spells that target it" : "");
-      wins.unshift({ name: cmd.name, id: cmd.id, why: route.grows && !route.gear ? "attacking for commander damage (it " + route.grows + ")" : route.gear || route.heroic ? "attacking for commander damage, suited up by " + suit : "attacking for commander damage", commander: true });
+      // cycle 48: a deck carried by pump spells says so first
+      if (route.suit === "pump") suit = route.heroic + " spells that target it" + (route.gear ? " and " + route.gear + " Equipment and Auras" : "");
+      wins.unshift({ name: cmd.name, id: cmd.id, why: route.grows && !route.gear ? "attacking for commander damage (it " + route.grows + ")" : route.gear || route.heroic ? "attacking for commander damage, " + (route.suit === "pump" ? "pumped by " : "suited up by ") + suit : "attacking for commander damage", commander: true });
     } else if (route && route.grows && cmd) {
       wins.unshift({ name: route.grower || cmd.name, id: cmd.id, why: "attacking for commander damage (it " + route.grows + ")", commander: true });
     }
@@ -3934,13 +3981,13 @@
     // cycle 20: the route first
     if (g.route && g.route.kind) {
       var rw = function (k) {
-        return CS.ROUTE_WORDS[k] || k;
+        return CS.planWord(k, g.route, true); // cycle 48
       };
       var pw = g.route.power;
       var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (g.route.also && g.route.also.length ? ", with " + g.route.also.map(rw).join(" and ") : "");
       // cycle 34: when the player's answer differs from the app's read, say what the app read
       if (g.route.read && g.route.read.length) plan += " (I read it as " + CS.listWords(g.route.read.map(function (k) {
-        return CS.PLAN_WORDS[k] || k;
+        return CS.planWord(k, g.route);
       })) + ")";
       else if (g.route.steer) plan += " (I couldn't read a plan)";
       if (g.route.kind === "combo" && pw) plan += " (" + pw.tutors + " tutors, " + pw.fast + " fast mana, " + pw.free + " free spells, average mana value " + pw.avg + ")";
@@ -4055,7 +4102,7 @@
     if (!route || !route.kind) return "";
     var ks = [route.kind].concat(route.also || []);
     var w = function (k) {
-      return CS.PLAN_WORDS[k] || CS.ROUTE_WORDS[k] || k;
+      return CS.planWord(k, route); // cycle 48
     };
     var runs = ks.filter(function (k) {
       return CS.PLAN_WINS.indexOf(k) === -1;
@@ -4558,7 +4605,7 @@
       var staple = roles.length > 0 && str >= 70;
       // cycle 44 (tester run: 23 Game Changers in a cEDH list): only at 4 does one cut bring the deck to bracket 3
       var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (gc && gcCount === 4 && planJob !== "engine" && planJob !== "win" ? 0.1 : 0); // cycle 45: not an engine piece
-      if (offPlan) reasons.push("Mostly for " + CS.PLAN_WORDS[planHit.kind] + ", which you said isn't the plan");
+      if (offPlan) reasons.push("Mostly for " + CS.planWord(planHit.kind, profile.route) + ", which you said isn't the plan");
       // cycle 43 (agent "sweep": Exsanguinate, Overrun, Approach of the Second Sun offered as cuts): a finisher ties in
       // to little by nature, so that isn't a reason to cut it
       if (!c.land && fit < 40 && !roles.length && !payload && planJob === "win") {
@@ -4771,7 +4818,7 @@
     CS.applyCastSide(me, profile.cards);
     myRoles = Object.keys(me.roles);
     var myJob = CS.planJobFor(me, added, profile);
-    var jobWords = { win: "a finisher", voltron: "suits up your commander", fuel: "feeds your commander" };
+    var jobWords = { win: "a finisher", voltron: me.gives.gear ? "suits up your commander" : "pumps your commander", fuel: "feeds your commander" };
     var myLabels = Object.keys(me.gives).concat(Object.keys(me.wants));
     var myStr = CS.strength(added, me).score;
     var myTie = CS.fitScore(added, profile).score; // cycle 19
@@ -5867,7 +5914,7 @@
     var out = [];
     if (!x) return out;
     if (x.planJob === "win") out.push("One of the deck's finishers");
-    else if (x.planJob === "voltron") out.push("Gear for the deck's voltron plan");
+    else if (x.planJob === "voltron") out.push("Suits up or pumps your commander for commander damage"); // cycle 48
     else if (x.planJob === "fuel") out.push("Feeds what your commander wants");
     if (x.engine && x.planJob !== "fuel") out.push("Works with your commander");
     if (x.roles && x.roles.length) {

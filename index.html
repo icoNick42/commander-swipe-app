@@ -2107,7 +2107,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=47"></script>
+    <script src="core.js?v=48"></script>
     <script>
       (function () {
         "use strict";
@@ -4611,7 +4611,7 @@
             return ws.slice(0, -1).join(", ") + " and " + ws[ws.length - 1];
           }
           if (k === "kindred" && r && r.topType) return typePlural(r.topType);
-          return CS.PLAN_WORDS[k] || k;
+          return CS.planWord(k, r); // cycle 48: "Voltron" only for a deck that suits up one creature
         }
 
         /** Cycle 34: the plan check (Nick: "a little questionnaire beforehand to make sure the recs make sense"). */

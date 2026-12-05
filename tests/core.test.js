@@ -4652,3 +4652,82 @@ test("cycle 47 review: a search build never takes over a pasted one-card list's 
   const again = CS.findBuildSource(store, "Zurgo Stormrender", keys1);
   assert.ok(!again || again.id !== thinId, "an empty build is not a one-card paste coming back");
 });
+
+// ---------------------------------------------------------------- cycle 48: the Voltron sweep
+const c48 = (name, type, text, extra) => sc25(name, type, text, 3, extra);
+const c48many = (prefix, n, type, text) => Array.from({ length: n }, (_, i) => c48(prefix + " " + i, type, text));
+const c48plan = (deck, cmdName) => {
+  const prof = CS.deckProfile(deck, cmdName);
+  const r = prof.route || {};
+  return { prof, r, plan: r.kind ? [r.kind].concat(r.also || []) : [] };
+};
+
+test("cycle 48: a commander that grows itself wins by commander damage, but it isn't Voltron and isn't sold gear", () => {
+  const cmd = c48("Karlov of the Ghost Council", "Legendary Creature \u2014 Spirit Advisor", "Whenever you gain life, put two +1/+1 counters on Karlov.", { power: 2, toughness: 2 });
+  const blade = c48("Plain Blade", "Artifact \u2014 Equipment", "Equipped creature gets +2/+2.\nEquip {2}");
+  const deck = [cmd, blade].concat(c48many("Lifelinker", 30, "Creature \u2014 Cleric", "Lifelink\nWhenever this creature attacks, you gain 1 life."), c48many("Shield", 5, "Instant", "Target creature you control gains hexproof and indestructible until end of turn."));
+  const { prof, r, plan } = c48plan(deck, cmd.name);
+  assert.ok(plan.includes("voltron"), JSON.stringify(r.scores));
+  assert.equal(r.suit, "self");
+  assert.equal(CS.planWord("voltron", r), "commander damage (it grows itself)");
+  assert.equal(CS.planWord("voltron", r, true), "a commander that grows itself, for commander damage");
+  assert.ok(!/Voltron/.test(CS.planShort(r)), CS.planShort(r));
+  const syn = CS.deckSynergy(prof, deck);
+  assert.ok(!CS.gamePlanLines(syn.game, 0).some((l) => /Voltron/.test(l)), CS.gamePlanLines(syn.game, 0).join(" | "));
+  assert.ok(!prof.commander.wants.gear, "no suit-up wants for a commander that grows itself");
+  const bt = prof.cards.find((c) => c.name === "Plain Blade");
+  assert.notEqual(CS.planJobFor(bt, blade, prof), "voltron");
+});
+
+test("cycle 48: Voltron is Equipment and Auras on one creature; goad Auras go on opponents' creatures and don't count", () => {
+  const cmd = c48("Test Champion", "Legendary Creature \u2014 Human Warrior", "Whenever Test Champion deals combat damage to a player, draw a card.", { power: 3, toughness: 3 });
+  const team = c48many("Squire", 10, "Creature \u2014 Human", "Vigilance");
+  const suits = c48many("Battle Aura", 8, "Enchantment \u2014 Aura", "Enchant creature\nEnchanted creature gets +2/+2 and has trample.");
+  const goads = c48many("Spite Aura", 8, "Enchantment \u2014 Aura", "Enchant creature\nEnchanted creature gets +2/+2 and is goaded. (It attacks each combat if able and attacks a player other than you if able.)");
+  const a = c48plan([cmd].concat(team, suits), cmd.name);
+  assert.equal(a.r.kind, "voltron");
+  assert.equal(a.r.suit, "gear");
+  assert.equal(CS.planWord("voltron", a.r), "commander damage (Voltron)");
+  assert.match(CS.planWord("voltron", a.r, true), /^Voltron \(one creature suited up with Equipment and Auras\)$/);
+  const b = c48plan([cmd].concat(team, goads), cmd.name);
+  assert.ok(!b.plan.includes("voltron"), b.plan.join("+"));
+});
+
+test("cycle 48: Equipment spread over a big team isn't Voltron unless the commander keeps one creature alive", () => {
+  const gear = c48many("Team Sword", 8, "Artifact \u2014 Equipment", "Equipped creature gets +2/+2 and has trample.\nEquip {2}");
+  const team = c48many("Soldier", 30, "Creature \u2014 Human Soldier", "Vigilance");
+  const leader = c48("Test Marshal", "Legendary Creature \u2014 Human Soldier", "Whenever another creature you control enters, it gains haste until end of turn.", { power: 2, toughness: 2 });
+  const wide = c48plan([leader].concat(team, gear), leader.name);
+  assert.ok(!wide.plan.includes("voltron"), wide.plan.join("+"));
+  const guard = c48("Test Warden", "Legendary Creature \u2014 Cat Cleric", "{1}{W}: Target creature you control gains protection from the color of your choice until end of turn.", { power: 2, toughness: 2 });
+  const kept = c48plan([guard].concat(team, gear), guard.name);
+  assert.equal(kept.r.kind, "voltron", kept.plan.join("+"));
+  assert.equal(kept.r.suit, "gear");
+});
+
+test("cycle 48: a deck carried by pump spells wins by commander damage and says pump spells, not Voltron", () => {
+  const cmd = c48("Test Paladin", "Legendary Creature \u2014 Human Knight", "Whenever you cast a spell that targets Test Paladin, Test Paladin gains double strike until end of turn.", { power: 3, toughness: 3 });
+  const pumps = c48many("Surge", 10, "Instant", "Target creature you control gets +3/+3 and gains trample until end of turn.");
+  const gear = c48many("Pike", 2, "Artifact \u2014 Equipment", "Equipped creature gets +1/+1.\nEquip {1}");
+  const team = c48many("Page", 12, "Creature \u2014 Human", "Vigilance");
+  const deck = [cmd].concat(pumps, gear, team);
+  const { prof, r } = c48plan(deck, cmd.name);
+  assert.equal(r.kind, "voltron", JSON.stringify(r));
+  assert.equal(r.suit, "pump");
+  assert.equal(CS.planWord("voltron", r), "commander damage (pump spells)");
+  const syn = CS.deckSynergy(prof, deck);
+  const w = syn.game.wins.find((x) => x.commander);
+  assert.match(w.why, /^attacking for commander damage, pumped by 10 spells that target it and 2 Equipment and Auras$/);
+  const f = CS.fitScore(pumps[0], prof);
+  assert.ok(f.reasons.some((x) => /^For the game plan: pumps Test Paladin for commander damage$/.test(x)), f.reasons.join(" | "));
+});
+
+test("cycle 48: a commander that pays off spells targeting it by name wants pump spells (the ~ word-boundary fix)", () => {
+  const zada = c48("Zada, Hedron Grinder", "Legendary Creature \u2014 Goblin Ally", "Whenever you cast an instant or sorcery spell that targets only Zada, Hedron Grinder, copy that spell for each other creature you control that the spell could target. Each copy targets a different one of those creatures.");
+  assert.equal(CS.cardTraits(zada).wants.heroic, true);
+  const knight = c48("Test Paladin", "Legendary Creature \u2014 Human Knight", "Whenever you cast a spell that targets Test Paladin, Test Paladin gains double strike until end of turn.");
+  assert.equal(CS.cardTraits(knight).wants.heroic, true);
+  // Zada's pump spells go to the whole team, so a Zada deck full of them isn't a commander-damage plan
+  const zadaDeck = [zada].concat(c48many("Zap", 12, "Instant", "Target creature you control gets +2/+0 and gains haste until end of turn."), c48many("Goblin", 20, "Creature \u2014 Goblin", "Haste"));
+  assert.ok(!c48plan(zadaDeck, zada.name).plan.includes("voltron"), c48plan(zadaDeck, zada.name).plan.join("+"));
+});
