@@ -4771,3 +4771,132 @@ test("cycle 49: plan names say what the community means by them", () => {
   assert.ok(!/\bfight/.test(CS.PLAN_WORDS.fights), "fight is a card mechanic (Prey Upon); goaded creatures attack");
   assert.match(CS.ROUTE_WORDS["go-wide"], /many small creatures and tokens for one big attack/);
 });
+
+// ------------------------------------------------------------- cycle 52: Your decks
+
+test("cycle 52: Your decks keeps pasted decks, opened last first, ten at most", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const rec = (commander, text, size, t) => CS.newRecent({ commander, text, size }, t);
+  assert.ok(CS.rememberDeck(store, "zurgo-a", rec("Zurgo Stormrender", exportText, 100, 10)));
+  assert.ok(mem.keys().includes("cs:recent:zurgo-a"));
+  const back = CS.savedRecents(store);
+  assert.deepEqual(back.map((e) => [e.id, e.rec.commander, e.rec.size, e.rec.opened]), [["zurgo-a", "Zurgo Stormrender", 100, 10]]);
+  assert.equal(back[0].rec.text, exportText);
+  // an edited version of a list that was never swiped (90%+ shared) replaces it
+  const cut = exportText.split("\n").filter((l) => !/Sol Ring/.test(l)).join("\n");
+  assert.ok(CS.rememberDeck(store, "zurgo-b", rec("Zurgo Stormrender", cut, 99, 20)));
+  assert.deepEqual(CS.savedRecents(store).map((e) => e.id), ["zurgo-b"]);
+  // the same list read with another commander replaces it too (line endings and a last newline don't matter)
+  assert.ok(CS.rememberDeck(store, "other-b", rec("Other Legend", cut.replace(/\n/g, "\r\n") + "\r\n", 99, 30)));
+  assert.deepEqual(CS.savedRecents(store).map((e) => e.id), ["other-b"]);
+  // other decks stay alongside; past ten, the oldest go
+  const small = (i) => "1 Card A\n1 Card B\n1 Extra " + i;
+  for (let i = 0; i < 11; i++) assert.ok(CS.rememberDeck(store, "d" + i, rec("Legend " + i, small(i), 3, 100 + i)));
+  const ids = CS.savedRecents(store).map((e) => e.id);
+  assert.equal(ids.length, CS.RECENT_MAX);
+  assert.deepEqual(ids.slice(0, 2), ["d10", "d9"]);
+  assert.ok(!ids.includes("other-b") && !ids.includes("d0"), ids.join(","));
+  // opening one again moves it to the top
+  assert.ok(CS.rememberDeck(store, "d3", rec("Legend 3", small(3), 3, 500)));
+  assert.equal(CS.savedRecents(store)[0].id, "d3");
+  assert.equal(CS.savedRecents(store).length, CS.RECENT_MAX);
+});
+
+test("cycle 52 (review M1): two decks for one commander stay listed, unless the older is an unswiped near-copy", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const rec = (text, t) => CS.newRecent({ commander: "Zurgo Stormrender", text, size: 100 }, t);
+  const lines = exportText.split("\n").filter((l) => l.trim());
+  // a second Zurgo deck sharing about two thirds of the cards (a precon and its upgrade)
+  const other = lines.slice(0, 66).concat(Array.from({ length: 34 }, (_, i) => "1 Upgrade Card " + i)).join("\n");
+  assert.ok(CS.rememberDeck(store, "zurgo-a", rec(exportText, 1)));
+  assert.ok(CS.rememberDeck(store, "zurgo-b", rec(other, 2)));
+  assert.ok(CS.rememberDeck(store, "zurgo-a", rec(exportText, 3)));
+  assert.deepEqual(CS.savedRecents(store).map((e) => e.id), ["zurgo-a", "zurgo-b"], "neither pushes the other off");
+  // a near-copy (one card changed) of a deck that HAS swipes stays too: it leaves only once the carry is final
+  assert.ok(CS.saveDeckState(store, "zurgo-a", CS.decide(CS.newDeckState("Zurgo Stormrender"), "x", "add", 9)));
+  const edited = lines.filter((l) => !/Sol Ring/.test(l)).join("\n");
+  assert.ok(CS.rememberDeck(store, "zurgo-c", rec(edited, 4)));
+  assert.deepEqual(CS.savedRecents(store).map((e) => e.id), ["zurgo-c", "zurgo-a", "zurgo-b"]);
+  assert.ok(CS.forgetDeck(store, "zurgo-a")); // what the page does once the carried-over swipes are kept (noteChange)
+  assert.deepEqual(CS.savedRecents(store).map((e) => e.id), ["zurgo-c", "zurgo-b"]);
+});
+
+test("cycle 52 (review note 2): full storage makes room first; unusable entries are cleared", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  for (let i = 0; i < CS.RECENT_MAX; i++)
+    assert.ok(CS.rememberDeck(store, "d" + i, CS.newRecent({ commander: "Legend " + i, text: "1 Card " + i }, 10 + i)));
+  mem.setItem("cs:recent:junk", '{"v":1,"commander":"","text":"1 Sol Ring"}');
+  mem.setItem("cs:recent:later", '{"v":7,"what":"a newer page"}');
+  // a storage that refuses the next write while it holds ten entries
+  const set = mem.setItem;
+  mem.setItem = (k, v) => {
+    if (k.indexOf("cs:recent:") === 0 && mem.keys().filter((x) => x.indexOf("cs:recent:d") === 0).length >= CS.RECENT_MAX)
+      throw new Error("QuotaExceededError");
+    set(k, v);
+  };
+  assert.ok(CS.rememberDeck(store, "new", CS.newRecent({ commander: "New Legend", text: "1 New Card" }, 99)));
+  const ids = CS.savedRecents(store).map((e) => e.id);
+  assert.equal(ids[0], "new");
+  assert.ok(!ids.includes("d0") && ids.length <= CS.RECENT_MAX, ids.join(","));
+  assert.ok(!mem.keys().includes("cs:recent:junk"), "an unusable entry is cleared");
+  assert.ok(mem.keys().includes("cs:recent:later"), "a newer page's entry stays");
+});
+
+test("cycle 52: Remove takes a deck off Your decks and leaves its swipes", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const deckId = CS.deckId("Zurgo Stormrender", parsed.cards);
+  assert.ok(CS.saveDeckState(store, deckId, CS.decide(CS.newDeckState("Zurgo Stormrender"), "a", "add", 9)));
+  assert.ok(CS.rememberDeck(store, deckId, CS.newRecent({ commander: "Zurgo Stormrender", text: exportText, size: 100 }, 5)));
+  assert.ok(CS.forgetDeck(store, deckId));
+  assert.deepEqual(CS.savedRecents(store), []);
+  assert.ok(mem.keys().includes("cs:deck2:" + deckId), "the swipes stay saved");
+  assert.ok(CS.readDeckState(store, deckId));
+});
+
+test("cycle 52: Your decks never changes a newer page's entry and skips unusable ones", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  const newer = { v: 2, commander: "Zurgo Stormrender", text: exportText, opened: 1, extra: "kept" };
+  assert.ok(store.set(CS.recentKey("future"), newer));
+  assert.deepEqual(CS.cleanRecent(newer), { newer: true });
+  assert.equal(CS.rememberDeck(store, "future", CS.newRecent({ commander: "Zurgo Stormrender", text: "1 Sol Ring" }, 9)), false);
+  assert.equal(CS.forgetDeck(store, "future"), false);
+  // the same list and a full list don't remove it either
+  for (let i = 0; i < 12; i++) CS.rememberDeck(store, "n" + i, CS.newRecent({ commander: "L", text: exportText.slice(0, 50) + i }, 10 + i));
+  CS.rememberDeck(store, "same", CS.newRecent({ commander: "Zurgo Stormrender", text: exportText }, 99));
+  assert.deepEqual(store.get(CS.recentKey("future"), null), newer);
+  assert.ok(!CS.savedRecents(store).some((e) => e.id === "future"), "a newer page's entry isn't listed");
+  // unusable entries are left out of the list
+  assert.equal(CS.cleanRecent({ v: 1, commander: "", text: "1 Sol Ring" }), null);
+  assert.equal(CS.cleanRecent({ v: 1, commander: "X", text: "   " }), null);
+  assert.equal(CS.cleanRecent({ v: 1, commander: "X", text: "x".repeat(CS.RECENT_TEXT_MAX + 1) }), null);
+  assert.equal(CS.cleanRecent({ v: 0, commander: "X", text: "1 Sol Ring" }), null);
+  assert.equal(CS.cleanRecent([1]), null);
+  assert.deepEqual(CS.cleanRecent({ v: 1, commander: "X", text: "1 Sol Ring", size: -3, opened: "x", partner: 4 }), {
+    v: 1, commander: "X", partner: "", text: "1 Sol Ring", size: 0, opened: 0,
+  });
+  // too long or empty lists aren't saved
+  assert.equal(CS.rememberDeck(store, "big", CS.newRecent({ commander: "X", text: "x".repeat(CS.RECENT_TEXT_MAX + 1) }, 1)), false);
+  assert.equal(CS.rememberDeck(store, "empty", CS.newRecent({ commander: "X", text: " " }, 1)), false);
+});
+
+test("cycle 52: Your decks works without storage (nothing saved, nothing thrown)", () => {
+  const missing = CS.makeStore(null);
+  assert.equal(CS.rememberDeck(missing, "a", CS.newRecent({ commander: "X", text: "1 Sol Ring" }, 1)), false);
+  assert.deepEqual(CS.savedRecents(missing), []);
+  assert.equal(CS.forgetDeck(missing, "a"), false);
+  const throwing = CS.makeStore({
+    getItem() { throw new Error("blocked"); },
+    setItem() { throw new Error("full"); },
+    removeItem() { throw new Error("blocked"); },
+    key() { throw new Error("blocked"); },
+    get length() { throw new Error("blocked"); },
+  });
+  assert.equal(CS.rememberDeck(throwing, "a", CS.newRecent({ commander: "X", text: "1 Sol Ring" }, 1)), false);
+  assert.deepEqual(CS.savedRecents(throwing), []);
+  assert.equal(CS.forgetDeck(throwing, "a"), false);
+});

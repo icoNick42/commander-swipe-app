@@ -35,7 +35,7 @@ The Scryfall piles still work if EDHREC is down or has no page for your commande
 
 **Combos.** For commanders with a combo list, a **Combos** pile shows cards that would complete a combo with cards already in your deck, lowest bracket first. A "Combo" badge on any card opens the combos it completes: the other pieces, what the combo does, its bracket and a link to the steps on Commander Spellbook. Combos in the bracket 3+ range get an amber badge, so you can keep your deck at your table's power level. The Your deck panel counts the combos you already have. Combo lists are made ahead of time, one commander at a time (Commander Spellbook's site can't be read from another web page), so for now 87 commanders have one (every commander tested so far, Zurgo Stormrender and Zimone included). Combos already whole in your deck are also found with every commander's lists together, so their pieces are never cut ideas, even when your commander has no list of its own.
 
-No deck handy? **Try a sample deck** loads a Zurgo Stormrender list.
+**Your decks.** Every deck you load is listed on the first screen, so you can open it again with one tap (handy on a phone, where copying a list out of Moxfield takes a few steps). It keeps the ten you opened last. A deck you edited and pasted again replaces its older version, and the x takes one off the list without touching its swipes. Builds have their own list. A Moxfield link can't be opened: export the list and paste it instead.
 
 Game Changers are hidden by default. You can change that, or pick card types under Filters. Prices aren't shown or used anywhere: proxies are fine.
 

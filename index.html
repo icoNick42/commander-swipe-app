@@ -1807,6 +1807,58 @@
       .buildlist li {
         margin: 0 0 4px;
       }
+      /* cycle 52: Your decks (rows divided by a soft line, no boxes; 44 px targets) */
+      .recentbox {
+        margin: 0 0 var(--space-4);
+      }
+      .recentlist {
+        list-style: none;
+        margin: var(--space-2) 0 0;
+        padding: 0;
+      }
+      .recentlist li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .recentlist .recentopen {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        text-align: left;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        padding: var(--space-2) 0;
+        color: var(--text);
+        font: inherit;
+      }
+      .recentlist .recentname {
+        display: block;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .recentlist .recentmeta {
+        display: block;
+      }
+      .recentlist .recentopen:hover .recentname {
+        color: var(--accent);
+      }
+      .recentlist .recentx {
+        flex: none;
+        min-width: 44px;
+        min-height: 44px;
+        background: none;
+        border: 0;
+        color: var(--muted);
+        font: inherit;
+      }
+      .recentlist .recentx:hover {
+        color: var(--text);
+      }
     </style>
   </head>
   <body>
@@ -1835,6 +1887,12 @@
             <button id="startOverNo" type="button">Keep them</button>
           </div>
         </div>
+        <!-- cycle 52: decks loaded before, one tap to open again -->
+        <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
+          <h2 id="recentHead">Your decks</h2>
+          <ul class="recentlist" id="recentList"></ul>
+        </section>
+        <p id="recentMsg" class="muted small" role="status" aria-live="polite"></p>
         <ol class="how">
           <li>
             <strong>Paste your deck</strong>Your Moxfield Export, as text.
@@ -1860,7 +1918,6 @@
           <button id="loadBtn" class="primary" type="button">Load deck</button>
           <button id="pasteBtn" type="button">Paste from clipboard</button>
           <button id="clearBtn" type="button">Clear</button>
-          <button id="sampleBtn" type="button">Try a sample deck</button>
           <span
             id="setupMsg"
             class="muted"
@@ -2107,7 +2164,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=51"></script>
+    <script src="core.js?v=52"></script>
     <script>
       (function () {
         "use strict";
@@ -2214,8 +2271,6 @@
           bracketOpen: false, // cycle 47: the bracket chips are showing in Your build
         };
 
-        // A sample deck (Nick's Zurgo list) for trying the page without Moxfield.
-        var SAMPLE_DECK = "1 Zurgo Stormrender (TDC) 10\n1 Adeline, Resplendent Cathar (MID) 312\n1 Ainok Strike Leader (TDC) 51\n1 Anim Pakal, Thousandth Moon (LCI) 300 *F*\n1 Arcane Signet (PIP) 356\n1 Arid Mesa (MH2) 244\n1 Ashnod's Altar (5ED) 349\n1 Badlands (3ED) 282\n1 Bastion of Remembrance (PLST) IKO-73\n1 Battle Angels of Tyr (PCLB) 9p\n1 Black Market (JMP) 204\n1 Black Market Connections (MSC) 155\n1 Blade of Selves (CM2) 174\n1 Blood Artist (SLD) 42\n1 Blood Crypt (ECL) 262\n1 Bloodstained Mire (KTK) 230\n1 Brimaz, King of Oreskos (J25) 58\n1 Caesar, Legion's Emperor (PIP) 1 *F*\n1 Carrion Feeder (PLST) MH1-81\n1 Cathars' Crusade (JMP) 95\n1 Command Tower (PIP) 259\n1 Crowded Crypt (DRC) 88\n1 Dalkovan Encampment (PTDM) 253p\n1 Dark Prophecy (M14) 93\n1 Dawn Charm (UMA) 13\n1 Deadly Dispute (SLD) IFIYW-6 *F*\n1 Deathgreeter (PLST) DDD-33\n1 Duty Beyond Death (SOA) 4\n1 Eiganjo, Seat of the Empire (PNEO) 268p\n1 Elas il-Kor, Sadistic Pilgrim (DMU) 198\n1 Elenda, the Dusk Rose (LCC) 268\n1 Emeritus of Woe / Demonic Tutor (SOS) 324\n1 Endless Foot Assault (TMC) 8\n1 Enduring Innocence (DSK) 368\n1 Esper Sentinel (MH2) 328\n1 Flooded Strand (KTK) 233\n1 Generous Plunderer (BIG) 76\n1 Goblin Bombardment (WOT) 43\n1 Godless Shrine (CLU) 276 *F*\n1 Grand Crescendo (FRC) 26\n1 Grim Hireling (PLST) AFC-25\n1 Gut, True Soul Zealot (CLB) 180\n1 Impact Tremors (WOT) 44\n1 Indulge / Excess (NCC) 46\n1 Jadar, Ghoulcaller of Nephalia (DBL) 108\n1 Lightning Greaves (SLD) IFIYW-9 *F*\n1 Luxury Suite (MSC) 252\n1 Mace of the Valiant (CMM) 41\n1 Mahadi, Emporium Master (CLB) 282\n1 Marsh Flats (SPG) 115 *F*\n1 Mentor of the Meek (SCD) 28\n2 Mountain (THB) 253 *F*\n1 Ocelot Pride (MH3) 38\n1 Ophiomancer (TDC) 193\n1 Phyrexian Altar (2X2) 563 *E*\n1 Phyrexian Tower (MH3) 303\n1 Pitiless Plunderer (PIP) 187\n2 Plains (THB) 250 *F*\n1 Plateau (3ED) 284\n1 Polluted Delta (KTK) 239\n1 Professional Face-Breaker (M3C) 216\n1 Reconnaissance (ACR) 179 *E*\n1 Ruinous Ultimatum (SPG) 108\n1 Sacred Foundry (PEOE) 256p\n1 Scalding Tarn (MH2) 254\n1 Scrubland (3ED) 286\n1 Sephiroth, Fabled SOLDIER / Sephiroth, One-Winged Angel (FIN) 115\n1 Shinka, the Bloodsoaked Keep (PLST) CHK-282\n1 Skullclamp (TDC) 103\n1 Sol Ring (PFDN) 1 *F*\n1 Soul Warden (MD1) 1\n1 Soul's Attendant (PLST) ROE-44\n1 Spectator Seating (MSC) 268\n1 Spirit Mantle (PLST) M12-35\n1 Stadium Headliner (PTDM) 122p\n1 Staff of the Storyteller (ONC) 48\n2 Swamp (THB) 252 *F*\n1 Swords to Plowshares (CMR) 627\n1 Takenuma, Abandoned Mire (NEO) 278\n1 Talisman of Conviction (M3C) 307\n1 Talisman of Hierarchy (PIP) 775 *F*\n1 Talisman of Indulgence (FRC) 63\n1 The Masamune (FIN) 264\n1 Trouble in Pairs (MKC) 326\n1 True Conviction (C14) 93\n1 Untimely Malfunction (DSK) 161\n1 Urborg, Tomb of Yawgmoth (TSR) 287\n1 Urza's Saga (MH2) 259\n1 Vault of Champions (CMR) 360 *F*\n1 Verdant Catacombs (SPG) 113\n1 Viscera Seer (SOC) 229\n1 Voice of Victory (PTDM) 33p\n1 Warleader's Call (MKM) 242\n1 Warren Soultrader (PMH3) 110p\n1 Windswept Heath (MH3) 235\n1 Woe Strider (NCC) 262\n1 Wooded Foothills (KTK) 249";
         // Cycle 20: card tags from Scryfall Tagger (data/card_tags.json, built by tools/tagger/build_tags.js).
         // Fetched once per visit. Until it arrives, or if it never does (offline, opened from the folder),
         // the text rules read the cards alone; a deck read before it arrived is read again with it.
@@ -2461,6 +2516,30 @@
           });
         }
 
+        /** Cycle 52: keeps a pasted deck on Your decks, so it opens again with one tap (builds have their own list). */
+        function saveRecent(updateOnly) {
+          if (!S.commander || !S.deckId || S.build || !S.parsed || !S.text) return;
+          try {
+            // review note 3: changing only the second commander updates a listed deck; it doesn't bring back a removed one
+            if (updateOnly && !CS.cleanRecent(store.get(CS.recentKey(S.deckId), null))) return;
+            var base = S.commander.base || S.commander;
+            var pick = S.partnerPick ? S.partnerPick[base.id] : null;
+            CS.rememberDeck(
+              store,
+              S.deckId,
+              CS.newRecent(
+                {
+                  commander: base.name,
+                  partner: S.commander.partner ? S.commander.partner.name : pick === "none" ? "none" : "",
+                  text: S.text,
+                  size: CS.deckSize(S.parsed.cards),
+                },
+                Date.now(),
+              ),
+            );
+          } catch (e) {} // review note 1: Your decks never stops the deck from opening
+        }
+
         function loadLast() {
           var last = tabStore.get("last", null);
           if (
@@ -2486,6 +2565,12 @@
             CS.saveSettings(store, settings);
             saveKeep(); // cycle 35 review S5
             if (S.build && S.build.saved) saveBuild(); // cycle 47 (review M2)
+            saveRecent(); // cycle 52
+            renderRecentList();
+            return;
+          }
+          if (e.key && e.key.indexOf("cs:recent:") === 0) {
+            renderRecentList(); // cycle 52: another tab opened or removed a deck
             return;
           }
           if (S.build && e.key === "cs:" + CS.buildKey(S.build.id)) {
@@ -2532,6 +2617,16 @@
 
         function setupError(msg) {
           $("setupError").textContent = msg || "";
+          if (!msg) return;
+          S.lastPartner = null; // cycle 52 (review S1): a failed load's second commander isn't kept for the next one
+          S.forcePartner = false;
+          if (S.recentBusy) renderRecentList(); // cycle 52 (review S2): the tapped row stops saying Opening
+          var box = $("setupError");
+          if (!$("setup").hidden && box.getBoundingClientRect) {
+            var r = box.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > (window.innerHeight || 0))
+              box.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+          }
         }
         function setupMsg(msg) {
           $("setupMsg").textContent = msg || "";
@@ -2545,9 +2640,10 @@
           var parsed = CS.parseExport(text);
           if (!parsed.cards.length) {
             setupError(
-              parsed.unread.length
-                ? 'None of those lines look like cards ("1 Card Name").'
-                : "Paste a deck export first.",
+              linkNote(text) || // cycle 52
+                (parsed.unread.length
+                  ? 'None of those lines look like cards ("1 Card Name").'
+                  : "Paste a deck export first."),
             );
             return;
           }
@@ -2847,6 +2943,9 @@
         function noteChange() {
           if (!S.carried || S.carried.changed) return;
           S.carried.changed = true;
+          // cycle 52 (review M2): the carry is final now, so the version it came from leaves Your decks
+          var from = String(S.carried.key).replace(/^deck2:/, "");
+          if (from && from !== S.deckId) CS.forgetDeck(store, from);
           fillDeckReport();
         }
 
@@ -2931,6 +3030,12 @@
          */
         function pairUp(cmd) {
           var sel = $("partnerSelect");
+          // the second commander saved with the deck (cs:last or Your decks), used once; a Your decks reopen wins over a
+          // pick made earlier in this tab (cycle 52, review S1)
+          var lastPartner = S.lastPartner,
+            forcePartner = S.forcePartner;
+          S.lastPartner = null;
+          S.forcePartner = false;
           S.pairCut = [];
           var underHead = {};
           S.parsed.cards.forEach(function (c) {
@@ -2962,13 +3067,12 @@
           sel.appendChild(el("option", { value: "none", text: "no second commander" }));
           S.partnerPick = S.partnerPick || {};
           // review S3: the choice from before a reload (cs:last), by name
-          if (S.lastPartner && !(cmd.id in S.partnerPick)) {
-            var lp = S.lastPartner === "none" ? "none" : (opts.filter(function (o) {
-              return o.name === S.lastPartner;
+          if (lastPartner && (forcePartner || !(cmd.id in S.partnerPick))) {
+            var lp = lastPartner === "none" ? "none" : (opts.filter(function (o) {
+              return o.name === lastPartner;
             })[0] || {}).id;
             if (lp) S.partnerPick[cmd.id] = lp;
           }
-          S.lastPartner = null;
           var want = S.partnerPick[cmd.id];
           var pick = want === "none" ? null : opts.filter(function (o) {
             return o.id === want;
@@ -3047,6 +3151,7 @@
           S.userPicked = false;
           S.detailsLoading = true;
           saveLast();
+          saveRecent(keepDeck); // cycle 52
           status("");
           render();
 
@@ -4507,6 +4612,128 @@
               ]),
             );
           });
+        }
+
+        /** Cycle 52: Your decks, the pasted decks to open again with one tap (opened last first). */
+        function renderRecentList(focusAt) {
+          S.recentBusy = false;
+          var list = $("recentList");
+          list.textContent = "";
+          var decks = CS.savedRecents(store);
+          $("recentBox").hidden = !decks.length;
+          var nameOf = function (d) {
+            return CS.teamName([d.rec.commander].concat(d.rec.partner && d.rec.partner !== "none" ? [d.rec.partner] : []));
+          };
+          // review S4: rows for the same commander say what sets them apart (the time, and a card only that list has)
+          var byName = {};
+          decks.forEach(function (d) {
+            (byName[nameOf(d)] = byName[nameOf(d)] || []).push(d);
+          });
+          var detailOf = function (d) {
+            var same = byName[nameOf(d)];
+            if (same.length < 2) return "";
+            var names = function (x) {
+              return CS.parseExport(x.rec.text)
+                .cards.filter(function (c) {
+                  return !c.side && !CS.isBasicLand(c.name);
+                })
+                .map(function (c) {
+                  return CS.frontName(c.name);
+                });
+            };
+            var others = {};
+            same.forEach(function (o) {
+              if (o !== d)
+                names(o).forEach(function (n) {
+                  others[CS.nameKey(n)] = true;
+                });
+            });
+            var own = names(d).filter(function (n) {
+              return !others[CS.nameKey(n)] && CS.nameKey(n) !== CS.nameKey(d.rec.commander);
+            })[0];
+            return own ? "with " + own : "";
+          };
+          decks.forEach(function (d) {
+            var name = nameOf(d);
+            var detail = detailOf(d);
+            var when = d.rec.opened ? new Date(d.rec.opened) : null;
+            var meta = [
+              d.rec.size ? d.rec.size + " cards" : "",
+              when
+                ? when.toLocaleDateString() +
+                  (byName[name].length > 1 ? " " + when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "")
+                : "",
+              detail,
+            ]
+              .filter(Boolean)
+              .join(CS.DOT);
+            var label = name + (detail ? " (" + detail + ")" : "");
+            var metaEl = meta ? el("span", { class: "recentmeta muted small", text: meta }) : null;
+            list.appendChild(
+              el("li", null, [
+                el(
+                  "button",
+                  {
+                    type: "button",
+                    class: "recentopen",
+                    onclick: function () {
+                      if ($("loadBtn").disabled || S.recentBusy) return; // review S2: a load is already on its way
+                      S.recentBusy = true;
+                      this.setAttribute("aria-busy", "true");
+                      if (metaEl) metaEl.textContent = "Opening...";
+                      $("recentMsg").textContent = "";
+                      $("exportText").value = d.rec.text;
+                      setupError("");
+                      S.lastPartner = d.rec.partner || null;
+                      S.forcePartner = true; // review S1: this deck's own second commander wins over one picked earlier in the tab
+                      S.fromLoad = false; // review note 7: reopening isn't a fresh paste (no "swiped this list before" report)
+                      loadDeck(d.rec.commander);
+                    },
+                  },
+                  [el("span", { class: "recentname", text: name }), metaEl],
+                ),
+                el("button", {
+                  type: "button",
+                  class: "recentx",
+                  "aria-label": "Remove " + label + " from Your decks",
+                  title: "Remove from Your decks",
+                  text: "\u00d7",
+                  onclick: function () {
+                    var at = Array.prototype.indexOf.call(list.children, this.parentNode);
+                    if (!CS.forgetDeck(store, d.id)) return;
+                    renderRecentList(at);
+                    recentRemoved(d, label);
+                  },
+                }),
+              ]),
+            );
+          });
+          if (typeof focusAt === "number") {
+            // review note 4: focus goes to the row now in the same place, or the last row
+            var opens = list.querySelectorAll(".recentopen");
+            if (opens.length) opens[Math.min(focusAt, opens.length - 1)].focus();
+          }
+        }
+
+        /** Cycle 52 (review S3): a removed deck can come back with Undo, right under the list. */
+        function recentRemoved(d, label) {
+          var box = $("recentMsg");
+          box.textContent = "";
+          var undo = el("button", {
+            type: "button",
+            class: "linkbtn",
+            text: "Undo",
+            onclick: function () {
+              if (!CS.cleanRecent(store.get(CS.recentKey(d.id), null))) store.set(CS.recentKey(d.id), d.rec);
+              box.textContent = "";
+              renderRecentList();
+              var back = $("recentList").querySelector(".recentopen");
+              (back || $("exportText")).focus();
+            },
+          });
+          box.appendChild(document.createTextNode("Removed " + label + " (its swipes stay saved). "));
+          box.appendChild(undo);
+          if ($("recentBox").hidden) undo.focus(); // the list is empty: Undo is the nearest thing
         }
 
         /** Good in any deck's first page, loaded to rank with the rest (Best for your deck, For your build). */
@@ -7641,10 +7868,9 @@
 
         $("loadBtn").addEventListener("click", function () {
           S.fromLoad = true; // cycle 43: a paste the player loaded (not a reload)
-          loadDeck("");
-        });
-        $("sampleBtn").addEventListener("click", function () {
-          $("exportText").value = SAMPLE_DECK;
+          S.lastPartner = null; // cycle 52 (review S1)
+          S.forcePartner = false;
+          $("recentMsg").textContent = "";
           loadDeck("");
         });
 
@@ -7653,6 +7879,12 @@
 
         function looksLikeDeck(text) {
           return CS.parseExport(text).cards.length >= DECK_PASTE_MIN;
+        }
+
+        /** Cycle 52: a link pasted in place of a list gets the way to export instead (the page can't open links). */
+        function linkNote(text) {
+          if (!/(https?:\/\/|www\.|\.com\/)/i.test(String(text)) || CS.parseExport(text).cards.length) return "";
+          return "That's a link, and the app can't open links. In Moxfield: More, Export, Copy for Moxfield, then paste the list here.";
         }
 
         /** Empties the box and asks for a paste (when the page can't read the clipboard). */
@@ -7679,6 +7911,10 @@
                 setupError(
                   "The clipboard is empty. In Moxfield: More, Export, Copy for Moxfield, then try again.",
                 );
+                return;
+              }
+              if (linkNote(text)) {
+                setupError(linkNote(text)); // cycle 52
                 return;
               }
               $("exportText").value = text;
@@ -7747,6 +7983,7 @@
           $("copyDeckBox").hidden = true;
           $("copyDeckMsg").textContent = "";
           renderBuildList(); // cycle 47
+          renderRecentList(); // cycle 52
           $("exportText").focus();
           $("exportText").select(); // typing or pasting replaces the old deck
         });
@@ -7758,7 +7995,9 @@
           setupError("");
           setupMsg(
             (S.commander ? "Your swipes for " + CS.frontName(S.commander.name).split(",")[0] + " stay saved. " : "") +
-              "Paste the other deck's export, then press Load deck.",
+              ($("recentBox").hidden
+                ? "Paste the other deck's export, then press Load deck."
+                : "Pick the other deck from Your decks, or paste its export and press Load deck."), // cycle 52
           );
           $("exportText").focus();
         });
@@ -7929,6 +8168,7 @@
         $("buildBtn").addEventListener("click", startBuild);
         renderBuildStart();
         renderBuildList();
+        renderRecentList(); // cycle 52
 
         buildFilters();
 

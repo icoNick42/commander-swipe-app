@@ -7236,6 +7236,133 @@
         return (b.rec.updated || 0) - (a.rec.updated || 0);
       });
   };
+
+  // ---------------------------------------------------------------- your decks (cycle 52)
+
+  /** Storage key (without "cs:") of a pasted deck on the first screen's Your decks list. */
+  CS.recentKey = function (deckId) {
+    return "recent:" + deckId;
+  };
+  CS.RECENT_V = 1;
+  CS.RECENT_MAX = 10; // the list keeps the ten decks opened last
+  CS.RECENT_TEXT_MAX = 30000; // review note 2: a 100-card export is under about 10,000 characters; storage is shared
+  /**
+   * Cycle 52 (Nick: pasting a list on a phone feels disjointed): a pasted deck kept so it opens again with one tap,
+   * saved as cs:recent:<deck id>: {v: 1, commander (the main commander's name), partner (the second's name, "none"
+   * or ""), text (the pasted list), size (its card count), opened (when it was last loaded)}. Builds have their own
+   * list (cs:build).
+   */
+  CS.newRecent = function (o, now) {
+    var x = o || {};
+    return {
+      v: 1,
+      commander: String(x.commander || ""),
+      partner: String(x.partner || ""),
+      text: String(x.text || ""),
+      size: typeof x.size === "number" && isFinite(x.size) && x.size >= 0 ? Math.floor(x.size) : 0,
+      opened: now || 0,
+    };
+  };
+  /** Cycle 52: a Your decks entry as read back: checked field by field; null when unusable; {newer: true} from a newer page. */
+  CS.cleanRecent = function (raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (typeof raw.v === "number" && raw.v > CS.RECENT_V) return { newer: true };
+    if (raw.v !== 1) return null;
+    if (typeof raw.commander !== "string" || !raw.commander.trim() || raw.commander.length > 300) return null;
+    if (typeof raw.text !== "string" || !raw.text.trim() || raw.text.length > CS.RECENT_TEXT_MAX) return null;
+    var num = function (x) {
+      return typeof x === "number" && isFinite(x) && x >= 0 ? x : 0;
+    };
+    return {
+      v: 1,
+      commander: raw.commander,
+      partner: typeof raw.partner === "string" ? raw.partner.slice(0, 300) : "",
+      text: raw.text,
+      size: Math.floor(num(raw.size)),
+      opened: num(raw.opened),
+    };
+  };
+  /** Cycle 52: the Your decks entries, opened last first: [{id, rec}] (unusable and newer-page entries left out). */
+  CS.savedRecents = function (store) {
+    return store
+      .keys()
+      .filter(function (k) {
+        return k.indexOf("recent:") === 0;
+      })
+      .map(function (k) {
+        return { id: k.slice(7), rec: CS.cleanRecent(store.get(k, null)) };
+      })
+      .filter(function (e) {
+        return e.id && e.rec && !e.rec.newer;
+      })
+      .sort(function (a, b) {
+        return (b.rec.opened || 0) - (a.rec.opened || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      });
+  };
+  function sameList(a, b) {
+    var norm = function (t) {
+      return String(t).replace(/\r\n?/g, "\n").trim();
+    };
+    return norm(a) === norm(b);
+  }
+  CS.RECENT_VERSION_MIN = 0.9; // cards shared for an unswiped entry to count as an earlier version of this list
+  /**
+   * Cycle 52: puts a deck on Your decks and tidies the list. Entries it replaces go: the same list read with another
+   * commander, and an earlier version that was never swiped (same commander, 90% of cards shared, no swipes or cuts
+   * of its own: a deck edited in Moxfield before its first swipe). Review M1: a deck with swipes stays, since two
+   * decks for one commander often share 60-70% of their cards (a precon and its upgrade); the version a deck's
+   * swipes were carried from goes only once the carry is final (the page's noteChange, review M2). The oldest past
+   * RECENT_MAX go, and so do unusable entries. A newer page's entry is never changed or removed. When storage is
+   * full, the entries that would go anyway (and the oldest) go first, then the save is tried once more (review
+   * note 2). Returns false when nothing was saved.
+   */
+  CS.rememberDeck = function (store, deckId, rec) {
+    if (!deckId || !rec || !rec.commander || !rec.text || !String(rec.text).trim() || rec.text.length > CS.RECENT_TEXT_MAX)
+      return false;
+    var had = CS.cleanRecent(store.get(CS.recentKey(deckId), null));
+    if (had && had.newer) return false;
+    var newKeys = CS.deckKeys(CS.parseExport(rec.text).cards);
+    var unswipedVersion = function (e) {
+      if (CS.nameKey(e.rec.commander) !== CS.nameKey(rec.commander)) return false;
+      var st = CS.readDeckState(store, e.id);
+      if (st && (Object.keys(st.decisions || {}).length || Object.keys(st.cuts || {}).length)) return false;
+      var have = {};
+      var keys = CS.deckKeys(CS.parseExport(e.rec.text).cards);
+      keys.forEach(function (k) {
+        have[k] = true;
+      });
+      var shared = newKeys.filter(function (k) {
+        return have[k];
+      }).length;
+      var size = Math.max(keys.length, newKeys.length);
+      return size > 0 && shared / size >= CS.RECENT_VERSION_MIN;
+    };
+    var tidy = function (room) {
+      store.keys().forEach(function (k) {
+        // unusable entries (never a newer page's)
+        if (k.indexOf("recent:") === 0 && k.length > 7 && CS.cleanRecent(store.get(k, null)) === null) store.remove(k);
+      });
+      var kept = 0;
+      CS.savedRecents(store).forEach(function (e) {
+        if (e.id === deckId) return;
+        if (sameList(e.rec.text, rec.text) || unswipedVersion(e) || kept >= room) store.remove(CS.recentKey(e.id));
+        else kept++;
+      });
+    };
+    if (!store.set(CS.recentKey(deckId), rec)) {
+      tidy(CS.RECENT_MAX - 2);
+      if (!store.set(CS.recentKey(deckId), rec)) return false;
+    }
+    tidy(CS.RECENT_MAX - 1);
+    return true;
+  };
+  /** Cycle 52: takes a deck off Your decks (its swipes stay saved). An entry from a newer page stays. */
+  CS.forgetDeck = function (store, deckId) {
+    var had = CS.cleanRecent(store.get(CS.recentKey(deckId), null));
+    if (had && had.newer) return false;
+    return store.remove(CS.recentKey(deckId));
+  };
+
   // ---------------------------------------------------------------- export
 
   if (typeof module !== "undefined" && module.exports) module.exports = CS;
