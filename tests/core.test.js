@@ -5104,6 +5104,33 @@ test("cycle 55: the meter rows count copies, skip the commanders, and split boar
   CS.setCardAxes(null);
 });
 
+test("cycle 61: the live deck counts match the read deck until it changes, then follow cuts and picks", () => {
+  const prof = CS.deckProfile(deckSlims, "Zurgo Stormrender");
+  const syn = CS.deckSynergy(prof, deckSlims);
+  // nothing changed: the same numbers as the read
+  assert.deepEqual(CS.liveRoles(prof, {}, [], {}), prof.roleCount);
+  assert.equal(CS.liveScore(prof, syn, {}, [], {}), syn.blend);
+  // cut a removal card: removal goes down by one; the score leaves it out
+  const rem = prof.cards.find((c) => !c.commander && !c.land && c.roles.removal && !c.roles.wipes && !(c.copies > 1));
+  assert.ok(rem, "the deck has a removal card");
+  const cut = {};
+  cut[rem.name] = 1;
+  assert.equal(CS.liveRoles(prof, cut, [], {}).removal, prof.roleCount.removal - 1);
+  // a pick that is removal: back up by one
+  const pick = recSlims.find((s) => CS.cardTraits(s).roles.removal && !CS.cardTraits(s).roles.wipes);
+  assert.ok(pick, "a removal pick in the recs");
+  assert.equal(CS.liveRoles(prof, cut, [pick], {}).removal, prof.roleCount.removal);
+  // a dropped card (a read pick taken back) is out too
+  assert.equal(CS.liveRoles(prof, {}, [], { [rem.id]: true }).removal, prof.roleCount.removal - 1);
+  // a pick's score counts in the live score
+  assert.ok(CS.liveScore(prof, syn, {}, [100], {}) >= syn.blend);
+  assert.ok(CS.liveScore(prof, syn, {}, [0], {}) <= syn.blend);
+  // captions and cut ideas read the live count once the page sets it
+  const live = Object.assign({}, prof, { liveRoles: Object.assign({}, prof.roleCount, { removal: 0 }) });
+  const fitLive = CS.fitScore(pick, live);
+  assert.ok(fitLive.reasons.some((r) => /^Removal \u00b7 deck has 0, ~\d+ typical$/.test(r)), fitLive.reasons.join(" | "));
+});
+
 test("cycle 55: interaction tags are short tags, not sentences", () => {
   CS.setCardAxes(AXES_SAMPLE);
   const tags = (n, route) => CS.interactionTags(CS.cardAxes(n), route || { kind: "go-wide" }).join(CS.DOT);

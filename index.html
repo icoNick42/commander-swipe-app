@@ -904,6 +904,46 @@
       .swap .swapwhy {
         flex: none;
       }
+      /* cycle 61: the plan check and "Deck done" lines */
+      .planline .lead {
+        flex: 0 1 auto;
+        min-width: 0;
+        white-space: normal;
+        color: var(--text);
+        line-height: 1.25;
+      }
+      .planline button,
+      .doneline button {
+        flex: none;
+      }
+      @media (max-width: 899px) {
+        body.inapp.planon #deckStrip {
+          display: none;
+        }
+        body.inapp .planline:not([hidden]) {
+          display: block; /* the words and the buttons flow as one sentence: two lines, not three */
+          text-align: center;
+          white-space: normal;
+          line-height: 1.75;
+          margin-top: 6px;
+        }
+        body.inapp .planline .lead {
+          display: inline;
+          margin-right: 4px;
+        }
+        body.inapp .planline button {
+          margin-left: 4px;
+          line-height: 1.35;
+        }
+      }
+      .doneline .lead {
+        color: var(--add);
+        font-weight: 600;
+      }
+      .allcuthead {
+        margin: 10px 0 2px;
+        color: var(--muted);
+      }
       /* cycle 21: seen only for screen readers (the status line while the swap prompt shows) */
       .vh,
       .status.vh {
@@ -2528,6 +2568,9 @@
         .stripcount.over {
           color: var(--maybe);
         }
+        .stripcount.done {
+          color: var(--add);
+        }
         .stripmeters {
           flex: 1 1 auto;
           min-width: 0;
@@ -2825,6 +2868,9 @@
               >
             </p>
             <div class="swap" id="swapLine" hidden></div>
+            <!-- cycle 61: the plan check in one line, and "Deck done" at 100 (in the swap prompt's place) -->
+            <div class="swap planline" id="planLine" role="group" aria-label="Plan check" hidden></div>
+            <div class="swap doneline" id="doneLine" hidden></div>
             <!-- cycle 60 (Nick: keep track of the deck while swiping): the last picks, the count against 100 and four role meters (phones) -->
             <div class="deckstrip" id="deckStrip" hidden>
               <button type="button" class="peek" id="peekBtn" hidden></button>
@@ -2989,7 +3035,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=57"></script>
+    <script src="core.js?v=61"></script>
     <script>
       (function () {
         "use strict";
@@ -3060,6 +3106,7 @@
           allOpen: false, // keep the Your deck > All cards list open across re-renders
           swapOff: false, // cycle 14: the cut prompt was closed with x (back with the next Add)
           swapPaired: {}, // cycle 14: pick id -> true once a cut was made from its prompt
+          swapCuts: {}, // cycle 61: pick id -> the cuts made for it, so Undo takes both back (not saved)
           listAll: {}, // cycle 14: list id -> true when "Show all" is on
           altOpen: false, // cycle 21: Deck total's other cut options shown (not saved)
           revealed: null, // cycle 14: the pile whose chip was last scrolled into view
@@ -3946,6 +3993,7 @@
           $("startOverAsk").hidden = true;
           S.swap = null;
           S.swapPaired = {};
+          S.swapCuts = {}; // cycle 61
           S.swapOff = false;
           if (!keepDeck) {
             openDeckState(base);
@@ -5727,15 +5775,93 @@
         }
 
         /** Cycle 34: the plan check (Nick: "a little questionnaire beforehand to make sure the recs make sense"). */
-        function planAskBox() {
+        /** Cycle 61: the plan check's draft (from the saved answer, else the read) and the read in words. */
+        function planDraftNow() {
           var read = CS.planRead(S.profile && S.profile.route);
           if (!S.planDraft) {
             var a = S.planAnswer && !S.planAnswer.skipped && (S.planAnswer.runs.length || S.planAnswer.wins) ? S.planAnswer : read;
-            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false };
+            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false, open: !!S.planOpenFull };
+            S.planOpenFull = false;
           }
-          var dr = S.planDraft;
-          var readWords = read.runs.map(planWord).join(" and ");
-          if (read.wins) readWords += (readWords ? ", winning by " : "winning by ") + planWord(read.wins);
+          var words = read.runs.map(planWord).join(" and ");
+          if (read.wins) words += (words ? ", winning by " : "winning by ") + planWord(read.wins);
+          return { read: read, dr: S.planDraft, words: words };
+        }
+
+        /**
+         * Cycle 61 (UI panel Should 6: the chips filled the phone and hid the first card): the check is one line under
+         * the card (Yes / Change); the chips replace the card only after Change, from Your deck, or with no read.
+         */
+        function planFull() {
+          var p = planDraftNow();
+          return !!(p.dr.open || !p.words);
+        }
+
+        /** Cycle 61: the one line in the swap prompt's place: the plan check, else "Deck done" at 100. */
+        function renderPlanDone() {
+          var pl = $("planLine");
+          var dl = $("doneLine");
+          var swapOn = !$("swapLine").hidden;
+          var planOn = !!(S.state && S.planAsk && S.profile && S.commander && S.mode !== "cut" && !planFull());
+          pl.textContent = "";
+          pl.hidden = !planOn;
+          if (planOn) {
+            var p = planDraftNow();
+            pl.appendChild(el("span", { class: "lead", id: "planLineText", text: "Plan: " + p.words + "?" }));
+            pl.appendChild(el("button", { type: "button", class: "primary", id: "planUseBtn", text: "Yes", "aria-label": "Yes, the plan is " + p.words, onclick: savePlanAnswer }));
+            pl.appendChild(
+              el("button", {
+                type: "button",
+                id: "planChangeOpen",
+                text: "Change",
+                onclick: function () {
+                  planDraftNow().dr.open = true;
+                  S.planFocused = false; // the whole check takes focus once
+                  render();
+                },
+              }),
+            );
+            pl.appendChild(el("button", { type: "button", class: "x", id: "planSkipBtn", "aria-label": "Skip the plan check", title: "Skip", text: "\u00d7", onclick: skipPlanAnswer }));
+            if (!S.planFocused) {
+              S.planFocused = true; // screen readers hear it once
+              status("Quick check, under the card: plan " + p.words + "? Yes, or Change.");
+            }
+          }
+          document.body.classList.toggle("planon", planOn); // phones: the line takes the strip's place until it's answered
+          var t = S.state && S.parsed ? deckTotals() : null;
+          // cycle 61 (UI panel Should 9): at 100 after changes, say it's done and point to the copy that keeps it whole
+          var doneOn = !!(!planOn && !swapOn && t && t.total === 100 && (t.picks || t.cuts || t.basics) && S.mode !== "cut" && !isReview());
+          dl.textContent = "";
+          dl.hidden = !doneOn;
+          if (doneOn) {
+            dl.appendChild(el("span", { class: "lead", text: "Deck done: 100 cards." }));
+            dl.appendChild(
+              el("button", {
+                type: "button",
+                class: "primary",
+                id: "doneCopyBtn",
+                text: "Copy whole deck",
+                onclick: function () {
+                  if (isNarrow()) setTab("picks", true);
+                  copyWholeDeck();
+                  var b = $("copyDeckBtn");
+                  b.scrollIntoView({ block: "center" });
+                  b.focus({ preventScroll: true });
+                },
+              }),
+            );
+          }
+          $("stripCount").classList.toggle("done", !!(t && t.total === 100 && (t.picks || t.cuts || t.basics)));
+          if (swapOn) return;
+          $("keysLine").hidden = planOn || doneOn;
+          $("status").classList.toggle("vh", planOn || doneOn);
+        }
+
+        function planAskBox() {
+          var p = planDraftNow();
+          var read = p.read;
+          var dr = p.dr;
+          var readWords = p.words;
           var name = S.commander.partner ? CS.teamName(teamNames()) : CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0]; // cycle 43
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick check before the picks" }));
@@ -5903,6 +6029,7 @@
           S.planAsk = true;
           S.planFocused = true;
           S.planDraft = null;
+          S.planOpenFull = true; // cycle 61: asked for, so the whole check
           if (isNarrow()) setTab("swipe", true); // cycle 58: the plan check is in the card's place
           render();
           var b = $("planAsk");
@@ -6230,6 +6357,7 @@
           var rec = S.shown; // the card on screen, even if another tab changed the pile
           if (!rec || !S.state) return;
           S.popNext = true; // cycle 60
+          if (S.planAsk && !planFull()) closePlanAsk(); // cycle 61: swiping on is "not now" (asked again next visit; Your deck has it)
           // Save first, animate after, so a swipe is never lost to a quick
           // deck change or a closed tab.
           var rev = isReview(); // cycle 47: Filled for you keeps or drops what Fill added
@@ -6338,11 +6466,26 @@
             return;
           }
           S.state = r.state;
+          // cycle 61 (UI panel Must 4): a Swap out goes with the pick it made room for, in one step
+          var back = [];
+          ((S.swapCuts && S.swapCuts[r.id]) || []).forEach(function (n) {
+            if (!S.state.cuts[n]) return;
+            S.state = CS.uncutOne(S.state, n, Date.now());
+            back.push(n);
+          });
+          if (S.swapCuts) delete S.swapCuts[r.id];
+          delete S.swapPaired[r.id];
+          S.popNext = "sr"; // the live region hears the new count; no pop on screen
           persist();
           noteChange();
           refreshSwap();
           var info = S.cardInfo[r.id];
-          status("Undid: " + (info ? info.name : "last swipe"));
+          var tot = deckTotals().total;
+          status(
+            "Undid: " + (info ? info.name : "last swipe") +
+              (back.length ? ", and put back " + CS.listWords(back) : "") +
+              ". The deck is at " + tot + (tot === 100 ? "." : tot > 100 ? ", " + (tot - 100) + " over 100." : ", " + (100 - tot) + " under 100."),
+          );
           S.justSwiped = false;
           render();
         }
@@ -6759,6 +6902,7 @@
           S.resumed = false; // cycle 43
           S.swap = null;
           S.swapPaired = {};
+          S.swapCuts = {}; // cycle 61
           $("setup").hidden = true;
           $("app").hidden = false;
           fillDeckReport();
@@ -7380,6 +7524,14 @@
         /** The deck as it stands now (cuts out, picks in): its total and the four roles' counts (lands and commanders not counted). */
         function deckNow() {
           var t = deckTotals();
+          liveSync(); // cycle 61: the strip, the Deck tab and the captions count the same way
+          if (S.profile && S.profile.liveRoles) {
+            var lr = {};
+            STRIP_ROLES.forEach(function (r) {
+              lr[r.key] = S.profile.liveRoles[r.key] || 0;
+            });
+            return { total: t.total, roles: lr };
+          }
           var cut = {};
           Object.keys(S.state.cuts || {}).forEach(function (n) {
             var k = CS.nameKey(n);
@@ -7413,6 +7565,88 @@
             count(S.cardInfo[id], 1);
           });
           return { total: t.total, roles: roles };
+        }
+
+        // ------------------------------------------- cycle 61: one deck truth
+        // UI panel Must 1 and Should 7: the Deck tab stayed at the pasted deck while the strip moved. Every screen
+        // now reads the deck as it stands: the pasted list less its cuts, plus the picks.
+
+        /** The deck's cards as it stands (a basic with copies cut keeps the rest). */
+        function slimsNow() {
+          var left = {};
+          Object.keys((S.state && S.state.cuts) || {}).forEach(function (n) {
+            var k = CS.nameKey(n);
+            left[k] = (left[k] || 0) + S.state.cuts[n];
+          });
+          var out = [];
+          (S.deckSlimList || []).forEach(function (s) {
+            var k = s.copies > 1 ? s.copies : 1;
+            var key = CS.nameKey(s.name);
+            var c = Math.min(k, left[key] || 0);
+            if (c) left[key] -= c;
+            if (k - c <= 0) return;
+            if (!c) out.push(s);
+            else {
+              var copy = {};
+              Object.keys(s).forEach(function (f) {
+                copy[f] = s[f];
+              });
+              copy.copies = k - c;
+              out.push(copy);
+            }
+          });
+          if (S.state && S.parsed)
+            deckTotals().pending.forEach(function (id) {
+              if (S.cardInfo[id]) out.push(S.cardInfo[id]);
+            });
+          return out;
+        }
+
+        /**
+         * Brings the live counts up to date: S.profile.liveRoles (read by the strip, the Deck tab, card captions and
+         * cut ideas) and S.liveScore. Returns true when a number changed.
+         */
+        function liveSync() {
+          if (!S.profile || !S.state || !S.parsed || !S.deckFit) return false;
+          var t = deckTotals();
+          var have = t.pending.filter(function (id) {
+            return !!S.cardInfo[id];
+          });
+          var readIds = S.readIds || {};
+          var sig = [have.join(","), JSON.stringify(S.state.cuts || {}), Object.keys(readIds).join(",")].join("|");
+          if (S.deckFit.liveSig === sig && S.profile.liveRoles) return false;
+          S.deckFit.liveSig = sig; // a new sig: the deck changed (All cards too), so the Deck tab redraws
+          var pend = {};
+          t.pending.forEach(function (id) {
+            pend[id] = true;
+          });
+          var extra = [];
+          have.forEach(function (id) {
+            if (!readIds[id]) extra.push(S.cardInfo[id]);
+          });
+          var drop = {};
+          Object.keys(readIds).forEach(function (id) {
+            if (!pend[id]) drop[id] = true;
+          });
+          var roles = CS.liveRoles(S.profile, S.state.cuts, extra, drop);
+          var changed = JSON.stringify(roles) !== JSON.stringify(S.profile.liveRoles || null);
+          if (changed) {
+            S.profile.liveRoles = roles;
+            S.fitCache = {}; // captions say "deck has N"
+          }
+          var score = CS.liveScore(
+            S.profile,
+            S.deckFit,
+            S.state.cuts,
+            extra.map(function (s) {
+              var f = fitFor(s.id);
+              return f ? f.score : null;
+            }),
+            drop,
+          );
+          S.liveScore = score;
+          S.liveFor = S.deckFit;
+          return true;
         }
 
         function smallImage(url) {
@@ -7481,11 +7715,11 @@
           S.stripPrev = { deck: S.deckId, total: now.total, roles: now.roles };
           var pop = S.popNext;
           S.popNext = false;
-          if (pop && prev && prev.deck === S.deckId) showDeckPop(prev, now);
+          if (pop && prev && prev.deck === S.deckId) showDeckPop(prev, now, pop === "sr");
         }
 
         /** Cycle 60: what the last add or cut changed, as short tags ("+1 removal 4/8 \u00b7 over 100 \u00b7 cut 1"). */
-        function showDeckPop(prev, now) {
+        function showDeckPop(prev, now, srOnly) {
           if (!isNarrow() || curTab !== "swipe") return;
           var bits = [];
           STRIP_ROLES.forEach(function (r) {
@@ -7498,7 +7732,7 @@
           else bits.push(100 - now.total + " to 100");
           var text = bits.join(CS.DOT);
           $("deckPopSr").textContent = text;
-          if (reduceMotion) return;
+          if (reduceMotion || srOnly) return;
           var p = $("deckPop");
           var col = p.parentNode.getBoundingClientRect();
           var cb = document.querySelector("#stage .cardbox") || $("stage");
@@ -7710,7 +7944,7 @@
             renderCutStage(stage, setButtons); // cycle 35
             return;
           }
-          if (S.planAsk && S.profile && S.commander) {
+          if (S.planAsk && S.profile && S.commander && planFull()) {
             setButtons(false);
             stage.appendChild(planAskBox());
             var back = planFocus && $("planAsk").querySelector(planFocus);
@@ -8211,6 +8445,7 @@
 
         /** The Your deck panel: the deck's own Fit, its plan, weakest links and roles. */
         function renderDeckFit() {
+          liveSync(); // cycle 61
           var d = S.deckFit;
           var body = $("deckFitBody");
           body.textContent = "";
@@ -8218,7 +8453,13 @@
             $("deckFitHead").textContent = "Your deck";
             return;
           }
-          var fitNow = d.blend != null ? d.blend : d.score;
+          var fitNow = S.liveFor === d && S.liveScore != null ? S.liveScore : d.blend != null ? d.blend : d.score; // cycle 61: as it stands
+          var rc = (S.profile && S.profile.liveRoles) || d.roleCount; // cycle 61: the strip's count
+          if (d.game) {
+            d.game.ramp = rc.ramp || 0;
+            d.game.removal = rc.removal || 0;
+            d.game.wipes = rc.wipes || 0;
+          }
           $("deckFitHead").textContent = "Your deck: game plan and roles"; // cycle 21: no Fit number in the head (Nick's cycle 19 pick A); the score is in the first line
           var shortName = function (n) {
             return n.split(",")[0];
@@ -8236,7 +8477,7 @@
               { class: "deck-summary", id: "deckFitSummary" }, // (deckSummary is the deck line's id)
               CS.deckSummary(
                 fitNow,
-                d.roleCount,
+                rc,
                 planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
                 S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
                 Math.min(ideas.length, 6),
@@ -8247,7 +8488,7 @@
             ),
           );
           // cycle 55 (stage 1): Answers, Protection and Recursion, opening to the cards behind them (a Game plan line)
-          var ixd = interactionNow(S.deckSlimList);
+          var ixd = interactionNow(slimsNow()); // cycle 61: as it stands
           var ixLine = null;
           if (ixd) {
             var ixt = interactionTargets();
@@ -8373,7 +8614,7 @@
               "ul",
               null,
               CS.SYN_ROLES.map(function (r) {
-                var have = d.roleCount[r.key] || 0;
+                var have = rc[r.key] || 0;
                 var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
                 var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
                 return el("li", null, [
@@ -8452,11 +8693,15 @@
         }
 
         /** Cuts one copy of a deck card. `forName`: the pick it makes room for, if any. */
-        function doCut(name, forName) {
+        function doCut(name, forName, forId) {
           S.popNext = true; // cycle 60
           var e = S.exportNames[CS.nameKey(name)];
           if (!e || !S.state) return;
+          var before = CS.cutCount(S.state.cuts);
           S.state = CS.cutOne(latestState(), e.name, e.qty, Date.now());
+          // cycle 61 (UI panel Must 4): a cut made for a pick goes when Undo takes that pick back
+          var fid = forId || (forName && S.swap && forName === S.swap.forName ? S.swap.forId : null);
+          if (fid && CS.cutCount(S.state.cuts) > before) (S.swapCuts[fid] = S.swapCuts[fid] || []).push(e.name);
           persist();
           noteChange();
           // that pick has its cut (cycle 15: unless this cut was for another pick)
@@ -8476,7 +8721,7 @@
           persist();
           noteChange();
           renderCutsAll();
-          status("Kept: " + name);
+          status("Put back: " + name); // cycle 61
         }
 
         function renderCutsAll() {
@@ -8524,17 +8769,31 @@
           );
         }
 
-        /** Every card in the deck, with a Cut button (the commander has none). */
+        /**
+         * Every card in the deck as it stands, with a Cut button (the commander has none). Cycle 61 (UI panel Must 1):
+         * picks are in it with Remove; cut cards are listed apart with Put back.
+         */
         function renderAllCards(body) {
           var cuts = S.state ? S.state.cuts : {};
           var cmdKey = S.commander ? CS.nameKey(S.commander.name) : "";
           var partnerKey = S.commander && S.commander.partner ? CS.nameKey(S.commander.partner.name) : null; // cycle 43
-          var names = Object.keys(S.exportNames).map(function (k) {
-            return S.exportNames[k];
+          var t = S.state && S.parsed ? deckTotals() : null;
+          var names = [];
+          Object.keys(S.exportNames).forEach(function (k) {
+            var e = S.exportNames[k];
+            var n = Math.min(cuts[e.name] || 0, e.qty);
+            if (e.qty - n > 0) names.push({ name: e.name, qty: e.qty - n, cut: n });
+          });
+          (t ? t.pending : []).forEach(function (id) {
+            var info = S.cardInfo[id];
+            names.push({ name: info ? info.name : "(loading name...)", qty: 1, pick: id });
           });
           names.sort(function (a, b) {
             return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
           });
+          var gone = Object.keys(cuts).filter(function (n) {
+            return cuts[n] > 0;
+          }).sort();
           var box = el("details", { class: "allcards" });
           if (S.allOpen) box.setAttribute("open", "");
           box.addEventListener("toggle", function () {
@@ -8542,40 +8801,74 @@
           });
           box.appendChild(
             el("summary", {
-              text: "All cards (" + CS.deckSize(S.parsed ? S.parsed.cards : []) + ")",
+              text: "All cards (" + (t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : [])) + ")",
             }),
           );
-          box.appendChild(
-            el(
-              "ul",
-              { class: "list" },
-              names.map(function (e) {
-                var n = cuts[e.name] || 0;
-                var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
-                if (CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey)
-                  return el("li", null, [
-                    el("span", { text: label }),
-                    el("span", { class: "price", text: "commander" }),
-                  ]);
-                var all = n >= e.qty;
-                return el("li", { class: all ? "is-cut" : "" }, [
-                  thumbFor(infoByName(e.name)),
-                  el("span", { text: label + (n && !all ? " (" + n + " cut)" : "") }),
-                  el("button", {
-                    type: "button",
-                    class: "cut",
-                    "aria-pressed": all ? "true" : "false",
-                    "aria-label": (all ? "Keep " : "Cut ") + e.name,
-                    text: all ? "Keep" : e.qty > 1 ? "Cut one" : "Cut",
-                    onclick: function () {
-                      if (all) undoCut(e.name);
-                      else doCut(e.name);
-                    },
-                  }),
-                ]);
+          var rows = names.map(function (e) {
+            var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
+            if (e.pick)
+              return el("li", { class: "is-added" }, [
+                thumbFor(S.cardInfo[e.pick]),
+                el("span", { text: label }),
+                el("span", { class: "price", text: "added" }),
+                el("button", {
+                  type: "button",
+                  class: "cut",
+                  "aria-label": "Remove " + e.name + " (a pick)",
+                  text: "Remove",
+                  onclick: function () {
+                    S.state = CS.clearDecision(latestState(), e.pick, Date.now());
+                    persist();
+                    noteChange();
+                    render();
+                  },
+                }),
+              ]);
+            if (CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey)
+              return el("li", null, [
+                el("span", { text: label }),
+                el("span", { class: "price", text: "commander" }),
+              ]);
+            return el("li", null, [
+              thumbFor(infoByName(e.name)),
+              el("span", { text: label + (e.cut ? " (" + e.cut + " cut)" : "") }),
+              el("button", {
+                type: "button",
+                class: "cut",
+                "aria-label": "Cut " + e.name,
+                text: e.qty > 1 ? "Cut one" : "Cut",
+                onclick: function () {
+                  doCut(e.name);
+                },
               }),
-            ),
-          );
+            ]);
+          });
+          if (t && t.basics) rows.push(el("li", null, [el("span", { text: t.basics + " basic lands from Fill" })])); // cycle 47
+          box.appendChild(el("ul", { class: "list", id: "allCardsList" }, rows));
+          if (gone.length) {
+            box.appendChild(el("p", { class: "small allcuthead", text: "Cut (" + CS.cutCount(cuts) + ")" }));
+            box.appendChild(
+              el(
+                "ul",
+                { class: "list", id: "allCutsList" },
+                gone.map(function (n) {
+                  return el("li", { class: "is-cut" }, [
+                    thumbFor(infoByName(n)),
+                    el("span", { text: (cuts[n] > 1 ? cuts[n] + " " : "") + n }),
+                    el("button", {
+                      type: "button",
+                      class: "cut",
+                      "aria-label": "Put back " + n,
+                      text: "Put back",
+                      onclick: function () {
+                        undoCut(n);
+                      },
+                    }),
+                  ]);
+                }),
+              ),
+            );
+          }
           body.appendChild(box);
         }
 
@@ -8682,6 +8975,7 @@
             box.hidden = true;
             $("keysLine").hidden = false;
             $("status").classList.remove("vh"); // cycle 21
+            renderPlanDone(); // cycle 61
             return;
           }
           var over = deckTotals().total - 100;
@@ -8702,11 +8996,12 @@
               "aria-label": "Cut " + first.name + " for " + sw.forName,
               text: first.name,
               onclick: function () {
-                doCut(first.name, sw.forName);
+                doCut(first.name, sw.forName, sw.forId);
               },
             }),
           );
-          var whyFull = sw.more ? "Less" : sw.ideas.length > 1 ? "Why? Other options (" + (sw.ideas.length - 1) + ")" : "Why?";
+          // cycle 61 (UI panel Should 7): the count is the rows it opens
+          var whyFull = sw.more ? "Less" : sw.ideas.length > 1 ? "Why? " + sw.ideas.length + " cut options" : "Why?";
           box.appendChild(
             el(
               "button",
@@ -8723,7 +9018,7 @@
               },
               sw.more || sw.ideas.length < 2
                 ? [whyFull]
-                : ["Why?", el("span", { class: "wideonly", text: " Other options" }), " (" + (sw.ideas.length - 1) + ")"],
+                : ["Why? (" + sw.ideas.length + ")"],
             ),
           );
           box.appendChild(
@@ -8758,7 +9053,7 @@
                       "aria-label": "Cut " + x.name,
                       text: "Cut",
                       onclick: function () {
-                        doCut(x.name, sw.forName);
+                        doCut(x.name, sw.forName, sw.forId);
                       },
                     }),
                   ]);
@@ -8890,8 +9185,13 @@
 
         function renderLists() {
           if (!S.state) return;
+          if (liveSync()) renderDeckFit(); // cycle 61: the Deck tab follows every add, cut and undo
           renderStrip(); // cycle 60
           var t = deckTotals();
+          // cycle 61 (UI panel Must 5): once the deck has cuts or is full, Copy whole deck is the main copy
+          var deckFirst = t.cuts > 0 || t.total >= 100;
+          $("copyBtn").classList.toggle("primary", !deckFirst);
+          $("copyDeckBtn").classList.toggle("primary", deckFirst);
           renderList("add", "addedList", "addedCount", t.pending);
           renderList("maybe", "maybeList", "maybeCount");
           // cycle 14: Skipped, built only while it's open (it can run to hundreds)
@@ -9019,7 +9319,7 @@
                   text: "Cut",
                   onclick: function () {
                     if (x.forId) S.swapPaired[x.forId] = true; // that pick has its cut
-                    doCut(x.name, x.forName);
+                    doCut(x.name, x.forName, x.forId);
                   },
                 }),
               ]);
@@ -9081,7 +9381,8 @@
           $("tabPicksSr").textContent = bits.length ? ": " + bits.join(", ") : "";
           document.body.classList.toggle("hasbar", bits.length > 0);
           $("quickCopyBtn").hidden = !t.pending.length && !t.basics; // cycle 33: copy without scrolling down to Added
-          $("quickCopyBtn").textContent = S.build ? "Copy deck" : "Copy picks"; // cycle 47: a build copies whole
+          $("quickCopyBtn").textContent = S.build || deckFirst ? "Copy deck" : "Copy picks"; // cycle 47: a build copies whole (cycle 61: so does a full deck)
+          renderPlanDone(); // cycle 61
         }
 
         // ------------------------------------------------------------ copy out
@@ -9167,7 +9468,10 @@
               $("copyMsg").textContent =
                 "Copied " +
                 ids.length +
-                (ids.length === 1 ? " card" : " cards") + ". In Moxfield, open Bulk Edit and paste.";
+                (ids.length === 1 ? " new card" : " new cards") +
+                // cycle 61 (UI panel Must 5): pasting these over the list in Bulk Edit replaced the whole deck
+                ". In Moxfield's Bulk Edit, add these lines at the end; don't paste over the list." +
+                (CS.cutCount(S.state.cuts) ? " Cuts aren't in it: Copy whole deck has the finished list." : "");
             }, fallback);
           } else {
             fallback();
@@ -9599,7 +9903,8 @@
         // cycle 33 (UI review: on a phone the picks and Copy are below the card): copy from the line under
         // the buttons and say so there; if the browser blocks copying, go to the list, which shows it selected
         $("quickCopyBtn").addEventListener("click", function () {
-          var whole = !!S.build; // cycle 47: a build copies as a whole deck, basics included
+          var qt = deckTotals();
+          var whole = !!S.build || qt.cuts > 0 || qt.total >= 100; // cycle 47: a build copies as a whole deck, basics included (cycle 61: a full deck too)
           if (whole) copyWholeDeck();
           else copyForMoxfield();
           setTimeout(function () {

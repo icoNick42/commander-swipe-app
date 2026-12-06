@@ -3050,7 +3050,7 @@
     if (!me.land)
       CS.SYN_ROLES.forEach(function (r) {
         if (!me.roles[r.key]) return;
-        var have = profile.roleCount[r.key] || 0;
+        var have = (profile.liveRoles || profile.roleCount)[r.key] || 0; // cycle 61: the deck as it stands
         var tgt = CS.roleTarget(profile, r.key); // cycle 44
         var gap = (tgt - have) / tgt;
         if (gap > 0) {
@@ -3377,6 +3377,7 @@
     var staples = [];
     var fits = {};
     var strengths = {};
+    var blends = {};
     var blendSum = 0;
     var blendN = 0;
     profile.cards.forEach(function (c) {
@@ -3388,7 +3389,8 @@
       var st = CS.strength(byId[c.id], c);
       strengths[c.id] = st.score;
       var copies = c.copies > 1 ? c.copies : 1; // cycle 42
-      blendSum += CS.blendFit(f, st).score * copies;
+      blends[c.id] = CS.blendFit(f, st).score; // cycle 61: for the live score (CS.liveScore)
+      blendSum += blends[c.id] * copies;
       blendN += copies;
       // a big card the deck cheats into play is a payload: its one job is
       // the commander's plan, so it's judged like a role card
@@ -3472,6 +3474,7 @@
       roleCount: profile.roleCount,
       fits: fits,
       strengths: strengths,
+      blends: blends,
       blend: blendN ? Math.round(blendSum / blendN) : 0, // every nonland card, role cards included
       game: CS.gamePlan(profile, byId, fits), // cycle 18
     };
@@ -4884,12 +4887,13 @@
       if (s) byId[s.id] = s;
     });
     // cycle 45 (tester run, Kaalia: cutting the 5 "more card draw" cards still said 11): the deck without its cuts
+    // cycle 61: profile.liveRoles is the deck as it stands (cuts out, picks in) already
     var roleCount = {};
-    Object.keys(profile.roleCount || {}).forEach(function (k) {
-      roleCount[k] = profile.roleCount[k];
+    Object.keys(profile.liveRoles || profile.roleCount || {}).forEach(function (k) {
+      roleCount[k] = (profile.liveRoles || profile.roleCount)[k];
     });
     (profile.cards || []).forEach(function (c) {
-      if (c.commander || !cutKeys[CS.nameKey(c.name)]) return;
+      if (profile.liveRoles || c.commander || !cutKeys[CS.nameKey(c.name)]) return;
       Object.keys(c.roles || {}).forEach(function (r) {
         if (r === "removal" && c.roles.wipes) return;
         if (roleCount[r]) roleCount[r] = Math.max(0, roleCount[r] - (c.copies > 1 ? c.copies : 1));
@@ -6703,6 +6707,75 @@
     return out;
   }
   CS.buildRoles = rolesOf;
+
+  /**
+   * Cycle 61 (UI panel Must 1: the Deck tab stayed at the pasted deck): each card of the read deck with the copies
+   * left once `cuts` ({exportName: n}) are taken out; cards in `drop` (ids: picks read since taken back) are left out.
+   */
+  function eachLeft(profile, cuts, drop, fn) {
+    var left = {};
+    Object.keys(cuts || {}).forEach(function (n) {
+      var k = CS.nameKey(n);
+      left[k] = (left[k] || 0) + (cuts[n] > 0 ? cuts[n] : 0);
+    });
+    ((profile && profile.cards) || []).forEach(function (c) {
+      if ((drop || {})[c.id]) return;
+      var k = c.copies > 1 ? c.copies : 1;
+      if (!c.commander) {
+        var key = CS.nameKey(c.name);
+        var x = Math.min(k, left[key] || 0);
+        if (x) {
+          left[key] -= x;
+          k -= x;
+        }
+      }
+      if (k > 0) fn(c, k);
+    });
+  }
+
+  /**
+   * Cycle 61: the deck's role counts as it stands, counted as CS.deckProfile counts them (a land that draws isn't
+   * draw; a wipe isn't removal too): the read deck less its cuts and `drop`, plus `extra` (slims of picks the
+   * profile hasn't read). The page keeps it on profile.liveRoles; card captions and cut ideas read that.
+   */
+  CS.liveRoles = function (profile, cuts, extra, drop) {
+    var out = {};
+    function add(roles, land, k) {
+      Object.keys(roles || {}).forEach(function (r) {
+        if (land && r === "draw") return;
+        if (r === "removal" && roles.wipes) return;
+        out[r] = (out[r] || 0) + k;
+      });
+    }
+    eachLeft(profile, cuts, drop, function (c, k) {
+      add(c.roles, c.land, k);
+    });
+    (extra || []).forEach(function (s) {
+      if (s) add(CS.cardTraits(s).roles, isLandSlim(s), 1);
+    });
+    return out;
+  };
+
+  /**
+   * Cycle 61: the deck score as it stands: CS.deckSynergy's blend over the cards left after cuts and `drop`, with
+   * `extraScores` (the blended Fit of each pick not read yet) in too. `syn`: CS.deckSynergy's result.
+   */
+  CS.liveScore = function (profile, syn, cuts, extraScores, drop) {
+    var sum = 0;
+    var n = 0;
+    var blends = (syn && syn.blends) || {};
+    eachLeft(profile, cuts, drop, function (c, k) {
+      if (c.commander || c.land || typeof blends[c.id] !== "number") return;
+      sum += blends[c.id] * k;
+      n += k;
+    });
+    (extraScores || []).forEach(function (v) {
+      if (typeof v !== "number") return;
+      sum += v;
+      n++;
+    });
+    return n ? Math.round(sum / n) : 0;
+  };
 
   /** `n` split by `weights`, whole numbers that add up to `n` (largest remainder). */
   function spread(weights, n) {
