@@ -2169,7 +2169,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=55"></script>
+    <script src="core.js?v=56"></script>
     <script>
       (function () {
         "use strict";
@@ -5368,6 +5368,38 @@
           c();
         }
 
+        /**
+         * Cycle 56 (swipe log part 2): where this swipe is made: the open pile, the card's rank in the sorted pile
+         * (decided and filtered-out cards counted), its place among the cards left to swipe with the filters on
+         * (1 = on top), the sort. Read before the swipe is saved.
+         */
+        function swipePlace(rec) {
+          try {
+            var pile = pileByKey(S.current);
+            if (!pile || !rec || pile.kind === "review") return null;
+            var view = sortedPile(pile);
+            var cards = (view && view.cards) || [];
+            var pos = 0;
+            for (var i = 0; i < cards.length; i++)
+              if (cards[i].id === rec.id) {
+                pos = i + 1;
+                break;
+              }
+            if (!pos) return null;
+            var left = CS.nextCards(view, S.state, filt(), S.cardInfo, Infinity);
+            var shown = 0;
+            for (var j = 0; j < left.length; j++)
+              if (left[j].id === rec.id) {
+                shown = j + 1;
+                break;
+              }
+            var out = { pile: String(pile.key), pos: pos, sort: String(S.sort || "") };
+            if (shown) out.shown = shown;
+            return out;
+          } catch (e) {} // the place is for the log only; a swipe never fails on it
+          return null;
+        }
+
         function decide(choice, fromDrag) {
           flushPending();
           if (S.mode === "cut") {
@@ -5381,7 +5413,7 @@
           var rev = isReview(); // cycle 47: Filled for you keeps or drops what Fill added
           if (rev) reviewDecide(rec.id, choice);
           else {
-            S.state = CS.decide(latestState(), rec.id, choice, Date.now());
+            S.state = CS.decide(latestState(), rec.id, choice, Date.now(), swipePlace(rec));
             persist();
           }
           noteChange();

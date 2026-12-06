@@ -1882,7 +1882,8 @@
    */
   var AXIS_CARDS = null;
   CS.setCardAxes = function (data) {
-    AXIS_CARDS = data && data.v === 1 && data.cards && typeof data.cards === "object" ? data.cards : null;
+    // cycle 56: v 2 adds mana, card flow, bodies and pump after A, P and R ("APRMCBU"); v 1 is still read
+    AXIS_CARDS = data && (data.v === 1 || data.v === 2) && data.cards && typeof data.cards === "object" ? data.cards : null;
     return !!AXIS_CARDS;
   };
   CS.hasCardAxes = function () {
@@ -1891,7 +1892,10 @@
   var AXIS_REACH = { c: "creature", a: "artifact", e: "enchantment", p: "planeswalker", l: "land", s: "stack", g: "graveyard" };
   var AXIS_SCOPE = { o: "one", s: "some", a: "all", x: "one-sided all" };
   var AXIS_TIMING = { r: "response", h: "ahead", w: "always" };
-  /** A card's interaction by name: {answers, protection, recursion (0-1), reach: [type], scope, timing}, or null. */
+  /**
+   * A card's interaction by name: {answers, protection, recursion, mana, cardflow, bodies, pump (0-1), reach: [type],
+   * scope, timing}, or null. (Cycle 56: the last four are 0 in a v 1 file.)
+   */
   CS.cardAxes = function (name) {
     var s = AXIS_CARDS && name ? AXIS_CARDS[CS.nameKey(name)] : null;
     if (typeof s !== "string" || s.length < 3) return null;
@@ -1901,10 +1905,15 @@
       return d >= 0 && d <= 9 ? d / 10 : 0;
     };
     var parts = s.split(" ");
+    var d7 = parts[0].length >= 7;
     return {
       answers: dig(s.charAt(0)),
       protection: dig(s.charAt(1)),
       recursion: dig(s.charAt(2)),
+      mana: d7 ? dig(s.charAt(3)) : 0,
+      cardflow: d7 ? dig(s.charAt(4)) : 0,
+      bodies: d7 ? dig(s.charAt(5)) : 0,
+      pump: d7 ? dig(s.charAt(6)) : 0,
       reach: String(parts[1] || "")
         .split("")
         .map(function (c) {
@@ -2050,8 +2059,163 @@
   };
 
   /**
+   * Cycle 56 (stage 2, deck wants and need match; Project doc "Cycle 50 design (B)", sections 2-3 and 7). What a deck
+   * wants on each axis blends what decks with its plan run (data/plan_wants.json: per-plan averages over the train-side
+   * Archidekt decks, tools/model/plan_wants.js) with what decks with its commander run (the EDHREC page, weighted by
+   * inclusion). What it has is the sum of its cards' axis scores. A card's need match is how much it fills the axes the
+   * deck is short on, with less credit as a gap closes; Best for your deck adds it as a term (CS.NEED_WEIGHT).
+   * Tutors are left out (the reader is weak there); pump is provisional.
+   */
+  CS.NEED_AXES = ["answers", "protection", "recursion", "mana", "cardflow", "bodies", "pump"];
+  CS.NEED_AXIS_WEIGHT = { answers: 1, protection: 0.8, recursion: 0.6, mana: 1, cardflow: 1, bodies: 0.6, pump: 0.5 }; // hand-set
+  CS.NEED_PLAN_SHARE = 0.5; // the plan's share of the want when the commander's page is known
+  var PLAN_WANTS = null;
+  CS.setPlanWants = function (data) {
+    PLAN_WANTS = data && data.v === 1 && data.plans && typeof data.plans === "object" && data.all ? data : null;
+    return !!PLAN_WANTS;
+  };
+  CS.hasPlanWants = function () {
+    return !!PLAN_WANTS;
+  };
+  /** What decks with this plan run, per axis: the route's main plan counts twice, each other plan once. */
+  CS.planWants = function (route) {
+    if (!PLAN_WANTS) return null;
+    var ks = route && route.kind ? [route.kind].concat(route.also || []) : [];
+    var sum = {};
+    var wt = 0;
+    ks.forEach(function (k, i) {
+      var p = PLAN_WANTS.plans[k];
+      if (!p) return;
+      var w = i === 0 ? 2 : 1;
+      wt += w;
+      CS.NEED_AXES.forEach(function (a) {
+        sum[a] = (sum[a] || 0) + w * (p[a] || 0);
+      });
+    });
+    var out = {};
+    CS.NEED_AXES.forEach(function (a) {
+      out[a] = wt ? sum[a] / wt : PLAN_WANTS.all[a] || 0;
+    });
+    return out;
+  };
+  /**
+   * What decks with this commander run, per axis: each EDHREC card's axis scores weighted by its inclusion, scaled to a
+   * deck's nonland cards the way CS.edhrecRoleTargets scales roles. Null when the page is thin.
+   */
+  CS.commanderWants = function (edhrecMap, cardInfo, o) {
+    if (!AXIS_CARDS) return null;
+    var opts = o || {};
+    var sums = {};
+    var total = 0;
+    var n = 0;
+    Object.keys(edhrecMap || {}).forEach(function (id) {
+      var e = edhrecMap[id];
+      var s = cardInfo && cardInfo[id];
+      if (!e || !s || e.onEdhrec === false || !(e.inclusion > 0) || isLandSlim(s)) return;
+      n++;
+      total += e.inclusion;
+      var ax = CS.cardAxes(s.name);
+      if (!ax) return;
+      CS.NEED_AXES.forEach(function (a) {
+        sums[a] = (sums[a] || 0) + e.inclusion * ax[a];
+      });
+    });
+    if (n < 40 || total < 20) return null;
+    var lands = typeof opts.lands === "number" && opts.lands >= 25 && opts.lands <= 45 ? opts.lands : 37;
+    var scale = Math.min(2, Math.max(1, (99 - lands) / total));
+    var out = {};
+    CS.NEED_AXES.forEach(function (a) {
+      out[a] = (sums[a] || 0) * scale;
+    });
+    return out;
+  };
+  /**
+   * The deck's wants, haves and gaps: {want: {axis: n}, has: {axis: n}}, or null without the data files. `slims`: the
+   * deck as read (`copies` counted); `route`: the plan; `skip(slim)`: true for the commanders; `cmdWants`:
+   * CS.commanderWants or null.
+   */
+  CS.deckNeeds = function (slims, route, skip, cmdWants) {
+    if (!AXIS_CARDS) return null;
+    var pw = CS.planWants(route);
+    if (!pw && !cmdWants) return null;
+    var want = {};
+    var has = {};
+    CS.NEED_AXES.forEach(function (a) {
+      want[a] = pw && cmdWants ? CS.NEED_PLAN_SHARE * pw[a] + (1 - CS.NEED_PLAN_SHARE) * cmdWants[a] : pw ? pw[a] : cmdWants[a];
+      has[a] = 0;
+    });
+    (slims || []).forEach(function (s) {
+      if (!s || !s.name || (skip && skip(s))) return;
+      var ax = CS.cardAxes(s.name);
+      if (!ax) return;
+      var k = s.copies > 1 ? s.copies : 1;
+      CS.NEED_AXES.forEach(function (a) {
+        has[a] += k * ax[a];
+      });
+    });
+    return { want: want, has: has };
+  };
+  /**
+   * Sets profile.needs from the deck's cards (commanders skipped) and the commander's EDHREC page, when known.
+   * `edhrecMap`/`cardInfo` may be null (then the plan's wants alone). Returns the needs or null.
+   */
+  CS.attachNeeds = function (profile, slims, edhrecMap, cardInfo, o) {
+    if (!profile) return null;
+    var cmd = {};
+    (profile.cards || []).forEach(function (c) {
+      if (c.commander) cmd[CS.nameKey(c.name)] = true;
+    });
+    var cw = edhrecMap && cardInfo ? CS.commanderWants(edhrecMap, cardInfo, o) : null;
+    profile.needs = CS.deckNeeds(
+      slims,
+      profile.route,
+      function (s) {
+        return !!cmd[CS.nameKey(s.name)];
+      },
+      cw,
+    );
+    return profile.needs;
+  };
+  /**
+   * How much a card fills what the deck is short on, 0-1: for each axis, the card's score x the share of the want
+   * still missing x the axis weight, summed and capped at 1. `without`: a deck card to leave out of the haves (when a
+   * deck card is scored as if it weren't there). Returns {score, axis (the biggest part), short, want} or null.
+   */
+  CS.needScore = function (slim, needs, without) {
+    if (!needs || !slim) return null;
+    var ax = CS.cardAxes(slim.name);
+    if (!ax) return { score: 0, axis: null, short: 0, want: 0 };
+    var wo = without ? CS.cardAxes(without.name) : null;
+    var sum = 0;
+    var best = null;
+    CS.NEED_AXES.forEach(function (a) {
+      var want = needs.want[a] || 0;
+      if (!(want > 0) || !(ax[a] > 0)) return;
+      var have = needs.has[a] - (wo ? wo[a] : 0);
+      var short = Math.max(0, want - have);
+      var v = (CS.NEED_AXIS_WEIGHT[a] || 0) * ax[a] * Math.min(1, short / Math.max(1, want));
+      sum += v;
+      if (v > 0 && (!best || v > best.v)) best = { v: v, axis: a, short: short, want: want, have: have };
+    });
+    return {
+      score: Math.min(1, sum),
+      axis: best ? best.axis : null,
+      short: best ? Math.round(best.short) : 0,
+      want: best ? Math.round(best.want) : 0,
+      have: best ? Math.round(Math.max(0, best.have)) : 0,
+    };
+  };
+  var NEED_WORD = { answers: "answers", protection: "protection", recursion: "recursion", mana: "mana", cardflow: "card flow", bodies: "bodies", pump: "pump" };
+  /** A short reason tag for a card's need match: "fills answers gap" + "has 5 of ~8", or "" when it fills little. */
+  CS.needTag = function (n) {
+    if (!n || !n.axis || n.score < 0.15 || !(n.short >= 1)) return "";
+    return "fills " + NEED_WORD[n.axis] + " gap" + CS.DOT + "has " + n.have + " of ~" + n.want;
+  };
+
+  /**
    * Cycle 55 (stage 1, the swipe log; design decision 6A): a deck's swipes as text to copy out, for training later.
-   * Reads the saved state as it is (no new saved data): `state`: the cs:deck2 save ({decisions, history, cards});
+   * Reads the saved state as it is: `state`: the cs:deck2 save ({decisions, history, cards, ctx});
+   * cycle 56 (log v 2): each swipe's pile, place in it and sort order, when the save has them (`ctx`);
    * `o`: {commander, deckId, nameOf: function (id) -> card name or ""}. Swipes come in the order made (the undo
    * history), then any decision the history no longer holds. Returns JSON text.
    */
@@ -2066,10 +2230,22 @@
       };
     var seen = {};
     var swipes = [];
+    var ctx = st.ctx && typeof st.ctx === "object" ? st.ctx : {};
     var put = function (id, ordered) {
       if (seen[id] || typeof dec[id] !== "string") return;
       seen[id] = true;
-      swipes.push({ n: swipes.length + 1, decision: dec[id], name: nameOf(id) || "", id: id, ordered: ordered });
+      var w = cleanCtx1(ctx[id]);
+      swipes.push({
+        n: swipes.length + 1,
+        decision: dec[id],
+        name: nameOf(id) || "",
+        id: id,
+        ordered: ordered,
+        pile: w ? w.pile : null,
+        pos: w ? w.pos : null,
+        shown: w && w.shown ? w.shown : null,
+        sort: w && w.sort ? w.sort : null,
+      });
     };
     (Array.isArray(st.history) ? st.history : []).forEach(function (id) {
       put(id, true);
@@ -2079,7 +2255,7 @@
     });
     return JSON.stringify(
       {
-        v: 1,
+        v: 2,
         log: "commander swipe swipes",
         commander: opts.commander || st.commander || "",
         deck: opts.deckId || "",
@@ -2952,8 +3128,24 @@
       links: linkCounts,
       roles: Object.keys(me.roles),
       plan: planHit ? planHit.match : 0, // cycle 34: 1 serves a plan you added, -1 only one you turned down
+      need: fitNeed(slim, profile, skipId), // cycle 56: {score, axis, short, want, have} or null
     };
   };
+  // cycle 56: the need match for fitScore; a skipped deck card leaves the haves
+  function fitNeed(slim, profile, skipId) {
+    if (!profile || !profile.needs) return null;
+    var wo = null;
+    if (skipId)
+      (profile.cards || []).forEach(function (c) {
+        if (c.id === skipId) wo = c;
+      });
+    // a deck card scored on its own: leave it out of the haves too
+    if (!wo)
+      (profile.cards || []).forEach(function (c) {
+        if (c.id === slim.id) wo = c;
+      });
+    return CS.needScore(slim, profile.needs, wo);
+  }
 
   /**
    * Order for the "Best for your deck" pile (cycle 12). Measured with
@@ -2972,11 +3164,15 @@
   // cycle 34: `plan` (fitScore's plan, -1/0/1) moves a card this much. Hold-out test with the 73 hand-labeled plans as
   // answers (AUC / top 20): no answer 0.774 / 0.439; weight 0.05: 0.774 / 0.441; 0.1: 0.773 / 0.438; 0.2: 0.769 / 0.438
   CS.PLAN_REC_WEIGHT = 0.05;
-  CS.recScore = function (fit, rec, slim, strength, plan) {
+  CS.NEED_WEIGHT = 0; // cycle 56: off. The train-deck grid (tools/model/baseline.js --split train) found no gain at any weight
+  CS.recScore = function (fit, rec, slim, strength, plan, need) {
     var f = typeof fit === "number" ? Math.max(0, Math.min(100, fit)) / 100 : 0;
     var st = typeof strength === "number" ? strength : CS.strength(slim).score;
     st = Math.max(0, Math.min(100, st)) / 100;
     var pl = plan === 1 || plan === -1 ? CS.PLAN_REC_WEIGHT * plan : 0;
+    // cycle 56 (stage 2): the need match, fitScore's `need` (an object or its 0-1 score)
+    var nd = need && typeof need === "object" ? need.score : need;
+    if (typeof nd === "number" && nd > 0) pl += CS.NEED_WEIGHT * Math.min(1, nd);
     if (rec && rec.onEdhrec)
       return (rec.inclusion || 0) + 0.5 * (rec.synergy || 0) + CS.REC_FIT_WEIGHT * f + CS.REC_STRENGTH_WEIGHT * st + pl;
     // not on the commander's page: below most cards EDHREC lists, ordered by
@@ -5470,10 +5666,21 @@
    * (name keys of cards that left the deck in an edit, so a pick that was
    * added and later cut doesn't come back as a pick). v2 saves are kept
    * under `cs:deck2:<id>`; v1 saves stay under `cs:deck:<id>` untouched.
+   * Cycle 56 (swipe log part 2) adds an optional `ctx` to v2: {card id:
+   * {pile, pos, shown, sort}}, where the card was last swiped on the swipe
+   * screen: the pile's key, its rank in the sorted pile (1 = first; decided
+   * and filtered-out cards counted), its place among the cards still to
+   * swipe with the filters on (1 = the card on top) and the sort order. It
+   * stays v2 on purpose: a tab still open from cycle 55 reads a v2 save and
+   * only drops `ctx` when it writes, where a v3 save would look broken to it
+   * and its next swipe would write over every swipe (cycle 8's Must 1).
+   * A v1 save, or a v2 save without it, reads with an empty `ctx`.
    */
+  CS.DECK_V = 2;
   CS.newDeckState = function (commanderName, now, cards) {
     return {
-      v: 2,
+      v: CS.DECK_V,
+      ctx: {},
       commander: commanderName,
       cards: Array.isArray(cards) ? cards.slice() : null,
       decisions: {},
@@ -5515,10 +5722,33 @@
     return out;
   }
 
+  // cycle 56: where a swipe was made; null when the entry can't be used
+  function cleanCtx1(c) {
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    if (typeof c.pile !== "string" || !c.pile || c.pile.length > 80) return null;
+    if (typeof c.pos !== "number" || !isFinite(c.pos) || Math.floor(c.pos) !== c.pos || c.pos < 1 || c.pos > 100000) return null;
+    var out = { pile: c.pile, pos: c.pos };
+    var sh = c.shown;
+    if (typeof sh === "number" && isFinite(sh) && Math.floor(sh) === sh && sh >= 1 && sh <= 100000) out.shown = sh;
+    if (typeof c.sort === "string" && c.sort && c.sort.length <= 20) out.sort = c.sort;
+    return out;
+  }
+  function cleanCtx(src, decisions) {
+    var out = {};
+    if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+    Object.keys(src).forEach(function (id) {
+      if (!Object.prototype.hasOwnProperty.call(decisions, id)) return;
+      var c = cleanCtx1(src[id]);
+      if (c) out[id] = c;
+    });
+    return out;
+  }
+
   /**
-   * Checks a saved deck state. Returns a clean v1 state, or null if it
+   * Checks a saved deck state. Returns a clean v2 state, or null if it
    * can't be used (then the page starts fresh for that deck). When the
-   * format changes, convert older versions here.
+   * format changes, convert older versions here: v1 saves, and v2 saves
+   * from before cycle 56, read with no `ctx`.
    */
   CS.migrateDeckState = function (saved) {
     if (
@@ -5545,24 +5775,25 @@
       : [];
     // v1 saves (before cycle 8) have no card list and no cuts.
     var cards =
-      saved.v === 2 && Array.isArray(saved.cards)
+      saved.v >= 2 && Array.isArray(saved.cards)
         ? saved.cards.filter(function (k) {
             return typeof k === "string";
           })
         : null;
     var removed =
-      saved.v === 2 && Array.isArray(saved.removed)
+      saved.v >= 2 && Array.isArray(saved.removed)
         ? saved.removed.filter(function (k) {
             return typeof k === "string";
           })
         : [];
     return {
-      v: 2,
+      v: CS.DECK_V,
+      ctx: saved.v === 2 ? cleanCtx(saved.ctx, decisions) : {},
       commander: typeof saved.commander === "string" ? saved.commander : "",
       cards: cards,
       decisions: decisions,
       history: history,
-      cuts: saved.v === 2 ? cleanCuts(saved.cuts) : {},
+      cuts: saved.v >= 2 ? cleanCuts(saved.cuts) : {},
       removed: removed,
       updated: typeof saved.updated === "number" ? saved.updated : 0,
     };
@@ -5570,7 +5801,8 @@
 
   function copyState(state) {
     return {
-      v: 2,
+      v: CS.DECK_V,
+      ctx: Object.assign({}, state.ctx || {}),
       commander: state.commander,
       cards: state.cards ? state.cards.slice() : null,
       decisions: Object.assign({}, state.decisions),
@@ -5581,8 +5813,13 @@
     };
   }
 
-  /** Records a swipe. Returns a new state; the old one is unchanged. */
-  CS.decide = function (state, id, choice, now) {
+  /**
+   * Records a swipe. Returns a new state; the old one is unchanged.
+   * `where` (cycle 56, optional): {pile, pos, shown, sort}, where the swipe
+   * was made. Without it (Fill, a list's Add, Filled for you) the card keeps
+   * the place of its last swipe on the swipe screen, if any.
+   */
+  CS.decide = function (state, id, choice, now, where) {
     if (CS.CHOICES.indexOf(choice) === -1)
       throw new Error("Unknown choice: " + choice);
     var s = copyState(state);
@@ -5590,6 +5827,8 @@
       return x !== id;
     });
     s.decisions[id] = choice;
+    var w = cleanCtx1(where);
+    if (w) s.ctx[id] = w;
     s.history.push(id);
     s.updated = now || s.updated;
     return s;
@@ -5601,6 +5840,7 @@
     var id = s.history.pop() || null;
     if (id) {
       delete s.decisions[id];
+      delete s.ctx[id];
       s.updated = now || s.updated;
     }
     return { state: s, id: id };
@@ -5610,6 +5850,7 @@
   CS.clearDecision = function (state, id, now) {
     var s = copyState(state);
     delete s.decisions[id];
+    delete s.ctx[id];
     s.history = s.history.filter(function (x) {
       return x !== id;
     });

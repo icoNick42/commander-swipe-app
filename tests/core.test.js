@@ -562,9 +562,10 @@ test("saved data: broken or unknown saves start fresh; bad entries are dropped",
       updated: 3,
     }),
   );
-  // a v1 save (before cycle 8) comes back as v2: no card list, no cuts
+  // a v1 save (before cycle 8) comes back as v2: no card list, no cuts, no swipe places (cycle 56)
   assert.deepEqual(CS.loadDeckState(store, "d", "Z"), {
     v: 2,
+    ctx: {},
     commander: "Z",
     cards: null,
     decisions: { a: "add", c: "maybe" },
@@ -4922,14 +4923,146 @@ test("cycle 55: card axes decode from data/axes.json and are off without it", ()
   assert.equal(CS.setCardAxes(null), false);
   assert.equal(CS.cardAxes("Counterspell"), null);
   assert.equal(CS.interactionCounts([{ name: "Counterspell" }], null), null);
-  assert.equal(CS.setCardAxes({ v: 2, cards: {} }), false); // a newer format isn't read
+  assert.equal(CS.setCardAxes({ v: 3, cards: {} }), false); // a newer format isn't read
   assert.equal(CS.setCardAxes(AXES_SAMPLE), true);
-  assert.deepEqual(CS.cardAxes("Counterspell"), { answers: 1, protection: 0.5, recursion: 0, reach: ["stack"], scope: "one", timing: "response" });
+  assert.deepEqual(CS.cardAxes("Counterspell"), {
+    answers: 1,
+    protection: 0.5,
+    recursion: 0,
+    mana: 0,
+    cardflow: 0,
+    bodies: 0,
+    pump: 0,
+    reach: ["stack"],
+    scope: "one",
+    timing: "response",
+  }); // a v 1 file: the cycle 56 axes read 0
   assert.deepEqual(CS.cardAxes("Cyclonic Rift").reach, ["artifact", "creature", "enchantment", "planeswalker"]);
   assert.equal(CS.cardAxes("Cyclonic Rift").scope, "one-sided all");
   assert.equal(CS.cardAxes("Ghostly Prison").timing, "always");
   assert.equal(CS.cardAxes("Reanimate").recursion, 1);
   assert.equal(CS.cardAxes("Not A Card"), null);
+  CS.setCardAxes(null);
+});
+
+// cycle 56 (swipe log part 2): cs:deck2 v2's optional ctx keeps where each swipe was made
+test("cycle 56: a swipe keeps its pile, place and sort; undo, clear and a swipe without one drop it", () => {
+  let s = CS.newDeckState("Zurgo", 1, ["sol ring"]);
+  s = CS.decide(s, "a", "add", 2, { pile: "edhrec", pos: 3, shown: 1, sort: "rec" });
+  s = CS.decide(s, "b", "skip", 3, { pile: "role:ramp", pos: 1 });
+  s = CS.decide(s, "c", "maybe", 4, { pile: "", pos: 2 }); // bad: none kept
+  assert.deepEqual(s.ctx, { a: { pile: "edhrec", pos: 3, shown: 1, sort: "rec" }, b: { pile: "role:ramp", pos: 1 } });
+  assert.deepEqual(CS.undo(CS.decide(s, "d", "add", 5, { pile: "fit", pos: 9 }), 6).state.ctx, s.ctx);
+  assert.deepEqual(Object.keys(CS.clearDecision(s, "a", 7).ctx), ["b"]);
+  assert.deepEqual(CS.decide(s, "a", "skip", 8).ctx.a, s.ctx.a, "moved on a list (no place): the swipe's place stays");
+  assert.deepEqual(CS.decide(s, "a", "skip", 8, { pile: "fit", pos: 2 }).ctx.a, { pile: "fit", pos: 2 }, "swiped again: the new place");
+  // limits: pos and shown whole numbers 1-100000, pile up to 80 characters, sort up to 20
+  const lim = (w) => CS.decide(CS.newDeckState("Z"), "x", "add", 1, w).ctx.x;
+  assert.deepEqual(lim({ pile: "p", pos: 100000, shown: 100000 }), { pile: "p", pos: 100000, shown: 100000 });
+  assert.equal(lim({ pile: "p", pos: 100001 }), undefined);
+  assert.equal(lim({ pile: "x".repeat(81), pos: 1 }), undefined);
+  assert.deepEqual(lim({ pile: "x".repeat(80), pos: 1, shown: 0, sort: "y".repeat(21) }), { pile: "x".repeat(80), pos: 1 });
+  const log = JSON.parse(CS.swipeLog(s, { nameOf: () => "" }));
+  assert.deepEqual(log.swipes.map((x) => [x.id, x.pile, x.pos, x.shown, x.sort]), [
+    ["a", "edhrec", 3, 1, "rec"],
+    ["b", "role:ramp", 1, null, null],
+    ["c", null, null, null, null],
+  ]);
+  // a saved ctx reads back cleaned: places only for decided cards, bad entries dropped
+  const m = CS.migrateDeckState({
+    v: 2,
+    commander: "Z",
+    decisions: { a: "add", b: "skip", c: "add" },
+    history: ["a", "b", "c"],
+    ctx: { a: { pile: "edhrec", pos: 2, sort: "fit" }, b: { pile: "x", pos: 0 }, c: { pile: "x", pos: 1.5 }, gone: { pile: "x", pos: 1 } },
+  });
+  assert.deepEqual(m.ctx, { a: { pile: "edhrec", pos: 2, sort: "fit" } });
+  assert.deepEqual(CS.migrateDeckState({ v: 2, decisions: {}, history: [], ctx: [1] }).ctx, {});
+  assert.equal(CS.migrateDeckState({ v: 3, decisions: {}, history: [] }), null);
+  assert.deepEqual(CS.migrateDeckState({ v: 1, decisions: { a: "add" }, history: [], ctx: { a: { pile: "x", pos: 1 } } }).ctx, {}, "v1 never had places");
+  // a v2 save from before cycle 56 reads with no places and keeps everything else
+  const v2 = CS.migrateDeckState({ v: 2, commander: "Z", cards: ["a"], decisions: { x: "add" }, history: ["x"], cuts: { "Sol Ring": 1 }, removed: ["r"], updated: 9 });
+  assert.equal(v2.v, 2);
+  assert.deepEqual(v2.ctx, {});
+  assert.deepEqual([v2.cards, v2.cuts, v2.removed, v2.updated], [["a"], { "Sol Ring": 1 }, ["r"], 9]);
+  // the carried save of an edited deck keeps the places
+  assert.deepEqual(CS.carryOver(s, ["sol ring", "opt"], [{ name: "Sol Ring" }, { name: "Opt" }], 10).ctx, s.ctx);
+});
+
+// cycle 56 (stage 2): v 2 strings carry seven digits; wants, haves and the need match
+const AXES_V2 = {
+  v: 2,
+  cards: {
+    "swords to plowshares": "7000000 c o r",
+    "sol ring": "000a000 - - -",
+    "arcane signet": "0009000 - - -",
+    "harmonize": "0000a00 - - -",
+    "llanowar elves": "0007030 - - -",
+    "beast within": "a000000 acelp o r",
+    "big beater": "000002a - - -",
+  },
+};
+const WANTS_SAMPLE = {
+  v: 1,
+  axes: ["answers", "protection", "recursion", "mana", "cardflow", "bodies", "pump"],
+  plans: {
+    "go-wide": { answers: 8, protection: 3, recursion: 2, mana: 10, cardflow: 9, bodies: 20, pump: 4 },
+    combo: { answers: 6, protection: 6, recursion: 4, mana: 14, cardflow: 14, bodies: 6, pump: 1 },
+  },
+  all: { answers: 8, protection: 4, recursion: 3, mana: 11, cardflow: 10, bodies: 12, pump: 3 },
+};
+
+test("cycle 56: v 2 card axes, plan wants and a deck's gaps", () => {
+  assert.equal(CS.setCardAxes(AXES_V2), true);
+  const so = CS.cardAxes("Sol Ring");
+  assert.equal(so.mana, 1);
+  assert.equal(so.answers, 0);
+  assert.equal(CS.cardAxes("Llanowar Elves").bodies, 0.3);
+  assert.equal(CS.setPlanWants({ v: 2, plans: {}, all: {} }), false);
+  assert.equal(CS.planWants({ kind: "combo" }), null);
+  assert.equal(CS.setPlanWants(WANTS_SAMPLE), true);
+  assert.equal(CS.planWants({ kind: "combo" }).mana, 14);
+  // main plan twice, the other once: (2 x 14 + 10) / 3
+  assert.ok(Math.abs(CS.planWants({ kind: "combo", also: ["go-wide"] }).mana - 38 / 3) < 1e-9);
+  assert.equal(CS.planWants({ kind: "unknown-plan" }).mana, 11); // falls back to all decks
+  const deck = [{ name: "Sol Ring" }, { name: "Arcane Signet", copies: 1 }, { name: "Swords to Plowshares" }, { name: "Cmdr" }];
+  const needs = CS.deckNeeds(deck, { kind: "go-wide" }, (s) => s.name === "Cmdr", null);
+  assert.ok(Math.abs(needs.has.mana - 1.9) < 1e-9);
+  assert.equal(needs.want.answers, 8);
+  // commander wants blend half and half
+  const blend = CS.deckNeeds(deck, { kind: "go-wide" }, null, { answers: 2, protection: 1, recursion: 0, mana: 20, cardflow: 9, bodies: 20, pump: 4 });
+  assert.equal(blend.want.answers, 5);
+  assert.equal(blend.want.mana, 15);
+  CS.setPlanWants(null);
+  CS.setCardAxes(null);
+});
+
+test("cycle 56: the need match favours what the deck is short on, less as the gap closes", () => {
+  CS.setCardAxes(AXES_V2);
+  CS.setPlanWants(WANTS_SAMPLE);
+  const needs = { want: { answers: 8, protection: 0, recursion: 0, mana: 10, cardflow: 10, bodies: 0, pump: 0 }, has: { answers: 1, protection: 0, recursion: 0, mana: 9.5, cardflow: 2, bodies: 0, pump: 0 } };
+  const bw = CS.needScore({ name: "Beast Within" }, needs);
+  const so = CS.needScore({ name: "Sol Ring" }, needs);
+  assert.ok(bw.score > so.score, "answers gap 7/8 beats mana gap 0.5/10");
+  assert.equal(bw.axis, "answers");
+  assert.equal(bw.short, 7);
+  assert.equal(CS.needTag(bw), "fills answers gap" + CS.DOT + "has 1 of ~8");
+  assert.equal(CS.needTag(so), ""); // fills little
+  // a deck card leaves the haves when scored as if it weren't there
+  const withMe = { want: needs.want, has: Object.assign({}, needs.has, { answers: 8 }) };
+  assert.equal(CS.needScore({ name: "Beast Within" }, withMe).score, 0);
+  assert.ok(CS.needScore({ name: "Beast Within" }, withMe, { name: "Beast Within" }).score > 0);
+  assert.equal(CS.needScore({ name: "Not A Card" }, needs).score, 0);
+  assert.equal(CS.needScore({ name: "Sol Ring" }, null), null);
+  // recScore adds the need term with CS.NEED_WEIGHT
+  const keep = CS.NEED_WEIGHT;
+  CS.NEED_WEIGHT = 0.2;
+  const slim = { name: "Beast Within", type_line: "Instant", cmc: 2 };
+  const base = CS.recScore(50, { inclusion: 0.3, synergy: 0 }, slim, 50, 0);
+  assert.ok(Math.abs(CS.recScore(50, { inclusion: 0.3, synergy: 0 }, slim, 50, 0, bw) - base - 0.2 * bw.score) < 1e-9);
+  assert.equal(CS.recScore(50, { inclusion: 0.3, synergy: 0 }, slim, 50, 0, null), base);
+  CS.NEED_WEIGHT = keep;
+  CS.setPlanWants(null);
   CS.setCardAxes(null);
 });
 
@@ -5018,7 +5151,7 @@ test("cycle 55: the swipe log lists swipes in the order made, then any the histo
   };
   const names = { a: "Lightning Bolt", b: "Shock", c: "Opt" };
   const log = JSON.parse(CS.swipeLog(state, { deckId: "zurgo-12345678", nameOf: (id) => names[id] }));
-  assert.equal(log.v, 1);
+  assert.equal(log.v, 2); // cycle 56: pile and place per swipe
   assert.equal(log.commander, "Zurgo");
   assert.equal(log.deck, "zurgo-12345678");
   assert.deepEqual(log.deckCards, ["sol ring"]);
@@ -5029,6 +5162,7 @@ test("cycle 55: the swipe log lists swipes in the order made, then any the histo
     [3, "c", "maybe", "Opt", true],
     [4, "d", "add", "", false],
   ]);
+  assert.equal(log.swipes[0].pile, null); // a v2 save has no places
   // junk in, an empty log out (nothing thrown)
   assert.deepEqual(JSON.parse(CS.swipeLog(null)).swipes, []);
   assert.deepEqual(JSON.parse(CS.swipeLog({ decisions: [1], history: "x" })).swipes, []);
