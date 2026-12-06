@@ -111,7 +111,17 @@ Nick's pick, Dec 6: "Declutter the current screen", the first step toward a phon
 - **Pills:** one row, 44 px tall, fully round. The commander pill shows the short name (`CS.shortCommander`) and the card count ("Zurgo 100"), with a chevron when there are several legends; the real menu is see-through on top of it, so it is still the native picker. The pile pill (gold at 16%, like any selected state) names the open pile, or "Cut cards" in cut mode, with a chevron.
 - **Pile sheet:** the pile pill opens a sheet from the bottom (a modal `dialog`, so focus goes in and Escape closes it; a tap on the dimmed page closes it too; focus returns to the pill; arrow keys don't swipe while it is open). Top to bottom: Piles and Close, the Add cards / Cut cards switch, the main piles with counts (used-up piles hidden, as the chips did), then Roles and Themes as sections. Picking a pile closes the sheet.
 - **Card:** the card's name is no longer repeated under the image (it is in the image and its alt text). It stays as a screen-reader-only line, and shows again if the image fails to load. The badges (Game Changer, Combo) now start the stats line, so the name line is gone on every screen width.
-- **Floating bar:** fixed 8 px above the bottom (plus the safe area), up to 440 px wide, `--panel-2`, round: "2 added, 1 maybe, 1 cut" (joined by middle dots) (the progress link; a tap scrolls to the lists) and Copy picks (gold). Hidden until there are picks, maybes or cuts. It sits under the hint or swap line, never over the buttons or the swap prompt (page check at 375x667, 390x844 and 412x915). The footer gets 84 px of room at the bottom while it shows.
+- **Floating bar:** fixed 8 px above the bottom (plus the safe area), up to 440 px wide, `--panel-2`, round: "2 added, 1 maybe, 1 cut" (joined by middle dots) (the progress link; a tap scrolls to the lists) and Copy picks (gold). Hidden until there are picks, maybes or cuts. It sits under the hint or swap line, never over the buttons or the swap prompt (page check at 375x667, 390x844 and 412x915). The footer gets 84 px of room at the bottom while it shows. Since cycle 58 the bar is hidden while a deck is open on a phone (its count moved to the Picks tab's badge); it still exists for the page script.
+
+## Phone tabs (cycle 58)
+
+Nick, Dec 6: "start with B, then A". Under 900 px, with a deck open, a bottom tab bar splits the page into three views. `--chrome` stays 322 px (the tab bar takes the floating bar's reserved room), so the card is the same size as in cycle 57 (248 px at 375x667).
+
+- **Tab bar:** fixed to the bottom (plus the safe area), `--bg` with a `--line-soft` top line, three equal buttons at least 56 px tall, each a 22 px line icon over a label: Swipe, Picks, Deck. The current tab is gold and has `aria-current="page"`; the bar is a `nav` labeled "Sections". The Picks tab has a badge (green, the picked count) and screen-reader text with the full "added, maybe, cut" line.
+- **Swipe:** the top row, the pills, the card, the buttons and the hint or swap line. Nothing below it (the footer is hidden).
+- **Picks:** Added, Maybe, Cuts, Skipped, the build panel (deck total, swaps, over 100), Copy picks and Copy whole deck.
+- **Deck:** the Your deck panel (opened) and Filters. Menu > Filters switches here.
+- **Behavior:** the same nodes are shown and hidden by body classes (`tab-swipe`, `tab-picks`, `tab-deck`), so ids and handlers don't change. The tab is not saved: a reload or a newly opened deck starts on Swipe. Arrow keys only swipe on the Swipe tab. The progress link and Copy fallbacks switch to Picks; the plan check switches to Swipe; leaving Swipe closes the pile sheet. Wide screens are unchanged.
 
 ## The game-table look (cycle 36)
 
