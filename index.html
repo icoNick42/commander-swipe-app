@@ -482,9 +482,10 @@
         transition: none;
       }
       .card.flying {
+        /* cycle 59: eases out so it leaves at the speed it was let go; the script sets the times */
         transition:
-          transform 0.2s ease-in,
-          opacity 0.2s ease-in;
+          transform 0.2s cubic-bezier(0.2, 0.6, 0.35, 1),
+          opacity 0.1s ease-in 0.1s;
       }
       .card.enter {
         animation: cardin 0.18s ease-out;
@@ -5937,29 +5938,9 @@
             render();
           };
           S.busy = true;
-          var w = card.offsetWidth;
-          var t =
-            choice === "add"
-              ? "translate(" +
-                1.6 * w +
-                "px," +
-                (fromDrag ? fromDrag.dy : 0) +
-                "px) rotate(20deg)"
-              : choice === "skip"
-                ? "translate(" +
-                  -1.6 * w +
-                  "px," +
-                  (fromDrag ? fromDrag.dy : 0) +
-                  "px) rotate(-20deg)"
-                : "translate(0," + -1.6 * card.offsetHeight + "px)";
-          card.classList.remove("dragging");
-          card.classList.remove("enter");
-          card.classList.add("flying");
-          if (card.parentNode) card.parentNode.classList.add("advancing");
           showHint(card, choice, 1);
-          card.style.transform = t;
-          card.style.opacity = "0";
-          pending = { timer: setTimeout(finish, 200), commit: finish };
+          var ms = flyOut(card, choice, fromDrag); // cycle 59
+          pending = { timer: setTimeout(finish, ms), commit: finish };
         }
 
         /**
@@ -6050,48 +6031,175 @@
           });
         }
 
+        // ------------------------------------------------ cycle 59: swipe feel
+        // The numbers that set how a swipe feels, in one place. Research:
+        // Project doc "Commander Swipe - Research 2026-12-06 swipe feel and UI".
+        var FEEL = {
+          slop: 7, // px the finger moves before the card does, so a tap doesn't nudge it
+          line: 0.3, // the line a drag must cross, as a share of the card's width
+          flingV: 0.11, // px per ms: a flick at least this fast counts short of the line...
+          flingMin: 0.1, // ...once it has gone this share of the card's width
+          velMs: 100, // release speed comes from the last 100 ms of moves
+          projectMs: 160, // or: where the card would be this long after letting go
+          tiltDiv: 20, // tilt in degrees = sideways px / tiltDiv
+          exitK: 3, // the fly-out starts at the speed it was let go (its curve starts 3x steep)
+          exitMin: 140, // ms, fastest fly-out
+          exitMax: 280, // ms, slowest fly-out (a slow drag past the line)
+          exitBtn: 200, // ms, a button or key pick (as before cycle 59)
+          fadeMs: 110, // the card fades only at the end of the fly-out
+          underRise: 0.6, // how far the next card steps up during a drag (1 = all the way)
+          buzzMs: 6, // a light buzz the first time a drag crosses the line
+        };
+
+        function clampN(v, lo, hi) {
+          return Math.max(lo, Math.min(hi, v));
+        }
+
+        /** Throws the card off along the way it was going; returns how long that takes in ms. */
+        function flyOut(card, choice, fromDrag) {
+          var w = card.offsetWidth,
+            h = card.offsetHeight;
+          var dx = fromDrag ? fromDrag.dx : 0,
+            dy = fromDrag ? fromDrag.dy : 0,
+            vx = (fromDrag && fromDrag.vx) || 0,
+            vy = (fromDrag && fromDrag.vy) || 0;
+          var tx, ty, rot;
+          if (choice === "maybe") {
+            ty = -1.6 * h;
+            tx = dx + (vy < -0.01 ? clampN(vx / -vy, -1, 1) : 0) * Math.abs(ty - dy);
+            rot = fromDrag ? fromDrag.rot : 0;
+          } else {
+            var s = choice === "add" ? 1 : -1;
+            tx = s * 1.6 * w;
+            ty = dy + (vx * s > 0.01 ? clampN(vy / Math.abs(vx), -1, 1) : 0) * Math.abs(tx - dx);
+            rot = fromDrag ? clampN(fromDrag.rot * 2, -25, 25) : s * 20;
+          }
+          var v = Math.sqrt(vx * vx + vy * vy);
+          var dist = Math.sqrt((tx - dx) * (tx - dx) + (ty - dy) * (ty - dy));
+          var ms = !fromDrag
+            ? FEEL.exitBtn
+            : v > 0
+              ? Math.round(clampN((FEEL.exitK * dist) / v, FEEL.exitMin, FEEL.exitMax))
+              : FEEL.exitMax;
+          var fade = Math.min(FEEL.fadeMs, Math.round(ms / 2));
+          card.classList.remove("dragging");
+          card.classList.remove("enter");
+          card.classList.add("flying");
+          card.style.transition =
+            "transform " + ms + "ms cubic-bezier(0.2, 0.6, 0.35, 1), opacity " + fade + "ms ease-in " + (ms - fade) + "ms";
+          var box = card.parentNode;
+          var under = box && box.querySelector(".undercard");
+          if (under) {
+            // the next card finishes stepping up from wherever the drag left it
+            under.style.transform = "";
+            under.style.opacity = "";
+            under.style.transition = "transform " + ms + "ms ease-out, opacity " + ms + "ms ease-out";
+          }
+          if (box) box.classList.add("advancing");
+          card.style.transform = "translate(" + tx + "px," + ty + "px) rotate(" + rot + "deg)";
+          card.style.opacity = "0";
+          return ms;
+        }
+
         function attachDrag(card) {
           var start = null;
+          function sample(e) {
+            start.pts.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+            if (start.pts.length > 40) start.pts.shift();
+          }
+          /** Speed in px per ms over the last FEEL.velMs ms; 0 if the finger stopped. */
+          function speed() {
+            var p = start.pts,
+              last = p[p.length - 1],
+              first = null;
+            for (var i = p.length - 2; i >= 0 && last.t - p[i].t <= FEEL.velMs; i--) first = p[i];
+            if (!first) return { x: 0, y: 0 };
+            var dt = Math.max(8, last.t - first.t);
+            return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+          }
           card.addEventListener("pointerdown", function (e) {
             if (S.busy || (e.pointerType === "mouse" && e.button !== 0)) return;
-            start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+            start = { x: e.clientX, y: e.clientY, id: e.pointerId, pts: [], moved: false, crossed: false, tilt: 1 };
+            sample(e);
+            var box = card.parentNode;
+            start.under = !reduceMotion && box ? box.querySelector(".undercard") : null;
+            if (!reduceMotion) {
+              // tilt around where it was picked up: held near the top, the bottom swings out
+              var r = card.getBoundingClientRect();
+              card.style.transformOrigin = e.clientX - r.left + "px " + (e.clientY - r.top) + "px";
+              start.tilt = e.clientY - r.top < r.height / 2 ? 1 : -1;
+            }
             S.dragging = true;
             card.setPointerCapture(e.pointerId);
             card.classList.add("dragging");
           });
           card.addEventListener("pointermove", function (e) {
             if (!start || e.pointerId !== start.id) return;
+            sample(e);
             var dx = e.clientX - start.x,
               dy = e.clientY - start.y;
+            if (!start.moved) {
+              if (Math.max(Math.abs(dx), Math.abs(dy)) < FEEL.slop) return;
+              start.moved = true;
+            }
             card.style.transform =
-              "translate(" + dx + "px," + dy + "px) rotate(" + dx / 20 + "deg)";
-            var w = card.offsetWidth * 0.3;
+              "translate(" + dx + "px," + dy + "px) rotate(" + (start.tilt * dx) / FEEL.tiltDiv + "deg)";
+            var w = card.offsetWidth * FEEL.line;
             var dir = -dy > Math.abs(dx) ? "maybe" : dx > 0 ? "add" : "skip";
             var amt = dir === "maybe" ? -dy / w : Math.abs(dx) / w;
             showHint(card, dir, amt);
             armButton(amt >= 1 ? dir : null);
+            if (amt >= 1 && !start.crossed) {
+              start.crossed = true; // once per drag
+              try {
+                if (navigator.vibrate) navigator.vibrate(FEEL.buzzMs);
+              } catch (err) {}
+            }
+            if (start.under) {
+              var k = Math.max(0, Math.min(1, amt)) * FEEL.underRise;
+              start.under.style.transition = "none";
+              start.under.style.transform = "translateY(" + 4.5 * (1 - k) + "%) scale(" + (0.95 + 0.05 * k) + ")";
+              start.under.style.opacity = String(0.55 + 0.45 * k);
+            }
           });
           function end(e, cancelled) {
             if (!start || e.pointerId !== start.id) return;
+            if (!cancelled) sample(e);
             var dx = e.clientX - start.x,
               dy = e.clientY - start.y;
+            var v = speed(),
+              moved = start.moved,
+              tilt = start.tilt,
+              under = start.under;
             start = null;
             S.dragging = false;
             armButton(null);
-            var limit = card.offsetWidth * 0.3;
+            var w = card.offsetWidth;
+            var limit = w * FEEL.line;
             var choice = null;
-            if (!cancelled) {
-              if (-dy > limit && -dy > Math.abs(dx)) choice = "maybe";
-              else if (dx > limit) choice = "add";
-              else if (dx < -limit) choice = "skip";
+            if (!cancelled && moved) {
+              var dir = -dy > Math.abs(dx) ? "maybe" : dx > 0 ? "add" : "skip";
+              var d = dir === "maybe" ? -dy : Math.abs(dx); // how far it went that way
+              var va = dir === "maybe" ? -v.y : dir === "add" ? v.x : -v.x; // how fast, that way
+              if (
+                d > limit ||
+                (va >= FEEL.flingV && d >= w * FEEL.flingMin) ||
+                (va > 0 && d + va * FEEL.projectMs > limit)
+              )
+                choice = dir;
             }
             if (choice) {
-              decide(choice, { dx: dx, dy: dy });
+              decide(choice, { dx: dx, dy: dy, vx: v.x, vy: v.y, rot: (tilt * dx) / FEEL.tiltDiv });
               return;
             }
             card.classList.remove("dragging");
             card.classList.remove("enter");
             card.style.transform = ""; // springs back (the .card transition)
+            if (under) {
+              under.style.transition = "";
+              under.style.transform = "";
+              under.style.opacity = "";
+            }
             showHint(card, null, 0);
             if (S.needsRender) render(); // another tab changed things mid-drag
           }
@@ -6740,19 +6848,8 @@
             render();
             return;
           }
-          var w = card.offsetWidth;
-          var dy = fromDrag ? fromDrag.dy : 0;
-          card.classList.remove("dragging");
-          card.classList.remove("enter");
-          card.classList.add("flying");
           showHint(card, choice, 1);
-          card.style.transform =
-            choice === "add"
-              ? "translate(" + 1.6 * w + "px," + dy + "px) rotate(20deg)"
-              : choice === "skip"
-                ? "translate(" + -1.6 * w + "px," + dy + "px) rotate(-20deg)"
-                : "translate(0," + -1.6 * card.offsetHeight + "px)";
-          card.style.opacity = "0";
+          var ms = flyOut(card, choice, fromDrag); // cycle 59
           var finish = function () {
             pending = null;
             S.busy = false;
@@ -6760,7 +6857,7 @@
             render();
           };
           S.busy = true;
-          pending = { timer: setTimeout(finish, 200), commit: finish };
+          pending = { timer: setTimeout(finish, ms), commit: finish };
         }
 
         function cutUndo() {

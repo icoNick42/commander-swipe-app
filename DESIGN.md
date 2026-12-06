@@ -87,7 +87,7 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Second commander (cycle 43):** a "with" label and menu sit after the commander menu, only when a card in the list can pair with the commander. Its last option is "no second commander". The pips show both commanders' colors.
 
 - **Deck line and Sort (cycle 17):** the deck line reads "Deck: 100 cards" and shares its row with the Sort menu at the top right (a chip-shaped select, blue when it isn't Recommended). From 900 px up the row stops at the card column, so Sort sits over the card, not over the lists. The summary keeps 11.5 rem free on its right for the menu. The row is 28 px tall (the old line was 20 px plus an 8 px margin), and on phones the layout's top margin dropped 12 to 8 px, so `--chrome` didn't change.
-- **Card motion (cycle 17):** the next card sits under the top one (4.5% lower, 95% size, 55% opacity) and steps up to full size while the top card flies off (0.2 s), so a swipe never flashes an empty stage. A card let go short of the line springs back with a small overshoot (0.32 s, `cubic-bezier(0.34, 1.56, 0.64, 1)`). A card that didn't come from underneath (a new pile, Undo, a sort) fades in over 0.18 s. Reduced motion turns all of this off.
+- **Card motion (cycle 17; drag and fly-out changed in cycle 59, see Swipe feel):** the next card sits under the top one (4.5% lower, 95% size, 55% opacity) and steps up to full size while the top card flies off (0.2 s), so a swipe never flashes an empty stage. A card let go short of the line springs back with a small overshoot (0.32 s, `cubic-bezier(0.34, 1.56, 0.64, 1)`). A card that didn't come from underneath (a new pile, Undo, a sort) fades in over 0.18 s. Reduced motion turns all of this off.
 - **Button feedback (cycle 17):** buttons scale to 95% while pressed. While a drag is past the line, the button it would pick lights up (a stronger fill plus a 2 px ring in its color); a keyboard or button pick lights it for 0.16 s. Phones that support it buzz briefly (15 ms for an add, 8 ms otherwise).
 - **Status line (cycle 17):** colored by the choice (green with a check mark for an add, red for a skip, amber for a maybe); the Added or Maybe count, and the phone's progress link, pulse once.
 - **Action buttons on touch (cycle 17):** the arrows (keyboard hints) are hidden on touch screens, so the row has room on narrow phones and wide system fonts; the touch hint reads "Swipe right to add, left to skip, up for maybe." and fits one line at 375 px.
@@ -122,6 +122,18 @@ Nick, Dec 6: "start with B, then A". Under 900 px, with a deck open, a bottom ta
 - **Picks:** Added, Maybe, Cuts, Skipped, the build panel (deck total, swaps, over 100), Copy picks and Copy whole deck.
 - **Deck:** the Your deck panel (opened) and Filters. Menu > Filters switches here.
 - **Behavior:** the same nodes are shown and hidden by body classes (`tab-swipe`, `tab-picks`, `tab-deck`), so ids and handlers don't change. The tab is not saved: a reload or a newly opened deck starts on Swipe. Arrow keys only swipe on the Swipe tab. The progress link and Copy fallbacks switch to Picks; the plan check switches to Swipe; leaving Swipe closes the pile sheet. Wide screens are unchanged.
+
+## Swipe feel (cycle 59)
+
+From the research on what makes swiping feel good (Project doc "Commander Swipe - Research 2026-12-06 swipe feel and UI"). The numbers live in one place, `FEEL`, next to the drag code in index.html.
+
+- **Dead zone:** the card stays put until the finger moves 7 px, so a tap doesn't nudge it.
+- **Speed counts, not only distance:** a drag counts past the line (30% of the card's width, as before), or with a flick of at least 0.11 px/ms (speed over the last 100 ms) once it has gone 10% of the width, or when where it would be 160 ms later is past the line. A finger that stops before letting go has no speed, so a gentle nudge springs back.
+- **Fly-out:** the card keeps going the way it was thrown (its angle too) and starts at the speed it was let go: an ease-out curve (`cubic-bezier(0.2, 0.6, 0.35, 1)`, 3x steep at the start) over 140-280 ms, from distance / speed. It fades only in the last 110 ms. Button and key picks fly straight out in 200 ms, as before, now easing out too.
+- **Tilt:** around the point where the card is held (`transform-origin`); held in the top half it turns clockwise going right, held low the other way. Thrown, it ends at up to twice its drag tilt (25 degrees at most).
+- **The next card** steps up as the drag goes (up to 60% of the way at the line), then the rest as the top card leaves; it settles back if the card springs back.
+- **Buzz:** 6 ms the first time a drag crosses the line (once per drag), then the old 15 or 8 ms when the swipe counts. iPhones ignore web buzzes.
+- **Reduced motion:** no grab-point tilt, no stepping-up card, no fly-out (as before). The dead zone and flicks still count.
 
 ## The game-table look (cycle 36)
 
