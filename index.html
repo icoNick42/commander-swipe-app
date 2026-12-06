@@ -635,9 +635,6 @@
         cursor: pointer;
         font-weight: 600;
       }
-      .keys .quickcopy {
-        display: none;
-      }
       /* cycle 34: the plan check before the first pick, in the card's place */
       .planask {
         text-align: left;
@@ -1254,17 +1251,6 @@
         .actions #undoBtn {
           flex: 0 1 auto;
         }
-        .keys.has-progress .mouse,
-        .keys.has-progress .touch {
-          display: none;
-        }
-        .keys.has-progress .progress {
-          display: inline;
-        }
-        .keys.has-progress .quickcopy:not([hidden]) {
-          display: inline;
-          margin-left: 8px;
-        }
       }
       /* cycle 16 visual review: on wide screens the piles get their own column,
          so the card isn't squeezed by three rows of chips (the Later list's
@@ -1859,6 +1845,395 @@
       .recentlist .recentx:hover {
         color: var(--text);
       }
+      /* ===== cycle 57: a calmer phone screen (Nick's pick, Dec 6) =====
+         One top row (the name and a menu), two pills (commander, pile), the
+         piles in a sheet from the bottom, a floating picks bar, and no card
+         name under the card (kept for screen readers and a missing image). */
+      header {
+        position: relative;
+        z-index: 30;
+      }
+      .menubtn {
+        flex: none;
+        align-self: center;
+        width: 44px;
+        height: 44px;
+        margin: -8px 0 -8px auto;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .artcredit:not([hidden]) + .menubtn {
+        margin-left: var(--space-2);
+      }
+      .menubtn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border: 0;
+      }
+      .menubtn[aria-expanded="true"] {
+        background: rgba(224, 178, 90, 0.16);
+        color: var(--accent-text);
+      }
+      .appmenu {
+        position: absolute;
+        top: calc(100% - 2px);
+        right: var(--space-3);
+        width: min(20rem, calc(100vw - 2 * var(--space-3)));
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-3);
+        border-radius: var(--r-md);
+        background: var(--panel-2);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        font-size: 0.92rem;
+      }
+      .appmenu button {
+        min-height: 44px;
+        text-align: left;
+      }
+      .menudeck {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .menudeck:empty {
+        display: none;
+      }
+      .menudeck .deckline {
+        margin: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .menudeck #deckReport > summary {
+        padding: 10px 0;
+        white-space: normal;
+      }
+      .menudeck .sortbox {
+        position: static;
+        font-size: 0.92rem;
+      }
+      .menudeck .sortbox select {
+        flex: 1 1 auto;
+        max-width: none;
+        min-height: 40px;
+        font-size: 0.92rem;
+      }
+      .menudeck #partnerLabel {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .menudeck #partnerSelect {
+        min-height: 40px;
+      }
+      .menulog {
+        border-top: 1px solid var(--line-soft);
+        padding-top: var(--space-1);
+      }
+      .menulog .linkbtn {
+        min-height: 44px;
+        color: var(--muted);
+      }
+      .cmdpill {
+        display: contents;
+      }
+      #pileBtn,
+      .deckcount,
+      .cmdname,
+      .pickbar {
+        display: none;
+      }
+      /* the stats line carries the badges now; the name shows only if the image fails */
+      .meta .namerow .stats {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+      .meta .namerow {
+        flex-wrap: wrap;
+      }
+      .meta.noimg .namerow .cardname.vh {
+        position: static !important;
+        width: auto;
+        height: auto;
+        clip: auto;
+        flex-basis: 100%;
+      }
+      .sheet {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: 82vh;
+        max-height: 82dvh;
+        margin: 0;
+        padding: 0 var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+        border: 0;
+        border-radius: var(--r-md) var(--r-md) 0 0;
+        background: var(--panel-2);
+        color: var(--text);
+        overflow-y: auto;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5);
+      }
+      .sheet::backdrop {
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .sheethead {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-3) 0 var(--space-2);
+        background: var(--panel-2);
+      }
+      .sheethead h2 {
+        margin: 0;
+      }
+      .sheethead button {
+        min-height: 44px;
+      }
+      .sheet h3 {
+        margin: var(--space-4) 0 var(--space-1);
+        font-family: "Fraunces", Georgia, serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+      .sheetlist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .sheetlist button {
+        display: flex;
+        width: 100%;
+        min-height: 44px;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 8px 12px;
+        border: 0;
+        border-radius: var(--r-sm);
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+      .sheetlist button:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border: 0;
+      }
+      .sheetlist button[aria-pressed="true"] {
+        background: rgba(224, 178, 90, 0.16);
+        color: var(--accent-text);
+      }
+      .sheetlist .count {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .sheetlist button[aria-pressed="true"] .count {
+        color: var(--accent-text);
+      }
+      #sheetMode:empty {
+        display: none;
+      }
+      #sheetMode .modeswitch {
+        border-left: 0;
+        padding: 0 0 var(--space-2);
+      }
+      #sheetMode .modeswitch button {
+        flex: 1 1 0;
+        min-height: 44px;
+        border-radius: 999px;
+      }
+      @media (max-width: 899px) {
+        :root {
+          --chrome: 322px;
+        }
+        body.inapp header .tagline {
+          display: none;
+        }
+        body.inapp header {
+          align-items: center;
+          padding-top: var(--space-1);
+          padding-bottom: var(--space-1);
+        }
+        .menubtn {
+          margin-top: 0;
+          margin-bottom: 0;
+        }
+        .deckbar {
+          gap: var(--space-2);
+        }
+        .cmdpill {
+          position: relative;
+          display: flex;
+          flex: 0 1 auto;
+          max-width: 60%;
+          min-width: 0;
+          font-size: 0.92rem;
+          align-items: center;
+          height: 44px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          background: var(--panel);
+        }
+        .deckbar .cmdpill select {
+          flex: 1 1 auto;
+          min-width: 0;
+          max-width: none;
+          height: 42px;
+          border: 0;
+          border-radius: 999px;
+          background-color: transparent;
+          padding: 0 4px 0 14px;
+          appearance: none;
+          -webkit-appearance: none;
+          font-size: inherit;
+        }
+        /* the menu itself is see-through over the pill, which shows the short name and the count */
+        .deckbar .cmdpill select {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          opacity: 0;
+        }
+        .cmdpill:focus-within {
+          outline: 2px solid var(--accent);
+          outline-offset: 2px;
+        }
+        .cmdname {
+          display: block;
+          min-width: 0;
+          padding-left: 14px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .deckcount {
+          padding-left: 6px;
+        }
+        /* a chevron when there's a choice (several legends); one commander is plain text */
+        .cmdpill.multi::after {
+          content: "";
+          flex: none;
+          width: 7px;
+          height: 7px;
+          margin: -4px 16px 0 0;
+          border-right: 2px solid var(--muted);
+          border-bottom: 2px solid var(--muted);
+          transform: rotate(45deg);
+          pointer-events: none;
+        }
+        .cmdpill.multi .deckcount {
+          padding-right: 10px;
+        }
+        .deckcount {
+          display: inline;
+          flex: none;
+          padding-right: 14px;
+          color: var(--muted);
+          font-size: 0.85rem;
+        }
+        .deckbar #pileBtn {
+          display: flex;
+          flex: 1 1 0;
+          font-size: 0.92rem;
+          min-width: 0;
+          height: 44px;
+          align-items: center;
+          gap: 6px;
+          padding: 0 12px 0 14px;
+          border: 0;
+          border-radius: 999px;
+          background: rgba(224, 178, 90, 0.16);
+          color: var(--accent-text);
+        }
+        #pileBtn .pilename {
+          flex: 1 1 auto;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          text-align: left;
+        }
+        #pileBtn svg {
+          flex: none;
+        }
+        .swipecol > .piles {
+          display: none;
+        }
+        .pickbar:not([hidden]) {
+          display: flex;
+          position: fixed;
+          z-index: 20;
+          left: var(--space-3);
+          right: var(--space-3);
+          bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+          max-width: 440px;
+          margin: 0 auto;
+          align-items: center;
+          gap: var(--space-2);
+          padding: 4px 4px 4px 16px;
+          border-radius: 999px;
+          background: var(--panel-2);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+        .pickbar .progress {
+          display: block;
+          flex: 1 1 auto;
+          min-width: 0;
+          padding: 12px 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          color: var(--text);
+          text-decoration: none;
+          font-size: 0.92rem;
+          text-align: left;
+        }
+        .pickbar .quickcopy:not([hidden]) {
+          display: inline-flex;
+          flex: none;
+          align-items: center;
+          min-height: 44px;
+          padding: 0 16px;
+          border-radius: 999px;
+        }
+        body.hasbar footer {
+          padding-bottom: 84px;
+        }
+      }
+      @media (max-width: 520px) {
+        :root {
+          --chrome: 322px;
+        }
+        body.inapp header {
+          padding-top: var(--space-1);
+          padding-bottom: var(--space-1);
+        }
+      }
+      @media (min-width: 900px) {
+        :root {
+          --chrome: 433px;
+        }
+      }
+      @media (min-width: 1200px) {
+        :root {
+          --chrome: 319px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1866,6 +2241,19 @@
       <h1>Commander Swipe</h1>
       <p class="tagline">Swipe through card ideas for your Commander deck</p>
       <p class="artcredit" id="artCredit" hidden></p>
+      <!-- cycle 57: one top row, the name and a menu (Sort, the deck, Filters, Copy swipe log) -->
+      <button type="button" id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="appMenu" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+      <div id="appMenu" class="appmenu" role="group" aria-label="Menu" hidden>
+        <div id="menuDeck" class="menudeck"></div>
+        <button type="button" id="menuFiltersBtn">Filters</button>
+        <div class="menulog">
+          <button type="button" class="linkbtn" id="copyLogBtn">Copy swipe log</button>
+          <div id="copyLogMsg" class="muted small" role="status" aria-live="polite"></div>
+          <textarea id="copyLogBox" readonly hidden aria-label="This deck's swipes"></textarea>
+        </div>
+      </div>
     </header>
     <main>
       <noscript><p class="msg error">This page needs JavaScript.</p></noscript>
@@ -1967,11 +2355,15 @@
       <section id="app" hidden>
         <div class="deckbar">
           <label for="commanderSelect">Commander</label>
-          <select id="commanderSelect"></select>
+          <span class="cmdpill"><select id="commanderSelect"></select><span class="cmdname" id="cmdName" aria-hidden="true"></span><span class="deckcount" id="deckCount"></span></span>
           <label for="partnerSelect" id="partnerLabel" hidden>with</label>
           <select id="partnerSelect" hidden></select>
           <span class="pips" id="deckPips" hidden></span>
           <button id="changeDeckBtn" type="button">Update or switch deck</button>
+          <button id="pileBtn" type="button" aria-haspopup="dialog" aria-controls="pileSheet">
+            <span class="pilename" id="pileBtnText">Piles</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
         </div>
         <div class="deckline">
           <details id="deckReport" class="muted">
@@ -2013,10 +2405,6 @@
               </button>
             </div>
             <p class="keys muted" id="keysLine">
-              <a href="#addedHead" class="progress" id="progressLink"></a
-              ><button type="button" class="linkbtn quickcopy" id="quickCopyBtn" hidden>
-                Copy picks
-              </button>
               <span class="mouse w-add"
                 >Drag the card, or use the arrow keys: &rarr; add, &larr; skip,
                 &uarr; maybe, Z undo.</span
@@ -2043,6 +2431,11 @@
               role="status"
               aria-live="polite"
             ></div>
+            <!-- cycle 57: on a phone, the picks so far and Copy picks float at the bottom -->
+            <div class="pickbar" id="pickBar" hidden>
+              <a href="#addedHead" class="progress" id="progressLink"></a>
+              <button type="button" class="primary quickcopy" id="quickCopyBtn" hidden>Copy picks</button>
+            </div>
           </div>
 
           <div class="side">
@@ -2113,11 +2506,6 @@
               <p class="muted small emptyhint" id="maybeEmpty">
                 Swipe up to decide later.
               </p>
-              <p class="small">
-                <button type="button" class="linkbtn" id="copyLogBtn">Copy swipe log</button>
-              </p>
-              <div id="copyLogMsg" class="muted" role="status" aria-live="polite"></div>
-              <textarea id="copyLogBox" readonly hidden aria-label="This deck's swipes"></textarea>
             </section>
             <details class="skipped" id="skipSec">
               <summary>Skipped (<span id="skipCount">0</span>)</summary>
@@ -2148,6 +2536,15 @@
           <span id="cardViewName"></span>
           <button type="button" id="cardViewClose">Close</button>
         </div>
+      </dialog>
+      <!-- cycle 57: the phone's pile list, as a sheet from the bottom -->
+      <dialog id="pileSheet" class="sheet" aria-labelledby="pileSheetHead">
+        <div class="sheethead">
+          <h2 id="pileSheetHead">Piles</h2>
+          <button type="button" id="pileSheetClose">Close</button>
+        </div>
+        <div id="sheetMode"></div>
+        <div id="sheetBody"></div>
       </dialog>
     </main>
     <footer>
@@ -5714,7 +6111,7 @@
           dropStartOverBackup();
           renderNotices();
           status("Kept the fresh start. The note is gone, and Undo with it.");
-          $("changeDeckBtn").focus();
+          focusDeckBtn(); // cycle 57
         }
 
         function startOverAsk() {
@@ -5842,7 +6239,7 @@
               : "Started over: this deck's swipes, picks and cuts are cleared.",
             backup.failed.length ? "skip" : null, // red, like a skip
           );
-          $("changeDeckBtn").focus();
+          focusDeckBtn(); // cycle 57
         }
 
         function undoStartOver() {
@@ -5898,7 +6295,7 @@
           renderNotices();
           render();
           status("Undone: your earlier swipes, picks and cuts are back.");
-          $("changeDeckBtn").focus();
+          focusDeckBtn(); // cycle 57
         }
 
         // ------------------------------------------------------------ cut mode (cycle 35)
@@ -6346,6 +6743,129 @@
           fillPileSelect($("roleSelect"), "role", "Roles\u2026");
           fillPileSelect($("themeSelect"), "theme", "Themes\u2026");
           if (S.revealed !== S.current) revealActiveChip();
+          renderPileBtn(); // cycle 57
+        }
+
+        // ------------------------------------------- cycle 57: the phone's pile pill and pile sheet
+
+        /** The pile pill names the open pile (or cut mode); the commander pill shows the card count. */
+        function renderPileBtn() {
+          var p = pileByKey(S.current);
+          var name = S.mode === "cut" ? "Cut cards" : p ? p.label : "Piles";
+          $("pileBtnText").textContent = name;
+          $("pileBtn").setAttribute("aria-label", "Pile: " + name + ". Choose a pile");
+          var cs = $("commanderSelect");
+          cs.parentNode.classList.toggle("multi", !cs.disabled); // the pill's chevron
+          $("cmdName").textContent = S.commander ? cmdShort() : "";
+          var dc = $("deckCount");
+          dc.textContent = "";
+          if (S.parsed) {
+            dc.appendChild(document.createTextNode(String(CS.deckSize(S.parsed.cards))));
+            dc.appendChild(el("span", { class: "vh", text: " cards" }));
+          }
+          if ($("pileSheet").open) renderSheet();
+        }
+
+        /** The sheet: the main piles with counts, then Roles and Themes, from the same piles as the chips. */
+        function renderSheet() {
+          var body = $("sheetBody");
+          var act = document.activeElement;
+          var focusKey = act && body.contains(act) ? act.getAttribute("data-pile") : null;
+          body.textContent = "";
+          var groups = [
+            {
+              head: null,
+              list: S.piles.filter(function (p) {
+                if (p.group === "role" || p.group === "theme") return false;
+                return !(p.key !== S.current && p.loaded && pileCount(p) === "0"); // as the chips: used up goes
+              }),
+            },
+            { head: "Roles", list: S.piles.filter(function (p) { return p.group === "role"; }) },
+            { head: "Themes", list: S.piles.filter(function (p) { return p.group === "theme"; }) },
+          ];
+          groups.forEach(function (g, gi) {
+            if (!g.list.length) return;
+            var hid = "sheetHead" + gi;
+            if (g.head) body.appendChild(el("h3", { id: hid, text: g.head }));
+            var ul = el("ul", g.head ? { class: "sheetlist", "aria-labelledby": hid } : { class: "sheetlist", "aria-label": "Main piles" });
+            g.list.forEach(function (p) {
+              var cnt = pileCount(p);
+              ul.appendChild(
+                el("li", null, [
+                  el(
+                    "button",
+                    {
+                      type: "button",
+                      "data-pile": p.key,
+                      "aria-pressed": String(p.key === S.current && S.mode !== "cut"),
+                      title: cnt === "" ? "Loads when you open it" : "",
+                      onclick: function () {
+                        pickFromSheet(p.key);
+                      },
+                    },
+                    [el("span", { text: p.label }), el("span", { class: "count", text: cnt })],
+                  ),
+                ]),
+              );
+            });
+            body.appendChild(ul);
+          });
+          if (focusKey) {
+            var back = Array.prototype.filter.call(body.querySelectorAll("button[data-pile]"), function (b) {
+              return b.getAttribute("data-pile") === focusKey;
+            })[0];
+            if (back) back.focus();
+          }
+        }
+
+        function openSheet() {
+          closeMenu();
+          renderSheet();
+          var d = $("pileSheet");
+          if (typeof d.showModal === "function") d.showModal();
+          else d.setAttribute("open", "");
+          var cur = $("sheetBody").querySelector('button[aria-pressed="true"]') || d.querySelector("#sheetBody button") || $("pileSheetClose");
+          if (cur) cur.focus();
+        }
+
+        function closeSheet() {
+          var d = $("pileSheet");
+          if (!d.open) return;
+          if (typeof d.close === "function") d.close();
+          else d.removeAttribute("open");
+        }
+
+        function pickFromSheet(key) {
+          closeSheet();
+          if (S.mode === "cut") setMode("add");
+          openPile(key);
+        }
+
+        // ------------------------------------------- cycle 57: the menu
+
+        function menuOpen() {
+          return !$("appMenu").hidden;
+        }
+
+        function openMenu() {
+          $("appMenu").hidden = false;
+          $("menuBtn").setAttribute("aria-expanded", "true");
+          var first = $("appMenu").querySelector("summary, select:not([hidden]), button:not([hidden])");
+          if (first) first.focus();
+        }
+
+        function closeMenu(back) {
+          if (!menuOpen()) return;
+          $("appMenu").hidden = true;
+          $("menuBtn").setAttribute("aria-expanded", "false");
+          if (back) $("menuBtn").focus();
+        }
+
+        /** Update or switch deck sits in the menu on a phone, so focus goes to the menu button there. */
+        function focusDeckBtn() {
+          var b = $("changeDeckBtn");
+          if (b.offsetParent === null && !$("menuBtn").hidden) b = $("menuBtn");
+          b.focus();
         }
 
         /**
@@ -6619,6 +7139,12 @@
                 src: info.image,
                 alt: cardAlt(info),
                 draggable: "false",
+                onerror: function () {
+                  // cycle 57: no image, so the name under the card shows again
+                  if (!this.isConnected) return;
+                  var m = document.querySelector("#stage .meta");
+                  if (m) m.classList.add("noimg");
+                },
               })
             : el("div", { class: "textface" }, [
                 el("div", { class: "name", text: info.name }),
@@ -6693,17 +7219,20 @@
           var comboBox = combo ? comboList(combo) : null;
           if (combo) badges.push(comboButton(combo, comboBox));
           // Badges share the name's line, so they don't push the buttons down.
+          // cycle 57: the name isn't repeated under the card (the image and its alt text have it); it stays for
+          // screen readers and shows when the image fails. The badges share the stats line, so a line goes.
           var bits = [
             el(
               "div",
               { class: "namerow" },
-              [el("div", { class: "cardname", text: info.name })].concat(badges),
+              [el("div", { class: "cardname vh", text: info.name })].concat(badges, [
+                el("div", {
+                  class: "stats",
+                  title: statTitle,
+                  text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
+                }),
+              ]),
             ),
-            el("div", {
-              class: "stats",
-              title: statTitle,
-              text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
-            }),
           ];
           var f = fitFor(rec.id);
           if (f) {
@@ -7851,7 +8380,8 @@
           $("progressLink").textContent = bits.length
             ? bits.join(" \u00b7 ") + " \u2193"
             : "";
-          $("keysLine").classList.toggle("has-progress", bits.length > 0);
+          $("pickBar").hidden = !bits.length; // cycle 57: the floating bar (phones only, by CSS)
+          document.body.classList.toggle("hasbar", bits.length > 0);
           $("quickCopyBtn").hidden = !t.pending.length && !t.basics; // cycle 33: copy without scrolling down to Added
           $("quickCopyBtn").textContent = S.build ? "Copy deck" : "Copy picks"; // cycle 47: a build copies whole
         }
@@ -8149,7 +8679,7 @@
           $("setup").hidden = true;
           $("app").hidden = false;
           render();
-          $("changeDeckBtn").focus();
+          focusDeckBtn(); // cycle 57
         });
         $("copyDeckBtn").addEventListener("click", copyWholeDeck);
         // cycle 55 (stage 1, the swipe log): this deck's swipes as text, for training later (reads the save, writes nothing)
@@ -8197,11 +8727,92 @@
         );
         $("undoBtn").addEventListener("click", undo);
         $("modeAdd").addEventListener("click", function () {
+          closeSheet(); // cycle 57: on a phone the switch sits in the pile sheet
           setMode("add");
         });
         $("modeCut").addEventListener("click", function () {
+          closeSheet();
           setMode("cut");
         });
+
+        // cycle 57: the menu, the pile sheet, and where the deck controls sit
+        $("menuBtn").addEventListener("click", function () {
+          if (menuOpen()) closeMenu();
+          else openMenu();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menuOpen()) {
+            e.preventDefault();
+            closeMenu(true);
+          }
+        });
+        document.addEventListener("pointerdown", function (e) {
+          if (menuOpen() && !$("appMenu").contains(e.target) && !$("menuBtn").contains(e.target)) closeMenu();
+        });
+        $("appMenu").addEventListener("focusout", function () {
+          setTimeout(function () {
+            var a = document.activeElement;
+            if (menuOpen() && a && a !== document.body && !$("appMenu").contains(a) && a !== $("menuBtn")) closeMenu();
+          }, 0);
+        });
+        $("menuFiltersBtn").addEventListener("click", function () {
+          closeMenu();
+          var f = $("filters");
+          f.open = true;
+          f.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          f.querySelector("summary").focus({ preventScroll: true });
+        });
+        $("pileBtn").addEventListener("click", openSheet);
+        $("pileSheetClose").addEventListener("click", closeSheet);
+        $("pileSheet").addEventListener("click", function (e) {
+          if (e.target === this) closeSheet(); // a tap on the dimmed page
+        });
+        $("pileSheet").addEventListener("close", function () {
+          if ($("pileBtn").offsetParent !== null) $("pileBtn").focus({ preventScroll: true });
+        });
+        // On a phone the deck line (with Sort), the second commander and Update or switch deck move into
+        // the menu, and the Add cards / Cut cards switch into the pile sheet; on wide screens they go back.
+        var narrowMQ = window.matchMedia ? window.matchMedia("(max-width: 899px)") : null;
+        function placeControls() {
+          var narrow = !!(narrowMQ && narrowMQ.matches);
+          var bar = document.querySelector("#app .deckbar");
+          var line = document.querySelector(".deckline");
+          var mode = document.querySelector(".modeswitch");
+          if (narrow) {
+            $("menuDeck").appendChild(line);
+            $("menuDeck").appendChild($("partnerLabel"));
+            $("menuDeck").appendChild($("partnerSelect"));
+            $("menuDeck").appendChild($("changeDeckBtn"));
+            $("sheetMode").appendChild(mode);
+            $("partnerLabel").textContent = "Second commander";
+          } else {
+            closeSheet();
+            bar.insertBefore($("partnerLabel"), $("deckPips"));
+            bar.insertBefore($("partnerSelect"), $("deckPips"));
+            bar.insertBefore($("changeDeckBtn"), $("pileBtn"));
+            bar.parentNode.insertBefore(line, $("notices"));
+            $("piles").appendChild(mode);
+            $("partnerLabel").textContent = "with";
+          }
+        }
+        placeControls();
+        if (narrowMQ) {
+          if (narrowMQ.addEventListener) narrowMQ.addEventListener("change", placeControls);
+          else if (narrowMQ.addListener) narrowMQ.addListener(placeControls);
+        }
+        // the menu button shows only with a deck open
+        function syncInApp() {
+          var on = !$("app").hidden;
+          document.body.classList.toggle("inapp", on);
+          $("menuBtn").hidden = !on;
+          if (!on) {
+            closeMenu();
+            closeSheet();
+          }
+        }
+        if (window.MutationObserver)
+          new MutationObserver(syncInApp).observe($("app"), { attributes: true, attributeFilter: ["hidden"] });
+        syncInApp();
         // Picked with the mouse or a finger: open it and move focus off the
         // dropdown, so the arrow keys swipe again. Picked with the arrow keys:
         // wait until they stop (or Enter) before opening, so browsing the
@@ -8287,6 +8898,7 @@
         document.addEventListener("keydown", function (e) {
           if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
           if ($("cardView").open) return; // cycle 14: the big card is showing
+          if (menuOpen() || $("pileSheet").open) return; // cycle 57: the menu or the pile sheet is open
           var t = e.target;
           if (
             t &&
