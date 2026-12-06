@@ -5131,6 +5131,60 @@ test("cycle 61: the live deck counts match the read deck until it changes, then 
   assert.ok(fitLive.reasons.some((r) => /^Removal \u00b7 deck has 0, ~\d+ typical$/.test(r)), fitLive.reasons.join(" | "));
 });
 
+test("cycle 62: damage to a target creature 'equal to' something is removal (Will of the Mardu); your own creature isn't", () => {
+  const roles = (text) => Object.keys(CS.cardTraits({ id: "x", name: "X", typeLine: "Sorcery", text, cmc: 3 }).roles);
+  assert.ok(roles("Choose one.\n\u2022 Create a number of 1/1 red Warrior creature tokens equal to the number of creatures target player controls.\n\u2022 X deals damage to target creature equal to the number of creatures you control.").includes("removal"));
+  assert.ok(roles("X deals that much damage to target creature or planeswalker equal to the number of cards in your hand.").includes("removal"));
+  assert.ok(!roles("X deals damage to target creature you control equal to its power.").includes("removal"));
+});
+
+test("cycle 62: the gap layer puts a short role's best card in every third place, and steps aside once full", () => {
+  const mk = (id, role) => ({ id, slim: { id, name: id, typeLine: "Instant" }, role });
+  const ranked = [mk("a"), mk("b"), mk("c"), mk("r1", "removal"), mk("d"), mk("r2", "removal"), mk("w1", "wipes"), mk("e")];
+  const rolesOf = (s) => { const c = ranked.find((x) => x.id === s.id); return c.role ? { [c.role]: true } : {}; };
+  const o = { roles: { removal: 3, wipes: 1, ramp: 10, draw: 12 }, targets: { removal: 6, wipes: 2, ramp: 10, draw: 8 }, rolesOf };
+  const q = CS.gapQueue(ranked, o);
+  assert.deepEqual(q.slice(0, 6), ["a", "r1", "b", "c", "w1", "d"]); // removal (3/6) first, then wipes (1/2), in turn
+  assert.equal(new Set(q).size, ranked.length);
+  // every role at its target: the plain order
+  assert.deepEqual(CS.gapQueue(ranked, Object.assign({}, o, { roles: { removal: 6, wipes: 2, ramp: 10, draw: 12 } })), ranked.map((c) => c.id));
+});
+
+test("cycle 62: with the live count, the swap prompt never cuts a card from a role at or under its target, and prefers surplus", () => {
+  const prof = CS.deckProfile(deckSlims, "Zurgo Stormrender");
+  const syn = CS.deckSynergy(prof, deckSlims);
+  const pick = recSlims.find((s) => CS.cardTraits(s).roles.removal && !CS.cardTraits(s).roles.wipes);
+  // removal short (live 3 of a higher target): no removal card offered, even as "the same job"
+  const live = Object.assign({}, prof.roleCount, { removal: 3, draw: 14 });
+  const p2 = Object.assign({}, prof, { liveRoles: live, roleTargets: { removal: 6, ramp: 10, draw: 8, wipes: 2, tutors: 2, protection: 3 } });
+  const cands = CS.cutCandidates(p2, syn, deckSlims, { deckCards: parsed.cards });
+  const sw = CS.swapSuggestions(pick, cands, p2, parsed.cards, {}, { slims: deckSlims });
+  const byName = {};
+  cands.forEach((c) => (byName[c.name] = c));
+  assert.ok(sw.length > 0);
+  assert.ok(sw.every((x) => !x.id || !(byName[x.name].roles || []).includes("removal")), sw.map((x) => x.name + ": " + x.why).join(" | "));
+  // a card kept this visit isn't offered again
+  const first = sw.find((x) => x.id);
+  const kept = {};
+  kept[CS.nameKey(first.name)] = true;
+  const cands2 = CS.cutCandidates(p2, syn, deckSlims, { deckCards: parsed.cards, kept });
+  assert.ok(!cands2.some((c) => c.name === first.name));
+  // without the live count (the benchmark's path), the old like-for-like rule stands: nothing here changes it
+  const plain = CS.swapSuggestions(pick, CS.cutCandidates(prof, syn, deckSlims, { deckCards: parsed.cards }), prof, parsed.cards, {}, { slims: deckSlims });
+  assert.ok(plain.length > 0);
+});
+
+test("cycle 62: a card EDHREC has play data for isn't 'new, so little play data' (Demonic Tutor's 2026 printing)", () => {
+  const prof = CS.deckProfile(deckSlims, "Zurgo Stormrender");
+  const syn = CS.deckSynergy(prof, deckSlims);
+  const c = prof.cards.find((x) => !x.commander && !x.land && Object.keys(x.roles).length);
+  const slims = deckSlims.map((s) => (s.id === c.id ? Object.assign({}, s, { released: "2026-11-01" }) : s));
+  const edh = {};
+  edh[CS.nameKey(c.name)] = { inclusion: 0.3 };
+  const x = CS.cutCandidates(prof, syn, slims, { today: "2026-12-06", edhrec: edh }).find((y) => y.id === c.id);
+  assert.ok(x && !x.reasons.some((r) => /new, so little play data/.test(r)), x && x.reasons.join(" | "));
+});
+
 test("cycle 55: interaction tags are short tags, not sentences", () => {
   CS.setCardAxes(AXES_SAMPLE);
   const tags = (n, route) => CS.interactionTags(CS.cardAxes(n), route || { kind: "go-wide" }).join(CS.DOT);
