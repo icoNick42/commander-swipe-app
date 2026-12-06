@@ -123,6 +123,17 @@ Nick, Dec 6: "start with B, then A". Under 900 px, with a deck open, a bottom ta
 - **Deck:** the Your deck panel (opened) and Filters. Menu > Filters switches here.
 - **Behavior:** the same nodes are shown and hidden by body classes (`tab-swipe`, `tab-picks`, `tab-deck`), so ids and handlers don't change. The tab is not saved: a reload or a newly opened deck starts on Swipe. Arrow keys only swipe on the Swipe tab. The progress link and Copy fallbacks switch to Picks; the plan check switches to Swipe; leaving Swipe closes the pile sheet. Wide screens are unchanged.
 
+## Out in the open, and the deck as it changes (cycle 60)
+
+Nick, Dec 6: "things are a bit too tucked away when using the app on mobile" (he picked all three fixes) and "it felt like i wasn't able to keep track of the deck as it was being worked on" (he picked a deck bar plus change pops). Under 900 px with a deck open; wide screens unchanged. The card stays 248 px wide at 375x667 (`--chrome` still 322 px: the name row went, the tab bar is 50 px, the gaps shrank).
+
+- **Top row:** the app name's row is gone (the name stays for screen readers; the art credit moves into the Deck menu). One row: the commander pill (short name only: the pasted count went, since it went stale after picks), then a **Sort** chip (the native menu see-through on top; gold when it isn't Recommended) and a labeled **Deck** button (opens the menu: deck line, second commander, Update or switch deck, Filters, Copy swipe log). All 44 px, no wrap at 375, 390 or 412 px.
+- **Pile row:** the main piles are chips again (34 px tall, the open one gold, scrolling sideways with an edge fade), one tap each. **More** ends the row and opens the sheet (roles, themes, Add cards / Cut cards); with a role, theme or cut mode open it names it, in gold. In cut mode the chips step aside, as on wide screens.
+- **Deck strip:** under the buttons (and the swap prompt), 28 px: the last three picks as whole small Scryfall images (a tap opens Picks), the live count ("102/100", amber over 100) and four role meters: Removal, Ramp, Draw, Wipes, each "have/usual" with a thin bar (green at the usual count, amber short). Counts read the deck as it stands (cuts out, picks in; lands and commanders not counted) with the same role reader and targets as the build meter. It updates on every add, cut and undo.
+- **Change pop:** after an add or a cut (a swipe, cut mode or the swap prompt), a pill over the foot of the card says what changed in short tags: "+1 removal 4/6, over 100, cut 2" (joined by middle dots), "at 100", "3 to 100". 1.4 s, no pointer events, Swipe tab only; the same words go to a polite live region. Reduced motion: no pill, the words still read out. Undo updates the strip without a pop.
+- **Swap prompt on a phone:** reads "Swap out [card]" (the strip carries "102/100"); wide screens keep "2 over 100. Cut".
+- **Cut reasons:** plain tags in place of bare scores ("weak fit here", "weaker card"; was "tie-in 30", "strength 26"). The numbers stay in the card's open Fit line, where they're explained.
+
 ## Swipe feel (cycle 59)
 
 From the research on what makes swiping feel good (Project doc "Commander Swipe - Research 2026-12-06 swipe feel and UI"). The numbers live in one place, `FEEL`, next to the drag code in index.html.

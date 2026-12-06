@@ -3303,7 +3303,7 @@ test("cycle 43: while the deck is over 100, the cut deal goes on through the who
   const firstRole = tail.findIndex((d) => d.x.land || d.x.locked || d.x.staple);
   assert.ok(firstRole > 0 && tail.slice(firstRole).every((d) => d.x.land || d.x.locked || d.x.staple), "every weak card before role cards and lands");
   const plain = tail.filter((d) => !(d.x.reasons && d.x.reasons.length));
-  assert.ok(plain.length && plain.every((d) => /^Over 100 \u00b7 next weakest \u00b7 tie-in \d+, strength \d+$/.test(d.reasons[0])), "says why it's dealt");
+  assert.ok(plain.length && plain.every((d) => /^Over 100 \u00b7 next weakest \u00b7 (weak fit here|weaker card)$/.test(d.reasons[0])), "says why it's dealt");
   const rest = long.filter((d) => d.x.land || d.x.locked || d.x.staple).map((d) => d.x.cut);
   rest.slice(0, -1).forEach((c, i) => assert.ok(c >= rest[i + 1], "the rest of the deck comes weakest first"));
   const keep = CS.keepCard(CS.emptyKeep(), long[long.length - 1].name, true, 5);

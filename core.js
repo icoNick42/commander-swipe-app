@@ -5068,11 +5068,11 @@
       if (!c.land && fit < 40 && !roles.length && !payload && planJob === "win") {
         // no reason
       } else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
-        reasons.push("Suits up your commander only" + CS.DOT + "tie-in " + fit);
+        reasons.push("Suits up your commander only" + CS.DOT + "weak fit here"); // cycle 60: plain tags, no bare scores
       else if (!c.land && fit < 40 && !roles.length && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
-          (tiesToCommander(c) ? "Works with your commander only" : "Ties in to little here") + CS.DOT + "tie-in " + fit,
+          (tiesToCommander(c) ? "Works with your commander only" + CS.DOT + "weak fit here" : "Ties in to little here"), // cycle 60: no bare score
         );
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
@@ -5085,7 +5085,7 @@
         /\bplay (an|up to (two|three)|two|three|any number of) additional lands?\b|\bplay lands from (your graveyard|the top of your library)\b|\bplay lands from among\b/.test(String(c.text || "")); // cycle 44
       if (!c.land && roles.length && !payload && !landDrops && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60) - 10) && !kin) { // cycle 45: - 10
         if (isNew && CS.strength(slim, c).quality < 45) reasons.push("Better options for its job" + CS.DOT + "new, so little play data");
-        else if (!isNew && str < 30) reasons.push("Weak for its job" + CS.DOT + "strength " + str);
+        else if (!isNew && str < 30) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
       }
       if (surplusRole && surplus > 0)
         reasons.push(
@@ -5174,8 +5174,8 @@
       if (!hasConcrete)
         x.reasons.unshift(
           x.roles.length || x.land
-            ? "Tie-in " + x.tie + " and strength " + x.strength + ": lower than most of the deck"
-            : "Ties in less than most of the deck (tie-in " + x.tie + "), and few decks play it",
+            ? "Weaker fit and weaker card: lower than most of the deck" // cycle 60: no bare scores
+            : "Ties in less than most of the deck, and few decks play it",
         );
     });
     out.sort(function (a, b) {
@@ -5404,7 +5404,7 @@
         return !CS.CUT_NOTE_RE.test(r);
       })[0];
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
-        typeof y.tie === "number" ? "weaker here" + CS.DOT + "tie-in " + y.tie : "one of the weaker cards";
+        typeof y.tie === "number" ? "weak fit here" : "one of the weaker cards"; // cycle 60
       out.push({ name: x.name, id: x.id, why: why, pair: pair });
     });
     out.sort(function (a, b) {
@@ -5500,7 +5500,7 @@
         return b.cut - a.cut;
       })
       .forEach(function (c) {
-        add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck (tie-in " + c.tie + ")" });
+        add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck" }); // cycle 60
       });
     return out;
   };
@@ -6384,7 +6384,7 @@
         name: x.name,
         kind: "weak",
         deep: deep,
-        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + "tie-in " + x.tie + ", strength " + x.strength].concat(x.reasons || []), // cycle 45: a note isn't the reason
+        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (x.tie < 40 ? "weak fit here" : "weaker card")].concat(x.reasons || []), // cycle 60: plain tags // cycle 45: a note isn't the reason
         stays: CS.whyStay(x),
         x: x,
       });

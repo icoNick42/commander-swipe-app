@@ -2318,6 +2318,321 @@
           padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
         }
       }
+      /* ===== cycle 60: un-tuck the phone screen (Nick, Dec 6: "a bit too tucked away"), and the deck as it changes ===== */
+      .menulbl,
+      .deckstrip,
+      .deckpop,
+      .swaptxt {
+        display: none;
+      }
+      @media (max-width: 899px) {
+        /* the name row goes (the name stays for screen readers); its menu and the art credit move into the deck bar */
+        body.inapp header {
+          position: absolute !important;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          border: 0;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+        body.inapp main {
+          padding-top: 8px;
+        }
+        .deckbar {
+          position: relative;
+          z-index: 30;
+        }
+        .deckbar .cmdpill {
+          max-width: none;
+          flex: 0 1 auto;
+        }
+        /* the deck strip is the one live count, so the pill drops its (pasted) number */
+        body.inapp .deckbar .deckcount {
+          display: none;
+        }
+        body.inapp .cmdname {
+          padding-right: 14px;
+        }
+        body.inapp .cmdpill.multi .cmdname {
+          padding-right: 6px;
+        }
+        body.inapp .swap .overtxt {
+          display: none;
+        }
+        body.inapp .swap .swaptxt {
+          display: inline;
+        }
+        .deckbar .sortbox,
+        .deckbar .menubtn {
+          position: relative;
+          flex: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          width: auto;
+          height: 44px;
+          margin: 0;
+          padding: 0 14px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          background: var(--panel);
+          color: var(--text);
+          font-size: 0.92rem;
+          font-weight: 400;
+        }
+        .deckbar .sortbox {
+          margin-left: auto;
+        }
+        .deckbar .sortbox select {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          max-width: none;
+          height: 100%;
+          margin: 0;
+          opacity: 0;
+        }
+        .deckbar .sortbox:has(select.active) {
+          background: var(--accent-bg);
+          border-color: var(--accent-line);
+        }
+        .deckbar .sortbox:focus-within {
+          outline: 2px solid var(--accent);
+          outline-offset: 2px;
+        }
+        .deckbar .sortbox::after,
+        .deckbar .menubtn::after {
+          content: "";
+          width: 6px;
+          height: 6px;
+          margin: -4px 0 0 2px;
+          border-right: 2px solid var(--muted);
+          border-bottom: 2px solid var(--muted);
+          transform: rotate(45deg);
+          pointer-events: none;
+        }
+        .deckbar .menubtn svg {
+          display: none;
+        }
+        .deckbar .menulbl {
+          display: inline;
+        }
+        .deckbar .menubtn[aria-expanded="true"] {
+          background: rgba(224, 178, 90, 0.16);
+          border-color: var(--accent-line);
+          color: var(--accent-text);
+        }
+        .deckbar .appmenu {
+          top: calc(100% + 6px);
+          right: 0;
+        }
+        .appmenu .artcredit {
+          margin: 0;
+          font-size: 0.8rem;
+        }
+        /* the main piles in the open, one tap each; More opens the sheet (roles, themes, add or cut) */
+        .swipecol > .piles {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          gap: 6px;
+          overflow: visible;
+          margin: 0 0 6px;
+          padding: 0;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+        .swipecol > .piles > select {
+          display: none;
+        }
+        #pileChips {
+          display: flex;
+          flex: 1 1 auto;
+          min-width: 0;
+          gap: 6px;
+          overflow-x: auto;
+          scrollbar-width: none;
+          padding-right: 20px;
+          -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+        }
+        #pileChips::-webkit-scrollbar {
+          display: none;
+        }
+        #pileChips button {
+          height: 34px;
+          padding: 0 12px;
+        }
+        .piles #pileBtn {
+          display: inline-flex;
+          flex: none;
+          align-items: center;
+          gap: 4px;
+          height: 34px;
+          padding: 0 10px 0 12px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          background: var(--panel);
+          color: var(--text);
+          font-size: 0.88rem;
+        }
+        .piles #pileBtn.on {
+          background: rgba(224, 178, 90, 0.16);
+          border-color: var(--accent-line);
+          color: var(--accent-text);
+        }
+        .piles #pileBtn .pilename {
+          max-width: 8rem;
+        }
+        /* the deck strip under the buttons: the last picks, the count, four role meters */
+        body.inapp .deckstrip:not([hidden]) {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          max-width: 440px;
+          height: 28px;
+          margin: 2px auto 0;
+        }
+        .peek:not([hidden]) {
+          display: flex;
+          flex: none;
+          align-items: center;
+          gap: 2px;
+          min-height: 0;
+          height: 28px;
+          padding: 0 2px;
+          border: 0;
+          border-radius: 4px;
+          background: transparent;
+        }
+        .peek img {
+          display: block;
+          width: 20px;
+          height: auto;
+          border-radius: 2px;
+        }
+        .stripcount {
+          flex: none;
+          font-weight: 700;
+          font-size: 0.92rem;
+          font-variant-numeric: tabular-nums;
+        }
+        .stripcount .of {
+          color: var(--muted);
+          font-weight: 400;
+          font-size: 0.78rem;
+        }
+        .stripcount.over {
+          color: var(--maybe);
+        }
+        .stripmeters {
+          flex: 1 1 auto;
+          min-width: 0;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 6px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          font-size: 0.68rem;
+          line-height: 1.2;
+        }
+        .stripmeters li {
+          min-width: 0;
+          white-space: nowrap;
+        }
+        .stripmeters .lbl {
+          display: block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          color: var(--muted);
+        }
+        .stripmeters .row {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .stripmeters .num {
+          flex: none;
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+        }
+        .stripmeters .bar {
+          flex: 1 1 auto;
+          height: 3px;
+          border-radius: 2px;
+          background: rgba(255, 255, 255, 0.1);
+          overflow: hidden;
+        }
+        .stripmeters .bar i {
+          display: block;
+          height: 100%;
+          background: var(--add);
+          transition: width 0.25s ease-out;
+        }
+        .stripmeters li.short .bar i {
+          background: var(--maybe);
+        }
+        /* the change pop: what the last add or cut did, over the foot of the card */
+        .swipecol {
+          position: relative;
+        }
+        body.inapp .deckpop {
+          display: block;
+          position: absolute;
+          left: 50%;
+          z-index: 6;
+          max-width: 92%;
+          padding: 6px 12px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          background: rgba(20, 16, 12, 0.94);
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+          color: var(--text);
+          font-size: 0.85rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          pointer-events: none;
+          opacity: 0;
+          transform: translateX(-50%);
+        }
+        body.inapp .deckpop.show {
+          animation: deckpop 1.4s ease forwards;
+        }
+        .tabbar button {
+          min-height: 50px;
+        }
+      }
+      @keyframes deckpop {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 6px);
+        }
+        12% {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -4px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body.inapp .deckpop {
+          display: none;
+        }
+        .stripmeters .bar i {
+          transition: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2328,6 +2643,7 @@
       <!-- cycle 57: one top row, the name and a menu (Sort, the deck, Filters, Copy swipe log) -->
       <button type="button" id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="appMenu" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        <span class="menulbl">Deck</span>
       </button>
       <div id="appMenu" class="appmenu" role="group" aria-label="Menu" hidden>
         <div id="menuDeck" class="menudeck"></div>
@@ -2509,6 +2825,14 @@
               >
             </p>
             <div class="swap" id="swapLine" hidden></div>
+            <!-- cycle 60 (Nick: keep track of the deck while swiping): the last picks, the count against 100 and four role meters (phones) -->
+            <div class="deckstrip" id="deckStrip" hidden>
+              <button type="button" class="peek" id="peekBtn" hidden></button>
+              <span class="stripcount" id="stripCount"></span>
+              <ul class="stripmeters" id="stripMeters" aria-label="Deck roles"></ul>
+            </div>
+            <div class="deckpop" id="deckPop" aria-hidden="true"></div>
+            <span class="vh" id="deckPopSr" role="status" aria-live="polite"></span>
             <div
               class="status"
               id="status"
@@ -2665,7 +2989,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=56"></script>
+    <script src="core.js?v=57"></script>
     <script>
       (function () {
         "use strict";
@@ -5905,6 +6229,7 @@
           }
           var rec = S.shown; // the card on screen, even if another tab changed the pile
           if (!rec || !S.state) return;
+          S.popNext = true; // cycle 60
           // Save first, animate after, so a swipe is never lost to a quick
           // deck change or a closed tab.
           var rev = isReview(); // cycle 47: Filled for you keeps or drops what Fill added
@@ -6801,6 +7126,7 @@
         }
 
         function cutDecide(choice, fromDrag) {
+          S.popNext = true; // cycle 60
           var d = S.shownCut;
           if (!d || !S.state) return;
           var e = S.exportNames[CS.nameKey(d.name)];
@@ -6929,6 +7255,7 @@
                   "aria-pressed": String(p.key === S.current),
                   title: pileCount(p) === "" ? "Loads when you open it" : "",
                   onclick: function () {
+                    if (S.mode === "cut" && isNarrow()) setMode("add"); // cycle 60: on a phone a chip means "swipe this pile"
                     openPile(p.key);
                   },
                 },
@@ -6947,9 +7274,13 @@
         /** The pile pill names the open pile (or cut mode); the commander pill shows the card count. */
         function renderPileBtn() {
           var p = pileByKey(S.current);
-          var name = S.mode === "cut" ? "Cut cards" : p ? p.label : "Piles";
+          // cycle 60: the main piles are chips again, so this is More, or names a role, theme or cut mode when one is open
+          var extra = !!p && (p.group === "role" || p.group === "theme");
+          var on = S.mode === "cut" || extra;
+          var name = S.mode === "cut" ? "Cut cards" : extra ? p.label : "More";
           $("pileBtnText").textContent = name;
-          $("pileBtn").setAttribute("aria-label", "Pile: " + name + ". Choose a pile");
+          $("pileBtn").classList.toggle("on", on);
+          $("pileBtn").setAttribute("aria-label", (on ? "Pile: " + name + ". " : "") + "More piles: roles, themes, add or cut");
           var cs = $("commanderSelect");
           cs.parentNode.classList.toggle("multi", !cs.disabled); // the pill's chevron
           $("cmdName").textContent = S.commander ? cmdShort() : "";
@@ -7037,6 +7368,151 @@
           openPile(key);
         }
 
+        // ------------------------------------------- cycle 60: the deck strip and the change pop (phones)
+
+        var STRIP_ROLES = [
+          { key: "removal", label: "Removal" },
+          { key: "ramp", label: "Ramp" },
+          { key: "draw", label: "Draw" },
+          { key: "wipes", label: "Wipes" },
+        ];
+
+        /** The deck as it stands now (cuts out, picks in): its total and the four roles' counts (lands and commanders not counted). */
+        function deckNow() {
+          var t = deckTotals();
+          var cut = {};
+          Object.keys(S.state.cuts || {}).forEach(function (n) {
+            var k = CS.nameKey(n);
+            cut[k] = (cut[k] || 0) + S.state.cuts[n];
+          });
+          var cmd = {};
+          ((S.profile && S.profile.cards) || []).forEach(function (c) {
+            if (c.commander) cmd[c.id] = true;
+          });
+          var cmdKey = S.commander ? CS.nameKey(S.commander.name) : "";
+          var roles = {};
+          STRIP_ROLES.forEach(function (r) {
+            roles[r.key] = 0;
+          });
+          function count(s, k) {
+            if (!s || k <= 0 || cmd[s.id] || (cmdKey && CS.nameKey(s.name) === cmdKey)) return;
+            if (/\bland\b/i.test(String(s.frontType || s.typeLine || "").split("//")[0])) return;
+            var r = rolesFor(s);
+            STRIP_ROLES.forEach(function (x) {
+              if (r[x.key]) roles[x.key] += k;
+            });
+          }
+          (S.deckSlimList || []).forEach(function (s) {
+            var k = s.copies > 1 ? s.copies : 1;
+            var key = CS.nameKey(s.name);
+            var c = Math.min(k, cut[key] || 0);
+            if (c) cut[key] -= c;
+            count(s, k - c);
+          });
+          t.pending.forEach(function (id) {
+            count(S.cardInfo[id], 1);
+          });
+          return { total: t.total, roles: roles };
+        }
+
+        function smallImage(url) {
+          return String(url || "").replace("/normal/", "/small/").replace("/large/", "/small/");
+        }
+
+        function renderStrip() {
+          var box = $("deckStrip");
+          if (!S.state || !S.parsed) {
+            box.hidden = true;
+            return;
+          }
+          var now = deckNow();
+          box.hidden = false;
+          var sc = $("stripCount");
+          sc.textContent = "";
+          sc.classList.toggle("over", now.total > 100);
+          sc.appendChild(document.createTextNode(String(now.total)));
+          sc.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
+          sc.appendChild(el("span", { class: "vh", text: " cards of 100" }));
+          var ul = $("stripMeters");
+          ul.textContent = "";
+          STRIP_ROLES.forEach(function (r) {
+            var have = now.roles[r.key];
+            var want = CS.roleTarget(S.profile, r.key);
+            var bar = el("i");
+            bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
+            ul.appendChild(
+              el("li", { class: have < want ? "short" : "" }, [
+                el("span", { class: "lbl", text: r.label }),
+                el("span", { class: "row" }, [
+                  el("span", { class: "num", "aria-hidden": "true", text: have + "/" + want }),
+                  el("span", { class: "vh", text: " " + have + " of about " + want }),
+                  el("span", { class: "bar", "aria-hidden": "true" }, [bar]),
+                ]),
+              ]),
+            );
+          });
+          // the last three picks, whole cards; a tap opens the Picks tab
+          var last = [];
+          var h = S.state.history || [];
+          for (var i = h.length - 1; i >= 0 && last.length < 3; i--) {
+            var id = h[i];
+            if (S.state.decisions[id] === "add" && last.indexOf(id) === -1 && S.cardInfo[id] && S.cardInfo[id].image) last.push(id);
+          }
+          var peek = $("peekBtn");
+          peek.textContent = "";
+          peek.hidden = !last.length;
+          last
+            .slice()
+            .reverse()
+            .forEach(function (id) {
+              peek.appendChild(el("img", { src: smallImage(S.cardInfo[id].image), alt: "", draggable: "false" }));
+            });
+          peek.setAttribute(
+            "aria-label",
+            "Last picks: " +
+              last
+                .map(function (id) {
+                  return S.cardInfo[id].name;
+                })
+                .join(", ") +
+              ". Open Picks",
+          );
+          var prev = S.stripPrev;
+          S.stripPrev = { deck: S.deckId, total: now.total, roles: now.roles };
+          var pop = S.popNext;
+          S.popNext = false;
+          if (pop && prev && prev.deck === S.deckId) showDeckPop(prev, now);
+        }
+
+        /** Cycle 60: what the last add or cut changed, as short tags ("+1 removal 4/8 \u00b7 over 100 \u00b7 cut 1"). */
+        function showDeckPop(prev, now) {
+          if (!isNarrow() || curTab !== "swipe") return;
+          var bits = [];
+          STRIP_ROLES.forEach(function (r) {
+            var d = now.roles[r.key] - prev.roles[r.key];
+            if (d) bits.push((d > 0 ? "+" : "-") + Math.abs(d) + " " + r.label.toLowerCase() + " " + now.roles[r.key] + "/" + CS.roleTarget(S.profile, r.key));
+          });
+          if (now.total === prev.total && !bits.length) return;
+          if (now.total > 100) bits.push("over 100" + CS.DOT + "cut " + (now.total - 100));
+          else if (now.total === 100) bits.push("at 100");
+          else bits.push(100 - now.total + " to 100");
+          var text = bits.join(CS.DOT);
+          $("deckPopSr").textContent = text;
+          if (reduceMotion) return;
+          var p = $("deckPop");
+          var col = p.parentNode.getBoundingClientRect();
+          var cb = document.querySelector("#stage .cardbox") || $("stage");
+          p.style.top = Math.round(cb.getBoundingClientRect().bottom - col.top - 56) + "px"; // over the foot of the card
+          p.textContent = text;
+          p.classList.remove("show");
+          void p.offsetWidth; // restart the animation
+          p.classList.add("show");
+          clearTimeout(S.popTimer);
+          S.popTimer = setTimeout(function () {
+            p.classList.remove("show");
+          }, 1450);
+        }
+
         // ------------------------------------------- cycle 57: the menu
 
         function menuOpen() {
@@ -7092,7 +7568,7 @@
          * doesn't fight someone scrolling the row).
          */
         function revealActiveChip() {
-          var nav = $("piles");
+          var nav = isNarrow() ? $("pileChips") : $("piles"); // cycle 60: on a phone the chips scroll on their own
           if (!nav || nav.offsetParent === null) return;
           S.revealed = S.current;
           if (nav.scrollWidth <= nav.clientWidth) return;
@@ -7977,6 +8453,7 @@
 
         /** Cuts one copy of a deck card. `forName`: the pick it makes room for, if any. */
         function doCut(name, forName) {
+          S.popNext = true; // cycle 60
           var e = S.exportNames[CS.nameKey(name)];
           if (!e || !S.state) return;
           S.state = CS.cutOne(latestState(), e.name, e.qty, Date.now());
@@ -8212,9 +8689,9 @@
           // cycle 21: at 375 px the card name shrank to "R..."; phones drop " 100" and " Other options"
           box.appendChild(
             el("span", { class: "lead" }, [
-              over + " over",
-              el("span", { class: "wideonly", text: " 100" }),
-              ". Cut",
+              // cycle 60: on a phone the deck strip shows "102/100", so the prompt is just the action
+              el("span", { class: "overtxt" }, [over + " over", el("span", { class: "wideonly", text: " 100" }), ". Cut"]),
+              el("span", { class: "swaptxt", text: "Swap out" }),
             ]),
           );
           box.appendChild(
@@ -8413,6 +8890,7 @@
 
         function renderLists() {
           if (!S.state) return;
+          renderStrip(); // cycle 60
           var t = deckTotals();
           renderList("add", "addedList", "addedCount", t.pending);
           renderList("maybe", "maybeList", "maybeCount");
@@ -8985,6 +9463,9 @@
           f.querySelector("summary").focus({ preventScroll: true });
         });
         $("pileBtn").addEventListener("click", openSheet);
+        $("peekBtn").addEventListener("click", function () {
+          setTab("picks"); // cycle 60
+        });
         Array.prototype.forEach.call(document.querySelectorAll("#tabBar [data-tab]"), function (b) {
           b.addEventListener("click", function () {
             setTab(b.getAttribute("data-tab")); // cycle 58
@@ -9012,14 +9493,30 @@
             $("menuDeck").appendChild($("changeDeckBtn"));
             $("sheetMode").appendChild(mode);
             $("partnerLabel").textContent = "Second commander";
+            // cycle 60: Sort and a labeled Deck button join the commander pill; More (the pile sheet) ends the pile row
+            bar.appendChild(document.querySelector(".sortbox"));
+            bar.appendChild($("menuBtn"));
+            bar.appendChild($("appMenu"));
+            $("appMenu").appendChild($("artCredit"));
+            $("piles").appendChild($("pileBtn"));
+            $("menuBtn").removeAttribute("aria-label");
+            $("appMenu").setAttribute("aria-label", "Deck");
           } else {
             closeSheet();
+            bar.appendChild($("pileBtn")); // cycle 60: back first, since Update or switch deck goes before it
             bar.insertBefore($("partnerLabel"), $("deckPips"));
             bar.insertBefore($("partnerSelect"), $("deckPips"));
             bar.insertBefore($("changeDeckBtn"), $("pileBtn"));
             bar.parentNode.insertBefore(line, $("notices"));
             $("piles").appendChild(mode);
             $("partnerLabel").textContent = "with";
+            line.appendChild(document.querySelector(".sortbox")); // cycle 60: back where they were
+            var head = document.querySelector("header");
+            head.appendChild($("artCredit"));
+            head.appendChild($("menuBtn"));
+            head.appendChild($("appMenu"));
+            $("menuBtn").setAttribute("aria-label", "Menu");
+            $("appMenu").setAttribute("aria-label", "Menu");
           }
         }
         placeControls();
