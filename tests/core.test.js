@@ -4900,3 +4900,136 @@ test("cycle 52: Your decks works without storage (nothing saved, nothing thrown)
   assert.deepEqual(CS.savedRecents(throwing), []);
   assert.equal(CS.forgetDeck(throwing, "a"), false);
 });
+
+// cycle 55 (stage 1, the interaction pilot): data/axes.json's compact strings, the meter rows, tags and the swipe log
+const AXES_SAMPLE = {
+  v: 1,
+  cards: {
+    counterspell: "a50 s o r",
+    "swords to plowshares": "700 c o r",
+    "wrath of god": "a00 c a h",
+    "cyclonic rift": "a00 acep x r",
+    "beast within": "a00 acelp o r",
+    reanimate: "00a - - -",
+    "eternal witness": "008 - - -",
+    "teferi's protection": "0a0 - - r",
+    "ghostly prison": "060 - - w",
+    "weak card": "300 c o h",
+  },
+};
+
+test("cycle 55: card axes decode from data/axes.json and are off without it", () => {
+  assert.equal(CS.setCardAxes(null), false);
+  assert.equal(CS.cardAxes("Counterspell"), null);
+  assert.equal(CS.interactionCounts([{ name: "Counterspell" }], null), null);
+  assert.equal(CS.setCardAxes({ v: 2, cards: {} }), false); // a newer format isn't read
+  assert.equal(CS.setCardAxes(AXES_SAMPLE), true);
+  assert.deepEqual(CS.cardAxes("Counterspell"), { answers: 1, protection: 0.5, recursion: 0, reach: ["stack"], scope: "one", timing: "response" });
+  assert.deepEqual(CS.cardAxes("Cyclonic Rift").reach, ["artifact", "creature", "enchantment", "planeswalker"]);
+  assert.equal(CS.cardAxes("Cyclonic Rift").scope, "one-sided all");
+  assert.equal(CS.cardAxes("Ghostly Prison").timing, "always");
+  assert.equal(CS.cardAxes("Reanimate").recursion, 1);
+  assert.equal(CS.cardAxes("Not A Card"), null);
+  CS.setCardAxes(null);
+});
+
+test("cycle 55: counterspells count as Answers, or as Protection in combo and Voltron plans", () => {
+  CS.setCardAxes(AXES_SAMPLE);
+  const cs = CS.cardAxes("Counterspell");
+  assert.deepEqual(CS.interactionRows(cs, { kind: "go-wide" }), { answers: "stack", protection: false, recursion: false });
+  assert.deepEqual(CS.interactionRows(cs, { kind: "combo" }), { answers: null, protection: true, recursion: false });
+  assert.deepEqual(CS.interactionRows(cs, { kind: "aristocrats", also: ["voltron"] }), { answers: null, protection: true, recursion: false });
+  assert.equal(CS.interactionRows(CS.cardAxes("Weak Card"), null).answers, null); // under 0.5 doesn't count
+  assert.equal(CS.interactionRows(CS.cardAxes("Swords to Plowshares"), null).answers, "board");
+  CS.setCardAxes(null);
+});
+
+test("cycle 55: the meter rows count copies, skip the commanders, and split board from stack", () => {
+  CS.setCardAxes(AXES_SAMPLE);
+  const deck = [
+    { id: "c", name: "Counterspell" },
+    { id: "s", name: "Swords to Plowshares", copies: 2 },
+    { id: "w", name: "Wrath of God" },
+    { id: "r", name: "Reanimate" },
+    { id: "e", name: "Eternal Witness" },
+    { id: "t", name: "Teferi's Protection" },
+    { id: "x", name: "Weak Card" },
+    { id: "k", name: "Beast Within" },
+  ];
+  const skip = (s) => s.id === "k"; // the commander
+  const n = CS.interactionCounts(deck, { kind: "go-wide" }, skip);
+  assert.equal(n.answers, 4);
+  assert.equal(n.board, 3);
+  assert.equal(n.stack, 1);
+  assert.equal(n.protection, 1);
+  assert.equal(n.recursion, 2);
+  assert.deepEqual(n.names.recursion, ["Reanimate", "Eternal Witness"]);
+  const combo = CS.interactionCounts(deck, { kind: "combo" }, skip);
+  assert.equal(combo.answers, 3);
+  assert.equal(combo.stack, 0);
+  assert.equal(combo.protection, 2);
+  CS.setCardAxes(null);
+});
+
+test("cycle 55: interaction tags are short tags, not sentences", () => {
+  CS.setCardAxes(AXES_SAMPLE);
+  const tags = (n, route) => CS.interactionTags(CS.cardAxes(n), route || { kind: "go-wide" }).join(CS.DOT);
+  assert.equal(tags("Beast Within"), "answers anything" + CS.DOT + "in response");
+  assert.equal(tags("Swords to Plowshares"), "answers creatures" + CS.DOT + "in response");
+  assert.equal(tags("Wrath of God"), "board wipe");
+  assert.equal(tags("Cyclonic Rift"), "one-sided wipe" + CS.DOT + "in response");
+  assert.equal(tags("Counterspell"), "counters spells" + CS.DOT + "in response");
+  assert.equal(tags("Counterspell", { kind: "combo" }), "counters to protect" + CS.DOT + "in response");
+  assert.equal(tags("Teferi's Protection"), "protects your board" + CS.DOT + "in response");
+  assert.equal(tags("Ghostly Prison"), "protection" + CS.DOT + "always on");
+  assert.equal(tags("Reanimate"), "recursion to battlefield");
+  assert.equal(tags("Eternal Witness"), "recursion");
+  assert.equal(tags("Weak Card"), "");
+  assert.deepEqual(CS.interactionTags(null, null), []);
+  Object.keys(AXES_SAMPLE.cards).forEach((k) => {
+    CS.interactionTags(CS.cardAxes(k), { kind: "go-wide" }).forEach((t) => assert.ok(!/[.]$/.test(t) && t.split(" ").length <= 4, t));
+  });
+  CS.setCardAxes(null);
+});
+
+test("cycle 55: the rows' usual counts come from the commander's EDHREC decks, or none from a thin page", () => {
+  CS.setCardAxes(AXES_SAMPLE);
+  const map = {};
+  const info = {};
+  for (let i = 0; i < 50; i++) {
+    const name = i < 10 ? "Swords to Plowshares" : i < 15 ? "Reanimate" : "Grizzly Bears";
+    map["id" + i] = { inclusion: 0.5 };
+    info["id" + i] = { id: "id" + i, name, typeLine: "Creature", frontType: "Creature" };
+  }
+  const t = CS.axisTargets(map, info, null, { lands: 37 });
+  assert.ok(t && t.answers > t.recursion && t.recursion >= 1, JSON.stringify(t));
+  assert.equal(CS.axisTargets({ a: { inclusion: 1 } }, { a: { id: "a", name: "Swords to Plowshares" } }, null), null);
+  CS.setCardAxes(null);
+  assert.equal(CS.axisTargets(map, info, null), null);
+});
+
+test("cycle 55: the swipe log lists swipes in the order made, then any the history lost", () => {
+  const state = {
+    v: 2,
+    commander: "Zurgo",
+    cards: ["sol ring"],
+    decisions: { a: "add", b: "skip", c: "maybe", d: "add" },
+    history: ["b", "a", "c"],
+  };
+  const names = { a: "Lightning Bolt", b: "Shock", c: "Opt" };
+  const log = JSON.parse(CS.swipeLog(state, { deckId: "zurgo-12345678", nameOf: (id) => names[id] }));
+  assert.equal(log.v, 1);
+  assert.equal(log.commander, "Zurgo");
+  assert.equal(log.deck, "zurgo-12345678");
+  assert.deepEqual(log.deckCards, ["sol ring"]);
+  assert.deepEqual(log.counts, { add: 2, skip: 1, maybe: 1 });
+  assert.deepEqual(log.swipes.map((x) => [x.n, x.id, x.decision, x.name, x.ordered]), [
+    [1, "b", "skip", "Shock", true],
+    [2, "a", "add", "Lightning Bolt", true],
+    [3, "c", "maybe", "Opt", true],
+    [4, "d", "add", "", false],
+  ]);
+  // junk in, an empty log out (nothing thrown)
+  assert.deepEqual(JSON.parse(CS.swipeLog(null)).swipes, []);
+  assert.deepEqual(JSON.parse(CS.swipeLog({ decisions: [1], history: "x" })).swipes, []);
+});

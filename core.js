@@ -1872,6 +1872,236 @@
     return !!TAG_CARDS;
   };
 
+  /**
+   * Cycle 55 (stage 1, the interaction pilot; Project doc "Cycle 50 design (B)", section 7): each card's answers,
+   * protection and recursion from the axis reader (tools/model/axes.js; tools/model/build_page_axes.js writes
+   * data/axes.json). `data`: {v: 1, cards: {name key: "APR reach scope timing"}}: A, P and R are the scores x10, one
+   * character each ("a" is 1.0); reach letters c creature, a artifact, e enchantment, p planeswalker, l land, s stack,
+   * g graveyard; scope o one, s some, a all, x one-sided all; timing r response, h ahead, w always ("-" for none).
+   * The page loads the file once; without it the meter rows and tags below don't show.
+   */
+  var AXIS_CARDS = null;
+  CS.setCardAxes = function (data) {
+    AXIS_CARDS = data && data.v === 1 && data.cards && typeof data.cards === "object" ? data.cards : null;
+    return !!AXIS_CARDS;
+  };
+  CS.hasCardAxes = function () {
+    return !!AXIS_CARDS;
+  };
+  var AXIS_REACH = { c: "creature", a: "artifact", e: "enchantment", p: "planeswalker", l: "land", s: "stack", g: "graveyard" };
+  var AXIS_SCOPE = { o: "one", s: "some", a: "all", x: "one-sided all" };
+  var AXIS_TIMING = { r: "response", h: "ahead", w: "always" };
+  /** A card's interaction by name: {answers, protection, recursion (0-1), reach: [type], scope, timing}, or null. */
+  CS.cardAxes = function (name) {
+    var s = AXIS_CARDS && name ? AXIS_CARDS[CS.nameKey(name)] : null;
+    if (typeof s !== "string" || s.length < 3) return null;
+    var dig = function (ch) {
+      if (ch === "a") return 1;
+      var d = parseInt(ch, 10);
+      return d >= 0 && d <= 9 ? d / 10 : 0;
+    };
+    var parts = s.split(" ");
+    return {
+      answers: dig(s.charAt(0)),
+      protection: dig(s.charAt(1)),
+      recursion: dig(s.charAt(2)),
+      reach: String(parts[1] || "")
+        .split("")
+        .map(function (c) {
+          return AXIS_REACH[c];
+        })
+        .filter(Boolean),
+      scope: AXIS_SCOPE[parts[2]] || "",
+      timing: AXIS_TIMING[parts[3]] || "",
+    };
+  };
+  /** A card counts toward a meter row at this score or more. */
+  CS.AXIS_ON = 0.5;
+  /**
+   * Counterspells are settled by plan: in plans that win by protecting a key piece (a combo, commander damage,
+   * planeswalkers) they count as Protection; otherwise as Answers on the stack.
+   */
+  CS.COUNTER_PROTECT_PLANS = ["combo", "voltron", "superfriends"];
+  CS.countersProtect = function (route) {
+    var ks = route && route.kind ? [route.kind].concat(route.also || []) : [];
+    return ks.some(function (k) {
+      return CS.COUNTER_PROTECT_PLANS.indexOf(k) !== -1;
+    });
+  };
+  /** Which rows a card counts toward: {answers: "board" | "stack" | null, protection: bool, recursion: bool}. */
+  CS.interactionRows = function (ax, route) {
+    var out = { answers: null, protection: false, recursion: false };
+    if (!ax) return out;
+    var stackOnly =
+      ax.reach.indexOf("stack") !== -1 &&
+      !ax.reach.some(function (r) {
+        return r !== "stack" && r !== "graveyard";
+      });
+    var counter = stackOnly && ax.answers >= CS.AXIS_ON;
+    var guard = CS.countersProtect(route);
+    if (counter && guard) out.protection = true;
+    else if (ax.answers >= CS.AXIS_ON) out.answers = stackOnly ? "stack" : "board";
+    if (ax.protection >= CS.AXIS_ON && !(counter && !guard)) out.protection = true;
+    if (ax.recursion >= CS.AXIS_ON) out.recursion = true;
+    return out;
+  };
+  /**
+   * The meter rows: how many cards answer (on the board or on the stack), protect and bring cards back. `slims`: the
+   * deck as read (`copies` counted); `route`: CS.deckRoute's result (counterspells by plan); `skip(slim)`: true for a
+   * card not to count (the commanders). Returns {answers, board, stack, protection, recursion, names: {answers,
+   * protection, recursion}} or null without data/axes.json.
+   */
+  CS.interactionCounts = function (slims, route, skip) {
+    if (!AXIS_CARDS) return null;
+    var out = { answers: 0, board: 0, stack: 0, protection: 0, recursion: 0, names: { answers: [], protection: [], recursion: [] } };
+    (slims || []).forEach(function (s) {
+      if (!s || !s.name || (skip && skip(s))) return;
+      var k = s.copies > 1 ? s.copies : 1;
+      var rows = CS.interactionRows(CS.cardAxes(s.name), route);
+      if (rows.answers) {
+        out.answers += k;
+        out[rows.answers] += k;
+        out.names.answers.push(CS.frontName(s.name));
+      }
+      if (rows.protection) {
+        out.protection += k;
+        out.names.protection.push(CS.frontName(s.name));
+      }
+      if (rows.recursion) {
+        out.recursion += k;
+        out.names.recursion.push(CS.frontName(s.name));
+      }
+    });
+    return out;
+  };
+  /**
+   * The rows' usual counts from the commander's own EDHREC decks, the way CS.edhrecRoleTargets counts roles:
+   * {answers, protection, recursion}, or null when the page is too thin (or data/axes.json isn't loaded).
+   */
+  CS.axisTargets = function (edhrecMap, cardInfo, route, o) {
+    if (!AXIS_CARDS) return null;
+    var opts = o || {};
+    var sums = { answers: 0, protection: 0, recursion: 0 };
+    var total = 0;
+    var n = 0;
+    Object.keys(edhrecMap || {}).forEach(function (id) {
+      var e = edhrecMap[id];
+      var s = cardInfo && cardInfo[id];
+      if (!e || !s || e.onEdhrec === false || !(e.inclusion > 0) || isLandSlim(s)) return;
+      n++;
+      total += e.inclusion;
+      var rows = CS.interactionRows(CS.cardAxes(s.name), route);
+      if (rows.answers) sums.answers += e.inclusion;
+      if (rows.protection) sums.protection += e.inclusion;
+      if (rows.recursion) sums.recursion += e.inclusion;
+    });
+    if (n < 40 || total < 20) return null;
+    var lands = typeof opts.lands === "number" && opts.lands >= 25 && opts.lands <= 45 ? opts.lands : 37;
+    var scale = Math.min(2, Math.max(1, (99 - lands) / total));
+    return {
+      answers: Math.max(1, Math.round(sums.answers * scale)),
+      protection: Math.max(1, Math.round(sums.protection * scale)),
+      recursion: Math.max(1, Math.round(sums.recursion * scale)),
+    };
+  };
+  var AXIS_PLURAL = { creature: "creatures", artifact: "artifacts", enchantment: "enchantments", planeswalker: "planeswalkers", land: "lands" };
+  /**
+   * Short reason tags from a card's interaction (AGENTS.md: tags, no sentences): "answers anything" + "in response",
+   * "board wipe", "counters spells", "protects your board", "recursion" + "to battlefield". `ax`: CS.cardAxes;
+   * `route`: the deck's plan (counterspells by plan). Returns [tag], at most 4.
+   */
+  CS.interactionTags = function (ax, route) {
+    if (!ax) return [];
+    var rows = CS.interactionRows(ax, route);
+    var tags = [];
+    var stackOnly = rows.answers === "stack" || (rows.protection && !rows.answers && ax.answers >= CS.AXIS_ON && ax.reach.indexOf("stack") !== -1);
+    if (rows.answers === "board") {
+      var types = ax.reach.filter(function (r) {
+        return AXIS_PLURAL[r];
+      });
+      var any = ["creature", "artifact", "enchantment", "planeswalker"].every(function (r) {
+        return types.indexOf(r) !== -1;
+      });
+      tags.push(
+        ax.scope === "one-sided all"
+          ? "one-sided wipe"
+          : ax.scope === "all"
+            ? "board wipe"
+            : any
+              ? "answers anything"
+              : types.length && types.length <= 3
+                ? "answers " +
+                  types
+                    .map(function (r) {
+                      return AXIS_PLURAL[r];
+                    })
+                    .join(", ")
+                : "answers",
+      );
+    } else if (rows.answers === "stack") tags.push("counters spells");
+    else if (stackOnly) tags.push("counters to protect");
+    if (rows.protection && !stackOnly) tags.push(ax.protection >= 0.9 ? "protects your board" : "protection");
+    if (tags.length && (rows.answers || rows.protection)) {
+      if (ax.timing === "response") tags.push("in response");
+      else if (ax.timing === "always") tags.push("always on");
+    }
+    if (rows.recursion) tags.push(ax.recursion >= 0.9 ? "recursion to battlefield" : "recursion");
+    return tags.slice(0, 4);
+  };
+
+  /**
+   * Cycle 55 (stage 1, the swipe log; design decision 6A): a deck's swipes as text to copy out, for training later.
+   * Reads the saved state as it is (no new saved data): `state`: the cs:deck2 save ({decisions, history, cards});
+   * `o`: {commander, deckId, nameOf: function (id) -> card name or ""}. Swipes come in the order made (the undo
+   * history), then any decision the history no longer holds. Returns JSON text.
+   */
+  CS.swipeLog = function (state, o) {
+    var opts = o || {};
+    var st = state || {};
+    var dec = st.decisions && typeof st.decisions === "object" ? st.decisions : {};
+    var nameOf =
+      opts.nameOf ||
+      function () {
+        return "";
+      };
+    var seen = {};
+    var swipes = [];
+    var put = function (id, ordered) {
+      if (seen[id] || typeof dec[id] !== "string") return;
+      seen[id] = true;
+      swipes.push({ n: swipes.length + 1, decision: dec[id], name: nameOf(id) || "", id: id, ordered: ordered });
+    };
+    (Array.isArray(st.history) ? st.history : []).forEach(function (id) {
+      put(id, true);
+    });
+    Object.keys(dec).forEach(function (id) {
+      put(id, false);
+    });
+    return JSON.stringify(
+      {
+        v: 1,
+        log: "commander swipe swipes",
+        commander: opts.commander || st.commander || "",
+        deck: opts.deckId || "",
+        deckCards: Array.isArray(st.cards) ? st.cards.slice() : null,
+        counts: {
+          add: swipes.filter(function (x) {
+            return x.decision === "add";
+          }).length,
+          skip: swipes.filter(function (x) {
+            return x.decision === "skip";
+          }).length,
+          maybe: swipes.filter(function (x) {
+            return x.decision === "maybe";
+          }).length,
+        },
+        swipes: swipes,
+      },
+      null,
+      1,
+    );
+  };
+
   CS.cardTraits = function (slim) {
     var text = CS.synText(slim);
     var types = synTypes(slim);

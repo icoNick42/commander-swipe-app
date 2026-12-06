@@ -2113,6 +2113,11 @@
               <p class="muted small emptyhint" id="maybeEmpty">
                 Swipe up to decide later.
               </p>
+              <p class="small">
+                <button type="button" class="linkbtn" id="copyLogBtn">Copy swipe log</button>
+              </p>
+              <div id="copyLogMsg" class="muted" role="status" aria-live="polite"></div>
+              <textarea id="copyLogBox" readonly hidden aria-label="This deck's swipes"></textarea>
             </section>
             <details class="skipped" id="skipSec">
               <summary>Skipped (<span id="skipCount">0</span>)</summary>
@@ -2164,7 +2169,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=52"></script>
+    <script src="core.js?v=55"></script>
     <script>
       (function () {
         "use strict";
@@ -2289,6 +2294,19 @@
           .catch(function (e) {
             tagsNote = String((e && e.message) || e);
           });
+        // Cycle 55 (stage 1): each card's answers, protection and recursion (data/axes.json, built by
+        // tools/model/build_page_axes.js). Fetched once per visit; without it the meter rows and tags stay as before.
+        fetch("data/axes.json?v=55", { headers: { Accept: "application/json" } })
+          .then(function (res) {
+            if (!res.ok) throw new Error("the site answered " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (!CS.setCardAxes(data) || !S.state) return;
+            render();
+            renderDeckFit();
+          })
+          .catch(function () {});
         var edhrecCache = {}; // URL -> EDHREC page (or null if it failed); each page fetched at most once per visit
         var preloaded = [];
 
@@ -4137,6 +4155,33 @@
           );
         }
 
+        /**
+         * Cycle 55 (stage 1): the deck's Answers, Protection and Recursion from data/axes.json (commanders not
+         * counted; counterspells by plan), or null until it loads.
+         */
+        function interactionNow(slims) {
+          var cmd = {};
+          ((S.profile && S.profile.cards) || []).forEach(function (c) {
+            if (c.commander) cmd[c.id] = true;
+          });
+          return CS.interactionCounts(slims, S.profile && S.profile.route, function (s) {
+            return !!cmd[s.id];
+          });
+        }
+
+        /** Cycle 55: the rows' usual counts: this commander's EDHREC decks when known, else the rules of thumb. */
+        function interactionTargets() {
+          var page = S.pageInfo;
+          var t = CS.axisTargets(S.edhrecMap, S.cardInfo, S.profile && S.profile.route, {
+            lands: page && typeof page.land === "number" ? page.land : null,
+          });
+          return t || {
+            answers: CS.roleTarget(S.profile, "removal") + CS.roleTarget(S.profile, "wipes"),
+            protection: CS.roleTarget(S.profile, "protection"),
+            recursion: 3,
+          };
+        }
+
         /** Cycle 47: the Your build section: what the build has against what decks with this commander run, and the fill buttons. */
         function renderBuild() {
           var sec = $("buildSec");
@@ -4218,7 +4263,9 @@
               openPile(pileByKey("lands") ? "lands" : "any");
             }),
           );
+          var ix = interactionNow(readList());
           CS.SYN_ROLES.forEach(function (r) {
+            if (ix && (r.key === "removal" || r.key === "wipes" || r.key === "protection")) return; // cycle 55: the rows below
             rows.appendChild(
               row(
                 r.label,
@@ -4230,6 +4277,24 @@
               ),
             );
           });
+          if (ix) {
+            var it = interactionTargets();
+            rows.appendChild(
+              row("Answers" + CS.DOT + "board " + ix.board + CS.DOT + "stack " + ix.stack, ix.answers, it.answers, function () {
+                openPile("role:removal");
+              }),
+            );
+            rows.appendChild(
+              row("Protection", ix.protection, it.protection, function () {
+                openPile("role:protection");
+              }),
+            );
+            rows.appendChild(
+              row("Recursion", ix.recursion, it.recursion, function () {
+                openPile("role:recursion");
+              }),
+            );
+          }
           body.appendChild(rows);
           body.appendChild(
             el("p", {
@@ -6609,7 +6674,18 @@
             }),
           ];
           var f = fitFor(rec.id);
-          if (f) bits.push(fitDetails(f, rec.onEdhrec));
+          if (f) {
+            var fd = fitDetails(f, rec.onEdhrec);
+            // cycle 55 (stage 1): what the card does in a fight, as tags, inside the open Fit line after its reasons
+            // (a line of its own under the card pushed the swipe hint off a 375x667 phone)
+            var ixTags = CS.interactionTags(CS.cardAxes(info.name), S.profile && S.profile.route);
+            if (ixTags.length) {
+              fd.appendChild(el("div", { class: "small axistags", text: "Interaction: " + ixTags.join(CS.DOT) })); // after the numbers line
+              var fdSum = fd.querySelector("summary");
+              if (fdSum) fdSum.title = "Interaction: " + ixTags.join(CS.DOT) + (fdSum.title ? "\n" + fdSum.title : "");
+            }
+            bits.push(fd);
+          }
           if (comboBox) bits.push(comboBox);
           stage.appendChild(el("div", { class: "meta" }, bits));
 
@@ -6916,6 +6992,30 @@
               }),
             ),
           );
+          // cycle 55 (stage 1): Answers, Protection and Recursion, opening to the cards behind them (a Game plan line)
+          var ixd = interactionNow(S.deckSlimList);
+          var ixLine = null;
+          if (ixd) {
+            var ixt = interactionTargets();
+            var ixNames = function (label, list) {
+              return list.length ? label + ": " + list.slice(0, 8).join(", ") + (list.length > 8 ? " +" + (list.length - 8) + " more" : "") : "";
+            };
+            ixLine = (
+              el("p", { id: "interactionLine", class: "small" }, [
+                fold(
+                  "Answers " + ixd.answers + CS.DOT + "board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "protection " + ixd.protection + CS.DOT + "recursion " + ixd.recursion,
+                  [
+                    "Usual: answers ~" + ixt.answers + ", protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
+                    ixNames("Answers", ixd.names.answers),
+                    ixNames("Protection", ixd.names.protection),
+                    ixNames("Recursion", ixd.names.recursion),
+                  ]
+                    .filter(Boolean)
+                    .join(CS.DOT),
+                ),
+              ])
+            );
+          }
           // cycle 34: the plan check again
           // (at the end of the plan line, so the summary stays 3-4 lines)
           var sumPs = $("deckFitSummary").querySelectorAll("p");
@@ -6959,6 +7059,7 @@
                 }),
               ),
             );
+            if (ixLine) gp.appendChild(ixLine); // cycle 55
             if (d.game.notes.length) gp.appendChild(el("div", { class: "small", text: d.game.notes.join("; ") })); // cycle 51: tags
             // cycle 34: cards that serve only a plan the player turned down
             var offCards = S.profile && S.profile.route && S.profile.route.steer ? cutCands().filter(function (x) {
@@ -8019,6 +8120,30 @@
           $("changeDeckBtn").focus();
         });
         $("copyDeckBtn").addEventListener("click", copyWholeDeck);
+        // cycle 55 (stage 1, the swipe log): this deck's swipes as text, for training later (reads the save, writes nothing)
+        $("copyLogBtn").addEventListener("click", function () {
+          if (!S.state) return;
+          var copyLog = function () {
+            copyOut(
+              CS.swipeLog(S.state, {
+                commander: S.commander && S.commander.name,
+                deckId: S.deckId,
+                nameOf: function (id) {
+                  return S.cardInfo[id] ? S.cardInfo[id].name : "";
+                },
+              }),
+              $("copyLogBox"),
+              $("copyLogMsg"),
+              "Copied: " + Object.keys(S.state.decisions).length + " swipes.",
+            );
+          };
+          var missing = Object.keys(S.state.decisions).filter(function (id) {
+            return !S.cardInfo[id];
+          });
+          if (!missing.length) return copyLog();
+          $("copyLogMsg").textContent = "Loading card names...";
+          loadDecidedNames().then(copyLog, copyLog);
+        });
         $("altHead").addEventListener("click", function () {
           S.altOpen = !S.altOpen; // cycle 21
           renderLists();
