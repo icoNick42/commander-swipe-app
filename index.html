@@ -2234,6 +2234,89 @@
           --chrome: 319px;
         }
       }
+      /* ===== cycle 58: phone tabs (Swipe / Picks / Deck), under 900 px with a deck open ===== */
+      .tabbar {
+        display: none;
+      }
+      @media (max-width: 899px) {
+        body.inapp .tabbar {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 25;
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+          background: var(--bg);
+          border-top: 1px solid var(--line-soft);
+        }
+        .tabbar button {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+          min-height: 56px;
+          padding: 4px 0;
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          color: var(--muted);
+          font-size: 0.75rem;
+        }
+        .tabbar button:hover {
+          background: rgba(255, 255, 255, 0.04);
+          border: 0;
+          color: var(--text);
+        }
+        .tabbar button[aria-current="page"] {
+          color: var(--accent);
+        }
+        .tabbadge {
+          position: absolute;
+          top: 5px;
+          left: 50%;
+          margin-left: 8px;
+          min-width: 18px;
+          height: 18px;
+          padding: 0 5px;
+          border-radius: 9px;
+          background: var(--add);
+          color: #0d2414;
+          font-size: 0.7rem;
+          font-weight: 700;
+          line-height: 18px;
+          text-align: center;
+        }
+        /* the floating picks bar folds into the Picks tab's badge */
+        body.inapp .pickbar:not([hidden]) {
+          display: none;
+        }
+        body.inapp.tab-picks .swipecol,
+        body.inapp.tab-deck .swipecol,
+        body.inapp.tab-swipe .side,
+        body.inapp:not(.tab-swipe) .deckbar,
+        body.inapp.tab-swipe footer {
+          display: none;
+        }
+        body.inapp.tab-picks .side > #deckFit,
+        body.inapp.tab-picks .side > #filters,
+        body.inapp.tab-deck .side > section,
+        body.inapp.tab-deck .side > #skipSec {
+          display: none;
+        }
+        body.inapp:not(.tab-swipe) .layout {
+          margin-top: 0;
+        }
+        body.inapp footer {
+          padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        }
+        body.inapp:not(.tab-swipe) main {
+          padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        }
+      }
     </style>
   </head>
   <body>
@@ -2546,6 +2629,21 @@
         <div id="sheetMode"></div>
         <div id="sheetBody"></div>
       </dialog>
+      <!-- cycle 58: phone tabs (Nick: B, then A) -->
+      <nav id="tabBar" class="tabbar" aria-label="Sections">
+        <button type="button" data-tab="swipe" id="tabSwipe" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="3" width="12" height="17" rx="2"></rect><path d="M4 6v13a2 2 0 002 2h9"></path></svg>
+          <span>Swipe</span>
+        </button>
+        <button type="button" data-tab="picks" id="tabPicks">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"></path></svg>
+          <span>Picks</span><span class="tabbadge" id="tabPicksCount" aria-hidden="true" hidden></span><span class="vh" id="tabPicksSr"></span>
+        </button>
+        <button type="button" data-tab="deck" id="tabDeck">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>
+          <span>Deck</span>
+        </button>
+      </nav>
     </main>
     <footer>
       <p>
@@ -5480,6 +5578,7 @@
           S.planAsk = true;
           S.planFocused = true;
           S.planDraft = null;
+          if (isNarrow()) setTab("swipe", true); // cycle 58: the plan check is in the card's place
           render();
           var b = $("planAsk");
           if (b) {
@@ -6859,6 +6958,27 @@
           $("appMenu").hidden = true;
           $("menuBtn").setAttribute("aria-expanded", "false");
           if (back) $("menuBtn").focus();
+        }
+
+        // ------------------------------------------- cycle 58: phone tabs (not saved; a reload opens Swipe)
+
+        var curTab = "swipe";
+
+        function isNarrow() {
+          return !!(narrowMQ && narrowMQ.matches);
+        }
+
+        function setTab(t, keepScroll) {
+          curTab = t;
+          ["swipe", "picks", "deck"].forEach(function (k) {
+            document.body.classList.toggle("tab-" + k, k === t);
+            var b = document.querySelector('#tabBar [data-tab="' + k + '"]');
+            if (k === t) b.setAttribute("aria-current", "page");
+            else b.removeAttribute("aria-current");
+          });
+          if (t !== "swipe") closeSheet();
+          if (t === "deck" && !$("deckFit").open) $("deckFit").open = true; // the summary first, sections behind their headers
+          if (!keepScroll) window.scrollTo(0, 0);
         }
 
         /** Update or switch deck sits in the menu on a phone, so focus goes to the menu button there. */
@@ -8380,7 +8500,10 @@
           $("progressLink").textContent = bits.length
             ? bits.join(" \u00b7 ") + " \u2193"
             : "";
-          $("pickBar").hidden = !bits.length; // cycle 57: the floating bar (phones only, by CSS)
+          $("pickBar").hidden = !bits.length; // cycle 57: the floating bar (phones only, by CSS; cycle 58: tabs hide it)
+          $("tabPicksCount").textContent = t.picks ? String(t.picks) : ""; // cycle 58: the Picks tab's badge
+          $("tabPicksCount").hidden = !t.picks;
+          $("tabPicksSr").textContent = bits.length ? ": " + bits.join(", ") : "";
           document.body.classList.toggle("hasbar", bits.length > 0);
           $("quickCopyBtn").hidden = !t.pending.length && !t.basics; // cycle 33: copy without scrolling down to Added
           $("quickCopyBtn").textContent = S.build ? "Copy deck" : "Copy picks"; // cycle 47: a build copies whole
@@ -8712,6 +8835,7 @@
         });
         $("progressLink").addEventListener("click", function (e) {
           e.preventDefault();
+          if (isNarrow()) setTab("picks", true); // cycle 58
           (S.build ? $("buildHead") : $("addedHead")).scrollIntoView({ // cycle 47
             behavior: reduceMotion ? "auto" : "smooth",
             block: "start",
@@ -8757,12 +8881,18 @@
         });
         $("menuFiltersBtn").addEventListener("click", function () {
           closeMenu();
+          if (isNarrow()) setTab("deck", true); // cycle 58: Filters sit on the Deck tab
           var f = $("filters");
           f.open = true;
           f.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
           f.querySelector("summary").focus({ preventScroll: true });
         });
         $("pileBtn").addEventListener("click", openSheet);
+        Array.prototype.forEach.call(document.querySelectorAll("#tabBar [data-tab]"), function (b) {
+          b.addEventListener("click", function () {
+            setTab(b.getAttribute("data-tab")); // cycle 58
+          });
+        });
         $("pileSheetClose").addEventListener("click", closeSheet);
         $("pileSheet").addEventListener("click", function (e) {
           if (e.target === this) closeSheet(); // a tap on the dimmed page
@@ -8805,6 +8935,7 @@
           var on = !$("app").hidden;
           document.body.classList.toggle("inapp", on);
           $("menuBtn").hidden = !on;
+          if (on) setTab("swipe", true); // cycle 58: a deck opens on the Swipe tab
           if (!on) {
             closeMenu();
             closeSheet();
@@ -8879,6 +9010,7 @@
           else copyForMoxfield();
           setTimeout(function () {
             var msg = (whole ? $("copyDeckMsg") : $("copyMsg")).textContent;
+            if (!(whole ? $("copyDeckBox") : $("copyBox")).hidden && isNarrow()) setTab("picks", true); // cycle 58
             if (!(whole ? $("copyDeckBox") : $("copyBox")).hidden)
               (whole ? $("totalSec") : $("addedHead")).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
             else if (msg) status(msg);
@@ -8899,6 +9031,7 @@
           if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
           if ($("cardView").open) return; // cycle 14: the big card is showing
           if (menuOpen() || $("pileSheet").open) return; // cycle 57: the menu or the pile sheet is open
+          if (isNarrow() && curTab !== "swipe") return; // cycle 58: no card on the Picks and Deck tabs
           var t = e.target;
           if (
             t &&
