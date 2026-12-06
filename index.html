@@ -3035,7 +3035,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=61"></script>
+    <script src="core.js?v=62"></script>
     <script>
       (function () {
         "use strict";
@@ -3994,6 +3994,8 @@
           S.swap = null;
           S.swapPaired = {};
           S.swapCuts = {}; // cycle 61
+          S.putBack = {}; // cycle 62
+          S.gapView = null;
           S.swapOff = false;
           if (!keepDeck) {
             openDeckState(base);
@@ -6332,7 +6334,7 @@
             var pile = pileByKey(S.current);
             if (!pile || !rec || pile.kind === "review") return null;
             var view = sortedPile(pile);
-            var cards = (view && view.cards) || [];
+            var cards = ((S.sort === "rec" ? pile : view) || {}).cards || []; // cycle 62: the rank in Best order, not the gap layer's place
             var pos = 0;
             for (var i = 0; i < cards.length; i++)
               if (cards[i].id === rec.id) {
@@ -6909,6 +6911,8 @@
           S.swap = null;
           S.swapPaired = {};
           S.swapCuts = {}; // cycle 61
+          S.putBack = {}; // cycle 62
+          S.gapView = null;
           $("setup").hidden = true;
           $("app").hidden = false;
           fillDeckReport();
@@ -7871,8 +7875,54 @@
          * is kept until the pile grows, details or Fit arrive, or the sort
          * changes.
          */
+        /**
+         * Cycle 62 (UI panel Must 3): while a strip meter is short (the live count, cycle 61), Best for your deck puts a
+         * card for it in every third place (CS.gapQueue), best-ranked first; when the meters fill, it's the plain order
+         * again. A layer on the swipe pile only: the ranking (recScore, the benchmark) is unchanged.
+         */
+        function gapPile(pile) {
+          if (pile.kind !== "fit" || S.build || S.mode === "cut" || !S.profile || !S.profile.liveRoles || S.detailsLoading) return pile;
+          var live = S.profile.liveRoles;
+          var targets = {};
+          var short = [];
+          STRIP_ROLES.forEach(function (r) {
+            targets[r.key] = CS.roleTarget(S.profile, r.key);
+            if ((live[r.key] || 0) < targets[r.key]) short.push(r.key + ":" + (live[r.key] || 0) + "/" + targets[r.key]);
+          });
+          if (!short.length) return pile;
+          var key = [pile.cards.length, short.join(","), Object.keys(S.cardInfo).length].join("|");
+          if (!S.gapView || S.gapView.key !== key || S.gapView.pile !== pile) {
+            var byId = {};
+            pile.cards.forEach(function (c) {
+              byId[c.id] = c;
+            });
+            var ids = CS.gapQueue(
+              pile.cards.map(function (c) {
+                return { id: c.id, slim: S.cardInfo[c.id] };
+              }),
+              {
+                roles: live,
+                targets: targets,
+                keys: STRIP_ROLES.map(function (r) {
+                  return r.key;
+                }),
+                rolesOf: rolesFor,
+              },
+            );
+            S.gapView = {
+              key: key,
+              pile: pile,
+              cards: ids.map(function (id) {
+                return byId[id];
+              }),
+            };
+          }
+          return { key: pile.key, kind: pile.kind, cards: S.gapView.cards };
+        }
+
         function sortedPile(pile) {
-          if (!pile || S.sort === "rec") return pile;
+          if (!pile) return pile;
+          if (S.sort === "rec") return gapPile(pile); // cycle 62
           var key = [
             pile.key,
             S.sort,
@@ -8677,8 +8727,24 @@
             edhrec: ids.length ? S.edhrecByName : null,
             deckCards: S.parsed.cards,
             slims: S.deckSlimList,
+            kept: keptKeys(), // cycle 62: kept in cut mode or put back: not offered as a cut again
             today: new Date().toISOString().slice(0, 10), // cycle 19: a card in its first year isn't marked down for low play counts
           };
+        }
+
+        /** Cycle 62 (UI panel Must 2): cards the player kept (cut mode's Keep, saved or this visit) or put back. */
+        function keptKeys() {
+          var out = {};
+          Object.keys((S.keep && S.keep.kept) || {}).forEach(function (k) {
+            out[k] = true;
+          });
+          Object.keys(S.keepSession || {}).forEach(function (k) {
+            out[k] = true;
+          });
+          Object.keys(S.putBack || {}).forEach(function (k) {
+            out[k] = true;
+          });
+          return out;
         }
 
         /** Cut ideas for this deck right now (cycle 15: CS.cutSuggestions on the one cut model). */
@@ -8723,6 +8789,7 @@
 
         function undoCut(name) {
           if (!S.state) return;
+          (S.putBack = S.putBack || {})[CS.nameKey(name)] = true; // cycle 62: put back, so not offered again this visit
           S.state = CS.uncutOne(latestState(), name, Date.now());
           persist();
           noteChange();

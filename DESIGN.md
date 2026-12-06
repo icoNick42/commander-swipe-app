@@ -146,7 +146,18 @@ From the UI panel (Dec 6, "UI panel 2026-12-06.md", Must 1, 4, 5 and Should 6, 7
 - **Plan check in one line:** on a first visit the card and the buttons show at once, with one line under them: "Plan: [the read]? Yes / Change / x". The chips (the old check) replace the card only after Change, from Your deck, or when there's no read. On a phone the line takes the deck strip's place until it's answered; swiping on is "not now" for this visit (nothing saved; it asks again next visit, and Your deck has it).
 - **Done:** at 100 after changes, a green "Deck done: 100 cards." line (in the swap prompt's place) offers **Copy whole deck**, which copies and opens Picks at that button with Moxfield's steps. The strip's count turns green.
 - **Why?** on the swap prompt counts the rows it opens ("Why? (5)").
-- **Not yet (next cycle):** cuts and picks that steer toward the short roles (panel Must 2-3), and the role reader's misses (Will of the Mardu, Should 8).
+- **Next (done in cycle 62):** cuts and picks that steer toward the short roles, and the Will of the Mardu miss.
+
+## Steer by the gaps (cycle 62)
+
+Panel Must 2-3 and Should 8 (Dec 6): picks and cuts follow the short meters, from the one live count.
+
+- **Picks, a layer on the pile only:** while a strip meter (Removal, Ramp, Draw, Wipes) is under its usual count, Best for your deck deals the best-ranked card for a short role in every third place (2nd, 5th, 8th...), taking turns between short roles by how short each is (`CS.gapQueue`, page `gapPile`). Lands never fill a gap. The rest keep Best order. When a meter fills, its cards go back to their own places. The ranking itself (`CS.recScore`) is unchanged, so the benchmark's r@20 (0.461) is the same by construction; steering the ranking was left out on purpose.
+- **Cuts never from a short role:** with the live count on, a swap or cut idea never offers a card that holds a role at or under its target (it's "locked"). Cards from a role over its target (e.g. draw 12 vs ~8) get a boost and say so: "surplus Draw / 12 vs ~8".
+- **No re-offer this visit:** a card kept in cut mode, or put back from All cards, isn't offered as a cut again until the deck is loaded again (`S.putBack`, never saved).
+- **"New, so little play data":** only for a card that is new and also rare on EDHREC (under 5% of decks) and not popular. Emeritus of Woe // Demonic Tutor (2026) was flagged although decks play it.
+- **Removal reader:** "deals damage equal to ... to target creature" counts as removal (Will of the Mardu). Changed 0 of 3,360 benchmark-deck cards.
+- **Known:** the gap order can shift after an add (a meter fills); the swipe log's place is the Best rank, not the dealt place.
 
 ## Swipe feel (cycle 59)
 

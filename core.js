@@ -1563,7 +1563,7 @@
     { key: "draw", label: "Card draw", target: 10, re: /\binvestigate\b|\bdraws? (a|an|one|two|three|four|five|six|seven|x|that many|\d+) cards?\b|\bdraws? (an|one|two|three|x|\d+) additional cards?\b|\bdraw cards equal\b|\bexile the top [^.]*\. (until [^.]*, )?you may play\b|\bat the beginning of your upkeep\b[^.]*\bsearch your library for up to (two|three) basic land cards\b[^.]*\binto your hand\b/ },
     // cycle 44 (tester run): bite and fight spells (Ram Through, Rabid Bite), divided damage (Fire // Ice, Electrolyze)
     // and Auras that stop a creature from attacking or blocking (Pacifism) are removal too
-    { key: "removal", label: "Removal", target: 8, re: /\bdeals? damage equal to (its|his|her|their|that creature's) (power|toughness) to (up to one )?(another )?target (creature|planeswalker)|\bfights? (up to one )?(another )?target (creature|planeswalker)\b|\bdeals? (\d+|x) damage divided as you choose among\b|\benchanted creature can't attack or block\b|\b(destroy|exile) (up to (one|two) )?target ((white|blue|black|red|green|multicolored|monocolored|nonland|nontoken|tapped|nonartifact|noncreature|non[a-z]+) )*(creature|artifact|enchantment|planeswalker|permanent|nonland|attacking)(?! cards?\b)(?!s?,? (and\/or [a-z]+s? )?(you|that you) (control|own))(?! if it'?s (white|blue|black|red|green)\b)|-1\/-1 counters? on (up to (one|two) )?target creature|\b(destroy|exile) each (nonland )?permanents? with the most votes\b|\beach (player|opponent) (sacrifices|exiles) (a|an|one) (creature|nonland permanent|attacking creature)\b|\bthe owner of target (nonland )?permanent shuffles it into\b|\bdeals? (\d+|x) damage to (any target|target (creature|attacking|blocking))|\btarget creature (an opponent controls )?gets -|\btarget creature gets -x\/-x|\breturn (up to (one|two) )?target (creature|nonland permanent|permanent|artifact|enchantment|planeswalker)s?( or [a-z]+)?( an opponent controls| you don't control)? to (its|their) owner('s|s'|s)? hands?\b/ },
+    { key: "removal", label: "Removal", target: 8, re: /\bdeals? damage equal to (its|his|her|their|that creature's) (power|toughness) to (up to one )?(another )?target (creature|planeswalker)|\bfights? (up to one )?(another )?target (creature|planeswalker)\b|\bdeals? (\d+|x) damage divided as you choose among\b|\benchanted creature can't attack or block\b|\b(destroy|exile) (up to (one|two) )?target ((white|blue|black|red|green|multicolored|monocolored|nonland|nontoken|tapped|nonartifact|noncreature|non[a-z]+) )*(creature|artifact|enchantment|planeswalker|permanent|nonland|attacking)(?! cards?\b)(?!s?,? (and\/or [a-z]+s? )?(you|that you) (control|own))(?! if it'?s (white|blue|black|red|green)\b)|-1\/-1 counters? on (up to (one|two) )?target creature|\b(destroy|exile) each (nonland )?permanents? with the most votes\b|\beach (player|opponent) (sacrifices|exiles) (a|an|one) (creature|nonland permanent|attacking creature)\b|\bthe owner of target (nonland )?permanent shuffles it into\b|\bdeals? (\d+|x) damage to (any target|target (creature|attacking|blocking))|\bdeals? (that much )?damage to (up to one )?(another )?target (creature|planeswalker)(?! you control)( or planeswalker)? equal to\b|\btarget creature (an opponent controls )?gets -|\btarget creature gets -x\/-x|\breturn (up to (one|two) )?target (creature|nonland permanent|permanent|artifact|enchantment|planeswalker)s?( or [a-z]+)?( an opponent controls| you don't control)? to (its|their) owner('s|s'|s)? hands?\b/ },
     { key: "wipes", label: "Board wipes", target: 3, re: /\b(destroy|exile) all (other )?((tapped|untapped|attacking|non-[a-z]+|non[a-z]+) )?(creatures|nonland permanents|nontoken|artifacts|enchantments|permanents)|\beach creature gets -|\ball creatures get -|\bdamage to each creature\b|\bsacrifices? all (other )?creatures\b|\beach player sacrifices (x|\d+|ten|twenty|[a-z]*teen) creatures\b|\bairbend all (other )?creatures\b|\bthen sacrifices the rest\b|\breturn (all|each) (other )?(creatures?|nonland permanents?)[^.]*to (their|its) owners?('s|s'|s)? hands?\b/ },
     { key: "tutors", label: "Tutors", target: 2, re: new RegExp("\\bsearch your library for (a|an|up to (one|two)) (?!cards? named\\b)(?![^.]*\\b" + LAND_WORD + "\\b)[^.]*\\bcards?\\b" +
       // cycle 18 (Starfield Shepherd: "a basic Plains card or a creature card with mana value 1 or less"; Finale of Devastation; Demonic Consultation)
@@ -4882,6 +4882,7 @@
     Object.keys(o.cuts || {}).forEach(function (n) {
       cutKeys[CS.nameKey(n)] = true;
     });
+    var kept = o.kept || {}; // cycle 62: cards the player kept in cut mode or put back (name keys), not offered again
     var byId = {};
     (slims || []).forEach(function (s) {
       if (s) byId[s.id] = s;
@@ -4942,7 +4943,7 @@
     profile.cards.forEach(function (c) {
       if (c.commander) return;
       var key = CS.nameKey(c.name);
-      if (protect[key] || cutKeys[key] || listed[key]) return;
+      if (protect[key] || cutKeys[key] || listed[key] || kept[key]) return;
       listed[key] = true;
       var slim = byId[c.id] || { id: c.id, name: c.name };
       var fit = syn && syn.fits && typeof syn.fits[c.id] === "number" ? syn.fits[c.id] : null;
@@ -4978,7 +4979,7 @@
       if (roles.length) tie = Math.max(tie, 0.5);
       var planJob = gameIds[c.id] || null; // cycle 18: "engine" (ties in, so it's this deck's engine) or "win"; cycle 19: "voltron", "fuel"
       if (planJob === "win" || planJob === "voltron") tie = Math.max(tie, 0.4); // a finisher has a job, even when it ties in to little
-      var isNew = !c.land && isNewCard(slim, today);
+      var isNew = !c.land && isNewCard(slim, today) && !(inc != null && inc >= 0.05) && CS.popularity(slim) < 0.4; // cycle 62 (Demonic Tutor)
       var fuel = !c.land && CS.planJobFor(c, slim, profile) === "fuel"; // makes the commander's own ability go
       var li = null;
       var keepBase;
@@ -5119,6 +5120,8 @@
         landInfo: li,
         offPlan: offPlan, // cycle 34: serves only a plan the player turned down
         locked: locked,
+        surplus: surplus, // cycle 62: how far over its target its role is (0-1)
+        surplusRole: surplusRole,
         staple: staple,
         engine: !!(feeds || kin || payload), // feeds the commander, is its creature type, or a payload
         planJob: planJob,
@@ -5207,6 +5210,9 @@
     });
     Object.keys(o.cuts || {}).forEach(function (n) {
       skip[CS.nameKey(n)] = true;
+    });
+    Object.keys(o.kept || {}).forEach(function (k) {
+      skip[k] = true; // cycle 62: kept or put back
     });
     var cmcById = {};
     (slims || []).forEach(function (s) {
@@ -5369,6 +5375,13 @@
         }
         if (!x.land) {
           if ((y.locked || y.staple) && !sameRole) return; // a role the deck needs, and the new card doesn't do it
+          // cycle 62 (UI panel Must 2: "same job (removal)" offered while removal was short): with the deck's live count,
+          // a card whose role is at or under its target isn't offered, even for a pick that does the same job
+          if (profile.liveRoles && y.locked) return;
+          if (profile.liveRoles && y.surplus > 0 && y.surplusRole) {
+            pair += 0.2 + 0.3 * y.surplus; // a role over its target can spare one (draw at 12 of ~8)
+            why = "surplus " + roleLabel[y.surplusRole] + CS.DOT + (profile.liveRoles[y.surplusRole] || 0) + " vs ~" + CS.roleTarget(profile, y.surplusRole);
+          }
           // cycle 19 (They Came from the Pipes offered Kozilek as "the same job (card draw)"): a finisher or a
           // piece that suits up the commander goes only for a card that does the same job in the plan
           var samePlan = !!(myJob && myJob !== "fuel" && y.planJob === myJob);
@@ -6707,6 +6720,76 @@
     return out;
   }
   CS.buildRoles = rolesOf;
+
+  /**
+   * Cycle 62 (UI panel Must 3: the meters showed removal 3/6 but Best for your deck never offered removal): the
+   * swipe pile's order with a card for a short role in every `every`th place (from `offset`), taken in the
+   * ranked order. Roles are short while `roles[k]` (the deck's live count) is under `targets[k]`; the most short
+   * (by share) goes first, then the next, in turn. With no role short it's the ranked order. Lands keep their
+   * places. This is a layer on the swipe pile only: the ranking itself (recScore, the benchmark) is untouched.
+   * `ranked`: [{id, slim}]; `o`: {roles, targets, keys (role keys), every (3), offset (1), rolesOf}. Returns ids.
+   */
+  CS.gapQueue = function (ranked, o) {
+    var opts = o || {};
+    var rf = opts.rolesOf || rolesOf;
+    var every = opts.every > 1 ? opts.every : 3;
+    var offset = typeof opts.offset === "number" ? opts.offset : 1;
+    var keys = (opts.keys || ["removal", "ramp", "draw", "wipes"]).filter(function (k) {
+      var t = (opts.targets || {})[k];
+      return typeof t === "number" && t > 0 && ((opts.roles || {})[k] || 0) < t;
+    });
+    keys.sort(function (a, b) {
+      var sa = ((opts.roles || {})[a] || 0) / opts.targets[a];
+      var sb = ((opts.roles || {})[b] || 0) / opts.targets[b];
+      return sa - sb || (a < b ? -1 : 1);
+    });
+    var list = (ranked || []).filter(function (c) {
+      return c && c.id;
+    });
+    if (!keys.length) return list.map(function (c) {
+      return c.id;
+    });
+    var roleOf = {};
+    var pool = {};
+    keys.forEach(function (k) {
+      pool[k] = [];
+    });
+    list.forEach(function (c) {
+      if (!c.slim || isLandSlim(c.slim)) return;
+      var r = (roleOf[c.id] = rf(c.slim) || {});
+      keys.forEach(function (k) {
+        if (r[k]) pool[k].push(c.id);
+      });
+    });
+    var used = {};
+    var out = [];
+    var turn = 0;
+    var bi = 0;
+    var takeGap = function () {
+      for (var n = 0; n < keys.length; n++) {
+        var k = keys[(turn + n) % keys.length];
+        var p = pool[k];
+        while (p.length && used[p[0]]) p.shift();
+        if (p.length) {
+          turn = (turn + n + 1) % keys.length;
+          return p.shift();
+        }
+      }
+      return null;
+    };
+    while (out.length < list.length) {
+      var id = null;
+      if (out.length % every === offset % every) id = takeGap();
+      if (!id) {
+        while (bi < list.length && used[list[bi].id]) bi++;
+        if (bi >= list.length) break;
+        id = list[bi].id;
+      }
+      used[id] = true;
+      out.push(id);
+    }
+    return out;
+  };
 
   /**
    * Cycle 61 (UI panel Must 1: the Deck tab stayed at the pasted deck): each card of the read deck with the copies
