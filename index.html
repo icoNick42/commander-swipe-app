@@ -5803,10 +5803,14 @@
           var dl = $("doneLine");
           var swapOn = !$("swapLine").hidden;
           var planOn = !!(S.state && S.planAsk && S.profile && S.commander && S.mode !== "cut" && !planFull());
-          pl.textContent = "";
+          // built only when what it says changes: data loading redraws often, and a rebuilt button loses a tap in progress
+          var p = planOn ? planDraftNow() : null;
+          var plKey = planOn ? p.words : "";
+          var plNew = pl.getAttribute("data-key") !== plKey;
+          pl.setAttribute("data-key", plKey);
+          if (plNew) pl.textContent = "";
           pl.hidden = !planOn;
-          if (planOn) {
-            var p = planDraftNow();
+          if (planOn && plNew) {
             pl.appendChild(el("span", { class: "lead", id: "planLineText", text: "Plan: " + p.words + "?" }));
             pl.appendChild(el("button", { type: "button", class: "primary", id: "planUseBtn", text: "Yes", "aria-label": "Yes, the plan is " + p.words, onclick: savePlanAnswer }));
             pl.appendChild(
@@ -5831,9 +5835,11 @@
           var t = S.state && S.parsed ? deckTotals() : null;
           // cycle 61 (UI panel Should 9): at 100 after changes, say it's done and point to the copy that keeps it whole
           var doneOn = !!(!planOn && !swapOn && t && t.total === 100 && (t.picks || t.cuts || t.basics) && S.mode !== "cut" && !isReview());
-          dl.textContent = "";
+          var dlNew = dl.getAttribute("data-key") !== (doneOn ? "on" : "");
+          dl.setAttribute("data-key", doneOn ? "on" : "");
+          if (dlNew) dl.textContent = "";
           dl.hidden = !doneOn;
-          if (doneOn) {
+          if (doneOn && dlNew) {
             dl.appendChild(el("span", { class: "lead", text: "Deck done: 100 cards." }));
             dl.appendChild(
               el("button", {
