@@ -6,33 +6,34 @@ The look and layout rules for `index.html`. Written in PM cycle 4 (2026-11-17). 
 
 1. **The card is the page.** On any screen, the card and the Skip / Maybe / Add buttons fit without scrolling. Everything else (piles, lists, filters) can scroll.
 2. **Card images stay whole.** Scryfall's rules: never crop a card or cover the artist and copyright line. Swipe labels (ADD / SKIP / MAYBE) only show while dragging. The one other picture is the commander's art behind the header (cycle 36). It's Scryfall's own art crop, not a crop of the card, and the artist is always named beside it.
-3. **Color means the choice.** Green = add, red = skip, amber = maybe, gold = "selected" or the main action (blue until cycle 36). Every colored control also has a text label, so color is never the only signal. The deck's own colors only tint the background (the spotlight and the pips); they never mark a control.
-4. **A card table, not a dashboard (cycle 36, Nick's pick A).** Warm and dark, like a game table at night: a soft spotlight where the card sits, serif headings, and as few boxes as possible. Card art is still the brightest thing on the page.
+3. **Color means the choice.** Green = add, red = skip, amber = maybe, gold = "selected" and the focus ring. The main action is a light button (gold until cycle 68, when it measured the same as Maybe's amber; blue until cycle 36). Every colored control also has a text label, so color is never the only signal. The deck's own colors only tint the background (the spotlight and the pips); they never mark a control.
+4. **Cool ink lit by the deck's colors (cycle 68, Nick's pick "Deck colors"; was cycle 36's warm game table).** A cool near-black page with soft glows in the commander's colors behind the card and the side column, serif headings, and as few boxes as possible. The glows are background only: they never mark a control, never sit under the buttons, and text keeps 4.5:1 over them. Card art is still the brightest thing on the page.
 
 ## Colors (CSS variables in `:root`)
 
-Cycle 36 changed the palette to the game table. The old cool blue-gray values are in git history (`dc73583` and before).
+Cycle 68 (Nick's pick "Deck colors", Dec 7) replaced cycle 36's brown game table with cool ink lit by the deck's colors. The game-table values are in git history (`0cd2063` and before); the first cool blue-gray ones are at `dc73583` and before.
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#14110d` | page background (warm near-black) |
-| `--panel` | `#1e1a15` | buttons, inputs, the plan check |
-| `--panel-2` | `#26211a` | spare raised surface (not used yet) |
-| `--line` | `#3a3128` | borders where one is still needed |
-| `--text` | `#f1e9dc` | main text (15.6:1 on `--bg`) |
-| `--muted` | `#b3a794` | secondary text (8.0:1 on `--bg`, 7.3:1 on `--panel`; WCAG AA needs 4.5:1) |
-| `--accent` | `#e0b25a` | gold: focus ring, step numbers, hover border, the main button's fill (9.3:1 with its `#1a1408` text) |
-| `--accent-bg` / `--accent-line` | `#3a2f1d` / `#8a6a2c` | older selected states; the selected look is now gold at 16% over the surface |
-| `--title` | `#f3d99c` | the app name (cycle 36) |
-| `--glow-1` / `--glow-2` | gold at 10%, then the deck's first and last colors at 11% | the two spotlights behind the card (cycle 36; set by `showDeckIdentity`) |
+| `--bg` | `#0f1016` | page background (cool ink) |
+| `--panel` | `#1a1b23` | buttons, inputs, the plan check |
+| `--panel-2` | `#22232d` | raised surfaces: the pile sheet, the menu |
+| `--line` | `#2d2f3a` | borders where one is still needed |
+| `--line-soft` | `#23242e` | dividers between list rows and side sections |
+| `--text` | `#eef0f6` | main text (16.7:1 on `--bg`) |
+| `--muted` | `#a3a7b5` | secondary text (7.9:1 on `--bg`, 6.5:1 on `--panel-2`, 4.9:1 or more where a glow peaks; WCAG AA needs 4.5:1) |
+| `--title` | `#f6f1e6` | the app name and headings (warm white, Fraunces) |
+| `--accent` | `#e0b25a` | gold: focus ring (9.7:1 on `--bg`), selected pile, chip or choice; no longer a button fill |
+| `--accent-bg` / `--accent-line` | `#2a2b38` / `#8a6a2c` | older selected states (cool fill, gold edge) |
+| `--accent-hover` | `#30323f` | hover on panels |
+| `--accent-text` | `#ffe6b0` | text and count on a selected pile or choice |
+| main button (`.primary`) | `#eef0f6` fill, `#0f1016` text (16.7:1), `#ffffff` on hover | the one main action: Load deck, Copy whole deck once the deck is done or over 100, Yes on the plan check. Light, so it never reads as Maybe's amber (gold measured 1.01:1 against Maybe; light is 1.7:1 and has no hue) |
+| `--glow-1` / `--glow-2` | the commander's colors, toned down, at 30% | soft glows in the page background (set by `showDeckIdentity`; see "Deck colors (cycle 68)") |
 | `--add` | `#3fb768` | add |
 | `--skip` | `#e0575b` | skip |
 | `--maybe` | `#e3b341` | maybe |
-| `--line-soft` | `#2b251e` | dividers between list rows and between side sections (cycle 9; was a literal) |
-| `--accent-hover` | `#4a3c24` | spare (the main button now lightens to `#ebc276` on hover) |
-| `--accent-text` | `#ffe6b0` | text and count on a selected pile or choice (cycle 9; was a literal) |
-| `--error-text` | `#ff8b8b` | error messages (cycle 9; was a literal) |
-| `--notice-bg` / `--notice-line` | `#3a2f12` / `#6b5520` | notice box (cycle 9; was a literal) |
+| `--error-text` | `#ff8b8b` | error messages |
+| `--notice-bg` / `--notice-line` | `#1f2233` / `#3a4366` | notice box |
 | (literal) | `#a26ef0` / `#cbb0ff` | Game Changer badge |
 | (literal) | `--add` border, `#9be3b4` text | Combo badge, brackets 1-2 |
 | (literal) | `--maybe` border, `#f0d68a` text | Combo badge, bracket 3 and up |
@@ -196,6 +197,16 @@ From the research on what makes swiping feel good (Project doc "Commander Swipe 
 - **The next card** steps up as the drag goes (up to 60% of the way at the line), then the rest as the top card leaves; it settles back if the card springs back.
 - **Buzz:** 6 ms the first time a drag crosses the line (once per drag), then the old 15 or 8 ms when the swipe counts. iPhones ignore web buzzes.
 - **Reduced motion:** no grab-point tilt, no stepping-up card, no fly-out (as before). The dead zone and flicks still count.
+
+## Deck colors (cycle 68)
+
+Nick, Dec 7: "the brown background is a bit stale". Four mockups (canvas https://claude.ai/artifact/DG9h6R78gKeoTt1hc5djt8, bottom row); he picked "Deck colors".
+
+- **Palette:** the table above. Fraunces for headings and Nunito Sans for the rest, as before.
+- **Glows:** `showDeckIdentity` sets `--glow-1` / `--glow-2` from the commander's first and last colors in WUBRG order, at 30%. The colors are toned down and two are shifted so they can't be mistaken for a choice: green leans teal (56, 148, 140), away from Add's green; red leans rose (176, 80, 128; 28 degrees of hue from Skip's red), away from Skip's red. White is a dim warm grey (150, 147, 138) so muted text keeps 4.5:1. Colorless or no deck: a neutral slate (112, 122, 142). Gradients only (no blur, no backdrop-filter), sized in vw/vh, fixed to the screen. Phones: one glow high left, one mid right, both gone by 66% of the height (the buttons start near 75%). Wide screens: one behind the card column, one behind the side column; both gone by 80% (the buttons sit near 90%). The two don't overlap at their bright centres, so text never sits on a double glow.
+- **Main button:** light (`#eef0f6`, ink text). "Copy whole deck becomes the main button" (cycle 61) now means it turns light, not gold.
+- **Commander art band:** kept, a little less saturated (`saturate(0.75)`) and at 28%, so it sits in the cool page.
+- **Kept warm:** the gold focus ring and selected states, the title's warm white, the Maybe amber.
 
 ## The game-table look (cycle 36)
 

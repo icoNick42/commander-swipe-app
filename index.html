@@ -21,30 +21,30 @@
         font-display: swap;
       }
       :root {
-        /* cycle 36: the game-table palette (warm dark, gold accent); DESIGN.md has the table */
-        --bg: #14110d;
-        --panel: #1e1a15;
-        --line: #3a3128;
-        --text: #f1e9dc;
-        --muted: #b3a794;
+        /* cycle 68: cool ink lit by the deck's colors (Nick's pick "Deck colors"; was cycle 36's game table); DESIGN.md has the table */
+        --bg: #0f1016;
+        --panel: #1a1b23;
+        --line: #2d2f3a;
+        --text: #eef0f6;
+        --muted: #a3a7b5;
         --add: #3fb768;
         --skip: #e0575b;
         --maybe: #e3b341;
         --accent: #e0b25a;
-        --accent-bg: #3a2f1d;
+        --accent-bg: #2a2b38;
         --accent-line: #8a6a2c;
-        --panel-2: #26211a;
-        --line-soft: #2b251e;
-        --accent-hover: #4a3c24;
+        --panel-2: #22232d;
+        --line-soft: #23242e;
+        --accent-hover: #30323f;
         --accent-text: #ffe6b0;
         --error-text: #ff8b8b;
-        --notice-bg: #3a2f12;
-        --notice-line: #6b5520;
+        --notice-bg: #1f2233;
+        --notice-line: #3a4366;
         --r-sm: 10px;
         --r-md: 16px;
-        --title: #f3d99c; /* cycle 36: the app name and headings */
-        --glow-1: rgba(224, 178, 90, 0.1); /* cycle 36: the spotlight; set from the commander's colors */
-        --glow-2: rgba(224, 178, 90, 0.1);
+        --title: #f6f1e6; /* cycle 36: the app name and headings (cycle 68: warm white) */
+        --glow-1: rgba(112, 122, 142, 0.3); /* cycle 68: the deck-color glows; slate until a commander is picked */
+        --glow-2: rgba(112, 122, 142, 0.3);
         --space-1: 4px;
         --space-2: 8px;
         --space-3: 12px;
@@ -1442,11 +1442,21 @@
       body {
         position: relative;
         isolation: isolate;
+        /* cycle 68: two glows in the deck's colors, fixed to the screen; gone before the buttons (DESIGN.md) */
         background:
-          radial-gradient(ellipse 38% 46% at 38% 42%, var(--glow-1), transparent 70%),
-          radial-gradient(ellipse 38% 46% at 62% 42%, var(--glow-2), transparent 70%),
+          radial-gradient(60vw 26vh at 22% 20%, var(--glow-1), transparent),
+          radial-gradient(52vw 24vh at 82% 42%, var(--glow-2), transparent),
           var(--bg);
         background-attachment: fixed;
+      }
+      @media (min-width: 900px) {
+        body {
+          background:
+            radial-gradient(26vw 40vh at 40% 38%, var(--glow-1), transparent),
+            radial-gradient(16vw 34vh at 86% 30%, var(--glow-2), transparent),
+            var(--bg);
+          background-attachment: fixed;
+        }
       }
       /* the commander's art, faded in behind the header and deck bar (a background, so nothing moves) */
       body.has-art::before {
@@ -1461,7 +1471,8 @@
         background-image: var(--deck-art);
         background-size: cover;
         background-position: center 30%;
-        opacity: 0.32;
+        opacity: 0.28;
+        filter: saturate(0.75); /* cycle 68: a little cooler on the ink page */
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
         mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
       }
@@ -1508,22 +1519,23 @@
       textarea {
         border-color: var(--line-soft);
       }
+      /* cycle 68: the main action is light, so it never reads as Maybe's amber (gold measured 1.01:1 against it) */
       .primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #1a1408;
+        background: #eef0f6;
+        border-color: #eef0f6;
+        color: #0f1016;
         font-weight: 700;
       }
       .primary:hover:not(:disabled) {
-        background: #ebc276;
-        border-color: #ebc276;
+        background: #ffffff;
+        border-color: #ffffff;
       }
       .how li {
         background: rgba(255, 255, 255, 0.03);
         border-color: transparent;
       }
       .planask {
-        background: rgba(30, 26, 21, 0.85);
+        background: rgba(26, 27, 35, 0.85);
         border-color: var(--line-soft);
       }
       /* the color pips beside the commander */
@@ -1543,7 +1555,7 @@
       .pips .c-B { background: #8f7ba8; }
       .pips .c-R { background: #e0664a; }
       .pips .c-G { background: #4fae6a; }
-      .pips .c-C { background: #b8b0a0; }
+      .pips .c-C { background: #a9adb9; }
       @media (max-width: 520px) {
         .pips {
           display: none;
@@ -2669,7 +2681,7 @@
         padding: 6px 12px;
         border: 1px solid var(--line);
         border-radius: 999px;
-        background: rgba(20, 16, 12, 0.94);
+        background: rgba(15, 16, 22, 0.94);
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
         color: var(--text);
         font-size: 0.85rem;
@@ -3153,7 +3165,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=67"></script>
+    <script src="core.js?v=68"></script>
     <script>
       (function () {
         "use strict";
@@ -3986,17 +3998,18 @@
          * the spotlight behind the card takes the deck's colors, and small
          * pips beside the commander show them. No art: the plain table.
          */
-        var GLOW = { W: "243, 234, 208", U: "91, 159, 224", B: "143, 123, 168", R: "224, 102, 74", G: "79, 174, 106" };
+        // cycle 68: toned down so text keeps 4.5:1 over them; green leans teal (not Add's green), red leans rose (not Skip's red)
+        var GLOW = { W: "150, 147, 138", U: "84, 128, 196", B: "122, 104, 156", R: "176, 80, 128", G: "56, 148, 140" };
         var COLOR_WORDS = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
         function showDeckIdentity(cmd) {
           var body = document.body;
           var ids = ["W", "U", "B", "R", "G"].filter(function (c) {
             return (cmd.colorIdentity || []).indexOf(c) >= 0;
           });
-          var a = ids.length ? GLOW[ids[0]] : "224, 178, 90";
+          var a = ids.length ? GLOW[ids[0]] : "112, 122, 142"; // cycle 68: colorless reads slate
           var b = ids.length ? GLOW[ids[ids.length - 1]] : a;
-          body.style.setProperty("--glow-1", "rgba(" + a + ", 0.11)");
-          body.style.setProperty("--glow-2", "rgba(" + b + ", 0.11)");
+          body.style.setProperty("--glow-1", "rgba(" + a + ", 0.3)");
+          body.style.setProperty("--glow-2", "rgba(" + b + ", 0.3)");
           var pips = $("deckPips");
           pips.textContent = "";
           (ids.length ? ids : ["C"]).forEach(function (c) {
