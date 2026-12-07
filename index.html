@@ -282,6 +282,32 @@
         border-color: var(--accent-line);
         color: var(--text);
       }
+      /* cycle 65: what the open order does, small, just left of Sort on its row
+         (under it, it lay over the card); two lines when the row is narrow */
+      .sorthint {
+        position: absolute;
+        top: 50%;
+        right: calc(100% + 10px);
+        transform: translateY(-50%);
+        width: max-content;
+        max-width: 12rem;
+        font-size: 0.72rem;
+        line-height: 1.15;
+        text-align: right;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      #deckReport > summary {
+        padding-right: 24.5rem;
+      }
+      @media (min-width: 1200px) {
+        .sorthint {
+          max-width: 21rem;
+        }
+        #deckReport > summary {
+          padding-right: 33.5rem;
+        }
+      }
       #deckSummary {
         white-space: nowrap;
         overflow: hidden;
@@ -2435,6 +2461,9 @@
           margin: 0;
           opacity: 0;
         }
+        .deckbar .sortbox .sorthint {
+          display: none; /* cycle 65: no room under the phone row; the status line says it after a pick */
+        }
         .deckbar .sortbox:has(select.active) {
           background: var(--accent-bg);
           border-color: var(--accent-line);
@@ -2814,7 +2843,8 @@
             <div id="deckProblems"></div>
           </details>
           <label class="sortbox" for="sortSelect"
-            >Sort <select id="sortSelect"></select
+            >Sort <select id="sortSelect" aria-describedby="sortHint"></select
+            ><span id="sortHint" class="sorthint" aria-hidden="true"></span
           ></label>
         </div>
         <div id="notices"></div>
@@ -3035,7 +3065,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=62"></script>
+    <script src="core.js?v=65"></script>
     <script>
       (function () {
         "use strict";
@@ -6699,6 +6729,7 @@
         function render() {
           S.needsRender = false;
           if (!S.state) return;
+          fillSort(); // cycle 65: the names follow the commander
           renderMode(); // cycle 35
           renderNotices();
           renderPiles();
@@ -7948,14 +7979,25 @@
           return { cards: S.sortView.cards };
         }
 
+        // cycle 65: the sort names carry the commander's short name ("Popular with Zurgo"); a pair reads "this commander"
+        function sortName() {
+          return S.commander && !S.commander.partner ? S.commander.name : "";
+        }
+
         function fillSort() {
           var sel = $("sortSelect");
           if (!sel.options.length)
             CS.SORTS.forEach(function (x) {
-              sel.appendChild(el("option", { value: x.key, text: x.label }));
+              sel.appendChild(el("option", { value: x.key }));
             });
+          CS.SORTS.forEach(function (x, i) {
+            var t = CS.sortLabel(x.key, sortName());
+            if (sel.options[i].textContent !== t) sel.options[i].textContent = t;
+          });
           sel.value = S.sort;
           sel.classList.toggle("active", S.sort !== "rec");
+          var hint = CS.sortHint(S.sort, sortName());
+          if ($("sortHint").textContent !== hint) $("sortHint").textContent = hint;
         }
 
         function setSort(key) {
@@ -7963,19 +8005,18 @@
           S.sortView = null;
           fillSort();
           var pile = pileByKey(S.current);
-          var say = CS.SORTS.filter(function (x) {
-            return x.key === key;
-          })[0].say;
+          var hint = CS.sortHint(key, sortName());
           render();
+          // cycle 65: the status says the new name and what it does (only after a pick, never on load)
           status(
-            key === "rec"
-              ? "Back to the recommended order."
-              : "Sorted: " +
-                  say +
-                  (pile && pile.next
-                    ? " (among the " + pile.cards.length + " cards loaded so far)"
-                    : "") +
-                  ".",
+            (key === "rec" ? "Back to " : "Sorted: ") +
+              CS.sortLabel(key, sortName()) +
+              ". " +
+              hint +
+              (key !== "rec" && pile && pile.next
+                ? " (among the " + pile.cards.length + " cards loaded so far)"
+                : "") +
+              ".",
           );
         }
 
