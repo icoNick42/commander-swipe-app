@@ -2556,7 +2556,7 @@
         .piles #pileBtn .pilename {
           max-width: 8rem;
         }
-        /* the deck strip under the buttons: the last picks, the count, four role meters */
+        /* cycle 67: the strip's look and the change pop moved out to every width (see below) */
         body.inapp .deckstrip:not([hidden]) {
           display: flex;
           align-items: center;
@@ -2565,118 +2565,206 @@
           height: 28px;
           margin: 2px auto 0;
         }
-        .peek:not([hidden]) {
-          display: flex;
-          flex: none;
-          align-items: center;
-          gap: 2px;
-          min-height: 0;
-          height: 28px;
-          padding: 0 2px;
-          border: 0;
-          border-radius: 4px;
-          background: transparent;
-        }
-        .peek img {
-          display: block;
-          width: 20px;
-          height: auto;
-          border-radius: 2px;
-        }
-        .stripcount {
-          flex: none;
-          font-weight: 700;
-          font-size: 0.92rem;
-          font-variant-numeric: tabular-nums;
-        }
-        .stripcount .of {
-          color: var(--muted);
-          font-weight: 400;
-          font-size: 0.78rem;
-        }
-        .stripcount.over {
-          color: var(--maybe);
-        }
-        .stripcount.done {
-          color: var(--add);
-        }
-        .stripmeters {
-          flex: 1 1 auto;
-          min-width: 0;
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 6px;
-          margin: 0;
-          padding: 0;
-          list-style: none;
-          font-size: 0.68rem;
-          line-height: 1.2;
-        }
-        .stripmeters li {
-          min-width: 0;
-          white-space: nowrap;
-        }
-        .stripmeters .lbl {
-          display: block;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          color: var(--muted);
-        }
-        .stripmeters .row {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-        }
-        .stripmeters .num {
-          flex: none;
-          font-weight: 600;
-          font-variant-numeric: tabular-nums;
-        }
-        .stripmeters .bar {
-          flex: 1 1 auto;
-          height: 3px;
-          border-radius: 2px;
-          background: rgba(255, 255, 255, 0.1);
-          overflow: hidden;
-        }
-        .stripmeters .bar i {
-          display: block;
-          height: 100%;
-          background: var(--add);
-          transition: width 0.25s ease-out;
-        }
-        .stripmeters li.short .bar i {
-          background: var(--maybe);
-        }
-        /* the change pop: what the last add or cut did, over the foot of the card */
-        .swipecol {
-          position: relative;
-        }
-        body.inapp .deckpop {
-          display: block;
-          position: absolute;
-          left: 50%;
-          z-index: 6;
-          max-width: 92%;
-          padding: 6px 12px;
-          border: 1px solid var(--line);
-          border-radius: 999px;
-          background: rgba(20, 16, 12, 0.94);
-          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-          color: var(--text);
-          font-size: 0.85rem;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          pointer-events: none;
-          opacity: 0;
-          transform: translateX(-50%);
-        }
-        body.inapp .deckpop.show {
-          animation: deckpop 1.4s ease forwards;
-        }
         .tabbar button {
           min-height: 50px;
+        }
+      }
+      /* ===== cycle 67: desktop parity (Nick, Dec 7: "the desktop version is missing some of the UX
+         enhancements for the mobile version"). The deck strip, its meters and the change pop on every
+         width; on wide screens the strip heads the side column; "Swap out" everywhere. */
+      /* the deck strip under the buttons: the last picks, the count, four role meters */
+      .peek:not([hidden]) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 2px;
+        min-height: 0;
+        height: 28px;
+        padding: 0 2px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+      }
+      .peek img {
+        display: block;
+        width: 20px;
+        height: auto;
+        border-radius: 2px;
+      }
+      .stripcount {
+        flex: none;
+        font-weight: 700;
+        font-size: 0.92rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .stripcount .of {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.78rem;
+      }
+      .stripcount.over {
+        color: var(--maybe);
+      }
+      .stripcount.done {
+        color: var(--add);
+      }
+      .stripmeters {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.68rem;
+        line-height: 1.2;
+      }
+      .stripmeters li {
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .stripmeters .lbl {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--muted);
+      }
+      .stripmeters .row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .stripmeters .num {
+        flex: none;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .stripmeters .bar {
+        flex: 1 1 auto;
+        height: 3px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .stripmeters .bar i {
+        display: block;
+        height: 100%;
+        background: var(--add);
+        transition: width 0.25s ease-out;
+      }
+      .stripmeters li.short .bar i {
+        background: var(--maybe);
+      }
+      /* the change pop: what the last add or cut did, over the foot of the card */
+      .swipecol {
+        position: relative;
+      }
+      body.inapp .deckpop {
+        display: block;
+        position: absolute;
+        left: 50%;
+        z-index: 6;
+        max-width: 92%;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(20, 16, 12, 0.94);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+        color: var(--text);
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateX(-50%);
+      }
+      body.inapp .deckpop.show {
+        animation: deckpop 1.4s ease forwards;
+      }
+      .swap .overtxt {
+        display: none;
+      }
+      .swap .swaptxt {
+        display: inline;
+      }
+      @media (min-width: 900px) {
+        body.inapp .side > .deckstrip:not([hidden]) {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 40px;
+          margin: 0 0 var(--space-2);
+          padding: 6px var(--space-1) 8px;
+          border-bottom: 1px solid var(--line-soft);
+        }
+        .side > .deckstrip .stripcount {
+          font-size: 1.05rem;
+        }
+        .side > .deckstrip .stripmeters {
+          font-size: 0.74rem;
+        }
+        .side > .deckstrip + section,
+        .side > .deckstrip + details {
+          border-top: 0;
+        }
+      }
+      /* cycle 67: 900-1199 px: the main piles in one row of chips with More (the pile sheet), as on a phone,
+         so the swap prompt, plan line and done line stay above the fold (they were under it at 1024x768) */
+      @media (min-width: 900px) and (max-width: 1199px) {
+        :root {
+          --chrome: 359px;
+        }
+        body.inapp .swipecol > .piles {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          gap: 6px;
+          margin: 0 0 10px;
+        }
+        body.inapp .swipecol > .piles > select {
+          display: none;
+        }
+        body.inapp #pileChips {
+          display: flex;
+          flex: 1 1 auto;
+          min-width: 0;
+          gap: 6px;
+          overflow-x: auto;
+          scrollbar-width: none;
+          padding-right: 20px;
+          -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+        }
+        body.inapp #pileChips::-webkit-scrollbar {
+          display: none;
+        }
+        body.inapp .piles #pileBtn {
+          display: inline-flex;
+          flex: none;
+          align-items: center;
+          gap: 4px;
+          padding: 5px 10px 5px 12px;
+          border: 1px solid var(--line);
+          border-radius: 999px;
+          background: var(--panel);
+          color: var(--text);
+          font-size: 0.88rem;
+        }
+        body.inapp .piles #pileBtn.on {
+          background: rgba(224, 178, 90, 0.16);
+          border-color: var(--accent-line);
+          color: var(--accent-text);
+        }
+        body.inapp .piles #pileBtn .pilename {
+          max-width: 9rem;
+        }
+        .sheet {
+          left: 0;
+          right: 0;
+          max-width: 560px;
+          margin: 0 auto;
         }
       }
       @keyframes deckpop {
@@ -3065,7 +3153,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=65"></script>
+    <script src="core.js?v=67"></script>
     <script>
       (function () {
         "use strict";
@@ -7440,7 +7528,7 @@
                   "aria-pressed": String(p.key === S.current),
                   title: pileCount(p) === "" ? "Loads when you open it" : "",
                   onclick: function () {
-                    if (S.mode === "cut" && isNarrow()) setMode("add"); // cycle 60: on a phone a chip means "swipe this pile"
+                    if (S.mode === "cut" && pileRow()) setMode("add"); // cycle 60: on a phone a chip means "swipe this pile" (cycle 67: and 900-1199 px)
                     openPile(p.key);
                   },
                 },
@@ -7761,7 +7849,7 @@
 
         /** Cycle 60: what the last add or cut changed, as short tags ("+1 removal 4/8 \u00b7 over 100 \u00b7 cut 1"). */
         function showDeckPop(prev, now, srOnly) {
-          if (!isNarrow() || curTab !== "swipe") return;
+          if (isNarrow() && curTab !== "swipe") return; // cycle 67: wide screens pop too
           var bits = [];
           STRIP_ROLES.forEach(function (r) {
             var d = now.roles[r.key] - prev.roles[r.key];
@@ -7816,6 +7904,11 @@
           return !!(narrowMQ && narrowMQ.matches);
         }
 
+        /** Cycle 67: the main piles as one row of chips with More (the pile sheet): phones, and 900-1199 px. */
+        function pileRow() {
+          return isNarrow() || !!(midMQ && midMQ.matches);
+        }
+
         function setTab(t, keepScroll) {
           curTab = t;
           ["swipe", "picks", "deck"].forEach(function (k) {
@@ -7843,7 +7936,7 @@
          * doesn't fight someone scrolling the row).
          */
         function revealActiveChip() {
-          var nav = isNarrow() ? $("pileChips") : $("piles"); // cycle 60: on a phone the chips scroll on their own
+          var nav = pileRow() ? $("pileChips") : $("piles"); // cycle 60 (cycle 67: and 900-1199 px): on a phone the chips scroll on their own
           if (!nav || nav.offsetParent === null) return;
           S.revealed = S.current;
           if (nav.scrollWidth <= nav.clientWidth) return;
@@ -9882,7 +9975,12 @@
         });
         $("pileBtn").addEventListener("click", openSheet);
         $("peekBtn").addEventListener("click", function () {
-          setTab("picks"); // cycle 60
+          if (isNarrow()) setTab("picks"); // cycle 60
+          else {
+            // cycle 67: wide screens have no tabs; go to the picks list
+            $("addedHead").scrollIntoView({ block: "start" });
+            $("addedHead").focus && $("addedHead").focus({ preventScroll: true });
+          }
         });
         Array.prototype.forEach.call(document.querySelectorAll("#tabBar [data-tab]"), function (b) {
           b.addEventListener("click", function () {
@@ -9899,6 +9997,7 @@
         // On a phone the deck line (with Sort), the second commander and Update or switch deck move into
         // the menu, and the Add cards / Cut cards switch into the pile sheet; on wide screens they go back.
         var narrowMQ = window.matchMedia ? window.matchMedia("(max-width: 899px)") : null;
+        var midMQ = window.matchMedia ? window.matchMedia("(min-width: 900px) and (max-width: 1199px)") : null; // cycle 67
         function placeControls() {
           var narrow = !!(narrowMQ && narrowMQ.matches);
           var bar = document.querySelector("#app .deckbar");
@@ -9935,13 +10034,23 @@
             head.appendChild($("appMenu"));
             $("menuBtn").setAttribute("aria-label", "Menu");
             $("appMenu").setAttribute("aria-label", "Menu");
+            if (midMQ && midMQ.matches) {
+              // cycle 67: 900-1199 px: chips + More as on a phone; Add / Cut cards in the pile sheet
+              $("piles").appendChild($("pileBtn"));
+              $("sheetMode").appendChild(mode);
+            }
           }
+          // cycle 67: the deck strip under the buttons on a phone, at the head of the side column on wide screens
+          var strip = $("deckStrip");
+          if (narrow) $("deckPop").parentNode.insertBefore(strip, $("deckPop"));
+          else document.querySelector("#app .side").insertBefore(strip, document.querySelector("#app .side").firstChild);
         }
         placeControls();
-        if (narrowMQ) {
-          if (narrowMQ.addEventListener) narrowMQ.addEventListener("change", placeControls);
-          else if (narrowMQ.addListener) narrowMQ.addListener(placeControls);
-        }
+        [narrowMQ, midMQ].forEach(function (mq) {
+          if (!mq) return;
+          if (mq.addEventListener) mq.addEventListener("change", placeControls);
+          else if (mq.addListener) mq.addListener(placeControls);
+        });
         // the menu button shows only with a deck open
         function syncInApp() {
           var on = !$("app").hidden;
