@@ -148,6 +148,17 @@ From the UI panel (Dec 6, "UI panel 2026-12-06.md", Must 1, 4, 5 and Should 6, 7
 - **Why?** on the swap prompt counts the rows it opens ("Why? (5)").
 - **Next (done in cycle 62):** cuts and picks that steer toward the short roles, and the Will of the Mardu miss.
 
+## Desktop parity (cycle 67)
+
+Nick, Dec 7: "I feel like the desktop version is missing some of the UX enhancements for the mobile version." A probe of the live site at 390, 1024, 1280 and 1366 px found the deck strip, its meters and the change pop were phone-only, desktop said "1 over 100. Cut" where phones say "Swap out", and at 1024x768 the swap prompt, plan line and done line sat under the fold (four rows of pile chips above the card). Table and screenshots: `User test 2026-12-07/desktop parity/`.
+
+- **Deck strip on every width:** on wide screens (900 px up) it heads the side column (count against 100, the four meters, the last picks), with a line under it; on phones it stays under the buttons. `placeControls` moves the one `#deckStrip`; the look moved out of the phone block. A click on the last picks scrolls to Added on wide screens (no tabs there).
+- **Change pop on every width:** the same "+1 removal 4/7 / over 100 / cut 1" over the foot of the card after an add, cut or undo with a key, a drag or a button.
+- **Swap out everywhere:** the swap prompt reads "Swap out [card]" on every width (the strip shows how far over 100 the deck is).
+- **900-1199 px: chips + More,** as on a phone: the main piles in one scrolling row, More opens the pile sheet (roles, themes, Add or Cut cards; 560 px wide, centred). `--chrome` there 433 -> 359, so the card grows (1024x768: 240 -> 293 px) and the swap prompt, plan line and done line show without scrolling. `pileRow()` (phones or 900-1199) decides the chip row's behaviour.
+- **Left phone-only, on purpose:** the Swipe / Picks / Deck tabs (wide screens show all three side by side), the labeled Deck menu button (wide screens show the deck line, second commander and Update or switch deck in the open; the menu there holds only Filters and Copy swipe log), the bottom-of-screen picks bar (the Added list is always in view), the sort hint under Sort on phones (no room; wide screens show it beside Sort), and the 248 px phone card sizing.
+- **Already the same:** the one-line plan check, the done line, Copy whole deck turning gold, Undo after Swap out, the gap card every third place, the sort names, and the swipe feel (flick speed, momentum, grab-point tilt; the same pointer code runs for mouse and touch).
+
 ## Sort names (cycle 65)
 
 Nick couldn't tell "Recommended" from "Fits your deck" ("the fact i couldnt tell what the difference is supposed to be might be a sign"). He asked for a fresh-eyes panel and a decision; the coordinator picked these. Keys stay the same (`rec`, `fit`, `played`, `synergy`, `cmc`), so nothing saved changes.
