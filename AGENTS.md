@@ -15,6 +15,7 @@ If something I ask conflicts with this file, do what I asked and mention the con
 - Scryfall API (card data, images, role searches): send `Accept: application/json`, keep at least 100 ms between requests, and show card images whole (don't crop them or cover the artist and copyright line).
 - EDHREC (`json.edhrec.com/pages/commanders/<slug>.json`, plus `<slug>/budget.json` and `<slug>/<theme>.json`): unofficial and undocumented. At most one fetch per EDHREC page per visit; the budget and theme pages only when that pile is opened. Nothing may depend on it alone; the Scryfall piles (Everything in your colors, roles) must work without it.
 - Moxfield: never call its API or scrape it. Input is pasted Export text.
+- Published deck datasets (added 2026-12-07, Nick): decks others have already collected and published (e.g. the Hugging Face Moxfield dump, Archidekt or EDHREC exports) may be used freely in offline tools and as inputs to anything the app ships (learned weights, derived scores, co-play numbers). Keep raw third-party dumps out of this public repo unless their license allows it; ship only derived numbers. Our own collecting stays polite: follow robots.txt and rate limits, one request at a time. The page itself still never calls or scrapes Moxfield.
 - Commander Spellbook (combos): the page never calls it (its API doesn't allow web pages). `../tools/spellbook_combos.js` asks it about one deck (one request per run) and saves `combos/<commander slug>.json`, which the page reads from its own site. Keep only what the page shows (no copied combo steps; link to Spellbook for those).
 - Anything that costs money (a paid API, a service, a purchase) needs my yes first.
 
@@ -26,6 +27,8 @@ If something I ask conflicts with this file, do what I asked and mention the con
 
 ## Working rules
 - Plan first only when a decision needs me (direction, scope, money). Otherwise build and say what you chose.
+- Look outside first (added 2026-12-07, Nick): before building our own data, model or tool, search for what others have already published (datasets, models, libraries, papers) and use it where it fits. Don't hold back on a self-imposed rule; check with me only for cost, a license that forbids the use, or private data.
+- Lab cycles and ship cycles (added 2026-12-07, Nick, process review picks 4 and 6): a lab cycle is offline (experiments, the ledger, misses) and skips the page check, builder, bench and live checks; a ship cycle runs the full guards only when the ranking or the page changes. A ranking change ships when its paired gain clears zero on the main test and it doesn't lose on the full-pool, role-hole and new-card tests; a modelling front stops after 3 lab sessions in a row with no paired gain.
 - Change only what the task needs. List unrelated problems you notice in your summary and add them to `../Later list.md`.
 - When I point out a bad call (a card, a cut, a reason), don't patch that one case. Work out why the logic reached it, fix the rule that produced it so the fix shows up everywhere downstream, and check it across the benchmark decks. A one-card fix only for a truly unique case, and say why. (Added 2026-11-23; where this and "change only what the task needs" pull apart, this wins: the rule is the task.)
 - Card price never counts in recommendations, Fit or cuts: I proxy cards. (Added 2026-11-23.)
