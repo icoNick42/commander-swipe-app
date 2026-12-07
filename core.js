@@ -5600,13 +5600,40 @@
    * number (not on EDHREC, details not loaded) goes last. Cycle 29: no
    * Cheapest order (price never counts; Nick proxies).
    */
+  // cycle 65: names from a fresh-eyes panel (Nick couldn't tell Recommended from
+  // Fits your deck). {who} is the commander's short name; {who} decks reads
+  // "decks for this commander" when the name is too long (CS.sortLabel/sortHint).
   CS.SORTS = [
-    { key: "rec", label: "Recommended", say: "the recommended order" },
-    { key: "fit", label: "Fits your deck", dir: -1, say: "best fit with your deck first" }, // cycle 21: plain words; the page sorts by tie-in, then Fit
-    { key: "played", label: "Most played", dir: -1, say: "most played on EDHREC first" },
-    { key: "synergy", label: "EDHREC synergy", dir: -1, say: "highest EDHREC synergy first" },
-    { key: "cmc", label: "Mana value", dir: 1, say: "lowest mana value first" },
+    { key: "rec", label: "Best overall", hint: "Strong picks for this commander and your list" },
+    { key: "fit", label: "Fits your list", dir: -1, hint: "Ties into your plan and themes, popularity ignored" }, // cycle 21: the page sorts by tie-in, then Fit
+    { key: "played", label: "Popular with {who}", dir: -1, hint: "What most {who} decks run" },
+    { key: "synergy", label: "Signature cards", dir: -1, hint: "Far more common in {who} decks than elsewhere" },
+    { key: "cmc", label: "Lowest mana cost", dir: 1, hint: "Lowest mana value first" },
   ];
+
+  /** The commander as the sort names say it (cycle 65): short name, no leading "The"; null when longer than 14 letters or none. */
+  CS.sortWho = function (name) {
+    var s = CS.shortCommander(name).replace(/^the\s+/i, "");
+    return s && s.length <= 14 ? s : null;
+  };
+  var sortText = function (key, name, field) {
+    var spec = CS.SORTS.filter(function (x) {
+      return x.key === key;
+    })[0];
+    if (!spec) return "";
+    var who = CS.sortWho(name);
+    var t = spec[field];
+    if (!who) t = t.replace("{who} decks", "decks for this commander");
+    return t.replace("{who}", who || "this commander");
+  };
+  /** A sort's menu name for this commander ("Popular with Zurgo"). */
+  CS.sortLabel = function (key, name) {
+    return sortText(key, name, "label");
+  };
+  /** What a sort does, one line for this commander ("What most Zurgo decks run"). */
+  CS.sortHint = function (key, name) {
+    return sortText(key, name, "hint");
+  };
 
   /**
    * The number a sort uses for one card, or null when the card has none.

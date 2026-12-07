@@ -2735,11 +2735,31 @@ test("cycle 21: a commander's short name for the stats line", () => {
 
 test("cycle 21: no Fit number in cut reasons or the sort menu", () => {
   const fitSort = CS.SORTS.filter((x) => x.key === "fit")[0];
-  assert.equal(fitSort.label, "Fits your deck");
+  assert.equal(fitSort.label, "Fits your list"); // cycle 65 (was Fits your deck)
   const ideas = CS.cutSuggestions(zurgoProfile, zurgoSyn, zurgoSlims, {});
   const all = CS.fillCuts(ideas, zurgoProfile, zurgoSyn, zurgoSlims, {}, ideas.length + 5);
   assert.ok(all.some((x) => x.filler), "fillers are in the list");
   all.forEach((x) => assert.ok(!/\bFit (\d|unknown)/.test(x.reasons.join(" ")), x.reasons.join(" ")));
+});
+
+test("cycle 65: sort names say what each order does, with the commander's short name", () => {
+  assert.deepEqual(CS.SORTS.map((x) => CS.sortLabel(x.key, "Zurgo Stormrender")), ["Best overall", "Fits your list", "Popular with Zurgo", "Signature cards", "Lowest mana cost"]);
+  assert.equal(CS.sortHint("played", "Zurgo Stormrender"), "What most Zurgo decks run");
+  assert.equal(CS.sortHint("synergy", "Zurgo Stormrender"), "Far more common in Zurgo decks than elsewhere");
+  assert.equal(CS.sortHint("fit", "Zurgo Stormrender"), "Ties into your plan and themes, popularity ignored");
+  assert.equal(CS.sortLabel("played", "The Ur-Dragon"), "Popular with Ur-Dragon", "no leading The");
+  assert.equal(CS.sortHint("played", "The Ur-Dragon"), "What most Ur-Dragon decks run");
+  assert.equal(CS.sortLabel("played", "The Wandering Minstrel"), "Popular with this commander", "too long: this commander");
+  assert.equal(CS.sortHint("played", "The Wandering Minstrel"), "What most decks for this commander run");
+  assert.equal(CS.sortHint("synergy", "The Wandering Minstrel"), "Far more common in decks for this commander than elsewhere");
+  assert.equal(CS.sortLabel("played", ""), "Popular with this commander");
+  assert.equal(CS.sortLabel("nope", "Zurgo Stormrender"), "");
+  CS.SORTS.forEach((x) => {
+    ["Zurgo Stormrender", "The Ur-Dragon", "The Wandering Minstrel"].forEach((n) => {
+      assert.ok(CS.sortLabel(x.key, n).length <= 27, CS.sortLabel(x.key, n));
+      assert.ok(!/[{}]|Recommended|Fits your deck/.test(CS.sortLabel(x.key, n) + CS.sortHint(x.key, n)));
+    });
+  });
 });
 
 // ---- cycle 23: plan shapes from five Most Likes decks (Winota, K'rrik, Ovika, Wilhelt, Shroofus) ----
