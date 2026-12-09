@@ -4773,7 +4773,8 @@
     // fetch lands: the colors of the land types they find
     var f = /\bsearch your library for [^.]*/.exec(t);
     if (f) {
-      if (/\bbasic land card\b|\bland card\b/.test(f[0]) && !/\b(plains|island|swamp|mountain|forest)\b/.test(f[0])) any = true;
+      // cycle 73 (the PC sweep: Blighted Woodland told "Colorless mana only" in Tannuk): "up to two basic land cards" too
+      if (/\bbasic land cards?\b|\bland cards?\b/.test(f[0]) && !/\b(plains|island|swamp|mountain|forest)\b/.test(f[0])) any = true;
       Object.keys(BASIC_COLOR).forEach(function (b) {
         if (new RegExp("\\b" + b + "\\b").test(f[0])) colors[BASIC_COLOR[b]] = true;
       });
@@ -4899,7 +4900,7 @@
   CS.isNewCard = isNewCard;
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
-  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Rare with this commander|^Only in \d+% of this commander/; // cycle 51 wording
+  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander/; // cycle 51 wording; cycle 73: the off-page note
   // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
   CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
   /**
@@ -5147,7 +5148,10 @@
       // cycle 70: answers can be spare like a role can (the meter's count against its target); protection, recursion
       // and graveyard hate are never "more than the deck needs" on their own
       var spareAnswers = 0;
-      if (job === "answers" && axHave && o.axisTargets && typeof o.axisTargets.answers === "number" && fit < 70 && !planJob && !payload) {
+      // cycle 73 (the PC's page-like build: Roil Elemental, the landfall answer in Zimone, came back as "Surplus answers"):
+      // only no-role cards reach this line, so the one on-plan answer was called the spare one. A card that serves the
+      // deck's plan keeps its job (jobKeeps above); the spare answer is one off the plan
+      if (job === "answers" && !onRoute && axHave && o.axisTargets && typeof o.axisTargets.answers === "number" && fit < 70 && !planJob && !payload) {
         var at = o.axisTargets.answers;
         spareAnswers = Math.min(1, Math.max(0, (axHave.answers - CS.roleOver(at)) / Math.max(at, 4)));
         if (spareAnswers > surplus) surplus = spareAnswers;
@@ -5180,7 +5184,9 @@
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
         if (inc > 0) reasons.push("Only in " + Math.round(inc * 100) + "% of this commander's decks");
-        else note = "Rare with this commander" + CS.DOT + "not on its EDHREC page";
+        // cycle 73 (Nick, Zimone: Wonder, in 7.5% of Zimone decks, called rare): EDHREC's page lists are capped (the
+        // Creatures list holds 50 cards and stopped at 11% for Zimone), so off the page isn't rare. Say what was checked
+        else note = "Not on this commander's EDHREC page";
       }
       // cycle 19: not for a finisher or a piece that suits up the commander (its job is the plan, not the role)
       // (nor for an engine piece that ties in at or above the deck's average: Electro for Elsha)

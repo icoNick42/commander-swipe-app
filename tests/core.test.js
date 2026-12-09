@@ -2199,13 +2199,13 @@ test("cycle 15: cut ideas weigh EDHREC's numbers and strength, and don't hold st
   edh[CS.nameKey("Doom Blade")] = { inclusion: 0.6 };
   const withE = CS.cutCandidates(d.prof, d.syn, d.cards, Object.assign({ edhrec: edh }, d.opts));
   const off = withE.find((x) => x.name === "Off Plan");
-  assert.ok(off.inc === 0 && off.reasons.some((r) => /^Rare with this commander \u00b7 not on its EDHREC page$/.test(r)), off.reasons.join("; "));
+  assert.ok(off.inc === 0 && off.reasons.some((r) => /^Not on this commander's EDHREC page$/.test(r)), off.reasons.join("; "));
   assert.ok(withE.find((x) => x.name === "Doom Blade").keep > withE.find((x) => x.name === "Removal 0").keep, "an often-run card is kept over the same card EDHREC doesn't list");
   const ideas = CS.cutSuggestions(d.prof, d.syn, d.cards, Object.assign({ edhrec: edh }, d.opts));
   // cycle 26: 36 lands at a 2.1 curve with 20 cheap ramp and draw is more than Karsten's count, so a land can be a cut idea
   const dl = CS.landCount(d.prof, d.lines, {}, d.cards);
   assert.ok(ideas.length && ideas.every((x) => x.tie < 75 && !x.locked && !x.staple && (!x.land || dl.count > dl.target)), JSON.stringify(dl));
-  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Rare with this commander/.test(x.reasons[0]) && x.roles.length), "a note alone doesn't make a role card a cut idea");
+  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Not on this commander's EDHREC page/.test(x.reasons[0]) && x.roles.length), "a note alone doesn't make a role card a cut idea");
 });
 
 test("cycle 15: missed synergies: evasion, copying abilities, untapping", () => {
@@ -2609,7 +2609,7 @@ test("cycle 19: Elsha: Graduation Day stays; popularity alone is never why a car
   const edhrec = {}; // a page that lists nothing: every card is "missing from it"
   const ideas = CS.cutSuggestions(profile, syn, slims, { edhrec, slims });
   assert.ok(!ideas.some((x) => x.name === "Graduation Day"), JSON.stringify(ideas.map((x) => x.name)));
-  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Rare with this commander/.test(x.reasons[0])), "a note alone is never the reason");
+  assert.ok(!ideas.some((x) => x.reasons.length === 1 && /^Not on this commander's EDHREC page/.test(x.reasons[0])), "a note alone is never the reason");
   // a card in its first year isn't marked down for EDHREC's silence or its low popularity
   const cand = (today) => CS.cutCandidates(profile, syn, slims, { edhrec, slims, today }).find((x) => x.name === "Graduation Day");
   assert.ok(CS.isNewCard(grad, "2026-11-21") && !CS.isNewCard(grad, "2027-06-01"));
@@ -5362,9 +5362,14 @@ test("cycle 70: answers, protection, recursion and graveyard hate keep a no-role
     assert.equal(cz.find((x) => x.name === "Roil Elemental").job, "answers", "a landfall card in a lands deck");
     assert.equal(cz.find((x) => x.name === "Mirri's Guile").job, null, "not part of the lands, big or graveyard plans");
     assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "eternal witness": "008 - - -", "it that betrays": "700 c o h", "kozilek, butcher of truth": "700 c o h", "ulamog, the infinite gyre": "a00 acep o h" } }));
-    // spare answers: a concrete reason when the deck has far more than its target
-    const spare = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, { axisTargets: { answers: 0 } }).find((x) => x.name === "Roil Elemental");
+    // spare answers: a concrete reason when the deck has far more than its target, for an answer off the deck's plans.
+    // cycle 73: not for the on-plan one (Roil Elemental came back as "Surplus answers" on the page, where the target is passed)
+    assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "essence flux": "700 c o r", "it that betrays": "700 c o h", "kozilek, butcher of truth": "700 c o h", "ulamog, the infinite gyre": "a00 acep o h" } }));
+    const spareAll = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, { axisTargets: { answers: 0 } });
+    const spare = spareAll.find((x) => x.name === "Essence Flux"); // (stands in for an answer here: no role, off the lands, big and graveyard plans)
     assert.ok(spare.reasons.some((r) => /^Surplus answers/.test(r)), spare.reasons.join(" / "));
+    assert.ok(!spareAll.find((x) => x.name === "Roil Elemental").reasons.some((r) => /^Surplus answers/.test(r)), "the landfall answer in a lands deck is the plan");
+    assert.ok(!CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, { axisTargets: { answers: 0 } }).some((x) => x.name === "Roil Elemental"));
   } finally {
     CS.setCardAxes(null);
   }
@@ -5419,4 +5424,10 @@ test("cycle 73: a card that works while it is in the graveyard wants the graveya
   assert.equal(rare.reasons[0], "Ties in less than most of the deck, and few decks play it");
   const onPage = CS.cutSuggestions(prof2, syn2, slims2, { edhrec: { "rarely played bird": { inclusion: 0.3 } } }).find((x) => x.name === "Rarely Played Bird");
   if (onPage) assert.equal(onPage.reasons[0], "Ties in less than most of the deck", "30% of this commander's decks play it");
+  // the sweep on the PC (86 decks): one of the two lands ever told "Colorless mana only" fetches two basics of any color
+  const land = (oracle_text) => CS.landInfo(CS.slimCard({ id: "t73-land", name: "Test Land", type_line: "Land", oracle_text, cmc: 0, mana_cost: "", color_identity: [], keywords: [] }));
+  assert.ok(land("{T}: Add {C}.\n{3}{G}, {T}, Sacrifice this land: Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.").any, "Blighted Woodland");
+  assert.ok(land("{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.").any, "Evolving Wilds, as before");
+  const voidLand = land("When this land enters, scry 1.\n{T}: Add {C}.");
+  assert.ok(!voidLand.any && !voidLand.utility, "Zhalfirin Void is still a plain colorless land (0.1% of Zimone decks run it)");
 });
