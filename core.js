@@ -230,6 +230,7 @@
         return String(k).toLowerCase();
       }),
       released: sc.reprint ? null : sc.released_at || null, // a reprint's date isn't the card's first printing
+      printed: sc.released_at || null, // cycle 76: this printing's own date (a reprint's too): a card printed before a day existed before it
       // cycle 44 (tester run: Fire // Ice scored as a 4-mana card): a split card is cast one half at a time
       faces: (sc.layout === "split" || sc.layout === "aftermath") && Array.isArray(sc.card_faces) ? sc.card_faces.map(function (x) {
         var cost = x.mana_cost || "";
@@ -5027,7 +5028,11 @@
       var share = null;
       if (tab) {
         var sv = tab.share[CS.tableKey(c.name)];
-        share = slim.released && slim.released >= CS.NEW_CARD_FROM ? null : typeof sv === "number" ? sv : 0;
+        // (the PC sweep: Masked Meower and Spectacular Spider-Man, first printed after the snapshot, came as reprints
+        // with no first date and read as "almost no decks"): a card the table doesn't list counts as zero only when
+        // the printing in hand is older than the table; otherwise it may be a new card, and its share isn't known
+        var older = !!(slim.released ? slim.released < CS.NEW_CARD_FROM : slim.printed && slim.printed < CS.NEW_CARD_FROM);
+        share = slim.released && !older ? null : typeof sv === "number" ? sv : older ? 0 : null;
         if (inc && (share == null || inc > share)) share = inc;
       }
       var roles = Object.keys(c.roles);
@@ -5275,7 +5280,14 @@
    * 0 at 0.1% of decks or less, 1 at every deck. Higher goes first.
    */
   CS.CUT_ORDER = { cut: 0.15, share: 0.4 };
-  CS.CUT_FILL = "order"; // cycle 76 lab switch, measured on the PC: "order" (the fill follows the cut order) or "tiered" (cards with no role first)
+  CS.CUT_FILL = "deal"; // cycle 76 lab switch, measured on the PC: "order" (the cut order alone), "tiered" (cards with no role first) or "deal" (cut mode's tiers)
+  /**
+   * A card the deck clearly wants (cycle 44, cut mode: tie-in 75+ or keep 0.7+, an engine piece, a finisher, a Voltron
+   * piece, fuel, a cheap card in fast combo): it isn't one of "the weakest others"; it comes only to get back to 100.
+   */
+  CS.cutWanted = function (x) {
+    return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast;
+  };
   CS.shareTerm = function (share) {
     return Math.max(0, 1 + Math.log10(Math.max(share || 0, 0.001)) / 3); // (Math.log10: exactly 0 at 0.1%, as the lab scored it)
   };
@@ -5436,9 +5448,14 @@
         var x = orderById[r.c.id];
         r.order = x ? x.order : -Infinity;
         r.share = x ? x.share : null;
+        // the same tiers cut mode deals in (the PC sweep: the order alone filled with a role card the deck is short
+        // on in 47 of 64 decks, Darkblast in The Wise Mothman, Demonic Consultation in a fast combo list): the
+        // weakest others first, then cards the deck clearly wants, then role cards it is short on and strong ones
+        r.tier = !x ? 3 : x.locked || x.staple ? 2 : CS.cutWanted(x) ? 1 : 0;
       });
     }
     rest.sort(function (a, b) {
+      if (orderById && CS.CUT_FILL === "deal" && a.tier !== b.tier) return a.tier - b.tier;
       if (orderById && CS.CUT_FILL === "tiered" && !a.roles.length !== !b.roles.length) return a.roles.length ? 1 : -1;
       if (orderById && a.order !== b.order) return b.order - a.order;
       var ra = a.roles.length ? 1 : 0;
@@ -5455,9 +5472,12 @@
         score: 0,
         fit: r.fit,
         reasons: [
-          (orderById && CS.shareReason(r.share)) || "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
-            (r.roles.length ? " (it fills a role, so check it)" : ""),
-        ].concat(orderById && CS.shareReason(r.share) && r.roles.length ? ["Fills a role, so check it"] : []),
+          // cycle 76: what the table says of the card, where it says it (one line: the list shows only the first)
+          orderById && CS.shareReason(r.share)
+            ? CS.shareReason(r.share) + (r.roles.length ? CS.DOT + "fills a role, so check it" : "")
+            : "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
+              (r.roles.length ? " (it fills a role, so check it)" : ""),
+        ],
         roles: r.roles,
         cmc: cmcById[r.c.id] != null ? cmcById[r.c.id] : null,
         filler: true,
@@ -6615,10 +6635,8 @@
     // cycle 44 (tester run: Goblin Rabblemaster, tie-in 92, dealt as "among the lowest in the deck"): a card the deck
     // clearly wants (the bar cut ideas use: tie-in 75+ or keep 0.7+), an engine piece or a finisher isn't one of the
     // weakest others; it comes only to get back to 100
-    var wanted = function (x) {
-      // cycle 45 (EDHREC tester run): nor a Voltron piece (Azula), fuel (Teval: Entomb) or a cheap card in fast combo
-      return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast;
-    };
+    // cycle 45 (EDHREC tester run): nor a Voltron piece (Azula), fuel (Teval: Entomb) or a cheap card in fast combo
+    var wanted = CS.cutWanted; // cycle 76: shared with the back-to-100 fill
     var plain = (pool || []).filter(function (x) {
       return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
     });
