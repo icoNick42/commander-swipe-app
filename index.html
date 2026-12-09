@@ -3165,7 +3165,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=68"></script>
+    <script src="core.js?v=69"></script>
     <script>
       (function () {
         "use strict";
@@ -6027,6 +6027,10 @@
           // runs on: the common plans, plus the read and the draft
           var runKeys = CS.PLAN_COMMON.slice();
           if (S.profile && S.profile.route && S.profile.route.topType) runKeys.push("kindred");
+          // cycle 69: what the commander itself does is always a chip (Mothman: mill as fuel)
+          CS.commanderPlans(S.profile).forEach(function (k) {
+            if (runKeys.indexOf(k) === -1) runKeys.push(k);
+          });
           read.runs.concat(dr.runs).forEach(function (k) {
             if (runKeys.indexOf(k) === -1) runKeys.push(k);
           });

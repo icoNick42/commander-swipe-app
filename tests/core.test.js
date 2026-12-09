@@ -2297,9 +2297,10 @@ test("cycle 16: the Your deck panel's context: deck Fit words, role words, plan 
   assert.equal(g[0].bracketN, 2, "the group shows its highest bracket");
   const cands = CS.cutCandidates(zurgoProfile, syn, deckSlims, {});
   const alts = CS.cutAlternates([], cands, zurgoProfile, null, {}, [cands[cands.length - 1].name], 4, {});
-  assert.equal(alts.length, 4);
+  // cycle 69: cards that use what the commander makes are its engine now, so this tight deck has fewer plain cards to offer
+  assert.ok(alts.length >= 2 && alts.length <= 4);
   assert.ok(!alts.some((x) => x.name === cands[cands.length - 1].name), "never repeats a cut already listed");
-  assert.equal(new Set(alts.map((x) => x.name)).size, 4);
+  assert.equal(new Set(alts.map((x) => x.name)).size, alts.length);
 });
 
 test("cycle 17: sortCards orders the open pile without touching it; cards without the number go last", () => {
@@ -5267,4 +5268,62 @@ test("cycle 55: the swipe log lists swipes in the order made, then any the histo
   // junk in, an empty log out (nothing thrown)
   assert.deepEqual(JSON.parse(CS.swipeLog(null)).swipes, []);
   assert.deepEqual(JSON.parse(CS.swipeLog({ decisions: [1], history: "x" })).swipes, []);
+});
+
+// ---------------------------------------------------------------- cycle 69: swaps pass the cut list's gate
+// Nick, The Wise Mothman: The Ozolith, Devoted Druid, Incubation Druid, Scavenging Ooze and Squirming Emergence were
+// offered as "weak fit here". The swaps read the raw pool and labeled whatever came out on top.
+test("cycle 69: a swap with no reason of its own is only a card the cut list would offer", () => {
+  const DEFAULT = /^(weak fit here|fits less than most here|one of the weaker cards)$/;
+  for (const [prof, syn, slims, parsedCards] of [
+    [zurgoProfile, zurgoSyn, zurgoSlims, parsed.cards],
+    [zimoneProfile, zimoneSyn, zimoneSlims, zimoneParsed.cards],
+  ]) {
+    const cands = CS.cutCandidates(prof, syn, slims, {});
+    const listed = new Set(CS.cutSuggestions(prof, syn, slims, {}).map((x) => x.name));
+    const byName2 = {};
+    cands.forEach((x) => (byName2[x.name] = x));
+    let seen = 0;
+    for (const pick of recScry.data.slice(0, 40).map(CS.slimCard)) {
+      for (const s of CS.swapSuggestions(pick, cands, prof, parsedCards, {}, { slims })) {
+        seen++;
+        if (!DEFAULT.test(s.why)) continue;
+        assert.ok(listed.has(s.name), s.name + " for " + pick.name + ": offered with a default reason, but not a cut idea");
+        if (s.why === "weak fit here") assert.ok(byName2[s.name].tie < 40, s.name + ": called weak at fit " + byName2[s.name].tie);
+      }
+    }
+    assert.ok(seen > 0);
+  }
+});
+
+test("cycle 69: a card that uses what the commander makes is its engine; counter doublers pay off counters", () => {
+  const card = (name, type_line, oracle_text, cmc) => CS.slimCard({ id: "t-" + name, name, type_line, oracle_text, cmc, mana_cost: "", color_identity: [], keywords: [] });
+  const t = (c) => CS.cardTraits(c);
+  assert.ok(t(card("Winding Constrictor", "Creature — Snake", "If one or more counters would be put on an artifact or creature you control, that many plus one of each of those kinds of counters are put on that permanent instead.", 2)).wants.counters);
+  assert.ok(t(card("Vorinclex, Monstrous Raider", "Legendary Creature — Phyrexian Praetor", "Trample, haste\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.", 6)).wants.counters);
+  assert.ok(t(card("Incubation Druid", "Creature — Elf Druid", "{T}: Add one mana of any type that a land you control could produce. If Incubation Druid has a +1/+1 counter on it, add three mana of that type instead.\n{3}{G}{G}: Adapt 3.", 2)).wants.counters);
+  assert.ok(!t(card("Grizzly Bears", "Creature — Bear", "", 2)).wants.counters);
+  // the gate itself
+  const plain = { roles: [], engine: false, planJob: null, tie: 30, cut: 0.7, cmc: 3 };
+  assert.equal(CS.cutOfferable(plain, { score: 60 }, false), true);
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { engine: true }), { score: 60 }, false), false);
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { roles: ["ramp"] }), { score: 60 }, false), false);
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { planJob: "engine" }), { score: 60 }, false), false);
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { tie: 60 }), { score: 60 }, false), false, "at the deck's average");
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { tie: 60, avgTie: 60 }), null, false), false, "the average from the candidate");
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { cut: 0.5 }), { score: 60 }, false), false);
+});
+
+test("cycle 69: mill as fuel is a plan a deck can run on, and the commander's own plans are offered", () => {
+  assert.ok(CS.PLAN_RUNS.includes("milling") && CS.PLAN_WINS.includes("mill"));
+  assert.ok(CS.PLAN_WORDS.milling);
+  const a = CS.cleanPlanAnswer({ v: 1, runs: ["counters", "milling"], wins: null, updated: 1 });
+  assert.deepEqual(a.runs, ["counters", "milling"]);
+  assert.deepEqual(CS.cleanPlanAnswer({ v: 1, runs: ["counters"], wins: "mill", updated: 1 }).wins, "mill", "an older save still reads");
+  const moth = CS.slimCard({ id: "t-moth", name: "The Wise Mothman", type_line: "Legendary Creature — Insect Mutant", cmc: 4, mana_cost: "{1}{B}{G}{U}", color_identity: ["B", "G", "U"], keywords: ["Flying"],
+    oracle_text: "Flying\nWhenever The Wise Mothman enters or attacks, each player gets a rad counter.\nWhenever one or more nonland cards are milled, put a +1/+1 counter on each of up to X target creatures, where X is the number of nonland cards milled this way." });
+  const plans = CS.commanderPlans(CS.deckProfile([moth], "The Wise Mothman"));
+  for (const k of ["counters", "graveyard", "milling"]) assert.ok(plans.includes(k), k);
+  assert.ok(!CS.commanderPlans(zurgoProfile).includes("milling"));
+  assert.deepEqual(CS.commanderPlans(null), []);
 });
