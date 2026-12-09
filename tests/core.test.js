@@ -5553,6 +5553,12 @@ test("cycle 76: with the commander's table the cut order follows the share of it
   }
   assert.equal(CS.slimCard({ id: "t76", name: "Reprinted", type_line: "Artifact", oracle_text: "", reprint: true, released_at: "2025-11-21" }).printed, "2025-11-21");
   assert.equal(CS.slimCard({ id: "t76", name: "Reprinted", type_line: "Artifact", oracle_text: "", reprint: true, released_at: "2025-11-21" }).released, null);
+  // a card printed two months before the snapshot has too little of it to say "almost no decks" (Mog, Moogle Warrior)
+  const mog = dated.map((sl) => (sl.name === "Scroll of Fate" ? Object.assign({}, sl, { released: "2025-06-13", printed: "2025-06-13" }) : sl));
+  assert.equal(CS.cutCandidates(CS.deckProfile(mog, "Zimone, Mystery Unraveler"), dSyn, mog, { table: tab }).find((x) => x.name === "Scroll of Fate").share, null);
+  // a card kept for its interaction job isn't one of "the weakest others" in cut mode or the fill
+  assert.ok(CS.cutWanted({ tie: 60, keep: 0.4, planJob: null, job: "answers" }));
+  assert.ok(!CS.cutWanted({ tie: 60, keep: 0.4, planJob: null, job: null }));
   // the lists: cut ideas in the order, the fill follows it and says what the table says
   const ideas = CS.cutSuggestions(dProf, dSyn, dated, { table: tab });
   for (let i = 1; i < ideas.length; i++) assert.ok(ideas[i - 1].order >= ideas[i].order);

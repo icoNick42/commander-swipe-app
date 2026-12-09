@@ -5031,7 +5031,7 @@
         // (the PC sweep: Masked Meower and Spectacular Spider-Man, first printed after the snapshot, came as reprints
         // with no first date and read as "almost no decks"): a card the table doesn't list counts as zero only when
         // the printing in hand is older than the table; otherwise it may be a new card, and its share isn't known
-        var older = !!(slim.released ? slim.released < CS.NEW_CARD_FROM : slim.printed && slim.printed < CS.NEW_CARD_FROM);
+        var older = !!(slim.released ? slim.released < CS.CUT_SHARE_FROM : slim.printed && slim.printed < CS.CUT_SHARE_FROM);
         share = slim.released && !older ? null : typeof sv === "number" ? sv : older ? 0 : null;
         if (inc && (share == null || inc > share)) share = inc;
       }
@@ -5280,13 +5280,17 @@
    * 0 at 0.1% of decks or less, 1 at every deck. Higher goes first.
    */
   CS.CUT_ORDER = { cut: 0.15, share: 0.4 };
-  CS.CUT_FILL = "deal"; // cycle 76 lab switch, measured on the PC: "order" (the cut order alone), "tiered" (cards with no role first) or "deal" (cut mode's tiers)
+  // A card's share is settled when it was first printed before this day, about three months ahead of the table's
+  // snapshot (the PC sweep: Mog, Moogle Warrior, printed two months before it, read as "almost no decks")
+  CS.CUT_SHARE_FROM = "2025-05-01";
   /**
    * A card the deck clearly wants (cycle 44, cut mode: tie-in 75+ or keep 0.7+, an engine piece, a finisher, a Voltron
    * piece, fuel, a cheap card in fast combo): it isn't one of "the weakest others"; it comes only to get back to 100.
    */
   CS.cutWanted = function (x) {
-    return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast;
+    // cycle 76: nor a card kept for its interaction job (cycle 70: Roil Elemental, Scavenging Ooze), which the cut
+    // list already holds back
+    return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast || !!x.job;
   };
   CS.shareTerm = function (share) {
     return Math.max(0, 1 + Math.log10(Math.max(share || 0, 0.001)) / 3); // (Math.log10: exactly 0 at 0.1%, as the lab scored it)
@@ -5455,8 +5459,9 @@
       });
     }
     rest.sort(function (a, b) {
-      if (orderById && CS.CUT_FILL === "deal" && a.tier !== b.tier) return a.tier - b.tier;
-      if (orderById && CS.CUT_FILL === "tiered" && !a.roles.length !== !b.roles.length) return a.roles.length ? 1 : -1;
+      // (measured on the PC, train split: these tiers find a planted card in the first cuts .368 of the time against
+      // .313 for the old fill; the order alone reached .439 but filled with a role card the deck is short on in 47 of 64 decks)
+      if (orderById && a.tier !== b.tier) return a.tier - b.tier;
       if (orderById && a.order !== b.order) return b.order - a.order;
       var ra = a.roles.length ? 1 : 0;
       var rb = b.roles.length ? 1 : 0;
