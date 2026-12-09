@@ -1375,6 +1375,10 @@
     // graveyard payoffs
     ["graveyard", /\bleaves? your graveyard\b|\bcards? (are|is) milled\b|\bcards? (are )?in (your|all|each player's) graveyards?\b/],
     ["graveyard", /\bfrom your graveyard\b|\bfrom a graveyard\b|\b(escape|flashback|unearth|aftermath|embalm|eternalize|disturb|delve|jump-start|retrace)\b/],
+    // cycle 73 (Nick, Zimone: Wonder offered as a cut though manifest dread puts it where it works): a card whose
+    // ability works while the card itself sits in the graveyard (the Incarnations, Genesis, Ichorid, Squee) wants to
+    // be put there, the same as a card that is cast or returned from it
+    ["graveyard", /~ is in your graveyard\b/],
     // blink payoffs: the card's own enter trigger
     ["blink", /\bwhen ~ enters\b|\bentering( the battlefield)? causes a triggered ability\b/],
     // landfall payoffs
@@ -4769,7 +4773,8 @@
     // fetch lands: the colors of the land types they find
     var f = /\bsearch your library for [^.]*/.exec(t);
     if (f) {
-      if (/\bbasic land card\b|\bland card\b/.test(f[0]) && !/\b(plains|island|swamp|mountain|forest)\b/.test(f[0])) any = true;
+      // cycle 73 (the PC sweep: Blighted Woodland told "Colorless mana only" in Tannuk): "up to two basic land cards" too
+      if (/\bbasic land cards?\b|\bland cards?\b/.test(f[0]) && !/\b(plains|island|swamp|mountain|forest)\b/.test(f[0])) any = true;
       Object.keys(BASIC_COLOR).forEach(function (b) {
         if (new RegExp("\\b" + b + "\\b").test(f[0])) colors[BASIC_COLOR[b]] = true;
       });
@@ -4895,7 +4900,7 @@
   CS.isNewCard = isNewCard;
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
-  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Rare with this commander|^Only in \d+% of this commander/; // cycle 51 wording
+  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander/; // cycle 51 wording; cycle 73: the off-page note
   // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
   CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
   /**
@@ -5143,7 +5148,10 @@
       // cycle 70: answers can be spare like a role can (the meter's count against its target); protection, recursion
       // and graveyard hate are never "more than the deck needs" on their own
       var spareAnswers = 0;
-      if (job === "answers" && axHave && o.axisTargets && typeof o.axisTargets.answers === "number" && fit < 70 && !planJob && !payload) {
+      // cycle 73 (the PC's page-like build: Roil Elemental, the landfall answer in Zimone, came back as "Surplus answers"):
+      // only no-role cards reach this line, so the one on-plan answer was called the spare one. A card that serves the
+      // deck's plan keeps its job (jobKeeps above); the spare answer is one off the plan
+      if (job === "answers" && !onRoute && axHave && o.axisTargets && typeof o.axisTargets.answers === "number" && fit < 70 && !planJob && !payload) {
         var at = o.axisTargets.answers;
         spareAnswers = Math.min(1, Math.max(0, (axHave.answers - CS.roleOver(at)) / Math.max(at, 4)));
         if (spareAnswers > surplus) surplus = spareAnswers;
@@ -5176,7 +5184,9 @@
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
         if (inc > 0) reasons.push("Only in " + Math.round(inc * 100) + "% of this commander's decks");
-        else note = "Rare with this commander" + CS.DOT + "not on its EDHREC page";
+        // cycle 73 (Nick, Zimone: Wonder, in 7.5% of Zimone decks, called rare): EDHREC's page lists are capped (the
+        // Creatures list holds 50 cards and stopped at 11% for Zimone), so off the page isn't rare. Say what was checked
+        else note = "Not on this commander's EDHREC page";
       }
       // cycle 19: not for a finisher or a piece that suits up the commander (its job is the plan, not the role)
       // (nor for an engine piece that ties in at or above the deck's average: Electro for Elsha)
@@ -5222,6 +5232,7 @@
         job: jobKeeps ? job : null, // cycle 70: answers, protection, recursion or graveyard hate, for a card with no role that serves the deck's plan
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
+        pop: Math.round(CS.popularity(slim) * 100) / 100, // cycle 73: how widely the card is played, 0-1 (0.25 is about rank 2,400)
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
         planJob: planJob,
         fast: !!(fastCombo && !c.land && cmc != null && cmc <= 3), // cycle 45: a cheap card in the fast-combo shape
@@ -5296,7 +5307,9 @@
         x.reasons.unshift(
           x.roles.length || x.land
             ? "Weaker fit and weaker card: lower than most of the deck" // cycle 60: no bare scores
-            : "Ties in less than most of the deck, and few decks play it",
+            // cycle 73 (Nick, Zimone: Wonder; the sweep found Eternal Witness, rank 122, with the same words): the second
+            // half was said of every card that reached this line, played widely or not. Now only when it is true
+            : "Ties in less than most of the deck" + (x.pop < 0.25 && !(x.inc >= 0.1) ? ", and few decks play it" : ""),
         );
     });
     out.sort(function (a, b) {
