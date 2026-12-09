@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Commander Swipe app icon (cycle 71). Original artwork for this project: two plain cards and a swipe arrow. -->
+  <rect width="512" height="512" rx="112" fill="#0f1016"/>
+  <g transform="rotate(-13 214 290)">
+    <rect x="124" y="130" width="196" height="273" rx="20" fill="#22232d" stroke="#3a3c4a" stroke-width="8"/>
+  </g>
+  <g transform="rotate(9 292 262)">
+    <rect x="190" y="112" width="204" height="284" rx="21" fill="#1a1b23" stroke="#e0b25a" stroke-width="12"/>
+    <path d="M238 254h104M306 212l42 42-42 42" fill="none" stroke="#3fb768" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

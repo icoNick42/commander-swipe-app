@@ -1,0 +1,89 @@
+/*
+ * Commander Swipe service worker (cycle 71): keeps a copy of the page's own files so the installed app opens
+ * with no connection.
+ *
+ * Network first: every load asks the site, so a new version goes live on the next load; the saved copy is only
+ * the fallback when the site can't be reached. Only this site's own files are handled. Card data and images
+ * (Scryfall, EDHREC) pass straight through, so with no connection the page opens but can't fetch cards.
+ *
+ * Other apps share this github.io address, so the cache name keeps the "cs-" prefix, and only "cs-shell-"
+ * caches are ever deleted here.
+ */
+var CACHE = "cs-shell-v1";
+var SHELL = [
+  "./",
+  "core.js",
+  "manifest.webmanifest",
+  "data/card_tags.json",
+  "data/axes.json",
+  "fonts/nunito-sans.woff2",
+  "fonts/fraunces-600.woff2",
+  "icons/icon.svg",
+  "icons/icon-192.png",
+];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then(function (c) {
+        return c.addAll(SHELL);
+      })
+      .then(function () {
+        return self.skipWaiting();
+      }),
+  );
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches
+      .keys()
+      .then(function (keys) {
+        return Promise.all(
+          keys
+            .filter(function (k) {
+              return k.indexOf("cs-shell-") === 0 && k !== CACHE;
+            })
+            .map(function (k) {
+              return caches.delete(k);
+            }),
+        );
+      })
+      .then(function () {
+        return self.clients.claim();
+      }),
+  );
+});
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // Scryfall, EDHREC and the rest: not ours to keep
+  e.respondWith(
+    fetch(req)
+      .then(function (res) {
+        if (res && res.ok && res.type === "basic") {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) {
+            c.put(req, copy);
+          });
+        }
+        return res;
+      })
+      .catch(function () {
+        // no connection: the saved copy, with or without its ?v= tag; a page load falls back to the page itself
+        return caches
+          .match(req)
+          .then(function (hit) {
+            return hit || caches.match(req, { ignoreSearch: true });
+          })
+          .then(function (hit) {
+            if (hit) return hit;
+            if (req.mode === "navigate") return caches.match("./");
+            return Response.error();
+          });
+      }),
+  );
+});
