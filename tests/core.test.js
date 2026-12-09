@@ -5364,3 +5364,15 @@ test("cycle 70: answers, protection, recursion and graveyard hate keep a no-role
   const plain = { roles: [], engine: false, planJob: null, tie: 30, cut: 0.7, cmc: 3 };
   assert.equal(CS.cutOfferable(Object.assign({}, plain, { job: "graveyard hate" }), { score: 60 }, false), false);
 });
+
+// cycle 70, the sweep (Nick: "are you just spot checking these?"): every cut idea across the test decks was read through
+test("cycle 70 sweep: -1/-1 self counters and persist want +1/+1 counters; any creature card milled pays off mill; popularity isn't held against an average fit", () => {
+  const t = (name, type_line, oracle_text) => CS.cardTraits(CS.slimCard({ id: "t70b-" + name, name, type_line, oracle_text, cmc: 2, mana_cost: "", color_identity: [], keywords: [] }));
+  assert.ok(t("Devoted Druid", "Creature \u2014 Elf Druid", "{T}: Add {G}.\nPut a -1/-1 counter on Devoted Druid: Untap Devoted Druid.").wants.counters);
+  assert.ok(t("River Kelpie", "Creature \u2014 Beast", "Whenever River Kelpie or another permanent enters from a graveyard, draw a card.\nPersist").wants.counters);
+  assert.ok(!t("Llanowar Elves", "Creature \u2014 Elf Druid", "{T}: Add {G}.").wants.counters);
+  assert.ok(t("Profane Memento", "Artifact", "Whenever a creature card is put into an opponent's graveyard from anywhere, you gain 1 life.").wants.oppmill);
+  for (const [prof, syn, slims] of [[zurgoProfile, zurgoSyn, zurgoSlims], [zimoneProfile, zimoneSyn, zimoneSlims]])
+    for (const x of CS.cutSuggestions(prof, syn, slims, {}))
+      if (x.reasons.some((r) => /^Weak for its job/.test(r))) assert.ok(x.tie < syn.score, x.name + ": weak for its job at fit " + x.tie + " vs " + syn.score);
+});

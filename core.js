@@ -1366,6 +1366,9 @@
     ["counters", /\bwith (a|one or more) counters? on (it|them)\b|\bif it had (one or more )?counters on it\b|\+1\/\+1 counters? would be put on\b|\bwhenever you put one or more (\+1\/\+1 )?counters\b|\bwhenever one or more (\+1\/\+1 )?counters are put on\b/],
     // cycle 69 (Nick, The Wise Mothman: Incubation Druid and counter doublers read as plain cards; tester run M7): a card
     // that grows what counters do (Doubling Season, Vorinclex, Winding Constrictor) or works better with one on it pays them off
+    // cycle 70 (the sweep: Devoted Druid, River Kelpie): +1/+1 counters cancel -1/-1 counters, so a creature that pays
+    // with -1/-1 counters on itself or has persist gets more out of every +1/+1 counter
+    ["counters", /\bpersist\b|\bput a -1\/-1 counter on ~:/],
     ["counters", /\b(more|\+1\/\+1) counters would be put on\b|\bwould put one or more counters\b|\bhas (a|an|one or more) (\+1\/\+1 )?counters? on (it\b|~)/], // review: not -1/-1 counters (Vizier of Remedies)
     // life gain payoffs
     ["lifegain", /\bwhenever you gain life\b|\bif you gained life\b|\bgained life this turn\b|\bamount of life you gained\b|\bif you would gain life\b|\b(\d+|thirty|forty|fifty) or more life\b/],
@@ -1381,7 +1384,7 @@
     ["dungeon", /\broom abilit(y|ies)\b|\bcompleted? (a|that) dungeon\b|\bdungeons? you own\b/],
     ["oppdraw", /\bwhenever (an opponent|a player) draws\b/],
     // cycle 25: payoffs for opponents' milled cards and full graveyards
-    ["oppmill", /\bwhenever (a player|an opponent|one or more opponents) mills?\b|\bcards? (are|is) milled\b|\b(if|whenever) an opponent would mill\b|\bcards? in (target|each|an|that) (opponent's|player's) graveyard\b|\bcards? in (your )?opponents' graveyards\b|\bwhenever (a|one or more) (creature )?cards? (is|are) put into an opponent's graveyard from (their|anywhere|a) library\b|\bno cards in (their|his or her) library\b/],
+    ["oppmill", /\bwhenever (a player|an opponent|one or more opponents) mills?\b|\bcards? (are|is) milled\b|\b(if|whenever) an opponent would mill\b|\bcards? in (target|each|an|that) (opponent's|player's) graveyard\b|\bcards? in (your )?opponents' graveyards\b|\bwhenever (a|one or more) (creature )?cards? (is|are) put into an opponent's graveyard from (anywhere|(their|a) library)\b|\bno cards in (their|his or her) library\b/],
     ["drawing", /\bwhenever you draw (a|your second|one or more) cards?\b/],
     ["oppsac", /\bwhenever (an opponent|a player|one or more opponents) (sacrifices|discards)\b/],
     ["burn", /\bnoncombat damage\b|\bif a source you control would deal damage\b|\bwould deal damage to an opponent\b|\bwhenever an opponent is dealt damage\b|\bwhenever (a|another) (red )?source you control deals damage\b/],
@@ -5030,6 +5033,13 @@
         return cmd.gives[l] && !(cmd.typeOnly && cmd.typeOnly[l]) && !CS.BROAD_LABELS[l] && !/^kw/.test(l);
       }));
       if (feeds || kin || payload || uses) tie = Math.min(1, tie + 0.15); // part of the commander's own engine
+      // cycle 70: a link to the commander through something specific (not just a shared card type)
+      var TYPE_LINK = { spells: true, bigspell: true, xspells: true };
+      var ownLink = !!(cmd && !c.land && Object.keys(c.gives).concat(Object.keys(c.wants)).some(function (l) {
+        if (CS.BROAD_LABELS[l] || TYPE_LINK[l] || /^nc\d/.test(l)) return false;
+        // (a keyword counts when the commander asks for it, not when it only has it: Aveline wants deathtouch creatures)
+        return (c.gives[l] && cmd.wants[l] && !(c.typeOnly && c.typeOnly[l])) || (c.wants[l] && cmd.gives[l] && !/^kw/.test(l) && !(cmd.typeOnly && cmd.typeOnly[l]));
+      }));
       if (planHit && planHit.match === 1) tie = Math.min(1, tie + 0.15); // cycle 34: serves a plan the player added
       // a role card does its job whatever the theme (taxonomy "staple damping"),
       // so a low tie-in counts for less
@@ -5104,6 +5114,12 @@
         // an engine that ties in (Lotus Cobra in a landfall deck) is the plan; cycle 23: any role, when it ties in
         // well and works with the commander (Grave Pact in Wilhelt); a weak or off-plan engine can still be spare (cut test)
         if (planJob === "engine" && (r === "ramp" || (tiesToCommander(c) && fit >= Math.min(avgTie, 60) - 10))) return; // cycle 45: - 10
+        // cycle 70 (the sweep: Rishkar called spare ramp in The Wise Mothman, Oblivion Ring and Banishing Light spare removal
+        // in Sythis, Brainsurge spare draw in Yennett): a card in the commander's own engine (it feeds the commander or uses
+        // what it makes) that fits near the deck's average is the plan, whatever role it also fills. The link has to be a
+        // specific one: sharing only a card type (any sorcery in a spells deck, any enchantment in an enchantress deck)
+        // would leave the deck's best role cards as the only ones called spare (Archmage Emeritus over Divination in Veyran)
+        if (ownLink && !offPlan && fit >= Math.min(avgTie, 60) - 10) return;
         var x = Math.min(1, Math.max(0, ((roleCount[r] || 0) - CS.roleOver(t)) / Math.max(t, 4))); // a quarter over (cycle 44: and 2 cards)
         if (x > surplus) {
           surplus = x;
@@ -5156,7 +5172,9 @@
         /\bplay (an|up to (two|three)|two|three|any number of) additional lands?\b|\bplay lands from (your graveyard|the top of your library)\b|\bplay lands from among\b/.test(String(c.text || "")); // cycle 44
       if (!c.land && roles.length && !payload && !landDrops && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60) - 10) && !kin) { // cycle 45: - 10
         if (isNew && CS.strength(slim, c).quality < 45) reasons.push("Better options for its job" + CS.DOT + "new, so little play data");
-        else if (!isNew && str < 30) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
+        // cycle 70 (the sweep: Vow of Duty at fit 64 in a deck averaging 58): strength is mostly how widely a card is played,
+        // and that isn't held against a card at or above the deck's average fit (cycle 19's rule, now for role cards too)
+        else if (!isNew && str < 30 && fit < avgTie) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
       }
       if (spareAnswers > 0) reasons.push("Surplus answers" + CS.DOT + axHave.answers + " vs ~" + o.axisTargets.answers);
       if (surplusRole && surplus > 0)
