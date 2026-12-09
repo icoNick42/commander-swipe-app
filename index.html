@@ -4,7 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Commander Swipe</title>
-    <link rel="icon" href="data:," />
+    <!-- cycle 71: an installable app (Add to Home Screen): icon, manifest, and the bar colors when installed -->
+    <meta name="theme-color" content="#0f1016" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Commander Swipe" />
     <style>
       /* cycle 36: two fonts kept in fonts/ (SIL Open Font License, see the OFL files there),
          cut down to Latin letters; nothing is fetched from another site */
@@ -481,13 +489,13 @@
         position: relative;
         width: min(320px, 82vw);
         width: clamp(
-          200px,
-          min(var(--card-max), 86vw, calc((100vh - var(--chrome)) * 0.7176)),
+          var(--card-min, 200px),
+          min(var(--card-max), 86vw, calc((100vh - var(--chrome) - var(--x-plan, 0px) - var(--x-why, 0px)) * 0.7176)),
           var(--card-max)
         );
         width: clamp(
-          200px,
-          min(var(--card-max), 86vw, calc((100dvh - var(--chrome)) * 0.7176)),
+          var(--card-min, 200px),
+          min(var(--card-max), 86vw, calc((100dvh - var(--chrome) - var(--x-plan, 0px) - var(--x-why, 0px)) * 0.7176)),
           var(--card-max)
         );
         aspect-ratio: 488 / 680;
@@ -943,8 +951,24 @@
         flex: none;
       }
       @media (max-width: 899px) {
-        body.inapp.planon #deckStrip {
-          display: none;
+        /* cycle 71 (review, Dec 8): the plan question and the deck strip show together (the strip used to hide
+           until the question was answered); the card gives up the strip's height while both are up */
+        body.inapp.tab-swipe.planon {
+          --x-plan: 30px;
+        }
+        /* cycle 71: open Fit reasons take their room from the card (--x-why, set by whyRoom), so Skip, Maybe and
+           Add never slide under the tab bar; a long list scrolls inside */
+        body.inapp.tab-swipe .meta > details.why > .whybody {
+          max-height: 104px;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        body.inapp.tab-swipe.whyroom {
+          --card-min: 150px;
+        }
+        /* cycle 71: whatever still runs long scrolls clear of the tab bar instead of hiding under it */
+        body.inapp.tab-swipe main {
+          padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
         }
         body.inapp .planline:not([hidden]) {
           display: block; /* the words and the buttons flow as one sentence: two lines, not three */
@@ -999,6 +1023,56 @@
       .swap-more button {
         padding: 0 8px;
         font-size: 0.85rem;
+      }
+      /* cycle 71: on a phone the cut options open as a sheet (the list used to slide under the tab bar),
+         each with its card; a tap on the card shows it whole */
+      .sheetfor {
+        margin: 0 0 var(--space-2);
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      #swapSheet .swap-more {
+        max-width: none;
+        margin: 0;
+        font-size: 0.92rem;
+      }
+      #swapSheet .swap-more li {
+        justify-content: flex-start;
+        gap: var(--space-3);
+        padding: 6px 0;
+        border-top: 1px solid var(--line-soft);
+      }
+      #swapSheet .swap-more li > span {
+        flex: 1 1 auto;
+        min-width: 0;
+        color: var(--muted);
+      }
+      #swapSheet .swap-more li strong {
+        color: var(--text);
+      }
+      #swapSheet .swap-more button.cut {
+        flex: none;
+        min-height: 44px;
+        padding: 0 14px;
+        border-color: var(--skip);
+      }
+      #swapSheet .swap-more button.thumb {
+        flex: none;
+        width: 48px;
+        height: 67px;
+        padding: 0;
+        border: 0;
+        border-radius: 3px;
+        background: #000;
+        overflow: hidden;
+        line-height: 0;
+        cursor: zoom-in;
+      }
+      #swapSheet .swap-more button.thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       @media (pointer: coarse) {
         .actions .arr {
@@ -3121,6 +3195,15 @@
           <button type="button" id="cardViewClose">Close</button>
         </div>
       </dialog>
+      <!-- cycle 71: the phone's cut options for a swap, as a sheet from the bottom, each with its card -->
+      <dialog id="swapSheet" class="sheet" aria-labelledby="swapSheetHead">
+        <div class="sheethead">
+          <h2 id="swapSheetHead">Swap out</h2>
+          <button type="button" id="swapSheetClose">Close</button>
+        </div>
+        <p class="sheetfor" id="swapSheetFor"></p>
+        <div id="swapSheetBody"></div>
+      </dialog>
       <!-- cycle 57: the phone's pile list, as a sheet from the bottom -->
       <dialog id="pileSheet" class="sheet" aria-labelledby="pileSheetHead">
         <div class="sheethead">
@@ -3649,7 +3732,22 @@
 
         var loadSeq = 0; // bumps per deck load; Back cancels a load still on its way
 
+        /**
+         * Cycle 71: ask the browser, once a visit, not to clear saved decks and swipes on its own (Safari clears a
+         * site's data after 7 days without a visit unless it's on the Home Screen). Chrome and Safari decide
+         * without a prompt; nothing depends on the answer.
+         */
+        var askedLasting = false;
+        function askLasting() {
+          if (askedLasting) return;
+          askedLasting = true;
+          try {
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function () {}, function () {});
+          } catch (e) {}
+        }
+
         function loadDeck(preferCommander, buildId) {
+          askLasting(); // cycle 71
           var text = $("exportText").value;
           setupError("");
           var parsed = CS.parseExport(text);
@@ -7926,6 +8024,32 @@
           return isNarrow() || !!(midMQ && midMQ.matches);
         }
 
+        /**
+         * Cycle 71 (review, Dec 8: with the reasons open, Skip / Maybe / Add slid under the tab bar on every card): on a
+         * phone's Swipe tab the open Fit reasons take their height from the card (--x-why), so the buttons stay put.
+         */
+        function whyRoom() {
+          var b = isNarrow() && curTab === "swipe" ? document.querySelector("#stage .meta > details.why[open] > .whybody") : null;
+          var h = b ? b.offsetHeight + 4 : 0;
+          document.body.classList.toggle("whyroom", h > 0);
+          document.body.style.setProperty("--x-why", h + "px");
+        }
+
+        function swapSheetShow() {
+          var d = $("swapSheet");
+          if (d.open) return;
+          if (typeof d.showModal === "function") d.showModal();
+          else d.setAttribute("open", "");
+          $("swapSheetClose").focus(); // not on a Cut button: a stray Enter must not cut a card
+        }
+
+        function swapSheetHide() {
+          var d = $("swapSheet");
+          if (!d.open) return;
+          if (typeof d.close === "function") d.close();
+          else d.removeAttribute("open");
+        }
+
         function setTab(t, keepScroll) {
           curTab = t;
           ["swipe", "picks", "deck"].forEach(function (k) {
@@ -7936,6 +8060,7 @@
           });
           if (t !== "swipe") closeSheet();
           if (t === "deck" && !$("deckFit").open) $("deckFit").open = true; // the summary first, sections behind their headers
+          whyRoom(); // cycle 71
           if (!keepScroll) window.scrollTo(0, 0);
         }
 
@@ -8375,7 +8500,7 @@
             // (a line of its own under the card pushed the swipe hint off a 375x667 phone)
             var ixTags = CS.interactionTags(CS.cardAxes(info.name), S.profile && S.profile.route);
             if (ixTags.length) {
-              fd.appendChild(el("div", { class: "small axistags", text: "Interaction: " + ixTags.join(CS.DOT) })); // after the numbers line
+              (fd.querySelector(".whybody") || fd).appendChild(el("div", { class: "small axistags", text: "Interaction: " + ixTags.join(CS.DOT) })); // after the numbers line
               var fdSum = fd.querySelector("summary");
               if (fdSum) fdSum.title = "Interaction: " + ixTags.join(CS.DOT) + (fdSum.title ? "\n" + fdSum.title : "");
             }
@@ -8383,6 +8508,7 @@
           }
           if (comboBox) bits.push(comboBox);
           stage.appendChild(el("div", { class: "meta" }, bits));
+          whyRoom(); // cycle 71
 
           // Load the next two images ahead.
           preloaded = next.slice(1).map(function (r) {
@@ -8611,6 +8737,7 @@
               // cycle 31 (review: cut off, then repeated): the first reason shows only while closed
               el("span", { class: "first", text: " \u00b7 " + first }),
             ]),
+           el("div", { class: "whybody" }, [ // cycle 71: one body, so a phone can cap it and give it the card's room
             f.reasons.length
               ? el(
                   "ul",
@@ -8628,10 +8755,12 @@
                 "Ties into your deck " + tie + "/100 (" + CS.FIT_TIERS.strong + "+ is strong) \u00b7 card strength " +
                   (f.strength != null ? f.strength : "?") + "/100 \u00b7 Fit " + f.score + "/100.",
             }),
+           ]),
           ]);
           d.open = S.whyOpen;
           d.addEventListener("toggle", function () {
             S.whyOpen = d.open;
+            whyRoom(); // cycle 71
           });
           return d;
         }
@@ -9196,6 +9325,7 @@
           var sw = S.swap;
           if (sw && S.state && deckTotals().total <= 100) sw = S.swap = null; // made room already
           if (!sw || S.mode === "cut") { // cycle 35: no "cut something for this?" in cut mode
+            swapSheetHide(); // cycle 71
             box.hidden = true;
             $("keysLine").hidden = false;
             $("status").classList.remove("vh"); // cycle 21
@@ -9263,28 +9393,36 @@
           // cycle 21 (Later list, cycle 9 audit): the status line repeats the prompt and fell
           // below a 375x667 screen; screen readers still hear it
           $("status").classList.add("vh");
-          if (sw.more)
-            box.parentNode.insertBefore(
-              el(
-                "ul",
-                { class: "swap-more", id: "swapMore" },
-                sw.ideas.map(function (x) {
-                  return el("li", null, [
-                    el("span", null, [el("strong", { text: x.name }), ": " + x.why]),
-                    el("button", {
-                      type: "button",
-                      class: "cut",
-                      "aria-label": "Cut " + x.name,
-                      text: "Cut",
-                      onclick: function () {
-                        doCut(x.name, sw.forName, sw.forId);
-                      },
-                    }),
-                  ]);
-                }),
-              ),
-              box.nextSibling,
+          // cycle 71 (review, Dec 8: the list opened under the phone's tab bar, and named cards you couldn't see): on a
+          // phone the options open as a sheet, each with its card (a tap shows it whole); wide screens keep the list in place
+          var inSheet = !!sw.more && isNarrow();
+          if (sw.more) {
+            var list = el(
+              "ul",
+              { class: "swap-more", id: "swapMore" },
+              sw.ideas.map(function (x) {
+                return el("li", null, [
+                  inSheet ? thumbFor(infoByName(x.name)) : null,
+                  el("span", null, [el("strong", { text: x.name }), ": " + x.why]),
+                  el("button", {
+                    type: "button",
+                    class: "cut",
+                    "aria-label": "Cut " + x.name,
+                    text: "Cut",
+                    onclick: function () {
+                      doCut(x.name, sw.forName, sw.forId);
+                    },
+                  }),
+                ]);
+              }),
             );
+            if (inSheet) {
+              $("swapSheetFor").textContent = "Making room for " + sw.forName;
+              $("swapSheetBody").appendChild(list);
+            } else box.parentNode.insertBefore(list, box.nextSibling);
+          }
+          if (inSheet) swapSheetShow();
+          else swapSheetHide();
         }
 
         /** Cycle 14: a small card image for a list row; tap it to see the whole card. */
@@ -10005,6 +10143,19 @@
           });
         });
         $("pileSheetClose").addEventListener("click", closeSheet);
+        // cycle 71: the swap sheet closes by its button, a tap on the dimmed page or Esc; the prompt line stays
+        $("swapSheetClose").addEventListener("click", swapSheetHide);
+        $("swapSheet").addEventListener("click", function (e) {
+          if (e.target === this) swapSheetHide();
+        });
+        $("swapSheet").addEventListener("close", function () {
+          if (S.swap && S.swap.more) {
+            S.swap.more = false;
+            renderSwap();
+          }
+          var w = document.querySelector("#swapLine .swapwhy");
+          if (w && w.offsetParent !== null) w.focus({ preventScroll: true });
+        });
         $("pileSheet").addEventListener("click", function (e) {
           if (e.target === this) closeSheet(); // a tap on the dimmed page
         });
@@ -10067,6 +10218,11 @@
           if (!mq) return;
           if (mq.addEventListener) mq.addEventListener("change", placeControls);
           else if (mq.addListener) mq.addListener(placeControls);
+        });
+        // cycle 71: a turned phone or a resized window: measure the open reasons again, and move the cut options
+        window.addEventListener("resize", function () {
+          whyRoom();
+          if (S.swap && S.swap.more && isNarrow() !== $("swapSheet").open) renderSwap();
         });
         // the menu button shows only with a deck open
         function syncInApp() {
@@ -10169,7 +10325,7 @@
         document.addEventListener("keydown", function (e) {
           if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
           if ($("cardView").open) return; // cycle 14: the big card is showing
-          if (menuOpen() || $("pileSheet").open) return; // cycle 57: the menu or the pile sheet is open
+          if (menuOpen() || $("pileSheet").open || $("swapSheet").open) return; // cycle 57: the menu or the pile sheet is open (cycle 71: or the swap sheet)
           if (isNarrow() && curTab !== "swipe") return; // cycle 58: no card on the Picks and Deck tabs
           var t = e.target;
           if (
@@ -10220,6 +10376,16 @@
           S.lastPartner = last.partner || null; // cycle 43
           loadDeck(last.commander, last.build || null); // cycle 47: a search build reopens its own save
         }
+
+        // cycle 71: the installed app's offline copy of the page's own files (sw.js; network first, so a new version
+        // still goes live on the next load). Only on the live site (https), or locally with ?sw=1; never from a folder.
+        try {
+          if ("serviceWorker" in navigator && (location.protocol === "https:" || /[?&]sw=1\b/.test(location.search))) {
+            window.addEventListener("load", function () {
+              navigator.serviceWorker.register("sw.js").then(function () {}, function () {});
+            });
+          }
+        } catch (e) {}
       })();
     </script>
   </body>
