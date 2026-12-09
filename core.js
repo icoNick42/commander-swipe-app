@@ -5013,7 +5013,10 @@
       var onRoute = !c.land && routeKs.some(function (k) {
         return servesPlan(k, c, slim, routeTop);
       });
-      var jobKeeps = !!job && (CS.JOB_MODE === "all" || CS.JOB_MODE === "role" || onRoute || (CS.JOB_MODE === "planhate" && job === "graveyard hate"));
+      // Graveyard hate is kept either way: it is there for opponents' decks, not this one's plan (Nick, on Scavenging Ooze).
+      // Measured on the PC, Dec 9 (73 labeled decks): a job that always keeps cost 14 off-plan and 6 weak-role plants
+      // in the top 10; this form loses none and keeps all 11 ledger rows.
+      var jobKeeps = !!job && (onRoute || job === "graveyard hate");
       var cmc = typeof slim.cmc === "number" ? slim.cmc : null;
       var payload = CS.isCheatPayload(c, profile);
       // cycle 44 (tester run: Viscera Seer and the Altars offered as cuts in Muldrotha): for a commander that plays
@@ -5186,8 +5189,6 @@
         else if (!isNew && str < 30 && fit < avgTie) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
       }
       if (spareAnswers > 0) reasons.push("Surplus answers" + CS.DOT + axHave.answers + " vs ~" + o.axisTargets.answers);
-      if (CS.JOB_MODE === "role" && job && !roles.length && !c.land && !payload && !isNew && str < 30 && fit < avgTie && !(onRoute && fit >= Math.min(avgTie, 60) - 10))
-        reasons.push("Weak for its job" + CS.DOT + "weaker card");
       if (surplusRole && surplus > 0)
         reasons.push(
           "Surplus " + roleInfo[surplusRole].label.toLowerCase() + CS.DOT + roleCount[surplusRole] + " vs ~" + CS.roleTarget(profile, surplusRole) +
@@ -5242,7 +5243,6 @@
    * Returns [{id, name, score (0-100), fit, reasons, roles, cmc, ...}].
    */
   /** Labels too broad to tie a card to its commander on their own (cycle 69). */
-  CS.JOB_MODE = "plan"; // cycle 70 lab switch, measured on the PC: "all", "plan", "planhate" or "role"
   CS.BROAD_LABELS = { etb: true, copyab: true, untapc: true, tap: true, targets: true, keywords: true, evasion: true, crspell: true, noncreature: true, legend: true, colorless: true, artifacts: true, enchantments: true, instant: true };
 
   /**

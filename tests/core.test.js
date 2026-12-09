@@ -5355,6 +5355,13 @@ test("cycle 70: answers, protection, recursion and graveyard hate keep a no-role
     assert.ok(!before.includes("Roil Elemental"), "Roil Elemental answers creatures: not a cut idea without a reason");
     const c = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((x) => x.name === "Roil Elemental");
     assert.equal(c.job, "answers");
+    // a job keeps a card only when the card also serves the deck's plan (the PC's labeled cut test, Dec 9): an off-plan
+    // card with a job is a flex slot; graveyard hate is kept either way
+    assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "mirri's guile": "008 - - -" } }));
+    const cz = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {});
+    assert.equal(cz.find((x) => x.name === "Roil Elemental").job, "answers", "a landfall card in a lands deck");
+    assert.equal(cz.find((x) => x.name === "Mirri's Guile").job, null, "not part of the lands, big or graveyard plans");
+    assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "eternal witness": "008 - - -", "it that betrays": "700 c o h", "kozilek, butcher of truth": "700 c o h", "ulamog, the infinite gyre": "a00 acep o h" } }));
     // spare answers: a concrete reason when the deck has far more than its target
     const spare = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, { axisTargets: { answers: 0 } }).find((x) => x.name === "Roil Elemental");
     assert.ok(spare.reasons.some((r) => /^Surplus answers/.test(r)), spare.reasons.join(" / "));
