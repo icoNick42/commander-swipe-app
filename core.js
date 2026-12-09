@@ -1375,6 +1375,10 @@
     // graveyard payoffs
     ["graveyard", /\bleaves? your graveyard\b|\bcards? (are|is) milled\b|\bcards? (are )?in (your|all|each player's) graveyards?\b/],
     ["graveyard", /\bfrom your graveyard\b|\bfrom a graveyard\b|\b(escape|flashback|unearth|aftermath|embalm|eternalize|disturb|delve|jump-start|retrace)\b/],
+    // cycle 73 (Nick, Zimone: Wonder offered as a cut though manifest dread puts it where it works): a card whose
+    // ability works while the card itself sits in the graveyard (the Incarnations, Genesis, Ichorid, Squee) wants to
+    // be put there, the same as a card that is cast or returned from it
+    ["graveyard", /~ is in your graveyard\b/],
     // blink payoffs: the card's own enter trigger
     ["blink", /\bwhen ~ enters\b|\bentering( the battlefield)? causes a triggered ability\b/],
     // landfall payoffs
@@ -5222,6 +5226,7 @@
         job: jobKeeps ? job : null, // cycle 70: answers, protection, recursion or graveyard hate, for a card with no role that serves the deck's plan
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
+        pop: Math.round(CS.popularity(slim) * 100) / 100, // cycle 73: how widely the card is played, 0-1 (0.25 is about rank 2,400)
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
         planJob: planJob,
         fast: !!(fastCombo && !c.land && cmc != null && cmc <= 3), // cycle 45: a cheap card in the fast-combo shape
@@ -5296,7 +5301,9 @@
         x.reasons.unshift(
           x.roles.length || x.land
             ? "Weaker fit and weaker card: lower than most of the deck" // cycle 60: no bare scores
-            : "Ties in less than most of the deck, and few decks play it",
+            // cycle 73 (Nick, Zimone: Wonder; the sweep found Eternal Witness, rank 122, with the same words): the second
+            // half was said of every card that reached this line, played widely or not. Now only when it is true
+            : "Ties in less than most of the deck" + (x.pop < 0.25 && !(x.inc >= 0.1) ? ", and few decks play it" : ""),
         );
     });
     out.sort(function (a, b) {

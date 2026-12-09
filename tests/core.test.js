@@ -5383,3 +5383,40 @@ test("cycle 70 sweep: -1/-1 self counters and persist want +1/+1 counters; any c
     for (const x of CS.cutSuggestions(prof, syn, slims, {}))
       if (x.reasons.some((r) => /^Weak for its job/.test(r))) assert.ok(x.tie < syn.score, x.name + ": weak for its job at fit " + x.tie + " vs " + syn.score);
 });
+
+// ---------------------------------------------------------------- cycle 73: a card that works from the graveyard
+// Nick: "verify the logic used for the cut reasons on Wonder and Zhalfirin Void in my Zimone deck". Wonder was read
+// as a plain flier: nothing read "as long as this card is in your graveyard", so manifest dread (which puts it there)
+// didn't count as a link, and the cut list said "few decks play it" of every card that reached its last line.
+test("cycle 73: a card that works while it is in the graveyard wants the graveyard; 'few decks play it' only when true", () => {
+  const raw = (name, type_line, oracle_text, edhrec_rank) => ({ id: "t73-" + name, name, type_line, oracle_text, cmc: 4, mana_cost: "{3}{U}", color_identity: ["U"], keywords: [], edhrec_rank });
+  const t = (name, type_line, oracle_text) => CS.cardTraits(CS.slimCard(raw(name, type_line, oracle_text, 900)));
+  const wonderText = "Flying\nAs long as this card is in your graveyard and you control an Island, creatures you control have flying.";
+  assert.ok(t("Wonder", "Creature \u2014 Incarnation", wonderText).wants.graveyard);
+  assert.ok(t("Genesis", "Creature \u2014 Incarnation", "At the beginning of your upkeep, if Genesis is in your graveyard, you may pay {2}{G}. If you do, return target creature card from your graveyard to your hand.").wants.graveyard);
+  assert.ok(t("Ichorid", "Creature \u2014 Horror", "Haste\nAt the beginning of the end step, sacrifice Ichorid.\nAt the beginning of your upkeep, if Ichorid is in your graveyard, you may exile a black creature card other than Ichorid from your graveyard. If you do, return Ichorid to the battlefield.").wants.graveyard);
+  assert.ok(!t("Wind Drake", "Creature \u2014 Drake", "Flying").wants.graveyard);
+  assert.ok(!t("Gaea's Blessing", "Sorcery", "Draw a card.\nWhen Gaea's Blessing is put into your graveyard from your library, shuffle your graveyard into your library.").wants.graveyard);
+  // in Zimone (manifest dread puts one of the top two cards into the graveyard) Wonder is part of the engine
+  const wonder = CS.slimCard(raw("Wonder", "Creature \u2014 Incarnation", wonderText, 841));
+  const slims = zimoneSlims.filter((s) => s.name !== "Brine Elemental").concat([wonder]);
+  const prof = CS.deckProfile(slims, "Zimone, Mystery Unraveler");
+  const syn = CS.deckSynergy(prof, slims);
+  const c = CS.cutCandidates(prof, syn, slims, {}).find((x) => x.name === "Wonder");
+  assert.ok(c.engine, "uses the graveyard Zimone fills");
+  assert.ok(c.tie >= syn.score, "fit " + c.tie + " vs the deck's " + syn.score);
+  assert.ok(!CS.cutSuggestions(prof, syn, slims, {}).some((x) => x.name === "Wonder"));
+  // the default line: "few decks play it" only for a card that few decks play, and never against the commander's own page
+  const plain = (name, rank) => CS.slimCard(raw(name, "Creature \u2014 Bird", "Flying\nWhenever this creature attacks, put a +1/+1 counter on it.", rank));
+  const slims2 = zimoneSlims.concat([plain("Well Played Bird", 150), plain("Rarely Played Bird", 9000)]);
+  const prof2 = CS.deckProfile(slims2, "Zimone, Mystery Unraveler");
+  const syn2 = CS.deckSynergy(prof2, slims2);
+  const ideas = CS.cutSuggestions(prof2, syn2, slims2, {});
+  const well = ideas.find((x) => x.name === "Well Played Bird");
+  const rare = ideas.find((x) => x.name === "Rarely Played Bird");
+  assert.ok(well && rare, "both plain off-plan birds are cut ideas: " + ideas.map((x) => x.name).join(", "));
+  assert.equal(well.reasons[0], "Ties in less than most of the deck");
+  assert.equal(rare.reasons[0], "Ties in less than most of the deck, and few decks play it");
+  const onPage = CS.cutSuggestions(prof2, syn2, slims2, { edhrec: { "rarely played bird": { inclusion: 0.3 } } }).find((x) => x.name === "Rarely Played Bird");
+  if (onPage) assert.equal(onPage.reasons[0], "Ties in less than most of the deck", "30% of this commander's decks play it");
+});
