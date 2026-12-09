@@ -1714,7 +1714,7 @@
   ];
   var TOP_GIVE_RE = BARE_GIVES.filter(function (g) {
     return g[0] === "top";
-  })[0][1]; // cycle 73: read again without a one-time scry 1
+  })[0][1]; // cycle 74: read again without a one-time scry 1
   var BARE_WANTS = [
     ["facedown", /\bface-down (creatures?|permanents?|spells?)\b|\bturn(s|ed)? [^.]*\bface up\b|\bwhenever you (manifest|cloak)\b|\bexile (this creature|~|target (creature|permanent)[^.,]*|another target [^.,]*), then return (it|that card|them|those cards) to the battlefield\b/],
     ["top", /\b(look at|play with) the top card of your library (any time|revealed)\b|\b(play|cast) [^.,]*\bfrom the top of your library\b|\bmanifest (dread|the top card)\b|\breveal the top card of your library\b|\bmiracle\b|\breveal (that many|x) cards from the top of your library\b/],
@@ -2343,11 +2343,11 @@
       (faceTypes.length > 1 && /\b(instant|sorcery)\b/.test(faceTypes[0]) && /\bland\b/.test(faceTypes[1].split("\u2014")[0]));
     if (isLand && (/\bsacrifice ~[^.]*\bsearch your library\b/.test(bare) || /\b(cycling|channel)\b/.test(bare)))
       gives.landyard = true; // a fetch land or a cycling land ends up in the graveyard
-    // cycle 73 (cut thread's Zimone check: Zhalfirin Void read as "Works with Zimone: top of library" at fit 60, in
+    // cycle 74 (cut thread's Zimone check: Zhalfirin Void read as "Works with Zimone: top of library" at fit 60, in
     // 10 of 9,861 Zimone decks): a one-time "when this enters, scry 1" is not a way to set up the top of the library.
     // The label stays when anything else on the card arranges the top (a bigger scry, a repeatable one, "on top of").
     if (gives.top && !TOP_GIVE_RE.test(bare.replace(/\bwhen ~ enters[^.\n]*\b(scry|surveil) 1\b[^.\n]*\.?/g, ""))) delete gives.top;
-    // cycle 73: a land's enter trigger doesn't want blink (Void showed "Has an enter trigger" with "3 cards feed it";
+    // cycle 74: a land's enter trigger doesn't want blink (Void showed "Has an enter trigger" with "3 cards feed it";
     // blink cards return creatures). Bouncing lands is the lands label's business.
     if (isLand) delete wants.blink;
     // cycle 43 (agent "symmetric": Doran, Rasaad, Arcades, Felothar): toughness matters. Raising toughness more than

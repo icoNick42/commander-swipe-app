@@ -1546,8 +1546,8 @@ test("synergy (Zimone): face-down, top of library, free cheats and landfall are 
   const plainMorph = CS.cardTraits({ id: "m", name: "Plain Morph", types: "Creature \u2014 Beast", text: "Morph {2}{G} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)" });
   assert.ok(plainMorph.gives.facedown && !plainMorph.wants.facedown);
   const scryLand = CS.cardTraits({ id: "l", name: "Scry Land", types: "Land", text: "When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)" });
-  assert.ok(!scryLand.gives.top && !scryLand.wants.top, "cycle 73: a one-time scry 1 doesn't set up the top, and reminder text isn't a payoff");
-  assert.ok(!scryLand.wants.blink, "cycle 73: a land's enter trigger doesn't want blink");
+  assert.ok(!scryLand.gives.top && !scryLand.wants.top, "cycle 74: a one-time scry 1 doesn't set up the top, and reminder text isn't a payoff");
+  assert.ok(!scryLand.wants.blink, "cycle 74: a land's enter trigger doesn't want blink");
   const scry2 = CS.cardTraits({ id: "l2", name: "Scry Two", types: "Creature", text: "When this creature enters, scry 2." });
   assert.ok(scry2.gives.top && scry2.wants.blink, "a bigger scry still sets up the top; a creature's enter trigger still wants blink");
   const scryOften = CS.cardTraits({ id: "l3", name: "Scry Often", types: "Land", text: "When this land enters, scry 1.\n{1}, {T}: Scry 1." });
