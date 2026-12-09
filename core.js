@@ -1366,7 +1366,7 @@
     ["counters", /\bwith (a|one or more) counters? on (it|them)\b|\bif it had (one or more )?counters on it\b|\+1\/\+1 counters? would be put on\b|\bwhenever you put one or more (\+1\/\+1 )?counters\b|\bwhenever one or more (\+1\/\+1 )?counters are put on\b/],
     // cycle 69 (Nick, The Wise Mothman: Incubation Druid and counter doublers read as plain cards; tester run M7): a card
     // that grows what counters do (Doubling Season, Vorinclex, Winding Constrictor) or works better with one on it pays them off
-    ["counters", /\bcounters would be put on\b|\bwould put one or more counters\b|\bhas (a|an|one or more) (\+1\/\+1 )?counters? on (it|~)\b/],
+    ["counters", /\b(more|\+1\/\+1) counters would be put on\b|\bwould put one or more counters\b|\bhas (a|an|one or more) (\+1\/\+1 )?counters? on (it\b|~)/], // review: not -1/-1 counters (Vizier of Remedies)
     // life gain payoffs
     ["lifegain", /\bwhenever you gain life\b|\bif you gained life\b|\bgained life this turn\b|\bamount of life you gained\b|\bif you would gain life\b|\b(\d+|thirty|forty|fifty) or more life\b/],
     // graveyard payoffs
@@ -5182,7 +5182,7 @@
    */
   CS.cutOfferable = function (x, syn, fastCombo) {
     if (!x || x.land) return true; // lands have their own rules
-    if (x.roles.length || x.engine) return false; // a role card goes for a concrete reason (surplus, weak for its job)
+    if ((x.roles || []).length || x.engine) return false; // a role card goes for a concrete reason (surplus, weak for its job)
     if (x.planJob === "engine" || x.planJob === "win") return false; // cycle 69: the deck's engine (doublers: tester M7) and finishers
     if (x.planJob === "voltron" && x.tie >= 50) return false; // cycle 18: a finisher that ties in (Assault Formation for walls)
     var avg = syn && typeof syn.score === "number" ? syn.score : x.avgTie;
@@ -5462,7 +5462,9 @@
         return !CS.CUT_NOTE_RE.test(r);
       })[0];
       // cycle 69: a spell with no reason of its own and no like-for-like link passes the cut list's gate first
-      if (!why && !firm && !x.land && x.y && !CS.cutOfferable(y, null, false)) return;
+      // (review: not for a land pick; a deck short of lands still makes room with a spell, cycle 31)
+      if (!why && !firm && !x.land && x.y && !meLand && !CS.cutOfferable(y, null, false)) return;
+      if (!why && !firm && !x.land && meLand) why = "makes room for a land";
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
         typeof y.tie === "number" ? (y.tie < 40 ? "weak fit here" : "fits less than most here") : "one of the weaker cards"; // cycle 60; cycle 69: "weak" only when it is
       out.push({ name: x.name, id: x.id, why: why, pair: pair });
@@ -5552,9 +5554,10 @@
     (cands || [])
       .filter(function (c) {
         if (c.locked || c.engine || c.land) return false;
-        if (c.reasons && c.reasons.length) return true;
-        if ((c.roles || []).length || c.planJob === "win" || c.planJob === "voltron") return false;
-        return avg == null || c.tie < avg;
+        if ((c.reasons || []).some(function (r) {
+          return !CS.CUT_NOTE_RE.test(r);
+        })) return true;
+        return CS.cutOfferable(c, avg != null ? { score: avg } : null, false); // cycle 69: the shared gate
       })
       .sort(function (a, b) {
         return b.cut - a.cut;
