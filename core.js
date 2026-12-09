@@ -1364,6 +1364,9 @@
     // counters payoffs
     ["counters", /\bwith (a|one or more) \+1\/\+1 counters?\b|\bwith \+1\/\+1 counters on (it|them)\b|\bwhenever one or more \+1\/\+1 counters\b|\bproliferate\b|\bdouble the number of (each kind of )?counters?\b|\bfor each \+1\/\+1 counter\b|\bnumber of \+1\/\+1 counters\b/],
     ["counters", /\bwith (a|one or more) counters? on (it|them)\b|\bif it had (one or more )?counters on it\b|\+1\/\+1 counters? would be put on\b|\bwhenever you put one or more (\+1\/\+1 )?counters\b|\bwhenever one or more (\+1\/\+1 )?counters are put on\b/],
+    // cycle 69 (Nick, The Wise Mothman: Incubation Druid and counter doublers read as plain cards; tester run M7): a card
+    // that grows what counters do (Doubling Season, Vorinclex, Winding Constrictor) or works better with one on it pays them off
+    ["counters", /\b(more|\+1\/\+1) counters would be put on\b|\bwould put one or more counters\b|\bhas (a|an|one or more) (\+1\/\+1 )?counters? on (it\b|~)/], // review: not -1/-1 counters (Vizier of Remedies)
     // life gain payoffs
     ["lifegain", /\bwhenever you gain life\b|\bif you gained life\b|\bgained life this turn\b|\bamount of life you gained\b|\bif you would gain life\b|\b(\d+|thirty|forty|fifty) or more life\b/],
     // graveyard payoffs
@@ -4012,13 +4015,16 @@
     return (long ? CS.ROUTE_WORDS[k] || CS.PLAN_WORDS[k] : CS.PLAN_WORDS[k] || CS.ROUTE_WORDS[k]) || k;
   };
   CS.PLAN_WINS = ["aggro", "voltron", "drain", "combo", "big", "mill", "fights", "poison"]; // cycle 45: poison // cycle 43: fights (37)
-  CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon", "goad", "combats", "pump", "toughness", "exile", "legends"]; // cycle 45: legends; cycle 43: goad, combats (37), pump, toughness, exile
+  CS.PLAN_RUNS = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "enchantments", "lands", "graveyard", "blink", "lifegain", "kindred", "superfriends", "theft", "wheels", "stax", "pillowfort", "group-hug", "dungeon", "goad", "combats", "pump", "toughness", "exile", "legends", "milling"]; // cycle 45: legends; cycle 43: goad, combats (37), pump, toughness, exile; cycle 69: milling
   CS.PLAN_WORDS = {
     aggro: "attacking with the team", voltron: "commander damage", drain: "draining the table", combo: "a combo", big: "big creatures", mill: "milling", poison: "poison counters", legends: "legendary cards",
     "go-wide": "going wide", aristocrats: "sacrificing creatures", spells: "instants and sorceries", counters: "+1/+1 counters", artifacts: "artifacts",
     enchantments: "enchantments", lands: "lands and landfall", graveyard: "the graveyard", blink: "blink", lifegain: "life gain", kindred: "a creature type",
     superfriends: "planeswalkers", theft: "opponents' cards", wheels: "wheels", stax: "stax", pillowfort: "pillow fort", "group-hug": "group hug", dungeon: "dungeons",
     goad: "goad", combats: "extra combats", fights: "letting opponents attack each other", pump: "pumping your team", toughness: "high toughness", exile: "casting from exile", // cycle 43
+    // cycle 69 (Nick, The Wise Mothman: "Mill wasn't a choice for game plans. It's not really the win-con here"): milling
+    // was only offered as a way to win; a deck can run on it (Mothman grows its team off every milled card)
+    milling: "mill as fuel",
   };
   CS.PLAN_COMMON = ["go-wide", "aristocrats", "spells", "counters", "artifacts", "lands", "graveyard", "blink"]; // shown as chips; the rest in a list
 
@@ -4098,8 +4104,22 @@
     if (k === "big") return !!(c.gives.big || (/\bcreature\b/.test(types) && slim && typeof slim.cmc === "number" && slim.cmc >= 6));
     if (k === "combo") return !!(c.roles && c.roles.tutors);
     if (k === "fights") return routeHas(c, ROUTE_SIG.goad); // cycle 43
+    // cycle 69: milling as what the deck runs on (any library), not the win; no ROUTE_SIG entry, so the app's own read doesn't change
+    if (k === "milling") return !!(routeHas(c, ROUTE_SIG.mill) || /\bmills?\b|\bmilled\b|\brad counters?\b/.test(String(c.text || "").replace(/\([^)]*\)/g, "")));
     return false;
   }
+
+  /**
+   * Cycle 69: the "runs on" plans the commander's own text does or pays off, so the plan check always offers them as
+   * chips (The Wise Mothman: +1/+1 counters, the graveyard, mill as fuel), whatever the deck's read is.
+   */
+  CS.commanderPlans = function (profile) {
+    var cmd = profile && profile.commander;
+    if (!cmd) return [];
+    return CS.PLAN_RUNS.filter(function (k) {
+      return k !== "kindred" && servesPlan(k, cmd, null, null);
+    });
+  };
 
   function answerRoute(route, answer, cards, slims) {
     var cur = route && route.kind ? [route.kind].concat(route.also || []) : [];
@@ -4972,7 +4992,13 @@
       var reasons = [];
       // ---- how much the deck wants to keep it, 0-1
       var tie = fit / 100;
-      if (feeds || kin || payload) tie = Math.min(1, tie + 0.15); // part of the commander's own engine
+      // cycle 69 (Nick, The Wise Mothman: Squirming Emergence and The Ozolith dealt as "weak fit here"): the link runs
+      // both ways. A card that pays off what the commander makes (graveyard cards, +1/+1 counters) is its engine too;
+      // before, only a card that fed the commander counted, so a payoff read as a plain card
+      var uses = !!(cmd && !c.land && Object.keys(c.wants).some(function (l) {
+        return cmd.gives[l] && !(cmd.typeOnly && cmd.typeOnly[l]) && !CS.BROAD_LABELS[l] && !/^kw/.test(l);
+      }));
+      if (feeds || kin || payload || uses) tie = Math.min(1, tie + 0.15); // part of the commander's own engine
       if (planHit && planHit.match === 1) tie = Math.min(1, tie + 0.15); // cycle 34: serves a plan the player added
       // a role card does its job whatever the theme (taxonomy "staple damping"),
       // so a low tie-in counts for less
@@ -5123,7 +5149,8 @@
         surplus: surplus, // cycle 62: how far over its target its role is (0-1)
         surplusRole: surplusRole,
         staple: staple,
-        engine: !!(feeds || kin || payload), // feeds the commander, is its creature type, or a payload
+        engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
+        avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
         planJob: planJob,
         fast: !!(fastCombo && !c.land && cmc != null && cmc <= 3), // cycle 45: a cheap card in the fast-combo shape
         subtypes: c.subtypes,
@@ -5143,6 +5170,27 @@
    * A card needs a concrete reason, or a cut score of 0.55 or more.
    * Returns [{id, name, score (0-100), fit, reasons, roles, cmc, ...}].
    */
+  /** Labels too broad to tie a card to its commander on their own (cycle 69). */
+  CS.BROAD_LABELS = { etb: true, copyab: true, untapc: true, tap: true, targets: true, keywords: true, evasion: true, crspell: true, noncreature: true, legend: true, colorless: true, artifacts: true, enchantments: true, instant: true };
+
+  /**
+   * Cycle 69 (Nick, The Wise Mothman: The Ozolith, Devoted Druid, Incubation Druid, Scavenging Ooze and Squirming
+   * Emergence offered as "weak fit here"): may a card with no concrete reason to go be offered as a cut? The cut list
+   * (CS.cutSuggestions) has had this gate since cycles 18-44; the swaps (the Swap out row and the back-to-100 list)
+   * read the raw pool and skipped it, so a role card, an engine piece or a card at the deck's average fit could be
+   * offered there with a made-up reason. Both use this now. `x`: a CS.cutCandidates entry; `syn`: CS.deckSynergy.
+   */
+  CS.cutOfferable = function (x, syn, fastCombo) {
+    if (!x || x.land) return true; // lands have their own rules
+    if ((x.roles || []).length || x.engine) return false; // a role card goes for a concrete reason (surplus, weak for its job)
+    if (x.planJob === "engine" || x.planJob === "win") return false; // cycle 69: the deck's engine (doublers: tester M7) and finishers
+    if (x.planJob === "voltron" && x.tie >= 50) return false; // cycle 18: a finisher that ties in (Assault Formation for walls)
+    var avg = syn && typeof syn.score === "number" ? syn.score : x.avgTie;
+    if (typeof avg === "number" && x.tie >= avg) return false; // cycle 19 (Graduation Day): at or above the deck's average fit
+    if (x.fast || (fastCombo && x.cmc != null && x.cmc <= 3)) return false; // cycle 44: a cheap card in fast combo
+    return x.cut >= 0.55;
+  };
+
   CS.cutSuggestions = function (profile, syn, slims, opts) {
     var o = opts || {};
     var cands = CS.cutCandidates(profile, syn, slims, o);
@@ -5158,17 +5206,10 @@
         return !CS.CUT_NOTE_RE.test(r);
       });
       if (concrete) return true;
-      // no concrete reason: only a plain card (no role, not the commander's
-      // engine) that ties in less than the deck's average
-      if (x.roles.length || x.engine || x.land) return false;
-      if ((x.planJob === "win" || x.planJob === "voltron") && x.tie >= 50) return false; // cycle 18: a finisher that ties in (Assault Formation for walls)
-      if (x.planJob === "win") return false; // cycle 43: a finisher is cut only for a concrete reason
-      // cycle 19 (Graduation Day): a card at or above the deck's average tie-in stays, however few decks run it
-      if (syn && typeof syn.score === "number" && x.tie >= syn.score) return false;
-      // cycle 44 (tester run: Tainted Pact, Brain Freeze, Lim-Dul's Vault offered in a cEDH list): in a fast combo deck
-      // a cheap card is the deck's shape; it's cut only for a concrete reason
-      if (fastCombo && x.cmc != null && x.cmc <= 3) return false;
-      return x.cut >= 0.55;
+      // no concrete reason: only a plain card (no role, not the commander's engine) that ties in less than the
+      // deck's average (cycle 69: the gate is CS.cutOfferable, shared with the swaps)
+      if (x.land) return false;
+      return CS.cutOfferable(x, syn, fastCombo);
     });
     out.forEach(function (x) {
       x.score = Math.round(Math.min(1, x.cut) * 100);
@@ -5420,8 +5461,12 @@
       var firm = x.reasons.filter(function (r) {
         return !CS.CUT_NOTE_RE.test(r);
       })[0];
+      // cycle 69: a spell with no reason of its own and no like-for-like link passes the cut list's gate first
+      // (review: not for a land pick; a deck short of lands still makes room with a spell, cycle 31)
+      if (!why && !firm && !x.land && x.y && !meLand && !CS.cutOfferable(y, null, false)) return;
+      if (!why && !firm && !x.land && meLand) why = "makes room for a land";
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
-        typeof y.tie === "number" ? "weak fit here" : "one of the weaker cards"; // cycle 60
+        typeof y.tie === "number" ? (y.tie < 40 ? "weak fit here" : "fits less than most here") : "one of the weaker cards"; // cycle 60; cycle 69: "weak" only when it is
       out.push({ name: x.name, id: x.id, why: why, pair: pair });
     });
     out.sort(function (a, b) {
@@ -5509,9 +5554,10 @@
     (cands || [])
       .filter(function (c) {
         if (c.locked || c.engine || c.land) return false;
-        if (c.reasons && c.reasons.length) return true;
-        if ((c.roles || []).length || c.planJob === "win" || c.planJob === "voltron") return false;
-        return avg == null || c.tie < avg;
+        if ((c.reasons || []).some(function (r) {
+          return !CS.CUT_NOTE_RE.test(r);
+        })) return true;
+        return CS.cutOfferable(c, avg != null ? { score: avg } : null, false); // cycle 69: the shared gate
       })
       .sort(function (a, b) {
         return b.cut - a.cut;
