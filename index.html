@@ -3259,7 +3259,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=74"></script>
+    <script src="core.js?v=75"></script>
     <script>
       (function () {
         "use strict";
@@ -3398,6 +3398,46 @@
             renderDeckFit();
           })
           .catch(function () {});
+        // Cycle 75: Best for your deck learns from real decklists. The blend's weights load once per visit and each
+        // commander's table when its deck opens (CS.TABLE_BASE says where the tables live). Without either, today's
+        // order stands.
+        var blendModel = null;
+        fetch(CS.BLEND_URL + "?v=75", { headers: { Accept: "application/json" } })
+          .then(function (res) {
+            if (!res.ok) throw new Error("the site answered " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (data && data.v === 1 && Array.isArray(data.feats) && Array.isArray(data.layers)) blendModel = data;
+          })
+          .catch(function () {});
+        var tableCache = {}; // URL -> promise of the commander's table (or null); each fetched at most once per visit
+        /** Loads the commander's table. Never rejects; gives up waiting after 2.5 s (a late table joins the next re-rank). */
+        function loadTable(slug, token) {
+          var url = CS.tableUrl(slug);
+          if (!url) return Promise.resolve(null);
+          if (!tableCache[url])
+            tableCache[url] = fetch(url, { headers: { Accept: "application/json" } })
+              .then(function (res) {
+                return res.ok ? res.json() : null;
+              })
+              .then(function (j) {
+                return CS.tableRead(j);
+              })
+              .catch(function () {
+                return null;
+              });
+          var got = tableCache[url].then(function (tab) {
+            if (token === S.token && tab) S.table = tab;
+            return null;
+          });
+          return Promise.race([
+            got,
+            new Promise(function (done) {
+              setTimeout(done, 2500);
+            }),
+          ]);
+        }
         var edhrecCache = {}; // URL -> EDHREC page (or null if it failed); each page fetched at most once per visit
         var preloaded = [];
 
@@ -4249,6 +4289,8 @@
           fillDeckReport();
           if (S.resumed && !S.carried && !keepDeck) $("deckReport").open = true; // cycle 43
           S.edhrecMap = {};
+          S.table = null; // cycle 75
+          S.tableP = null;
           S.pageInfo = null; // cycle 47
           S.roleTargets = null; // cycle 44: from the commander's EDHREC page, once its cards are known
           S.edhrecNote = "";
@@ -4311,6 +4353,7 @@
               if (!piles.length)
                 throw new Error("no recommendations on the page");
               S.edhrecMap = CS.edhrecById(page);
+              S.tableP = loadTable(found.slug, token); // cycle 75
               S.pageInfo = { land: page.land, nonbasic: page.nonbasic, curve: page.panels && page.panels.mana_curve }; // cycle 47
               // cycle 29: no Budget pile (Nick proxies). Good in any deck
               // may have loaded first: take out cards this page has.
@@ -4360,7 +4403,10 @@
           edhrecP.then(function () {
             if (token === S.token) loadCombos(cmd, token);
           });
-          Promise.all([namesP, edhrecP]).then(
+          var tableP = edhrecP.then(function () {
+            return token === S.token ? S.tableP : null; // cycle 75
+          });
+          Promise.all([namesP, edhrecP, tableP]).then(
             function () {
               if (token !== S.token) return;
               S.detailsLoading = false;
@@ -6348,15 +6394,44 @@
               return;
             var f = fitFor(id);
             var e = S.edhrecMap[id];
+            var today = CS.recScore(f.tieIn, e && e.onEdhrec ? e : null, info, f.strength, f.plan);
             list.push({
               rec: recs[id],
               fit: f.score,
-              score: CS.recScore(f.tieIn, e && e.onEdhrec ? e : null, info, f.strength, f.plan),
+              score: today,
+              today: today,
+              item: CS.blendItem(info, e && e.onEdhrec ? e : null, f.tieIn, f.strength, f.plan, today),
             });
           });
+          // cycle 75: with the commander's table and the blend, the order learns from decks like this one; lands keep
+          // today's places, and without either file today's order stands
+          var bs = null;
+          if (blendModel && S.table && list.length) {
+            try {
+              bs = CS.blendScores(
+                list.map(function (x) {
+                  return x.item;
+                }),
+                blendModel,
+                S.table,
+                slimsNow()
+                  .map(function (s) {
+                    return s.name;
+                  })
+                  .concat(teamNames()),
+              );
+            } catch (err) {
+              bs = null;
+            }
+          }
+          if (bs)
+            list.forEach(function (x, i) {
+              x.score = bs[i];
+            });
           list.sort(function (a, b) {
             return (
               b.score - a.score ||
+              b.today - a.today ||
               b.fit - a.fit ||
               (a.rec.name < b.rec.name ? -1 : 1)
             );

@@ -5333,6 +5333,69 @@ test("cycle 69: mill as fuel is a plan a deck can run on, and the commander's ow
   assert.deepEqual(CS.commanderPlans(null), []);
 });
 
+test("cycle 75: a commander's table reads, and a deck's cards pull other cards in", () => {
+  assert.equal(CS.tableKey("Fire // Ice"), "fire");
+  assert.equal(CS.tableKey("Lim-Dul's Vault"), "lim dul s vault");
+  assert.equal(CS.tableUrl("atraxa-praetors-voice"), CS.TABLE_BASE + "atraxa-praetors-voice.json");
+  assert.equal(CS.tableUrl(""), null);
+  // three cards; above the diagonal: (0,1) = 5, (0,2) = 0, (1,2) = -3
+  const file = { v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Fire // Ice"], sh: [900, 600, 40], a: { "Opt": 20 }, s: 0.1, d: [9999, 5000, 2500], t: "Da<" };
+  const tab = CS.tableRead(file);
+  assert.ok(tab);
+  assert.equal(tab.V, 3);
+  assert.deepEqual(Array.from(tab.q), [0, 5, 0, 5, 0, -3, 0, -3, 0]);
+  assert.equal(tab.share["arcane signet"], 0.6);
+  assert.equal(tab.share.opt, 0.02);
+  assert.equal(tab.idx.fire, 2);
+  // a run of zeros may cross rows; "b" is two zeros
+  assert.deepEqual(Array.from(CS.tableRead(Object.assign({}, file, { t: "b<" })).q), [0, 0, 0, 0, 0, -3, 0, -3, 0]);
+  assert.deepEqual(Array.from(CS.tableRead(Object.assign({}, file, { t: "c" })).q), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  // not a table: wrong version, too short, too long, a bad scale
+  assert.equal(CS.tableRead(null), null);
+  assert.equal(CS.tableRead(Object.assign({}, file, { v: 1 })), null);
+  assert.equal(CS.tableRead(Object.assign({}, file, { t: "D" })), null);
+  assert.equal(CS.tableRead(Object.assign({}, file, { t: "Da<D" })), null);
+  assert.equal(CS.tableRead(Object.assign({}, file, { t: "d" })), null);
+  assert.equal(CS.tableRead(Object.assign({}, file, { d: [1, 0, 1] })), null);
+  assert.equal(CS.tableRead(Object.assign({}, file, { s: 0 })), null);
+  // the deck holds Sol Ring and Fire (twice, and a card the table doesn't know)
+  const ts = CS.tableScores(tab, ["Sol Ring", "Fire // Ice", "fire", "Island"]);
+  assert.equal(ts.kept, 2);
+  assert.equal(ts.e[0], 0);
+  assert.ok(Math.abs(ts.e[1] - ((5 * 9999 - 3 * 2500) * 0.1) / 5000) < 1e-12);
+  assert.equal(ts.e[2], 0);
+  assert.equal(CS.tableScores(tab, []).kept, 0);
+});
+
+test("cycle 75: the blend orders the pile; lands keep today's places and a new card takes the better place", () => {
+  const tab = CS.tableRead({ v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Fire // Ice"], sh: [900, 600, 40], a: {}, s: 0.1, d: [9999, 5000, 2500], t: "Da<" });
+  // a one-step "net": ten times the table's pull
+  const model = { feats: ["t_e", "rec"], cand: ["rec", "t_e"], topk: 150, mu: [0, 0], sd: [1, 1], layers: [{ w: [[10, 0]], b: [0] }] };
+  const it = (name, rec, more) => Object.assign({ name, rec, on: 1, inc: rec, syn: 0, fit: 50, str: 50, plan: 0, pop: 0.5, isNew: false, land: false }, more || {});
+  const order = (items, sc) => items.map((x, i) => i).sort((a, b) => sc[b] - sc[a] || items[b].rec - items[a].rec).map((i) => items[i].name);
+  const deck = ["Sol Ring", "Fire // Ice"];
+  const items = [it("Aaa", 0.9), it("Command Tower", 0.5, { land: true }), it("Arcane Signet", 0.1)];
+  // today: Aaa, Command Tower, Arcane Signet. The blend lifts Arcane Signet; the land stays second.
+  assert.deepEqual(order(items, CS.blendScores(items, model, tab, deck)), ["Arcane Signet", "Command Tower", "Aaa"]);
+  // no model or no table: null, and the page keeps today's order
+  assert.equal(CS.blendScores(items, null, tab, deck), null);
+  assert.equal(CS.blendScores(items, model, null, deck), null);
+  assert.equal(CS.blendScores([], model, tab, deck), null);
+  // a new card the table has never seen: it sinks on the blend alone, keeps today's place under "best"
+  const withNew = [it("Newcomer", 0.95, { isNew: true }), it("Aaa", 0.9), it("Arcane Signet", 0.1), it("Bbb", 0.05)];
+  assert.deepEqual(order(withNew, CS.blendScores(withNew, model, tab, deck)), ["Arcane Signet", "Newcomer", "Aaa", "Bbb"]);
+  const best = Object.assign({}, model, { newRule: "best" });
+  assert.deepEqual(order(withNew, CS.blendScores(withNew, best, tab, deck)), ["Newcomer", "Arcane Signet", "Aaa", "Bbb"]);
+  // ... and takes the blend's place when that is the better one
+  const lifted = [it("Aaa", 0.9), it("Bbb", 0.8), it("Arcane Signet", 0.1, { isNew: true })];
+  assert.deepEqual(order(lifted, CS.blendScores(lifted, best, tab, deck)), ["Arcane Signet", "Aaa", "Bbb"]);
+  // cards outside the candidates keep today's order below them
+  const many = [];
+  for (let i = 0; i < 6; i++) many.push(it("Card " + i, 0.9 - i * 0.1));
+  const small = Object.assign({}, model, { cand: ["rec"], topk: 2, layers: [{ w: [[0, -1]], b: [0] }] });
+  assert.deepEqual(order(many, CS.blendScores(many, small, tab, deck)), ["Card 1", "Card 0", "Card 2", "Card 3", "Card 4", "Card 5"]);
+});
+
 // ---------------------------------------------------------------- cycle 70: an interaction job is a job
 // Nick: "Scavenging Ooze is there to remove things from your opponents graveyard if needed"; Roil Elemental was a cut
 // idea in Zimone though the axis data says it answers creatures. The cut model only knew the six text roles.

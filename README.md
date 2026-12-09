@@ -18,6 +18,8 @@ Recommendations come from EDHREC's page for your commander, sorted into piles (b
 
 The first pile, **Best for your deck**, ranks every card the page knows about at once: how often decks with your commander run it (EDHREC), how much more they run it than other decks do (synergy), how strong the card is (below), and a little of how it ties into your deck. That order was picked by testing: take a card out of a well-liked deck and see where each method ranks it. Across 57 such decks, this order put about 3.6 of every 10 missing cards in the first 20 swipes before strength was added, and 42% of them in the first 20 after (from 40%); Fit alone found about 1.4, and EDHREC's short "best cards" list about 1.8.
 
+Since cycle 75 that order also learns from **decks like yours**. For each commander with at least 50 public decks, a small data file says which cards tend to be run together in that commander's decks. The page adds up, over the cards already in your list, how strongly they go with each candidate, and a small model blends that with the terms above. So two lists for the same commander get different picks: a tokens build is shown what tokens builds run. Lands keep the places the older order gives them, a card printed after the data was gathered takes the better of its old place and its new one, and a commander with no file keeps the older order. Tested on 204 decks made after the data was gathered and never used for tuning: 43% of the cards taken out of a deck came back in the first 20 swipes, up from 35% (62% from 49% when the missing card is one EDHREC's page lists). The files hold derived numbers only, no deck lists; they live in [commander-swipe-data](https://github.com/icoNick42/commander-swipe-data), and the page fetches one per deck.
+
 From Scryfall, searched in your commander's colors:
 
 - **Good in any deck:** strong cards in your colors that your commander's EDHREC page doesn't list (the page's own cards are in the piles above). It starts from the most played cards in Commander and puts the strongest first (how widely played, and how good at its job). A card whose job needs colors or land types your deck can't have (another color's Medallion, a fetch land for other basic types) is left out of this pile and the role piles. It loads more as you swipe.
@@ -88,6 +90,7 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 ## Credits
 
 - Card recommendations: [EDHREC](https://edhrec.com/) (unofficial data feed; the page fetches one commander page per visit).
+- Decks like yours: the per-commander files are worked out from the public deck snapshot [bingbong-sempai/edh-decks-250810](https://huggingface.co/datasets/bingbong-sempai/edh-decks-250810) on Hugging Face (EDHREC's Commander decks, August 2025), with the EASE item-to-item model (Harald Steck, 2019). Only derived numbers are published.
 - Card data and images: [Scryfall](https://scryfall.com/). Card images are shown whole, with the artist and copyright line.
 - Card tags: [Scryfall Tagger](https://tagger.scryfall.com/), the community's card-function tags, from Scryfall's bulk data.
 - Combos and their bracket tags: [Commander Spellbook](https://commanderspellbook.com/). Each combo links to its page there for the full steps.

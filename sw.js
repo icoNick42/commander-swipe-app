@@ -16,6 +16,7 @@ var SHELL = [
   "manifest.webmanifest",
   "data/card_tags.json",
   "data/axes.json",
+  "data/blend.json",
   "fonts/nunito-sans.woff2",
   "fonts/fraunces-600.woff2",
   "icons/icon.svg",
@@ -61,6 +62,9 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Scryfall, EDHREC and the rest: not ours to keep
+  // cycle 75: the per-commander tables live in another repo on this address; they pass straight through (never
+  // saved here), so a missing one is a plain 404 and the page keeps today's order
+  if (url.pathname.indexOf(new URL(self.registration.scope).pathname) !== 0) return;
   e.respondWith(
     fetch(req)
       .then(function (res) {

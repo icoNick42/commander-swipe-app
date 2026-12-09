@@ -8159,6 +8159,274 @@
     return store.remove(CS.recentKey(deckId));
   };
 
+  // ---------------------------------------------------------------- decks like yours (cycle 75, labs 68-69)
+
+  /**
+   * Cycle 75: Best for your deck learns from real decklists. For each commander a small derived file (a "table")
+   * holds its most-played cards and, for every pair of them, how much having one pulls the other in (EASE, Steck
+   * 2019, fitted offline on a published snapshot of EDHREC's decks; no deck lists ship, only these weights and
+   * play shares). A card's pull is the sum over the cards already in the deck. A small net blends the pull with
+   * today's terms. Lands keep the places today's order gives them, and a new card takes the better of today's
+   * place and the blend's. With no table for a commander, today's order stands.
+   * CS.TABLE_BASE is the one place that says where the files live.
+   */
+  CS.TABLE_BASE = "https://iconick42.github.io/commander-swipe-data/t/";
+  CS.BLEND_URL = "data/blend.json";
+  CS.NEW_CARD_FROM = "2025-07-01"; // cards first printed on or after this day are newer than the snapshot
+  CS.tableKey = function (name) {
+    return String(name == null ? "" : name)
+      .split(" // ")[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  };
+  CS.tableUrl = function (slug) {
+    return slug ? CS.TABLE_BASE + slug + ".json" : null;
+  };
+  /**
+   * Reads a table file's JSON. Null when it isn't one (the page then keeps today's order). The weights are half of
+   * a symmetric table as text, row by row above the diagonal: a letter a-z is a run of 1-26 zeros, any other
+   * character is one whole number, its code minus 63. weight[j][i] = r[j][i] * s * d[j] / d[i].
+   */
+  CS.tableRead = function (j) {
+    if (!j || j.v !== 2 || !Array.isArray(j.cards) || !Array.isArray(j.sh) || !Array.isArray(j.d) || typeof j.t !== "string") return null;
+    var V = j.cards.length;
+    if (V < 2 || j.sh.length !== V || j.d.length !== V || !(j.s > 0)) return null;
+    var q = new Int8Array(V * V),
+      t = j.t,
+      r = 0,
+      c = 1,
+      left = (V * (V - 1)) / 2;
+    for (var p = 0; p < t.length; p++) {
+      var code = t.charCodeAt(p),
+        run = code >= 97 ? code - 96 : 1,
+        val = code >= 97 ? 0 : code - 63;
+      if (code > 122 || val < -127 || val > 127 || run > left) return null;
+      left -= run;
+      if (val) {
+        q[r * V + c] = val;
+        q[c * V + r] = val;
+      }
+      c += run;
+      while (c >= V && r < V - 1) {
+        r++;
+        c = c - V + r + 1;
+      }
+    }
+    if (left !== 0) return null;
+    var d = new Float64Array(V);
+    for (var x = 0; x < V; x++) {
+      d[x] = +j.d[x];
+      if (!(d[x] > 0)) return null;
+    }
+    var idx = {},
+      share = {};
+    Object.keys(j.a || {}).forEach(function (nm) {
+      share[CS.tableKey(nm)] = j.a[nm] / 1000;
+    });
+    for (var i = 0; i < V; i++) {
+      var k = CS.tableKey(j.cards[i]);
+      if (idx[k] == null) idx[k] = i;
+      share[k] = j.sh[i] / 1000;
+    }
+    return { n: j.n || 0, V: V, cards: j.cards, idx: idx, share: share, q: q, d: d, s: j.s };
+  };
+  /**
+   * The pull of every table card from the deck as it stands. `deckNames`: every card in the deck, commanders and
+   * lands included. Returns { e: pull per table card, kept: how many deck cards the table knows }.
+   */
+  CS.tableScores = function (tab, deckNames) {
+    var V = tab.V,
+      seen = {},
+      rows = [];
+    (deckNames || []).forEach(function (nm) {
+      var j = tab.idx[CS.tableKey(nm)];
+      if (j != null && !seen[j]) {
+        seen[j] = true;
+        rows.push(j);
+      }
+    });
+    var sum = new Float64Array(V);
+    for (var r = 0; r < rows.length; r++) {
+      var o = rows[r] * V,
+        dj = tab.d[rows[r]];
+      for (var i = 0; i < V; i++) sum[i] += tab.q[o + i] * dj;
+    }
+    for (var x = 0; x < V; x++) sum[x] *= tab.s / tab.d[x];
+    return { e: sum, kept: rows.length };
+  };
+  /** One card's blend inputs by name. `it`: { name, rec, on, inc, syn, fit, str, plan, pop, isNew }; `tv`: its table values. */
+  function blendValue(name, it, tv) {
+    var on = it.on ? 1 : 0;
+    var f = Math.max(0, Math.min(100, it.fit || 0)) / 100;
+    var st = Math.max(0, Math.min(100, it.str || 0)) / 100;
+    switch (name) {
+      case "rec":
+        return it.rec || 0;
+      case "inc":
+        return on ? it.inc || 0 : 0;
+      case "inc2":
+        return on ? (it.inc || 0) * (it.inc || 0) : 0;
+      case "syn":
+        return on ? it.syn || 0 : 0;
+      case "fit":
+        return f;
+      case "str":
+        return st;
+      case "plan":
+        return it.plan === 1 || it.plan === -1 ? it.plan : 0;
+      case "offpage":
+        return on ? 0 : 1;
+      case "pop":
+        return it.pop || 0;
+      case "offfit":
+        return on ? 0 : f;
+      case "offstr":
+        return on ? 0 : st;
+      case "offpop":
+        return on ? 0 : it.pop || 0;
+      case "new":
+        return it.isNew ? 1 : 0;
+      case "newfit":
+        return it.isNew ? f : 0;
+      case "t_e":
+        return tv.e;
+      case "t_in":
+        return tv.inT;
+      case "t_kept":
+        return tv.kept;
+      case "t_sh":
+        return tv.sh;
+    }
+    return 0;
+  }
+  /** A land for the blend: a land on its front face and nothing else (an artifact land or a land creature is a spell here). */
+  CS.blendLand = function (slim) {
+    var t = String((slim && (slim.frontType || slim.typeLine)) || "").split("//")[0];
+    return /\bLand\b/.test(t) && !/Creature|Artifact|Enchantment|Instant|Sorcery|Planeswalker|Battle/.test(t);
+  };
+  /**
+   * One pool card as CS.blendScores takes it. `rec`: its EDHREC numbers when the commander's page lists it, else
+   * null; `fit` (tie-in), `strength`, `plan` as CS.recScore takes them; `today`: its CS.recScore.
+   */
+  CS.blendItem = function (slim, rec, fit, strength, plan, today) {
+    var on = !!(rec && rec.onEdhrec);
+    return {
+      name: slim.name,
+      rec: today,
+      on: on,
+      inc: on ? rec.inclusion || 0 : 0,
+      syn: on ? rec.synergy || 0 : 0,
+      fit: typeof fit === "number" ? fit : 0,
+      str: typeof strength === "number" ? strength : CS.strength(slim).score,
+      plan: plan,
+      pop: CS.popularity(slim),
+      isNew: !!(slim.released && slim.released >= CS.NEW_CARD_FROM),
+      land: CS.blendLand(slim),
+    };
+  };
+  function blendNet(model, x) {
+    var h = x.map(function (v, k) {
+      return (v - model.mu[k]) / model.sd[k];
+    });
+    for (var l = 0; l < model.layers.length; l++) {
+      var W = model.layers[l].w,
+        b = model.layers[l].b,
+        o = new Array(W.length);
+      for (var r = 0; r < W.length; r++) {
+        var s = b[r],
+          w = W[r];
+        for (var k = 0; k < w.length; k++) s += w[k] * h[k];
+        o[r] = l < model.layers.length - 1 && s < 0 ? 0 : s;
+      }
+      h = o;
+    }
+    return h[0];
+  }
+  /**
+   * Scores for Best for your deck from the blend. `items`: one per pool card, { name, rec (today's CS.recScore),
+   * on, inc, syn, fit (tie-in 0-100), str (0-100), plan, pop, isNew, land }. `tab` from CS.tableRead, `deckNames`
+   * the deck as it stands. Returns one score per item (higher first; ties go by today's score, then name), or null
+   * when the model or the table is missing.
+   */
+  CS.blendScores = function (items, model, tab, deckNames) {
+    if (!model || !tab || !Array.isArray(model.feats) || !Array.isArray(model.layers) || !items || !items.length) return null;
+    var n = items.length;
+    var ts = CS.tableScores(tab, deckNames);
+    var tvs = items.map(function (it) {
+      var k = CS.tableKey(it.name),
+        j = tab.idx[k];
+      return { e: j == null ? 0 : ts.e[j], inT: j == null ? 0 : 1, kept: ts.kept / 100, sh: tab.share[k] || 0 };
+    });
+    var byRec = function (a, b) {
+      return (items[b].rec || 0) - (items[a].rec || 0) || (items[a].name < items[b].name ? -1 : items[a].name > items[b].name ? 1 : 0);
+    };
+    var all = items.map(function (x, i) {
+      return i;
+    });
+    // candidates: the top cards by each of a few strong columns; the rest keep today's order below them
+    var cand = new Array(n);
+    var K = Math.min(model.topk || 150, n - 1);
+    (model.cand || ["rec"]).forEach(function (cn) {
+      var v = items.map(function (it, i) {
+        return blendValue(cn, it, tvs[i]);
+      });
+      all
+        .slice()
+        .sort(function (a, b) {
+          return v[b] - v[a] || byRec(a, b);
+        })
+        .slice(0, K)
+        .forEach(function (i) {
+          cand[i] = true;
+        });
+    });
+    var out = new Float64Array(n);
+    for (var i = 0; i < n; i++) {
+      if (cand[i] && !items[i].land) {
+        var x = model.feats.map(function (fn) {
+          return blendValue(fn, items[i], tvs[i]);
+        });
+        out[i] = Math.max(-1e4, Math.min(1e4, blendNet(model, x)));
+      } else out[i] = -1e6 + (items[i].rec || 0);
+    }
+    // lands keep today's places; a new card takes the better of today's place and the blend's
+    var ref = all.slice().sort(byRec);
+    var pos = new Array(n);
+    ref.forEach(function (i, p) {
+      pos[i] = p;
+    });
+    var held = ref.filter(function (i) {
+      return items[i].land || (model.newRule && items[i].isNew);
+    });
+    if (held.length && held.length < n) {
+      var isHeld = {};
+      held.forEach(function (i) {
+        isHeld[i] = true;
+      });
+      var nl = [];
+      for (var q = 0; q < n; q++) if (!isHeld[q]) nl.push(out[q]);
+      nl.sort(function (a, b) {
+        return b - a;
+      });
+      held.forEach(function (i, j) {
+        var k = pos[i] - j;
+        if (!items[i].land && model.newRule === "best") {
+          var lo = 0,
+            hi = nl.length;
+          while (lo < hi) {
+            var mid = (lo + hi) >> 1;
+            if (nl[mid] > out[i]) lo = mid + 1;
+            else hi = mid;
+          }
+          if (lo < k) k = lo;
+        }
+        out[i] = k <= 0 ? nl[0] + 1 + (held.length - j) * 1e-9 : k >= nl.length ? nl[nl.length - 1] - 1 - j * 1e-9 : (nl[k - 1] + nl[k]) / 2;
+      });
+    }
+    return out;
+  };
+
   // ---------------------------------------------------------------- export
 
   if (typeof module !== "undefined" && module.exports) module.exports = CS;
