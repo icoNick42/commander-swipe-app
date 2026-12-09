@@ -1366,6 +1366,9 @@
     ["counters", /\bwith (a|one or more) counters? on (it|them)\b|\bif it had (one or more )?counters on it\b|\+1\/\+1 counters? would be put on\b|\bwhenever you put one or more (\+1\/\+1 )?counters\b|\bwhenever one or more (\+1\/\+1 )?counters are put on\b/],
     // cycle 69 (Nick, The Wise Mothman: Incubation Druid and counter doublers read as plain cards; tester run M7): a card
     // that grows what counters do (Doubling Season, Vorinclex, Winding Constrictor) or works better with one on it pays them off
+    // cycle 70 (the sweep: Devoted Druid, River Kelpie): +1/+1 counters cancel -1/-1 counters, so a creature that pays
+    // with -1/-1 counters on itself or has persist gets more out of every +1/+1 counter
+    ["counters", /\bpersist\b|\bput a -1\/-1 counter on ~:/],
     ["counters", /\b(more|\+1\/\+1) counters would be put on\b|\bwould put one or more counters\b|\bhas (a|an|one or more) (\+1\/\+1 )?counters? on (it\b|~)/], // review: not -1/-1 counters (Vizier of Remedies)
     // life gain payoffs
     ["lifegain", /\bwhenever you gain life\b|\bif you gained life\b|\bgained life this turn\b|\bamount of life you gained\b|\bif you would gain life\b|\b(\d+|thirty|forty|fifty) or more life\b/],
@@ -1381,7 +1384,7 @@
     ["dungeon", /\broom abilit(y|ies)\b|\bcompleted? (a|that) dungeon\b|\bdungeons? you own\b/],
     ["oppdraw", /\bwhenever (an opponent|a player) draws\b/],
     // cycle 25: payoffs for opponents' milled cards and full graveyards
-    ["oppmill", /\bwhenever (a player|an opponent|one or more opponents) mills?\b|\bcards? (are|is) milled\b|\b(if|whenever) an opponent would mill\b|\bcards? in (target|each|an|that) (opponent's|player's) graveyard\b|\bcards? in (your )?opponents' graveyards\b|\bwhenever (a|one or more) (creature )?cards? (is|are) put into an opponent's graveyard from (their|anywhere|a) library\b|\bno cards in (their|his or her) library\b/],
+    ["oppmill", /\bwhenever (a player|an opponent|one or more opponents) mills?\b|\bcards? (are|is) milled\b|\b(if|whenever) an opponent would mill\b|\bcards? in (target|each|an|that) (opponent's|player's) graveyard\b|\bcards? in (your )?opponents' graveyards\b|\bwhenever (a|one or more) (creature )?cards? (is|are) put into an opponent's graveyard from (anywhere|(their|a) library)\b|\bno cards in (their|his or her) library\b/],
     ["drawing", /\bwhenever you draw (a|your second|one or more) cards?\b/],
     ["oppsac", /\bwhenever (an opponent|a player|one or more opponents) (sacrifices|discards)\b/],
     ["burn", /\bnoncombat damage\b|\bif a source you control would deal damage\b|\bwould deal damage to an opponent\b|\bwhenever an opponent is dealt damage\b|\bwhenever (a|another) (red )?source you control deals damage\b/],
@@ -4893,6 +4896,26 @@
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
   CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Rare with this commander|^Only in \d+% of this commander/; // cycle 51 wording
+  // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
+  CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
+  /**
+   * Cycle 70 (Nick: "Scavenging Ooze is there to remove things from your opponents graveyard if needed"; Roil Elemental
+   * a cut idea in Zimone while it steals a creature each land drop): a card's interaction job, for the cut model. Before,
+   * "has a job" meant only the six text roles (ramp, draw, removal, wipes, tutors, protection), while the axis reader
+   * (data/axes.json, cycles 53-56: the meter and Fit's need match) already knew Roil Elemental answers creatures. The
+   * cut side now reads it too, plus graveyard hate, which neither reader had. Returns "answers", "protection",
+   * "recursion", "graveyard hate" or null. `c`: card traits; `route`: CS.deckRoute's result.
+   */
+  CS.cardJob = function (c, route) {
+    if (!c || c.land) return null;
+    var rows = CS.interactionRows(CS.cardAxes(c.name), route);
+    if (rows.answers) return "answers";
+    if (rows.protection) return "protection";
+    if (rows.recursion) return "recursion";
+    if (CS.GY_HATE_RE.test(String(c.text || "").replace(/\([^)]*\)/g, ""))) return "graveyard hate";
+    return null;
+  };
+
   CS.cutCandidates = function (profile, syn, slims, opts) {
     var W = CS.CUT_WEIGHTS;
     var o = opts || {};
@@ -4907,6 +4930,16 @@
     (slims || []).forEach(function (s) {
       if (s) byId[s.id] = s;
     });
+    // cycle 70: the deck's answers as the meter counts them (cuts out, commanders not counted), when the page passes the target
+    var cmdIds = {};
+    (profile.cards || []).forEach(function (c) {
+      if (c.commander) cmdIds[c.id] = true;
+    });
+    var axHave = o.axisTargets ? CS.interactionCounts((slims || []).filter(function (s) {
+      return s && !cutKeys[CS.nameKey(s.name)];
+    }), profile.route, function (s) {
+      return !!cmdIds[s.id];
+    }) : null;
     // cycle 45 (tester run, Kaalia: cutting the 5 "more card draw" cards still said 11): the deck without its cuts
     // cycle 61: profile.liveRoles is the deck as it stands (cuts out, picks in) already
     var roleCount = {};
@@ -4971,6 +5004,19 @@
       var str = CS.strength(slim, c).score;
       var inc = edh ? (edh[key] && typeof edh[key].inclusion === "number" ? edh[key].inclusion : 0) : null;
       var roles = Object.keys(c.roles);
+      var job = roles.length ? null : CS.cardJob(c, profile.route); // cycle 70: only where no role speaks for the card
+      // cycle 70 (the PC's labeled cut test: a job alone hid off-plan recursion and answers cards planted from other
+      // decks, Creeping Renaissance, Knowledge Pool, Protection Magic): the job keeps a card when the card is also part
+      // of what the deck does (it serves one of the deck's plans); an off-plan job card is a flex slot like any other
+      var routeKs = profile.route && profile.route.kind ? [profile.route.kind].concat(profile.route.also || []) : [];
+      var routeTop = profile.route ? profile.route.topTypes || profile.route.topType || null : null;
+      var onRoute = !c.land && routeKs.some(function (k) {
+        return servesPlan(k, c, slim, routeTop);
+      });
+      // Graveyard hate is kept either way: it is there for opponents' decks, not this one's plan (Nick, on Scavenging Ooze).
+      // Measured on the PC, Dec 9 (73 labeled decks): a job that always keeps cost 14 off-plan and 6 weak-role plants
+      // in the top 10; this form loses none and keeps all 11 ledger rows.
+      var jobKeeps = !!job && (onRoute || job === "graveyard hate");
       var cmc = typeof slim.cmc === "number" ? slim.cmc : null;
       var payload = CS.isCheatPayload(c, profile);
       // cycle 44 (tester run: Viscera Seer and the Altars offered as cuts in Muldrotha): for a commander that plays
@@ -4999,10 +5045,17 @@
         return cmd.gives[l] && !(cmd.typeOnly && cmd.typeOnly[l]) && !CS.BROAD_LABELS[l] && !/^kw/.test(l);
       }));
       if (feeds || kin || payload || uses) tie = Math.min(1, tie + 0.15); // part of the commander's own engine
+      // cycle 70: a link to the commander through something specific (not just a shared card type)
+      var TYPE_LINK = { spells: true, bigspell: true, xspells: true };
+      var ownLink = !!(cmd && !c.land && Object.keys(c.gives).concat(Object.keys(c.wants)).some(function (l) {
+        if (CS.BROAD_LABELS[l] || TYPE_LINK[l] || /^nc\d/.test(l)) return false;
+        // (a keyword counts when the commander asks for it, not when it only has it: Aveline wants deathtouch creatures)
+        return (c.gives[l] && cmd.wants[l] && !(c.typeOnly && c.typeOnly[l])) || (c.wants[l] && cmd.gives[l] && !/^kw/.test(l) && !(cmd.typeOnly && cmd.typeOnly[l]));
+      }));
       if (planHit && planHit.match === 1) tie = Math.min(1, tie + 0.15); // cycle 34: serves a plan the player added
       // a role card does its job whatever the theme (taxonomy "staple damping"),
       // so a low tie-in counts for less
-      if (roles.length) tie = Math.max(tie, 0.5);
+      if (roles.length || jobKeeps) tie = Math.max(tie, 0.5); // cycle 70: an interaction job on plan counts the same
       var planJob = gameIds[c.id] || null; // cycle 18: "engine" (ties in, so it's this deck's engine) or "win"; cycle 19: "voltron", "fuel"
       if (planJob === "win" || planJob === "voltron") tie = Math.max(tie, 0.4); // a finisher has a job, even when it ties in to little
       var isNew = !c.land && isNewCard(slim, today) && !(inc != null && inc >= 0.05) && CS.popularity(slim) < 0.4; // cycle 62 (Demonic Tutor)
@@ -5073,6 +5126,12 @@
         // an engine that ties in (Lotus Cobra in a landfall deck) is the plan; cycle 23: any role, when it ties in
         // well and works with the commander (Grave Pact in Wilhelt); a weak or off-plan engine can still be spare (cut test)
         if (planJob === "engine" && (r === "ramp" || (tiesToCommander(c) && fit >= Math.min(avgTie, 60) - 10))) return; // cycle 45: - 10
+        // cycle 70 (the sweep: Rishkar called spare ramp in The Wise Mothman, Oblivion Ring and Banishing Light spare removal
+        // in Sythis, Brainsurge spare draw in Yennett): a card in the commander's own engine (it feeds the commander or uses
+        // what it makes) that fits near the deck's average is the plan, whatever role it also fills. The link has to be a
+        // specific one: sharing only a card type (any sorcery in a spells deck, any enchantment in an enchantress deck)
+        // would leave the deck's best role cards as the only ones called spare (Archmage Emeritus over Divination in Veyran)
+        if (ownLink && !offPlan && fit >= Math.min(avgTie, 60) - 10) return;
         var x = Math.min(1, Math.max(0, ((roleCount[r] || 0) - CS.roleOver(t)) / Math.max(t, 4))); // a quarter over (cycle 44: and 2 cards)
         if (x > surplus) {
           surplus = x;
@@ -5081,6 +5140,15 @@
       });
       // cycle 18 (Reprieve: draw and protection): protection keeps the engine alive, so a protection card
       // (or a tutor) is never "more X than the deck needs", whatever else it does
+      // cycle 70: answers can be spare like a role can (the meter's count against its target); protection, recursion
+      // and graveyard hate are never "more than the deck needs" on their own
+      var spareAnswers = 0;
+      if (job === "answers" && axHave && o.axisTargets && typeof o.axisTargets.answers === "number" && fit < 70 && !planJob && !payload) {
+        var at = o.axisTargets.answers;
+        spareAnswers = Math.min(1, Math.max(0, (axHave.answers - CS.roleOver(at)) / Math.max(at, 4)));
+        if (spareAnswers > surplus) surplus = spareAnswers;
+        else spareAnswers = 0;
+      }
       if (roles.indexOf("protection") !== -1 || roles.indexOf("tutors") !== -1) {
         surplus = 0;
         surplusRole = null;
@@ -5100,7 +5168,7 @@
         // no reason
       } else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
         reasons.push("Suits up your commander only" + CS.DOT + "weak fit here"); // cycle 60: plain tags, no bare scores
-      else if (!c.land && fit < 40 && !roles.length && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
+      else if (!c.land && fit < 40 && !roles.length && !jobKeeps && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
           (tiesToCommander(c) ? "Works with your commander only" + CS.DOT + "weak fit here" : "Ties in to little here"), // cycle 60: no bare score
@@ -5116,8 +5184,11 @@
         /\bplay (an|up to (two|three)|two|three|any number of) additional lands?\b|\bplay lands from (your graveyard|the top of your library)\b|\bplay lands from among\b/.test(String(c.text || "")); // cycle 44
       if (!c.land && roles.length && !payload && !landDrops && planJob !== "win" && planJob !== "voltron" && !(planJob === "engine" && fit >= Math.min(avgTie, 60) - 10) && !kin) { // cycle 45: - 10
         if (isNew && CS.strength(slim, c).quality < 45) reasons.push("Better options for its job" + CS.DOT + "new, so little play data");
-        else if (!isNew && str < 30) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
+        // cycle 70 (the sweep: Vow of Duty at fit 64 in a deck averaging 58): strength is mostly how widely a card is played,
+        // and that isn't held against a card at or above the deck's average fit (cycle 19's rule, now for role cards too)
+        else if (!isNew && str < 30 && fit < avgTie) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
       }
+      if (spareAnswers > 0) reasons.push("Surplus answers" + CS.DOT + axHave.answers + " vs ~" + o.axisTargets.answers);
       if (surplusRole && surplus > 0)
         reasons.push(
           "Surplus " + roleInfo[surplusRole].label.toLowerCase() + CS.DOT + roleCount[surplusRole] + " vs ~" + CS.roleTarget(profile, surplusRole) +
@@ -5148,6 +5219,7 @@
         locked: locked,
         surplus: surplus, // cycle 62: how far over its target its role is (0-1)
         surplusRole: surplusRole,
+        job: jobKeeps ? job : null, // cycle 70: answers, protection, recursion or graveyard hate, for a card with no role that serves the deck's plan
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
@@ -5182,6 +5254,7 @@
    */
   CS.cutOfferable = function (x, syn, fastCombo) {
     if (!x || x.land) return true; // lands have their own rules
+    if (x.job) return false; // cycle 70: an interaction job (answers, protection, recursion, graveyard hate) is a job too
     if ((x.roles || []).length || x.engine) return false; // a role card goes for a concrete reason (surplus, weak for its job)
     if (x.planJob === "engine" || x.planJob === "win") return false; // cycle 69: the deck's engine (doublers: tester M7) and finishers
     if (x.planJob === "voltron" && x.tie >= 50) return false; // cycle 18: a finisher that ties in (Assault Formation for walls)

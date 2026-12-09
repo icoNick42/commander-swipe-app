@@ -5327,3 +5327,59 @@ test("cycle 69: mill as fuel is a plan a deck can run on, and the commander's ow
   assert.ok(!CS.commanderPlans(zurgoProfile).includes("milling"));
   assert.deepEqual(CS.commanderPlans(null), []);
 });
+
+// ---------------------------------------------------------------- cycle 70: an interaction job is a job
+// Nick: "Scavenging Ooze is there to remove things from your opponents graveyard if needed"; Roil Elemental was a cut
+// idea in Zimone though the axis data says it answers creatures. The cut model only knew the six text roles.
+test("cycle 70: answers, protection, recursion and graveyard hate keep a no-role card off the reasonless cut list", () => {
+  const card = (name, oracle_text) => Object.assign(CS.cardTraits(CS.slimCard({ id: "t70-" + name, name, type_line: "Creature", oracle_text, cmc: 2, mana_cost: "", color_identity: [], keywords: [] })), { name });
+  const ooze = card("Scavenging Ooze", "{G}: Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on Scavenging Ooze and you gain 1 life.");
+  assert.equal(CS.cardJob(ooze, null), "graveyard hate");
+  for (const t of [
+    "{T}, Sacrifice Soul-Guide Lantern: Exile each opponent's graveyard.",
+    "If a card would be put into an opponent's graveyard from anywhere, exile it instead.",
+    "{1}, Exile Relic of Progenitus: Exile all cards from all graveyards. Draw a card.",
+    "When Bojuka Brute enters, exile target player's graveyard.",
+  ]) assert.equal(CS.cardJob(card("Hate " + t.length, t), null), "graveyard hate", t);
+  for (const t of ["Delve", "Exile a creature card from your graveyard: Draw a card.", "Return target creature card from your graveyard to your hand.", "Flying"])
+    assert.equal(CS.cardJob(card("Plain " + t.length, t), null), null, t);
+  // the axis reader's answer counts where no text role does
+  const roil = card("Roil Elemental", "Flying\nLandfall \u2014 Whenever a land you control enters, you may gain control of target creature for as long as you control Roil Elemental.");
+  assert.equal(CS.cardJob(roil, null), null, "no axes file loaded: nothing to go on");
+  try {
+    assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "eternal witness": "008 - - -", "it that betrays": "700 c o h", "kozilek, butcher of truth": "700 c o h", "ulamog, the infinite gyre": "a00 acep o h" } }));
+    assert.equal(CS.cardJob(roil, null), "answers");
+    assert.equal(CS.cardJob(card("Eternal Witness", "When Eternal Witness enters, you may return target card from your graveyard to your hand."), null), "recursion");
+    assert.equal(CS.cardJob(Object.assign({}, roil, { land: true }), null), null);
+    const before = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {}).map((x) => x.name);
+    assert.ok(!before.includes("Roil Elemental"), "Roil Elemental answers creatures: not a cut idea without a reason");
+    const c = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((x) => x.name === "Roil Elemental");
+    assert.equal(c.job, "answers");
+    // a job keeps a card only when the card also serves the deck's plan (the PC's labeled cut test, Dec 9): an off-plan
+    // card with a job is a flex slot; graveyard hate is kept either way
+    assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "mirri's guile": "008 - - -" } }));
+    const cz = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {});
+    assert.equal(cz.find((x) => x.name === "Roil Elemental").job, "answers", "a landfall card in a lands deck");
+    assert.equal(cz.find((x) => x.name === "Mirri's Guile").job, null, "not part of the lands, big or graveyard plans");
+    assert.ok(CS.setCardAxes({ v: 1, cards: { "roil elemental": "700 c o r", "eternal witness": "008 - - -", "it that betrays": "700 c o h", "kozilek, butcher of truth": "700 c o h", "ulamog, the infinite gyre": "a00 acep o h" } }));
+    // spare answers: a concrete reason when the deck has far more than its target
+    const spare = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, { axisTargets: { answers: 0 } }).find((x) => x.name === "Roil Elemental");
+    assert.ok(spare.reasons.some((r) => /^Surplus answers/.test(r)), spare.reasons.join(" / "));
+  } finally {
+    CS.setCardAxes(null);
+  }
+  const plain = { roles: [], engine: false, planJob: null, tie: 30, cut: 0.7, cmc: 3 };
+  assert.equal(CS.cutOfferable(Object.assign({}, plain, { job: "graveyard hate" }), { score: 60 }, false), false);
+});
+
+// cycle 70, the sweep (Nick: "are you just spot checking these?"): every cut idea across the test decks was read through
+test("cycle 70 sweep: -1/-1 self counters and persist want +1/+1 counters; any creature card milled pays off mill; popularity isn't held against an average fit", () => {
+  const t = (name, type_line, oracle_text) => CS.cardTraits(CS.slimCard({ id: "t70b-" + name, name, type_line, oracle_text, cmc: 2, mana_cost: "", color_identity: [], keywords: [] }));
+  assert.ok(t("Devoted Druid", "Creature \u2014 Elf Druid", "{T}: Add {G}.\nPut a -1/-1 counter on Devoted Druid: Untap Devoted Druid.").wants.counters);
+  assert.ok(t("River Kelpie", "Creature \u2014 Beast", "Whenever River Kelpie or another permanent enters from a graveyard, draw a card.\nPersist").wants.counters);
+  assert.ok(!t("Llanowar Elves", "Creature \u2014 Elf Druid", "{T}: Add {G}.").wants.counters);
+  assert.ok(t("Profane Memento", "Artifact", "Whenever a creature card is put into an opponent's graveyard from anywhere, you gain 1 life.").wants.oppmill);
+  for (const [prof, syn, slims] of [[zurgoProfile, zurgoSyn, zurgoSlims], [zimoneProfile, zimoneSyn, zimoneSlims]])
+    for (const x of CS.cutSuggestions(prof, syn, slims, {}))
+      if (x.reasons.some((r) => /^Weak for its job/.test(r))) assert.ok(x.tie < syn.score, x.name + ": weak for its job at fit " + x.tie + " vs " + syn.score);
+});
