@@ -5005,6 +5005,15 @@
       var inc = edh ? (edh[key] && typeof edh[key].inclusion === "number" ? edh[key].inclusion : 0) : null;
       var roles = Object.keys(c.roles);
       var job = roles.length ? null : CS.cardJob(c, profile.route); // cycle 70: only where no role speaks for the card
+      // cycle 70 (the PC's labeled cut test: a job alone hid off-plan recursion and answers cards planted from other
+      // decks, Creeping Renaissance, Knowledge Pool, Protection Magic): the job keeps a card when the card is also part
+      // of what the deck does (it serves one of the deck's plans); an off-plan job card is a flex slot like any other
+      var routeKs = profile.route && profile.route.kind ? [profile.route.kind].concat(profile.route.also || []) : [];
+      var routeTop = profile.route ? profile.route.topTypes || profile.route.topType || null : null;
+      var onRoute = !c.land && routeKs.some(function (k) {
+        return servesPlan(k, c, slim, routeTop);
+      });
+      var jobKeeps = !!job && (CS.JOB_MODE === "all" || CS.JOB_MODE === "role" || onRoute || (CS.JOB_MODE === "planhate" && job === "graveyard hate"));
       var cmc = typeof slim.cmc === "number" ? slim.cmc : null;
       var payload = CS.isCheatPayload(c, profile);
       // cycle 44 (tester run: Viscera Seer and the Altars offered as cuts in Muldrotha): for a commander that plays
@@ -5043,7 +5052,7 @@
       if (planHit && planHit.match === 1) tie = Math.min(1, tie + 0.15); // cycle 34: serves a plan the player added
       // a role card does its job whatever the theme (taxonomy "staple damping"),
       // so a low tie-in counts for less
-      if (roles.length || job) tie = Math.max(tie, 0.5); // cycle 70: an interaction job counts the same
+      if (roles.length || jobKeeps) tie = Math.max(tie, 0.5); // cycle 70: an interaction job on plan counts the same
       var planJob = gameIds[c.id] || null; // cycle 18: "engine" (ties in, so it's this deck's engine) or "win"; cycle 19: "voltron", "fuel"
       if (planJob === "win" || planJob === "voltron") tie = Math.max(tie, 0.4); // a finisher has a job, even when it ties in to little
       var isNew = !c.land && isNewCard(slim, today) && !(inc != null && inc >= 0.05) && CS.popularity(slim) < 0.4; // cycle 62 (Demonic Tutor)
@@ -5156,7 +5165,7 @@
         // no reason
       } else if (!c.land && fit < 40 && !roles.length && !payload && planJob === "voltron")
         reasons.push("Suits up your commander only" + CS.DOT + "weak fit here"); // cycle 60: plain tags, no bare scores
-      else if (!c.land && fit < 40 && !roles.length && !job && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
+      else if (!c.land && fit < 40 && !roles.length && !jobKeeps && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
         reasons.push(
           // cycle 16 (Nick: explanations need context): plain words, the number second
           (tiesToCommander(c) ? "Works with your commander only" + CS.DOT + "weak fit here" : "Ties in to little here"), // cycle 60: no bare score
@@ -5177,6 +5186,8 @@
         else if (!isNew && str < 30 && fit < avgTie) reasons.push("Weak for its job" + CS.DOT + "weaker card"); // cycle 60: no bare score
       }
       if (spareAnswers > 0) reasons.push("Surplus answers" + CS.DOT + axHave.answers + " vs ~" + o.axisTargets.answers);
+      if (CS.JOB_MODE === "role" && job && !roles.length && !c.land && !payload && !isNew && str < 30 && fit < avgTie && !(onRoute && fit >= Math.min(avgTie, 60) - 10))
+        reasons.push("Weak for its job" + CS.DOT + "weaker card");
       if (surplusRole && surplus > 0)
         reasons.push(
           "Surplus " + roleInfo[surplusRole].label.toLowerCase() + CS.DOT + roleCount[surplusRole] + " vs ~" + CS.roleTarget(profile, surplusRole) +
@@ -5207,7 +5218,7 @@
         locked: locked,
         surplus: surplus, // cycle 62: how far over its target its role is (0-1)
         surplusRole: surplusRole,
-        job: job, // cycle 70: answers, protection, recursion or graveyard hate, for a card with no role
+        job: jobKeeps ? job : null, // cycle 70: answers, protection, recursion or graveyard hate, for a card with no role that serves the deck's plan
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
@@ -5231,6 +5242,7 @@
    * Returns [{id, name, score (0-100), fit, reasons, roles, cmc, ...}].
    */
   /** Labels too broad to tie a card to its commander on their own (cycle 69). */
+  CS.JOB_MODE = "plan"; // cycle 70 lab switch, measured on the PC: "all", "plan", "planhate" or "role"
   CS.BROAD_LABELS = { etb: true, copyab: true, untapc: true, tap: true, targets: true, keywords: true, evasion: true, crspell: true, noncreature: true, legend: true, colorless: true, artifacts: true, enchantments: true, instant: true };
 
   /**
