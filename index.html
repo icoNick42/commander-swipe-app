@@ -1208,7 +1208,9 @@
       .allcards li {
         align-items: flex-start;
       }
-      .cutideas .why {
+      .cutideas .why,
+      .cutideas .fns,
+      .swap-more .fns {
         display: block;
         color: var(--muted);
         font-size: 0.85rem;
@@ -6343,6 +6345,22 @@
          * Fit blends tie-in (CS.fitScore) with strength (CS.strength);
          * `.tieIn` and `.strength` keep the parts.
          */
+        /**
+         * Cycle 78: what a card does in this deck, as tags ("removal \u00b7 card draw"), from CS.cardFunctions; "" for none.
+         * First word capitalized, as a reason line starts.
+         */
+        function cardFnLine(info, n) {
+          if (!info || !S.profile) return "";
+          var t = CS.functionLine(CS.cardFunctions(info, S.profile, S.deckFit && S.deckFit.plan), n || 3);
+          return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+        }
+
+        /** Cycle 78: a list row's "what it does" line, from the idea's own tags or the card. */
+        function fnRow(x) {
+          var t = x.fns ? x.fns.charAt(0).toUpperCase() + x.fns.slice(1) : cardFnLine(S.cardInfo[x.id] || infoByName(x.name), 2);
+          return el("span", { class: "fns", text: t ? "Does: " + t : "No clear job here" });
+        }
+
         function fitFor(id) {
           if (!S.profile || !S.cardInfo[id]) return null;
           if (!S.fitCache[id]) {
@@ -8538,18 +8556,20 @@
           // is jargon): the commander's share against other decks, and for a card off the commander's
           // page, how widely it's played overall (EDHREC rank, from Scryfall) instead of a bare badge
           var statTitle = "";
+          // cycle 78 (Nick, Dec 10: "I don't think the percentages are all that helpful, I'd prefer to know the
+          // function(s) the card serves"): the line says what the card does here; EDHREC's numbers stay in its title
+          var fnWords = cardFnLine(info, 2); // two tags fit a 375 px phone; the rest are in the title
+          if (fnWords.length > 48) fnWords = cardFnLine(info, 1); // a long "Works with ..." tag goes alone (PC: Teysa, Isshin ran past 360 px)
+          line.push(fnWords || "no clear job here");
+          var fnAll = cardFnLine(info, 6);
           if (rec.onEdhrec) {
             var others = Math.max(0, rec.inclusion - rec.synergy);
-            line.push("in " + pct(rec.inclusion) + " of " + cmdShort() + " decks"); // cycle 14: say whose numbers; cycle 21: the commander's, by name
-            line.push(pct(others) + " of other decks");
             statTitle =
               "EDHREC: " + pct(rec.inclusion) + " of the " + rec.potentialDecks.toLocaleString() + " " + cmdShort() +
               " decks play it, against " + pct(others) + " of other decks that could (synergy " +
               (rec.synergy >= 0 ? "+" : "") + pct(rec.synergy) + ").";
           } else {
             var noEdh = !S.edhrecMap || !Object.keys(S.edhrecMap).length;
-            line.push(noEdh ? "no EDHREC numbers" : "not on " + cmdShort() + "'s EDHREC page");
-            if (info.edhrecRank) line.push("#" + info.edhrecRank.toLocaleString() + " most played card");
             statTitle = (noEdh ? "EDHREC didn't answer, so there are no numbers for this commander. " :
               "Decks with this commander rarely or never play it, so it isn't on the commander's EDHREC page. ") +
               (info.edhrecRank ? "Across all Commander decks it's #" + info.edhrecRank.toLocaleString() + " by how many decks play it (EDHREC rank)." : "");
@@ -8573,7 +8593,7 @@
               [el("div", { class: "cardname vh", text: info.name })].concat(badges, [
                 el("div", {
                   class: "stats",
-                  title: statTitle,
+                  title: (fnAll ? "Does: " + fnAll + "\n" : "") + statTitle,
                   text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
                 }),
               ]),
@@ -9096,6 +9116,7 @@
             kept: keptKeys(), // cycle 62: kept in cut mode or put back: not offered as a cut again
             axisTargets: CS.hasCardAxes() ? interactionTargets() : null, // cycle 70: the meter's targets, for spare answers
             table: S.table || null, // cycle 79: the commander's table, for the cut order (today's order without it)
+            plan: S.deckFit ? S.deckFit.plan : null, // cycle 78: the deck's themes, for what a card does (CS.cardFunctions)
             today: new Date().toISOString().slice(0, 10), // cycle 19: a card in its first year isn't marked down for low play counts
           };
         }
@@ -9192,7 +9213,7 @@
                   thumbFor(S.cardInfo[x.id]),
                   el("span", null, [
                     x.name,
-                    // cycle 37: the first reason shows; any others open from it
+                    fnRow(x), // cycle 78: what it does, before why it could go
                     el("span", { class: "why" }, [fold(x.reasons[0] || "", x.reasons.slice(1).join("; "))]), // cycle 51: tags, so "; " between reasons
                   ]),
                   el("button", {
@@ -9491,7 +9512,7 @@
               sw.ideas.map(function (x) {
                 return el("li", null, [
                   inSheet ? thumbFor(infoByName(x.name)) : null,
-                  el("span", null, [el("strong", { text: x.name }), ": " + x.why]),
+                  el("span", null, [el("strong", { text: x.name }), fnRow(x), x.why]), // cycle 78: what it does, then why
                   el("button", {
                     type: "button",
                     class: "cut",
@@ -9505,7 +9526,9 @@
               }),
             );
             if (inSheet) {
-              $("swapSheetFor").textContent = "Making room for " + sw.forName;
+              var forInfo = S.cardInfo[sw.forId]; // cycle 78: the pick's job, to match the cut's
+              var forFns = forInfo && S.profile ? CS.functionLine(CS.cardFunctions(forInfo, S.profile, S.deckFit && S.deckFit.plan), 2) : "";
+              $("swapSheetFor").textContent = "Making room for " + sw.forName + (forFns ? CS.DOT + forFns : "");
               $("swapSheetBody").appendChild(list);
             } else box.parentNode.insertBefore(list, box.nextSibling);
           }
@@ -9747,6 +9770,7 @@
                 return {
                   id: x.id,
                   name: x.name,
+                  fns: x.fns, // cycle 78
                   forName: x.forName,
                   forId: x.forId,
                   reasons: [(x.forName ? "For " + x.forName + ": " : "") + x.why],
@@ -9760,6 +9784,7 @@
                 thumbFor(S.cardInfo[x.id]),
                 el("span", null, [
                   x.name,
+                  fnRow(x), // cycle 78
                   el("span", { class: "why", text: x.reasons.join(". ") }),
                 ]),
                 el("button", {
@@ -9805,6 +9830,7 @@
                     cutRow({
                       id: x.id,
                       name: x.name,
+                      fns: x.fns, // cycle 78
                       forName: x.forName,
                       forId: x.forId,
                       reasons: [(x.forName ? "Instead, for " + x.forName + ": " : "") + x.why],

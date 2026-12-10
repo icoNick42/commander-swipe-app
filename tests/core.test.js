@@ -1479,7 +1479,7 @@ test("swap ideas: same job first; a land pairs with a basic", () => {
     {},
   );
   assert.ok(swaps.length >= 1 && swaps.length <= 5); // cycle 16: up to 5, so the prompt has other options
-  assert.match(swaps[0].why, /same job \(protection\)/);
+  assert.match(swaps[0].why, /same job: protection/);
   const land = recScry.data
     .map(CS.slimCard)
     .find((c) => /^Land/.test(c.typeLine));
@@ -2159,11 +2159,11 @@ test("cycle 15: one cut model: like for like, the same job, the land count", () 
   const bolt = fc("Quick Kill", "Instant", "Destroy target creature.", 1, { edhrecRank: 50, manaCost: "{B}" });
   const rs = swap(bolt);
   assert.equal(rs[0].name, "Slow Removal", JSON.stringify(rs));
-  assert.match(rs[0].why, /^same job \(removal\) \u00b7 Quick Kill costs less$/);
+  assert.match(rs[0].why, /^same job: removal \u00b7 Quick Kill costs less$/);
   // the same job wins even when the new card isn't cheaper or stronger
   const big = swap(fc("Big Kill", "Sorcery", "Destroy target creature.", 6, { edhrecRank: 20000, manaCost: "{5}{B}" }));
   assert.equal(big[0].name, "Slow Removal", JSON.stringify(big));
-  assert.match(big[0].why, /^same job \(removal\) \u00b7 ties in less here$/);
+  assert.match(big[0].why, /^same job: removal \u00b7 ties in less here$/);
   // a land is offered only lands, even when fewer than 3 are left to offer
   const few = CS.swapSuggestions(dual, CS.cutCandidates(d.prof, d.syn, d.cards, Object.assign({}, d.opts, { protect: { [CS.nameKey("Tower")]: true } })),
     d.prof, d.lines.filter((l) => l.name !== "Forest").concat([{ qty: 17, name: "Swamp" }]), {}, d.opts);
@@ -5525,6 +5525,51 @@ test("cycle 73: a card that works while it is in the graveyard wants the graveya
   assert.ok(!voidLand.any && !voidLand.utility, "Zhalfirin Void is still a plain colorless land (0.1% of Zimone decks run it)");
 });
 
+// ---------------------------------------------------------------- cycle 78
+// Nick, Dec 10: "I'd prefer to know the function(s) the card serves" over percentages, and swaps "card function for
+// card function". CS.cardFunctions reads roles, the axis reader and graveyard hate; swaps match job for job.
+test("cycle 78: a card's functions, and swaps matched function for function", () => {
+  const AX = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "axes.json"), "utf8"));
+  const findCard = (n) => {
+    const c44 = JSON.parse(read("scryfall_2026-12-01_c44.json"));
+    const all = Object.values(c44.decks).flatMap((x) => x.cards).concat(Object.values(c44.cards || {}));
+    const c = all.find((x) => x && x.name === n);
+    return c ? CS.slimCard(c) : null;
+  };
+  CS.setCardTags(TAGS20);
+  CS.setCardAxes(AX);
+  try {
+    const d = c42deck("sidisi");
+    const words = (s) => CS.cardFunctions(s, d.profile, d.syn.plan).map((f) => f.key);
+    const ooze = findCard("Scavenging Ooze");
+    assert.ok(ooze, "fixture has Scavenging Ooze");
+    assert.ok(words(ooze).indexOf("gyhate") !== -1, "Scavenging Ooze is graveyard hate");
+    assert.deepEqual(words(d.card("Birds of Paradise")), ["ramp"]);
+    assert.equal(CS.functionLine([]), "");
+    // a counterspell is its own job, not protection
+    const misstep = findCard("Mental Misstep");
+    if (misstep) assert.deepEqual(CS.cardFunctions(misstep, d.profile, d.syn.plan).map((f) => f.key), ["counter"]);
+    // the swap for graveyard hate is another graveyard hate card, said as the shared job; before, it was spare ramp
+    const opts = { plan: d.syn.plan, slims: d.slims, deckCards: d.parsed.cards, today: "2026-12-10" };
+    const cands = CS.cutCandidates(d.profile, d.syn, d.slims, opts);
+    const sw = CS.swapSuggestions(ooze, cands, d.profile, d.parsed.cards, {}, opts);
+    assert.match(sw[0].why, /^same job: graveyard hate/, JSON.stringify(sw[0]));
+    assert.ok(sw[0].fns.indexOf("graveyard hate") !== -1, "the cut's own functions travel with it");
+    // cut ideas carry their functions; no reason or keep note shows a percentage
+    const ideas = CS.cutSuggestions(d.profile, d.syn, d.slims, opts);
+    assert.ok(ideas.every((x) => typeof x.fns === "string"));
+    ideas.forEach((x) => {
+      assert.ok(!x.reasons.some((r) => /%/.test(r)), x.name + ": " + x.reasons.join(" | "));
+      assert.ok(!CS.whyStay(x).some((r) => /%/.test(r)), x.name);
+    });
+    assert.ok(CS.CUT_NOTE_RE.test("Uncommon with this commander"), "still a note, never a cut reason alone");
+    assert.deepEqual(CS.whyStay({ fnList: [{ key: "ramp", word: "ramp" }], inc: 0.4 }), ["Ramp", "Popular with this commander"]);
+  } finally {
+    CS.setCardTags(null);
+    CS.setCardAxes(null);
+  }
+});
+
 // ---------------------------------------------------------------- cycle 79: the cut order reads the commander's table
 // Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
 // card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
@@ -5616,7 +5661,11 @@ test("cycle 79: with the commander's table the cut order follows the share of it
   const dealt = deal.map((d) => d.x.order);
   for (let i = 1; i < dealt.length; i++) assert.ok(dealt[i - 1] >= dealt[i], "deal order");
   // the label follows the reason and isn't said twice (the cut note carries the same words)
-  const twice = CS.cutDeal([], [{ id: "x1", name: "X", cut: 0.5, order: 0.1, tie: 50, keep: 0.3, share: 0.03, reasons: ["Only in 3% of this commander's decks"] }], { cuts: {}, kept: {}, over: 0 });
+  const twice = CS.cutDeal([], [{ id: "x1", name: "X", cut: 0.5, order: 0.1, tie: 50, keep: 0.3, share: 0.03, reasons: ["Uncommon with this commander", "Only in 3% of this commander's decks"] }], { cuts: {}, kept: {}, over: 0 });
   assert.equal(twice.length, 1);
+  // why it might stay: the table's share counts where the page has no number for the card
+  assert.deepEqual(CS.whyStay({ share: 0.4, inc: null }), ["Popular with this commander"]);
+  assert.deepEqual(CS.whyStay({ share: 0.2, inc: 0.2 }), []);
+  assert.deepEqual(CS.whyStay({ share: null, inc: 0.3 }), ["Popular with this commander"]);
   assert.deepEqual(twice[0].reasons, ["Among the weakest \u00b7 weaker card \u00b7 uncommon with this commander"]);
 });
