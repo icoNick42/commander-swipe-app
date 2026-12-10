@@ -3259,7 +3259,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=75"></script>
+    <script src="core.js?v=76"></script>
     <script>
       (function () {
         "use strict";
@@ -3402,7 +3402,7 @@
         // commander's table when its deck opens (CS.TABLE_BASE says where the tables live). Without either, today's
         // order stands.
         var blendModel = null;
-        fetch(CS.BLEND_URL + "?v=75", { headers: { Accept: "application/json" } })
+        fetch(CS.BLEND_URL + "?v=76", { headers: { Accept: "application/json" } })
           .then(function (res) {
             if (!res.ok) throw new Error("the site answered " + res.status);
             return res.json();
@@ -6400,7 +6400,7 @@
               fit: f.score,
               score: today,
               today: today,
-              item: CS.blendItem(info, e && e.onEdhrec ? e : null, f.tieIn, f.strength, f.plan, today),
+              item: CS.blendItem(info, e && e.onEdhrec ? e : null, f.tieIn, f.strength, f.plan, today, f.need), // cycle 76: the need match
             });
           });
           // cycle 75: with the commander's table and the blend, the order learns from decks like this one; lands keep
