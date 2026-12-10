@@ -27,7 +27,10 @@ Cycle 68 (Nick's pick "Deck colors", Dec 7) replaced cycle 36's brown game table
 | `--accent-bg` / `--accent-line` | `#2a2b38` / `#8a6a2c` | older selected states (cool fill, gold edge) |
 | `--accent-hover` | `#30323f` | hover on panels |
 | `--accent-text` | `#ffe6b0` | text and count on a selected pile or choice |
-| main button (`.primary`) | `#eef0f6` fill, `#0f1016` text (16.7:1), `#ffffff` on hover | the one main action: Load deck, Copy whole deck once the deck is done or over 100, Yes on the plan check. Light, so it never reads as Maybe's amber (gold measured 1.01:1 against Maybe; light is 1.7:1 and has no hue) |
+| `--soft` | `#252733` | cycle 82: every ordinary button's fill (no outline); muted text 6.2:1, text 13.0:1 on it |
+| `--soft-2` | `#2e313e` | cycle 82: hover, and the pressed list or side tab; muted 5.4:1, text 11.3:1 |
+| (literal) | `#222329` / `#352d22` | cycle 82: the pinned More tile, plain and open (it covers the tiles that scroll under it); muted 6.5 / 5.7:1, gold text 12.8 / 11.1:1 |
+| main button (`.primary`) | `#eef0f6` fill, `#0f1016` text (16.7:1), `#ffffff` on hover | the one main action: Load deck, Copy whole deck (since cycle 82 always the big light button under the deck list, `.bigcopy`), Show cards in Filters, Yes on the plan check. Light, so it never reads as Maybe's amber (gold measured 1.01:1 against Maybe; light is 1.7:1 and has no hue) |
 | `--glow-1` / `--glow-2` | the commander's colors, toned down, at 30% | soft glows in the page background (set by `showDeckIdentity`; see "Deck colors (cycle 68)") |
 | `--add` | `#3fb768` | add |
 | `--skip` | `#e0575b` | skip |
@@ -102,6 +105,22 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Status line with the swap prompt (cycle 21):** visually hidden (`.vh`) while the prompt shows, so it doesn't repeat it or fall below a 375x667 screen; it stays a live region, so screen readers still hear each swipe.
 - **Deck total (cycle 21):** the note reads as a sum: "100 in your deck + 2 added - 1 cut = 101, 1 over 100." The other cut options fold behind a "Show N other cut options" button (not saved; closed on reload).
 - **Big screens (cycle 21):** at 1200 px wide and 860 px tall the card can grow to 440 px (1920x1080: 440; 1280x860: 373; 1366x768: unchanged).
+
+## Beginner friendly (cycle 82)
+
+Nick, Dec 10: "Nice, clearly labeled buttons instead of the generic, 'mixed in' the interface looking style." Four mock rounds; round 4 approved ("Much better, looks great"). The layout sections below are older; where they differ, this one wins.
+
+- **Buttons:** every action is a soft-filled button (`--soft`, `--soft-2` on hover) with a bold word and, where it helps, a 16 px line icon; no outlines. One light main button per screen (`.primary`, `.bigcopy`). Gold marks only what's selected.
+- **Top row:** the deck as one button (`#deckBtn`, the commander's name and a chevron, 44 px), then Sort, then Filters (`#filtersBtn`, a count badge while any filter is on). The old Deck menu is gone.
+- **Your decks** (`#deckSheet`, from the deck button): the deck in use with its summary, Update list and the commander pickers; Other decks (one tap switches); New deck; Copy swipe log at the foot, small. The deck count left the top row.
+- **Filters** (`#filterSheet`): card type chips and Hide Game Changers, for any pile (a job and a type together, e.g. Removal + Instant); Reset and Show cards. Saved as before (`cs:settings` v1, no format change).
+- **Piles by job:** a row of tiles (`#roleRow`): Best, then the jobs (Ramp, Draw, Removal, Wipes, Protection and the rest), each with a small bar for how full the deck is in that job; a tile's tooltip says how many cards it holds. More (types and themes) is pinned to the row's right end on phones and 900-1199 px, and names the open type pile ("Creatures") in gold. From 1200 px the tiles sit in the pile column under Sort and Filters, the type list under them. Phones 40 px tall tiles, the pile column 36 / 30 px.
+- **Best ranks job piles too:** Best for your deck now deals a job pile in fit order (`bestPile`, `rankBest`, the same order the fit pile uses), so the first Removal card is the best removal for this deck, not the most popular. Page only; nothing saved changes.
+- **The why line:** the fit word as a badge ("Strong fit"), then whole tags in one row; a tag that doesn't fit drops out rather than ending in an ellipsis.
+- **Lists one at a time:** the side column (900 px up) has Picks / Your deck tabs (Your deck holds the game plan and roles, `#deckFit`). Picks, like the phone's Picks tab, shows one list at a time through a switch (`#listSeg`: Added, Cuts, Skipped, Maybe, each with its count), then the total as a big number with short tags ("Deck done", "+3 added", "-3 cut", joined by middle dots; the full sum in its tooltip) and the big Copy whole deck button.
+- **Done in the strip:** once changes bring the deck back to exactly 100, the deck strip shows Done and a Copy deck button (it copies the whole deck and reads Copied for a moment), so the line under the buttons keeps its place.
+- **Sheets on wide screens** pop under their button (clamped 16 px from the window's edges) instead of sliding up; phones keep the bottom sheet.
+- **Art credit** moved to the footer ("Background art: name").
 
 ## Phone screen (cycle 57)
 
@@ -183,7 +202,7 @@ Nick couldn't tell "Recommended" from "Fits your deck" ("the fact i couldnt tell
 | cmc | Lowest mana cost | Lowest mana value first |
 
 - **The commander's name:** `CS.shortCommander` without a leading "The" ("The Ur-Dragon" -> "Ur-Dragon"); longer than 14 letters, or a partner pair, reads "this commander" ("What most decks for this commander run"). `CS.sortLabel(key, name)` and `CS.sortHint(key, name)`; the page refills the menu on every render, so it follows a commander change.
-- **The hint:** small muted text just left of Sort, on its row, on wide screens (`#sortHint`, the select's `aria-describedby`; under Sort it lay over the card's top). Up to 12rem wide, so the longest hint takes two lines below 1200 px (21rem, one line, from 1200); the deck line keeps its text clear of it (summary padding 24.5 / 33.5rem). On phones the Sort chip sits in the one top row with no room under it, so the line is hidden there and the status line says the name and the hint after a pick ("Sorted: Fits your list. Ties into your plan and themes, popularity ignored."). Nothing is announced on load.
+- **The hint:** small muted text just left of Sort, on its row, on wide screens (`#sortHint`, the select's `aria-describedby`; under Sort it lay over the card's top). Up to 12rem wide, so the longest hint takes two lines below 1200 px (21rem, one line, from 1200); the deck line keeps its text clear of it (summary padding 24.5 / 33.5rem). On phones the Sort chip sits in the one top row with no room under it, so the line is hidden there and the status line says the name and the hint after a pick ("Sorted: Fits your list. Ties into your plan and themes, popularity ignored."). Nothing is announced on load. Since cycle 82 the hint shows again on wide screens: from 1200 px it sits under Sort and Filters in the pile column (two lines at most), from 900 to 1199 px just left of Sort on its row; phones still hide it.
 
 ## Steer by the gaps (cycle 62)
 
