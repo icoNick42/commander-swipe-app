@@ -8559,6 +8559,7 @@
           // cycle 78 (Nick, Dec 10: "I don't think the percentages are all that helpful, I'd prefer to know the
           // function(s) the card serves"): the line says what the card does here; EDHREC's numbers stay in its title
           var fnWords = cardFnLine(info, 2); // two tags fit a 375 px phone; the rest are in the title
+          if (fnWords.length > 48) fnWords = cardFnLine(info, 1); // a long "Works with ..." tag goes alone (PC: Teysa, Isshin ran past 360 px)
           line.push(fnWords || "no clear job here");
           var fnAll = cardFnLine(info, 6);
           if (rec.onEdhrec) {
