@@ -3261,7 +3261,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=78"></script>
+    <script src="core.js?v=80"></script>
     <script>
       (function () {
         "use strict";
@@ -4042,6 +4042,67 @@
           );
         }
 
+        /**
+         * Cycle 80: the Power up pile (with the themes; fetched when opened): cards this commander's stronger builds
+         * run more often than the rest, from commander-swipe-data's p/<slug>.json. Never hides cards elsewhere.
+         */
+        function powerPileShell(slug) {
+          return { key: "power", label: "Power up", group: "theme", kind: "power", slug: slug, cards: [], loaded: false, error: "" };
+        }
+
+        /** Cycle 80: loads the Power up pile. A missing file or no connection says so; the other piles still work. */
+        function loadPowerPile(pile) {
+          var token = S.token;
+          var url = CS.powerUrl(pile.slug);
+          pile.loading = true;
+          pile.error = "";
+          (url ? fetch(url, { headers: { Accept: "application/json" } }) : Promise.resolve({ status: 404 }))
+            .then(function (res) {
+              if (res.status === 404) return null;
+              if (!res.ok) throw new Error("the site answered " + res.status);
+              return res.json();
+            })
+            .then(function (j) {
+              if (token !== S.token) return;
+              var list = CS.powerRead(j);
+              if (!list) {
+                pile.error = "No Power up list for " + cmdShort() + " yet: too few decks in the source. The other piles still work.";
+                pile.loaded = true;
+                return;
+              }
+              return collection(
+                list.map(function (x) {
+                  return { name: CS.frontName(x.name) };
+                }),
+              ).then(function (r) {
+                if (token !== S.token) return;
+                r.data.forEach(function (sc) {
+                  if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
+                });
+                var built = CS.buildPowerPile(list, r.data, S.edhrecMap, S.deckNames);
+                return loadCardInfo(
+                  built.cards.map(function (c) {
+                    return c.id;
+                  }),
+                ).then(function () {
+                  if (token !== S.token) return;
+                  pile.cards = built.cards;
+                  pile.loaded = true;
+                });
+              });
+            })
+            .catch(function (err) {
+              if (token !== S.token) return;
+              pile.error = "The Power up list didn't load (" + err.message + "). The other piles still work.";
+              pile.loaded = true;
+            })
+            .then(function () {
+              if (token !== S.token) return;
+              pile.loading = false;
+              render();
+            });
+        }
+
         /** A pile from one more EDHREC page (a theme), fetched when opened. */
         function edhrecPageShell(key, label, group, url) {
           return {
@@ -4380,7 +4441,7 @@
               var rest = S.piles.filter(function (p) {
                 return !lead(p);
               });
-              S.piles = fitFirst.concat(piles, rest, themes);
+              S.piles = fitFirst.concat(piles, rest, themes, [powerPileShell(found.slug)]); // cycle 80: Power up after the EDHREC themes
               S.current = S.current || (S.build ? (reviewLeft().length ? "fills" : "build") : fitFirst.length ? fitFirst[0].key : piles[0].key);
               render();
               if (S.state) renderCutsAll(); // cycle 15: cut ideas weigh EDHREC's numbers
@@ -6496,6 +6557,7 @@
             if (pile.kind === "search")
               loadSearchPage(pile, CS.searchUrl(pile.query), true);
             else if (pile.kind === "edhrec-page") loadEdhrecPagePile(pile);
+            else if (pile.kind === "power") loadPowerPile(pile); // cycle 80
           }
           render();
         }
@@ -7722,7 +7784,7 @@
         }
 
         function pileCount(p) {
-          if (!p.loaded && !p.loading && (p.kind === "search" || p.kind === "edhrec-page"))
+          if (!p.loaded && !p.loading && (p.kind === "search" || p.kind === "edhrec-page" || p.kind === "power"))
             return ""; // cycle 17: loads when opened, so no count yet
           if (
             !p.loaded ||
@@ -8574,6 +8636,11 @@
               "Decks with this commander rarely or never play it, so it isn't on the commander's EDHREC page. ") +
               (info.edhrecRank ? "Across all Commander decks it's #" + info.edhrecRank.toLocaleString() + " by how many decks play it (EDHREC rank)." : "");
           }
+          if (rec.section === "power") {
+            // cycle 80: what the card does, then what it adds to the deck's strength (short tags)
+            line = [CS.powerReason(info, S.profile, S.deckFit && S.deckFit.plan)];
+            statTitle = "Stronger " + cmdShort() + " builds run it more often than the rest (EDHREC decks, Aug 2025)";
+          }
           var badges = [];
           if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
           if (info.gameChanger)
@@ -8886,6 +8953,20 @@
         }
 
         /** The Your deck panel: the deck's own Fit, its plan, weakest links and roles. */
+        /**
+         * Cycle 80 (Nick: "a system like playmanafold has"): the deck's strength (CS.deckPower, Manafold's reading,
+         * with the two-card combos already whole in the deck) as the summary's second line. Short tags only.
+         */
+        function withPowerLine(lines) {
+          try {
+            var pw = CS.deckPowerLine(CS.deckPower(slimsNow(), S.combos && S.combos.deck ? S.combos.deck.inDeck : null));
+            if (pw) lines.splice(1, 0, pw);
+          } catch (e) {
+            // the summary works without it
+          }
+          return lines;
+        }
+
         function renderDeckFit() {
           liveSync(); // cycle 61
           var d = S.deckFit;
@@ -8917,14 +8998,14 @@
             el(
               "div",
               { class: "deck-summary", id: "deckFitSummary" }, // (deckSummary is the deck line's id)
-              CS.deckSummary(
+              withPowerLine(CS.deckSummary(
                 fitNow,
                 rc,
                 planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
                 S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
                 Math.min(ideas.length, 6),
                 S.profile && S.profile.roleTargets, // cycle 44
-              ).map(function (t) {
+              )).map(function (t) {
                 return el("p", null, [fold(t.text, t.why)]);
               }),
             ),
