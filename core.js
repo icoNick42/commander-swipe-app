@@ -5319,15 +5319,22 @@
     return cands;
   };
   /**
-   * Cycle 79: what the table says of a card few of its commander's decks run (under 10%), as a short tag, or null.
-   * No numbers (Nick, Dec 10: the percentages don't help): under 1% is "almost none", under 10% is "few".
+   * Cycle 79: how a card stands with its commander's decks, as a short label, or null where there is nothing to
+   * say. Nick, Dec 10: no percentages; "popular with this commander" and the deviations from it. Under 1% of the
+   * commander's decks is "rare", under 10% "uncommon", 25% and up "popular" (left out with `lowOnly`): the words
+   * the cut note and "why it might stay" use (cycle 78). It is
+   * a label, not a reason ("not a good why"): it follows the reason, never leads.
    */
-  CS.shareTag = function (share) {
-    if (typeof share !== "number" || share >= 0.1) return null;
-    return (share < 0.01 ? "almost none" : "few") + " of this commander's decks play it";
+  CS.shareTag = function (share, lowOnly) {
+    if (typeof share !== "number") return null;
+    if (share < 0.01) return "rare with this commander";
+    if (share < 0.1) return "uncommon with this commander";
+    return share >= 0.25 && !lowOnly ? "popular with this commander" : null;
   };
-  CS.shareReason = function (share) {
-    var t = CS.shareTag(share);
+  /** Cycle 79: the cut note that says the same thing as the label (its words through the cycles), so a line doesn't say it twice. */
+  CS.SHARE_NOTE_RE = /^(Rare|Uncommon) with this commander|^Few of this commander's decks play it|^Only in \d+% of this commander/;
+  CS.shareReason = function (share, lowOnly) {
+    var t = CS.shareTag(share, lowOnly);
     return t ? t.charAt(0).toUpperCase() + t.slice(1) : null;
   };
 
@@ -5478,9 +5485,9 @@
         score: 0,
         fit: r.fit,
         reasons: [
-          // cycle 79: what the table says of the card, where it says it (one line: the list shows only the first)
-          orderById && CS.shareReason(r.share)
-            ? CS.shareReason(r.share) + (r.roles.length ? CS.DOT + "fills a role, so check it" : "")
+          // cycle 79: the table's label follows the reason (one line: the list shows only the first)
+          orderById && CS.shareTag(r.share, true)
+            ? "One of the weakest cards left" + CS.DOT + CS.shareTag(r.share, true) + (r.roles.length ? CS.DOT + "fills a role, so check it" : "")
             : "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
               (r.roles.length ? " (it fills a role, so check it)" : ""),
         ],
@@ -6671,7 +6678,7 @@
         name: x.name,
         kind: "weak",
         deep: deep,
-        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (CS.shareTag(x.share) || (x.tie < 40 ? "weak fit here" : "weaker card"))].concat((x.reasons || []).filter(function (r) { return r !== CS.shareReason(x.share); })), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 79: what the table says, where it says it
+        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (x.tie < 40 ? "weak fit here" : "weaker card") + (CS.shareTag(x.share, true) ? CS.DOT + CS.shareTag(x.share, true) : "")].concat((x.reasons || []).filter(function (r) { return !(CS.shareTag(x.share, true) && CS.SHARE_NOTE_RE.test(r)); })), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 79: what the table says, where it says it
         stays: CS.whyStay(x),
         x: x,
       });

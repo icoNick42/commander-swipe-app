@@ -5535,10 +5535,15 @@ test("cycle 79: with the commander's table the cut order follows the share of it
   assert.equal(CS.shareTerm(0.001), 0);
   assert.ok(Math.abs(CS.shareTerm(0.01) - 1 / 3) < 1e-9 && Math.abs(CS.shareTerm(0.1) - 2 / 3) < 1e-9);
   assert.ok(Math.abs(CS.cutOrder(0.6, 0.1) - (0.15 * 0.6 - 0.4 * (2 / 3))) < 1e-9);
-  assert.equal(CS.shareReason(0), "Almost none of this commander's decks play it");
-  assert.equal(CS.shareReason(0.005), "Almost none of this commander's decks play it");
-  assert.equal(CS.shareReason(0.034), "Few of this commander's decks play it"); // no numbers (Nick, Dec 10)
-  assert.equal(CS.shareReason(0.099), "Few of this commander's decks play it");
+  // Nick, Dec 10: no numbers; "popular with this commander" and its deviations
+  assert.equal(CS.shareTag(0), "rare with this commander");
+  assert.equal(CS.shareTag(0.005), "rare with this commander");
+  assert.equal(CS.shareTag(0.034), "uncommon with this commander");
+  assert.equal(CS.shareTag(0.099), "uncommon with this commander");
+  assert.equal(CS.shareTag(0.2), null);
+  assert.equal(CS.shareTag(0.25), "popular with this commander");
+  assert.equal(CS.shareTag(0.25, true), null, "the lists that offer cuts only say when a card is off the beaten path");
+  assert.equal(CS.shareReason(0.5), "Popular with this commander");
   assert.equal(CS.shareReason(0.2), null);
   assert.equal(CS.shareReason(null), null);
   // no table: order is the cut score and nothing moves
@@ -5598,11 +5603,11 @@ test("cycle 79: with the commander's table the cut order follows the share of it
   }
   const scroll = all.find((f) => f.name === "Scroll of Fate");
   assert.equal(all.filter((f) => tierOf(f) === tierOf(scroll))[0].name, "Scroll of Fate");
-  assert.ok(scroll.filler && /^Almost none of this commander's decks play it/.test(scroll.reasons[0]) && scroll.reasons.length === 1, scroll.reasons.join(" / "));
+  assert.ok(scroll.filler && /^One of the weakest cards left \u00b7 rare with this commander/.test(scroll.reasons[0]) && scroll.reasons.length === 1, scroll.reasons.join(" / ")); // the label follows the reason
   const half = all.find((f) => f.name !== "Scroll of Fate" && !f.roles.length);
   assert.equal(half.reasons[0], "One of the weakest cards left in the deck", "at 50% the table has nothing to say");
   const roleLow = CS.fillCuts([], dProf, dSyn, dated, { table: CS.tableRead({ v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Counterspell"], sh: [900, 600, 5], a: tail, s: 0.1, d: [9999, 5000, 2500], t: "Da<" }) }, 99).find((f) => f.name === "Counterspell");
-  assert.equal(roleLow.reasons[0], "Almost none of this commander's decks play it \u00b7 fills a role, so check it");
+  assert.equal(roleLow.reasons[0], "One of the weakest cards left \u00b7 rare with this commander \u00b7 fills a role, so check it");
   const noT = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {});
   const fill0 = CS.fillCuts(noT, zimoneProfile, zimoneSyn, zimoneSlims, {}, noT.length + 3);
   assert.ok(fill0.slice(noT.length).every((x) => /^One of the weakest cards left in the deck/.test(x.reasons[0])));
@@ -5610,4 +5615,8 @@ test("cycle 79: with the commander's table the cut order follows the share of it
   const deal = CS.cutDeal([], withT.filter((x) => !x.land && !x.locked && !x.staple), { cuts: {}, kept: {}, over: 0 });
   const dealt = deal.map((d) => d.x.order);
   for (let i = 1; i < dealt.length; i++) assert.ok(dealt[i - 1] >= dealt[i], "deal order");
+  // the label follows the reason and isn't said twice (the cut note carries the same words)
+  const twice = CS.cutDeal([], [{ id: "x1", name: "X", cut: 0.5, order: 0.1, tie: 50, keep: 0.3, share: 0.03, reasons: ["Only in 3% of this commander's decks"] }], { cuts: {}, kept: {}, over: 0 });
+  assert.equal(twice.length, 1);
+  assert.deepEqual(twice[0].reasons, ["Among the weakest \u00b7 weaker card \u00b7 uncommon with this commander"]);
 });
