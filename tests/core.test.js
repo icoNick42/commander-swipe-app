@@ -5562,7 +5562,8 @@ test("cycle 78: a card's functions, and swaps matched function for function", ()
       assert.ok(!x.reasons.some((r) => /%/.test(r)), x.name + ": " + x.reasons.join(" | "));
       assert.ok(!CS.whyStay(x).some((r) => /%/.test(r)), x.name);
     });
-    assert.ok(CS.CUT_NOTE_RE.test("Few of this commander's decks play it"), "still a note, never a cut reason alone");
+    assert.ok(CS.CUT_NOTE_RE.test("Uncommon with this commander"), "still a note, never a cut reason alone");
+    assert.deepEqual(CS.whyStay({ fnList: [{ key: "ramp", word: "ramp" }], inc: 0.4 }), ["Ramp", "Popular with this commander"]);
   } finally {
     CS.setCardTags(null);
     CS.setCardAxes(null);

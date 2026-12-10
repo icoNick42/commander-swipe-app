@@ -4910,7 +4910,7 @@
   CS.isNewCard = isNewCard;
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
-  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander|^Few of this commander's decks play it/; // cycle 51 wording; cycle 73: the off-page note; cycle 78: no percentage
+  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander|^Few of this commander's decks play it|^Uncommon with this commander/; // cycle 51 wording; cycle 73: the off-page note; cycle 78: no percentage
   // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
   CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
   /**
@@ -5300,7 +5300,8 @@
         );
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
-        if (inc > 0) reasons.push("Few of this commander's decks play it"); // cycle 78 (Nick: the percentages don't help)
+        // cycle 78 (Nick, Dec 10: the percentages don't help; "popular with this commander", then deviations as needed)
+        if (inc > 0) reasons.push("Uncommon with this commander");
         // cycle 73 (Nick, Zimone: Wonder, in 7.5% of Zimone decks, called rare): EDHREC's page lists are capped (the
         // Creatures list holds 50 cards and stopped at 11% for Zimone), so off the page isn't rare. Say what was checked
         else note = "Not on this commander's EDHREC page";
@@ -6727,6 +6728,7 @@
       })) out.push("Works with your commander");
       if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
       if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
+      if (typeof x.inc === "number" && x.inc >= 0.25) out.push("Popular with this commander"); // cycle 78: no number
       return out.slice(0, 3);
     }
     if (x.planJob === "win") out.push("Finisher");
@@ -6744,7 +6746,8 @@
     }
     if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
     if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
-    return out.slice(0, 3); // cycle 78: no "In X% of this commander's decks"
+    if (typeof x.inc === "number" && x.inc >= 0.25) out.push("Popular with this commander"); // cycle 78: was "In X% of ..."
+    return out.slice(0, 3);
   };
 
   /** Keep notes to paste to Claude: the cut ideas kept, with the reasons given. */
