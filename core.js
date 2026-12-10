@@ -4978,7 +4978,7 @@
       fuelLabels = Object.keys(t.gives).filter(function (l) {
         return cw[l] && l !== "etb" && CS.SYN_LABELS[l];
       });
-      add("fuel", "works with " + (cmdName || "your commander") + (fuelLabels.length ? ": " + fuelLabels.slice(0, 2).map(function (l) {
+      add("fuel", "works with " + (cmdName || "your commander") + (fuelLabels.length ? ": " + fuelLabels.slice(0, 1).map(function (l) {
         return CS.SYN_LABELS[l].short;
       }).join(", ") : ""));
     }
@@ -5685,11 +5685,26 @@
       if (!why && !firm && !x.land && meLand) why = "makes room for a land";
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
         typeof y.tie === "number" ? (y.tie < 40 ? "weak fit here" : "fits less than most here") : "one of the weaker cards"; // cycle 60; cycle 69: "weak" only when it is
-      out.push({ name: x.name, id: x.id, why: why, pair: pair, fns: x.basic ? "" : CS.functionLine(theirFns, 2) });
+      out.push({ name: x.name, id: x.id, why: why, pair: pair, shared: !!(sameRole && /^same job: /.test(why)), fns: x.basic ? "" : CS.functionLine(theirFns, 2) });
     });
     out.sort(function (a, b) {
       return b.pair - a.pair || (a.name < b.name ? -1 : 1);
     });
+    // cycle 78: same-job cuts lead, but the best cut that doesn't share a job (the deck's weakest or spare card) stays
+    // in the first three, so job for job doesn't push the plainly weak card out of sight (PC bench, planted weak card)
+    var matched = out.filter(function (x) {
+      return x.shared;
+    });
+    if (matched.length >= 3) {
+      var other = out.filter(function (x) {
+        return !x.shared;
+      })[0];
+      if (other) out = matched.slice(0, 2).concat([other], out.filter(function (x) {
+        return x !== other && matched.indexOf(x) > 1;
+      }), out.filter(function (x) {
+        return x !== other && !x.shared;
+      }));
+    }
     return out.slice(0, 5).map(function (x) { // cycle 16: 5, so the prompt has other options
       return { name: x.name, id: x.id, why: x.why, fns: x.fns }; // cycle 78: fns, what the cut card does
     });

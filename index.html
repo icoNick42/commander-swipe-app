@@ -8558,8 +8558,9 @@
           var statTitle = "";
           // cycle 78 (Nick, Dec 10: "I don't think the percentages are all that helpful, I'd prefer to know the
           // function(s) the card serves"): the line says what the card does here; EDHREC's numbers stay in its title
-          var fnWords = cardFnLine(info);
+          var fnWords = cardFnLine(info, 2); // two tags fit a 375 px phone; the rest are in the title
           line.push(fnWords || "no clear job here");
+          var fnAll = cardFnLine(info, 6);
           if (rec.onEdhrec) {
             var others = Math.max(0, rec.inclusion - rec.synergy);
             statTitle =
@@ -8591,7 +8592,7 @@
               [el("div", { class: "cardname vh", text: info.name })].concat(badges, [
                 el("div", {
                   class: "stats",
-                  title: statTitle,
+                  title: (fnAll ? "Does: " + fnAll + "\n" : "") + statTitle,
                   text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
                 }),
               ]),
