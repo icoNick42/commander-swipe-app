@@ -8269,6 +8269,8 @@
    * play shares). A card's pull is the sum over the cards already in the deck. A small net blends the pull with
    * today's terms. Lands keep the places today's order gives them, and a new card takes the better of today's
    * place and the blend's. With no table for a commander, today's order stands.
+   * Cycle 76: so does a card that fills a role the deck is clearly short on (its need match above the model's
+   * `needMin`); on fresh decks the blend alone ranked mana picks for a deck short on mana too low.
    * CS.TABLE_BASE is the one place that says where the files live.
    */
   CS.TABLE_BASE = "https://iconick42.github.io/commander-swipe-data/t/";
@@ -8408,9 +8410,10 @@
   };
   /**
    * One pool card as CS.blendScores takes it. `rec`: its EDHREC numbers when the commander's page lists it, else
-   * null; `fit` (tie-in), `strength`, `plan` as CS.recScore takes them; `today`: its CS.recScore.
+   * null; `fit` (tie-in), `strength`, `plan` as CS.recScore takes them; `today`: its CS.recScore; `need`: fitScore's
+   * need match (an object or its 0-1 score), cycle 76.
    */
-  CS.blendItem = function (slim, rec, fit, strength, plan, today) {
+  CS.blendItem = function (slim, rec, fit, strength, plan, today, need) {
     var on = !!(rec && rec.onEdhrec);
     return {
       name: slim.name,
@@ -8424,6 +8427,7 @@
       pop: CS.popularity(slim),
       isNew: !!(slim.released && slim.released >= CS.NEW_CARD_FROM),
       land: CS.blendLand(slim),
+      need: need && typeof need === "object" ? +need.score || 0 : typeof need === "number" ? need : 0,
     };
   };
   function blendNet(model, x) {
@@ -8497,8 +8501,12 @@
     ref.forEach(function (i, p) {
       pos[i] = p;
     });
+    var needMin = typeof model.needMin === "number" ? model.needMin : null;
+    var needy = function (i) {
+      return needMin != null && !items[i].land && (items[i].need || 0) > needMin;
+    };
     var held = ref.filter(function (i) {
-      return items[i].land || (model.newRule && items[i].isNew);
+      return items[i].land || (model.newRule && items[i].isNew) || needy(i);
     });
     if (held.length && held.length < n) {
       var isHeld = {};
@@ -8512,7 +8520,7 @@
       });
       held.forEach(function (i, j) {
         var k = pos[i] - j;
-        if (!items[i].land && model.newRule === "best") {
+        if (!items[i].land && ((model.newRule === "best" && items[i].isNew) || needy(i))) {
           var lo = 0,
             hi = nl.length;
           while (lo < hi) {

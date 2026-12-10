@@ -5396,6 +5396,31 @@ test("cycle 75: the blend orders the pile; lands keep today's places and a new c
   assert.deepEqual(order(many, CS.blendScores(many, small, tab, deck)), ["Card 1", "Card 0", "Card 2", "Card 3", "Card 4", "Card 5"]);
 });
 
+test("cycle 76: a card that fills a role the deck is clearly short on takes the better of today's place and the blend's", () => {
+  const tab = CS.tableRead({ v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Fire // Ice"], sh: [900, 600, 40], a: {}, s: 0.1, d: [9999, 5000, 2500], t: "Da<" });
+  const model = { feats: ["t_e", "rec"], cand: ["rec", "t_e"], topk: 150, mu: [0, 0], sd: [1, 1], layers: [{ w: [[10, 0]], b: [0] }], newRule: "best" };
+  const it = (name, rec, more) => Object.assign({ name, rec, on: 1, inc: rec, syn: 0, fit: 50, str: 50, plan: 0, pop: 0.5, isNew: false, land: false, need: 0 }, more || {});
+  const order = (items, sc) => items.map((x, i) => i).sort((a, b) => sc[b] - sc[a] || items[b].rec - items[a].rec).map((i) => items[i].name);
+  const deck = ["Sol Ring", "Fire // Ice"];
+  // today: Rampant Growth, Aaa, Arcane Signet. The blend alone lifts Arcane Signet over both.
+  const items = [it("Rampant Growth", 0.9, { need: 0.8 }), it("Aaa", 0.8), it("Arcane Signet", 0.1)];
+  assert.deepEqual(order(items, CS.blendScores(items, model, tab, deck)), ["Arcane Signet", "Rampant Growth", "Aaa"], "no rule in the model");
+  const ruled = Object.assign({}, model, { needMin: 0.5 });
+  assert.deepEqual(order(items, CS.blendScores(items, ruled, tab, deck)), ["Rampant Growth", "Arcane Signet", "Aaa"], "the short role's card keeps its better place");
+  // a weak need match, or a land, is not held
+  const weak = [it("Rampant Growth", 0.9, { need: 0.4 }), it("Aaa", 0.8), it("Arcane Signet", 0.1)];
+  assert.deepEqual(order(weak, CS.blendScores(weak, ruled, tab, deck)), ["Arcane Signet", "Rampant Growth", "Aaa"]);
+  // the blend's place when that is the better one
+  const up = [it("Aaa", 0.9), it("Bbb", 0.8), it("Arcane Signet", 0.1, { need: 0.9 })];
+  assert.deepEqual(order(up, CS.blendScores(up, ruled, tab, deck)), ["Arcane Signet", "Aaa", "Bbb"]);
+  // blendItem carries the need match, from fitScore's object or a number
+  const slim = { name: "X", frontType: "Sorcery" };
+  assert.equal(CS.blendItem(slim, null, 10, 20, 0, 0.3, { score: 0.7 }).need, 0.7);
+  assert.equal(CS.blendItem(slim, null, 10, 20, 0, 0.3, 0.6).need, 0.6);
+  assert.equal(CS.blendItem(slim, null, 10, 20, 0, 0.3).need, 0);
+  assert.equal(CS.blendItem(slim, null, 10, 20, 0, 0.3, null).need, 0);
+});
+
 // ---------------------------------------------------------------- cycle 70: an interaction job is a job
 // Nick: "Scavenging Ooze is there to remove things from your opponents graveyard if needed"; Roil Elemental was a cut
 // idea in Zimone though the axis data says it answers creatures. The cut model only knew the six text roles.
