@@ -5569,3 +5569,82 @@ test("cycle 78: a card's functions, and swaps matched function for function", ()
     CS.setCardAxes(null);
   }
 });
+
+// ---------------------------------------------------------------- cycle 80: deck strength (Manafold's reading)
+
+test("cycle 80: CS.deckPower matches Manafold's own power on four of its precons", () => {
+  const fx = JSON.parse(read("manafold_precons_c80.json"));
+  assert.equal(fx.decks.length, 4);
+  fx.decks.forEach((d) => {
+    const slims = d.cards.map((c) => Object.assign(CS.slimCard(c.card), { copies: c.qty }));
+    const dp = CS.deckPower(slims, null);
+    assert.equal(dp.power, d.manafold.power, d.name + ": power");
+    assert.equal(dp.band, d.manafold.bracket, d.name + ": band");
+    assert.equal(dp.level, d.manafold.sub.charAt(0).toUpperCase() + d.manafold.sub.slice(1), d.name + ": level");
+    assert.equal(dp.counts.gc, d.manafold.gc, d.name + ": Game Changers");
+  });
+  const mirror = fx.decks.find((d) => d.name === "Mirror Mastery");
+  const dpm = CS.deckPower(mirror.cards.map((c) => Object.assign(CS.slimCard(c.card), { copies: c.qty })), null);
+  assert.ok(dpm.landDenial.length, "Mirror Mastery's land denial lifts it to band 4 at power 44");
+  assert.equal(dpm.ten, 8);
+});
+
+test("cycle 80: CS.deckPower counts basics once, lifts for combos and land denial, maps to 1-10", () => {
+  const card = (name, type_line, oracle_text, cmc, gc) =>
+    CS.slimCard({ id: "c80-" + name, name, type_line, oracle_text, cmc, mana_cost: "", color_identity: [], keywords: [], game_changer: !!gc });
+  const forest = Object.assign(card("Forest", "Basic Land \u2014 Forest", "({T}: Add {G}.)", 0), { copies: 30 });
+  const bear = Object.assign(card("Grizzly Bears", "Creature \u2014 Bear", "", 2), { copies: 1 });
+  const ring = card("Sol Ring", "Artifact", "{T}: Add {C}{C}.", 1);
+  const tutor = card("Demonic Tutor", "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.", 2, true);
+  const base = CS.deckPower([forest, bear], null);
+  assert.equal(base.power, 34, "26 + 5 x (3.5 - 2.0) = 33.5, rounded");
+  assert.equal(base.band, 2);
+  assert.equal(base.level, "Mid");
+  assert.equal(base.ten, 2);
+  const rats = Object.assign(card("Rat Test", "Creature \u2014 Rat", "A deck can have any number of cards named Rat Test.\nWhen this creature enters, draw a card.", 2), { copies: 10 });
+  assert.equal(CS.deckPower([forest, bear, rats], null).counts.draw, 1, "a card allowed in multiples counts once");
+  const up = CS.deckPower([forest, bear, ring, tutor], null);
+  assert.equal(up.counts.fastMana, 1);
+  assert.equal(up.counts.tutors, 1);
+  assert.equal(up.counts.gc, 1);
+  assert.equal(up.power, 45, "26 + 3.2 + 4.6 + 2 + 0.5 + 5 x (3.5 - 1.7)");
+  assert.equal(up.band, 3, "one Game Changer");
+  assert.equal(up.level, "Low");
+  assert.equal(up.ten, 5);
+  assert.equal(CS.deckPower([forest, bear], [{ cards: ["A", "B"], bracket: "S" }]).band, 3, "a two-card combo lifts to 3");
+  assert.equal(CS.deckPower([forest, bear], [{ cards: ["A", "B"], bracket: "R" }]).band, 4, "a Ruthless one to 4");
+  assert.equal(CS.deckPower([forest, bear], [{ cards: ["A", "B", "C"], bracket: "R" }]).band, 2, "three-card combos don't count");
+  const geddon = CS.deckPower([forest, bear, card("Armageddon", "Sorcery", "Destroy all lands.", 4)], null);
+  assert.equal(geddon.band, 4, "Manafold's land-denial list lifts to 4");
+  assert.equal(geddon.ten, 8);
+  assert.equal(CS.deckPower([], null).power, 44, "an empty list reads as 26 + 5 x 3.5, no crash");
+  // the summary line: short tags, no sentences, no percentages, never the word bracket
+  const line = CS.deckPowerLine(up);
+  assert.equal(line.text, ["Strength 5/10", "Low", "1 Game Changer", "1 fast mana", "1 tutor", "fast curve"].join(CS.DOT));
+  assert.ok(!/%|bracket|\./i.test(line.text), line.text);
+  assert.ok(!/bracket/i.test(line.why), line.why);
+  assert.equal(CS.deckPowerLine(null), null);
+});
+
+test("cycle 80: Power up pile: file read, deck cards and basics left out, reasons are short tags", () => {
+  assert.equal(CS.powerUrl("zurgo-stormrender"), CS.POWER_BASE + "zurgo-stormrender.json");
+  assert.equal(CS.powerUrl(""), null);
+  assert.equal(CS.powerRead(null), null);
+  assert.equal(CS.powerRead({ v: 2, cards: [["Sol Ring", 300]] }), null, "an unknown format is ignored");
+  const list = CS.powerRead({ v: 1, n: 500, high: 60, cards: [["Demonic Tutor", 520], ["Sol Ring", 300], ["Plains", 200], ["Bad", "x"], ["Mana Vault", 150]] });
+  assert.deepEqual(list.map((x) => x.name), ["Demonic Tutor", "Sol Ring", "Plains", "Mana Vault"]);
+  assert.equal(list[0].score, 0.52);
+  const sc = (name, id) => ({ id, name });
+  const deckNames = CS.deckNameSet ? CS.deckNameSet([{ name: "Sol Ring" }]) : { "sol ring": true };
+  const pile = CS.buildPowerPile(list, [sc("Demonic Tutor", "dt"), sc("Sol Ring", "sr"), sc("Plains", "pl"), sc("Mana Vault", "mv")], { mv: { id: "mv", name: "Mana Vault", inclusion: 0.2, synergy: 0.1, onEdhrec: true } }, deckNames);
+  assert.deepEqual(pile.cards.map((c) => c.id), ["dt", "mv"], "Sol Ring is in the deck; Plains is a basic");
+  assert.equal(pile.key, "power");
+  assert.equal(pile.cards[1].inclusion, 0.2, "EDHREC's numbers kept when the page has the card");
+  assert.equal(pile.cards[0].section, "power");
+  const card = (name, type_line, oracle_text, cmc, gc) =>
+    CS.slimCard({ id: "r80-" + name, name, type_line, oracle_text, cmc, mana_cost: "", color_identity: [], keywords: [], game_changer: !!gc });
+  assert.equal(CS.powerReason(card("Sol Ring", "Artifact", "{T}: Add {C}{C}.", 1)), ["ramp", "fast mana"].join(CS.DOT));
+  const dt = CS.powerReason(card("Demonic Tutor", "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.", 2, true));
+  assert.ok(/tutor/.test(dt) && /Game Changer/.test(dt), dt);
+  assert.ok(!/%|\./.test(dt), dt);
+});

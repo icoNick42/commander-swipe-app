@@ -4592,6 +4592,233 @@
   };
 
   /**
+   * Cycle 80 (Nick: "a system like playmanafold has"; strength lab 1 picked the port over learned weights):
+   * a deck's strength the way playmanafold.com reads it, ported from its page code (forgesim/manafold.py on the
+   * sims branch, checked on Manafold's 185 precons: power exact on 150, within 1 point on 172).
+   * power 0-100 = 26 + 3.2 fast mana + 4.6 Game Changers + 2 tutors + 0.5 ramp + 0.55 draw
+   *   + 0.45 (removal + counterspells) + 0.8 wipes + 5 (3.5 - average mana value of nonlands).
+   * A card allowed in multiples (basics, "any number of cards named") counts once. Band: 7+ Game Changers or power
+   * 84+ is 5; 4+ or 70+ is 4; 1+ or 52+ is 3; else 2. A two-card combo lifts to 3 (4 when Spellbook tags it
+   * Ruthless); Manafold's land-denial list lifts to 4. Level is where power sits in the band (thirds).
+   * ten: band 2 -> 1-4 (power 20-52 in quarters), 3 -> 5-7 (its level), 4 -> 8-9 (halves), 5 -> 10.
+   * The band is kept for the math only; the page never shows it (Nick doesn't want bracket labels).
+   * `slims`: the deck's slim cards (commanders included), each with `copies` when more than 1.
+   * `combos`: CS.deckCombos(...).inDeck, or null. Returns {power, band, level, ten, counts, gcCards, fastCards,
+   * landDenial, combos, avgMv}.
+   */
+  CS.MF_FAST = ["Sol Ring", "Mana Crypt", "Mana Vault", "Grim Monolith", "Jeweled Lotus", "Chrome Mox", "Mox Diamond", "Mox Opal", "Mox Amber", "Mox Jasper", "Lotus Petal", "Dark Ritual", "Cabal Ritual", "Rite of Flame", "Pyretic Ritual", "Desperate Ritual", "Simian Spirit Guide", "Elvish Spirit Guide", "Ancient Tomb", "City of Traitors", "Gaea's Cradle", "Serra's Sanctum", "Carpet of Flowers"];
+  CS.MF_LAND_DENIAL = ["Blood Moon", "Magus of the Moon", "Back to Basics", "Armageddon", "Ravages of War", "Catastrophe", "Jokulhaups", "Obliterate", "Ruination", "Winter Orb", "Static Orb", "Rising Waters", "Hokori, Dust Drinker", "Contamination", "Sunder", "Impending Disaster"];
+  var MF_RE = {
+    counter: /counter target (?:\w+\s+)*spell|counter that spell/i,
+    wipe: /(?:destroy|exile) all [\w\s-]*(?:creature|permanent|artifact|enchantment)|deals? (?:\d+|x) damage to each creature|(?:each|all) creatures? gets? -\d+\/-\d+/i,
+    removal: /(?:destroy|exile) target|deals? (?:\d+|x) damage to (?:any target|target )|target creature gets -\d+\/-\d+|return target (?:creature|nonland permanent|permanent|artifact|enchantment) to its owner's hand|target permanent shuffles it into|target creature's owner shuffles/i,
+    search: /search your library for/i,
+    landSearch: /search your library for (?:a|an|up to \w+|\w+)? ?(?:basic )?(?:land|lands|plains|island|swamp|mountain|forest)/i,
+    sacLand: /(?<!cycling\u2014)\bsacrifice (?:a|an|one) (?:basic )?land\b/i,
+    multiLandSearch: /search your library for (?:up to )?(?:two|three|four|five|x|that many)\b/i,
+    draw: /draw (?:a card|\w+ cards|that many cards)/i,
+    addMana: /\{t\}[^:]{0,24}: ?add|add \{[wubrgc]|add (?:one|two|three|x) mana|adds an additional (?:\{[wubrgc]|one mana)/i,
+    others: /(?:each|target) (?:opponent|other player|player)s? draws?[^.]*\.?/gi,
+    exileNamed: /exile [^.]*\bcards? named [^.]*from your graveyard\.? If you do, search your library[^.]*\./gi,
+    many: /a deck can have (?:any number of|up to \w+) cards named/i,
+  };
+  function mfKey(n) {
+    return String(n || "").toLowerCase().replace(/\u2019/g, "'").trim();
+  }
+  var MF_FAST_K = {};
+  CS.MF_FAST.forEach(function (n) {
+    MF_FAST_K[mfKey(n)] = true;
+  });
+  var MF_LD_K = {};
+  CS.MF_LAND_DENIAL.forEach(function (n) {
+    MF_LD_K[mfKey(n)] = true;
+  });
+  var MF_SUPER = ["creature", "planeswalker", "instant", "sorcery", "artifact", "enchantment", "land", "battle"];
+
+  /** One card's part of the power reading (per copy unless it counts once). Exposed for the Power up pile's reasons. */
+  CS.mfCard = function (s) {
+    var text = String((s && (s.text != null ? s.text : s.oracle)) || "");
+    var tl = String((s && (s.typeLine || s.types)) || "").split("//")[0].toLowerCase();
+    var sup = null;
+    for (var i = 0; i < MF_SUPER.length; i++)
+      if (tl.indexOf(MF_SUPER[i]) !== -1) {
+        sup = MF_SUPER[i];
+        break;
+      }
+    var land = sup === "land";
+    var name = String((s && s.name) || "");
+    var keys = [mfKey(name), mfKey(CS.frontName(name))];
+    var j = text.replace(/\([^)]*\)/g, " ");
+    var n = j.replace(MF_RE.exileNamed, " ");
+    var o = { land: land, mv: typeof s.cmc === "number" ? s.cmc : 0, counters: 0, wipes: 0, removal: 0, draw: 0, ramp: 0, tutors: 0, fastMana: 0,
+      gc: s.gameChanger === true, landDenial: !!(MF_LD_K[keys[0]] || MF_LD_K[keys[1]]), once: CS.isBasicLand(name) || MF_RE.many.test(text) };
+    if (MF_RE.counter.test(j)) o.counters = 1;
+    if (MF_RE.wipe.test(j)) o.wipes = 1;
+    else if (MF_RE.removal.test(j)) o.removal = 1;
+    if (MF_RE.draw.test(j.replace(MF_RE.others, " "))) o.draw = 1;
+    if (!land) {
+      if (MF_RE.search.test(n)) {
+        if (MF_RE.landSearch.test(n)) {
+          // as Manafold: a land search is ramp unless it sacrifices a land for just one (Manafold's own grouping)
+          if (!(MF_RE.sacLand.test(text.replace(/\([^)]*\)/g, "")) && !MF_RE.multiLandSearch.test(j))) o.ramp += 1;
+        } else o.tutors = 1;
+      }
+      if (MF_RE.addMana.test(j)) o.ramp += 1;
+    }
+    if (MF_FAST_K[keys[0]] || MF_FAST_K[keys[1]]) o.fastMana = 1;
+    return o;
+  };
+
+  CS.deckPower = function (slims, combos) {
+    var counts = { fastMana: 0, gc: 0, tutors: 0, ramp: 0, draw: 0, removal: 0, counters: 0, wipes: 0 };
+    var seen = {};
+    var gcCards = [], fastCards = [], ld = [];
+    var mvSum = 0, nonland = 0;
+    (slims || []).forEach(function (s) {
+      if (!s || !s.name) return;
+      var k = mfKey(s.name);
+      var q = typeof s.copies === "number" && s.copies > 1 ? s.copies : 1;
+      var c = CS.mfCard(s);
+      if (!c.land) {
+        nonland += q;
+        mvSum += c.mv * q;
+      }
+      var m = c.once ? (seen[k] ? 0 : 1) : q;
+      seen[k] = true;
+      ["fastMana", "tutors", "ramp", "draw", "removal", "counters", "wipes"].forEach(function (f) {
+        counts[f] += c[f] * m;
+      });
+      if (c.gc && gcCards.indexOf(s.name) === -1) gcCards.push(s.name);
+      if (c.fastMana) fastCards.push(s.name);
+      if (c.landDenial && ld.indexOf(s.name) === -1) ld.push(s.name);
+    });
+    counts.gc = gcCards.length;
+    var avg = nonland ? Math.round((mvSum / nonland) * 10) / 10 : 0;
+    var p = 26 + counts.fastMana * 3.2 + counts.gc * 4.6 + counts.tutors * 2 + counts.ramp * 0.5 + counts.draw * 0.55 +
+      (counts.removal + counts.counters) * 0.45 + counts.wipes * 0.8 + (3.5 - avg) * 5;
+    var power = Math.max(0, Math.min(100, Math.floor(p + 0.5)));
+    var two = (combos || []).filter(function (c) {
+      return c && Array.isArray(c.cards) && c.cards.length <= 2;
+    });
+    var early = two.some(function (c) {
+      return c.bracket === "R";
+    });
+    var g = counts.gc;
+    var band = g >= 7 || power >= 84 ? 5 : g >= 4 || power >= 70 ? 4 : g >= 1 || power >= 52 ? 3 : 2;
+    if (two.length && early && band < 4) band = 4;
+    else if (two.length && band < 3) band = 3;
+    if (ld.length && band < 4) band = 4;
+    var level = "High";
+    var ten = 10;
+    if (band < 5) {
+      var lohi = { 2: [20, 52], 3: [52, 70], 4: [70, 84] }[band];
+      var at = (power - lohi[0]) / Math.max(1, lohi[1] - lohi[0]);
+      level = at < 0.34 ? "Low" : at < 0.7 ? "Mid" : "High";
+      if (band === 2) ten = 1 + Math.max(0, Math.min(3, Math.floor(at * 4)));
+      else if (band === 3) ten = level === "Low" ? 5 : level === "Mid" ? 6 : 7;
+      else ten = at < 0.5 ? 8 : 9;
+    }
+    return { power: power, band: band, level: level, ten: ten, counts: counts, gcCards: gcCards, fastCards: fastCards,
+      landDenial: ld, combos: two.length, earlyCombo: early, avgMv: avg };
+  };
+
+  /**
+   * Cycle 80: the deck's strength as short tags for the deck summary (no sentences, no percentages, no bracket):
+   * "Strength 6/10", the level, then what moves it most: Game Changers, fast mana, tutors, a two-card combo,
+   * land denial, a fast or slow curve. Returns {text, why}.
+   */
+  CS.deckPowerLine = function (dp) {
+    if (!dp) return null;
+    var tags = ["Strength " + dp.ten + "/10", dp.level];
+    var c = dp.counts;
+    var plural = function (n, one, many) {
+      return n + " " + (n === 1 ? one : many);
+    };
+    if (c.gc) tags.push(plural(c.gc, "Game Changer", "Game Changers"));
+    if (c.fastMana) tags.push(c.fastMana + " fast mana");
+    if (c.tutors) tags.push(plural(c.tutors, "tutor", "tutors"));
+    if (dp.combos) tags.push(dp.earlyCombo ? "fast combo" : plural(dp.combos, "two-card combo", "two-card combos"));
+    if (dp.landDenial.length) tags.push("land denial");
+    if (dp.avgMv >= 3.6) tags.push("slow curve");
+    else if (dp.avgMv && dp.avgMv <= 2.6) tags.push("fast curve");
+    var why = ["Power " + dp.power + "/100, read as playmanafold.com reads decks", "average mana value " + dp.avgMv];
+    if (dp.gcCards.length) why.push("Game Changers: " + dp.gcCards.slice(0, 6).map(CS.frontName).join(", ") + (dp.gcCards.length > 6 ? " +" + (dp.gcCards.length - 6) : ""));
+    return { text: tags.join(CS.DOT), why: why.join(CS.DOT) };
+  };
+
+  /**
+   * Cycle 80: where the Power up pile's numbers live (commander-swipe-data, p/<slug>.json: the cards this
+   * commander's stronger decks run more often than the rest, from the Aug 2025 EDHREC deck snapshot).
+   */
+  CS.POWER_BASE = "https://iconick42.github.io/commander-swipe-data/p/";
+  CS.powerUrl = function (slug) {
+    return slug ? CS.POWER_BASE + slug + ".json" : null;
+  };
+  /** A power file's cards, checked: [{name, score 0-1}], or null when the file is missing or malformed. */
+  CS.powerRead = function (j) {
+    if (!j || j.v !== 1 || !Array.isArray(j.cards)) return null;
+    var out = [];
+    j.cards.forEach(function (x) {
+      if (Array.isArray(x) && typeof x[0] === "string" && typeof x[1] === "number" && x[1] > 0) out.push({ name: x[0], score: x[1] / 1000 });
+    });
+    return out.length ? out : null;
+  };
+
+  /**
+   * Cycle 80: a Power up card's reason as short tags: what the card does (its roles), then what it adds to the
+   * deck's strength (Game Changer, fast mana, tutor, land denial). `slim`: the card; `traits`: CS.cardTraits.
+   */
+  CS.powerReason = function (slim, profile, plan) {
+    var t = CS.cardTraits(slim);
+    // cycle 80 on 78: what the card does here, in the same words as every other pile (CS.cardFunctions), at most two
+    var tags = CS.cardFunctions(slim, profile || null, plan || null).slice(0, 2).map(function (f) {
+      return f.word;
+    });
+    var m = CS.mfCard(slim);
+    // what Manafold's reading counts that the job words may not name (Swan Song: a counterspell)
+    if (m.counters || /\bcounter target\b[^.]*\bspell\b/i.test(String(slim.text || ""))) tags.push("counterspell");
+    if (!tags.length && m.removal) tags.push("removal");
+    if (!tags.length && m.draw) tags.push("card draw");
+    if (t && t.gives && t.gives.stax) tags.push("slows opponents");
+    if (!tags.length && t && t.land) tags.push("land");
+    var adds = [];
+    if (m.gc) adds.push("Game Changer");
+    if (m.fastMana) adds.push("fast mana");
+    if (m.tutors && tags.indexOf("tutor") === -1) adds.push("tutor");
+    if (m.landDenial) adds.push("land denial");
+    return tags.concat(adds).filter(function (x, i, a) {
+      return a.indexOf(x) === i;
+    }).join(CS.DOT) || "played in stronger builds";
+  };
+
+  /**
+   * Cycle 80: the Power up pile from a power file and the cards Scryfall found for its names. Cards already in
+   * the deck (and basics) are left out; the file's order (biggest gap first) is kept. Returns {key, label, cards}.
+   */
+  CS.buildPowerPile = function (list, scryCards, edhrecMap, deckNames) {
+    var byName = {};
+    (scryCards || []).forEach(function (sc) {
+      if (sc && sc.name) {
+        byName[CS.nameKey(sc.name)] = sc;
+      }
+    });
+    var cards = [];
+    var seen = {};
+    (list || []).forEach(function (x) {
+      var k = CS.nameKey(x.name);
+      if (seen[k]) return;
+      var sc = byName[k];
+      if (!sc || skipCard(sc.name, deckNames || {})) return;
+      seen[k] = true;
+      var rec = edhrecMap && edhrecMap[sc.id];
+      cards.push(rec ? Object.assign({}, rec, { section: "power", power: x.score }) : {
+        id: sc.id, name: sc.name, synergy: 0, inclusion: 0, numDecks: 0, potentialDecks: 0, section: "power", onEdhrec: false, power: x.score,
+      });
+    });
+    return { key: "power", label: "Power up", cards: cards };
+  };
+
+  /**
    * Cycle 37: a plan in a few words, from the plan check's own words: "going wide + sacrificing creatures;
    * wins by attacking with the team". `route`: CS.deckRoute's result.
    */
