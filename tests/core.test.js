@@ -5500,19 +5500,20 @@ test("cycle 73: a card that works while it is in the graveyard wants the graveya
   assert.ok(!voidLand.any && !voidLand.utility, "Zhalfirin Void is still a plain colorless land (0.1% of Zimone decks run it)");
 });
 
-// ---------------------------------------------------------------- cycle 76: the cut order reads the commander's table
+// ---------------------------------------------------------------- cycle 79: the cut order reads the commander's table
 // Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
 // card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
 // pool; here the order is used inside the lists the app shows (cut ideas, the back-to-100 fill, cut mode's extras).
-test("cycle 76: with the commander's table the cut order follows the share of its decks; without one today's order stands", () => {
+test("cycle 79: with the commander's table the cut order follows the share of its decks; without one today's order stands", () => {
   assert.equal(CS.shareTerm(1), 1);
   assert.equal(CS.shareTerm(0), 0);
   assert.equal(CS.shareTerm(0.001), 0);
   assert.ok(Math.abs(CS.shareTerm(0.01) - 1 / 3) < 1e-9 && Math.abs(CS.shareTerm(0.1) - 2 / 3) < 1e-9);
   assert.ok(Math.abs(CS.cutOrder(0.6, 0.1) - (0.15 * 0.6 - 0.4 * (2 / 3))) < 1e-9);
-  assert.equal(CS.shareReason(0), "Almost no decks for this commander run it");
-  assert.equal(CS.shareReason(0.005), "Under 1% of this commander's decks run it");
-  assert.equal(CS.shareReason(0.034), "3% of this commander's decks run it");
+  assert.equal(CS.shareReason(0), "Almost none of this commander's decks play it");
+  assert.equal(CS.shareReason(0.005), "Almost none of this commander's decks play it");
+  assert.equal(CS.shareReason(0.034), "Few of this commander's decks play it"); // no numbers (Nick, Dec 10)
+  assert.equal(CS.shareReason(0.099), "Few of this commander's decks play it");
   assert.equal(CS.shareReason(0.2), null);
   assert.equal(CS.shareReason(null), null);
   // no table: order is the cut score and nothing moves
@@ -5572,11 +5573,11 @@ test("cycle 76: with the commander's table the cut order follows the share of it
   }
   const scroll = all.find((f) => f.name === "Scroll of Fate");
   assert.equal(all.filter((f) => tierOf(f) === tierOf(scroll))[0].name, "Scroll of Fate");
-  assert.ok(scroll.filler && /^Almost no decks for this commander run it/.test(scroll.reasons[0]) && scroll.reasons.length === 1, scroll.reasons.join(" / "));
+  assert.ok(scroll.filler && /^Almost none of this commander's decks play it/.test(scroll.reasons[0]) && scroll.reasons.length === 1, scroll.reasons.join(" / "));
   const half = all.find((f) => f.name !== "Scroll of Fate" && !f.roles.length);
   assert.equal(half.reasons[0], "One of the weakest cards left in the deck", "at 50% the table has nothing to say");
   const roleLow = CS.fillCuts([], dProf, dSyn, dated, { table: CS.tableRead({ v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Counterspell"], sh: [900, 600, 5], a: tail, s: 0.1, d: [9999, 5000, 2500], t: "Da<" }) }, 99).find((f) => f.name === "Counterspell");
-  assert.equal(roleLow.reasons[0], "Under 1% of this commander's decks run it \u00b7 fills a role, so check it");
+  assert.equal(roleLow.reasons[0], "Almost none of this commander's decks play it \u00b7 fills a role, so check it");
   const noT = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {});
   const fill0 = CS.fillCuts(noT, zimoneProfile, zimoneSyn, zimoneSlims, {}, noT.length + 3);
   assert.ok(fill0.slice(noT.length).every((x) => /^One of the weakest cards left in the deck/.test(x.reasons[0])));

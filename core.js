@@ -230,7 +230,7 @@
         return String(k).toLowerCase();
       }),
       released: sc.reprint ? null : sc.released_at || null, // a reprint's date isn't the card's first printing
-      printed: sc.released_at || null, // cycle 76: this printing's own date (a reprint's too): a card printed before a day existed before it
+      printed: sc.released_at || null, // cycle 79: this printing's own date (a reprint's too): a card printed before a day existed before it
       // cycle 44 (tester run: Fire // Ice scored as a 4-mana card): a split card is cast one half at a time
       faces: (sc.layout === "split" || sc.layout === "aftermath") && Array.isArray(sc.card_faces) ? sc.card_faces.map(function (x) {
         var cost = x.mana_cost || "";
@@ -5007,7 +5007,7 @@
         return cmd.gives[l];
       });
     }
-    // cycle 76: the commander's table (CS.tableRead), when the page has it: the share of this commander's decks that
+    // cycle 79: the commander's table (CS.tableRead), when the page has it: the share of this commander's decks that
     // run each card, down to 0.2%
     var tab = o.table && o.table.share ? o.table : null;
     var out = [];
@@ -5022,7 +5022,7 @@
       if (fit == null) fit = CS.fitScore(slim, profile, c.id).score; // lands aren't in the deck score
       var str = CS.strength(slim, c).score;
       var inc = edh ? (edh[key] && typeof edh[key].inclusion === "number" ? edh[key].inclusion : 0) : null;
-      // cycle 76: the share of this commander's decks that run the card. A card first printed around or after the
+      // cycle 79: the share of this commander's decks that run the card. A card first printed around or after the
       // table's snapshot has no settled share there (null, not zero); EDHREC's page is newer than the table, so where
       // the page shows more decks running a card, the page's number stands
       var share = null;
@@ -5260,7 +5260,7 @@
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
         pop: Math.round(CS.popularity(slim) * 100) / 100, // cycle 73: how widely the card is played, 0-1 (0.25 is about rank 2,400)
-        share: share, // cycle 76: share of this commander's decks that run it (0 under 0.2%; null without a table or for a card newer than it)
+        share: share, // cycle 79: share of this commander's decks that run it (0 under 0.2%; null without a table or for a card newer than it)
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
         planJob: planJob,
         fast: !!(fastCombo && !c.land && cmc != null && cmc <= 3), // cycle 45: a cheap card in the fast-combo shape
@@ -5274,7 +5274,7 @@
   };
 
   /**
-   * Cycle 76 (labs 68-71, the scoring work): which card goes first. Today's cut score finds a card planted from
+   * Cycle 79 (labs 68-71, the scoring work): which card goes first. Today's cut score finds a card planted from
    * another deck 43% of the time in the first cuts; with the share of the commander's own decks that run the card it
    * is 57%, and an owner's staple almost never leads (test split, 699 deck-seeds). The share counts on a log scale:
    * 0 at 0.1% of decks or less, 1 at every deck. Higher goes first.
@@ -5288,7 +5288,7 @@
    * piece, fuel, a cheap card in fast combo): it isn't one of "the weakest others"; it comes only to get back to 100.
    */
   CS.cutWanted = function (x) {
-    // cycle 76: nor a card kept for its interaction job (cycle 70: Roil Elemental, Scavenging Ooze), which the cut
+    // cycle 79: nor a card kept for its interaction job (cycle 70: Roil Elemental, Scavenging Ooze), which the cut
     // list already holds back
     return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast || !!x.job;
   };
@@ -5318,12 +5318,13 @@
     });
     return cands;
   };
-  /** Cycle 76: what the table says of a card few of its commander's decks run (under 10%), as a short tag, or null. */
+  /**
+   * Cycle 79: what the table says of a card few of its commander's decks run (under 10%), as a short tag, or null.
+   * No numbers (Nick, Dec 10: the percentages don't help): under 1% is "almost none", under 10% is "few".
+   */
   CS.shareTag = function (share) {
     if (typeof share !== "number" || share >= 0.1) return null;
-    if (share < 0.002) return "almost no decks for this commander run it";
-    if (share < 0.01) return "under 1% of this commander's decks run it";
-    return Math.round(share * 100) + "% of this commander's decks run it";
+    return (share < 0.01 ? "almost none" : "few") + " of this commander's decks play it";
   };
   CS.shareReason = function (share) {
     var t = CS.shareTag(share);
@@ -5399,7 +5400,7 @@
         );
     });
     out.sort(function (a, b) {
-      return b.order - a.order || b.cut - a.cut || a.fit - b.fit || (a.name < b.name ? -1 : 1); // cycle 76: order (the cut score without a table)
+      return b.order - a.order || b.cut - a.cut || a.fit - b.fit || (a.name < b.name ? -1 : 1); // cycle 79: order (the cut score without a table)
     });
     return out;
   };
@@ -5440,7 +5441,7 @@
       var fit = syn && syn.fits && typeof syn.fits[c.id] === "number" ? syn.fits[c.id] : null;
       rest.push({ c: c, fit: fit, roles: Object.keys(c.roles) });
     });
-    // cycle 76: with the commander's table the fill follows the cut order (what the lab measured: the back-to-100
+    // cycle 79: with the commander's table the fill follows the cut order (what the lab measured: the back-to-100
     // list); without one, the lowest Fit first as before
     var orderById = null;
     if (o.table && o.table.share) {
@@ -5477,7 +5478,7 @@
         score: 0,
         fit: r.fit,
         reasons: [
-          // cycle 76: what the table says of the card, where it says it (one line: the list shows only the first)
+          // cycle 79: what the table says of the card, where it says it (one line: the list shows only the first)
           orderById && CS.shareReason(r.share)
             ? CS.shareReason(r.share) + (r.roles.length ? CS.DOT + "fills a role, so check it" : "")
             : "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
@@ -5757,7 +5758,7 @@
         return CS.cutOfferable(c, avg != null ? { score: avg } : null, false); // cycle 69: the shared gate
       })
       .sort(function (a, b) {
-        return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut); // cycle 76
+        return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut); // cycle 79
       })
       .forEach(function (c) {
         add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck" }); // cycle 60
@@ -6633,7 +6634,7 @@
     });
     var over = typeof o.over === "number" && o.over > 0;
     var weakFirst = function (a, b) {
-      // cycle 76: the cut order (the cut score itself without the commander's table)
+      // cycle 79: the cut order (the cut score itself without the commander's table)
       return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut) || b.cut - a.cut || (a.name < b.name ? -1 : 1);
     };
     var dealN = typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS;
@@ -6641,7 +6642,7 @@
     // clearly wants (the bar cut ideas use: tie-in 75+ or keep 0.7+), an engine piece or a finisher isn't one of the
     // weakest others; it comes only to get back to 100
     // cycle 45 (EDHREC tester run): nor a Voltron piece (Azula), fuel (Teval: Entomb) or a cheap card in fast combo
-    var wanted = CS.cutWanted; // cycle 76: shared with the back-to-100 fill
+    var wanted = CS.cutWanted; // cycle 79: shared with the back-to-100 fill
     var plain = (pool || []).filter(function (x) {
       return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
     });
@@ -6670,7 +6671,7 @@
         name: x.name,
         kind: "weak",
         deep: deep,
-        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (CS.shareTag(x.share) || (x.tie < 40 ? "weak fit here" : "weaker card"))].concat(x.reasons || []), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 76: what the table says, where it says it
+        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (CS.shareTag(x.share) || (x.tie < 40 ? "weak fit here" : "weaker card"))].concat((x.reasons || []).filter(function (r) { return r !== CS.shareReason(x.share); })), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 79: what the table says, where it says it
         stays: CS.whyStay(x),
         x: x,
       });
