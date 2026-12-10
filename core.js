@@ -4910,7 +4910,7 @@
   CS.isNewCard = isNewCard;
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
-  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander/; // cycle 51 wording; cycle 73: the off-page note
+  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander|^Few of this commander's decks play it|^Uncommon with this commander/; // cycle 51 wording; cycle 73: the off-page note; cycle 78: no percentage
   // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
   CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
   /**
@@ -4929,6 +4929,113 @@
     if (rows.recursion) return "recursion";
     if (CS.GY_HATE_RE.test(String(c.text || "").replace(/\([^)]*\)/g, ""))) return "graveyard hate";
     return null;
+  };
+
+  /**
+   * Cycle 78 (Nick, Dec 10: "I don't think the percentages are all that helpful, I'd prefer to know the function(s)
+   * the card serves"; swaps "card function for card function", not slot for slot): what a card does in this deck, as
+   * short tags, from the readers the app already has: the six text roles (with Scryfall Tagger's tags), the axis
+   * reader's answers, protection and recursion (data/axes.json), graveyard hate, the game-plan job (finisher, suits
+   * up or feeds the commander), and the deck's main themes. `slim`: the card; `profile`: CS.deckProfile; `plan`: the
+   * deck's plan labels (CS.deckSynergy's .plan), optional. Returns [{key, word}], most important first: plan job,
+   * then interaction and roles, then one theme. Keys are what swaps match on (CS.sharedFunction).
+   */
+  CS.FUNCTION_WORDS = {
+    win: "finisher",
+    voltron: "suits up your commander",
+    pump: "pumps your commander",
+    fuel: "works with your commander",
+    removal: "removal",
+    wipes: "board wipe",
+    counter: "counterspell",
+    ramp: "ramp",
+    draw: "card draw",
+    tutors: "tutor",
+    protection: "protection",
+    recursion: "recursion",
+    gyhate: "graveyard hate",
+  };
+  var FN_NOT_A_JOB_G = /^(A|An|Is|Can|Has|Equipment|Instant|Poison|Big|High|Costs|Does|Triggers)\b/;
+  var FN_NOT_A_JOB_W = /^(A|An|Has|Wants|Needs|Gives creatures|Better|Cares|Counts|Deals damage with)\b/;
+  CS.cardFunctions = function (slim, profile, plan) {
+    var out = [];
+    if (!slim) return out;
+    var t = CS.cardTraits(slim);
+    var seen = {};
+    var add = function (key, word) {
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({ key: key, word: word || CS.FUNCTION_WORDS[key] || key });
+    };
+    var route = profile && profile.route;
+    var cmdName = profile && profile.commander && profile.commander.name ? CS.shortCommander(profile.commander.name) : null;
+    var job = profile && !t.land ? CS.planJobFor(t, slim, profile) : null;
+    if (job === "win") add("win");
+    else if (job === "voltron") add(t.gives.gear ? "voltron" : "pump", (t.gives.gear ? "suits up " : "pumps ") + (cmdName || "your commander"));
+    var fuelLabels = [];
+    if (job === "fuel") {
+      var cw = profile.commander.wants || {};
+      fuelLabels = Object.keys(t.gives).filter(function (l) {
+        return cw[l] && l !== "etb" && CS.SYN_LABELS[l];
+      });
+      add("fuel", "works with " + (cmdName || "your commander") + (fuelLabels.length ? ": " + fuelLabels.slice(0, 1).map(function (l) {
+        return CS.SYN_LABELS[l].short;
+      }).join(", ") : ""));
+    }
+    var ax = CS.cardAxes(slim.name);
+    var rows = CS.interactionRows(ax, route);
+    var counter = !!(ax && ax.answers >= CS.AXIS_ON && ax.reach.indexOf("stack") !== -1 && !ax.reach.some(function (r) {
+      return r !== "stack" && r !== "graveyard";
+    }));
+    var roles = t.roles || {};
+    if (roles.wipes || (rows.answers === "board" && ax && (ax.scope === "all" || ax.scope === "one-sided all"))) add("wipes");
+    if (!seen.wipes && (roles.removal || rows.answers === "board")) add("removal");
+    if (counter) add("counter");
+    if (roles.ramp) add("ramp");
+    if (roles.draw) add("draw");
+    if (roles.tutors) add("tutors");
+    // a counterspell is protection only when the deck keeps counters to guard its plan (CS.interactionRows)
+    if (!counter && (roles.protection || (ax && ax.protection >= CS.AXIS_ON))) add("protection");
+    if (rows.recursion) add("recursion");
+    if (!t.land && CS.GY_HATE_RE.test(String(t.text || "").replace(/\([^)]*\)/g, ""))) add("gyhate");
+    // one theme the deck is built around (its top plan labels), when no job above already says it
+    var labels = (plan || []).slice(0, 4).map(function (p) {
+      return p.label;
+    });
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      var lab = CS.SYN_LABELS[l];
+      if (!lab || fuelLabels.indexOf(l) !== -1) continue;
+      if (l === "protect" && seen.protection) continue;
+      // only a side that says what the card does ("Makes creature tokens", "Pays off going wide"), not what it is ("A creature")
+      var g = t.gives[l] && !FN_NOT_A_JOB_G.test(lab.g);
+      var wn = t.wants[l] && !FN_NOT_A_JOB_W.test(lab.w);
+      if (!g && !wn) continue;
+      var w = g && wn ? lab.b : g ? lab.g : lab.w;
+      add("theme:" + l, w.charAt(0).toLowerCase() + w.slice(1));
+      break;
+    }
+    if (t.land && !out.length) add("land", "land");
+    return out;
+  };
+  /** Cycle 78: the function words as one tag line ("removal, card draw" joined by CS.DOT), at most `n` (3), or "" for none. */
+  CS.functionLine = function (fns, n) {
+    return (fns || []).slice(0, n || 3).map(function (f) {
+      return f.word;
+    }).join(CS.DOT);
+  };
+  /**
+   * Cycle 78: the first function an added card shares with a cut candidate, in the added card's order (its plan job
+   * first), as {key, word}, or null. Matched key for key (a board wipe is its own job, not removal's).
+   */
+  CS.sharedFunction = function (mine, theirs) {
+    var keys = {};
+    (theirs || []).forEach(function (f) {
+      keys[f.key] = true;
+    });
+    return (mine || []).filter(function (f) {
+      return keys[f.key] && f.key !== "land";
+    })[0] || null;
   };
 
   CS.cutCandidates = function (profile, syn, slims, opts) {
@@ -5193,7 +5300,8 @@
         );
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
-        if (inc > 0) reasons.push("Only in " + Math.round(inc * 100) + "% of this commander's decks");
+        // cycle 78 (Nick, Dec 10: the percentages don't help; "popular with this commander", then deviations as needed)
+        if (inc > 0) reasons.push("Uncommon with this commander");
         // cycle 73 (Nick, Zimone: Wonder, in 7.5% of Zimone decks, called rare): EDHREC's page lists are capped (the
         // Creatures list holds 50 cards and stopped at 11% for Zimone), so off the page isn't rare. Say what was checked
         else note = "Not on this commander's EDHREC page";
@@ -5221,6 +5329,7 @@
             (gcCount === 4 ? "over 3 is bracket 4" : gcCount > 4 ? "bracket 4 anyway" /* cycle 44: a note, not a reason */ : "any is bracket 3+"),
         );
       if (note) reasons.push(note);
+      var fnList = CS.cardFunctions(slim || c, profile, syn && syn.plan);
       out.push({
         id: c.id,
         name: c.name,
@@ -5243,6 +5352,8 @@
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
         pop: Math.round(CS.popularity(slim) * 100) / 100, // cycle 73: how widely the card is played, 0-1 (0.25 is about rank 2,400)
+        fnList: fnList, // cycle 78: what the card does here (CS.cardFunctions), for job-for-job swaps
+        fns: CS.functionLine(fnList, 2),
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
         planJob: planJob,
         fast: !!(fastCombo && !c.land && cmc != null && cmc <= 3), // cycle 45: a cheap card in the fast-combo shape
@@ -5484,14 +5595,25 @@
         reasons: y.reasons || [],
       });
     });
+    // cycle 78 (Nick: "card function for card function", not slot for slot): what each card does in this deck
+    // (CS.cardFunctions: roles, the axis reader's answers, protection and recursion, graveyard hate), matched job for job
+    var slimById = {};
+    (o.slims || []).forEach(function (s) {
+      if (s) slimById[s.id] = s;
+    });
+    var myFns = CS.cardFunctions(added, profile, o.plan);
+    var JOB_KEYS = { removal: 1, wipes: 1, counter: 1, ramp: 1, draw: 1, tutors: 1, protection: 1, recursion: 1, gyhate: 1 };
+    var myJobs = myFns.filter(function (f) {
+      return JOB_KEYS[f.key];
+    });
     var out = [];
     list.forEach(function (x) {
       var y = x.y || {};
       var pair = x.cut;
       var why = x.why || null;
-      var sameRole = myRoles.filter(function (r) {
-        return x.roles.indexOf(r) !== -1;
-      })[0];
+      var theirFns = x.basic ? [] : y.fnList || CS.cardFunctions(slimById[x.id] || null, profile, o.plan);
+      var shared = CS.sharedFunction(myJobs, theirFns);
+      var sameRole = shared ? shared.key : null;
       if (meLand) {
         // cycle 31: when short of lands, a spell makes room first (a land for a basic leaves the deck short);
         // before, a spare basic could outrank every spell, and only a very weak spell (Reconnaissance read
@@ -5540,9 +5662,9 @@
           var better = stronger || (!y.planJob && notWeaker && (fitsBetter || cheaper));
           if (sameRole && keeper && !better) return; // keep the staple; the new card doesn't do its job better
           if (sameRole && (!keeper || better)) {
-            pair += 0.2;
+            pair += 0.6; // cycle 78: a card that does the same job comes first (was 0.2, under a spare role's 0.2-0.5)
             if (cheaper || stronger) pair += 0.15;
-            why = "same job (" + roleLabel[sameRole] + ")" + CS.DOT +
+            why = "same job: " + shared.word + CS.DOT +
               (keeper && stronger ? added.name + " is stronger" : keeper && fitsBetter && !cheaper ? added.name + " fits better" :
                 cheaper ? added.name + " costs less" : stronger ? added.name + " is stronger" : "ties in less here");
           }
@@ -5563,13 +5685,28 @@
       if (!why && !firm && !x.land && meLand) why = "makes room for a land";
       if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
         typeof y.tie === "number" ? (y.tie < 40 ? "weak fit here" : "fits less than most here") : "one of the weaker cards"; // cycle 60; cycle 69: "weak" only when it is
-      out.push({ name: x.name, id: x.id, why: why, pair: pair });
+      out.push({ name: x.name, id: x.id, why: why, pair: pair, shared: !!(sameRole && /^same job: /.test(why)), fns: x.basic ? "" : CS.functionLine(theirFns, 2) });
     });
     out.sort(function (a, b) {
       return b.pair - a.pair || (a.name < b.name ? -1 : 1);
     });
+    // cycle 78: same-job cuts lead, but the best cut that doesn't share a job (the deck's weakest or spare card) stays
+    // in the first three, so job for job doesn't push the plainly weak card out of sight (PC bench, planted weak card)
+    var matched = out.filter(function (x) {
+      return x.shared;
+    });
+    if (matched.length >= 3) {
+      var other = out.filter(function (x) {
+        return !x.shared;
+      })[0];
+      if (other) out = matched.slice(0, 2).concat([other], out.filter(function (x) {
+        return x !== other && matched.indexOf(x) > 1;
+      }), out.filter(function (x) {
+        return x !== other && !x.shared;
+      }));
+    }
     return out.slice(0, 5).map(function (x) { // cycle 16: 5, so the prompt has other options
-      return { name: x.name, id: x.id, why: x.why };
+      return { name: x.name, id: x.id, why: x.why, fns: x.fns }; // cycle 78: fns, what the cut card does
     });
   };
 
@@ -5596,7 +5733,7 @@
       });
       var s = CS.swapSuggestions(list[i], left, profile, deckCards, taken, o)[0];
       if (!s) continue;
-      out.push({ name: s.name, id: s.id, why: s.why, forName: list[i].name, forId: list[i].id });
+      out.push({ name: s.name, id: s.id, why: s.why, fns: s.fns, forName: list[i].name, forId: list[i].id });
       if (s.id) used[CS.nameKey(s.name)] = true;
       taken[s.name] = (taken[s.name] || 0) + 1; // a basic: one fewer left
     }
@@ -5607,7 +5744,7 @@
       for (var j = 0; j < ideas.length && out.length < need; j++) {
         var y = ideas[j];
         used[CS.nameKey(y.name)] = true;
-        out.push({ name: y.name, id: y.id, why: y.reasons[0] || "", forName: null, forId: null });
+        out.push({ name: y.name, id: y.id, why: y.reasons[0] || "", fns: y.fns, forName: null, forId: null });
       }
     }
     return out;
@@ -5629,7 +5766,7 @@
     var add = function (x, forName, forId) {
       if (out.length >= n || !x || !x.name || used[CS.nameKey(x.name)]) return;
       used[CS.nameKey(x.name)] = true;
-      out.push({ name: x.name, id: x.id, why: x.why || (x.reasons && x.reasons[0]) || "", forName: forName || null, forId: forId || null });
+      out.push({ name: x.name, id: x.id, why: x.why || (x.reasons && x.reasons[0]) || "", fns: x.fns, forName: forName || null, forId: forId || null });
     };
     (picks || []).slice().reverse().forEach(function (p) {
       CS.swapSuggestions(p, cands, profile, deckCards, cuts, o)
@@ -5659,7 +5796,7 @@
         return b.cut - a.cut;
       })
       .forEach(function (c) {
-        add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck" }); // cycle 60
+        add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck", fns: c.fns }); // cycle 60
       });
     return out;
   };
@@ -6597,6 +6734,18 @@
   CS.whyStay = function (x) {
     var out = [];
     if (!x) return out;
+    // cycle 78 (Nick: say the card's functions, not percentages): what it does here first, as one tag line
+    if (x.fnList && x.fnList.length) {
+      var line = CS.functionLine(x.fnList, 3);
+      out.push(line.charAt(0).toUpperCase() + line.slice(1));
+      if (x.engine && x.planJob !== "fuel" && !x.fnList.some(function (f) {
+        return f.key === "fuel";
+      })) out.push("Works with your commander");
+      if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
+      if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
+      if (typeof x.inc === "number" && x.inc >= 0.25) out.push("Popular with this commander"); // cycle 78: no number
+      return out.slice(0, 3);
+    }
     if (x.planJob === "win") out.push("Finisher");
     else if (x.planJob === "voltron") out.push("Suits up or pumps your commander"); // cycle 48
     else if (x.planJob === "fuel") out.push("Feeds your commander");
@@ -6612,8 +6761,7 @@
     }
     if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
     if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
-    if (typeof x.inc === "number" && x.inc >= 0.25)
-      out.push("In " + Math.round(x.inc * 100) + "% of this commander's decks");
+    if (typeof x.inc === "number" && x.inc >= 0.25) out.push("Popular with this commander"); // cycle 78: was "In X% of ..."
     return out.slice(0, 3);
   };
 
