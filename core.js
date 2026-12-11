@@ -230,6 +230,7 @@
         return String(k).toLowerCase();
       }),
       released: sc.reprint ? null : sc.released_at || null, // a reprint's date isn't the card's first printing
+      printed: sc.released_at || null, // cycle 84: this printing's own date (a reprint's too): a card printed before a day existed before it
       // cycle 44 (tester run: Fire // Ice scored as a 4-mana card): a split card is cast one half at a time
       faces: (sc.layout === "split" || sc.layout === "aftermath") && Array.isArray(sc.card_faces) ? sc.card_faces.map(function (x) {
         var cost = x.mana_cost || "";
@@ -5356,6 +5357,9 @@
         return cmd.gives[l];
       });
     }
+    // cycle 84: the commander's table (CS.tableRead), when the page has it: the share of this commander's decks that
+    // run each card, down to 0.2%
+    var tab = o.table && o.table.share ? o.table : null;
     var out = [];
     var listed = {};
     profile.cards.forEach(function (c) {
@@ -5368,6 +5372,19 @@
       if (fit == null) fit = CS.fitScore(slim, profile, c.id).score; // lands aren't in the deck score
       var str = CS.strength(slim, c).score;
       var inc = edh ? (edh[key] && typeof edh[key].inclusion === "number" ? edh[key].inclusion : 0) : null;
+      // cycle 84: the share of this commander's decks that run the card. A card first printed around or after the
+      // table's snapshot has no settled share there (null, not zero); EDHREC's page is newer than the table, so where
+      // the page shows more decks running a card, the page's number stands
+      var share = null;
+      if (tab) {
+        var sv = tab.share[CS.tableKey(c.name)];
+        // (the PC sweep: Masked Meower and Spectacular Spider-Man, first printed after the snapshot, came as reprints
+        // with no first date and read as "almost no decks"): a card the table doesn't list counts as zero only when
+        // the printing in hand is older than the table; otherwise it may be a new card, and its share isn't known
+        var older = !!(slim.released ? slim.released < CS.CUT_SHARE_FROM : slim.printed && slim.printed < CS.CUT_SHARE_FROM);
+        share = slim.released && !older ? null : typeof sv === "number" ? sv : older ? 0 : null;
+        if (inc && (share == null || inc > share)) share = inc;
+      }
       var roles = Object.keys(c.roles);
       var job = roles.length ? null : CS.cardJob(c, profile.route); // cycle 70: only where no role speaks for the card
       // cycle 70 (the PC's labeled cut test: a job alone hid off-plan recursion and answers cards planted from other
@@ -5595,6 +5612,7 @@
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
         pop: Math.round(CS.popularity(slim) * 100) / 100, // cycle 73: how widely the card is played, 0-1 (0.25 is about rank 2,400)
+        share: share, // cycle 84: share of this commander's decks that run it (0 under 0.2%; null without a table or for a card newer than it)
         fnList: fnList, // cycle 78: what the card does here (CS.cardFunctions), for job-for-job swaps
         fns: CS.functionLine(fnList, 2),
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
@@ -5605,7 +5623,73 @@
         wants: c.wants,
       });
     });
+    CS.cutOrderFill(out, !!tab);
     return out;
+  };
+
+  /**
+   * Cycle 84 (labs 68-71, the scoring work): which card goes first. Today's cut score finds a card planted from
+   * another deck 43% of the time in the first cuts; with the share of the commander's own decks that run the card it
+   * is 57%, and an owner's staple almost never leads (test split, 699 deck-seeds). The share counts on a log scale:
+   * 0 at 0.1% of decks or less, 1 at every deck. Higher goes first.
+   */
+  CS.CUT_ORDER = { cut: 0.15, share: 0.4 };
+  // A card's share is settled when it was first printed before this day, about three months ahead of the table's
+  // snapshot (the PC sweep: Mog, Moogle Warrior, printed two months before it, read as "almost no decks")
+  CS.CUT_SHARE_FROM = "2025-05-01";
+  /**
+   * A card the deck clearly wants (cycle 44, cut mode: tie-in 75+ or keep 0.7+, an engine piece, a finisher, a Voltron
+   * piece, fuel, a cheap card in fast combo): it isn't one of "the weakest others"; it comes only to get back to 100.
+   */
+  CS.cutWanted = function (x) {
+    // cycle 84: nor a card kept for its interaction job (cycle 70: Roil Elemental, Scavenging Ooze), which the cut
+    // list already holds back
+    return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast || !!x.job;
+  };
+  CS.shareTerm = function (share) {
+    return Math.max(0, 1 + Math.log10(Math.max(share || 0, 0.001)) / 3); // (Math.log10: exactly 0 at 0.1%, as the lab scored it)
+  };
+  CS.cutOrder = function (cut, share) {
+    return CS.CUT_ORDER.cut * cut - CS.CUT_ORDER.share * CS.shareTerm(share);
+  };
+  /**
+   * Sets `order` on CS.cutCandidates entries. Without a table it is the cut score, so today's order stands. A card
+   * newer than the table has no share: it takes the middle share of the deck's other spells, so only its cut score
+   * places it (the lab's test had no such cards; ranking them as "nobody plays it" would cut every new card first).
+   */
+  CS.cutOrderFill = function (cands, hasTable) {
+    var terms = [];
+    if (hasTable)
+      (cands || []).forEach(function (x) {
+        if (!x.land && typeof x.share === "number") terms.push(CS.shareTerm(x.share));
+      });
+    terms.sort(function (a, b) {
+      return a - b;
+    });
+    var mid = terms.length ? terms[Math.floor(terms.length / 2)] : 0;
+    (cands || []).forEach(function (x) {
+      x.order = !hasTable ? x.cut : CS.CUT_ORDER.cut * x.cut - CS.CUT_ORDER.share * (typeof x.share === "number" ? CS.shareTerm(x.share) : mid);
+    });
+    return cands;
+  };
+  /**
+   * Cycle 84: how a card stands with its commander's decks, as a short label, or null where there is nothing to
+   * say. Nick, Dec 10: no percentages; "popular with this commander" and the deviations from it. Under 1% of the
+   * commander's decks is "rare", under 10% "uncommon", 25% and up "popular" (left out with `lowOnly`): the words
+   * the cut note and "why it might stay" use (cycle 78). It is
+   * a label, not a reason ("not a good why"): it follows the reason, never leads.
+   */
+  CS.shareTag = function (share, lowOnly) {
+    if (typeof share !== "number") return null;
+    if (share < 0.01) return "rare with this commander";
+    if (share < 0.1) return "uncommon with this commander";
+    return share >= 0.25 && !lowOnly ? "popular with this commander" : null;
+  };
+  /** Cycle 84: the cut note that says the same thing as the label (its words through the cycles), so a line doesn't say it twice. */
+  CS.SHARE_NOTE_RE = /^(Rare|Uncommon) with this commander|^Few of this commander's decks play it|^Only in \d+% of this commander/;
+  CS.shareReason = function (share, lowOnly) {
+    var t = CS.shareTag(share, lowOnly);
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : null;
   };
 
   /**
@@ -5677,7 +5761,7 @@
         );
     });
     out.sort(function (a, b) {
-      return b.cut - a.cut || a.fit - b.fit || (a.name < b.name ? -1 : 1);
+      return b.order - a.order || b.cut - a.cut || a.fit - b.fit || (a.name < b.name ? -1 : 1); // cycle 84: order (the cut score without a table)
     });
     return out;
   };
@@ -5718,7 +5802,29 @@
       var fit = syn && syn.fits && typeof syn.fits[c.id] === "number" ? syn.fits[c.id] : null;
       rest.push({ c: c, fit: fit, roles: Object.keys(c.roles) });
     });
+    // cycle 84: with the commander's table the fill follows the cut order (what the lab measured: the back-to-100
+    // list); without one, the lowest Fit first as before
+    var orderById = null;
+    if (o.table && o.table.share) {
+      orderById = {};
+      CS.cutCandidates(profile, syn, slims, o).forEach(function (x) {
+        orderById[x.id] = x;
+      });
+      rest.forEach(function (r) {
+        var x = orderById[r.c.id];
+        r.order = x ? x.order : -Infinity;
+        r.share = x ? x.share : null;
+        // the same tiers cut mode deals in (the PC sweep: the order alone filled with a role card the deck is short
+        // on in 47 of 64 decks, Darkblast in The Wise Mothman, Demonic Consultation in a fast combo list): the
+        // weakest others first, then cards the deck clearly wants, then role cards it is short on and strong ones
+        r.tier = !x ? 3 : x.locked || x.staple ? 2 : CS.cutWanted(x) ? 1 : 0;
+      });
+    }
     rest.sort(function (a, b) {
+      // (measured on the PC, train split: these tiers find a planted card in the first cuts .368 of the time against
+      // .313 for the old fill; the order alone reached .439 but filled with a role card the deck is short on in 47 of 64 decks)
+      if (orderById && a.tier !== b.tier) return a.tier - b.tier;
+      if (orderById && a.order !== b.order) return b.order - a.order;
       var ra = a.roles.length ? 1 : 0;
       var rb = b.roles.length ? 1 : 0;
       var fa = a.fit == null ? 101 : a.fit;
@@ -5733,8 +5839,11 @@
         score: 0,
         fit: r.fit,
         reasons: [
-          "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
-            (r.roles.length ? " (it fills a role, so check it)" : ""),
+          // cycle 84: the table's label follows the reason (one line: the list shows only the first)
+          orderById && CS.shareTag(r.share, true)
+            ? "One of the weakest cards left" + CS.DOT + CS.shareTag(r.share, true) + (r.roles.length ? CS.DOT + "fills a role, so check it" : "")
+            : "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
+              (r.roles.length ? " (it fills a role, so check it)" : ""),
         ],
         roles: r.roles,
         cmc: cmcById[r.c.id] != null ? cmcById[r.c.id] : null,
@@ -6036,7 +6145,7 @@
         return CS.cutOfferable(c, avg != null ? { score: avg } : null, false); // cycle 69: the shared gate
       })
       .sort(function (a, b) {
-        return b.cut - a.cut;
+        return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut); // cycle 84
       })
       .forEach(function (c) {
         add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck", fns: c.fns }); // cycle 60
@@ -6912,16 +7021,15 @@
     });
     var over = typeof o.over === "number" && o.over > 0;
     var weakFirst = function (a, b) {
-      return b.cut - a.cut || (a.name < b.name ? -1 : 1);
+      // cycle 84: the cut order (the cut score itself without the commander's table)
+      return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut) || b.cut - a.cut || (a.name < b.name ? -1 : 1);
     };
     var dealN = typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS;
     // cycle 44 (tester run: Goblin Rabblemaster, tie-in 92, dealt as "among the lowest in the deck"): a card the deck
     // clearly wants (the bar cut ideas use: tie-in 75+ or keep 0.7+), an engine piece or a finisher isn't one of the
     // weakest others; it comes only to get back to 100
-    var wanted = function (x) {
-      // cycle 45 (EDHREC tester run): nor a Voltron piece (Azula), fuel (Teval: Entomb) or a cheap card in fast combo
-      return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast;
-    };
+    // cycle 45 (EDHREC tester run): nor a Voltron piece (Azula), fuel (Teval: Entomb) or a cheap card in fast combo
+    var wanted = CS.cutWanted; // cycle 84: shared with the back-to-100 fill
     var plain = (pool || []).filter(function (x) {
       return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
     });
@@ -6950,7 +7058,7 @@
         name: x.name,
         kind: "weak",
         deep: deep,
-        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (x.tie < 40 ? "weak fit here" : "weaker card")].concat(x.reasons || []), // cycle 60: plain tags // cycle 45: a note isn't the reason
+        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (x.tie < 40 ? "weak fit here" : "weaker card") + (CS.shareTag(x.share, true) ? CS.DOT + CS.shareTag(x.share, true) : "")].concat((x.reasons || []).filter(function (r) { return !(CS.shareTag(x.share, true) && CS.SHARE_NOTE_RE.test(r)); })), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 84: what the table says, where it says it
         stays: CS.whyStay(x),
         x: x,
       });
@@ -6977,6 +7085,8 @@
   CS.whyStay = function (x) {
     var out = [];
     if (!x) return out;
+    // cycle 84: with the commander's table, its share of the commander's decks (the page's number where that is higher)
+    var played = typeof x.share === "number" ? x.share : x.inc;
     // cycle 78 (Nick: say the card's functions, not percentages): what it does here first, as one tag line
     if (x.fnList && x.fnList.length) {
       var line = CS.functionLine(x.fnList, 3);
@@ -6986,7 +7096,7 @@
       })) out.push("Works with your commander");
       if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
       if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
-      if (typeof x.inc === "number" && x.inc >= 0.25) out.push("Popular with this commander"); // cycle 78: no number
+      if (CS.shareTag(played) === "popular with this commander") out.push("Popular with this commander"); // cycle 78: no number
       return out.slice(0, 3);
     }
     if (x.planJob === "win") out.push("Finisher");
@@ -7004,7 +7114,7 @@
     }
     if (typeof x.tie === "number" && x.tie >= 50) out.push("Tie-in " + x.tie);
     if (typeof x.strength === "number" && x.strength >= 60) out.push("Strength " + x.strength);
-    if (typeof x.inc === "number" && x.inc >= 0.25) out.push("Popular with this commander"); // cycle 78: was "In X% of ..."
+    if (CS.shareTag(played) === "popular with this commander") out.push("Popular with this commander"); // cycle 78: was "In X% of ..."
     return out.slice(0, 3);
   };
 
