@@ -230,7 +230,7 @@
         return String(k).toLowerCase();
       }),
       released: sc.reprint ? null : sc.released_at || null, // a reprint's date isn't the card's first printing
-      printed: sc.released_at || null, // cycle 79: this printing's own date (a reprint's too): a card printed before a day existed before it
+      printed: sc.released_at || null, // cycle 84: this printing's own date (a reprint's too): a card printed before a day existed before it
       // cycle 44 (tester run: Fire // Ice scored as a 4-mana card): a split card is cast one half at a time
       faces: (sc.layout === "split" || sc.layout === "aftermath") && Array.isArray(sc.card_faces) ? sc.card_faces.map(function (x) {
         var cost = x.mana_cost || "";
@@ -1523,6 +1523,22 @@
    * to not include many full sentences. Keep it brief."): every reason is a few short tags joined by CS.DOT.
    */
   CS.DOT = " \u00b7 ";
+
+  /**
+   * Cycle 83 (Nick, Dec 10: "capitalize the first letters in words. It looks better that way"): a label in title
+   * case, for buttons, tabs, headings, chips and badges (never for reasons or sentences). Short joining words stay
+   * small after the first word; a word with a capital inside it ("EDHREC", "McGee") is left as it is.
+   */
+  var TC_MINOR = { a: 1, an: 1, the: 1, and: 1, or: 1, nor: 1, but: 1, for: 1, of: 1, in: 1, on: 1, to: 1, with: 1, by: 1, at: 1, as: 1, vs: 1, per: 1 };
+  CS.titleCase = function (s) {
+    var k = 0;
+    return String(s == null ? "" : s).replace(/[A-Za-z][A-Za-z'\u2019]*/g, function (w) {
+      var first = k++ === 0;
+      if (/[A-Z]/.test(w.slice(1))) return w;
+      if (!first && TC_MINOR[w.toLowerCase()]) return w.toLowerCase();
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  };
   CS.reasonFor = function (label, link) {
     var lab = CS.SYN_LABELS[label];
     var n = link.n;
@@ -4593,6 +4609,233 @@
   };
 
   /**
+   * Cycle 80 (Nick: "a system like playmanafold has"; strength lab 1 picked the port over learned weights):
+   * a deck's strength the way playmanafold.com reads it, ported from its page code (forgesim/manafold.py on the
+   * sims branch, checked on Manafold's 185 precons: power exact on 150, within 1 point on 172).
+   * power 0-100 = 26 + 3.2 fast mana + 4.6 Game Changers + 2 tutors + 0.5 ramp + 0.55 draw
+   *   + 0.45 (removal + counterspells) + 0.8 wipes + 5 (3.5 - average mana value of nonlands).
+   * A card allowed in multiples (basics, "any number of cards named") counts once. Band: 7+ Game Changers or power
+   * 84+ is 5; 4+ or 70+ is 4; 1+ or 52+ is 3; else 2. A two-card combo lifts to 3 (4 when Spellbook tags it
+   * Ruthless); Manafold's land-denial list lifts to 4. Level is where power sits in the band (thirds).
+   * ten: band 2 -> 1-4 (power 20-52 in quarters), 3 -> 5-7 (its level), 4 -> 8-9 (halves), 5 -> 10.
+   * The band is kept for the math only; the page never shows it (Nick doesn't want bracket labels).
+   * `slims`: the deck's slim cards (commanders included), each with `copies` when more than 1.
+   * `combos`: CS.deckCombos(...).inDeck, or null. Returns {power, band, level, ten, counts, gcCards, fastCards,
+   * landDenial, combos, avgMv}.
+   */
+  CS.MF_FAST = ["Sol Ring", "Mana Crypt", "Mana Vault", "Grim Monolith", "Jeweled Lotus", "Chrome Mox", "Mox Diamond", "Mox Opal", "Mox Amber", "Mox Jasper", "Lotus Petal", "Dark Ritual", "Cabal Ritual", "Rite of Flame", "Pyretic Ritual", "Desperate Ritual", "Simian Spirit Guide", "Elvish Spirit Guide", "Ancient Tomb", "City of Traitors", "Gaea's Cradle", "Serra's Sanctum", "Carpet of Flowers"];
+  CS.MF_LAND_DENIAL = ["Blood Moon", "Magus of the Moon", "Back to Basics", "Armageddon", "Ravages of War", "Catastrophe", "Jokulhaups", "Obliterate", "Ruination", "Winter Orb", "Static Orb", "Rising Waters", "Hokori, Dust Drinker", "Contamination", "Sunder", "Impending Disaster"];
+  var MF_RE = {
+    counter: /counter target (?:\w+\s+)*spell|counter that spell/i,
+    wipe: /(?:destroy|exile) all [\w\s-]*(?:creature|permanent|artifact|enchantment)|deals? (?:\d+|x) damage to each creature|(?:each|all) creatures? gets? -\d+\/-\d+/i,
+    removal: /(?:destroy|exile) target|deals? (?:\d+|x) damage to (?:any target|target )|target creature gets -\d+\/-\d+|return target (?:creature|nonland permanent|permanent|artifact|enchantment) to its owner's hand|target permanent shuffles it into|target creature's owner shuffles/i,
+    search: /search your library for/i,
+    landSearch: /search your library for (?:a|an|up to \w+|\w+)? ?(?:basic )?(?:land|lands|plains|island|swamp|mountain|forest)/i,
+    sacLand: /(?<!cycling\u2014)\bsacrifice (?:a|an|one) (?:basic )?land\b/i,
+    multiLandSearch: /search your library for (?:up to )?(?:two|three|four|five|x|that many)\b/i,
+    draw: /draw (?:a card|\w+ cards|that many cards)/i,
+    addMana: /\{t\}[^:]{0,24}: ?add|add \{[wubrgc]|add (?:one|two|three|x) mana|adds an additional (?:\{[wubrgc]|one mana)/i,
+    others: /(?:each|target) (?:opponent|other player|player)s? draws?[^.]*\.?/gi,
+    exileNamed: /exile [^.]*\bcards? named [^.]*from your graveyard\.? If you do, search your library[^.]*\./gi,
+    many: /a deck can have (?:any number of|up to \w+) cards named/i,
+  };
+  function mfKey(n) {
+    return String(n || "").toLowerCase().replace(/\u2019/g, "'").trim();
+  }
+  var MF_FAST_K = {};
+  CS.MF_FAST.forEach(function (n) {
+    MF_FAST_K[mfKey(n)] = true;
+  });
+  var MF_LD_K = {};
+  CS.MF_LAND_DENIAL.forEach(function (n) {
+    MF_LD_K[mfKey(n)] = true;
+  });
+  var MF_SUPER = ["creature", "planeswalker", "instant", "sorcery", "artifact", "enchantment", "land", "battle"];
+
+  /** One card's part of the power reading (per copy unless it counts once). Exposed for the Power up pile's reasons. */
+  CS.mfCard = function (s) {
+    var text = String((s && (s.text != null ? s.text : s.oracle)) || "");
+    var tl = String((s && (s.typeLine || s.types)) || "").split("//")[0].toLowerCase();
+    var sup = null;
+    for (var i = 0; i < MF_SUPER.length; i++)
+      if (tl.indexOf(MF_SUPER[i]) !== -1) {
+        sup = MF_SUPER[i];
+        break;
+      }
+    var land = sup === "land";
+    var name = String((s && s.name) || "");
+    var keys = [mfKey(name), mfKey(CS.frontName(name))];
+    var j = text.replace(/\([^)]*\)/g, " ");
+    var n = j.replace(MF_RE.exileNamed, " ");
+    var o = { land: land, mv: typeof s.cmc === "number" ? s.cmc : 0, counters: 0, wipes: 0, removal: 0, draw: 0, ramp: 0, tutors: 0, fastMana: 0,
+      gc: s.gameChanger === true, landDenial: !!(MF_LD_K[keys[0]] || MF_LD_K[keys[1]]), once: CS.isBasicLand(name) || MF_RE.many.test(text) };
+    if (MF_RE.counter.test(j)) o.counters = 1;
+    if (MF_RE.wipe.test(j)) o.wipes = 1;
+    else if (MF_RE.removal.test(j)) o.removal = 1;
+    if (MF_RE.draw.test(j.replace(MF_RE.others, " "))) o.draw = 1;
+    if (!land) {
+      if (MF_RE.search.test(n)) {
+        if (MF_RE.landSearch.test(n)) {
+          // as Manafold: a land search is ramp unless it sacrifices a land for just one (Manafold's own grouping)
+          if (!(MF_RE.sacLand.test(text.replace(/\([^)]*\)/g, "")) && !MF_RE.multiLandSearch.test(j))) o.ramp += 1;
+        } else o.tutors = 1;
+      }
+      if (MF_RE.addMana.test(j)) o.ramp += 1;
+    }
+    if (MF_FAST_K[keys[0]] || MF_FAST_K[keys[1]]) o.fastMana = 1;
+    return o;
+  };
+
+  CS.deckPower = function (slims, combos) {
+    var counts = { fastMana: 0, gc: 0, tutors: 0, ramp: 0, draw: 0, removal: 0, counters: 0, wipes: 0 };
+    var seen = {};
+    var gcCards = [], fastCards = [], ld = [];
+    var mvSum = 0, nonland = 0;
+    (slims || []).forEach(function (s) {
+      if (!s || !s.name) return;
+      var k = mfKey(s.name);
+      var q = typeof s.copies === "number" && s.copies > 1 ? s.copies : 1;
+      var c = CS.mfCard(s);
+      if (!c.land) {
+        nonland += q;
+        mvSum += c.mv * q;
+      }
+      var m = c.once ? (seen[k] ? 0 : 1) : q;
+      seen[k] = true;
+      ["fastMana", "tutors", "ramp", "draw", "removal", "counters", "wipes"].forEach(function (f) {
+        counts[f] += c[f] * m;
+      });
+      if (c.gc && gcCards.indexOf(s.name) === -1) gcCards.push(s.name);
+      if (c.fastMana) fastCards.push(s.name);
+      if (c.landDenial && ld.indexOf(s.name) === -1) ld.push(s.name);
+    });
+    counts.gc = gcCards.length;
+    var avg = nonland ? Math.round((mvSum / nonland) * 10) / 10 : 0;
+    var p = 26 + counts.fastMana * 3.2 + counts.gc * 4.6 + counts.tutors * 2 + counts.ramp * 0.5 + counts.draw * 0.55 +
+      (counts.removal + counts.counters) * 0.45 + counts.wipes * 0.8 + (3.5 - avg) * 5;
+    var power = Math.max(0, Math.min(100, Math.floor(p + 0.5)));
+    var two = (combos || []).filter(function (c) {
+      return c && Array.isArray(c.cards) && c.cards.length <= 2;
+    });
+    var early = two.some(function (c) {
+      return c.bracket === "R";
+    });
+    var g = counts.gc;
+    var band = g >= 7 || power >= 84 ? 5 : g >= 4 || power >= 70 ? 4 : g >= 1 || power >= 52 ? 3 : 2;
+    if (two.length && early && band < 4) band = 4;
+    else if (two.length && band < 3) band = 3;
+    if (ld.length && band < 4) band = 4;
+    var level = "High";
+    var ten = 10;
+    if (band < 5) {
+      var lohi = { 2: [20, 52], 3: [52, 70], 4: [70, 84] }[band];
+      var at = (power - lohi[0]) / Math.max(1, lohi[1] - lohi[0]);
+      level = at < 0.34 ? "Low" : at < 0.7 ? "Mid" : "High";
+      if (band === 2) ten = 1 + Math.max(0, Math.min(3, Math.floor(at * 4)));
+      else if (band === 3) ten = level === "Low" ? 5 : level === "Mid" ? 6 : 7;
+      else ten = at < 0.5 ? 8 : 9;
+    }
+    return { power: power, band: band, level: level, ten: ten, counts: counts, gcCards: gcCards, fastCards: fastCards,
+      landDenial: ld, combos: two.length, earlyCombo: early, avgMv: avg };
+  };
+
+  /**
+   * Cycle 80: the deck's strength as short tags for the deck summary (no sentences, no percentages, no bracket):
+   * "Strength 6/10", the level, then what moves it most: Game Changers, fast mana, tutors, a two-card combo,
+   * land denial, a fast or slow curve. Returns {text, why}.
+   */
+  CS.deckPowerLine = function (dp) {
+    if (!dp) return null;
+    var tags = ["Strength " + dp.ten + "/10", dp.level];
+    var c = dp.counts;
+    var plural = function (n, one, many) {
+      return n + " " + (n === 1 ? one : many);
+    };
+    if (c.gc) tags.push(plural(c.gc, "Game Changer", "Game Changers"));
+    if (c.fastMana) tags.push(c.fastMana + " fast mana");
+    if (c.tutors) tags.push(plural(c.tutors, "tutor", "tutors"));
+    if (dp.combos) tags.push(dp.earlyCombo ? "fast combo" : plural(dp.combos, "two-card combo", "two-card combos"));
+    if (dp.landDenial.length) tags.push("land denial");
+    if (dp.avgMv >= 3.6) tags.push("slow curve");
+    else if (dp.avgMv && dp.avgMv <= 2.6) tags.push("fast curve");
+    var why = ["Power " + dp.power + "/100, read as playmanafold.com reads decks", "average mana value " + dp.avgMv];
+    if (dp.gcCards.length) why.push("Game Changers: " + dp.gcCards.slice(0, 6).map(CS.frontName).join(", ") + (dp.gcCards.length > 6 ? " +" + (dp.gcCards.length - 6) : ""));
+    return { text: tags.join(CS.DOT), why: why.join(CS.DOT) };
+  };
+
+  /**
+   * Cycle 80: where the Power up pile's numbers live (commander-swipe-data, p/<slug>.json: the cards this
+   * commander's stronger decks run more often than the rest, from the Aug 2025 EDHREC deck snapshot).
+   */
+  CS.POWER_BASE = "https://iconick42.github.io/commander-swipe-data/p/";
+  CS.powerUrl = function (slug) {
+    return slug ? CS.POWER_BASE + slug + ".json" : null;
+  };
+  /** A power file's cards, checked: [{name, score 0-1}], or null when the file is missing or malformed. */
+  CS.powerRead = function (j) {
+    if (!j || j.v !== 1 || !Array.isArray(j.cards)) return null;
+    var out = [];
+    j.cards.forEach(function (x) {
+      if (Array.isArray(x) && typeof x[0] === "string" && typeof x[1] === "number" && x[1] > 0) out.push({ name: x[0], score: x[1] / 1000 });
+    });
+    return out.length ? out : null;
+  };
+
+  /**
+   * Cycle 80: a Power up card's reason as short tags: what the card does (its roles), then what it adds to the
+   * deck's strength (Game Changer, fast mana, tutor, land denial). `slim`: the card; `traits`: CS.cardTraits.
+   */
+  CS.powerReason = function (slim, profile, plan) {
+    var t = CS.cardTraits(slim);
+    // cycle 80 on 78: what the card does here, in the same words as every other pile (CS.cardFunctions), at most two
+    var tags = CS.cardFunctions(slim, profile || null, plan || null).slice(0, 2).map(function (f) {
+      return f.word;
+    });
+    var m = CS.mfCard(slim);
+    // what Manafold's reading counts that the job words may not name (Swan Song: a counterspell)
+    if (m.counters || /\bcounter target\b[^.]*\bspell\b/i.test(String(slim.text || ""))) tags.push("counterspell");
+    if (!tags.length && m.removal) tags.push("removal");
+    if (!tags.length && m.draw) tags.push("card draw");
+    if (t && t.gives && t.gives.stax) tags.push("slows opponents");
+    if (!tags.length && t && t.land) tags.push("land");
+    var adds = [];
+    if (m.gc) adds.push("Game Changer");
+    if (m.fastMana) adds.push("fast mana");
+    if (m.tutors && tags.indexOf("tutor") === -1) adds.push("tutor");
+    if (m.landDenial) adds.push("land denial");
+    return tags.concat(adds).filter(function (x, i, a) {
+      return a.indexOf(x) === i;
+    }).join(CS.DOT) || "played in stronger builds";
+  };
+
+  /**
+   * Cycle 80: the Power up pile from a power file and the cards Scryfall found for its names. Cards already in
+   * the deck (and basics) are left out; the file's order (biggest gap first) is kept. Returns {key, label, cards}.
+   */
+  CS.buildPowerPile = function (list, scryCards, edhrecMap, deckNames) {
+    var byName = {};
+    (scryCards || []).forEach(function (sc) {
+      if (sc && sc.name) {
+        byName[CS.nameKey(sc.name)] = sc;
+      }
+    });
+    var cards = [];
+    var seen = {};
+    (list || []).forEach(function (x) {
+      var k = CS.nameKey(x.name);
+      if (seen[k]) return;
+      var sc = byName[k];
+      if (!sc || skipCard(sc.name, deckNames || {})) return;
+      seen[k] = true;
+      var rec = edhrecMap && edhrecMap[sc.id];
+      cards.push(rec ? Object.assign({}, rec, { section: "power", power: x.score }) : {
+        id: sc.id, name: sc.name, synergy: 0, inclusion: 0, numDecks: 0, potentialDecks: 0, section: "power", onEdhrec: false, power: x.score,
+      });
+    });
+    return { key: "power", label: "Power up", cards: cards };
+  };
+
+  /**
    * Cycle 37: a plan in a few words, from the plan check's own words: "going wide + sacrificing creatures;
    * wins by attacking with the team". `route`: CS.deckRoute's result.
    */
@@ -5114,7 +5357,7 @@
         return cmd.gives[l];
       });
     }
-    // cycle 79: the commander's table (CS.tableRead), when the page has it: the share of this commander's decks that
+    // cycle 84: the commander's table (CS.tableRead), when the page has it: the share of this commander's decks that
     // run each card, down to 0.2%
     var tab = o.table && o.table.share ? o.table : null;
     var out = [];
@@ -5129,7 +5372,7 @@
       if (fit == null) fit = CS.fitScore(slim, profile, c.id).score; // lands aren't in the deck score
       var str = CS.strength(slim, c).score;
       var inc = edh ? (edh[key] && typeof edh[key].inclusion === "number" ? edh[key].inclusion : 0) : null;
-      // cycle 79: the share of this commander's decks that run the card. A card first printed around or after the
+      // cycle 84: the share of this commander's decks that run the card. A card first printed around or after the
       // table's snapshot has no settled share there (null, not zero); EDHREC's page is newer than the table, so where
       // the page shows more decks running a card, the page's number stands
       var share = null;
@@ -5369,7 +5612,7 @@
         staple: staple,
         engine: !!(feeds || kin || payload || uses), // feeds the commander, uses what it makes (cycle 69), is its creature type, or a payload
         pop: Math.round(CS.popularity(slim) * 100) / 100, // cycle 73: how widely the card is played, 0-1 (0.25 is about rank 2,400)
-        share: share, // cycle 79: share of this commander's decks that run it (0 under 0.2%; null without a table or for a card newer than it)
+        share: share, // cycle 84: share of this commander's decks that run it (0 under 0.2%; null without a table or for a card newer than it)
         fnList: fnList, // cycle 78: what the card does here (CS.cardFunctions), for job-for-job swaps
         fns: CS.functionLine(fnList, 2),
         avgTie: avgTie, // cycle 69: the deck's average fit, for CS.cutOfferable in the swaps
@@ -5385,7 +5628,7 @@
   };
 
   /**
-   * Cycle 79 (labs 68-71, the scoring work): which card goes first. Today's cut score finds a card planted from
+   * Cycle 84 (labs 68-71, the scoring work): which card goes first. Today's cut score finds a card planted from
    * another deck 43% of the time in the first cuts; with the share of the commander's own decks that run the card it
    * is 57%, and an owner's staple almost never leads (test split, 699 deck-seeds). The share counts on a log scale:
    * 0 at 0.1% of decks or less, 1 at every deck. Higher goes first.
@@ -5399,7 +5642,7 @@
    * piece, fuel, a cheap card in fast combo): it isn't one of "the weakest others"; it comes only to get back to 100.
    */
   CS.cutWanted = function (x) {
-    // cycle 79: nor a card kept for its interaction job (cycle 70: Roil Elemental, Scavenging Ooze), which the cut
+    // cycle 84: nor a card kept for its interaction job (cycle 70: Roil Elemental, Scavenging Ooze), which the cut
     // list already holds back
     return x.tie >= 75 || x.keep >= 0.7 || x.planJob === "engine" || x.planJob === "win" || x.planJob === "voltron" || x.planJob === "fuel" || !!x.fast || !!x.job;
   };
@@ -5430,7 +5673,7 @@
     return cands;
   };
   /**
-   * Cycle 79: how a card stands with its commander's decks, as a short label, or null where there is nothing to
+   * Cycle 84: how a card stands with its commander's decks, as a short label, or null where there is nothing to
    * say. Nick, Dec 10: no percentages; "popular with this commander" and the deviations from it. Under 1% of the
    * commander's decks is "rare", under 10% "uncommon", 25% and up "popular" (left out with `lowOnly`): the words
    * the cut note and "why it might stay" use (cycle 78). It is
@@ -5442,7 +5685,7 @@
     if (share < 0.1) return "uncommon with this commander";
     return share >= 0.25 && !lowOnly ? "popular with this commander" : null;
   };
-  /** Cycle 79: the cut note that says the same thing as the label (its words through the cycles), so a line doesn't say it twice. */
+  /** Cycle 84: the cut note that says the same thing as the label (its words through the cycles), so a line doesn't say it twice. */
   CS.SHARE_NOTE_RE = /^(Rare|Uncommon) with this commander|^Few of this commander's decks play it|^Only in \d+% of this commander/;
   CS.shareReason = function (share, lowOnly) {
     var t = CS.shareTag(share, lowOnly);
@@ -5518,7 +5761,7 @@
         );
     });
     out.sort(function (a, b) {
-      return b.order - a.order || b.cut - a.cut || a.fit - b.fit || (a.name < b.name ? -1 : 1); // cycle 79: order (the cut score without a table)
+      return b.order - a.order || b.cut - a.cut || a.fit - b.fit || (a.name < b.name ? -1 : 1); // cycle 84: order (the cut score without a table)
     });
     return out;
   };
@@ -5559,7 +5802,7 @@
       var fit = syn && syn.fits && typeof syn.fits[c.id] === "number" ? syn.fits[c.id] : null;
       rest.push({ c: c, fit: fit, roles: Object.keys(c.roles) });
     });
-    // cycle 79: with the commander's table the fill follows the cut order (what the lab measured: the back-to-100
+    // cycle 84: with the commander's table the fill follows the cut order (what the lab measured: the back-to-100
     // list); without one, the lowest Fit first as before
     var orderById = null;
     if (o.table && o.table.share) {
@@ -5596,7 +5839,7 @@
         score: 0,
         fit: r.fit,
         reasons: [
-          // cycle 79: the table's label follows the reason (one line: the list shows only the first)
+          // cycle 84: the table's label follows the reason (one line: the list shows only the first)
           orderById && CS.shareTag(r.share, true)
             ? "One of the weakest cards left" + CS.DOT + CS.shareTag(r.share, true) + (r.roles.length ? CS.DOT + "fills a role, so check it" : "")
             : "One of the weakest cards left in the deck" + // cycle 21: no Fit number in the reason
@@ -5902,7 +6145,7 @@
         return CS.cutOfferable(c, avg != null ? { score: avg } : null, false); // cycle 69: the shared gate
       })
       .sort(function (a, b) {
-        return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut); // cycle 79
+        return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut); // cycle 84
       })
       .forEach(function (c) {
         add({ name: c.name, id: c.id, why: c.reasons[0] || "Ties in less than most of the deck", fns: c.fns }); // cycle 60
@@ -6778,7 +7021,7 @@
     });
     var over = typeof o.over === "number" && o.over > 0;
     var weakFirst = function (a, b) {
-      // cycle 79: the cut order (the cut score itself without the commander's table)
+      // cycle 84: the cut order (the cut score itself without the commander's table)
       return (typeof b.order === "number" ? b.order : b.cut) - (typeof a.order === "number" ? a.order : a.cut) || b.cut - a.cut || (a.name < b.name ? -1 : 1);
     };
     var dealN = typeof o.extras === "number" ? o.extras : CS.DEAL_EXTRAS;
@@ -6786,7 +7029,7 @@
     // clearly wants (the bar cut ideas use: tie-in 75+ or keep 0.7+), an engine piece or a finisher isn't one of the
     // weakest others; it comes only to get back to 100
     // cycle 45 (EDHREC tester run): nor a Voltron piece (Azula), fuel (Teval: Entomb) or a cheap card in fast combo
-    var wanted = CS.cutWanted; // cycle 79: shared with the back-to-100 fill
+    var wanted = CS.cutWanted; // cycle 84: shared with the back-to-100 fill
     var plain = (pool || []).filter(function (x) {
       return !x.land && !x.locked && !x.staple && !seen[CS.nameKey(x.name)];
     });
@@ -6815,7 +7058,7 @@
         name: x.name,
         kind: "weak",
         deep: deep,
-        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (x.tie < 40 ? "weak fit here" : "weaker card") + (CS.shareTag(x.share, true) ? CS.DOT + CS.shareTag(x.share, true) : "")].concat((x.reasons || []).filter(function (r) { return !(CS.shareTag(x.share, true) && CS.SHARE_NOTE_RE.test(r)); })), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 79: what the table says, where it says it
+        reasons: (x.reasons || []).some(function (r) { return !CS.CUT_NOTE_RE.test(r); }) ? x.reasons : [(deep ? "Over 100" + CS.DOT + "next weakest" : "Among the weakest") + CS.DOT + (x.tie < 40 ? "weak fit here" : "weaker card") + (CS.shareTag(x.share, true) ? CS.DOT + CS.shareTag(x.share, true) : "")].concat((x.reasons || []).filter(function (r) { return !(CS.shareTag(x.share, true) && CS.SHARE_NOTE_RE.test(r)); })), // cycle 60: plain tags // cycle 45: a note isn't the reason // cycle 84: what the table says, where it says it
         stays: CS.whyStay(x),
         x: x,
       });
@@ -6842,7 +7085,7 @@
   CS.whyStay = function (x) {
     var out = [];
     if (!x) return out;
-    // cycle 79: with the commander's table, its share of the commander's decks (the page's number where that is higher)
+    // cycle 84: with the commander's table, its share of the commander's decks (the page's number where that is higher)
     var played = typeof x.share === "number" ? x.share : x.inc;
     // cycle 78 (Nick: say the card's functions, not percentages): what it does here first, as one tag line
     if (x.fnList && x.fnList.length) {

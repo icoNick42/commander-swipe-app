@@ -14,18 +14,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Commander Swipe" />
     <style>
-      /* cycle 36: two fonts kept in fonts/ (SIL Open Font License, see the OFL files there),
-         cut down to Latin letters; nothing is fetched from another site */
+      /* cycle 83 (Nick's pick, Dec 10: "a more pleasant font"): one font, Figtree, for text and headings, kept in
+         fonts/ (SIL Open Font License, fonts/OFL-Figtree.txt), cut down to Latin letters, weights 300-900 in one file;
+         nothing is fetched from another site. Was Nunito Sans with Fraunces headings (cycle 36). */
       @font-face {
-        font-family: "Nunito Sans";
-        src: url("fonts/nunito-sans.woff2") format("woff2");
-        font-weight: 400 800;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: "Fraunces";
-        src: url("fonts/fraunces-600.woff2") format("woff2");
-        font-weight: 600;
+        font-family: "Figtree";
+        src: url("fonts/figtree.woff2") format("woff2");
+        font-weight: 300 900;
         font-display: swap;
       }
       :root {
@@ -74,7 +69,7 @@
         background: var(--bg);
         color: var(--text);
         font:
-          16px/1.45 "Nunito Sans",
+          16px/1.45 "Figtree",
           system-ui,
           -apple-system,
           "Segoe UI",
@@ -490,12 +485,12 @@
         width: min(320px, 82vw);
         width: clamp(
           var(--card-min, 200px),
-          min(var(--card-max), 86vw, calc((100vh - var(--chrome) - var(--x-plan, 0px) - var(--x-why, 0px)) * 0.7176)),
+          min(var(--card-max), 86vw, calc((100vh - var(--chrome) - var(--x-why, 0px)) * 0.7176)),
           var(--card-max)
         );
         width: clamp(
           var(--card-min, 200px),
-          min(var(--card-max), 86vw, calc((100dvh - var(--chrome) - var(--x-plan, 0px) - var(--x-why, 0px)) * 0.7176)),
+          min(var(--card-max), 86vw, calc((100dvh - var(--chrome) - var(--x-why, 0px)) * 0.7176)),
           var(--card-max)
         );
         aspect-ratio: 488 / 680;
@@ -653,22 +648,6 @@
       }
       .small {
         font-size: 0.8rem;
-      }
-      .deckfit p {
-        margin: 8px 0 2px;
-      }
-      /* cycle 33: the deck in a few lines, then each part behind its own header */
-      .deck-summary p {
-        margin: 0 0 6px;
-        font-size: 0.85rem;
-      }
-      .deckfit details.sec {
-        border-top: 1px solid var(--line-soft);
-        padding: 6px 0;
-      }
-      .deckfit details.sec > summary {
-        cursor: pointer;
-        font-weight: 600;
       }
       /* cycle 34: the plan check before the first pick, in the card's place */
       .planask {
@@ -938,24 +917,7 @@
       .swap .swapwhy {
         flex: none;
       }
-      /* cycle 61: the plan check and "Deck done" lines */
-      .planline .lead {
-        flex: 0 1 auto;
-        min-width: 0;
-        white-space: normal;
-        color: var(--text);
-        line-height: 1.25;
-      }
-      .planline button,
-      .doneline button {
-        flex: none;
-      }
       @media (max-width: 899px) {
-        /* cycle 71 (review, Dec 8): the plan question and the deck strip show together (the strip used to hide
-           until the question was answered); the card gives up the strip's height while both are up */
-        body.inapp.tab-swipe.planon {
-          --x-plan: 30px;
-        }
         /* cycle 71: open Fit reasons take their room from the card (--x-why, set by whyRoom), so Skip, Maybe and
            Add never slide under the tab bar; a long list scrolls inside */
         body.inapp.tab-swipe .meta > details.why > .whybody {
@@ -981,25 +943,6 @@
           clip: rect(0, 0, 0, 0);
           white-space: nowrap;
         }
-        body.inapp .planline:not([hidden]) {
-          display: block; /* the words and the buttons flow as one sentence: two lines, not three */
-          text-align: center;
-          white-space: normal;
-          line-height: 1.75;
-          margin-top: 6px;
-        }
-        body.inapp .planline .lead {
-          display: inline;
-          margin-right: 4px;
-        }
-        body.inapp .planline button {
-          margin-left: 4px;
-          line-height: 1.35;
-        }
-      }
-      .doneline .lead {
-        color: var(--add);
-        font-weight: 600;
       }
       .allcuthead {
         margin: 10px 0 2px;
@@ -1567,8 +1510,9 @@
         border-bottom: 0;
       }
       header h1 {
-        font-family: "Fraunces", Georgia, serif;
-        font-weight: 600;
+        font-family: "Figtree", system-ui, sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.02em;
         font-size: 1.4rem;
         line-height: 1.2;
         color: var(--title);
@@ -1588,9 +1532,9 @@
       h2,
       .side > details > summary,
       .planask h2 {
-        font-family: "Fraunces", Georgia, serif;
-        font-weight: 600;
-        letter-spacing: 0.01em;
+        font-family: "Figtree", system-ui, sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.01em;
       }
       summary::marker {
         color: var(--muted);
@@ -2019,86 +1963,6 @@
         position: relative;
         z-index: 30;
       }
-      .menubtn {
-        flex: none;
-        align-self: center;
-        width: 44px;
-        height: 44px;
-        margin: -8px 0 -8px auto;
-        padding: 0;
-        border: 0;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--text);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .artcredit:not([hidden]) + .menubtn {
-        margin-left: var(--space-2);
-      }
-      .menubtn:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border: 0;
-      }
-      .menubtn[aria-expanded="true"] {
-        background: rgba(224, 178, 90, 0.16);
-        color: var(--accent-text);
-      }
-      .appmenu {
-        position: absolute;
-        top: calc(100% - 2px);
-        right: var(--space-3);
-        width: min(20rem, calc(100vw - 2 * var(--space-3)));
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        padding: var(--space-3);
-        border-radius: var(--r-md);
-        background: var(--panel-2);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-        font-size: 0.92rem;
-      }
-      .appmenu button {
-        min-height: 44px;
-        text-align: left;
-      }
-      .menudeck {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-      }
-      .menudeck:empty {
-        display: none;
-      }
-      .menudeck .deckline {
-        margin: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-      }
-      .menudeck #deckReport > summary {
-        padding: 10px 0;
-        white-space: normal;
-      }
-      .menudeck .sortbox {
-        position: static;
-        font-size: 0.92rem;
-      }
-      .menudeck .sortbox select {
-        flex: 1 1 auto;
-        max-width: none;
-        min-height: 40px;
-        font-size: 0.92rem;
-      }
-      .menudeck #partnerLabel {
-        color: var(--muted);
-        font-weight: 400;
-      }
-      .menudeck #partnerSelect {
-        min-height: 40px;
-      }
       .menulog {
         border-top: 1px solid var(--line-soft);
         padding-top: var(--space-1);
@@ -2107,12 +1971,7 @@
         min-height: 44px;
         color: var(--muted);
       }
-      .cmdpill {
-        display: contents;
-      }
       #pileBtn,
-      .deckcount,
-      .cmdname,
       .pickbar {
         display: none;
       }
@@ -2171,8 +2030,8 @@
       }
       .sheet h3 {
         margin: var(--space-4) 0 var(--space-1);
-        font-family: "Fraunces", Georgia, serif;
-        font-weight: 600;
+        font-family: "Figtree", system-ui, sans-serif;
+        font-weight: 800;
         font-size: 0.95rem;
         color: var(--muted);
       }
@@ -2233,84 +2092,6 @@
           align-items: center;
           padding-top: var(--space-1);
           padding-bottom: var(--space-1);
-        }
-        .menubtn {
-          margin-top: 0;
-          margin-bottom: 0;
-        }
-        .deckbar {
-          gap: var(--space-2);
-        }
-        .cmdpill {
-          position: relative;
-          display: flex;
-          flex: 0 1 auto;
-          max-width: 60%;
-          min-width: 0;
-          font-size: 0.92rem;
-          align-items: center;
-          height: 44px;
-          border: 1px solid var(--line);
-          border-radius: 999px;
-          background: var(--panel);
-        }
-        .deckbar .cmdpill select {
-          flex: 1 1 auto;
-          min-width: 0;
-          max-width: none;
-          height: 42px;
-          border: 0;
-          border-radius: 999px;
-          background-color: transparent;
-          padding: 0 4px 0 14px;
-          appearance: none;
-          -webkit-appearance: none;
-          font-size: inherit;
-        }
-        /* the menu itself is see-through over the pill, which shows the short name and the count */
-        .deckbar .cmdpill select {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          opacity: 0;
-        }
-        .cmdpill:focus-within {
-          outline: 2px solid var(--accent);
-          outline-offset: 2px;
-        }
-        .cmdname {
-          display: block;
-          min-width: 0;
-          padding-left: 14px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .deckcount {
-          padding-left: 6px;
-        }
-        /* a chevron when there's a choice (several legends); one commander is plain text */
-        .cmdpill.multi::after {
-          content: "";
-          flex: none;
-          width: 7px;
-          height: 7px;
-          margin: -4px 16px 0 0;
-          border-right: 2px solid var(--muted);
-          border-bottom: 2px solid var(--muted);
-          transform: rotate(45deg);
-          pointer-events: none;
-        }
-        .cmdpill.multi .deckcount {
-          padding-right: 10px;
-        }
-        .deckcount {
-          display: inline;
-          flex: none;
-          padding-right: 14px;
-          color: var(--muted);
-          font-size: 0.85rem;
         }
         .deckbar #pileBtn {
           display: flex;
@@ -2484,7 +2265,6 @@
         }
       }
       /* ===== cycle 60: un-tuck the phone screen (Nick, Dec 6: "a bit too tucked away"), and the deck as it changes ===== */
-      .menulbl,
       .deckstrip,
       .deckpop,
       .swaptxt {
@@ -2510,28 +2290,13 @@
           position: relative;
           z-index: 30;
         }
-        .deckbar .cmdpill {
-          max-width: none;
-          flex: 0 1 auto;
-        }
-        /* the deck strip is the one live count, so the pill drops its (pasted) number */
-        body.inapp .deckbar .deckcount {
-          display: none;
-        }
-        body.inapp .cmdname {
-          padding-right: 14px;
-        }
-        body.inapp .cmdpill.multi .cmdname {
-          padding-right: 6px;
-        }
         body.inapp .swap .overtxt {
           display: none;
         }
         body.inapp .swap .swaptxt {
           display: inline;
         }
-        .deckbar .sortbox,
-        .deckbar .menubtn {
+        .deckbar .sortbox {
           position: relative;
           flex: none;
           display: inline-flex;
@@ -2571,8 +2336,7 @@
           outline: 2px solid var(--accent);
           outline-offset: 2px;
         }
-        .deckbar .sortbox::after,
-        .deckbar .menubtn::after {
+        .deckbar .sortbox::after {
           content: "";
           width: 6px;
           height: 6px;
@@ -2581,25 +2345,6 @@
           border-bottom: 2px solid var(--muted);
           transform: rotate(45deg);
           pointer-events: none;
-        }
-        .deckbar .menubtn svg {
-          display: none;
-        }
-        .deckbar .menulbl {
-          display: inline;
-        }
-        .deckbar .menubtn[aria-expanded="true"] {
-          background: rgba(224, 178, 90, 0.16);
-          border-color: var(--accent-line);
-          color: var(--accent-text);
-        }
-        .deckbar .appmenu {
-          top: calc(100% + 6px);
-          right: 0;
-        }
-        .appmenu .artcredit {
-          margin: 0;
-          font-size: 0.8rem;
         }
         /* the main piles in the open, one tap each; More opens the sheet (roles, themes, add or cut) */
         .swipecol > .piles {
@@ -2707,54 +2452,6 @@
       .stripcount.done {
         color: var(--add);
       }
-      .stripmeters {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        font-size: 0.68rem;
-        line-height: 1.2;
-      }
-      .stripmeters li {
-        min-width: 0;
-        white-space: nowrap;
-      }
-      .stripmeters .lbl {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: var(--muted);
-      }
-      .stripmeters .row {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .stripmeters .num {
-        flex: none;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-      }
-      .stripmeters .bar {
-        flex: 1 1 auto;
-        height: 3px;
-        border-radius: 2px;
-        background: rgba(255, 255, 255, 0.1);
-        overflow: hidden;
-      }
-      .stripmeters .bar i {
-        display: block;
-        height: 100%;
-        background: var(--add);
-        transition: width 0.25s ease-out;
-      }
-      .stripmeters li.short .bar i {
-        background: var(--maybe);
-      }
       /* the change pop: what the last add or cut did, over the foot of the card */
       .swipecol {
         position: relative;
@@ -2801,7 +2498,14 @@
         .side > .deckstrip .stripcount {
           font-size: 1.05rem;
         }
+        /* cycle 83: on top of the side column, the meters on their own row under the picks and the count */
+        body.inapp .side > .deckstrip:not([hidden]) {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
         .side > .deckstrip .stripmeters {
+          flex: 1 1 100%;
+          gap: 12px;
           font-size: 0.74rem;
         }
         .side > .deckstrip + section,
@@ -2892,27 +2596,1500 @@
           transition: none;
         }
       }
+      /* ===== cycle 82: beginner friendly (Nick, Dec 10: "nice, clearly labeled buttons instead of the generic, mixed
+         in the interface looking style"; mock rounds 2-4, approved). Every action is a soft-filled button with a bold
+         word and, where it helps, an icon; no outlines. The main action stays light (.primary, .bigcopy). ===== */
+      :root {
+        --soft: #252733;
+        --soft-2: #2e313e;
+      }
+      button {
+        background: var(--soft);
+        border-color: transparent;
+      }
+      button:hover:not(:disabled) {
+        background: var(--soft-2);
+        border-color: transparent;
+      }
+      .ico {
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+      /* the deck bar: the deck as one button (it opens Your decks), then Sort and Filters */
+      .deckbar {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: var(--space-2);
+      }
+      .deckbar .deckbtn {
+        display: inline-flex;
+        flex: 0 1 auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 12px 0 16px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--text);
+        font-weight: 700;
+      }
+      .deckbtn .cmdname,
+      .deckbtn .cmdfull {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .deckbtn .cmdfull {
+        display: none;
+      }
+      .deckbtn .chev {
+        color: var(--muted);
+      }
+      .piletools {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: var(--space-2);
+        margin-left: auto;
+      }
+      .piletools .sortbox {
+        position: relative;
+        top: auto;
+        right: auto;
+      }
+      .filtersbtn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--text);
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .filtersbtn.on {
+        background: rgba(224, 178, 90, 0.18);
+        color: var(--accent-text);
+      }
+      .fbadge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: var(--accent);
+        color: #1a1405;
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+      /* the job tiles: Best, then Removal, Ramp, Draw and Wipes with have/usual and a bar, then More */
+      .rolerow {
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+        margin: 2px 0 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .rolerow::-webkit-scrollbar {
+        display: none;
+      }
+      .rolerow button,
+      .rolerow #pileBtn {
+        flex: none;
+        min-height: 40px;
+        padding: 5px 10px;
+        border: 0;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+      .rolerow .best,
+      .rolerow #pileBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .rolerow #pileBtn .pilename {
+        max-width: 8rem;
+      }
+      /* More never scrolls away: it holds the row's right end and the tiles slide under it (opaque fills) */
+      .rolerow #pileBtn {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background: #222329;
+        box-shadow: -14px 0 12px -6px var(--bg);
+      }
+      .rolerow #pileBtn.on {
+        background: #352d22;
+        box-shadow:
+          -14px 0 12px -6px var(--bg),
+          inset 0 0 0 1px rgba(224, 178, 90, 0.6);
+      }
+      .rolerow .lw,
+      .rolerow .jobchips {
+        display: none;
+      }
+      .rolerow button[aria-pressed="true"],
+      .rolerow #pileBtn.on {
+        background: rgba(224, 178, 90, 0.18);
+        color: var(--accent-text);
+        box-shadow: inset 0 0 0 1px rgba(224, 178, 90, 0.6);
+      }
+      /* cycle 83 (Nick's round 5): a job tile is one word, like Best; the counts are the strip's meters */
+      .rolerow .job {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 14px;
+        font-weight: 700;
+      }
+      /* cycle 83: the strip's four role meters (label, have/usual, a bar; amber when short), as cycles 60-81 had them */
+      .stripmeters {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.7rem;
+        line-height: 1.15;
+      }
+      .stripmeters li {
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .stripmeters .lbl {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .stripmeters .row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .stripmeters .num {
+        flex: none;
+        font-size: 0.8rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .stripmeters .bar {
+        flex: 1 1 auto;
+        max-width: 44px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .stripmeters .bar i {
+        display: block;
+        height: 100%;
+        background: var(--add);
+        transition: width 0.25s ease-out;
+      }
+      .stripmeters li.short .bar i {
+        background: var(--maybe);
+      }
+      @media (max-width: 899px) {
+        .deckstrip.isdone .stripmeters {
+          display: none; /* at 100 on a phone: Done and Copy Deck in their place */
+        }
+      }
+      .pilehead {
+        display: none;
+      }
+      /* under the card: a fit badge, the jobs as tags and a chevron; the whole line opens Why */
+      .meta .why > summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        list-style: none;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .meta .why > summary::-webkit-details-marker {
+        display: none;
+      }
+      .meta .why > summary::before {
+        content: none;
+      }
+      .why .fitbadge {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(63, 183, 104, 0.16);
+        color: #9be3b4;
+        font-size: 0.85rem;
+        font-weight: 800;
+      }
+      .why .fitbadge i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--add);
+      }
+      .why .fitbadge.tier-some {
+        background: rgba(227, 179, 65, 0.16);
+        color: #f0d68a;
+      }
+      .why .fitbadge.tier-some i {
+        background: var(--maybe);
+      }
+      .why .fitbadge.tier-little {
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--muted);
+      }
+      .why .fitbadge.tier-little i {
+        background: var(--muted);
+      }
+      /* one row of whole tags: a tag that doesn't fit wraps out of sight (the list under Why has them all) */
+      .why summary .stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start; /* the tags follow the badge; a dropped tag's room goes before the chevron */
+        gap: 6px;
+        min-width: 0;
+        height: calc(0.8rem * 1.3 + 6px);
+        overflow: hidden;
+      }
+      .why .tag {
+        flex: none;
+        max-width: 100%;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--text);
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .why .whychev {
+        color: var(--muted);
+        transition: transform 0.15s ease;
+      }
+      .why[open] .whychev {
+        transform: rotate(90deg);
+      }
+      .meta .namerow.badgesonly {
+        margin-bottom: 2px;
+      }
+      /* Skip / Maybe / Add / Undo: an icon and a word each, soft fills (Add stays solid green) */
+      .actions button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 0;
+        font-weight: 700;
+      }
+      .actions .skip {
+        background: rgba(224, 87, 91, 0.22);
+      }
+      .actions .skip:hover:not(:disabled) {
+        background: rgba(224, 87, 91, 0.32);
+      }
+      .actions .skip .ico {
+        color: #ff9ea1;
+      }
+      .actions .maybe {
+        background: rgba(227, 179, 65, 0.2);
+      }
+      .actions .maybe:hover:not(:disabled) {
+        background: rgba(227, 179, 65, 0.3);
+      }
+      .actions .maybe .ico {
+        color: #f5d47e;
+      }
+      .actions #undoBtn {
+        background: var(--soft);
+        font-weight: 600;
+      }
+      .actions #undoBtn:hover:not(:disabled) {
+        background: var(--soft-2);
+      }
+      /* the strip at 100: Done, and on a phone a light Copy deck */
+      .stripdone {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+        color: var(--add);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .stripcopy {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+        padding: 4px 12px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--text);
+        color: var(--bg);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .stripcopy:hover:not(:disabled) {
+        background: #ffffff;
+      }
+      /* the side column: Picks / Your deck (wide screens), one list at a time, the total under it */
+      .sidetabs {
+        display: none;
+      }
+      .side > .seg {
+        display: flex;
+        gap: 4px;
+        margin: 8px 0 2px;
+        padding: 4px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .seg button {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 7px 4px;
+        border: 0;
+        border-radius: 9px;
+        background: none;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .seg button:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .seg .n {
+        margin-left: 2px;
+        color: var(--text);
+        font-weight: 800;
+      }
+      .seg button.zero .n {
+        color: var(--muted);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--soft-2);
+        color: var(--text);
+      }
+      .side > .listsec {
+        border-top: 0;
+        padding-top: var(--space-2);
+      }
+      .listsec > h2,
+      .listsec > .listhead > h2 {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+      .listsec > .listhead {
+        justify-content: flex-end;
+      }
+      #copyBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .list li button.rowbtn,
+      .list li button.toadd {
+        flex: none;
+        padding: 4px 12px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+      .list li button.rowbtn:hover:not(:disabled),
+      .list li button.toadd:hover:not(:disabled) {
+        background: var(--soft-2);
+      }
+      /* Fit in a list row: signal bars with their word (were three dots that read like a menu) */
+      .list .meter {
+        align-items: flex-end;
+        gap: 2px;
+        height: 13px;
+      }
+      .list .meter b {
+        align-self: center;
+        margin-right: 4px;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+      .list .meter i {
+        width: 4px;
+        border-radius: 1px;
+        background: var(--line);
+      }
+      .list .meter i:nth-of-type(1) {
+        height: 5px;
+      }
+      .list .meter i:nth-of-type(2) {
+        height: 9px;
+      }
+      .list .meter i:nth-of-type(3) {
+        height: 13px;
+      }
+      .list .meter i:nth-of-type(1),
+      .list .meter.tier-some i:nth-of-type(2),
+      .list .meter.tier-strong i {
+        background: var(--muted);
+      }
+      .list .meter.tier-strong i {
+        background: var(--text);
+      }
+      #totalSec .tline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 10px;
+        margin: 2px 0 10px;
+      }
+      #totalHead {
+        margin: 0;
+        font-family: "Figtree", system-ui, sans-serif;
+        font-size: 1.6rem;
+        font-weight: 800;
+        line-height: 1;
+      }
+      #totalHead .of {
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      #totalSec:has(#totalNote.done) #deckTotal {
+        color: var(--add);
+      }
+      #totalNote {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      #totalNote b {
+        color: var(--text);
+      }
+      #totalNote.done b {
+        color: var(--add);
+      }
+      .bigcopy {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--text);
+        color: var(--bg);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .bigcopy:hover:not(:disabled) {
+        background: #ffffff;
+      }
+      .copyhint {
+        margin: 6px 0 0;
+        text-align: center;
+      }
+      /* the sheets: a handle on a phone, a pill to close, labels in small capitals */
+      .sheethead button {
+        padding: 6px 16px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        font-weight: 600;
+      }
+      .sheet .sheetlab {
+        margin: var(--space-4) 0 var(--space-2);
+        color: var(--muted);
+        font:
+          800 0.75rem/1.2 "Figtree",
+          system-ui,
+          sans-serif;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .sheethint {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: center;
+      }
+      .rt {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        text-align: left;
+      }
+      .rt b {
+        font-weight: 700;
+      }
+      .rt small {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      /* Your decks: the open deck as a card, then the others, then New deck */
+      .curdeck {
+        margin: 4px 0 var(--space-2);
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--soft);
+        box-shadow: inset 0 0 0 1px rgba(224, 178, 90, 0.45);
+      }
+      .curtop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 1.02rem;
+      }
+      .curtop .ok {
+        width: 20px;
+        height: 20px;
+        color: var(--add);
+      }
+      .curdeck #deckReport {
+        margin-top: 2px;
+        font-size: 0.82rem;
+      }
+      .curdeck #deckReport > summary {
+        padding: 0;
+      }
+      .curdeck #deckSummary {
+        white-space: normal;
+      }
+      .curacts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-top: 10px;
+      }
+      .curacts button,
+      .cmdpick {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .curacts .ico {
+        width: 15px;
+        height: 15px;
+        color: var(--muted);
+      }
+      .cmdpick label {
+        color: var(--muted);
+      }
+      .cmdpick select {
+        min-width: 0;
+        max-width: 13rem;
+        padding: 4px 2px;
+        border: 0;
+        background-color: transparent;
+        color: var(--text);
+        font-weight: 700;
+      }
+      .cmdpick:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .cmdpick select:focus-visible {
+        outline: 0;
+      }
+      #partnerPick:has(select[hidden]) {
+        display: none;
+      }
+      .otherdecks .deckrow {
+        padding: 10px 4px;
+        border-top: 1px solid var(--line-soft);
+        border-radius: 0;
+      }
+      .otherdecks .deckrow .ico {
+        width: 18px;
+        height: 18px;
+        color: var(--muted);
+      }
+      .newdeck {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: var(--space-3);
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--text);
+        color: var(--bg);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .newdeck:hover:not(:disabled) {
+        background: #ffffff;
+      }
+      .decksheet .menulog {
+        margin-top: var(--space-3);
+      }
+      /* Filters: type chips, a note, the Game Changers switch, Reset and Show cards */
+      .fchips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+      .fchips button {
+        min-height: 40px;
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--text);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .fchips button[aria-pressed="true"] {
+        background: rgba(224, 178, 90, 0.18);
+        color: var(--accent-text);
+        box-shadow: inset 0 0 0 1px rgba(224, 178, 90, 0.6);
+      }
+      .filtersheet .sheethint {
+        margin: var(--space-2) 2px var(--space-1);
+        text-align: left;
+      }
+      .fswitch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        margin-top: 14px;
+        padding: 14px 2px;
+        border-top: 1px solid var(--line-soft);
+        cursor: pointer;
+      }
+      .fswitch input {
+        -webkit-appearance: none;
+        appearance: none;
+        position: relative;
+        flex: none;
+        width: 46px;
+        height: 28px;
+        margin: 0;
+        border: 0;
+        border-radius: 14px;
+        background: var(--line);
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      .fswitch input::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--text);
+        transition: left 0.15s ease;
+      }
+      .fswitch input:checked {
+        background: var(--add);
+      }
+      .fswitch input:checked::before {
+        left: 21px;
+      }
+      .fswitch input:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .sheetfoot {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .sheetfoot button {
+        flex: 1 1 0;
+        min-height: 48px;
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .sheetfoot .light {
+        background: var(--text);
+        color: var(--bg);
+      }
+      .sheetfoot .light:hover:not(:disabled) {
+        background: #ffffff;
+      }
+      /* the art credit, with the other credits */
+      footer .artcredit {
+        max-width: 1100px;
+        margin: 0 auto var(--space-1);
+        font-size: inherit;
+        white-space: normal;
+        overflow: visible;
+      }
+      @media (max-width: 899px) {
+        .sheet::before {
+          content: "";
+          display: block;
+          width: 40px;
+          height: 4px;
+          margin: 8px auto 0;
+          border-radius: 2px;
+          background: var(--line);
+        }
+        .deckbtn .pips {
+          display: none !important;
+        }
+        .deckbar .sortbox {
+          border: 0;
+          background: var(--soft);
+          font-weight: 600;
+        }
+        .deckbar .sortbox:has(select.active) {
+          background: rgba(224, 178, 90, 0.18);
+          color: var(--accent-text);
+        }
+        body.inapp.tab-deck .side > .seg {
+          display: none;
+        }
+      }
+      /* 900-1199 px: the tiles over the card as on a phone; Sort shows its choice */
+      @media (max-width: 1199px) {
+        body.inapp .swipecol > .piles {
+          display: none;
+        }
+      }
+      @media (min-width: 900px) {
+        .deckbar .deckbtn {
+          padding: 6px 14px 6px 18px;
+        }
+        .deckbtn .cmdname {
+          display: none;
+        }
+        .deckbtn .cmdfull {
+          display: block;
+          color: var(--title);
+          font-family: "Figtree", system-ui, sans-serif;
+          font-size: 1.2rem;
+          font-weight: 800;
+          letter-spacing: -0.01em;
+        }
+        .deckbtn .chev {
+          width: 18px;
+          height: 18px;
+        }
+        .piletools .sortbox {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: var(--muted);
+          font-size: 0.85rem;
+        }
+        .piletools #sortSelect {
+          max-width: 13rem;
+          height: 36px;
+          padding: 0 8px 0 12px;
+          border: 0;
+          border-radius: 999px;
+          background-color: var(--soft);
+          color: var(--text);
+          font-size: 0.88rem;
+          font-weight: 600;
+        }
+        .piletools #sortSelect.active {
+          background-color: rgba(224, 178, 90, 0.18);
+          color: var(--accent-text);
+        }
+        .piletools .filtersbtn {
+          height: 36px;
+          padding: 0 12px;
+          font-size: 0.88rem;
+        }
+        .side > .sidetabs {
+          display: flex;
+          gap: 18px;
+          margin: 0 0 6px;
+          padding: 0 var(--space-1);
+          border-bottom: 1px solid var(--line-soft);
+        }
+        .sidetabs button {
+          margin-bottom: -1px;
+          padding: 6px 0 9px;
+          border: 0;
+          border-bottom: 2px solid transparent;
+          border-radius: 0;
+          background: none;
+          color: var(--muted);
+          font-weight: 700;
+        }
+        .sidetabs button:hover:not(:disabled) {
+          background: none;
+          border-color: transparent;
+          color: var(--text);
+        }
+        .sidetabs button[aria-pressed="true"],
+        .sidetabs button[aria-pressed="true"]:hover:not(:disabled) {
+          border-bottom-color: var(--accent);
+          color: var(--text);
+        }
+        body.side-deck .side > :not(.sidetabs):not(.deckstrip):not(.deckfit) {
+          display: none;
+        }
+        body:not(.side-deck) .side > .deckfit {
+          display: none;
+        }
+        .stripcopy {
+          display: none !important; /* the side column has Copy whole deck */
+        }
+        /* the deck panel opens under its button; Filters likewise */
+        .sheet.pop {
+          top: 0;
+          right: auto;
+          bottom: auto;
+          left: 0;
+          width: 400px;
+          max-width: calc(100vw - 32px);
+          max-height: calc(100vh - 140px);
+          margin: 0;
+          padding: 0 18px 18px;
+          border-radius: 16px;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        }
+        .sheet.pop::backdrop {
+          background: rgba(5, 6, 10, 0.35);
+        }
+      }
+      /* 1200 px and up: Sort and Filters head the pile list, then By job (tiles and chips), then By type */
+      @media (min-width: 1200px) {
+        .piletools {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          margin: 0 0 6px;
+        }
+        .piletools .sortbox {
+          display: contents; /* its menu and hint join the grid: Sort and Filters on a row, the hint under both */
+        }
+        .piletools #sortSelect {
+          grid-column: 1;
+          grid-row: 1;
+          min-width: 0;
+        }
+        .swipecol > .piles .piletools .filtersbtn {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .piletools .sorthint {
+          position: static;
+          grid-column: 1 / -1;
+          grid-row: 2;
+          width: auto;
+          max-width: none;
+          margin: 6px 4px 0;
+          transform: none;
+          text-align: left;
+        }
+        .piletools .sortlbl {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+        }
+        .piletools #sortSelect {
+          width: 100%;
+          max-width: none;
+        }
+        .swipecol > .piles .piletools .filtersbtn {
+          justify-content: center;
+          border-radius: 999px;
+          background: var(--soft);
+          color: var(--text); /* .piles button (the type list) is muted; Filters is a button like Sort */
+        }
+        .swipecol > .piles .piletools .filtersbtn.on {
+          background: rgba(224, 178, 90, 0.18);
+          color: var(--accent-text);
+        }
+        .swipecol > .piles .pilehead {
+          display: block;
+          margin: 10px 4px 4px;
+          color: var(--muted);
+          font:
+            800 0.72rem/1.2 "Figtree",
+            system-ui,
+            sans-serif;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        .swipecol > .piles .rolerow {
+          flex-direction: column;
+          gap: 4px;
+          margin: 0 0 4px;
+          padding: 0;
+          overflow: visible;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+        .swipecol > .piles .rolerow .tile {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          min-height: 0;
+          padding: 8px 12px;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.08);
+          box-shadow: none;
+        }
+        .swipecol > .piles .rolerow .best {
+          justify-content: flex-start;
+          gap: 8px;
+        }
+        .swipecol > .piles .rolerow .lw {
+          display: inline;
+        }
+        .swipecol > .piles .rolerow .ln {
+          display: none;
+        }
+        .swipecol > .piles .rolerow .job {
+          min-height: 36px;
+          padding: 6px 12px;
+          font-size: 0.9rem;
+          font-weight: 600;
+        }
+        .swipecol > .piles .rolerow button[aria-pressed="true"] {
+          background: rgba(224, 178, 90, 0.18);
+          color: var(--accent-text);
+          box-shadow: inset 0 0 0 1px rgba(224, 178, 90, 0.6);
+        }
+        .swipecol > .piles .rolerow .jobchips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+          margin: 4px 0 2px;
+        }
+        .swipecol > .piles .rolerow .jobchip {
+          display: inline-flex;
+          min-height: 0;
+          padding: 5px 10px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.06);
+          font-size: 0.8rem;
+          font-weight: 600;
+        }
+      }
+      /* ===== cycle 83 (Nick, Dec 10: Your Deck was "counter intuitive... too much tucked menus that are really just
+         crammed on top of each other"; round 5 mock, his pick): flat cards with plain headings and numbers you can
+         read at a glance. One fold is left (All Cards); a card's (i) shows what it means and the longer reasons. ===== */
+      .deckfit {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: var(--space-2) 0 var(--space-4);
+      }
+      #deckFitBody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .dk {
+        padding: 14px 16px;
+        border-radius: var(--r-md);
+        background: var(--panel-2);
+      }
+      .deckfit .dk p {
+        margin: 0;
+      }
+      .dkhead {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 10px;
+      }
+      .dkhead h3 {
+        margin: 0;
+        color: var(--title);
+        font-size: 1rem;
+        font-weight: 800;
+      }
+      .dk-glance .dkhead {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        margin: 0;
+      }
+      .dk-glance {
+        position: relative;
+      }
+      .dkinfo {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--soft);
+        color: var(--muted);
+      }
+      .dkinfo:hover:not(:disabled),
+      .dkinfo[aria-expanded="true"] {
+        background: var(--soft-2);
+        color: var(--text);
+      }
+      .dkside {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .dktip {
+        margin: -2px 0 10px;
+        padding: 8px 10px;
+        border-radius: var(--r-sm);
+        background: var(--soft);
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+      .dktip p + p {
+        margin-top: 4px;
+      }
+      .dk-glance .dktip {
+        margin: 8px 0 0;
+      }
+      .dk:not(.more) .more-only {
+        display: none;
+      }
+      .deckfit ul.dk-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: inherit;
+      }
+      .dkdetail,
+      .dknote {
+        margin: 8px 0 0 !important;
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.35;
+      }
+      /* the deck at a glance */
+      .dk-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-right: 32px; /* the (i) */
+      }
+      .dk-stats .st {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 10px 10px 9px;
+        border-radius: 12px;
+        background: var(--soft);
+      }
+      .dk-stats .st b {
+        color: var(--text);
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+      .dk-stats .st b small {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+      .dk-stats .st.good b {
+        color: #9be3b4;
+      }
+      .dk-stats .st.warn b {
+        color: #f0d68a;
+      }
+      .dk-stats .stname {
+        color: var(--text);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+      .dk-stats .stnote {
+        color: var(--muted);
+        font-size: 0.74rem;
+        line-height: 1.25;
+      }
+      .dk-plan {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--soft);
+      }
+      .dk-plan .pt {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .dk-plan .k {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .dk-plan #planText {
+        margin-top: 2px;
+        font-size: 0.9rem;
+        line-height: 1.3;
+      }
+      .dk-plan button {
+        flex: none;
+        min-height: 40px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft-2);
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      /* Roles: name, have of ~usual, a bar with the usual marked, a word (short ones are buttons to that job's cards) */
+      .rrow {
+        display: grid;
+        grid-template-columns: 6.4rem 3.8rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        border-top: 1px solid var(--line-soft);
+      }
+      .rrow:first-child {
+        border-top: 0;
+      }
+      .rrow .rn {
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .rrow .rv {
+        color: var(--muted);
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+      .rrow .rv b {
+        color: var(--text);
+        font-size: 0.95rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .rb {
+        position: relative;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      .rb i {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+        background: var(--add);
+      }
+      .rb.short i {
+        background: var(--maybe);
+      }
+      .rb.plenty i {
+        background: #6fa8ff;
+      }
+      .rb u {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 2px;
+        margin-left: -1px;
+        border-radius: 1px;
+        background: var(--text);
+        opacity: 0.55;
+      }
+      .chip {
+        justify-self: end;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .chip.good {
+        background: rgba(63, 183, 104, 0.16);
+        color: #9be3b4;
+      }
+      .chip.short {
+        background: rgba(227, 179, 65, 0.16);
+        color: #f0d68a;
+      }
+      .chip.plenty {
+        background: rgba(111, 168, 255, 0.16);
+        color: #b8d3ff;
+      }
+      button.chip {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 0;
+      }
+      button.chip.short:hover:not(:disabled) {
+        background: rgba(227, 179, 65, 0.28);
+      }
+      /* Game Plan: a label, then the line and, smaller, the cards behind it (two lines; the (i) shows all) */
+      .grow {
+        display: grid;
+        grid-template-columns: 6.4rem minmax(0, 1fr);
+        gap: 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--line-soft);
+      }
+      .grow:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .grow .gk {
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .grow .gv {
+        font-size: 0.88rem;
+        line-height: 1.3;
+      }
+      .grow .gv small {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        line-height: 1.3;
+      }
+      .dk:not(.more) .grow .gv small {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      /* Themes: two bars, the cards that make it happen and the ones that reward it */
+      .dklegend {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: -4px 0 6px !important;
+        color: var(--muted);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+      .dklegend i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .dklegend i + i,
+      .dklegend i:nth-of-type(2) {
+        margin-left: 8px;
+      }
+      .mk1 {
+        background: #7fb0ff;
+      }
+      .mk2 {
+        background: #c49bff;
+      }
+      .trow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--line-soft);
+      }
+      .trow:first-child {
+        border-top: 0;
+      }
+      .trow .tn {
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .trow .tv {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .trow .tbars {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 6px;
+      }
+      .trow .tbars span {
+        height: 5px;
+        border-radius: 3px;
+      }
+      .trow small {
+        grid-column: 1 / -1;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      /* Cut Ideas and the cards list: Cut, Remove and Put Back as soft red buttons */
+      .dk .cutideas {
+        margin: 0;
+        padding: 0;
+      }
+      .dk .cutideas li,
+      .deckfit .allcards li {
+        border-color: var(--line-soft);
+      }
+      .dk .cutideas .why {
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .deckfit button.cut {
+        border: 0;
+        border-radius: 999px;
+        background: rgba(224, 87, 91, 0.16);
+        color: #ffb3b5;
+        font-weight: 800;
+      }
+      .deckfit button.cut:hover:not(:disabled) {
+        background: rgba(224, 87, 91, 0.28);
+      }
+      /* Combos */
+      .dk .cline {
+        margin: 0 0 8px;
+        font-size: 0.9rem;
+      }
+      .dk .cline b {
+        font-size: 1.05rem;
+      }
+      .dkgo {
+        min-height: 40px;
+        margin: 0 0 8px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--soft-2);
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .dk .combos {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.85rem;
+      }
+      .dk .combos li {
+        margin: 0;
+        padding: 8px 0;
+        border-top: 1px solid var(--line-soft);
+        line-height: 1.35;
+      }
+      .dk .combos li strong {
+        display: block;
+      }
+      .dk .combos .cpieces {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .dk-combos > .small {
+        margin-top: 8px;
+      }
+      .dk a {
+        color: var(--accent);
+      }
+      /* All Cards: the one fold, as a wide soft button */
+      .deckfit .allcards {
+        padding: 0;
+      }
+      .deckfit .allcards > summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: var(--r-md);
+        background: var(--panel-2);
+        font-weight: 800;
+        list-style: none;
+        cursor: pointer;
+      }
+      .deckfit .allcards > summary::-webkit-details-marker {
+        display: none;
+      }
+      .deckfit .allcards[open] > summary {
+        margin-bottom: 8px;
+      }
+      .deckfit .allcards[open] > summary .ico {
+        transform: rotate(180deg);
+      }
+      @media (max-width: 420px) {
+        .rrow {
+          grid-template-columns: 5.6rem 3.4rem minmax(0, 1fr) auto;
+          gap: 8px;
+        }
+        .grow {
+          grid-template-columns: 5.4rem minmax(0, 1fr);
+        }
+        .dk {
+          padding: 12px 12px;
+        }
+      }
     </style>
   </head>
   <body>
     <header>
       <h1>Commander Swipe</h1>
-      <p class="tagline">Swipe through card ideas for your Commander deck</p>
-      <p class="artcredit" id="artCredit" hidden></p>
-      <!-- cycle 57: one top row, the name and a menu (Sort, the deck, Filters, Copy swipe log) -->
-      <button type="button" id="menuBtn" class="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="appMenu" hidden>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-        <span class="menulbl">Deck</span>
-      </button>
-      <div id="appMenu" class="appmenu" role="group" aria-label="Menu" hidden>
-        <div id="menuDeck" class="menudeck"></div>
-        <button type="button" id="menuFiltersBtn">Filters</button>
-        <div class="menulog">
-          <button type="button" class="linkbtn" id="copyLogBtn">Copy swipe log</button>
-          <div id="copyLogMsg" class="muted small" role="status" aria-live="polite"></div>
-          <textarea id="copyLogBox" readonly hidden aria-label="This deck's swipes"></textarea>
-        </div>
-      </div>
+      <p class="tagline">Swipe Through Card Ideas for Your Commander Deck</p>
     </header>
     <main>
       <noscript><p class="msg error">This page needs JavaScript.</p></noscript>
@@ -2921,8 +4098,8 @@
       <section id="setup">
         <div class="backbar" id="backBar" hidden>
           <button id="backBtn" type="button">&larr; Back to swiping</button>
-          <button id="newDeckBtn" type="button">Start a different deck</button>
-          <button id="startOverBtn" type="button">Start over on this deck</button>
+          <button id="newDeckBtn" type="button">Start a Different Deck</button>
+          <button id="startOverBtn" type="button">Start Over on This Deck</button>
           <span class="muted">
             Pasting an updated version of this deck (picks added, cards cut)
             keeps your swipes and cuts. Working on another deck? Start a
@@ -2930,28 +4107,28 @@
           </span>
           <div id="startOverAsk" class="startover" role="group" aria-labelledby="startOverText" hidden>
             <p id="startOverText"></p>
-            <button id="startOverYes" type="button" class="danger">Clear and start over</button>
-            <button id="startOverNo" type="button">Keep them</button>
+            <button id="startOverYes" type="button" class="danger">Clear and Start Over</button>
+            <button id="startOverNo" type="button">Keep Them</button>
           </div>
         </div>
         <!-- cycle 52: decks loaded before, one tap to open again -->
         <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
-          <h2 id="recentHead">Your decks</h2>
+          <h2 id="recentHead">Your Decks</h2>
           <ul class="recentlist" id="recentList"></ul>
         </section>
         <p id="recentMsg" class="muted small" role="status" aria-live="polite"></p>
         <ol class="how">
           <li>
-            <strong>Paste your deck</strong>Your Moxfield Export, as text.
+            <strong>Paste Your Deck</strong>Your Moxfield Export, as text.
           </li>
           <li>
             <strong>Swipe</strong>Right to add, left to skip, up for maybe.
           </li>
           <li>
-            <strong>Copy back</strong>Paste your picks into Moxfield.
+            <strong>Copy Back</strong>Paste your picks into Moxfield.
           </li>
         </ol>
-        <h2><label for="exportText">Paste your Moxfield Export</label></h2>
+        <h2><label for="exportText">Paste Your Moxfield Export</label></h2>
         <p class="muted">
           In Moxfield: More &rarr; Export &rarr; Copy for Moxfield, then paste
           it here. Any list of &ldquo;1 Card Name&rdquo; lines works too.
@@ -2962,8 +4139,8 @@
           placeholder="1 Zurgo Stormrender (TDM) 233&#10;1 Sol Ring (C21) 263&#10;..."
         ></textarea>
         <div class="row">
-          <button id="loadBtn" class="primary" type="button">Load deck</button>
-          <button id="pasteBtn" type="button">Paste from clipboard</button>
+          <button id="loadBtn" class="primary" type="button">Load Deck</button>
+          <button id="pasteBtn" type="button">Paste from Clipboard</button>
           <button id="clearBtn" type="button">Clear</button>
           <span
             id="setupMsg"
@@ -2991,7 +4168,7 @@
           <ul class="cmdresults" id="cmdResults"></ul>
           <div id="pairBox" hidden>
             <label for="pairSearch" class="muted small" id="pairLabel"
-              >Second commander (optional)</label
+              >Second Commander (optional)</label
             >
             <input id="pairSearch" type="search" autocomplete="off" spellcheck="false" />
             <ul class="cmdresults" id="pairResults"></ul>
@@ -3000,11 +4177,11 @@
           <div id="bracketPick"></div>
           <p class="muted small" id="bracketNote"></p>
           <div class="row">
-            <button id="buildBtn" class="primary" type="button" disabled>Start building</button>
+            <button id="buildBtn" class="primary" type="button" disabled>Start Building</button>
             <span id="buildMsg" class="muted" role="status" aria-live="polite"></span>
           </div>
           <div id="buildListBox" hidden>
-            <h3 class="small">Builds in progress</h3>
+            <h3 class="small">Builds in Progress</h3>
             <ul class="buildlist" id="buildList"></ul>
           </div>
         </section>
@@ -3012,56 +4189,57 @@
 
       <!-- Step 2: swipe -->
       <section id="app" hidden>
+        <!-- cycle 82 (Nick, Dec 10: "beginner friendly", mock rounds 2-4): the deck as one button that opens Your decks,
+             then Sort and Filters (on wide screens they head the pile list) -->
         <div class="deckbar">
-          <label for="commanderSelect">Commander</label>
-          <span class="cmdpill"><select id="commanderSelect"></select><span class="cmdname" id="cmdName" aria-hidden="true"></span><span class="deckcount" id="deckCount"></span></span>
-          <label for="partnerSelect" id="partnerLabel" hidden>with</label>
-          <select id="partnerSelect" hidden></select>
-          <span class="pips" id="deckPips" hidden></span>
-          <button id="changeDeckBtn" type="button">Update or switch deck</button>
+          <button type="button" id="deckBtn" class="deckbtn" aria-haspopup="dialog" aria-controls="deckSheet">
+            <span class="cmdname" id="cmdName"></span><span class="cmdfull" id="cmdFull"></span><span class="pips" id="deckPips" hidden></span><svg class="ico chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <div class="piletools" id="pileTools">
+            <label class="sortbox" for="sortSelect"
+              ><span class="sortlbl">Sort</span> <select id="sortSelect" aria-describedby="sortHint"></select
+              ><span id="sortHint" class="sorthint" aria-hidden="true"></span
+            ></label>
+            <button type="button" id="filtersBtn" class="filtersbtn" aria-haspopup="dialog" aria-controls="filterSheet">
+              <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4"></path></svg><span>Filters</span><span class="fbadge" id="filtersBadge" aria-hidden="true" hidden></span><span class="vh" id="filtersSr"></span>
+            </button>
+          </div>
           <button id="pileBtn" type="button" aria-haspopup="dialog" aria-controls="pileSheet">
             <span class="pilename" id="pileBtnText">Piles</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
           </button>
         </div>
-        <div class="deckline">
-          <details id="deckReport" class="muted">
-            <summary id="deckSummary"></summary>
-            <div id="deckProblems"></div>
-          </details>
-          <label class="sortbox" for="sortSelect"
-            >Sort <select id="sortSelect" aria-describedby="sortHint"></select
-            ><span id="sortHint" class="sorthint" aria-hidden="true"></span
-          ></label>
-        </div>
         <div id="notices"></div>
 
         <div class="layout">
           <div class="swipecol">
+            <!-- cycle 82: Best, then the deck's jobs as tiles (have / usual and a bar); a tap opens that job's pile -->
+            <div class="rolerow" id="roleRow" role="group" aria-label="Piles by job"></div>
             <nav class="piles" id="piles" aria-label="Piles">
+              <h3 class="pilehead" id="byJobHead">By Job</h3>
+              <h3 class="pilehead" id="byTypeHead">By Type</h3>
               <span id="pileChips"></span>
-              <select id="roleSelect" aria-label="Role piles"></select>
               <select id="themeSelect" aria-label="Theme piles" hidden></select>
               <span class="modeswitch" role="radiogroup" aria-label="Mode">
-                <button type="button" id="modeAdd" role="radio" aria-checked="true">Add cards</button>
+                <button type="button" id="modeAdd" role="radio" aria-checked="true">Add Cards</button>
                 <button type="button" id="modeCut" role="radio" aria-checked="false">
-                  Cut cards<span class="count" id="cutLeft"></span>
+                  Cut Cards<span class="count" id="cutLeft"></span>
                 </button>
               </span>
             </nav>
             <div class="stage" id="stage"></div>
             <div class="actions" id="actions">
               <button type="button" class="skip" data-choice="skip">
-                <span class="arr" aria-hidden="true">&larr; </span><span class="w-add">Skip</span><span class="w-cut">Cut</span><span class="w-rev">Drop</span>
+                <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="w-add">Skip</span><span class="w-cut">Cut</span><span class="w-rev">Drop</span>
               </button>
               <button type="button" class="maybe" data-choice="maybe">
-                <span class="arr" aria-hidden="true">&uarr; </span><span class="w-add">Maybe</span><span class="w-cut">Not sure</span><span class="w-rev">Maybe</span>
+                <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"></path></svg><span class="w-add">Maybe</span><span class="w-cut">Not Sure</span><span class="w-rev">Maybe</span>
               </button>
               <button type="button" class="add" data-choice="add">
-                <span class="w-add">Add</span><span class="w-cut">Keep</span><span class="w-rev">Keep</span><span class="arr" aria-hidden="true"> &rarr;</span>
+                <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg><span class="w-add">Add</span><span class="w-cut">Keep</span><span class="w-rev">Keep</span>
               </button>
               <button type="button" id="undoBtn" aria-keyshortcuts="z">
-                Undo
+                <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 010 12h-3"></path></svg>Undo
               </button>
             </div>
             <p class="keys muted" id="keysLine">
@@ -3085,14 +4263,15 @@
               >
             </p>
             <div class="swap" id="swapLine" hidden></div>
-            <!-- cycle 61: the plan check in one line, and "Deck done" at 100 (in the swap prompt's place) -->
-            <div class="swap planline" id="planLine" role="group" aria-label="Plan check" hidden></div>
-            <div class="swap doneline" id="doneLine" hidden></div>
-            <!-- cycle 60 (Nick: keep track of the deck while swiping): the last picks, the count against 100 and four role meters (phones) -->
+            <!-- cycle 60 (Nick: keep track of the deck while swiping): the last picks, the count against 100 and four
+                 role meters (cycle 83, Nick's round 5: the meters are back from the job tiles); at 100, Done and, on a
+                 phone, Copy Deck in the meters' place. Cycle 83: no plan question under the card (Your Deck has it). -->
             <div class="deckstrip" id="deckStrip" hidden>
               <button type="button" class="peek" id="peekBtn" hidden></button>
               <span class="stripcount" id="stripCount"></span>
               <ul class="stripmeters" id="stripMeters" aria-label="Deck roles"></ul>
+              <span class="stripdone" id="stripDone" hidden><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Done</span>
+              <button type="button" class="stripcopy" id="doneCopyBtn" hidden><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Deck</button>
             </div>
             <div class="deckpop" id="deckPop" aria-hidden="true"></div>
             <span class="vh" id="deckPopSr" role="status" aria-live="polite"></span>
@@ -3105,23 +4284,35 @@
             <!-- cycle 57: on a phone, the picks so far and Copy picks float at the bottom -->
             <div class="pickbar" id="pickBar" hidden>
               <a href="#addedHead" class="progress" id="progressLink"></a>
-              <button type="button" class="primary quickcopy" id="quickCopyBtn" hidden>Copy picks</button>
+              <button type="button" class="primary quickcopy" id="quickCopyBtn" hidden>Copy Picks</button>
             </div>
           </div>
 
           <div class="side">
+            <!-- cycle 82: wide screens: Picks or Your deck (phones have the tab bar) -->
+            <div class="sidetabs" id="sideTabs" role="group" aria-label="Side panel">
+              <button type="button" id="sideTabPicks" data-side="picks" aria-pressed="true">Picks</button>
+              <button type="button" id="sideTabDeck" data-side="deck" aria-pressed="false">Your Deck</button>
+            </div>
             <section aria-labelledby="buildHead" id="buildSec" class="buildsec" hidden>
               <div class="bhead">
-                <h2 id="buildHead">Your build</h2>
+                <h2 id="buildHead">Your Build</h2>
                 <span class="muted small" id="buildCount"></span>
               </div>
               <div id="buildBody"></div>
             </section>
-            <section aria-labelledby="addedHead">
+            <!-- cycle 82: one list at a time -->
+            <div class="seg" id="listSeg" role="group" aria-label="Lists">
+              <button type="button" data-list="add" aria-pressed="true">Added <span class="n" id="segAdd">0</span></button>
+              <button type="button" data-list="cuts" aria-pressed="false">Cuts <span class="n" id="segCuts">0</span></button>
+              <button type="button" data-list="skip" aria-pressed="false">Skipped <span class="n" id="segSkip">0</span></button>
+              <button type="button" data-list="maybe" aria-pressed="false">Maybe <span class="n" id="segMaybe">0</span></button>
+            </div>
+            <section aria-labelledby="addedHead" id="addedSec" class="listsec">
               <div class="listhead">
                 <h2 id="addedHead">Added (<span id="addedCount">0</span>)</h2>
-                <button type="button" id="copyBtn" class="primary">
-                  Copy picks
+                <button type="button" id="copyBtn">
+                  <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Picks
                 </button>
               </div>
               <div
@@ -3142,21 +4333,35 @@
               </p>
               <p class="muted small" id="inDeckNote" hidden></p>
             </section>
-            <section aria-labelledby="cutsHead" id="cutsSec" hidden>
+            <section aria-labelledby="cutsHead" id="cutsSec" class="listsec" hidden>
               <h2 id="cutsHead">Cuts (<span id="cutsCount">0</span>)</h2>
               <ul class="list" id="cutsList"></ul>
+              <p class="muted small emptyhint" id="cutsEmpty">No cuts yet. Cut Cards (under More) helps trim the deck.</p>
+            </section>
+            <section aria-labelledby="skipHead" id="skipSec" class="listsec skipped" hidden>
+              <h2 id="skipHead">Skipped (<span id="skipCount">0</span>)</h2>
+              <p class="muted small">
+                Nothing you skip is lost: put it back or add it from here.
+              </p>
+              <ul class="list" id="skipList"></ul>
+            </section>
+            <section aria-labelledby="maybeHead" id="maybeSec" class="listsec" hidden>
+              <h2 id="maybeHead">Maybe (<span id="maybeCount">0</span>)</h2>
+              <ul class="list" id="maybeList"></ul>
+              <p class="muted small emptyhint" id="maybeEmpty">
+                Swipe up to decide later.
+              </p>
             </section>
             <section aria-labelledby="totalHead" id="totalSec" hidden>
-              <div class="listhead">
-                <h2 id="totalHead">
-                  Deck total: <span id="deckTotal">0</span>
-                </h2>
-                <button type="button" id="copyDeckBtn">Copy whole deck</button>
+              <div class="tline">
+                <h2 id="totalHead"><span class="vh">Deck total: </span><span id="deckTotal">0</span><span class="of" aria-hidden="true">/100</span></h2>
+                <p class="small" id="totalNote"></p>
               </div>
-              <p class="muted small" id="totalNote"></p>
+              <button type="button" id="copyDeckBtn" class="bigcopy"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Whole Deck</button>
+              <p class="muted small copyhint">Paste into Moxfield &middot; Bulk Edit &middot; keeps your printings</p>
               <p class="small" id="overHead" hidden></p>
               <ul class="list cutideas" id="overCuts"></ul>
-              <button type="button" class="althead" id="altHead" aria-controls="altCuts" aria-expanded="false" hidden>Show other cut options</button>
+              <button type="button" class="althead" id="altHead" aria-controls="altCuts" aria-expanded="false" hidden>Show Other Cut Options</button>
               <ul class="list cutideas" id="altCuts" hidden></ul>
               <div
                 id="copyDeckMsg"
@@ -3171,33 +4376,11 @@
                 aria-label="Whole deck to paste into Moxfield's Bulk Edit"
               ></textarea>
             </section>
-            <section aria-labelledby="maybeHead">
-              <h2 id="maybeHead">Maybe (<span id="maybeCount">0</span>)</h2>
-              <ul class="list" id="maybeList"></ul>
-              <p class="muted small emptyhint" id="maybeEmpty">
-                Swipe up to decide later.
-              </p>
-            </section>
-            <details class="skipped" id="skipSec">
-              <summary>Skipped (<span id="skipCount">0</span>)</summary>
-              <p class="muted small">
-                Nothing you skip is lost: put it back or add it from here.
-              </p>
-              <ul class="list" id="skipList"></ul>
-            </details>
-            <details class="deckfit" id="deckFit">
-              <summary id="deckFitHead">Your deck</summary>
+            <!-- cycle 83 (Nick, Dec 10: "way too much tucked menus"): Your Deck as flat cards, no fold but All Cards -->
+            <div class="deckfit" id="deckFit" role="region" aria-labelledby="deckFitHead">
+              <h2 class="vh" id="deckFitHead">Your Deck</h2>
               <div id="deckFitBody"></div>
-            </details>
-            <details class="filters" id="filters">
-              <summary>Filters</summary>
-              <label
-                ><input type="checkbox" id="fGameChangers" /> Hide Game
-                Changers</label
-              >
-              <div class="muted">Card types (none ticked = all):</div>
-              <div class="types" id="fTypes"></div>
-            </details>
+            </div>
           </div>
         </div>
       </section>
@@ -3211,7 +4394,7 @@
       <!-- cycle 71: the phone's cut options for a swap, as a sheet from the bottom, each with its card -->
       <dialog id="swapSheet" class="sheet" aria-labelledby="swapSheetHead">
         <div class="sheethead">
-          <h2 id="swapSheetHead">Swap out</h2>
+          <h2 id="swapSheetHead">Swap Out</h2>
           <button type="button" id="swapSheetClose">Close</button>
         </div>
         <p class="sheetfor" id="swapSheetFor"></p>
@@ -3225,6 +4408,53 @@
         </div>
         <div id="sheetMode"></div>
         <div id="sheetBody"></div>
+      </dialog>
+      <!-- cycle 82: Your decks (the deck button): the open deck with Update list and Commander, the other decks, New deck.
+           A sheet from the bottom on a phone, a panel under the button on wide screens -->
+      <dialog id="deckSheet" class="sheet decksheet" aria-labelledby="deckSheetHead">
+        <div class="sheethead">
+          <h2 id="deckSheetHead">Your Decks</h2>
+          <button type="button" id="deckSheetClose">Close</button>
+        </div>
+        <div class="curdeck">
+          <div class="curtop"><b id="curDeckName"></b><svg class="ico ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></div>
+          <details id="deckReport" class="muted small">
+            <summary id="deckSummary"></summary>
+            <div id="deckProblems"></div>
+          </details>
+          <div class="curacts">
+            <button type="button" id="changeDeckBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Update List</button>
+            <span class="cmdpick" id="cmdPick"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 18h16M5 15l-1-8 5 4 3-6 3 6 5-4-1 8z"></path></svg><label for="commanderSelect">Commander</label><select id="commanderSelect"></select></span>
+            <span class="cmdpick" id="partnerPick"><label for="partnerSelect" id="partnerLabel" hidden>Second Commander</label><select id="partnerSelect" hidden></select></span>
+          </div>
+        </div>
+        <h3 class="sheetlab" id="otherDecksHead" hidden>Other Decks</h3>
+        <ul class="sheetlist otherdecks" id="otherDecks" aria-labelledby="otherDecksHead"></ul>
+        <button type="button" class="newdeck" id="newDeckSheetBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>New Deck</button>
+        <p class="sheethint">Paste a Moxfield export, or build from a commander</p>
+        <div class="menulog" id="logBox" hidden>
+          <button type="button" class="linkbtn" id="copyLogBtn">Copy Swipe Log</button>
+          <div id="copyLogMsg" class="muted small" role="status" aria-live="polite"></div>
+          <textarea id="copyLogBox" readonly hidden aria-label="This deck's swipes"></textarea>
+        </div>
+      </dialog>
+      <!-- cycle 82: Filters, for any pile (a job and a type together, e.g. Removal + Instant) -->
+      <dialog id="filterSheet" class="sheet filtersheet" aria-labelledby="filterSheetHead">
+        <div class="sheethead">
+          <h2 id="filterSheetHead">Filters</h2>
+          <button type="button" id="filterSheetClose">Close</button>
+        </div>
+        <h3 class="sheetlab" id="fTypesHead">Card Type</h3>
+        <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
+        <p class="sheethint">Works with any pile &middot; e.g. Removal + Instant</p>
+        <label class="fswitch" for="fGameChangers">
+          <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Cards on the official list of the strongest cards</small></span>
+          <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
+        </label>
+        <div class="sheetfoot">
+          <button type="button" id="filterReset">Reset</button>
+          <button type="button" class="light" id="filterDone">Show Cards</button>
+        </div>
       </dialog>
       <!-- cycle 58: phone tabs (Nick: B, then A) -->
       <nav id="tabBar" class="tabbar" aria-label="Sections">
@@ -3243,6 +4473,7 @@
       </nav>
     </main>
     <footer>
+      <p class="artcredit" id="artCredit" hidden></p>
       <p>
         Recommendations from
         <a href="https://edhrec.com/" rel="noopener">EDHREC</a>; card data
@@ -3261,7 +4492,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=79"></script>
+    <script src="core.js?v=84"></script>
     <script>
       (function () {
         "use strict";
@@ -3465,6 +4696,32 @@
               );
           });
           return n;
+        }
+
+        // cycle 82: the buttons' icons, drawn here (no icon font or library)
+        var ICONS = {
+          star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path>',
+          chev: '<path d="M9 6l6 6-6 6"></path>',
+          check: '<path d="M5 12.5l4.5 4.5L19 7"></path>',
+          down: '<path d="M6 9l6 6 6-6"></path>',
+          info: '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5"></path><path d="M12 7.6v.1"></path>',
+          copy: '<rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path>',
+        };
+        function icon(name, cls) {
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          s.setAttribute("class", "ico" + (cls ? " " + cls : ""));
+          s.setAttribute("width", "16");
+          s.setAttribute("height", "16");
+          s.setAttribute("viewBox", "0 0 24 24");
+          s.setAttribute("fill", "none");
+          s.setAttribute("stroke", "currentColor");
+          s.setAttribute("stroke-width", "2.2");
+          s.setAttribute("stroke-linecap", "round");
+          s.setAttribute("stroke-linejoin", "round");
+          s.setAttribute("aria-hidden", "true");
+          s.setAttribute("focusable", "false");
+          s.innerHTML = ICONS[name];
+          return s;
         }
 
         function sleep(ms) {
@@ -3922,7 +5179,7 @@
                 text:
                   S.pairCut.join(" and ") + (S.pairCut.length === 1 ? " could be" : " could each be") +
                   " your second commander, but you've cut " + (S.pairCut.length === 1 ? "it" : "them") +
-                  ". Undo the cut (Cuts, under Your deck) to pick it in the with menu.",
+                  ". Undo the cut (Cuts, under Your Deck) to pick it in the with menu.",
               }),
             ); // cycle 43 (review M2)
           if (S.resumed && !S.carried)
@@ -3932,7 +5189,7 @@
                 el("button", {
                   type: "button",
                   id: "resumeStartOver",
-                  text: "Start over on this deck",
+                  text: "Start Over on This Deck",
                   onclick: function () {
                     var line = $("resumeStartOver").parentNode;
                     line.parentNode.insertBefore($("startOverAsk"), line.nextSibling);
@@ -3950,7 +5207,7 @@
                   : el("button", {
                       type: "button",
                       id: "freshBtn",
-                      text: "Start fresh instead",
+                      text: "Start Fresh Instead",
                       onclick: startFresh,
                     }),
               ]),
@@ -4040,6 +5297,67 @@
               );
             }),
           );
+        }
+
+        /**
+         * Cycle 80: the Power up pile (with the themes; fetched when opened): cards this commander's stronger builds
+         * run more often than the rest, from commander-swipe-data's p/<slug>.json. Never hides cards elsewhere.
+         */
+        function powerPileShell(slug) {
+          return { key: "power", label: "Power up", group: "theme", kind: "power", slug: slug, cards: [], loaded: false, error: "" };
+        }
+
+        /** Cycle 80: loads the Power up pile. A missing file or no connection says so; the other piles still work. */
+        function loadPowerPile(pile) {
+          var token = S.token;
+          var url = CS.powerUrl(pile.slug);
+          pile.loading = true;
+          pile.error = "";
+          (url ? fetch(url, { headers: { Accept: "application/json" } }) : Promise.resolve({ status: 404 }))
+            .then(function (res) {
+              if (res.status === 404) return null;
+              if (!res.ok) throw new Error("the site answered " + res.status);
+              return res.json();
+            })
+            .then(function (j) {
+              if (token !== S.token) return;
+              var list = CS.powerRead(j);
+              if (!list) {
+                pile.error = "No Power up list for " + cmdShort() + " yet: too few decks in the source. The other piles still work.";
+                pile.loaded = true;
+                return;
+              }
+              return collection(
+                list.map(function (x) {
+                  return { name: CS.frontName(x.name) };
+                }),
+              ).then(function (r) {
+                if (token !== S.token) return;
+                r.data.forEach(function (sc) {
+                  if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
+                });
+                var built = CS.buildPowerPile(list, r.data, S.edhrecMap, S.deckNames);
+                return loadCardInfo(
+                  built.cards.map(function (c) {
+                    return c.id;
+                  }),
+                ).then(function () {
+                  if (token !== S.token) return;
+                  pile.cards = built.cards;
+                  pile.loaded = true;
+                });
+              });
+            })
+            .catch(function (err) {
+              if (token !== S.token) return;
+              pile.error = "The Power up list didn't load (" + err.message + "). The other piles still work.";
+              pile.loaded = true;
+            })
+            .then(function () {
+              if (token !== S.token) return;
+              pile.loading = false;
+              render();
+            });
         }
 
         /** A pile from one more EDHREC page (a theme), fetched when opened. */
@@ -4180,7 +5498,7 @@
           if (cmd.art && /^https:\/\/cards\.scryfall\.io\//.test(cmd.art)) {
             body.style.setProperty("--deck-art", 'url("' + cmd.art + '")');
             body.classList.add("has-art");
-            credit.textContent = cmd.artist ? "Art: " + cmd.artist : "";
+            credit.textContent = cmd.artist ? "Background art: " + cmd.artist : ""; // cycle 82: in the footer now
             credit.hidden = !cmd.artist;
           } else {
             body.style.removeProperty("--deck-art");
@@ -4318,7 +5636,7 @@
           S.deckFit = CS.deckSynergy(S.profile, readNow);
           markRead();
           renderDeckFit();
-          S.piles = (S.build ? [reviewPileShell(), buildPileShell()] : []).concat([fitPileShell()], searchPiles(cmd)); // cycle 47
+          S.piles = titled((S.build ? [reviewPileShell(), buildPileShell()] : []).concat([fitPileShell()], searchPiles(cmd))); // cycle 47
           S.current = null;
           S.userPicked = false;
           S.detailsLoading = true;
@@ -4380,7 +5698,7 @@
               var rest = S.piles.filter(function (p) {
                 return !lead(p);
               });
-              S.piles = fitFirst.concat(piles, rest, themes);
+              S.piles = titled(fitFirst.concat(piles, rest, themes, [powerPileShell(found.slug)])); // cycle 80: Power up after the EDHREC themes
               S.current = S.current || (S.build ? (reviewLeft().length ? "fills" : "build") : fitFirst.length ? fitFirst[0].key : piles[0].key);
               render();
               if (S.state) renderCutsAll(); // cycle 15: cut ideas weigh EDHREC's numbers
@@ -4399,7 +5717,7 @@
                 cmd.name +
                 " (" +
                 err.message +
-                "). The Scryfall piles still work: Good in any deck, and the role piles.";
+                "). The Scryfall piles still work: Good in Any Deck, and the role piles.";
             });
           // Combos wait for EDHREC, so a combo card EDHREC knows keeps its numbers.
           edhrecP.then(function () {
@@ -4418,7 +5736,7 @@
               if (token !== S.token) return;
               S.detailsLoading = false;
               status(
-                "Some card details didn't load. Try Change deck, then Load deck again.",
+                "Some card details didn't load. Try Change deck, then Load Deck again.",
               );
               settleFirstPile();
             },
@@ -4482,6 +5800,7 @@
               };
               var at = S.piles.indexOf(pileByKey("any"));
               S.piles.splice(at === -1 ? S.piles.length : at, 0, pile);
+              renderDeckFit(); // cycle 83: Your Deck's Swipe Combo Pieces needs the pile to exist
               render();
               return collection(
                 d.oneAway.map(function (g) {
@@ -5367,7 +6686,7 @@
                 text:
                   "What the build has, against what decks with " +
                   cmdShort() +
-                  " usually run (EDHREC). Outside the usual count is a question to ask, not a mistake. Tap a row to swipe that pile. For your build deals whatever is furthest short.",
+                  " usually run (EDHREC). Outside the usual count is a question to ask, not a mistake. Tap a row to swipe that pile. For Your Build deals whatever is furthest short.",
               }),
             ]),
           );
@@ -5382,7 +6701,7 @@
               body.appendChild(
                 el("p", { class: "small low" }, [
                   "Plan: not clear yet. ",
-                  el("button", { type: "button", class: "linkbtn", text: "Tell it the plan", onclick: openPlanAsk }),
+                  el("button", { type: "button", class: "linkbtn", text: "Tell It the Plan", onclick: openPlanAsk }),
                 ]),
               );
             CS.gamePlanItems(g, comboN)
@@ -5533,7 +6852,7 @@
                       return c + " " + Math.round((cs.share[c] || 0) * 100) + "%";
                     })
                     .join(" \u00b7 ") +
-                  ". Fill lands gives basics to the colors that are short.",
+                  ". Fill Lands gives basics to the colors that are short.",
               }),
             );
           }
@@ -5572,7 +6891,7 @@
             type: "button",
             class: "primary",
             id: "fillBtn",
-            text: S.fillBusy ? "Filling..." : "Fill the rest for me",
+            text: S.fillBusy ? "Filling..." : "Fill the Rest for Me",
             onclick: function () {
               fillRest(false);
             },
@@ -5580,7 +6899,7 @@
           fillBtn.disabled = !!(S.fillBusy || full || S.detailsLoading);
           var landBtn = el("button", {
             type: "button",
-            text: "Fill lands",
+            text: "Fill Lands",
             title: "The best lands for your colors, then basics split by your spells' mana symbols",
             onclick: function () {
               fillRest(true);
@@ -5589,7 +6908,7 @@
           landBtn.disabled = !!(S.fillBusy || h.lands >= lt || S.detailsLoading);
           var undoFillBtn = null;
           if (S.fillUndo) {
-            undoFillBtn = el("button", { type: "button", text: "Undo fill", onclick: undoFill });
+            undoFillBtn = el("button", { type: "button", text: "Undo Fill", onclick: undoFill });
             undoFillBtn.disabled = !!S.fillBusy;
           }
           body.appendChild(el("div", { class: "bactions" }, [fillBtn, landBtn, undoFillBtn]));
@@ -5610,7 +6929,7 @@
                 el("button", {
                   type: "button",
                   class: "linkbtn",
-                  text: "Clear basics",
+                  text: "Clear Basics",
                   onclick: function () {
                     changeBuild(function (rec) {
                       rec.basics = {};
@@ -5627,7 +6946,7 @@
                 text:
                   t.total > 100
                     ? "Over 100: Deck total below has cut ideas."
-                    : "That's 100. Copy whole deck (below) pastes it into Moxfield.",
+                    : "That's 100. Copy Whole Deck (below) pastes it into Moxfield.",
               }),
             );
         }
@@ -5743,7 +7062,7 @@
               return r.kind === "chooser";
             })
               ? "Background (optional)"
-              : "Second commander (optional)";
+              : "Second Commander (optional)";
           var box = $("bracketPick");
           box.textContent = "";
           box.appendChild(
@@ -5900,17 +7219,9 @@
                     type: "button",
                     class: "recentopen",
                     onclick: function () {
-                      if ($("loadBtn").disabled || S.recentBusy) return; // review S2: a load is already on its way
-                      S.recentBusy = true;
+                      if (!openRecent(d)) return;
                       this.setAttribute("aria-busy", "true");
                       if (metaEl) metaEl.textContent = "Opening...";
-                      $("recentMsg").textContent = "";
-                      $("exportText").value = d.rec.text;
-                      setupError("");
-                      S.lastPartner = d.rec.partner || null;
-                      S.forcePartner = true; // review S1: this deck's own second commander wins over one picked earlier in the tab
-                      S.fromLoad = false; // review note 7: reopening isn't a fresh paste (no "swiped this list before" report)
-                      loadDeck(d.rec.commander);
                     },
                   },
                   [el("span", { class: "recentname", text: name }), metaEl],
@@ -5918,8 +7229,8 @@
                 el("button", {
                   type: "button",
                   class: "recentx",
-                  "aria-label": "Remove " + label + " from Your decks",
-                  title: "Remove from Your decks",
+                  "aria-label": "Remove " + label + " from Your Decks",
+                  title: "Remove from Your Decks",
                   text: "\u00d7",
                   onclick: function () {
                     var at = Array.prototype.indexOf.call(list.children, this.parentNode);
@@ -5936,6 +7247,20 @@
             var opens = list.querySelectorAll(".recentopen");
             if (opens.length) opens[Math.min(focusAt, opens.length - 1)].focus();
           }
+        }
+
+        /** Opens a deck from Your decks (cycle 52; cycle 82: the Your decks sheet too). False while a load is on its way. */
+        function openRecent(d) {
+          if ($("loadBtn").disabled || S.recentBusy) return false; // review S2: a load is already on its way
+          S.recentBusy = true;
+          $("recentMsg").textContent = "";
+          $("exportText").value = d.rec.text;
+          setupError("");
+          S.lastPartner = d.rec.partner || null;
+          S.forcePartner = true; // review S1: this deck's own second commander wins over one picked earlier in the tab
+          S.fromLoad = false; // review note 7: reopening isn't a fresh paste (no "swiped this list before" report)
+          loadDeck(d.rec.commander);
+          return true;
         }
 
         /** Cycle 52 (review S3): a removed deck can come back with Undo, right under the list. */
@@ -6087,70 +7412,21 @@
           return !!(p.dr.open || !p.words);
         }
 
-        /** Cycle 61: the one line in the swap prompt's place: the plan check, else "Deck done" at 100. */
+        /** Cycle 61: "Deck done" at 100 (cycle 83: the plan check's one line under the card is gone; Your Deck has Check Plan). */
         function renderPlanDone() {
-          var pl = $("planLine");
-          var dl = $("doneLine");
           var swapOn = !$("swapLine").hidden;
-          var planOn = !!(S.state && S.planAsk && S.profile && S.commander && S.mode !== "cut" && !planFull());
-          // built only when what it says changes: data loading redraws often, and a rebuilt button loses a tap in progress
-          var p = planOn ? planDraftNow() : null;
-          var plKey = planOn ? p.words : "";
-          var plNew = pl.getAttribute("data-key") !== plKey;
-          pl.setAttribute("data-key", plKey);
-          if (plNew) pl.textContent = "";
-          pl.hidden = !planOn;
-          if (planOn && plNew) {
-            pl.appendChild(el("span", { class: "lead", id: "planLineText", text: "Plan: " + p.words + "?" }));
-            pl.appendChild(el("button", { type: "button", class: "primary", id: "planUseBtn", text: "Yes", "aria-label": "Yes, the plan is " + p.words, onclick: savePlanAnswer }));
-            pl.appendChild(
-              el("button", {
-                type: "button",
-                id: "planChangeOpen",
-                text: "Change",
-                onclick: function () {
-                  planDraftNow().dr.open = true;
-                  S.planFocused = false; // the whole check takes focus once
-                  render();
-                },
-              }),
-            );
-            pl.appendChild(el("button", { type: "button", class: "x", id: "planSkipBtn", "aria-label": "Skip the plan check", title: "Skip", text: "\u00d7", onclick: skipPlanAnswer }));
-            if (!S.planFocused) {
-              S.planFocused = true; // screen readers hear it once
-              status("Quick check, under the card: plan " + p.words + "? Yes, or Change.");
-            }
-          }
-          document.body.classList.toggle("planon", planOn); // phones: the line takes the strip's place until it's answered
           var t = S.state && S.parsed ? deckTotals() : null;
           // cycle 61 (UI panel Should 9): at 100 after changes, say it's done and point to the copy that keeps it whole
-          var doneOn = !!(!planOn && !swapOn && t && t.total === 100 && (t.picks || t.cuts || t.basics) && S.mode !== "cut" && !isReview());
-          var dlNew = dl.getAttribute("data-key") !== (doneOn ? "on" : "");
-          dl.setAttribute("data-key", doneOn ? "on" : "");
-          if (dlNew) dl.textContent = "";
-          dl.hidden = !doneOn;
-          if (doneOn && dlNew) {
-            dl.appendChild(el("span", { class: "lead", text: "Deck done: 100 cards." }));
-            dl.appendChild(
-              el("button", {
-                type: "button",
-                class: "primary",
-                id: "doneCopyBtn",
-                text: "Copy whole deck",
-                onclick: function () {
-                  if (isNarrow()) setTab("picks", true);
-                  copyWholeDeck();
-                  var b = $("copyDeckBtn");
-                  b.scrollIntoView({ block: "center" });
-                  b.focus({ preventScroll: true });
-                },
-              }),
-            );
-          }
-          $("stripCount").classList.toggle("done", !!(t && t.total === 100 && (t.picks || t.cuts || t.basics)));
+          // cycle 82: said in the strip (Done, and Copy deck on a phone), so the line under the buttons keeps its place
+          var done = !!(t && t.total === 100 && (t.picks || t.cuts || t.basics));
+          var doneOn = done && S.mode !== "cut" && !isReview();
+          $("stripCount").classList.toggle("done", done);
+          $("stripDone").hidden = !doneOn;
+          $("doneCopyBtn").hidden = !doneOn;
+          $("deckStrip").classList.toggle("isdone", doneOn); // cycle 83: on a phone, Done and Copy Deck take the meters' place
           if (swapOn) return;
-          $("keysLine").hidden = planOn || doneOn;
-          $("status").classList.toggle("vh", planOn || doneOn);
+          $("keysLine").hidden = false;
+          $("status").classList.remove("vh");
         }
 
         function planAskBox() {
@@ -6160,7 +7436,7 @@
           var readWords = p.words;
           var name = S.commander.partner ? CS.teamName(teamNames()) : CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0]; // cycle 43
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
-          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick check before the picks" }));
+          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick Check Before the Picks" }));
           // cycle 37 (Nick: "so wordy at times"): the read in one line; why it matters behind a tap
           box.appendChild(
             el("p", {
@@ -6170,7 +7446,7 @@
           );
           box.appendChild(
             tip(
-              "Cards for the plan you pick move up. Cards that only serve a plan you turn down can become cut ideas. You can change it later from Your deck.",
+              "Cards for the plan you pick move up. Cards that only serve a plan you turn down can become cut ideas. You can change it later from Your Deck.",
               "Why ask?",
             ),
           );
@@ -6260,7 +7536,7 @@
               }),
             );
           });
-          box.appendChild(el("fieldset", null, [el("legend", { text: "It usually wins by" }), wins]));
+          box.appendChild(el("fieldset", null, [el("legend", { text: "It Usually Wins By" }), wins]));
           var same = CS.samePlan(dr, read);
           var empty = !dr.runs.length && !dr.wins;
           var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: same ? "Looks right" : "Use this plan", onclick: savePlanAnswer });
@@ -6296,7 +7572,7 @@
           S.planAnswer = CS.cleanPlanAnswer(ans);
           closePlanAsk();
           rebuildProfile();
-          status(S.profile && S.profile.route && S.profile.route.steer ? "Plan saved. Best for your deck is in a new order." : "Plan confirmed.");
+          status(S.profile && S.profile.route && S.profile.route.steer ? "Plan saved. Best for Your Deck is in a new order." : "Plan confirmed.");
         }
 
         function skipPlanAnswer() {
@@ -6377,6 +7653,14 @@
          * run it, its EDHREC synergy, how strong it is, and a little of our
          * tie-in. The first pile.
          */
+        /** Cycle 83 (Nick: labels in title case): each pile's name as the tiles, chips, lists and sheet show it. */
+        function titled(list) {
+          list.forEach(function (p) {
+            if (p && p.label) p.label = CS.titleCase(p.label);
+          });
+          return list;
+        }
+
         function fitPileShell() {
           return {
             key: "fit",
@@ -6401,7 +7685,7 @@
                 recs[c.id] = c;
             });
           });
-          var list = [];
+          var cards = [];
           Object.keys(recs).forEach(function (id) {
             var info = S.cardInfo[id];
             if (
@@ -6410,16 +7694,32 @@
               CS.isBasicLand(info.name)
             )
               return;
+            cards.push(recs[id]);
+          });
+          pile.cards = rankBest(cards).map(function (x) {
+            return Object.assign({}, x.rec, { section: "fit" });
+          });
+          pile.loaded = true;
+        }
+
+        /**
+         * Best for your deck's order for any cards that have their details (cycle 82: shared with the job piles, see
+         * bestPile). Returns [{rec, fit, score, today}], best first; `rec` is the card as given.
+         */
+        function rankBest(cards) {
+          var list = cards.map(function (rec) {
+            var id = rec.id;
+            var info = S.cardInfo[id];
             var f = fitFor(id);
             var e = S.edhrecMap[id];
             var today = CS.recScore(f.tieIn, e && e.onEdhrec ? e : null, info, f.strength, f.plan);
-            list.push({
-              rec: recs[id],
+            return {
+              rec: rec,
               fit: f.score,
               score: today,
               today: today,
               item: CS.blendItem(info, e && e.onEdhrec ? e : null, f.tieIn, f.strength, f.plan, today, f.need), // cycle 76: the need match
-            });
+            };
           });
           // cycle 75: with the commander's table and the blend, the order learns from decks like this one; lands keep
           // today's places, and without either file today's order stands
@@ -6454,10 +7754,7 @@
               (a.rec.name < b.rec.name ? -1 : 1)
             );
           });
-          pile.cards = list.map(function (x) {
-            return Object.assign({}, x.rec, { section: "fit" });
-          });
-          pile.loaded = true;
+          return list;
         }
 
         /** Makes sure every Added or Maybe card has its name loaded (role-pile cards after a reload). */
@@ -6496,6 +7793,7 @@
             if (pile.kind === "search")
               loadSearchPage(pile, CS.searchUrl(pile.query), true);
             else if (pile.kind === "edhrec-page") loadEdhrecPagePile(pile);
+            else if (pile.kind === "power") loadPowerPile(pile); // cycle 80
           }
           render();
         }
@@ -6802,7 +8100,7 @@
           if (isReview()) {
             // cycle 47: the last keep or drop here; the fill itself goes with Undo fill
             if (S.revHist.length) reviewUndo();
-            else status("Nothing to undo here. Undo fill (in Your build) takes the whole fill back.");
+            else status("Nothing to undo here. Undo Fill (in Your Build) takes the whole fill back.");
             return;
           }
           var r = CS.undo(latestState(), Date.now());
@@ -7053,7 +8351,7 @@
             box.appendChild(
               el("div", {
                 class: "notice",
-                text: "Saving isn't working in this browser, so swipes will be lost on reload. Use Copy picks (or Copy whole deck) before you leave.",
+                text: "Saving isn't working in this browser, so swipes will be lost on reload. Use Copy Picks (or Copy Whole Deck) before you leave.",
               }),
             );
           }
@@ -7077,7 +8375,7 @@
                 el("button", {
                   type: "button",
                   id: "undoStartBtn",
-                  text: "Undo start over",
+                  text: "Undo Start Over",
                   onclick: undoStartOver,
                 }),
                 el("button", {
@@ -7491,7 +8789,7 @@
             ]);
           stage.appendChild(el("div", { class: "cardbox" }, under ? [under, card] : [card]));
           var notes = [
-            el("h3", { text: "Why cut it" }),
+            el("h3", { text: "Why Cut It" }),
             el(
               "ul",
               null,
@@ -7502,7 +8800,7 @@
           ];
           if (d.stays.length)
             notes.push(
-              el("h3", { text: "Why it might stay" }),
+              el("h3", { text: "Why It Might Stay" }),
               el(
                 "ul",
                 null,
@@ -7575,7 +8873,7 @@
               el("button", {
                 type: "button",
                 id: "cutGoOn",
-                text: "Keep looking at cuts",
+                text: "Keep Looking at Cuts",
                 onclick: function () {
                   S.cutGoOn = true; // cycle 43
                   render();
@@ -7597,7 +8895,7 @@
             row.push(
               el("button", {
                 type: "button",
-                text: "Copy keep notes",
+                text: "Copy Keep Notes",
                 onclick: function () {
                   copyOut(notes, box, msg, "Copied. Paste it to Claude to check the cut rules against your reasons.");
                 },
@@ -7607,7 +8905,7 @@
             el("button", {
               type: "button",
               class: "primary",
-              text: "Back to adding cards",
+              text: "Back to Adding Cards",
               onclick: function () {
                 setMode("add");
               },
@@ -7722,7 +9020,7 @@
         }
 
         function pileCount(p) {
-          if (!p.loaded && !p.loading && (p.kind === "search" || p.kind === "edhrec-page"))
+          if (!p.loaded && !p.loading && (p.kind === "search" || p.kind === "edhrec-page" || p.kind === "power"))
             return ""; // cycle 17: loads when opened, so no count yet
           if (
             !p.loaded ||
@@ -7737,6 +9035,7 @@
           chips.textContent = "";
           S.piles.forEach(function (p) {
             if (p.group === "role" || p.group === "theme") return;
+            if (p.key === bestKey()) return; // cycle 82: Best is the first job tile
             // cycle 14 (Nick, cycle 13): a used-up pile's chip goes, unless it's open
             if (p.key !== S.current && p.loaded && pileCount(p) === "0") return;
             chips.appendChild(
@@ -7744,6 +9043,7 @@
                 "button",
                 {
                   type: "button",
+                  "data-pile": p.key,
                   "aria-pressed": String(p.key === S.current),
                   title: pileCount(p) === "" ? "Loads when you open it" : "",
                   onclick: function () {
@@ -7755,8 +9055,8 @@
               ),
             );
           });
-          fillPileSelect($("roleSelect"), "role", "Roles\u2026");
           fillPileSelect($("themeSelect"), "theme", "Themes\u2026");
+          renderRoleRow(); // cycle 82: the jobs are tiles and chips (no Roles dropdown)
           if (S.revealed !== S.current) revealActiveChip();
           renderPileBtn(); // cycle 57
         }
@@ -7767,22 +9067,22 @@
         function renderPileBtn() {
           var p = pileByKey(S.current);
           // cycle 60: the main piles are chips again, so this is More, or names a role, theme or cut mode when one is open
-          var extra = !!p && (p.group === "role" || p.group === "theme");
+          // cycle 82: Best and the four job tiles light up themselves; More names any other open pile (a type, job or theme)
+          var extra = !!p && !tileKey(p.key);
           var on = S.mode === "cut" || extra;
-          var name = S.mode === "cut" ? "Cut cards" : extra ? p.label : "More";
+          var name = S.mode === "cut" ? "Cut Cards" : extra ? p.label : "More";
           $("pileBtnText").textContent = name;
           $("pileBtn").classList.toggle("on", on);
-          $("pileBtn").setAttribute("aria-label", (on ? "Pile: " + name + ". " : "") + "More piles: roles, themes, add or cut");
-          var cs = $("commanderSelect");
-          cs.parentNode.classList.toggle("multi", !cs.disabled); // the pill's chevron
+          $("pileBtn").setAttribute("aria-label", (on ? "Pile: " + name + ". " : "") + "More piles: types, jobs, themes, add or cut");
+          // cycle 82: the deck button (short name on a phone, the whole name and the pips on wide screens) opens Your decks
+          var full = S.commander ? CS.teamName([S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : [])) : "";
           $("cmdName").textContent = S.commander ? cmdShort() : "";
-          var dc = $("deckCount");
-          dc.textContent = "";
-          if (S.parsed) {
-            dc.appendChild(document.createTextNode(String(CS.deckSize(S.parsed.cards))));
-            dc.appendChild(el("span", { class: "vh", text: " cards" }));
-          }
+          $("cmdFull").textContent = full;
+          $("curDeckName").textContent = full;
+          $("deckBtn").setAttribute("aria-label", "Your Decks" + (full ? ". Open now: " + full : ""));
+          $("cmdPick").hidden = $("commanderSelect").disabled; // one legend in the list: nothing to pick
           if ($("pileSheet").open) renderSheet();
+          if ($("deckSheet").open) renderOtherDecks();
         }
 
         /** The sheet: the main piles with counts, then Roles and Themes, from the same piles as the chips. */
@@ -7838,7 +9138,6 @@
         }
 
         function openSheet() {
-          closeMenu();
           renderSheet();
           var d = $("pileSheet");
           if (typeof d.showModal === "function") d.showModal();
@@ -8015,6 +9314,7 @@
           sc.appendChild(document.createTextNode(String(now.total)));
           sc.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
           sc.appendChild(el("span", { class: "vh", text: " cards of 100" }));
+          // cycle 83 (Nick's round 5: "put the meters back"): the four role meters, here again (cycle 82 had them on the job tiles)
           var ul = $("stripMeters");
           ul.textContent = "";
           STRIP_ROLES.forEach(function (r) {
@@ -8033,6 +9333,7 @@
               ]),
             );
           });
+          renderRoleRow();
           // the last three picks, whole cards; a tap opens the Picks tab
           var last = [];
           var h = S.state.history || [];
@@ -8095,24 +9396,197 @@
           }, 1450);
         }
 
-        // ------------------------------------------- cycle 57: the menu
+        // ------------------------------------------- cycle 82: the job tiles (Nick, Dec 10: add cards by what they do, not
+        // only by type; "more like this" on the strip's meters)
 
-        function menuOpen() {
-          return !$("appMenu").hidden;
+        /** The pile Best opens: For your build in a build, else Best for your deck. */
+        function bestKey() {
+          return pileByKey("build") ? "build" : "fit";
         }
 
-        function openMenu() {
-          $("appMenu").hidden = false;
-          $("menuBtn").setAttribute("aria-expanded", "true");
-          var first = $("appMenu").querySelector("summary, select:not([hidden]), button:not([hidden])");
+        /** True for a pile with its own tile: Best and the four metered jobs. */
+        function tileKey(key) {
+          return (
+            key === bestKey() ||
+            STRIP_ROLES.some(function (r) {
+              return "role:" + r.key === key;
+            })
+          );
+        }
+
+        var JOB_WORD = { "role:sac": "Sac Outlets" }; // a chip's word where the pile's name runs long
+
+        /** A tile or job chip means "swipe this pile", so cut mode ends. */
+        function openFromTile(key) {
+          if (S.mode === "cut") setMode("add");
+          openPile(key);
+        }
+
+        /**
+         * Best, then Removal, Ramp, Draw and Wipes, then on wide screens a chip for each other job. Cycle 83 (Nick's
+         * round 5): one word each; the counts are the strip's meters again. Built once per deck; after that only the
+         * pressed states change, so focus stays where it is.
+         */
+        function renderRoleRow() {
+          var row = $("roleRow");
+          var jobs = S.piles.filter(function (p) {
+            return p.group === "role";
+          });
+          var sig = [S.deckId || "", bestKey(), jobs.length].join("|");
+          if (row.getAttribute("data-sig") !== sig) {
+            row.setAttribute("data-sig", sig);
+            var more = $("pileBtn").parentNode === row ? $("pileBtn") : null;
+            row.textContent = "";
+            var best = pileByKey(bestKey());
+            row.appendChild(
+              el(
+                "button",
+                {
+                  type: "button",
+                  class: "tile best",
+                  "data-pile": bestKey(),
+                  onclick: function () {
+                    openFromTile(bestKey());
+                  },
+                },
+                [icon("star"), el("span", { class: "lw", text: best ? best.label : "Best for Your Deck" }), el("span", { class: "ln", text: "Best" })],
+              ),
+            );
+            STRIP_ROLES.forEach(function (r) {
+              var key = "role:" + r.key;
+              row.appendChild(
+                el(
+                  "button",
+                  {
+                    type: "button",
+                    class: "tile job",
+                    "data-pile": key,
+                    "data-role": r.key,
+                    onclick: function () {
+                      openFromTile(key);
+                    },
+                  },
+                  [el("span", { class: "lbl", text: r.label })],
+                ),
+              );
+            });
+            var chips = el("span", { class: "jobchips" });
+            jobs.forEach(function (p) {
+              if (tileKey(p.key)) return;
+              chips.appendChild(
+                el("button", {
+                  type: "button",
+                  class: "jobchip",
+                  "data-pile": p.key,
+                  text: JOB_WORD[p.key] || p.label,
+                  onclick: function () {
+                    openFromTile(p.key);
+                  },
+                }),
+              );
+            });
+            row.appendChild(chips);
+            if (more) row.appendChild(more);
+          }
+          Array.prototype.forEach.call(row.querySelectorAll("button[data-pile]"), function (b) {
+            var key = b.getAttribute("data-pile");
+            var p = pileByKey(key);
+            var cnt = p ? pileCount(p) : "";
+            b.setAttribute("aria-pressed", String(key === S.current && S.mode !== "cut"));
+            b.disabled = !p;
+            b.title = !p ? "" : cnt === "" ? "Loads when you open it" : cnt === "\u2026" ? "Loading" : cnt + " cards to look at"; // the pile's size, as the lists show it
+          });
+        }
+
+        // ------------------------------------------- cycle 82: Your decks and Filters (sheets on a phone, panels on wide screens)
+
+        /** Opens a sheet; on a wide screen the deck panel sits under the deck button. */
+        function openDialog(d, from) {
+          if (d.open) return;
+          closeSheet();
+          if (d.id === "deckSheet") {
+            renderOtherDecks();
+          }
+          if (d.id === "filterSheet") fillFilters();
+          var r = from && from.getBoundingClientRect();
+          var pop = !isNarrow() && r && r.width;
+          d.classList.toggle("pop", !!pop);
+          d.style.top = "";
+          d.style.left = "";
+          if (typeof d.showModal === "function") d.showModal();
+          else d.setAttribute("open", "");
+          if (pop) {
+            var w = d.offsetWidth || 400;
+            d.style.top = Math.round(r.bottom + 8) + "px";
+            d.style.left = Math.round(Math.max(16, Math.min(r.left, window.innerWidth - w - 16))) + "px";
+          }
+          var first = d.querySelector(".sheethead button");
           if (first) first.focus();
         }
 
-        function closeMenu(back) {
-          if (!menuOpen()) return;
-          $("appMenu").hidden = true;
-          $("menuBtn").setAttribute("aria-expanded", "false");
-          if (back) $("menuBtn").focus();
+        function closeDialog(d) {
+          if (!d.open) return;
+          if (typeof d.close === "function") d.close();
+          else d.removeAttribute("open");
+        }
+
+        /** The decks under Your decks (cs:recent), less the one open now; a tap opens one. */
+        function renderOtherDecks() {
+          var list = $("otherDecks");
+          list.textContent = "";
+          var decks = CS.savedRecents(store).filter(function (d) {
+            return d.id !== S.deckId;
+          });
+          $("otherDecksHead").hidden = !decks.length;
+          decks.slice(0, 8).forEach(function (d) {
+            var name = CS.teamName([d.rec.commander].concat(d.rec.partner && d.rec.partner !== "none" ? [d.rec.partner] : []));
+            var when = d.rec.opened ? new Date(d.rec.opened) : null;
+            var meta = [d.rec.size ? d.rec.size + " cards" : "", when ? when.toLocaleDateString([], { month: "short", day: "numeric" }) : ""]
+              .filter(Boolean)
+              .join(CS.DOT);
+            list.appendChild(
+              el("li", null, [
+                el(
+                  "button",
+                  {
+                    type: "button",
+                    class: "deckrow",
+                    onclick: function () {
+                      closeDialog($("deckSheet"));
+                      showSetup(false);
+                      openRecent(d);
+                    },
+                  },
+                  [el("span", { class: "rt" }, [el("b", { text: name }), meta ? el("small", { text: meta }) : null]), icon("chev")],
+                ),
+              ]),
+            );
+          });
+        }
+
+        /**
+         * Leaves the swipe screen for the paste screen (Update list, New deck, another deck). The deck on screen stays
+         * loaded, so Back returns to it as it was; loading another paste replaces it.
+         */
+        function showSetup(fresh) {
+          flushPending();
+          hideSwap();
+          $("app").hidden = true;
+          $("setup").hidden = false;
+          $("backBar").hidden = !S.state;
+          $("loadBtn").disabled = false;
+          $("copyBox").hidden = true;
+          $("copyMsg").textContent = "";
+          $("copyDeckBox").hidden = true;
+          $("copyDeckMsg").textContent = "";
+          renderBuildList(); // cycle 47
+          renderRecentList(); // cycle 52
+          if (fresh) $("newDeckBtn").click(); // an empty box and the note that this deck's swipes stay
+          else {
+            $("exportText").focus();
+            $("exportText").select(); // typing or pasting replaces the old deck
+          }
+          window.scrollTo(0, 0);
         }
 
         // ------------------------------------------- cycle 58: phone tabs (not saved; a reload opens Swipe)
@@ -8163,16 +9637,21 @@
             else b.removeAttribute("aria-current");
           });
           if (t !== "swipe") closeSheet();
-          if (t === "deck" && !$("deckFit").open) $("deckFit").open = true; // the summary first, sections behind their headers
           whyRoom(); // cycle 71
           if (!keepScroll) window.scrollTo(0, 0);
         }
 
-        /** Update or switch deck sits in the menu on a phone, so focus goes to the menu button there. */
+        /** Back from the paste screen: focus goes to the deck button (cycle 82: Update list sits in Your decks). */
         function focusDeckBtn() {
-          var b = $("changeDeckBtn");
-          if (b.offsetParent === null && !$("menuBtn").hidden) b = $("menuBtn");
-          b.focus();
+          $("deckBtn").focus();
+        }
+
+        /** Cycle 82: on wide screens the side column shows Picks or Your deck (phones have the tab bar). Not saved. */
+        function setSideTab(k) {
+          document.body.classList.toggle("side-deck", k === "deck");
+          Array.prototype.forEach.call(document.querySelectorAll("#sideTabs [data-side]"), function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === k));
+          });
         }
 
         /**
@@ -8182,7 +9661,7 @@
          * doesn't fight someone scrolling the row).
          */
         function revealActiveChip() {
-          var nav = pileRow() ? $("pileChips") : $("piles"); // cycle 60 (cycle 67: and 900-1199 px): on a phone the chips scroll on their own
+          var nav = pileRow() ? $("roleRow") : $("piles"); // cycle 60 (cycle 67: and 900-1199 px; cycle 82: the job tiles): on a phone the row scrolls on its own
           if (!nav || nav.offsetParent === null) return;
           S.revealed = S.current;
           if (nav.scrollWidth <= nav.clientWidth) return;
@@ -8192,13 +9671,14 @@
           if (!b) return;
           var nr = nav.getBoundingClientRect();
           var br = b.getBoundingClientRect();
-          if (br.left < nr.left || br.right > nr.right - 28)
+          var more = $("pileBtn").parentNode === nav ? $("pileBtn").offsetWidth + 8 : 28; // cycle 82: More holds the row's right end
+          if (br.left < nr.left || br.right > nr.right - more)
             nav.scrollLeft += br.left - nr.left - 12;
         }
 
         /**
-         * Role and theme piles sit in two dropdowns, so the pile row stays
-         * short. Options are rebuilt only when the set of piles changes, so
+         * Theme piles sit in a dropdown, so the pile row stays short (cycle 82: the jobs
+         * are tiles and chips now). Options are rebuilt only when the set of piles changes, so
          * a dropdown in use keeps its focus.
          */
         function fillPileSelect(sel, group, placeholder) {
@@ -8290,9 +9770,38 @@
           return { key: pile.key, kind: pile.kind, cards: S.gapView.cards };
         }
 
+        /**
+         * Cycle 82 (found in the round 2 mock: the first Removal card was a Little fit): a job pile comes from Scryfall in
+         * its own order (popular in any deck), so Best overall never reached it. Now it's dealt in Best for your deck's
+         * order (rankBest), cards still waiting for details last in the pile's order. A copy, like the other sorts: swipes
+         * and counts don't change. Kept until the pile grows, or details, the deck read or the tables arrive.
+         */
+        function bestPile(pile) {
+          if (!S.profile || S.detailsLoading || !pile.cards.length) return pile;
+          var key = [pile.key, pile.cards.length, Object.keys(S.cardInfo).length, S.table ? 1 : 0, blendModel ? 1 : 0].join("|");
+          if (!S.bestView || S.bestView.key !== key || S.bestView.profile !== S.profile) {
+            var have = pile.cards.filter(function (c) {
+              return !!S.cardInfo[c.id];
+            });
+            var rest = pile.cards.filter(function (c) {
+              return !S.cardInfo[c.id];
+            });
+            S.bestView = {
+              key: key,
+              profile: S.profile,
+              cards: rankBest(have)
+                .map(function (x) {
+                  return x.rec;
+                })
+                .concat(rest),
+            };
+          }
+          return { key: pile.key, kind: pile.kind, cards: S.bestView.cards };
+        }
+
         function sortedPile(pile) {
           if (!pile) return pile;
-          if (S.sort === "rec") return gapPile(pile); // cycle 62
+          if (S.sort === "rec") return pile.group === "role" ? bestPile(pile) : gapPile(pile); // cycle 62 (cycle 82: jobs by Best)
           var key = [
             pile.key,
             S.sort,
@@ -8330,13 +9839,14 @@
               sel.appendChild(el("option", { value: x.key }));
             });
           CS.SORTS.forEach(function (x, i) {
-            var t = CS.sortLabel(x.key, sortName());
+            var t = CS.titleCase(CS.sortLabel(x.key, sortName())); // cycle 83
             if (sel.options[i].textContent !== t) sel.options[i].textContent = t;
           });
           sel.value = S.sort;
           sel.classList.toggle("active", S.sort !== "rec");
           var hint = CS.sortHint(S.sort, sortName());
           if ($("sortHint").textContent !== hint) $("sortHint").textContent = hint;
+          sel.title = hint; // cycle 82
         }
 
         function setSort(key) {
@@ -8451,7 +9961,7 @@
                   el("button", {
                     type: "button",
                     class: "more primary",
-                    text: "Back to For your build",
+                    text: "Back to For Your Build",
                     onclick: function () {
                       openPile("build", false);
                     },
@@ -8574,6 +10084,11 @@
               "Decks with this commander rarely or never play it, so it isn't on the commander's EDHREC page. ") +
               (info.edhrecRank ? "Across all Commander decks it's #" + info.edhrecRank.toLocaleString() + " by how many decks play it (EDHREC rank)." : "");
           }
+          if (rec.section === "power") {
+            // cycle 80: what the card does, then what it adds to the deck's strength (short tags)
+            line = [CS.powerReason(info, S.profile, S.deckFit && S.deckFit.plan)];
+            statTitle = "Stronger " + cmdShort() + " builds run it more often than the rest (EDHREC decks, Aug 2025)";
+          }
           var badges = [];
           if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
           if (info.gameChanger)
@@ -8586,22 +10101,30 @@
           // Badges share the name's line, so they don't push the buttons down.
           // cycle 57: the name isn't repeated under the card (the image and its alt text have it); it stays for
           // screen readers and shows when the image fails. The badges share the stats line, so a line goes.
+          var f = fitFor(rec.id);
+          var statsTitle = (fnAll ? "Does: " + fnAll + "\n" : "") + statTitle;
+          // cycle 82 (Nick's round 4 pick): with a Fit, the jobs ride on the fit line as tags and the name row keeps only
+          // the badges (Game Changer, combos); without one, the line stays on its own
           var bits = [
             el(
               "div",
-              { class: "namerow" },
-              [el("div", { class: "cardname vh", text: info.name })].concat(badges, [
-                el("div", {
-                  class: "stats",
-                  title: (fnAll ? "Does: " + fnAll + "\n" : "") + statTitle,
-                  text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
-                }),
-              ]),
+              { class: "namerow" + (f ? " badgesonly" : "") },
+              [el("div", { class: "cardname vh", text: info.name })].concat(
+                badges,
+                f
+                  ? []
+                  : [
+                      el("div", {
+                        class: "stats",
+                        title: statsTitle,
+                        text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
+                      }),
+                    ],
+              ),
             ),
           ];
-          var f = fitFor(rec.id);
           if (f) {
-            var fd = fitDetails(f, rec.onEdhrec);
+            var fd = fitDetails(f, rec.onEdhrec, line.join(" \u00b7 "), statsTitle);
             // cycle 55 (stage 1): what the card does in a fight, as tags, inside the open Fit line after its reasons
             // (a line of its own under the card pushed the swipe hint off a 375x667 phone)
             var ixTags = CS.interactionTags(CS.cardAxes(info.name), S.profile && S.profile.route);
@@ -8726,18 +10249,28 @@
               }),
             );
           };
-          body.appendChild(tip("Two or three cards that together win or make something endless. Tap a combo for its pieces and the table it suits."));
+          // cycle 83: the two numbers big, then a button to the pieces' pile (was "(in the Combos pile)")
           body.appendChild(
-            el("div", {
-              class: "small",
-              text:
-                "In the deck: " +
-                d.inDeck.length +
-                " \u00b7 cards that would finish one: " +
-                d.oneAway.length +
-                (d.oneAway.length ? " (in the Combos pile)" : ""),
-            }),
+            el("p", { class: "cline", id: "comboLine" }, [
+              el("b", { text: String(d.inDeck.length) }),
+              " in the deck" + CS.DOT,
+              el("b", { text: String(d.oneAway.length) }),
+              d.oneAway.length === 1 ? " card would finish one" : " cards would finish one",
+            ]),
           );
+          if (d.oneAway.length && pileByKey("combos"))
+            body.appendChild(
+              el("button", {
+                type: "button",
+                class: "dkgo",
+                id: "combosGo",
+                text: "Swipe Combo Pieces",
+                onclick: function () {
+                  openFromTile("combos");
+                  if (isNarrow()) setTab("swipe");
+                },
+              }),
+            );
           if (d.inDeck.length) {
             body.appendChild(
               list(
@@ -8769,23 +10302,22 @@
               el(
                 "ul",
                 { class: "combos" },
-                groups.slice(0, 6).map(function (g) {
+                groups.slice(0, 6).map(function (g, gi) {
                   var pieces = g.common.slice();
                   if (g.oneOf.length) pieces.push("any one of " + g.oneOf.join(", "));
                   g.needs.forEach(function (n) {
                     pieces.push(CS.comboNeedWords(n));
                   });
                   // cycle 33 (UI review: jargon first, outcome last): what it makes, then the pieces, then the table it suits
-                  // cycle 37: the outcome is the line; the pieces and the table open from it
-                  return el("li", null, [
-                    fold(
-                      el("strong", { text: CS.comboWords(g.produces) || "A combo (see Spellbook for what it does)" }),
-                      el("span", null, [
-                        pieces.join(" + ") + ". ",
-                        (g.ids.length > 1 ? g.ids.length + " versions, " : "") + CS.comboBracketWords(g.bracketN) + ". ",
-                        el("a", { href: CS.comboLink(g.ids[0]), target: "_blank", rel: "noopener", text: "How it works" }),
-                      ]),
-                    ),
+                  // cycle 37: the outcome is the line (cycle 83: the pieces and the table under it, in the open; three shown,
+                  // the rest with the card's (i))
+                  return el("li", gi >= 3 ? { class: "more-only" } : null, [
+                    el("strong", { text: CS.comboWords(g.produces) || "A combo (see Spellbook for what it does)" }),
+                    el("span", { class: "cpieces" }, [
+                      pieces.join(" + ") + ". ",
+                      (g.ids.length > 1 ? g.ids.length + " versions, " : "") + CS.comboBracketWords(g.bracketN) + ". ",
+                      el("a", { href: CS.comboLink(g.ids[0]), target: "_blank", rel: "noopener", text: "How it works" }),
+                    ]),
                   ]);
                 }),
               ),
@@ -8793,7 +10325,7 @@
           }
           body.appendChild(
             el("div", {
-              class: "muted small",
+              class: "muted small more-only",
               text:
                 "From Commander Spellbook" +
                 (S.combos.file.pooled ? " (found with other commanders' lists)" : "") +
@@ -8815,7 +10347,7 @@
           return el("span", {
             class: (cls || "fit") + " tier-" + t.key,
             title: "How well it ties into your deck's plan: " + t.word.toLowerCase().replace(" fit", ""),
-            text: t.word,
+            text: CS.titleCase(t.word), // cycle 83
           });
         }
 
@@ -8826,33 +10358,46 @@
           return el(
             "span",
             { class: "fit meter tier-" + t.key, role: "img", "aria-label": t.word, title: t.word + " with your deck" },
-            [el("i"), el("i"), el("i")],
+            [el("b", { text: "Fit" }), el("i"), el("i"), el("i")], // cycle 82: signal bars with their word
           );
         }
 
-        /** "Strong fit - first reason", opening to all the reasons. */
-        function fitDetails(f, edh) {
-          var first = f.reasons[0] || "No tie-ins found in its text";
+        /**
+         * The line under the card: a fit badge ("Strong fit"), what the card does as tags, a chevron; the whole line opens
+         * to the reasons (cycle 82, Nick's round 4 pick; was "Strong fit - first reason").
+         */
+        function fitDetails(f, edh, jobs, jobsTitle) {
           var tie = f.tieIn != null ? f.tieIn : f.score;
           // cycle 31: a strong card with few ties says so, so "Little fit" doesn't read as "bad card"
           var sw = tie < CS.FIT_TIERS.strong ? CS.strengthWord(f.strength) : null;
+          var badge = fitWordEl(f, "fit fitbadge");
+          if (badge) badge.insertBefore(el("i", { "aria-hidden": "true" }), badge.firstChild);
+          var tags = [];
+          String(jobs || "")
+            .split(" \u00b7 ")
+            .forEach(function (j) {
+              j = j.trim();
+              if (!j) return;
+              if (tags.length) tags.push(el("span", { class: "vh", text: " \u00b7 " })); // heard as a list
+              tags.push(el("span", { class: "tag", text: j.charAt(0).toUpperCase() + j.slice(1) }));
+            });
           var d = el("details", { class: "why" }, [
             el("summary", { title: f.reasons.join("\n") }, [
-              fitWordEl(f),
-              sw ? el("span", { class: "strongcard", text: ", but " + sw }) : null,
-              // cycle 31 (review: cut off, then repeated): the first reason shows only while closed
-              el("span", { class: "first", text: " \u00b7 " + first }),
+              badge,
+              sw ? el("span", { class: "vh", text: " \u00b7 " }) : null,
+              sw ? el("span", { class: "tag strongcard", title: "Few ties to your deck, but " + sw, text: "Strong Card" }) : null,
+              tags.length ? el("span", { class: "vh", text: " \u00b7 " }) : null,
+              tags.length ? el("span", { class: "stats", title: jobsTitle || "" }, tags) : null,
+              icon("chev", "whychev"),
             ]),
            el("div", { class: "whybody" }, [ // cycle 71: one body, so a phone can cap it and give it the card's room
-            f.reasons.length
-              ? el(
-                  "ul",
-                  null,
-                  f.reasons.map(function (r) {
-                    return el("li", { text: r });
-                  }),
-                )
-              : null,
+            el(
+              "ul",
+              null,
+              (f.reasons.length ? f.reasons : ["No tie-ins found in its text"]).map(function (r) {
+                return el("li", { text: r });
+              }),
+            ),
             el("div", {
               class: "small",
               // cycle 26 (Nick: explanations are too wordy): the numbers, one line
@@ -8871,30 +10416,83 @@
           return d;
         }
 
-        /**
-         * Cycle 37 (Nick: the reasons are good but "so wordy at times"): a short line that opens to its
-         * reason. `head` and `why` are text or nodes; with no reason it's just the line.
-         */
-        function fold(head, why) {
-          if (!why) return el("span", null, [head]);
-          return el("details", { class: "fold" }, [el("summary", null, [head]), el("div", { class: "because" }, [why])]);
-        }
-
         /** Cycle 37: a section's explanation behind a small "What's this?" (or another label). */
         function tip(text, label) {
           return el("details", { class: "tip" }, [el("summary", { text: label || "What's this?" }), el("div", { text: text })]);
         }
 
-        /** The Your deck panel: the deck's own Fit, its plan, weakest links and roles. */
+        /**
+         * Cycle 83 (Nick, Dec 10: Your Deck was "counter intuitive... too much tucked menus that are really just crammed
+         * on top of each other"; his round 5 pick): the deck as flat cards with plain headings, no fold inside a fold.
+         * In order: the deck at a glance (score, strength, cards, the plan), Roles, Game Plan, Themes, Cut Ideas, Combos,
+         * then one fold, All Cards. A card's (i) shows what it means and the longer reasons (cycles 33-37 had a fold per
+         * line); which ones are open is kept for this visit only (not saved).
+         */
+        function dkCard(body, key, title, side, tipText) {
+          if (!S.dkMore) S.dkMore = {};
+          var open = !!S.dkMore[key];
+          var box = el("section", title ? { class: "dk dk-" + key, "aria-labelledby": "dkh-" + key } : { class: "dk dk-" + key, "aria-label": "Your Deck at a glance" });
+          box.classList.toggle("more", open);
+          var tipBox = tipText ? el("div", { class: "dktip", id: "dkt-" + key }, Array.isArray(tipText) ? tipText : [tipText]) : null;
+          if (tipBox) tipBox.hidden = !open;
+          var btn = tipText
+            ? el("button", {
+                type: "button",
+                class: "dkinfo",
+                "aria-expanded": String(open),
+                "aria-controls": "dkt-" + key,
+                "aria-label": "Explain " + (title || "the score and strength"),
+                title: "What's this?",
+                onclick: function () {
+                  var on = !box.classList.contains("more");
+                  S.dkMore[key] = on;
+                  box.classList.toggle("more", on);
+                  tipBox.hidden = !on;
+                  btn.setAttribute("aria-expanded", String(on));
+                },
+              }, [icon("info")])
+            : null;
+          box.appendChild(el("div", { class: "dkhead" }, [title ? el("h3", { id: "dkh-" + key, text: title }) : null, btn, side ? el("span", { class: "dkside", text: side }) : null]));
+          if (tipBox) box.appendChild(tipBox);
+          body.appendChild(box);
+          return box;
+        }
+
+        /** Cycle 83: a stat tile (a big number over its name and a short note). */
+        function dkStat(cls, num, of, name, note, id) {
+          return el("div", id ? { class: "st" + (cls ? " " + cls : ""), id: id } : { class: "st" + (cls ? " " + cls : "") }, [
+            el("b", null, [String(num), of ? el("small", { text: of }) : null]),
+            el("span", { class: "stname", text: name }),
+            note ? el("span", { class: "stnote", text: note }) : null,
+          ]);
+        }
+
+        /** Cycle 83: a role's bar: what the deck has, with a mark at the usual count. */
+        function dkBar(have, usual, cls) {
+          var max = Math.max(have, usual * 1.5, 1);
+          var fill = el("i");
+          fill.style.width = Math.round((have / max) * 100) + "%";
+          var kids = [fill];
+          if (usual > 0) {
+            var mark = el("u");
+            mark.style.left = Math.round((usual / max) * 100) + "%";
+            kids.push(mark);
+          }
+          return el("span", { class: "rb" + (cls ? " " + cls : ""), "aria-hidden": "true" }, kids);
+        }
+
+        /** Cycle 83: "Engine: 20 cards" as [Engine, 20 cards]; a reason's own "Engine:" lead-in comes off. */
+        function dkSplit(head) {
+          var i = String(head).indexOf(":");
+          return i > 0 && i < 16 ? [head.slice(0, i), head.slice(i + 1).trim()] : ["", String(head)];
+        }
+
         function renderDeckFit() {
           liveSync(); // cycle 61
           var d = S.deckFit;
           var body = $("deckFitBody");
           body.textContent = "";
-          if (!d) {
-            $("deckFitHead").textContent = "Your deck";
-            return;
-          }
+          if (!d) return;
           var fitNow = S.liveFor === d && S.liveScore != null ? S.liveScore : d.blend != null ? d.blend : d.score; // cycle 61: as it stands
           var rc = (S.profile && S.profile.liveRoles) || d.roleCount; // cycle 61: the strip's count
           if (d.game) {
@@ -8902,102 +10500,154 @@
             d.game.removal = rc.removal || 0;
             d.game.wipes = rc.wipes || 0;
           }
-          $("deckFitHead").textContent = "Your deck: game plan and roles"; // cycle 21: no Fit number in the head (Nick's cycle 19 pick A); the score is in the first line
           var shortName = function (n) {
             return n.split(",")[0];
           };
-          var examples = function (names) {
-            return names && names.length ? " (like " + names.map(shortName).join(" and ") + ")" : "";
-          };
           var comboN = S.combos && S.combos.deck ? S.combos.deck.inDeck.length : 0;
-          var planItems = d.game ? CS.gamePlanItems(d.game, comboN) : []; // cycle 37: short heads, the full lines behind a tap
+          var planItems = d.game ? CS.gamePlanItems(d.game, comboN) : []; // cycle 37: short heads, the longer lines behind (i)
           var ideas = cutIdeas();
-          // cycle 33 (UI review: about 600 words to read): the deck in 3-4 lines first; each part opens on its own
-          body.appendChild(
-            el(
-              "div",
-              { class: "deck-summary", id: "deckFitSummary" }, // (deckSummary is the deck line's id)
-              CS.deckSummary(
-                fitNow,
-                rc,
-                planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
-                S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
-                Math.min(ideas.length, 6),
-                S.profile && S.profile.roleTargets, // cycle 44
-              ).map(function (t) {
-                return el("p", null, [fold(t.text, t.why)]);
-              }),
-            ),
+          var t = S.state && S.parsed ? deckTotals() : null;
+
+          // ---- the deck at a glance: score, strength, cards, then the plan with Change Plan (cycle 83: the plan question
+          // left the Swipe screen, so it is asked here)
+          var b = CS.DECK_FIT_BENCH;
+          var dp = null;
+          try {
+            dp = CS.deckPower(slimsNow(), S.combos && S.combos.deck ? S.combos.deck.inDeck : null); // cycle 80
+          } catch (e) {
+            dp = null; // the panel works without it
+          }
+          var pw = dp ? CS.deckPowerLine(dp) : null;
+          var total = t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : []);
+          var glance = dkCard(body, "glance", "", "", [
+            el("p", null, ["Deck Score" + CS.DOT + "how well the cards tie into each other and how strong they are" + CS.DOT + "well-liked decks: " + b.low + "-" + b.high]),
+            pw ? el("p", null, ["Strength" + CS.DOT + pw.why]) : null,
+          ]);
+          glance.appendChild(
+            el("div", { class: "dk-stats", id: "deckFitSummary" }, [
+              dkStat(fitNow > b.high ? "good" : fitNow >= b.low ? "" : "warn", fitNow, "/100", "Deck Score", fitNow > b.high ? "above most popular decks" : fitNow >= b.low ? "about the same as most popular decks" : "below most popular decks", "stScore"),
+              dp ? dkStat("", dp.ten, "/10", "Strength", pw.text.split(CS.DOT).slice(1).join(CS.DOT), "stPower") : null,
+              dkStat(total === 100 ? "good" : "warn", total, "/100", "Cards", total === 100 ? "deck done" : total > 100 ? total - 100 + " over 100" : 100 - total + " under 100", "stCards"),
+            ]),
           );
-          // cycle 55 (stage 1): Answers, Protection and Recursion, opening to the cards behind them (a Game plan line)
-          var ixd = interactionNow(slimsNow()); // cycle 61: as it stands
-          var ixLine = null;
-          if (ixd) {
-            var ixt = interactionTargets();
-            var ixNames = function (label, list) {
-              return list.length ? label + ": " + list.slice(0, 8).join(", ") + (list.length > 8 ? " +" + (list.length - 8) + " more" : "") : "";
-            };
-            ixLine = (
-              el("p", { id: "interactionLine", class: "small" }, [
-                fold(
-                  "Answers " + ixd.answers + CS.DOT + "board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "protection " + ixd.protection + CS.DOT + "recursion " + ixd.recursion,
-                  [
-                    "Usual: answers ~" + ixt.answers + ", protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
-                    ixNames("Answers", ixd.names.answers),
-                    ixNames("Protection", ixd.names.protection),
-                    ixNames("Recursion", ixd.names.recursion),
-                  ]
-                    .filter(Boolean)
-                    .join(CS.DOT),
-                ),
-              ])
+          var planIt = planItems[0] && planItems[0].key === "plan" ? planItems[0] : null;
+          var ps = planIt ? dkSplit(planIt.head) : null;
+          var planMore = planIt && planIt.why ? planIt.why.split(CS.DOT).slice(1).join(CS.DOT) : "";
+          glance.appendChild(
+            el("div", { class: "dk-plan", id: "planRow" }, [
+              el("div", { class: "pt" }, [
+                el("span", { class: "k", text: ps && /^your/i.test(ps[0]) ? "Your Plan" : "Plan" }),
+                el("p", { id: "planText", text: ps ? ps[1].charAt(0).toUpperCase() + ps[1].slice(1) : "No clear plan read from the list" }),
+                planMore ? el("p", { class: "more-only dkdetail", text: planMore }) : null,
+              ]),
+              S.planLocked
+                ? null
+                : el("button", {
+                    type: "button",
+                    id: "planChangeBtn",
+                    text: S.planAnswer && !S.planAnswer.skipped ? "Change Plan" : "Check Plan",
+                    onclick: openPlanAsk,
+                  }),
+            ]),
+          );
+
+          // ---- Roles: one row each (have, of the usual, a bar with the usual marked, and a word); short ones open their pile
+          var tgts = !!(S.profile && S.profile.roleTargets);
+          var ro = dkCard(
+            body,
+            "roles",
+            "Roles",
+            tgts ? "vs. This Commander's Decks" : "vs. Most Decks",
+            "Jobs every deck needs, whatever its plan. The mark on each bar is the usual count " + (tgts ? "in this commander's decks" : "in most decks") + ", a rule of thumb, not a law; one card can do two jobs. Add opens that job's cards to swipe.",
+          );
+          var rlist = el("ul", { class: "dk-list", id: "roleRows" });
+          CS.SYN_ROLES.forEach(function (r) {
+            var have = rc[r.key] || 0;
+            var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
+            var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
+            var kind = a.word === "fewer than most" ? "short" : a.word === "more than most" ? "plenty" : "good";
+            var label = CS.titleCase(r.label);
+            var key = "role:" + r.key;
+            var pile = pileByKey(key);
+            var more = (a.advice.match(/(\d+-\d+)/) || [])[1] || "";
+            var chip =
+              kind === "short" && pile
+                ? el("button", {
+                    type: "button",
+                    class: "chip short",
+                    "data-pile": key,
+                    "aria-label": "Find " + (more || "more") + " more " + r.label.toLowerCase() + " cards",
+                    text: "Add " + more,
+                    onclick: function () {
+                      openFromTile(key);
+                      if (isNarrow()) setTab("swipe");
+                    },
+                  })
+                : el("span", { class: "chip " + kind, text: kind === "short" ? "Add " + more : kind === "plenty" ? "Plenty" : "Good" });
+            rlist.appendChild(
+              el("li", { class: "rrow " + kind, "data-role": r.key }, [
+                el("span", { class: "rn", text: label }),
+                el("span", { class: "rv" }, [el("b", { text: String(have) }), el("span", { "aria-hidden": "true", text: " of ~" + tgt }), el("span", { class: "vh", text: ", usually about " + tgt + ", " + a.word })]),
+                dkBar(have, tgt, kind),
+                chip,
+              ]),
             );
-          }
-          // cycle 34: the plan check again
-          // (at the end of the plan line, so the summary stays 3-4 lines)
-          var sumPs = $("deckFitSummary").querySelectorAll("p");
-          var planP = Array.prototype.filter.call(sumPs, function (x) {
-            return /^(Your plan|Plan): /.test(x.textContent);
-          })[0] || sumPs[0];
-          if (planP && !S.planLocked) {
-            planP.appendChild(document.createTextNode(" "));
-            planP.appendChild(
-              el("button", {
-                type: "button",
-                class: "linkbtn",
-                id: "planChangeBtn",
-                text: S.planAnswer && !S.planAnswer.skipped ? "Change the plan you picked" : "Check the plan",
-                onclick: openPlanAsk,
+          });
+          ro.appendChild(rlist);
+          if (d.staples.length)
+            ro.appendChild(
+              el("p", {
+                class: "more-only dkdetail",
+                // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
+                text: d.staples.length + " basic-job cards" + CS.DOT + "left out of the deck score" + CS.DOT + CS.listWords(d.staples.map(shortName)),
               }),
             );
-          }
-          if (!S.secOpen) S.secOpen = { cuts: true }; // remembered for this visit only (not saved): cut ideas start open
-          var section = function (key, title) {
-            var box = el("details", { class: "sec sec-" + key });
-            box.open = !!S.secOpen[key];
-            box.addEventListener("toggle", function () {
-              S.secOpen[key] = box.open;
-            });
-            box.appendChild(el("summary", { text: title }));
-            body.appendChild(box);
-            return box;
-          };
-          // cycle 18 (a friend of Nick's: "unable to grasp the concept of a gameplan"): what each card is for,
-          // before the themes: the engine, its protection, the tutors, the mana and the ways to win
+
+          // ---- Game Plan: Engine, Wins With and Interaction; Protection, Tutors and Mana with the (i) (Roles counts them)
+          // cycle 18 (a friend of Nick's: "unable to grasp the concept of a gameplan"): what each card is for
           if (d.game) {
-            var gp = section("plan", "Game plan");
-            gp.appendChild(tip("How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Tap a line for the cards behind it."));
-            gp.appendChild(
-              el(
-                "ul",
-                { id: "gamePlan" },
-                planItems.map(function (t) {
-                  return el("li", null, [fold(t.head, t.why)]);
-                }),
-              ),
-            );
-            if (ixLine) gp.appendChild(ixLine); // cycle 55
-            if (d.game.notes.length) gp.appendChild(el("div", { class: "small", text: d.game.notes.join("; ") })); // cycle 51: tags
+            var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish.");
+            var glist = el("ul", { class: "dk-list", id: "gamePlan" });
+            planItems.forEach(function (it) {
+              if (it.key === "plan") return;
+              var hs = dkSplit(it.head);
+              var why = it.why ? dkSplit(it.why) : null;
+              var extra = it.key === "protection" || it.key === "tutors" || it.key === "mana";
+              glist.appendChild(
+                el("li", { class: "grow" + (extra ? " more-only" : ""), "data-key": it.key }, [
+                  el("span", { class: "gk", text: CS.titleCase(hs[0] || it.key) }),
+                  el("span", { class: "gv" }, [hs[1], why && why[1] && why[1] !== hs[1] ? el("small", { text: why[1] }) : null]),
+                ]),
+              );
+            });
+            // cycle 55 (stage 1): Answers, Protection and Recursion, with the cards behind them
+            var ixd = interactionNow(slimsNow()); // cycle 61: as it stands
+            if (ixd) {
+              var ixt = interactionTargets();
+              var ixNames = function (label, list) {
+                return list.length ? label + ": " + list.slice(0, 8).join(", ") + (list.length > 8 ? " +" + (list.length - 8) + " more" : "") : "";
+              };
+              glist.appendChild(
+                el("li", { class: "grow", id: "interactionLine", "data-key": "interaction" }, [
+                  el("span", { class: "gk", text: "Interaction" }),
+                  el("span", { class: "gv" }, [
+                    "Answers " + ixd.answers + CS.DOT + "board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "protection " + ixd.protection + CS.DOT + "recursion " + ixd.recursion,
+                    el("small", {
+                      text: [
+                        "Usual: answers ~" + ixt.answers + ", protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
+                        ixNames("Answers", ixd.names.answers),
+                        ixNames("Protection", ixd.names.protection),
+                        ixNames("Recursion", ixd.names.recursion),
+                      ]
+                        .filter(Boolean)
+                        .join(CS.DOT),
+                    }),
+                  ]),
+                ]),
+              );
+            }
+            gp.appendChild(glist);
+            if (d.game.notes.length) gp.appendChild(el("p", { class: "dknote", text: d.game.notes.join("; ") })); // cycle 51: tags
             // cycle 34: cards that serve only a plan the player turned down
             var offCards = S.profile && S.profile.route && S.profile.route.steer ? cutCands().filter(function (x) {
               return x.offPlan;
@@ -9011,8 +10661,8 @@
                 return !ideaIds[x.id];
               }).length;
               gp.appendChild(
-                el("div", {
-                  class: "small",
+                el("p", {
+                  class: "dknote",
                   id: "offPlanNote",
                   text: offCards.length + (offCards.length === 1 ? " card mostly serves" : " cards mostly serve") + " a plan you turned down (" +
                     CS.listWords(offCards.slice(0, 3).map(function (x) {
@@ -9023,62 +10673,51 @@
               );
             }
           }
+
+          // ---- Themes: what the cards do together, as two bars (cards that make it happen, cards that reward it)
           if (d.plan.length) {
-            var th = section("themes", "Themes");
-            th.appendChild(tip("What your cards do together. Some cards make each thing happen; others reward it. A deck whose cards feed each other scores higher."));
+            var th = dkCard(body, "themes", "Themes", "", "What your cards do together. Some cards make each thing happen (blue); others reward it (purple). A deck whose cards feed each other scores higher.");
+            var tops = d.plan.slice(0, 4);
+            var tmax = Math.max.apply(null, [1].concat(tops.map(function (x) {
+              return x.gives + x.wants;
+            })));
+            var like = function (names) {
+              return names && names.length ? names.map(shortName).join(" and ") : "";
+            };
+            th.appendChild(
+              el("p", { class: "dklegend", "aria-hidden": "true" }, [el("i", { class: "mk1" }), "Make It Happen", el("i", { class: "mk2" }), "Reward It"]),
+            );
             th.appendChild(
               el(
                 "ul",
-                null,
-                d.plan.slice(0, 4).map(function (x) {
-                  var name = x.noun.charAt(0).toUpperCase() + x.noun.slice(1);
-                  var like = function (names) {
-                    return names && names.length ? names.map(shortName).join(" and ") : "";
-                  };
+                { class: "dk-list", id: "themeRows" },
+                tops.map(function (x) {
+                  var name = CS.titleCase(x.noun);
+                  var a = el("span", { class: "mk1" });
+                  a.style.width = Math.round((x.gives / tmax) * 100) + "%";
+                  var r = el("span", { class: "mk2" });
+                  r.style.width = Math.round((x.wants / tmax) * 100) + "%";
                   var why = [];
                   if (like(x.giveNames)) why.push("Makers: " + like(x.giveNames));
                   if (like(x.wantNames)) why.push("Rewards: " + like(x.wantNames));
-                  return el("li", null, [
-                    fold(
-                      name + ": " + x.gives + " make it happen" + CS.DOT + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it",
-                      why.join(CS.DOT),
-                    ),
+                  return el("li", { class: "trow" }, [
+                    el("span", { class: "tn", text: name }),
+                    el("span", { class: "tv", "aria-hidden": "true", text: x.gives + CS.DOT + x.wants }),
+                    el("span", { class: "vh", text: ": " + x.gives + " make it happen" + CS.DOT + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it" }),
+                    el("span", { class: "tbars", "aria-hidden": "true" }, [a, r]),
+                    why.length ? el("small", { class: "more-only", text: why.join(CS.DOT) }) : null,
                   ]);
                 }),
               ),
             );
           }
-          renderCutIdeas(section("cuts", "Cut ideas (" + Math.min(ideas.length, 6) + ")"), ideas);
-          var ro = section("roles", "Roles");
-          ro.appendChild(tip("Jobs every deck needs, whatever its plan. The typical counts are a common rule of thumb, not a law, and one card can do two jobs."));
-          ro.appendChild(
-            el(
-              "ul",
-              null,
-              CS.SYN_ROLES.map(function (r) {
-                var have = rc[r.key] || 0;
-                var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
-                var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
-                return el("li", null, [
-                  fold(
-                    r.label + ": " + have + " \u00b7 " + a.word + (a.advice ? CS.DOT + a.advice : ""),
-                    (S.profile && S.profile.roleTargets ? "This commander's decks: ~" : "Most decks: ~") + tgt,
-                  ),
-                ]);
-              }),
-            ),
+
+          // ---- Cut Ideas, Combos, then All Cards
+          renderCutIdeas(
+            dkCard(body, "cuts", "Cut Ideas", String(Math.min(ideas.length, 6)), "The cards doing the least for this deck, each with the reason. Nothing is cut until you press Cut, and the Cuts list can put a card back."),
+            ideas,
           );
-          if (d.staples.length)
-            ro.appendChild(
-              el("div", { class: "small" }, [
-                fold(
-                  // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
-                  d.staples.length + " basic-job cards" + CS.DOT + "left out of the deck score",
-                  CS.listWords(d.staples.map(shortName)) + CS.DOT + "not marked down for skipping the plan",
-                ),
-              ]),
-            );
-          renderDeckCombos(section("combos", "Combos"));
+          renderDeckCombos(dkCard(body, "combos", "Combos", "", "Two or three cards that together win or make something endless, from Commander Spellbook. How it works shows the steps."));
           renderAllCards(body);
         }
 
@@ -9115,7 +10754,7 @@
             slims: S.deckSlimList,
             kept: keptKeys(), // cycle 62: kept in cut mode or put back: not offered as a cut again
             axisTargets: CS.hasCardAxes() ? interactionTargets() : null, // cycle 70: the meter's targets, for spare answers
-            table: S.table || null, // cycle 79: the commander's table, for the cut order (today's order without it)
+            table: S.table || null, // cycle 84: the commander's table, for the cut order (today's order without it)
             plan: S.deckFit ? S.deckFit.plan : null, // cycle 78: the deck's themes, for what a card does (CS.cardFunctions)
             today: new Date().toISOString().slice(0, 10), // cycle 19: a card in its first year isn't marked down for low play counts
           };
@@ -9193,11 +10832,10 @@
         }
 
         function renderCutIdeas(body, all) {
-          body.appendChild(tip("The cards doing the least for this deck, each with the reason. Nothing is cut until you press Cut, and the Cuts list can put a card back."));
           var ideas = (all || cutIdeas()).slice(0, 6);
           if (!ideas.length) {
             body.appendChild(
-              el("div", {
+              el("p", {
                 class: "muted small",
                 text: "No clear cuts: every card ties in, fills a role the deck is short on, or is a staple.",
               }),
@@ -9209,12 +10847,14 @@
               "ul",
               { class: "list cutideas" },
               ideas.map(function (x) {
+                var rest = x.reasons.slice(1).join("; "); // cycle 51: tags, so "; " between reasons
                 return el("li", null, [
                   thumbFor(S.cardInfo[x.id]),
                   el("span", null, [
                     x.name,
                     fnRow(x), // cycle 78: what it does, before why it could go
-                    el("span", { class: "why" }, [fold(x.reasons[0] || "", x.reasons.slice(1).join("; "))]), // cycle 51: tags, so "; " between reasons
+                    // cycle 83: the first reason in the open, the rest with the card's (i) (was a fold)
+                    el("span", { class: "why" }, [x.reasons[0] || "", rest ? el("span", { class: "more-only", text: "; " + rest }) : null]),
                   ]),
                   el("button", {
                     type: "button",
@@ -9258,14 +10898,18 @@
           }).sort();
           var box = el("details", { class: "allcards" });
           if (S.allOpen) box.setAttribute("open", "");
+          // cycle 83: the panel's one fold, as a wide button ("Show All 100 Cards", "Hide All Cards" when open)
+          var n = t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : []);
+          var sumText = el("span");
+          var say = function () {
+            sumText.textContent = box.open ? "Hide All Cards" : "Show All " + n + " Cards";
+          };
           box.addEventListener("toggle", function () {
             S.allOpen = box.open;
+            say();
           });
-          box.appendChild(
-            el("summary", {
-              text: "All cards (" + (t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : [])) + ")",
-            }),
-          );
+          box.appendChild(el("summary", null, [sumText, icon("down")]));
+          say();
           var rows = names.map(function (e) {
             var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
             if (e.pick)
@@ -9298,7 +10942,7 @@
                 type: "button",
                 class: "cut",
                 "aria-label": "Cut " + e.name,
-                text: e.qty > 1 ? "Cut one" : "Cut",
+                text: e.qty > 1 ? "Cut One" : "Cut",
                 onclick: function () {
                   doCut(e.name);
                 },
@@ -9321,7 +10965,7 @@
                       type: "button",
                       class: "cut",
                       "aria-label": "Put back " + n,
-                      text: "Put back",
+                      text: "Put Back",
                       onclick: function () {
                         undoCut(n);
                       },
@@ -9448,7 +11092,7 @@
             el("span", { class: "lead" }, [
               // cycle 60: on a phone the deck strip shows "102/100", so the prompt is just the action
               el("span", { class: "overtxt" }, [over + " over", el("span", { class: "wideonly", text: " 100" }), ". Cut"]),
-              el("span", { class: "swaptxt", text: "Swap out" }),
+              el("span", { class: "swaptxt", text: "Swap Out" }),
             ]),
           );
           box.appendChild(
@@ -9628,9 +11272,10 @@
                     : null,
                   el("button", {
                     type: "button",
+                    class: "rowbtn",
                     "aria-label": (choice === "skip" ? "Put back " : "Remove ") + name,
                     title: "Remove (it can come back in its pile)",
-                    text: "\u00d7",
+                    text: choice === "skip" ? "Put Back" : "Remove", // cycle 82: words, not an x
                     onclick: function () {
                       S.state = CS.clearDecision(latestState(), id, Date.now());
                       persist();
@@ -9662,14 +11307,27 @@
           renderStrip(); // cycle 60
           var t = deckTotals();
           // cycle 61 (UI panel Must 5): once the deck has cuts or is full, Copy whole deck is the main copy
+          // cycle 82: it's the big button under the total, always; Copy picks is the small one over the Added list
           var deckFirst = t.cuts > 0 || t.total >= 100;
-          $("copyBtn").classList.toggle("primary", !deckFirst);
-          $("copyDeckBtn").classList.toggle("primary", deckFirst);
           renderList("add", "addedList", "addedCount", t.pending);
           renderList("maybe", "maybeList", "maybeCount");
           // cycle 14: Skipped, built only while it's open (it can run to hundreds)
+          // cycle 82: one list at a time (Added, Cuts, Skipped, Maybe), picked on the switcher
           var skipped = CS.idsWith(S.state, "skip");
-          if ($("skipSec").open) renderList("skip", "skipList", "skipCount", skipped);
+          var tab = S.listTab || "add";
+          [["add", "addedSec"], ["cuts", "cutsSec"], ["skip", "skipSec"], ["maybe", "maybeSec"]].forEach(function (x) {
+            $(x[1]).hidden = x[0] !== tab;
+            var b = document.querySelector('#listSeg [data-list="' + x[0] + '"]');
+            b.setAttribute("aria-pressed", String(x[0] === tab));
+          });
+          $("segAdd").textContent = String(t.pending.length);
+          $("segCuts").textContent = String(t.cuts);
+          $("segSkip").textContent = String(skipped.length);
+          $("segMaybe").textContent = String(CS.idsWith(S.state, "maybe").length);
+          Array.prototype.forEach.call(document.querySelectorAll("#listSeg .n"), function (n) {
+            n.parentNode.classList.toggle("zero", n.textContent === "0");
+          });
+          if (tab === "skip") renderList("skip", "skipList", "skipCount", skipped);
           else {
             $("skipCount").textContent = String(skipped.length);
             $("skipList").textContent = "";
@@ -9697,7 +11355,7 @@
           // cuts
           var cuts = S.state.cuts;
           var names = Object.keys(cuts).sort();
-          $("cutsSec").hidden = !names.length;
+          $("cutsEmpty").hidden = !!names.length;
           $("cutsCount").textContent = String(t.cuts);
           var ul = $("cutsList");
           ul.textContent = "";
@@ -9708,9 +11366,10 @@
                 el("span", { text: n + (cuts[n] > 1 ? " (" + cuts[n] + ")" : "") }),
                 el("button", {
                   type: "button",
+                  class: "rowbtn",
                   "aria-label": "Keep " + n,
                   title: "Keep it (take the cut back)",
-                  text: "\u00d7",
+                  text: "Put Back", // cycle 82
                   onclick: function () {
                     undoCut(n);
                   },
@@ -9724,20 +11383,24 @@
           total.textContent = String(t.total);
           total.className = t.total > 100 ? "over" : "";
           // cycle 21: plain sum ("100 in your deck + 2 added = 102"), no "-0 cuts"
+          // cycle 82: short tags by the big number ("Deck done \u00b7 +3 added \u00b7 -3 cut"); the sum stays in its title
           var sum = t.size + " in your deck";
           if (t.picks) sum += " + " + t.picks + " added";
           if (t.basics) sum += " + " + t.basics + " basic lands"; // cycle 47
           if (t.cuts) sum += " - " + t.cuts + (t.cuts === 1 ? " cut" : " cuts");
-          $("totalNote").textContent =
-            sum +
-            " = " +
-            t.total +
-            (t.total > 100
-              ? ", " + (t.total - 100) + " over 100."
-              : t.total < 100
-                ? ", " + (100 - t.total) + " under 100."
-                : ", exactly 100.") +
-            " Copy whole deck pastes into Moxfield's Bulk Edit and keeps your printings.";
+          var note = $("totalNote");
+          note.textContent = "";
+          note.title = sum + " = " + t.total;
+          note.classList.toggle("done", t.total === 100);
+          var tagsT = [];
+          if (t.total === 100) tagsT.push("Deck done");
+          else if (t.total > 100) tagsT.push(t.total - 100 + " over 100");
+          else tagsT.push(100 - t.total + " under 100");
+          if (t.picks) tagsT.push("+" + t.picks + " added");
+          if (t.basics) tagsT.push("+" + t.basics + " basic lands");
+          if (t.cuts) tagsT.push("-" + t.cuts + " cut");
+          note.appendChild(el("b", { text: tagsT[0] }));
+          if (tagsT.length > 1) note.appendChild(document.createTextNode(CS.DOT + tagsT.slice(1).join(CS.DOT)));
           // cycle 14 (Nick): cut ideas until the deck is back to 100, picks included
           var over = t.total - 100;
           var oc = $("overCuts");
@@ -9778,7 +11441,7 @@
               });
             $("overHead").textContent = need.length
               ? "To get back to 100, cut " + over + (over === 1 ? " card" : " cards") + ". Best ideas first:"
-              : "Cut " + over + " to get back to 100. All cards, under Your deck, has every card.";
+              : "Cut " + over + " to get back to 100. Show All Cards, under Your Deck, lists every card.";
             var cutRow = function (x) {
               return el("li", null, [
                 thumbFor(S.cardInfo[x.id]),
@@ -9857,7 +11520,7 @@
           $("tabPicksSr").textContent = bits.length ? ": " + bits.join(", ") : "";
           document.body.classList.toggle("hasbar", bits.length > 0);
           $("quickCopyBtn").hidden = !t.pending.length && !t.basics; // cycle 33: copy without scrolling down to Added
-          $("quickCopyBtn").textContent = S.build || deckFirst ? "Copy deck" : "Copy picks"; // cycle 47: a build copies whole (cycle 61: so does a full deck)
+          $("quickCopyBtn").textContent = S.build || deckFirst ? "Copy Deck" : "Copy Picks"; // cycle 47: a build copies whole (cycle 61: so does a full deck)
           renderPlanDone(); // cycle 61
         }
 
@@ -9947,7 +11610,7 @@
                 (ids.length === 1 ? " new card" : " new cards") +
                 // cycle 61 (UI panel Must 5): pasting these over the list in Bulk Edit replaced the whole deck
                 ". In Moxfield's Bulk Edit, add these lines at the end; don't paste over the list." +
-                (CS.cutCount(S.state.cuts) ? " Cuts aren't in it: Copy whole deck has the finished list." : "");
+                (CS.cutCount(S.state.cuts) ? " Cuts aren't in it: Copy Whole Deck has the finished list." : "");
             }, fallback);
           } else {
             fallback();
@@ -9956,52 +11619,84 @@
 
         // ------------------------------------------------------------ filters
 
+        // cycle 82 (Nick, Dec 10: "can you give the filters some attention?"): a sheet with the types as chips (All, or any
+        // types; they work with any pile, so Removal + Instant is instant removal) and a Game Changers switch. Same saved
+        // settings (cs:settings v1), and the Filters button shows how many types are on.
         function fillFilters() {
-          $("fGameChangers").checked = settings.hideGameChangers;
+          var gc = $("fGameChangers");
+          gc.checked = settings.hideGameChangers;
           // cycle 47 (review note 1): in a build, the bracket decides
-          $("fGameChangers").disabled = !!S.build;
-          $("fGameChangers").title = S.build ? "In a build, your bracket decides (Your build, Bracket)" : "";
-          Array.prototype.forEach.call(
-            document.querySelectorAll("#fTypes input"),
-            function (box) {
-              box.checked = settings.types.indexOf(box.value) !== -1;
-            },
-          );
+          gc.disabled = !!S.build;
+          $("fGcNote").textContent = S.build
+            ? "In a build, your bracket decides (Your Build, Bracket)"
+            : "Cards on the official list of the strongest cards";
+          Array.prototype.forEach.call(document.querySelectorAll("#fTypes button"), function (b) {
+            var t = b.getAttribute("data-type");
+            b.setAttribute("aria-pressed", String(t ? settings.types.indexOf(t) !== -1 : !settings.types.length));
+          });
+          var n = settings.types.length;
+          $("filtersBadge").textContent = n ? String(n) : "";
+          $("filtersBadge").hidden = !n;
+          $("filtersBtn").classList.toggle("on", !!n);
+          $("filtersSr").textContent = n ? ": " + n + (n === 1 ? " type" : " types") + " on" : "";
         }
 
-        function readFilters() {
-          var types = [];
-          Array.prototype.forEach.call(
-            document.querySelectorAll("#fTypes input"),
-            function (box) {
-              if (box.checked) types.push(box.value);
-            },
-          );
+        /** Saves the filters (types in CS.TYPES order, every type the same as none) and deals again. */
+        function saveFilters(types, hideGC) {
+          var on = {};
+          types.forEach(function (t) {
+            on[t] = true;
+          });
+          var list = CS.TYPES.filter(function (t) {
+            return on[t];
+          });
           settings = {
             v: 1,
-            hideGameChangers: $("fGameChangers").checked,
+            hideGameChangers: hideGC,
             maxPrice: null, // cycle 29: no price filter; kept so the saved format is unchanged
-            types: types,
+            types: list.length === CS.TYPES.length ? [] : list,
           };
           CS.saveSettings(store, settings);
+          fillFilters();
           render();
         }
 
         function buildFilters() {
           var box = $("fTypes");
+          box.appendChild(
+            el("button", {
+              type: "button",
+              text: "All",
+              onclick: function () {
+                saveFilters([], settings.hideGameChangers);
+              },
+            }),
+          );
           CS.TYPES.forEach(function (t) {
             box.appendChild(
-              el("label", null, [
-                el("input", {
-                  type: "checkbox",
-                  value: t,
-                  onchange: readFilters,
-                }),
-                t.charAt(0).toUpperCase() + t.slice(1),
-              ]),
+              el("button", {
+                type: "button",
+                "data-type": t,
+                text: t.charAt(0).toUpperCase() + t.slice(1),
+                onclick: function () {
+                  var types = settings.types.slice();
+                  var at = types.indexOf(t);
+                  if (at === -1) types.push(t);
+                  else types.splice(at, 1);
+                  saveFilters(types, settings.hideGameChangers);
+                },
+              }),
             );
           });
-          $("fGameChangers").addEventListener("change", readFilters);
+          $("fGameChangers").addEventListener("change", function () {
+            saveFilters(settings.types, this.checked);
+          });
+          $("filterReset").addEventListener("click", function () {
+            saveFilters([], S.build ? settings.hideGameChangers : true); // the first visit's filters
+          });
+          $("filterDone").addEventListener("click", function () {
+            closeDialog($("filterSheet"));
+          });
           fillFilters();
         }
 
@@ -10042,7 +11737,7 @@
           setupError("");
           if (!navigator.clipboard || !navigator.clipboard.readText) {
             askForPaste(
-              "This browser doesn't let pages read the clipboard. Paste into the box (Ctrl+V, or press and hold, then Paste), then press Load deck.",
+              "This browser doesn't let pages read the clipboard. Paste into the box (Ctrl+V, or press and hold, then Paste), then press Load Deck.",
             );
             return;
           }
@@ -10062,14 +11757,14 @@
               setupError("");
               setupMsg(
                 looksLikeDeck(text)
-                  ? "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Load deck when you're ready."
-                  : "Pasted. Press Load deck when you're ready.",
+                  ? "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Load Deck when you're ready."
+                  : "Pasted. Press Load Deck when you're ready.",
               );
               $("loadBtn").focus();
             },
             function () {
               askForPaste(
-                "The browser didn't let the page read the clipboard. Paste into the box (Ctrl+V, or press and hold, then Paste), then press Load deck.",
+                "The browser didn't let the page read the clipboard. Paste into the box (Ctrl+V, or press and hold, then Paste), then press Load Deck.",
               );
             },
           );
@@ -10091,7 +11786,7 @@
           this.value = text;
           setupError("");
           setupMsg(
-            "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Load deck when you're ready.",
+            "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Load Deck when you're ready.",
           );
         });
         $("commanderSelect").addEventListener("change", function () {
@@ -10111,22 +11806,14 @@
           selectCommander(base, true); // review M1: the same deck, only the pair changes
         });
         // Change deck keeps the deck on screen loaded, so Back returns to it
-        // as it was. Loading another paste replaces it.
+        // as it was. Loading another paste replaces it. (cycle 82: Update list and New deck, in Your decks)
         $("changeDeckBtn").addEventListener("click", function () {
-          flushPending();
-          hideSwap();
-          $("app").hidden = true;
-          $("setup").hidden = false;
-          $("backBar").hidden = !S.state;
-          $("loadBtn").disabled = false;
-          $("copyBox").hidden = true;
-          $("copyMsg").textContent = "";
-          $("copyDeckBox").hidden = true;
-          $("copyDeckMsg").textContent = "";
-          renderBuildList(); // cycle 47
-          renderRecentList(); // cycle 52
-          $("exportText").focus();
-          $("exportText").select(); // typing or pasting replaces the old deck
+          closeDialog($("deckSheet"));
+          showSetup(false);
+        });
+        $("newDeckSheetBtn").addEventListener("click", function () {
+          closeDialog($("deckSheet"));
+          showSetup(true);
         });
         // Start a different deck (cycle 12, Nick's ask): empty the box for
         // another deck's export. Nothing is deleted: this deck's swipes stay
@@ -10137,8 +11824,8 @@
           setupMsg(
             (S.commander ? "Your swipes for " + CS.frontName(S.commander.name).split(",")[0] + " stay saved. " : "") +
               ($("recentBox").hidden
-                ? "Paste the other deck's export, then press Load deck."
-                : "Pick the other deck from Your decks, or paste its export and press Load deck."), // cycle 52
+                ? "Paste the other deck's export, then press Load Deck."
+                : "Pick the other deck from Your Decks, or paste its export and press Load Deck."), // cycle 52
           );
           $("exportText").focus();
         });
@@ -10161,6 +11848,8 @@
         });
         $("copyDeckBtn").addEventListener("click", copyWholeDeck);
         // cycle 55 (stage 1, the swipe log): this deck's swipes as text, for training later (reads the save, writes nothing)
+        // cycle 82 (Nick: "Copy swipe log doesn't really benefit the user"): shown only with ?log in the address
+        $("logBox").hidden = !/[?&]log\b/.test(location.search);
         $("copyLogBtn").addEventListener("click", function () {
           if (!S.state) return;
           var copyLog = function () {
@@ -10214,42 +11903,75 @@
           setMode("cut");
         });
 
-        // cycle 57: the menu, the pile sheet, and where the deck controls sit
-        $("menuBtn").addEventListener("click", function () {
-          if (menuOpen()) closeMenu();
-          else openMenu();
+        // cycle 82: Your decks and Filters (cycle 57's menu is gone: its parts went to these two sheets and the footer)
+        $("deckBtn").addEventListener("click", function () {
+          openDialog($("deckSheet"), this);
         });
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && menuOpen()) {
-            e.preventDefault();
-            closeMenu(true);
-          }
+        $("filtersBtn").addEventListener("click", function () {
+          openDialog($("filterSheet"), this);
         });
-        document.addEventListener("pointerdown", function (e) {
-          if (menuOpen() && !$("appMenu").contains(e.target) && !$("menuBtn").contains(e.target)) closeMenu();
-        });
-        $("appMenu").addEventListener("focusout", function () {
-          setTimeout(function () {
-            var a = document.activeElement;
-            if (menuOpen() && a && a !== document.body && !$("appMenu").contains(a) && a !== $("menuBtn")) closeMenu();
-          }, 0);
-        });
-        $("menuFiltersBtn").addEventListener("click", function () {
-          closeMenu();
-          if (isNarrow()) setTab("deck", true); // cycle 58: Filters sit on the Deck tab
-          var f = $("filters");
-          f.open = true;
-          f.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-          f.querySelector("summary").focus({ preventScroll: true });
+        [
+          ["deckSheet", "deckSheetClose", "deckBtn"],
+          ["filterSheet", "filterSheetClose", "filtersBtn"],
+        ].forEach(function (x) {
+          var d = $(x[0]);
+          $(x[1]).addEventListener("click", function () {
+            closeDialog(d);
+          });
+          d.addEventListener("click", function (e) {
+            var r = d.getBoundingClientRect();
+            if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))
+              closeDialog(d); // a tap on the dimmed page
+          });
+          d.addEventListener("close", function () {
+            if (!$("app").hidden && $(x[2]).offsetParent !== null) $(x[2]).focus({ preventScroll: true });
+          });
         });
         $("pileBtn").addEventListener("click", openSheet);
         $("peekBtn").addEventListener("click", function () {
+          S.listTab = "add"; // cycle 82: the Added list
+          renderLists();
           if (isNarrow()) setTab("picks"); // cycle 60
           else {
-            // cycle 67: wide screens have no tabs; go to the picks list
-            $("addedHead").scrollIntoView({ block: "start" });
-            $("addedHead").focus && $("addedHead").focus({ preventScroll: true });
+            // cycle 67: wide screens have no tabs; go to the picks list (cycle 82: the Picks side tab)
+            setSideTab("picks");
+            $("listSeg").scrollIntoView({ block: "nearest" });
+            document.querySelector('#listSeg [data-list="add"]').focus({ preventScroll: true });
           }
+        });
+        // cycle 82: one list at a time, and (wide screens) Picks or Your deck
+        Array.prototype.forEach.call(document.querySelectorAll("#listSeg [data-list]"), function (b) {
+          b.addEventListener("click", function () {
+            S.listTab = b.getAttribute("data-list");
+            renderLists();
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("#sideTabs [data-side]"), function (b) {
+          b.addEventListener("click", function () {
+            setSideTab(b.getAttribute("data-side"));
+          });
+        });
+        // cycle 82: Copy deck in the strip (phones, at 100); a blocked clipboard shows the list on the Picks tab
+        $("doneCopyBtn").addEventListener("click", function () {
+          copyWholeDeck();
+          setTimeout(function () {
+            if (!$("copyDeckBox").hidden) {
+              if (isNarrow()) setTab("picks", true);
+              $("totalSec").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+            } else if ($("copyDeckMsg").textContent) {
+              status($("copyDeckMsg").textContent);
+              var b = $("doneCopyBtn");
+              var label = b.lastChild;
+              if (/^Copied/.test($("copyDeckMsg").textContent) && label && label.nodeType === 3) {
+                label.nodeValue = "Copied";
+                b.classList.add("copied");
+                setTimeout(function () {
+                  label.nodeValue = "Copy Deck";
+                  b.classList.remove("copied");
+                }, 1800);
+              }
+            }
+          }, 400);
         });
         Array.prototype.forEach.call(document.querySelectorAll("#tabBar [data-tab]"), function (b) {
           b.addEventListener("click", function () {
@@ -10276,56 +11998,33 @@
         $("pileSheet").addEventListener("close", function () {
           if ($("pileBtn").offsetParent !== null) $("pileBtn").focus({ preventScroll: true });
         });
-        // On a phone the deck line (with Sort), the second commander and Update or switch deck move into
-        // the menu, and the Add cards / Cut cards switch into the pile sheet; on wide screens they go back.
+        // Cycle 82: phones and 900-1199 px: the job tiles over the card end in More (the pile sheet, which also holds Add
+        // cards / Cut cards); Sort and Filters sit in the deck bar. 1200 px and up: Sort and Filters head the pile list,
+        // then By job (the tiles and a chip per other job), By type, and the mode switch.
         var narrowMQ = window.matchMedia ? window.matchMedia("(max-width: 899px)") : null;
         var midMQ = window.matchMedia ? window.matchMedia("(min-width: 900px) and (max-width: 1199px)") : null; // cycle 67
         function placeControls() {
           var narrow = !!(narrowMQ && narrowMQ.matches);
           var bar = document.querySelector("#app .deckbar");
-          var line = document.querySelector(".deckline");
+          var piles = $("piles");
           var mode = document.querySelector(".modeswitch");
-          if (narrow) {
-            $("menuDeck").appendChild(line);
-            $("menuDeck").appendChild($("partnerLabel"));
-            $("menuDeck").appendChild($("partnerSelect"));
-            $("menuDeck").appendChild($("changeDeckBtn"));
+          if (pileRow()) {
+            bar.insertBefore($("pileTools"), $("deckBtn").nextSibling);
+            piles.parentNode.insertBefore($("roleRow"), piles);
+            $("roleRow").appendChild($("pileBtn"));
             $("sheetMode").appendChild(mode);
-            $("partnerLabel").textContent = "Second commander";
-            // cycle 60: Sort and a labeled Deck button join the commander pill; More (the pile sheet) ends the pile row
-            bar.appendChild(document.querySelector(".sortbox"));
-            bar.appendChild($("menuBtn"));
-            bar.appendChild($("appMenu"));
-            $("appMenu").appendChild($("artCredit"));
-            $("piles").appendChild($("pileBtn"));
-            $("menuBtn").removeAttribute("aria-label");
-            $("appMenu").setAttribute("aria-label", "Deck");
           } else {
             closeSheet();
-            bar.appendChild($("pileBtn")); // cycle 60: back first, since Update or switch deck goes before it
-            bar.insertBefore($("partnerLabel"), $("deckPips"));
-            bar.insertBefore($("partnerSelect"), $("deckPips"));
-            bar.insertBefore($("changeDeckBtn"), $("pileBtn"));
-            bar.parentNode.insertBefore(line, $("notices"));
-            $("piles").appendChild(mode);
-            $("partnerLabel").textContent = "with";
-            line.appendChild(document.querySelector(".sortbox")); // cycle 60: back where they were
-            var head = document.querySelector("header");
-            head.appendChild($("artCredit"));
-            head.appendChild($("menuBtn"));
-            head.appendChild($("appMenu"));
-            $("menuBtn").setAttribute("aria-label", "Menu");
-            $("appMenu").setAttribute("aria-label", "Menu");
-            if (midMQ && midMQ.matches) {
-              // cycle 67: 900-1199 px: chips + More as on a phone; Add / Cut cards in the pile sheet
-              $("piles").appendChild($("pileBtn"));
-              $("sheetMode").appendChild(mode);
-            }
+            piles.insertBefore($("pileTools"), piles.firstChild);
+            piles.insertBefore($("roleRow"), $("byTypeHead"));
+            bar.appendChild($("pileBtn")); // not shown on wide screens
+            piles.appendChild(mode);
           }
           // cycle 67: the deck strip under the buttons on a phone, at the head of the side column on wide screens
+          // (cycle 83, Nick's round 5: over the Picks / Your Deck tabs, so the meters show with either)
           var strip = $("deckStrip");
           if (narrow) $("deckPop").parentNode.insertBefore(strip, $("deckPop"));
-          else document.querySelector("#app .side").insertBefore(strip, document.querySelector("#app .side").firstChild);
+          else $("sideTabs").parentNode.insertBefore(strip, $("sideTabs"));
         }
         placeControls();
         [narrowMQ, midMQ].forEach(function (mq) {
@@ -10338,15 +12037,15 @@
           whyRoom();
           if (S.swap && S.swap.more && isNarrow() !== $("swapSheet").open) renderSwap();
         });
-        // the menu button shows only with a deck open
+        // cycle 58: the tabs and the sheets belong to the swipe screen
         function syncInApp() {
           var on = !$("app").hidden;
           document.body.classList.toggle("inapp", on);
-          $("menuBtn").hidden = !on;
           if (on) setTab("swipe", true); // cycle 58: a deck opens on the Swipe tab
           if (!on) {
-            closeMenu();
             closeSheet();
+            closeDialog($("deckSheet"));
+            closeDialog($("filterSheet"));
           }
         }
         if (window.MutationObserver)
@@ -10358,7 +12057,7 @@
         // list doesn't open, and fetch, every pile on the way; then move
         // focus off too.
         var PILE_KEY_WAIT = 700; // ms after the last arrow key
-        ["roleSelect", "themeSelect"].forEach(function (id) {
+        ["themeSelect"].forEach(function (id) { // cycle 82: the jobs are tiles and chips
           var byPointer = false;
           var timer = null;
           var sel = $(id);
@@ -10425,10 +12124,7 @@
             else if (msg) status(msg);
           }, 400);
         });
-        // cycle 14: the Skipped list and the card view
-        $("skipSec").addEventListener("toggle", function () {
-          if (S.state) renderLists();
-        });
+        // cycle 14: the card view (cycle 82: Skipped is on the list switcher)
         $("cardViewClose").addEventListener("click", function () {
           $("cardView").close();
         });
@@ -10439,7 +12135,7 @@
         document.addEventListener("keydown", function (e) {
           if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
           if ($("cardView").open) return; // cycle 14: the big card is showing
-          if (menuOpen() || $("pileSheet").open || $("swapSheet").open) return; // cycle 57: the menu or the pile sheet is open (cycle 71: or the swap sheet)
+          if ($("deckSheet").open || $("filterSheet").open || $("pileSheet").open || $("swapSheet").open) return; // cycle 57: a sheet is open (cycle 71: the swap sheet; cycle 82: Your decks, Filters)
           if (isNarrow() && curTab !== "swipe") return; // cycle 58: no card on the Picks and Deck tabs
           var t = e.target;
           if (
@@ -10453,7 +12149,7 @@
           if (map[e.key]) {
             e.preventDefault();
             decide(map[e.key]);
-          } else if ((e.key === "z" || e.key === "Z") && (!S.planAsk || S.mode === "cut")) {
+          } else if ((e.key === "z" || e.key === "Z") && (!(S.planAsk && planFull()) || S.mode === "cut")) { // cycle 83: only the whole check (in the card's place) holds Z back
             e.preventDefault();
             undo(); // (not behind the plan check, where the card can't be seen)
           }
