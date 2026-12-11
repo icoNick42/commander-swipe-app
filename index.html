@@ -10400,7 +10400,7 @@
               j = j.trim();
               if (!j) return;
               if (tags.length) tags.push(el("span", { class: "vh", text: " \u00b7 " })); // heard as a list
-              tags.push(el("span", { class: "tag", text: j.charAt(0).toUpperCase() + j.slice(1) }));
+              tags.push(el("span", { class: "tag", text: CS.titleCase(j) })); // cycle 85 (Nick's round 5 arrow at this row): title case like the badge
             });
           var d = el("details", { class: "why" }, [
             el("summary", { title: f.reasons.join("\n") }, [
