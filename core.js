@@ -4546,6 +4546,73 @@
    * Returns {word, advice}: "fewer than most" with "consider 1-2 more", "more than most" with "fine, unless
    * you need room", or "about right".
    */
+  /**
+   * Cycle 81 (Nick: the Deck tab is "pretty hard to follow"): the card type a deck list files a card under, the
+   * way Moxfield and Archidekt group a list. A land is a land whatever else it is; then creature, planeswalker,
+   * battle, artifact, enchantment, instant, sorcery. `typeLine`: the front face's type line.
+   */
+  CS.CARD_GROUPS = ["Creatures", "Planeswalkers", "Battles", "Artifacts", "Enchantments", "Instants", "Sorceries", "Lands", "Other"];
+  CS.cardGroup = function (typeLine) {
+    var t = String(typeLine || "").split("//")[0].toLowerCase();
+    var dash = t.search(/\s[^\sa-z]+\s/); // the dash before the subtypes, whatever dash it is
+    if (dash !== -1) t = t.slice(0, dash);
+    var has = function (w) {
+      return new RegExp("\\b" + w + "\\b").test(t);
+    };
+    if (has("land")) return "Lands";
+    if (has("creature")) return "Creatures";
+    if (has("planeswalker")) return "Planeswalkers";
+    if (has("battle")) return "Battles";
+    if (has("artifact")) return "Artifacts";
+    if (has("enchantment")) return "Enchantments";
+    if (has("instant")) return "Instants";
+    if (has("sorcery")) return "Sorceries";
+    return "Other";
+  };
+
+  /**
+   * Cycle 81: a deck list in type groups, in CS.CARD_GROUPS' order, empty groups left out. `rows`: [{name, qty,
+   * typeLine}] (anything else on a row is kept). Returns [{group, count, rows}], rows by name; count adds up qty.
+   */
+  CS.groupDeckRows = function (rows) {
+    var by = {};
+    (rows || []).forEach(function (r) {
+      var g = CS.cardGroup(r.typeLine);
+      (by[g] = by[g] || []).push(r);
+    });
+    return CS.CARD_GROUPS.filter(function (g) {
+      return by[g];
+    }).map(function (g) {
+      var list = by[g].slice().sort(function (a, b) {
+        var x = String(a.name).toLowerCase(), y = String(b.name).toLowerCase();
+        return x < y ? -1 : x > y ? 1 : 0;
+      });
+      return {
+        group: g,
+        count: list.reduce(function (n, r) {
+          return n + (r.qty || 1);
+        }, 0),
+        rows: list,
+      };
+    });
+  };
+
+  /**
+   * Cycle 81: where the deck stands against 100, as a short tag: {state: "done" | "over" | "under", text}.
+   */
+  CS.deckCountTag = function (total) {
+    var n = Number(total) || 0;
+    if (n === 100) return { state: "done", text: "full deck" };
+    if (n > 100) return { state: "over", text: n - 100 + " over" + CS.DOT + "cut " + (n - 100) };
+    return { state: "under", text: 100 - n + " to go" };
+  };
+
+  /** Cycle 81: a role's count against its usual count in one word, for the Deck tab's meters. */
+  CS.roleTag = function (have, target) {
+    var w = CS.roleWord(have, target);
+    return w === "light" ? "short" : w === "heavy" ? "plenty" : "about right";
+  };
+
   CS.roleAdvice = function (have, target) {
     var w = CS.roleWord(have, target);
     if (w === "light") return { word: "fewer than most", advice: "consider " + (target - have >= 3 ? "2-3" : "1-2") + " more" };
@@ -4563,11 +4630,13 @@
     // there is one, is the longer reason the page shows behind a tap. Returns [{text, why}].
     var b = CS.DECK_FIT_BENCH;
     var where = score > b.high ? "above most popular decks" : score >= b.low ? "about the same as most popular decks" : "below most popular decks";
+    // cycle 81: each line says what it is (`key`), so the Deck tab can show the roles and combos its own way
     var lines = [{
+      key: "score",
       text: "Deck score " + score + "/100 \u00b7 " + where,
       why: "Tie-in and card strength" + CS.DOT + "well-liked decks: " + b.low + "-" + b.high,
     }];
-    if (plan) lines.push({ text: plan, why: null });
+    if (plan) lines.push({ key: "plan", text: plan, why: null });
     var more = [], fewer = [], typical = [];
     CS.SYN_ROLES.forEach(function (r) {
       var have = (roleCount || {})[r.key] || 0;
@@ -4582,12 +4651,12 @@
     if (fewer.length) roles.push("Short on: " + fewer.join(", "));
     if (more.length) roles.push("Plenty of: " + more.join(", "));
     lines.push(roles.length
-      ? { text: roles.join(CS.DOT), why: (targets ? "This commander's decks: ~" : "Most decks: ~") + typical.join(", ~") }
-      : { text: "Roles: all typical", why: "Ramp, card draw, removal, board wipes, tutors, protection" });
+      ? { key: "roles", text: roles.join(CS.DOT), why: (targets ? "This commander's decks: ~" : "Most decks: ~") + typical.join(", ~") }
+      : { key: "roles", text: "Roles: all typical", why: "Ramp, card draw, removal, board wipes, tutors, protection" });
     var tail = [];
     if (combos) tail.push("Combos: " + combos.inDeck + " in the deck, " + combos.oneAway + " cards would finish one");
     if (typeof cuts === "number") tail.push(cuts ? cuts + (cuts === 1 ? " cut idea" : " cut ideas") : "no clear cuts");
-    if (tail.length) lines.push({ text: tail.join(" \u00b7 "), why: null });
+    if (tail.length) lines.push({ key: "tail", text: tail.join(" \u00b7 "), why: null });
     return lines;
   };
 

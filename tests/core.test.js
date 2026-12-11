@@ -3151,8 +3151,8 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   assert.equal(sum.length, 4);
   assert.equal(sum[0].text, "Deck score 62/100 \u00b7 above most popular decks");
   assert.equal(sum[0].why, "Tie-in and card strength \u00b7 well-liked decks: 45-52");
-  assert.deepEqual(sum[1], { text: "Plan: going wide", why: null });
-  assert.deepEqual(sum[2], { text: "Short on: board wipes 1 \u00b7 Plenty of: card draw 14", why: "Most decks: ~10 card draw, ~3 board wipes" });
+  assert.deepEqual(sum[1], { key: "plan", text: "Plan: going wide", why: null }); // cycle 81: each line has a key
+  assert.deepEqual(sum[2], { key: "roles", text: "Short on: board wipes 1 \u00b7 Plenty of: card draw 14", why: "Most decks: ~10 card draw, ~3 board wipes" });
   assert.equal(sum[3].text, "Combos: 0 in the deck, 45 cards would finish one \u00b7 1 cut idea");
   assert.equal(CS.deckSummary(48, {}, "", null, 0)[0].text, "Deck score 48/100 \u00b7 about the same as most popular decks");
   assert.equal(CS.deckSummary(40, {}, "", null, 0)[0].text, "Deck score 40/100 \u00b7 below most popular decks");
@@ -5523,4 +5523,67 @@ test("cycle 73: a card that works while it is in the graveyard wants the graveya
   assert.ok(land("{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.").any, "Evolving Wilds, as before");
   const voidLand = land("When this land enters, scry 1.\n{T}: Add {C}.");
   assert.ok(!voidLand.any && !voidLand.utility, "Zhalfirin Void is still a plain colorless land (0.1% of Zimone decks run it)");
+});
+
+// ===== cycle 81: the Deck tab, easier to follow =====
+test("cycle 81: a card files under one type group, the way a deck list reads", () => {
+  const dash = String.fromCharCode(0x2014);
+  assert.equal(CS.cardGroup("Artifact Creature " + dash + " Golem"), "Creatures");
+  assert.equal(CS.cardGroup("Land Creature " + dash + " Forest Dryad"), "Lands", "a land is a land whatever else it is");
+  assert.equal(CS.cardGroup("Artifact Land"), "Lands");
+  assert.equal(CS.cardGroup("Legendary Enchantment " + dash + " Background"), "Enchantments");
+  assert.equal(CS.cardGroup("Enchantment Creature " + dash + " God"), "Creatures");
+  assert.equal(CS.cardGroup("Legendary Planeswalker " + dash + " Liliana"), "Planeswalkers");
+  assert.equal(CS.cardGroup("Battle " + dash + " Siege"), "Battles");
+  assert.equal(CS.cardGroup("Kindred Sorcery " + dash + " Goblin"), "Sorceries");
+  assert.equal(CS.cardGroup("Instant // Sorcery"), "Instants", "the front face decides");
+  assert.equal(CS.cardGroup("Legendary Creature - Human Soldier"), "Creatures", "a plain hyphen works too");
+  assert.equal(CS.cardGroup("Artifact " + dash + " Equipment Creature"), "Artifacts", "subtypes don't count");
+  assert.equal(CS.cardGroup(""), "Other");
+  assert.equal(CS.cardGroup(null), "Other");
+  CS.CARD_GROUPS.forEach((g) => assert.ok(/^[A-Z][a-z]+$/.test(g), g));
+});
+
+test("cycle 81: a deck list in type groups: the usual order, names A to Z, counts add up copies", () => {
+  const rows = [
+    { name: "Swamp", qty: 2, typeLine: "Basic Land" },
+    { name: "Viscera Seer", qty: 1, typeLine: "Creature" },
+    { name: "Sol Ring", qty: 1, typeLine: "Artifact" },
+    { name: "blood Artist", qty: 1, typeLine: "Creature", pick: "x1" },
+    { name: "Command Tower", qty: 1, typeLine: "Land" },
+    { name: "Not loaded yet", qty: 1, typeLine: "" },
+  ];
+  const g = CS.groupDeckRows(rows);
+  assert.deepEqual(g.map((x) => x.group + " " + x.count), ["Creatures 2", "Artifacts 1", "Lands 3", "Other 1"]);
+  assert.deepEqual(g[0].rows.map((r) => r.name), ["blood Artist", "Viscera Seer"]);
+  assert.equal(g[0].rows[0].pick, "x1", "a row keeps what it came with");
+  assert.equal(rows[0].name, "Swamp", "the input isn't reordered");
+  assert.deepEqual(CS.groupDeckRows([]), []);
+  assert.deepEqual(CS.groupDeckRows(null), []);
+  // the fixture deck: every card lands in a real group, and the counts add up to the list
+  const groups = CS.groupDeckRows(deckSlims.map((s) => ({ name: s.name, qty: 1, typeLine: s.frontType || s.typeLine })));
+  assert.ok(!groups.some((x) => x.group === "Other"), "no fixture card is left in Other");
+  assert.equal(groups.reduce((n, x) => n + x.count, 0), deckSlims.length);
+  assert.ok(groups.find((x) => x.group === "Lands").count >= 25);
+});
+
+test("cycle 81: the count against 100 and a role's count, as short tags", () => {
+  assert.deepEqual(CS.deckCountTag(100), { state: "done", text: "full deck" });
+  assert.deepEqual(CS.deckCountTag(103), { state: "over", text: "3 over" + CS.DOT + "cut 3" });
+  assert.deepEqual(CS.deckCountTag(97), { state: "under", text: "3 to go" });
+  assert.equal(CS.deckCountTag(undefined).state, "under");
+  assert.equal(CS.roleTag(3, 8), "short");
+  assert.equal(CS.roleTag(8, 8), "about right");
+  assert.equal(CS.roleTag(14, 8), "plenty");
+  // the tag and the advice never disagree
+  for (let have = 0; have <= 20; have++) {
+    const a = CS.roleAdvice(have, 8).word;
+    assert.equal(CS.roleTag(have, 8), a === "fewer than most" ? "short" : a === "more than most" ? "plenty" : "about right");
+  }
+});
+
+test("cycle 81: each deck summary line says what it is", () => {
+  const sum = CS.deckSummary(62, { ramp: 10, draw: 14, removal: 3, wipes: 1, tutors: 2, protection: 3 }, "Plan: going wide", { inDeck: 0, oneAway: 45 }, 1);
+  assert.deepEqual(sum.map((x) => x.key), ["score", "plan", "roles", "tail"]);
+  assert.deepEqual(CS.deckSummary(48, {}, "", null, 0).map((x) => x.key), ["score", "roles", "tail"]);
 });

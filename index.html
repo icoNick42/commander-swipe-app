@@ -670,6 +670,247 @@
         cursor: pointer;
         font-weight: 600;
       }
+      /* ===== cycle 81: the Deck tab, easier to follow (Nick: "pretty hard to follow") ===== */
+      /* where the deck stands: phones only (wide screens have the deck bar and Deck total) */
+      .dkhead {
+        display: none;
+      }
+      .dkrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .dkrow + .dkrow {
+        margin-top: 8px;
+      }
+      .dkname {
+        margin: 0;
+        min-width: 0;
+        font-size: 1.25rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .dkcount {
+        flex: none;
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .dkcount .of {
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .dkcount.over,
+      .dktag.over {
+        color: var(--maybe);
+      }
+      .dkcount.done,
+      .dktag.done {
+        color: var(--add);
+      }
+      .dktag {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      #deckHeadMsg:empty {
+        display: none;
+      }
+      #deckHeadMsg {
+        margin-top: 8px;
+      }
+      #deckHeadBox {
+        width: 100%;
+        min-height: 120px;
+        margin-top: 8px;
+      }
+      /* the score as a bar; the lighter band is where well-liked decks sit */
+      .scorebar {
+        position: relative;
+        height: 6px;
+        margin: 4px 0 12px;
+        border-radius: 3px;
+        background: var(--line-soft);
+        overflow: hidden;
+      }
+      .scorebar i {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+        background: var(--muted);
+      }
+      .scorebar b {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid var(--text);
+        border-right: 1px solid var(--text);
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .deck-summary p.sum-score {
+        margin-bottom: 0;
+        font-size: 0.95rem;
+        color: var(--text);
+      }
+      .deck-summary p.sum-plan {
+        font-size: 0.9rem;
+        color: var(--text);
+      }
+      /* the roles as meters: name, count against the usual, a word, a bar; a tap opens what to do */
+      .sechead {
+        margin: 16px 0 2px;
+        font-size: 1rem;
+      }
+      .sec-roles {
+        margin-bottom: 12px;
+      }
+      .sec-roles details.tip {
+        margin-bottom: 0;
+      }
+      .dkroles li {
+        margin: 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .dkroles details.fold > summary {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        align-items: baseline;
+        column-gap: 8px;
+        row-gap: 4px;
+        padding: 8px 0;
+        font-size: 0.9rem;
+        color: var(--text);
+      }
+      .dkroles details.fold > summary::before {
+        content: "\25B8";
+      }
+      .dkroles details.fold[open] > summary::before {
+        content: "\25BE";
+      }
+      .dkroles .lbl {
+        font-weight: 600;
+      }
+      .dkroles .num {
+        text-align: right;
+      }
+      .dkroles .tag {
+        min-width: 5.6em;
+        text-align: right;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .dkroles li.short .tag {
+        color: var(--maybe);
+        font-weight: 700;
+      }
+      .dkroles .bar {
+        grid-column: 1 / -1;
+      }
+      .dkroles .bar i {
+        background: var(--add);
+      }
+      .dkroles li.short .bar i {
+        background: var(--maybe);
+      }
+      .dkroles details.fold > .because {
+        margin: 0 0 8px 1.3em;
+      }
+      .dkroles .rolego {
+        display: block;
+        margin-top: 4px;
+        min-height: 32px;
+      }
+      /* each part's header: its name, and a few words of what's inside while it's closed */
+      .deckfit details.sec > summary {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-height: 32px;
+        padding: 4px 0;
+        list-style: none;
+      }
+      .deckfit details.sec > summary::-webkit-details-marker {
+        display: none;
+      }
+      .deckfit details.sec > summary::before {
+        content: "\25B8";
+        flex: none;
+        color: var(--muted);
+      }
+      .deckfit details.sec[open] > summary::before {
+        content: "\25BE";
+      }
+      .deckfit .sectitle {
+        flex: none;
+      }
+      .deckfit .secprev {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: right;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 400;
+      }
+      .deckfit details.sec[open] > summary .secprev {
+        visibility: hidden;
+      }
+      .deckfit details.sec.allcards {
+        margin-top: 0;
+      }
+      /* the lines in a part open on their own marker: no bullet as well */
+      .deckfit details.sec > ul:not(.list):not(.combos) {
+        list-style: none;
+        padding-left: 4px;
+      }
+      .deckfit details.sec > ul:not(.list):not(.combos) > li {
+        margin: 4px 0;
+      }
+      /* All cards in card-type groups */
+      .allcards h3.grp {
+        margin: 12px 0 0;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .allcards #allCardsList .list {
+        max-height: none;
+        overflow: visible;
+        margin-top: 2px;
+      }
+      .allcards #allCardsList {
+        max-height: 360px;
+        overflow: auto;
+      }
+      @media (max-width: 899px) {
+        .allcards #allCardsList {
+          max-height: none;
+          overflow: visible;
+        }
+        body.inapp.tab-deck .dkhead:not([hidden]) {
+          display: block;
+          padding: 4px 0 12px;
+          margin-bottom: 12px;
+          border-bottom: 1px solid var(--line-soft);
+        }
+        /* the Deck tab is the panel: no header to fold it away behind */
+        body.inapp.tab-deck #deckFit > summary {
+          display: none;
+        }
+        .deckfit details.sec > summary {
+          min-height: 44px;
+          font-size: 1rem;
+        }
+        .allcards #allCardsList .list li {
+          padding: 6px 0;
+        }
+      }
       /* cycle 34: the plan check before the first pick, in the card's place */
       .planask {
         text-align: left;
@@ -3185,6 +3426,19 @@
             </details>
             <details class="deckfit" id="deckFit">
               <summary id="deckFitHead">Your deck</summary>
+              <!-- cycle 81: where the deck stands, on the phone's Deck tab -->
+              <div class="dkhead" id="deckHead" hidden>
+                <div class="dkrow">
+                  <h2 class="dkname" id="deckHeadName"></h2>
+                  <span class="dkcount" id="deckHeadCount"></span>
+                </div>
+                <div class="dkrow">
+                  <span class="dktag" id="deckHeadTag"></span>
+                  <button type="button" id="deckHeadCopy">Copy whole deck</button>
+                </div>
+                <div id="deckHeadMsg" class="muted small" role="status" aria-live="polite"></div>
+                <textarea id="deckHeadBox" readonly hidden aria-label="Whole deck to paste into Moxfield's Bulk Edit"></textarea>
+              </div>
               <div id="deckFitBody"></div>
             </details>
             <details class="filters" id="filters">
@@ -3259,7 +3513,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=76"></script>
+    <script src="core.js?v=81"></script>
     <script>
       (function () {
         "use strict";
@@ -8865,9 +9119,49 @@
           return el("details", { class: "tip" }, [el("summary", { text: label || "What's this?" }), el("div", { text: text })]);
         }
 
-        /** The Your deck panel: the deck's own Fit, its plan, weakest links and roles. */
+        /**
+         * Cycle 81 (Nick: the Deck tab is "pretty hard to follow"): where the deck stands, at the top of the phone's
+         * Deck tab: the commander, the count against 100 and Copy whole deck. (Wide screens have these in the deck bar
+         * and under Deck total, so the head is a phone thing; the styles hide it elsewhere.)
+         */
+        function renderDeckHead() {
+          var box = $("deckHead");
+          if (!S.state || !S.parsed || !S.commander) {
+            box.hidden = true;
+            return;
+          }
+          box.hidden = false;
+          var t = deckTotals();
+          var tag = CS.deckCountTag(t.total);
+          $("deckHeadName").textContent = S.commander.partner ? CS.teamName(teamNames()) : S.commander.name;
+          var c = $("deckHeadCount");
+          c.textContent = "";
+          c.className = "dkcount " + tag.state;
+          c.appendChild(document.createTextNode(String(t.total)));
+          c.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
+          c.appendChild(el("span", { class: "vh", text: " cards of 100" }));
+          var tg = $("deckHeadTag");
+          tg.textContent = tag.text;
+          tg.className = "dktag " + tag.state;
+          $("deckHeadCopy").classList.toggle("primary", tag.state === "done");
+        }
+
+        /** Cycle 81: a Deck tab part behind its header, with a few words of what's inside while it's closed. */
+        function deckSection(body, key, title, preview) {
+          var box = el("details", { class: "sec sec-" + key });
+          box.open = !!S.secOpen[key];
+          box.addEventListener("toggle", function () {
+            S.secOpen[key] = box.open;
+          });
+          box.appendChild(el("summary", null, [el("span", { class: "sectitle", text: title }), preview ? el("span", { class: "secprev", text: preview }) : null]));
+          body.appendChild(box);
+          return box;
+        }
+
+        /** The Your deck panel: where the deck stands, its roles as meters, then cut ideas, the plan, themes, combos and the cards. */
         function renderDeckFit() {
           liveSync(); // cycle 61
+          renderDeckHead(); // cycle 81
           var d = S.deckFit;
           var body = $("deckFitBody");
           body.textContent = "";
@@ -8886,28 +9180,115 @@
           var shortName = function (n) {
             return n.split(",")[0];
           };
-          var examples = function (names) {
-            return names && names.length ? " (like " + names.map(shortName).join(" and ") + ")" : "";
-          };
           var comboN = S.combos && S.combos.deck ? S.combos.deck.inDeck.length : 0;
           var planItems = d.game ? CS.gamePlanItems(d.game, comboN) : []; // cycle 37: short heads, the full lines behind a tap
           var ideas = cutIdeas();
-          // cycle 33 (UI review: about 600 words to read): the deck in 3-4 lines first; each part opens on its own
-          body.appendChild(
+          // cycle 33 (UI review: about 600 words to read): the deck in a few lines first; each part opens on its own.
+          // cycle 81: the score gets a bar; the roles line and the combos-and-cuts line step aside for the meters and
+          // the part headers right below, which say the same thing where it can be acted on
+          var sumBox = el("div", { class: "deck-summary", id: "deckFitSummary" }); // (deckSummary is the deck line's id)
+          var planP = null;
+          CS.deckSummary(
+            fitNow,
+            rc,
+            planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
+            S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
+            Math.min(ideas.length, 6),
+            S.profile && S.profile.roleTargets, // cycle 44
+          ).forEach(function (t) {
+            if (t.key === "roles" || t.key === "tail") return;
+            var p = el("p", { class: t.key ? "sum-" + t.key : null }, [fold(t.text, t.why)]);
+            sumBox.appendChild(p);
+            if (t.key === "plan") planP = p;
+            if (t.key === "score") {
+              var b = CS.DECK_FIT_BENCH;
+              var fill = el("i");
+              fill.style.width = Math.max(0, Math.min(100, fitNow)) + "%";
+              var band = el("b");
+              band.style.left = b.low + "%";
+              band.style.width = b.high - b.low + "%";
+              sumBox.appendChild(el("div", { class: "scorebar", "aria-hidden": "true", title: "Well-liked decks: " + b.low + "-" + b.high }, [fill, band]));
+            }
+          });
+          body.appendChild(sumBox);
+          // cycle 34: the plan check again (at the end of the plan line)
+          if (planP && !S.planLocked) {
+            planP.appendChild(document.createTextNode(" "));
+            planP.appendChild(
+              el("button", {
+                type: "button",
+                class: "linkbtn",
+                id: "planChangeBtn",
+                text: S.planAnswer && !S.planAnswer.skipped ? "Change the plan you picked" : "Check the plan",
+                onclick: openPlanAsk,
+              }),
+            );
+          }
+          // cycle 81: the roles as meters, always in view (they were a line of numbers up top and a closed list below)
+          var ro = el("div", { class: "sec-roles" });
+          ro.appendChild(el("h3", { class: "sechead", text: "Roles" }));
+          ro.appendChild(tip("Jobs every deck needs, whatever its plan. The typical counts are a common rule of thumb, not a law, and one card can do two jobs. Tap a role for what to do about it."));
+          var usual = S.profile && S.profile.roleTargets ? "This commander's decks: ~" : "Most decks: ~";
+          ro.appendChild(
             el(
-              "div",
-              { class: "deck-summary", id: "deckFitSummary" }, // (deckSummary is the deck line's id)
-              CS.deckSummary(
-                fitNow,
-                rc,
-                planItems[0] && planItems[0].key === "plan" ? planItems[0].head : "",
-                S.combos && S.combos.deck ? { inDeck: S.combos.deck.inDeck.length, oneAway: S.combos.deck.oneAway.length } : null,
-                Math.min(ideas.length, 6),
-                S.profile && S.profile.roleTargets, // cycle 44
-              ).map(function (t) {
-                return el("p", null, [fold(t.text, t.why)]);
+              "ul",
+              { class: "bmeter dkroles", id: "deckRoles" },
+              CS.SYN_ROLES.map(function (r) {
+                var have = rc[r.key] || 0;
+                var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
+                var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
+                var tag = CS.roleTag(have, tgt);
+                var bar = el("i");
+                bar.style.width = (tgt > 0 ? Math.min(100, Math.round((have / tgt) * 100)) : 100) + "%";
+                var pile = pileByKey("role:" + r.key);
+                return el("li", { class: tag === "short" ? "short" : tag === "plenty" ? "plenty" : "" }, [
+                  el("details", { class: "fold" }, [
+                    el("summary", null, [
+                      el("span", { class: "lbl", text: r.label }),
+                      el("span", { class: "num", text: have + " of about " + tgt }),
+                      el("span", { class: "tag", text: tag }),
+                      el("span", { class: "bar", "aria-hidden": "true" }, [bar]),
+                    ]),
+                    el("div", { class: "because" }, [
+                      usual + tgt + (a.advice ? CS.DOT + a.advice : ""),
+                      pile
+                        ? el("button", {
+                            type: "button",
+                            class: "linkbtn rolego",
+                            text: "Swipe " + r.label.toLowerCase() + " cards",
+                            onclick: function () {
+                              openPile("role:" + r.key);
+                              if (isNarrow()) setTab("swipe");
+                            },
+                          })
+                        : null,
+                    ]),
+                  ]),
+                ]);
               }),
             ),
+          );
+          if (d.staples.length)
+            ro.appendChild(
+              el("div", { class: "small" }, [
+                fold(
+                  // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
+                  d.staples.length + " basic-job cards" + CS.DOT + "left out of the deck score",
+                  CS.listWords(d.staples.map(shortName)) + CS.DOT + "not marked down for skipping the plan",
+                ),
+              ]),
+            );
+          body.appendChild(ro);
+          if (!S.secOpen) S.secOpen = { cuts: true }; // remembered for this visit only (not saved): cut ideas start open
+          var shownIdeas = ideas.slice(0, 6);
+          renderCutIdeas(
+            deckSection(
+              body,
+              "cuts",
+              "Cut ideas (" + shownIdeas.length + ")",
+              shownIdeas.length ? CS.listWords(shownIdeas.slice(0, 2).map(function (x) { return shortName(x.name); })) + (shownIdeas.length > 2 ? " +" + (shownIdeas.length - 2) : "") : "no clear cuts",
+            ),
+            ideas,
           );
           // cycle 55 (stage 1): Answers, Protection and Recursion, opening to the cards behind them (a Game plan line)
           var ixd = interactionNow(slimsNow()); // cycle 61: as it stands
@@ -8933,39 +9314,18 @@
               ])
             );
           }
-          // cycle 34: the plan check again
-          // (at the end of the plan line, so the summary stays 3-4 lines)
-          var sumPs = $("deckFitSummary").querySelectorAll("p");
-          var planP = Array.prototype.filter.call(sumPs, function (x) {
-            return /^(Your plan|Plan): /.test(x.textContent);
-          })[0] || sumPs[0];
-          if (planP && !S.planLocked) {
-            planP.appendChild(document.createTextNode(" "));
-            planP.appendChild(
-              el("button", {
-                type: "button",
-                class: "linkbtn",
-                id: "planChangeBtn",
-                text: S.planAnswer && !S.planAnswer.skipped ? "Change the plan you picked" : "Check the plan",
-                onclick: openPlanAsk,
-              }),
-            );
-          }
-          if (!S.secOpen) S.secOpen = { cuts: true }; // remembered for this visit only (not saved): cut ideas start open
-          var section = function (key, title) {
-            var box = el("details", { class: "sec sec-" + key });
-            box.open = !!S.secOpen[key];
-            box.addEventListener("toggle", function () {
-              S.secOpen[key] = box.open;
-            });
-            box.appendChild(el("summary", { text: title }));
-            body.appendChild(box);
-            return box;
-          };
           // cycle 18 (a friend of Nick's: "unable to grasp the concept of a gameplan"): what each card is for,
           // before the themes: the engine, its protection, the tutors, the mana and the ways to win
           if (d.game) {
-            var gp = section("plan", "Game plan");
+            var winsItem = planItems.filter(function (x) {
+              return x.key === "wins";
+            })[0];
+            var gp = deckSection(
+              body,
+              "plan",
+              "Game plan",
+              "engine " + d.game.engineCount + (winsItem ? CS.DOT + winsItem.head.replace(/^Wins with: /, "wins with ") : ""),
+            );
             gp.appendChild(tip("How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Tap a line for the cards behind it."));
             gp.appendChild(
               el(
@@ -9004,7 +9364,14 @@
             }
           }
           if (d.plan.length) {
-            var th = section("themes", "Themes");
+            var th = deckSection(
+              body,
+              "themes",
+              "Themes",
+              d.plan.slice(0, 4).map(function (x) {
+                return x.noun;
+              }).join(CS.DOT),
+            );
             th.appendChild(tip("What your cards do together. Some cards make each thing happen; others reward it. A deck whose cards feed each other scores higher."));
             th.appendChild(
               el(
@@ -9028,37 +9395,15 @@
               ),
             );
           }
-          renderCutIdeas(section("cuts", "Cut ideas (" + Math.min(ideas.length, 6) + ")"), ideas);
-          var ro = section("roles", "Roles");
-          ro.appendChild(tip("Jobs every deck needs, whatever its plan. The typical counts are a common rule of thumb, not a law, and one card can do two jobs."));
-          ro.appendChild(
-            el(
-              "ul",
-              null,
-              CS.SYN_ROLES.map(function (r) {
-                var have = rc[r.key] || 0;
-                var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
-                var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
-                return el("li", null, [
-                  fold(
-                    r.label + ": " + have + " \u00b7 " + a.word + (a.advice ? CS.DOT + a.advice : ""),
-                    (S.profile && S.profile.roleTargets ? "This commander's decks: ~" : "Most decks: ~") + tgt,
-                  ),
-                ]);
-              }),
+          var cd = S.combos && S.combos.deck;
+          renderDeckCombos(
+            deckSection(
+              body,
+              "combos",
+              "Combos",
+              cd ? cd.inDeck.length + " in the deck" + (cd.oneAway.length ? CS.DOT + cd.oneAway.length + " cards would finish one" : "") : "",
             ),
           );
-          if (d.staples.length)
-            ro.appendChild(
-              el("div", { class: "small" }, [
-                fold(
-                  // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
-                  d.staples.length + " basic-job cards" + CS.DOT + "left out of the deck score",
-                  CS.listWords(d.staples.map(shortName)) + CS.DOT + "not marked down for skipping the plan",
-                ),
-              ]),
-            );
-          renderDeckCombos(section("combos", "Combos"));
           renderAllCards(body);
         }
 
@@ -9211,7 +9556,8 @@
 
         /**
          * Every card in the deck as it stands, with a Cut button (the commander has none). Cycle 61 (UI panel Must 1):
-         * picks are in it with Remove; cut cards are listed apart with Put back.
+         * picks are in it with Remove; cut cards are listed apart with Put back. Cycle 81: in card-type groups, the
+         * way a deck list reads on Moxfield (it was one A-to-Z run of 100), with the commander first.
          */
         function renderAllCards(body) {
           var cuts = S.state ? S.state.cuts : {};
@@ -9219,36 +9565,46 @@
           var partnerKey = S.commander && S.commander.partner ? CS.nameKey(S.commander.partner.name) : null; // cycle 43
           var t = S.state && S.parsed ? deckTotals() : null;
           var names = [];
+          var cmds = [];
           Object.keys(S.exportNames).forEach(function (k) {
             var e = S.exportNames[k];
             var n = Math.min(cuts[e.name] || 0, e.qty);
-            if (e.qty - n > 0) names.push({ name: e.name, qty: e.qty - n, cut: n });
+            if (e.qty - n <= 0) return;
+            var isCmd = CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey;
+            var info = isCmd ? null : infoByName(e.name);
+            (isCmd ? cmds : names).push({ name: e.name, qty: e.qty - n, cut: n, info: info, typeLine: info ? info.frontType || info.typeLine : "" });
           });
           (t ? t.pending : []).forEach(function (id) {
             var info = S.cardInfo[id];
-            names.push({ name: info ? info.name : "(loading name...)", qty: 1, pick: id });
+            names.push({ name: info ? info.name : "(loading name...)", qty: 1, pick: id, info: info, typeLine: info ? info.frontType || info.typeLine : "" });
           });
-          names.sort(function (a, b) {
-            return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
-          });
+          var groups = CS.groupDeckRows(names);
+          var typed = !(groups.length === 1 && groups[0].group === "Other"); // card details not in yet: one plain list
           var gone = Object.keys(cuts).filter(function (n) {
             return cuts[n] > 0;
           }).sort();
-          var box = el("details", { class: "allcards" });
+          var box = el("details", { class: "sec allcards" });
           if (S.allOpen) box.setAttribute("open", "");
           box.addEventListener("toggle", function () {
             S.allOpen = box.open;
           });
+          var countOf = function (g) {
+            var x = groups.filter(function (y) {
+              return y.group === g;
+            })[0];
+            return x ? x.count : 0;
+          };
           box.appendChild(
-            el("summary", {
-              text: "All cards (" + (t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : [])) + ")",
-            }),
+            el("summary", null, [
+              el("span", { class: "sectitle", text: "All cards (" + (t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : [])) + ")" }),
+              typed ? el("span", { class: "secprev", text: countOf("Creatures") + " creatures" + CS.DOT + countOf("Lands") + " lands" }) : null,
+            ]),
           );
-          var rows = names.map(function (e) {
+          var row = function (e) {
             var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
             if (e.pick)
               return el("li", { class: "is-added" }, [
-                thumbFor(S.cardInfo[e.pick]),
+                thumbFor(e.info),
                 el("span", { text: label }),
                 el("span", { class: "price", text: "added" }),
                 el("button", {
@@ -9264,13 +9620,8 @@
                   },
                 }),
               ]);
-            if (CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey)
-              return el("li", null, [
-                el("span", { text: label }),
-                el("span", { class: "price", text: "commander" }),
-              ]);
             return el("li", null, [
-              thumbFor(infoByName(e.name)),
+              thumbFor(e.info),
               el("span", { text: label + (e.cut ? " (" + e.cut + " cut)" : "") }),
               el("button", {
                 type: "button",
@@ -9282,9 +9633,26 @@
                 },
               }),
             ]);
+          };
+          var wrap = el("div", { id: "allCardsList" });
+          if (cmds.length) {
+            wrap.appendChild(el("h3", { class: "grp", text: cmds.length > 1 ? "Commanders" : "Commander" }));
+            wrap.appendChild(
+              el(
+                "ul",
+                { class: "list" },
+                cmds.map(function (e) {
+                  return el("li", null, [el("span", { text: e.name }), el("span", { class: "price", text: "commander" })]);
+                }),
+              ),
+            );
+          }
+          groups.forEach(function (g) {
+            if (typed) wrap.appendChild(el("h3", { class: "grp", text: g.group + " (" + g.count + ")" }));
+            wrap.appendChild(el("ul", { class: "list" }, g.rows.map(row)));
           });
-          if (t && t.basics) rows.push(el("li", null, [el("span", { text: t.basics + " basic lands from Fill" })])); // cycle 47
-          box.appendChild(el("ul", { class: "list", id: "allCardsList" }, rows));
+          if (t && t.basics) wrap.appendChild(el("ul", { class: "list" }, [el("li", null, [el("span", { text: t.basics + " basic lands from Fill" })])])); // cycle 47
+          box.appendChild(wrap);
           if (gone.length) {
             box.appendChild(el("p", { class: "small allcuthead", text: "Cut (" + CS.cutCount(cuts) + ")" }));
             box.appendChild(
@@ -9856,13 +10224,16 @@
           }
         }
 
-        function copyWholeDeck() {
+        function copyWholeDeck(box, msg) {
+          // cycle 81: the Deck tab's own button reports beside itself (the Picks tab's box and line are hidden there)
+          box = box && box.nodeType ? box : $("copyDeckBox");
+          msg = msg && msg.nodeType ? msg : $("copyDeckMsg");
           var t = deckTotals();
           var missing = t.pending.filter(function (id) {
             return !S.cardInfo[id];
           });
           if (missing.length) {
-            $("copyDeckMsg").textContent =
+            msg.textContent =
               missing.length + " card names are still loading. Try again in a moment.";
             loadDecidedNames();
             return;
@@ -9877,8 +10248,8 @@
           );
           copyOut(
             text,
-            $("copyDeckBox"),
-            $("copyDeckMsg"),
+            box,
+            msg,
             "Copied the whole deck (" +
               t.total +
               " cards). In Moxfield, open Bulk Edit, select all, paste over it, and save.",
@@ -10133,6 +10504,9 @@
           focusDeckBtn(); // cycle 57
         });
         $("copyDeckBtn").addEventListener("click", copyWholeDeck);
+        $("deckHeadCopy").addEventListener("click", function () {
+          copyWholeDeck($("deckHeadBox"), $("deckHeadMsg")); // cycle 81
+        });
         // cycle 55 (stage 1, the swipe log): this deck's swipes as text, for training later (reads the save, writes nothing)
         $("copyLogBtn").addEventListener("click", function () {
           if (!S.state) return;
