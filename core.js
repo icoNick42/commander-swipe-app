@@ -4547,7 +4547,7 @@
   CS.DECK_FIT_BENCH = { n: 57, min: 32, low: 45, high: 52, max: 56 }; // cycle 18 rescore (was 31, 45, 51, 56)
 
   /**
-   * Cycle 84 (from the Deck tab review, cycle 81's helpers): the card type a deck list files a card under, the way
+   * Cycle 85 (from the Deck tab review, cycle 81's helpers): the card type a deck list files a card under, the way
    * Moxfield and Archidekt group a list. A land is a land whatever else it is; then creature, planeswalker, battle,
    * artifact, enchantment, instant, sorcery. `typeLine`: the front face's type line.
    */
@@ -4571,7 +4571,7 @@
   };
 
   /**
-   * Cycle 84: a deck list in type groups, in CS.CARD_GROUPS' order, empty groups left out. `rows`: [{name, qty,
+   * Cycle 85: a deck list in type groups, in CS.CARD_GROUPS' order, empty groups left out. `rows`: [{name, qty,
    * typeLine}] (anything else on a row is kept). Returns [{group, count, rows}], rows by name; count adds up qty.
    */
   CS.groupDeckRows = function (rows) {
@@ -4615,7 +4615,7 @@
    */
   CS.roleAdvice = function (have, target) {
     var w = CS.roleWord(have, target);
-    var gap = target - have; // cycle 84: one short says 1, not 1-2
+    var gap = target - have; // cycle 85: one short says 1, not 1-2
     if (w === "light") return { word: "fewer than most", advice: "consider " + (gap >= 3 ? "2-3" : gap > 1 ? "1-2" : "1") + " more" };
     if (w === "heavy") return { word: "more than most", advice: "fine, unless you need room" };
     return { word: "about right", advice: "" };
@@ -4992,7 +4992,7 @@
   };
 
   /**
-   * "light", "about right" or "heavy" for a role count against its rough target. Cycle 84 (the Deck tab review: the
+   * "light", "about right" or "heavy" for a role count against its rough target. Cycle 85 (the Deck tab review: the
    * strip's meter turned amber under the usual count while the Roles words said "about right" down to 75% of it):
    * light is under the usual count, the same rule the strip and Best's gap cards (CS.gapQueue) use.
    */

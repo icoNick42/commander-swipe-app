@@ -3146,7 +3146,7 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   assert.deepEqual(CS.roleAdvice(4, 10), { word: "fewer than most", advice: "consider 2-3 more" });
   assert.deepEqual(CS.roleAdvice(14, 10), { word: "more than most", advice: "fine, unless you need room" });
   assert.deepEqual(CS.roleAdvice(10, 10), { word: "about right", advice: "" });
-  // cycle 84: short is under the usual count, as on the strip's meters and in Best's gap cards
+  // cycle 85: short is under the usual count, as on the strip's meters and in Best's gap cards
   assert.equal(CS.roleWord(6, 7), "light");
   assert.deepEqual(CS.roleAdvice(6, 7), { word: "fewer than most", advice: "consider 1 more" });
   assert.deepEqual(CS.roleAdvice(5, 7), { word: "fewer than most", advice: "consider 1-2 more" });
@@ -5669,7 +5669,7 @@ test("cycle 80: Power up pile: file read, deck cards and basics left out, reason
   assert.ok(!/%|\./.test(dt), dt);
 });
 
-test("cycle 84: All Cards in type groups the way deck sites list them", () => {
+test("cycle 85: All Cards in type groups the way deck sites list them", () => {
   assert.equal(CS.cardGroup("Artifact Creature \u2014 Golem"), "Creatures");
   assert.equal(CS.cardGroup("Artifact Land"), "Lands");
   assert.equal(CS.cardGroup("Legendary Enchantment Creature \u2014 God"), "Creatures");

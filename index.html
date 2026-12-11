@@ -4072,7 +4072,7 @@
       .deckfit .allcards[open] > summary .ico {
         transform: rotate(180deg);
       }
-      /* cycle 84: All Cards in type groups, the whole list in the page (no little scroll box) */
+      /* cycle 85: All Cards in type groups, the whole list in the page (no little scroll box) */
       .deckfit .allcards .list {
         max-height: none;
         overflow: visible;
@@ -4513,7 +4513,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=80"></script>
+    <script src="core.js?v=85"></script>
     <script>
       (function () {
         "use strict";
@@ -10590,7 +10590,7 @@
             var label = CS.titleCase(r.label);
             var key = "role:" + r.key;
             var pile = pileByKey(key);
-            var more = (a.advice.match(/consider (\S+) more/) || [])[1] || ""; // "1", "1-2" or "2-3" (cycle 84)
+            var more = (a.advice.match(/consider (\S+) more/) || [])[1] || ""; // "1", "1-2" or "2-3" (cycle 85)
             var chip =
               kind === "short" && pile
                 ? el("button", {
@@ -10951,7 +10951,7 @@
                 }),
               ]);
             if (CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey)
-              return el("li", null, [thumbFor(infoByName(e.name)), el("span", { text: label })]); // cycle 84: under its own Commander heading
+              return el("li", null, [thumbFor(infoByName(e.name)), el("span", { text: label })]); // cycle 85: under its own Commander heading
             return el("li", null, [
               thumbFor(infoByName(e.name)),
               el("span", { text: label + (e.cut ? " (" + e.cut + " cut)" : "") }),
@@ -10966,7 +10966,7 @@
               }),
             ]);
           };
-          // cycle 84 (the Deck tab review: "one A-to-Z run of 100 rows in a scroll box"): the commander, then the
+          // cycle 85 (the Deck tab review: "one A-to-Z run of 100 rows in a scroll box"): the commander, then the
           // cards in type groups the way deck sites list them, each with its count
           var typed = names.map(function (e) {
             var info = e.pick ? S.cardInfo[e.pick] : infoByName(e.name);
@@ -10997,7 +10997,7 @@
             groupBox.appendChild(ul);
           });
           if (t && t.basics) {
-            // cycle 47: a build's basic lands from Fill (cycle 84: with the lands)
+            // cycle 47: a build's basic lands from Fill (cycle 85: with the lands)
             var basicsLi = el("li", null, [el("span", { text: t.basics + " basic lands from Fill" })]);
             if (lands) {
               lands.ul.appendChild(basicsLi);

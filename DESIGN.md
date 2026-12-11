@@ -106,7 +106,7 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Deck total (cycle 21):** the note reads as a sum: "100 in your deck + 2 added - 1 cut = 101, 1 over 100." The other cut options fold behind a "Show N other cut options" button (not saved; closed on reload).
 - **Big screens (cycle 21):** at 1200 px wide and 860 px tall the card can grow to 440 px (1920x1080: 440; 1280x860: 373; 1366x768: unchanged).
 
-## One rule for short, and All Cards by type (cycle 84)
+## One rule for short, and All Cards by type (cycle 85)
 
 From the Deck tab review handed over by the cycle 81 thread.
 
