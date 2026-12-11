@@ -108,7 +108,9 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 
 ## One rule for short, and All Cards by type (cycle 85)
 
-From the Deck tab review handed over by the cycle 81 thread.
+From the Deck tab review handed over by the cycle 81 thread, and one note of Nick's round 5 marks.
+
+- **Fit row in title case:** the job tags under the card ("Works with Zurgo: Tokens", "Pays Off Creatures Dying") go through `CS.titleCase` like the fit badge beside them; Nick's round 5 arrow pointed at this row.
 
 - **One "short":** a role is short when the deck has fewer than its usual count. The strip's amber meter, the Roles row's word and chip, and Best's gap cards all use that one rule (`CS.roleWord`; it was 75% of usual for the words, so 6 of ~7 read "about right" beside an amber meter). The chip says how many: Add 1, Add 1-2 or Add 2-3.
 - **All Cards by type:** the commander first, then Creatures, Planeswalkers, Battles, Artifacts, Enchantments, Instants, Sorceries, Lands (the way deck sites list a deck; `CS.cardGroup`, `CS.groupDeckRows`), each heading with its count in `--muted`. A build's basics from Fill sit with the lands. The list runs in the page, with no scroll box of its own.
