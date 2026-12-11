@@ -1522,6 +1522,22 @@
    * to not include many full sentences. Keep it brief."): every reason is a few short tags joined by CS.DOT.
    */
   CS.DOT = " \u00b7 ";
+
+  /**
+   * Cycle 83 (Nick, Dec 10: "capitalize the first letters in words. It looks better that way"): a label in title
+   * case, for buttons, tabs, headings, chips and badges (never for reasons or sentences). Short joining words stay
+   * small after the first word; a word with a capital inside it ("EDHREC", "McGee") is left as it is.
+   */
+  var TC_MINOR = { a: 1, an: 1, the: 1, and: 1, or: 1, nor: 1, but: 1, for: 1, of: 1, in: 1, on: 1, to: 1, with: 1, by: 1, at: 1, as: 1, vs: 1, per: 1 };
+  CS.titleCase = function (s) {
+    var k = 0;
+    return String(s == null ? "" : s).replace(/[A-Za-z][A-Za-z'\u2019]*/g, function (w) {
+      var first = k++ === 0;
+      if (/[A-Z]/.test(w.slice(1))) return w;
+      if (!first && TC_MINOR[w.toLowerCase()]) return w.toLowerCase();
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  };
   CS.reasonFor = function (label, link) {
     var lab = CS.SYN_LABELS[label];
     var n = link.n;

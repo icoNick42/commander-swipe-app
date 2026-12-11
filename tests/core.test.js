@@ -5626,6 +5626,20 @@ test("cycle 80: CS.deckPower counts basics once, lifts for combos and land denia
   assert.equal(CS.deckPowerLine(null), null);
 });
 
+test("cycle 83: labels in title case, short joining words small, inner capitals kept", () => {
+  assert.equal(CS.titleCase("Best for your deck"), "Best for Your Deck");
+  assert.equal(CS.titleCase("Popular with Zurgo"), "Popular with Zurgo");
+  assert.equal(CS.titleCase("the plan you picked"), "The Plan You Picked");
+  assert.equal(CS.titleCase("Instants and sorceries"), "Instants and Sorceries");
+  assert.equal(CS.titleCase("+1/+1 counters"), "+1/+1 Counters");
+  assert.equal(CS.titleCase("Show all 103 cards"), "Show All 103 Cards");
+  assert.equal(CS.titleCase("roles vs. this commander's decks"), "Roles vs. This Commander's Decks");
+  assert.equal(CS.titleCase("EDHREC top cards"), "EDHREC Top Cards");
+  assert.equal(CS.titleCase("Self-mill"), "Self-Mill");
+  assert.equal(CS.titleCase(""), "");
+  assert.equal(CS.titleCase(null), "");
+});
+
 test("cycle 80: Power up pile: file read, deck cards and basics left out, reasons are short tags", () => {
   assert.equal(CS.powerUrl("zurgo-stormrender"), CS.POWER_BASE + "zurgo-stormrender.json");
   assert.equal(CS.powerUrl(""), null);
