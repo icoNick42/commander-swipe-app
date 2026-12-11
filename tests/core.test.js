@@ -3146,6 +3146,12 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   assert.deepEqual(CS.roleAdvice(4, 10), { word: "fewer than most", advice: "consider 2-3 more" });
   assert.deepEqual(CS.roleAdvice(14, 10), { word: "more than most", advice: "fine, unless you need room" });
   assert.deepEqual(CS.roleAdvice(10, 10), { word: "about right", advice: "" });
+  // cycle 85: short is under the usual count, as on the strip's meters and in Best's gap cards
+  assert.equal(CS.roleWord(6, 7), "light");
+  assert.deepEqual(CS.roleAdvice(6, 7), { word: "fewer than most", advice: "consider 1 more" });
+  assert.deepEqual(CS.roleAdvice(5, 7), { word: "fewer than most", advice: "consider 1-2 more" });
+  assert.equal(CS.roleWord(7, 7), "about right");
+  assert.equal(CS.roleWord(9, 7), "about right");
   // cycle 37 (Nick: "so wordy at times"): short lines, each with its reason (if any) behind a tap
   const sum = CS.deckSummary(62, { ramp: 10, draw: 14, removal: 8, wipes: 1, tutors: 2, protection: 3 }, "Plan: going wide", { inDeck: 0, oneAway: 45 }, 1);
   assert.equal(sum.length, 4);
@@ -5661,6 +5667,29 @@ test("cycle 80: Power up pile: file read, deck cards and basics left out, reason
   const dt = CS.powerReason(card("Demonic Tutor", "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.", 2, true));
   assert.ok(/tutor/.test(dt) && /Game Changer/.test(dt), dt);
   assert.ok(!/%|\./.test(dt), dt);
+});
+
+test("cycle 85: All Cards in type groups the way deck sites list them", () => {
+  assert.equal(CS.cardGroup("Artifact Creature \u2014 Golem"), "Creatures");
+  assert.equal(CS.cardGroup("Artifact Land"), "Lands");
+  assert.equal(CS.cardGroup("Legendary Enchantment Creature \u2014 God"), "Creatures");
+  assert.equal(CS.cardGroup("Kindred Instant \u2014 Elf"), "Instants");
+  assert.equal(CS.cardGroup("Legendary Planeswalker \u2014 Karn"), "Planeswalkers");
+  assert.equal(CS.cardGroup("Sorcery // Land"), "Sorceries");
+  assert.equal(CS.cardGroup("Artifact \u2014 Equipment"), "Artifacts");
+  assert.equal(CS.cardGroup(""), "Other");
+  const g = CS.groupDeckRows([
+    { name: "Swamp", qty: 3, typeLine: "Basic Land \u2014 Swamp" },
+    { name: "Sol Ring", qty: 1, typeLine: "Artifact" },
+    { name: "Blood Artist", qty: 1, typeLine: "Creature \u2014 Vampire" },
+    { name: "arcane Signet", qty: 1, typeLine: "Artifact" },
+  ]);
+  assert.deepEqual(g.map((x) => [x.group, x.count, x.rows.map((r) => r.name)]), [
+    ["Creatures", 1, ["Blood Artist"]],
+    ["Artifacts", 2, ["arcane Signet", "Sol Ring"]],
+    ["Lands", 3, ["Swamp"]],
+  ]);
+  assert.deepEqual(CS.groupDeckRows([]), []);
 });
 
 // ---------------------------------------------------------------- cycle 86: a same-job swap doesn't cost the plan
