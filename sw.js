@@ -9,7 +9,7 @@
  * Other apps share this github.io address, so the cache name keeps the "cs-" prefix, and only "cs-shell-"
  * caches are ever deleted here.
  */
-var CACHE = "cs-shell-v1";
+var CACHE = "cs-shell-v2"; // cycle 83: v2 (the fonts changed)
 var SHELL = [
   "./",
   "core.js",
@@ -17,8 +17,7 @@ var SHELL = [
   "data/card_tags.json",
   "data/axes.json",
   "data/blend.json",
-  "fonts/nunito-sans.woff2",
-  "fonts/fraunces-600.woff2",
+  "fonts/figtree.woff2",
   "icons/icon.svg",
   "icons/icon-192.png",
 ];

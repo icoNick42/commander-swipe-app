@@ -22,7 +22,7 @@ Cycle 68 (Nick's pick "Deck colors", Dec 7) replaced cycle 36's brown game table
 | `--line-soft` | `#23242e` | dividers between list rows and side sections |
 | `--text` | `#eef0f6` | main text (16.7:1 on `--bg`) |
 | `--muted` | `#a3a7b5` | secondary text (7.9:1 on `--bg`, 6.5:1 on `--panel-2`, 4.9:1 or more where a glow peaks; WCAG AA needs 4.5:1) |
-| `--title` | `#f6f1e6` | the app name and headings (warm white, Fraunces) |
+| `--title` | `#f6f1e6` | the app name and headings (warm white; Figtree 800 from cycle 83, Fraunces before) |
 | `--accent` | `#e0b25a` | gold: focus ring (9.7:1 on `--bg`), selected pile, chip or choice; no longer a button fill |
 | `--accent-bg` / `--accent-line` | `#2a2b38` / `#8a6a2c` | older selected states (cool fill, gold edge) |
 | `--accent-hover` | `#30323f` | hover on panels |
@@ -47,7 +47,7 @@ Action buttons use their color as the border plus a see-through fill of the same
 
 - Spacing steps: 4, 8, 12, 16, 24 px (`--space-1` to `--space-5`).
 - Corners: 10 px for controls (`--r-sm`), 16 px for panels (`--r-md`), fully round for pile chips and the swipe buttons (cycle 36: 8 and 12 before).
-- Type (cycle 36): **Nunito Sans** for everything at 16 px, and **Fraunces** (semibold) for the app name and headings (h2, the side column's section titles, the plan check's title). Both are in `fonts/` as small `.woff2` files (Latin letters only, about 40 KB together), under the SIL Open Font License (the `OFL-*.txt` files there). The page never fetches a font from another site. Small text 0.85-0.9 rem; the footer 0.78 rem.
+- Type (cycle 83, Nick's pick of three: "a more pleasant font"): **Figtree** for everything, text at 16 px (400-700) and the app name and headings at 800 with -0.01 em letter spacing (-0.02 em on the app name). One file, `fonts/figtree.woff2` (the variable font, weights 300-900, Latin letters only, 20 KB, from the Fontsource package), under the SIL Open Font License (`fonts/OFL-Figtree.txt`). Its letter widths are close to Nunito Sans, so nothing moved. The page never fetches a font from another site; the installed app's offline copy (`sw.js`, cache `cs-shell-v2`) holds it. Before: Nunito Sans with Fraunces headings (cycle 36). Small text 0.85-0.9 rem; the footer 0.78 rem.
 - Touch targets: the action buttons are at least 44 px tall.
 
 ## Layout
@@ -105,6 +105,24 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Status line with the swap prompt (cycle 21):** visually hidden (`.vh`) while the prompt shows, so it doesn't repeat it or fall below a 375x667 screen; it stays a live region, so screen readers still hear each swipe.
 - **Deck total (cycle 21):** the note reads as a sum: "100 in your deck + 2 added - 1 cut = 101, 1 over 100." The other cut options fold behind a "Show N other cut options" button (not saved; closed on reload).
 - **Big screens (cycle 21):** at 1200 px wide and 860 px tall the card can grow to 440 px (1920x1080: 440; 1280x860: 373; 1366x768: unchanged).
+
+## Round 5: meters, title case, a flat Your Deck (cycle 83)
+
+Nick, Dec 10, on live cycle 82 (marked screenshots): meters back in the strip, no plan question under the card, "capitalize the first letters in words", "a more pleasant font", and Your Deck was "counter intuitive... too much tucked menus that are really just crammed on top of each other". Mocked over the live app as round 5; he picked Figtree. This section wins over the older ones below.
+
+- **Strip meters again:** Removal, Ramp, Draw and Wipes are back in the deck strip (`#stripMeters`), as cycles 60-81 had them: a muted label over "have/usual" and a thin bar, amber when short. Phones: under the buttons, one 28 px row; at 100 after changes, Done and Copy Deck take the meters' place (`.deckstrip.isdone`). Wide screens: the strip heads the side column, over the Picks / Your Deck tabs, the meters on their own row.
+- **Job tiles are one word:** Best, Removal, Ramp, Draw, Wipes, bold `--text`, no numbers (the counts are the strip's). From 1200 px each is a 36 px row in the pile column.
+- **No plan question on the Swipe screen:** the one-line "Plan: ...? Yes / Change / x" is gone (`#planLine`, `--x-plan`). The plan sits in Your Deck with Check Plan (no answer yet) or Change Plan (answered), which opens the whole check in the card's place, as before. A deck with no plan read still gets the whole check first.
+- **Title case for labels:** buttons, tabs, headings, sheet titles, pile names, the Sort list and the fit badge ("Strong Fit") put a capital on each word; short joining words stay small after the first word (a, an, the, and, or, nor, but, for, of, in, on, to, with, by, at, as, vs, per): "Best for Your Deck", "Copy Whole Deck", "Show All 100 Cards". `CS.titleCase` does it for names made in code (pile names, Sort, roles, themes); the rest are written that way. Reasons, tags, hints, statuses and sentences stay in sentence case.
+- **Your Deck, flat** (`#deckFit`, now a plain region with no fold of its own): cards on `--panel-2`, 16 px corners, 14 x 16 px padding, 12 px apart, each with a plain heading (Figtree 800, 1 rem):
+  1. **At a glance:** three stat tiles (`--soft`): Deck Score N/100 (green above the well-liked decks' range, amber below), Strength N/10 with its short tags, Cards N/100 (green at 100, else amber, "3 over 100"). Under them the plan ("Plan" or "Your Plan", in words) and Check Plan / Change Plan.
+  2. **Roles:** one row per role: name, "have of ~usual", a 6 px bar with a mark at the usual count (green about right, amber short, blue plenty), and a chip: Good, Plenty, or Add 1-2 / Add 2-3. A short role's Add is a button that opens that job's pile (on a phone, on the Swipe tab).
+  3. **Game Plan:** Engine, Wins with, Interaction: a label, the line, and the cards behind it in small muted text, two lines at most.
+  4. **Themes:** each theme with two bars, the cards that make it happen (blue `#7fb0ff`) and the ones that reward it (purple `#c49bff`), and the two counts.
+  5. **Cut Ideas** (count at the right): the list as before, the first reason in the open.
+  6. **Combos:** the two numbers big ("0 in the deck, 44 cards would finish one", with a middle dot), Swipe Combo Pieces (opens the Combos pile), then the close combos with their pieces in the open (three shown).
+  7. **Show All N Cards:** the one fold, a wide soft button; open, it reads Hide All Cards.
+- **The (i):** each card has one 28 px (i) button (`.dkinfo`, `aria-expanded`, titled "What's this?") that shows what the card means and the longer details (the plan's read, the basic-job cards, Protection, Tutors and Mana in the game plan, the game plan's full lines, every cut reason, the themes' example cards, combos past three, the Spellbook note). Which ones are open lasts for the visit (not saved).
 
 ## Beginner friendly (cycle 82)
 
@@ -231,7 +249,7 @@ From the research on what makes swiping feel good (Project doc "Commander Swipe 
 
 Nick, Dec 7: "the brown background is a bit stale". Four mockups (canvas https://claude.ai/artifact/DG9h6R78gKeoTt1hc5djt8, bottom row); he picked "Deck colors".
 
-- **Palette:** the table above. Fraunces for headings and Nunito Sans for the rest, as before.
+- **Palette:** the table above. Fraunces for headings and Nunito Sans for the rest, as before (Figtree for both from cycle 83).
 - **Glows:** `showDeckIdentity` sets `--glow-1` / `--glow-2` from the commander's first and last colors in WUBRG order, at 30%. The colors are toned down and two are shifted so they can't be mistaken for a choice: green leans teal (56, 148, 140), away from Add's green; red leans rose (176, 80, 128; 28 degrees of hue from Skip's red), away from Skip's red. White is a dim warm grey (150, 147, 138) so muted text keeps 4.5:1. Colorless or no deck: a neutral slate (112, 122, 142). Gradients only (no blur, no backdrop-filter), sized in vw/vh, fixed to the screen. Phones: one glow high left, one mid right, both gone by 66% of the height (the buttons start near 75%). Wide screens: one behind the card column, one behind the side column; both gone by 80% (the buttons sit near 90%). The two don't overlap at their bright centres, so text never sits on a double glow.
 - **Main button:** light (`#eef0f6`, ink text). "Copy whole deck becomes the main button" (cycle 61) now means it turns light, not gold.
 - **Commander art band:** kept, a little less saturated (`saturate(0.75)`) and at 28%, so it sits in the cool page.
