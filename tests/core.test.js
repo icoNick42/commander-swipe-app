@@ -5691,3 +5691,103 @@ test("cycle 85: All Cards in type groups the way deck sites list them", () => {
   ]);
   assert.deepEqual(CS.groupDeckRows([]), []);
 });
+
+// ---------------------------------------------------------------- cycle 84: the cut order reads the commander's table
+// Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
+// card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
+// pool; here the order is used inside the lists the app shows (cut ideas, the back-to-100 fill, cut mode's extras).
+test("cycle 84: with the commander's table the cut order follows the share of its decks; without one today's order stands", () => {
+  assert.equal(CS.shareTerm(1), 1);
+  assert.equal(CS.shareTerm(0), 0);
+  assert.equal(CS.shareTerm(0.001), 0);
+  assert.ok(Math.abs(CS.shareTerm(0.01) - 1 / 3) < 1e-9 && Math.abs(CS.shareTerm(0.1) - 2 / 3) < 1e-9);
+  assert.ok(Math.abs(CS.cutOrder(0.6, 0.1) - (0.15 * 0.6 - 0.4 * (2 / 3))) < 1e-9);
+  // Nick, Dec 10: no numbers; "popular with this commander" and its deviations
+  assert.equal(CS.shareTag(0), "rare with this commander");
+  assert.equal(CS.shareTag(0.005), "rare with this commander");
+  assert.equal(CS.shareTag(0.034), "uncommon with this commander");
+  assert.equal(CS.shareTag(0.099), "uncommon with this commander");
+  assert.equal(CS.shareTag(0.2), null);
+  assert.equal(CS.shareTag(0.25), "popular with this commander");
+  assert.equal(CS.shareTag(0.25, true), null, "the lists that offer cuts only say when a card is off the beaten path");
+  assert.equal(CS.shareReason(0.5), "Popular with this commander");
+  assert.equal(CS.shareReason(0.2), null);
+  assert.equal(CS.shareReason(null), null);
+  // no table: order is the cut score and nothing moves
+  const plain = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {});
+  assert.ok(plain.every((x) => x.order === x.cut && x.share === null));
+  // a table where half the commander's decks run every card but one
+  const tail = {};
+  zimoneSlims.forEach((sl) => { if (sl.name !== "Scroll of Fate") tail[sl.name] = 500; });
+  const tab = CS.tableRead({ v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Counterspell"], sh: [900, 600, 400], a: tail, s: 0.1, d: [9999, 5000, 2500], t: "Da<" });
+  assert.ok(tab);
+  // (every card dated before the table's snapshot, as a pasted deck's older printings are)
+  const dated = zimoneSlims.map((sl) => Object.assign({}, sl, { released: null, printed: "2024-01-01" }));
+  const dProf = CS.deckProfile(dated, "Zimone, Mystery Unraveler");
+  const dSyn = CS.deckSynergy(dProf, dated);
+  const withT = CS.cutCandidates(dProf, dSyn, dated, { table: tab });
+  const by = (n) => withT.find((x) => x.name === n);
+  assert.equal(by("Scroll of Fate").share, 0);
+  assert.equal(by("Sol Ring").share, 0.9);
+  assert.equal(by("Mirri's Guile").share, 0.5);
+  assert.ok(Math.abs(by("Sol Ring").order - CS.cutOrder(by("Sol Ring").cut, 0.9)) < 1e-9);
+  assert.equal(by("Sol Ring").cut, plain.find((x) => x.name === "Sol Ring").cut, "the cut score itself is unchanged");
+  assert.ok(withT.filter((x) => !x.land).every((x) => x.name === "Scroll of Fate" || by("Scroll of Fate").order > x.order), "the one card no deck runs goes first");
+  // EDHREC's page is newer than the table: where it shows more decks, its number stands
+  const edh = {};
+  edh[CS.nameKey("Scroll of Fate")] = { inclusion: 0.8 };
+  assert.equal(CS.cutCandidates(dProf, dSyn, dated, { table: tab, edhrec: edh }).find((x) => x.name === "Scroll of Fate").share, 0.8);
+  // a card newer than the table has no share: the middle share of the deck's spells, so its cut score places it
+  const young = dated.map((sl) => (sl.name === "Scroll of Fate" ? Object.assign({}, sl, { released: "2026-02-01", printed: "2026-02-01" }) : sl));
+  const yProf = CS.deckProfile(young, "Zimone, Mystery Unraveler");
+  const ySyn = CS.deckSynergy(yProf, young);
+  const y = CS.cutCandidates(yProf, ySyn, young, { table: tab }).find((x) => x.name === "Scroll of Fate");
+  assert.equal(y.share, null);
+  assert.ok(Math.abs(y.order - CS.cutOrder(y.cut, 0.5)) < 1e-9, "the deck's middle share is 50% here");
+  // a reprint hides the first date: off the table with a printing newer than the table (or no date) is unknown, not zero
+  for (const p of ["2025-11-21", null]) {
+    const re = dated.map((sl) => (sl.name === "Scroll of Fate" ? Object.assign({}, sl, { released: null, printed: p }) : sl));
+    assert.equal(CS.cutCandidates(CS.deckProfile(re, "Zimone, Mystery Unraveler"), dSyn, re, { table: tab }).find((x) => x.name === "Scroll of Fate").share, null, String(p));
+  }
+  assert.equal(CS.slimCard({ id: "t76", name: "Reprinted", type_line: "Artifact", oracle_text: "", reprint: true, released_at: "2025-11-21" }).printed, "2025-11-21");
+  assert.equal(CS.slimCard({ id: "t76", name: "Reprinted", type_line: "Artifact", oracle_text: "", reprint: true, released_at: "2025-11-21" }).released, null);
+  // a card printed two months before the snapshot has too little of it to say "almost no decks" (Mog, Moogle Warrior)
+  const mog = dated.map((sl) => (sl.name === "Scroll of Fate" ? Object.assign({}, sl, { released: "2025-06-13", printed: "2025-06-13" }) : sl));
+  assert.equal(CS.cutCandidates(CS.deckProfile(mog, "Zimone, Mystery Unraveler"), dSyn, mog, { table: tab }).find((x) => x.name === "Scroll of Fate").share, null);
+  // a card kept for its interaction job isn't one of "the weakest others" in cut mode or the fill
+  assert.ok(CS.cutWanted({ tie: 60, keep: 0.4, planJob: null, job: "answers" }));
+  assert.ok(!CS.cutWanted({ tie: 60, keep: 0.4, planJob: null, job: null }));
+  // the lists: cut ideas in the order, the fill follows it and says what the table says
+  const ideas = CS.cutSuggestions(dProf, dSyn, dated, { table: tab });
+  for (let i = 1; i < ideas.length; i++) assert.ok(ideas[i - 1].order >= ideas[i].order);
+  // the fill deals in cut mode's tiers: the weakest others by the order, then cards the deck wants, then role cards
+  // it is short on. Scroll of Fate (no deck runs it here) leads its tier
+  const all = CS.fillCuts(ideas, dProf, dSyn, dated, { table: tab }, 99).slice(ideas.length);
+  const tierOf = (f) => { const x = by(f.name); return x.locked || x.staple ? 2 : CS.cutWanted(x) ? 1 : 0; };
+  for (let i = 1; i < all.length; i++) {
+    assert.ok(tierOf(all[i - 1]) <= tierOf(all[i]), all[i - 1].name + " before " + all[i].name);
+    if (tierOf(all[i - 1]) === tierOf(all[i])) assert.ok(by(all[i - 1].name).order >= by(all[i].name).order, "order within a tier");
+  }
+  const scroll = all.find((f) => f.name === "Scroll of Fate");
+  assert.equal(all.filter((f) => tierOf(f) === tierOf(scroll))[0].name, "Scroll of Fate");
+  assert.ok(scroll.filler && /^One of the weakest cards left \u00b7 rare with this commander/.test(scroll.reasons[0]) && scroll.reasons.length === 1, scroll.reasons.join(" / ")); // the label follows the reason
+  const half = all.find((f) => f.name !== "Scroll of Fate" && !f.roles.length);
+  assert.equal(half.reasons[0], "One of the weakest cards left in the deck", "at 50% the table has nothing to say");
+  const roleLow = CS.fillCuts([], dProf, dSyn, dated, { table: CS.tableRead({ v: 2, n: 500, cards: ["Sol Ring", "Arcane Signet", "Counterspell"], sh: [900, 600, 5], a: tail, s: 0.1, d: [9999, 5000, 2500], t: "Da<" }) }, 99).find((f) => f.name === "Counterspell");
+  assert.equal(roleLow.reasons[0], "One of the weakest cards left \u00b7 rare with this commander \u00b7 fills a role, so check it");
+  const noT = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {});
+  const fill0 = CS.fillCuts(noT, zimoneProfile, zimoneSyn, zimoneSlims, {}, noT.length + 3);
+  assert.ok(fill0.slice(noT.length).every((x) => /^One of the weakest cards left in the deck/.test(x.reasons[0])));
+  // cut mode's extras: weakest first by the same order
+  const deal = CS.cutDeal([], withT.filter((x) => !x.land && !x.locked && !x.staple), { cuts: {}, kept: {}, over: 0 });
+  const dealt = deal.map((d) => d.x.order);
+  for (let i = 1; i < dealt.length; i++) assert.ok(dealt[i - 1] >= dealt[i], "deal order");
+  // the label follows the reason and isn't said twice (the cut note carries the same words)
+  const twice = CS.cutDeal([], [{ id: "x1", name: "X", cut: 0.5, order: 0.1, tie: 50, keep: 0.3, share: 0.03, reasons: ["Uncommon with this commander", "Only in 3% of this commander's decks"] }], { cuts: {}, kept: {}, over: 0 });
+  assert.equal(twice.length, 1);
+  // why it might stay: the table's share counts where the page has no number for the card
+  assert.deepEqual(CS.whyStay({ share: 0.4, inc: null }), ["Popular with this commander"]);
+  assert.deepEqual(CS.whyStay({ share: 0.2, inc: 0.2 }), []);
+  assert.deepEqual(CS.whyStay({ share: null, inc: 0.3 }), ["Popular with this commander"]);
+  assert.deepEqual(twice[0].reasons, ["Among the weakest \u00b7 weaker card \u00b7 uncommon with this commander"]);
+});
