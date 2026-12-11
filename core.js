@@ -4545,6 +4545,57 @@
    * cycle 16 core.js): lowest 31, middle half 45-51, highest 56. Cycle 18's core.js: 32, 45-52, 56.
    */
   CS.DECK_FIT_BENCH = { n: 57, min: 32, low: 45, high: 52, max: 56 }; // cycle 18 rescore (was 31, 45, 51, 56)
+
+  /**
+   * Cycle 84 (from the Deck tab review, cycle 81's helpers): the card type a deck list files a card under, the way
+   * Moxfield and Archidekt group a list. A land is a land whatever else it is; then creature, planeswalker, battle,
+   * artifact, enchantment, instant, sorcery. `typeLine`: the front face's type line.
+   */
+  CS.CARD_GROUPS = ["Creatures", "Planeswalkers", "Battles", "Artifacts", "Enchantments", "Instants", "Sorceries", "Lands", "Other"];
+  CS.cardGroup = function (typeLine) {
+    var t = String(typeLine || "").split("//")[0].toLowerCase();
+    var dash = t.search(/\s[^\sa-z]+\s/); // the dash before the subtypes, whatever dash it is
+    if (dash !== -1) t = t.slice(0, dash);
+    var has = function (w) {
+      return new RegExp("\\b" + w + "\\b").test(t);
+    };
+    if (has("land")) return "Lands";
+    if (has("creature")) return "Creatures";
+    if (has("planeswalker")) return "Planeswalkers";
+    if (has("battle")) return "Battles";
+    if (has("artifact")) return "Artifacts";
+    if (has("enchantment")) return "Enchantments";
+    if (has("instant")) return "Instants";
+    if (has("sorcery")) return "Sorceries";
+    return "Other";
+  };
+
+  /**
+   * Cycle 84: a deck list in type groups, in CS.CARD_GROUPS' order, empty groups left out. `rows`: [{name, qty,
+   * typeLine}] (anything else on a row is kept). Returns [{group, count, rows}], rows by name; count adds up qty.
+   */
+  CS.groupDeckRows = function (rows) {
+    var by = {};
+    (rows || []).forEach(function (r) {
+      var g = CS.cardGroup(r.typeLine);
+      (by[g] = by[g] || []).push(r);
+    });
+    return CS.CARD_GROUPS.filter(function (g) {
+      return by[g];
+    }).map(function (g) {
+      var list = by[g].slice().sort(function (a, b) {
+        var x = String(a.name).toLowerCase(), y = String(b.name).toLowerCase();
+        return x < y ? -1 : x > y ? 1 : 0;
+      });
+      return {
+        group: g,
+        count: list.reduce(function (n, r) {
+          return n + (r.qty || 1);
+        }, 0),
+        rows: list,
+      };
+    });
+  };
   CS.deckFitWords = function (score) {
     var b = CS.DECK_FIT_BENCH;
     // cycle 33 (UI review: "higher than all 57" read as "your deck is done"): where it sits, plainly
@@ -4564,7 +4615,8 @@
    */
   CS.roleAdvice = function (have, target) {
     var w = CS.roleWord(have, target);
-    if (w === "light") return { word: "fewer than most", advice: "consider " + (target - have >= 3 ? "2-3" : "1-2") + " more" };
+    var gap = target - have; // cycle 84: one short says 1, not 1-2
+    if (w === "light") return { word: "fewer than most", advice: "consider " + (gap >= 3 ? "2-3" : gap > 1 ? "1-2" : "1") + " more" };
     if (w === "heavy") return { word: "more than most", advice: "fine, unless you need room" };
     return { word: "about right", advice: "" };
   };
@@ -4939,9 +4991,13 @@
     return Math.max(target * 1.25, target + 2);
   };
 
-  /** "light", "about right" or "heavy" for a role count against its rough target. */
+  /**
+   * "light", "about right" or "heavy" for a role count against its rough target. Cycle 84 (the Deck tab review: the
+   * strip's meter turned amber under the usual count while the Roles words said "about right" down to 75% of it):
+   * light is under the usual count, the same rule the strip and Best's gap cards (CS.gapQueue) use.
+   */
   CS.roleWord = function (have, target) {
-    if (have < target * 0.75) return "light";
+    if (have < target) return "light";
     if (have > CS.roleOver(target)) return "heavy";
     return "about right";
   };

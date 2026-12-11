@@ -4072,6 +4072,27 @@
       .deckfit .allcards[open] > summary .ico {
         transform: rotate(180deg);
       }
+      /* cycle 84: All Cards in type groups, the whole list in the page (no little scroll box) */
+      .deckfit .allcards .list {
+        max-height: none;
+        overflow: visible;
+      }
+      .allgroups h3.grp {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin: 14px 4px 6px;
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--title);
+      }
+      .allgroups h3.grp:first-child {
+        margin-top: 4px;
+      }
+      .allgroups .grpn {
+        font-weight: 600;
+        color: var(--muted);
+      }
       @media (max-width: 420px) {
         .rrow {
           grid-template-columns: 5.6rem 3.4rem minmax(0, 1fr) auto;
@@ -10569,7 +10590,7 @@
             var label = CS.titleCase(r.label);
             var key = "role:" + r.key;
             var pile = pileByKey(key);
-            var more = (a.advice.match(/(\d+-\d+)/) || [])[1] || "";
+            var more = (a.advice.match(/consider (\S+) more/) || [])[1] || ""; // "1", "1-2" or "2-3" (cycle 84)
             var chip =
               kind === "short" && pile
                 ? el("button", {
@@ -10909,7 +10930,7 @@
           });
           box.appendChild(el("summary", null, [sumText, icon("down")]));
           say();
-          var rows = names.map(function (e) {
+          var rowFor = function (e) {
             var label = (e.qty > 1 ? e.qty + " " : "") + e.name;
             if (e.pick)
               return el("li", { class: "is-added" }, [
@@ -10930,10 +10951,7 @@
                 }),
               ]);
             if (CS.nameKey(e.name) === cmdKey || CS.nameKey(e.name) === partnerKey)
-              return el("li", null, [
-                el("span", { text: label }),
-                el("span", { class: "price", text: "commander" }),
-              ]);
+              return el("li", null, [thumbFor(infoByName(e.name)), el("span", { text: label })]); // cycle 84: under its own Commander heading
             return el("li", null, [
               thumbFor(infoByName(e.name)),
               el("span", { text: label + (e.cut ? " (" + e.cut + " cut)" : "") }),
@@ -10947,9 +10965,49 @@
                 },
               }),
             ]);
+          };
+          // cycle 84 (the Deck tab review: "one A-to-Z run of 100 rows in a scroll box"): the commander, then the
+          // cards in type groups the way deck sites list them, each with its count
+          var typed = names.map(function (e) {
+            var info = e.pick ? S.cardInfo[e.pick] : infoByName(e.name);
+            var k = CS.nameKey(e.name);
+            return Object.assign({}, e, {
+              typeLine: info ? info.frontType || info.typeLine || "" : "",
+              isCmd: !e.pick && (k === cmdKey || k === partnerKey),
+            });
           });
-          if (t && t.basics) rows.push(el("li", null, [el("span", { text: t.basics + " basic lands from Fill" })])); // cycle 47
-          box.appendChild(el("ul", { class: "list", id: "allCardsList" }, rows));
+          var cmdRows = typed.filter(function (e) {
+            return e.isCmd;
+          });
+          var groups = CS.groupDeckRows(
+            typed.filter(function (e) {
+              return !e.isCmd;
+            }),
+          );
+          if (cmdRows.length) groups.unshift({ group: cmdRows.length > 1 ? "Commanders" : "Commander", count: cmdRows.length, rows: cmdRows });
+          var groupBox = el("div", { class: "allgroups", id: "allCardsList" });
+          var lands = null;
+          groups.forEach(function (g) {
+            var head = el("h3", { class: "grp", text: g.group + " " });
+            var cnt = el("span", { class: "grpn", text: String(g.count) });
+            head.appendChild(cnt);
+            var ul = el("ul", { class: "list" }, g.rows.map(rowFor));
+            if (g.group === "Lands") lands = { cnt: cnt, ul: ul, n: g.count };
+            groupBox.appendChild(head);
+            groupBox.appendChild(ul);
+          });
+          if (t && t.basics) {
+            // cycle 47: a build's basic lands from Fill (cycle 84: with the lands)
+            var basicsLi = el("li", null, [el("span", { text: t.basics + " basic lands from Fill" })]);
+            if (lands) {
+              lands.ul.appendChild(basicsLi);
+              lands.cnt.textContent = String(lands.n + t.basics);
+            } else {
+              groupBox.appendChild(el("h3", { class: "grp", text: "Lands " }, [el("span", { class: "grpn", text: String(t.basics) })]));
+              groupBox.appendChild(el("ul", { class: "list" }, [basicsLi]));
+            }
+          }
+          box.appendChild(groupBox);
           if (gone.length) {
             box.appendChild(el("p", { class: "small allcuthead", text: "Cut (" + CS.cutCount(cuts) + ")" }));
             box.appendChild(

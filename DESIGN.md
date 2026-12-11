@@ -106,6 +106,13 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Deck total (cycle 21):** the note reads as a sum: "100 in your deck + 2 added - 1 cut = 101, 1 over 100." The other cut options fold behind a "Show N other cut options" button (not saved; closed on reload).
 - **Big screens (cycle 21):** at 1200 px wide and 860 px tall the card can grow to 440 px (1920x1080: 440; 1280x860: 373; 1366x768: unchanged).
 
+## One rule for short, and All Cards by type (cycle 84)
+
+From the Deck tab review handed over by the cycle 81 thread.
+
+- **One "short":** a role is short when the deck has fewer than its usual count. The strip's amber meter, the Roles row's word and chip, and Best's gap cards all use that one rule (`CS.roleWord`; it was 75% of usual for the words, so 6 of ~7 read "about right" beside an amber meter). The chip says how many: Add 1, Add 1-2 or Add 2-3.
+- **All Cards by type:** the commander first, then Creatures, Planeswalkers, Battles, Artifacts, Enchantments, Instants, Sorceries, Lands (the way deck sites list a deck; `CS.cardGroup`, `CS.groupDeckRows`), each heading with its count in `--muted`. A build's basics from Fill sit with the lands. The list runs in the page, with no scroll box of its own.
+
 ## Round 5: meters, title case, a flat Your Deck (cycle 83)
 
 Nick, Dec 10, on live cycle 82 (marked screenshots): meters back in the strip, no plan question under the card, "capitalize the first letters in words", "a more pleasant font", and Your Deck was "counter intuitive... too much tucked menus that are really just crammed on top of each other". Mocked over the live app as round 5; he picked Figtree. This section wins over the older ones below.
