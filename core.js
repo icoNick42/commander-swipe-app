@@ -5854,6 +5854,34 @@
   };
 
   /**
+   * Cycle 86: would cutting this card for the pick lose something the deck's plan runs on? True when the cut card
+   * serves one of the deck's themes the pick doesn't touch (and fits at 40 or more); has a job in the plan (works
+   * with the commander, a finisher, an engine piece that fits at least as well as the deck's average) while the
+   * pick has none; or ties in strongly (75 and up, the line cycle 45 drew) while the pick doesn't. `theirFns`: the
+   * cut card's CS.cardFunctions; `y`: its CS.cutCandidates row; `me`: the pick's CS.cardTraits; `myJob`: the
+   * pick's CS.planJobFor; `myTie`: the pick's fit here.
+   */
+  CS.swapLosesPlan = function (theirFns, y, me, myJob, myTie) {
+    var gives = (me && me.gives) || {};
+    var wants = (me && me.wants) || {};
+    var tie = y && typeof y.tie === "number" ? y.tie : null;
+    var lost = (theirFns || []).some(function (f) {
+      if (f.key.indexOf("theme:") === 0) {
+        // (a card under 40 is a "weak fit here": its theme word alone doesn't make it part of the plan)
+        if (tie != null && tie < 40) return false;
+        var l = f.key.slice(6);
+        return !(gives[l] || wants[l]);
+      }
+      if (f.key === "fuel" || f.key === "win" || f.key === "voltron" || f.key === "pump") return !myJob;
+      return false;
+    });
+    if (lost || !y) return lost;
+    var enginePiece = !!y.planJob || (!!y.engine && tie != null && typeof y.avgTie === "number" && tie >= y.avgTie);
+    if (enginePiece && !myJob) return true;
+    return tie != null && tie >= 75 && !(typeof myTie === "number" && myTie >= 75);
+  };
+
+  /**
    * What to cut for a card just added (cycle 15: one model for every kind of
    * card). Each candidate starts from its cut score (CS.cutCandidates), then:
    * - like for like: a land pairs with a land and a nonland with a nonland,
@@ -5965,6 +5993,10 @@
       var why = x.why || null;
       var theirFns = x.basic ? [] : y.fnList || CS.cardFunctions(slimById[x.id] || null, profile, o.plan);
       var shared = CS.sharedFunction(myJobs, theirFns);
+      // cycle 86 (Roil Elemental, a landfall payoff, offered first for any removal pick in Zimone): job for job is
+      // like for like only when the pick also does what the cut card does for the deck's plan. Otherwise the deck
+      // would lose that, so the card is judged like any other cut (the gates below), not as a same-job swap
+      if (shared && !x.basic && CS.swapLosesPlan(theirFns, y, me, myJob, myTie)) shared = null;
       var sameRole = shared ? shared.key : null;
       if (meLand) {
         // cycle 31: when short of lands, a spell makes room first (a land for a basic leaves the deck short);
