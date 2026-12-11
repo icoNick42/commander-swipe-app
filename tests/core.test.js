@@ -5692,6 +5692,55 @@ test("cycle 85: All Cards in type groups the way deck sites list them", () => {
   assert.deepEqual(CS.groupDeckRows([]), []);
 });
 
+// ---------------------------------------------------------------- cycle 86: a same-job swap doesn't cost the plan
+// Roil Elemental (a landfall payoff that also takes a creature) led the swaps for every removal pick in Zimone:
+// cycle 78's job-for-job match went past the gates that keep a plan card. Job for job is like for like only when
+// the pick also does what the cut card does for the deck's plan.
+test("cycle 86: a card that serves the deck's plan isn't the same-job swap for a pick that doesn't", () => {
+  const pick = { gives: {}, wants: {} };
+  const fn = (...keys) => keys.map((k) => ({ key: k, word: k }));
+  // a theme the pick doesn't touch is lost; one it shares isn't; a weak fit's theme word doesn't count
+  assert.ok(CS.swapLosesPlan(fn("removal", "theme:landfall"), { tie: 60, avgTie: 67 }, pick, null, 20));
+  assert.ok(!CS.swapLosesPlan(fn("removal", "theme:landfall"), { tie: 60, avgTie: 67 }, { gives: {}, wants: { landfall: 1 } }, null, 20));
+  assert.ok(!CS.swapLosesPlan(fn("draw", "theme:tokens"), { tie: 27, avgTie: 60 }, pick, null, 20));
+  // plain removal for plain removal is like for like
+  assert.ok(!CS.swapLosesPlan(fn("removal"), { tie: 19, avgTie: 67 }, pick, null, 20));
+  // a card that works with the commander, or has a job in the plan, goes only for a pick with a job of its own
+  assert.ok(CS.swapLosesPlan(fn("fuel", "removal"), { tie: 97, planJob: "fuel", engine: true, avgTie: 87 }, pick, null, 20));
+  assert.ok(CS.swapLosesPlan(fn("ramp", "draw"), { tie: 71, planJob: "engine", avgTie: 80 }, pick, null, 20));
+  assert.ok(!CS.swapLosesPlan(fn("ramp"), { tie: 57, planJob: "engine", avgTie: 67 }, pick, "fuel", 60));
+  // the engine flag alone counts only on a card that fits at least as well as the deck's average
+  assert.ok(!CS.swapLosesPlan(fn("wipes"), { tie: 34, engine: true, avgTie: 70 }, pick, null, 20), "Austere Command in Sythis");
+  assert.ok(CS.swapLosesPlan(fn("removal"), { tie: 73, engine: true, avgTie: 70 }, pick, null, 20));
+  // a strong tie-in (75 and up) goes only for a pick that ties in strongly too
+  assert.ok(CS.swapLosesPlan(fn("draw"), { tie: 87, avgTie: 85 }, pick, null, 40));
+  assert.ok(!CS.swapLosesPlan(fn("draw"), { tie: 87, avgTie: 85 }, pick, null, 80));
+  assert.ok(!CS.swapLosesPlan(fn("removal"), null, pick, null, 20));
+  // on the page's build (tags and the axis reader loaded): Roil Elemental reads as removal and as a landfall payoff
+  const AX = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "axes.json"), "utf8"));
+  CS.setCardTags(TAGS20);
+  CS.setCardAxes(AX);
+  try {
+    const prof = CS.deckProfile(zimoneSlims, "Zimone, Mystery Unraveler");
+    const syn = CS.deckSynergy(prof, zimoneSlims);
+    const opts = { plan: syn.plan, slims: zimoneSlims };
+    const cands = CS.cutCandidates(prof, syn, zimoneSlims, opts);
+    const roil = cands.find((x) => x.name === "Roil Elemental");
+    assert.ok(roil, "the fixture deck runs Roil Elemental");
+    assert.ok(roil.fnList.some((f) => f.key === "removal") && roil.fnList.some((f) => f.key === "theme:landfall"), roil.fns);
+    const beast = CS.slimCard({ id: "t86", name: "Beast Within", type_line: "Instant", mana_cost: "{2}{G}", cmc: 3, colors: ["G"], color_identity: ["G"],
+      oracle_text: "Destroy target permanent. Its controller creates a 3/3 green Beast creature token." });
+    assert.deepEqual(CS.cardFunctions(beast, prof, syn.plan).map((f) => f.key), ["removal"]);
+    const sw = CS.swapSuggestions(beast, cands, prof, zimoneParsed.cards, {}, opts);
+    assert.ok(sw.length > 0, "there is still a swap to offer");
+    assert.ok(!sw.some((x) => x.name === "Roil Elemental"), sw.map((x) => x.name + ": " + x.why).join(" | "));
+    assert.match(sw[0].why, /^same job: removal/, "plain removal still pairs with the pick: " + sw[0].name + ": " + sw[0].why);
+  } finally {
+    CS.setCardTags(null);
+    CS.setCardAxes(null);
+  }
+});
+
 // ---------------------------------------------------------------- cycle 84: the cut order reads the commander's table
 // Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
 // card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
