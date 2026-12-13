@@ -1259,6 +1259,9 @@
     ["graveyard", /\bput (the rest|all other cards revealed this way|all other revealed cards|the other cards?|those cards|them|that card) [^.]*\binto your graveyard\b/],
     // cycle 44 (tester run: Fact or Fiction, Gifts Ungiven, Mulch, Gravebreaker Lamia read as no tie-in in Muldrotha)
     ["graveyard", /\band the (rest|other|others|other pile) into your graveyard\b|\bthe rest into your graveyard\b|\binto your graveyard and the (rest|others?) into your hand\b/],
+    // cycle 90: tutoring a card into your graveyard with "put it" (Goblin Engineer, Lively Dirge), optional and whole-hand
+    // discards (Fable, Neheb), a target player's loot (Prismari Command); not "whenever ... discard" payoffs or an opponent's loot
+    ["graveyard", /\bsearch your library for [^.]*\bput it into your (hand or )?graveyard\b|(?<!\bwhenever [^.,]*)\bdiscard (any number of|up to (one|two|three|x)|one or more) cards\b|\bdiscard all the cards in your hand\b|\b(target|each) player draws [^.]*\bthen discards (two|three|x|\d+) cards\b/],
     // cycle 25: milling yourself fills your graveyard; "each opponent mills" doesn't (that's oppmill)
     ["graveyard", /\b(you|~|target player|each player|that player|its owner|their owner|controller)( may)? mills?\b|(^|[.:,;\n]\s*|\b(then|and|may|or) )mill (a|an|one|two|three|four|five|six|seven|eight|nine|ten|x|that many|half|cards|\d+)\b|\bwhenever you mill\b|\bsurveil\b|\bdiscard (a|two|three|x|your hand|that many)\b|\bdiscards? (their|your) hands?\b/],
     // blink
@@ -1278,6 +1281,8 @@
     ["landfall", /\bcreatures you control are [^.]*\blands?\b|\bare (forest |plains |island |swamp |mountain )?lands in addition\b/],
     // cycle 45 (tester run, Teval): returning land cards from the graveyard to the battlefield is landfall
     ["landfall", /\breturn (a|an|all|up to (one|two|three)|target|each) [^.]*\bland cards? [^.]*from (your|a) graveyard (to|onto) the battlefield\b|\bland cards? (is|are) put into your graveyard from your library, put (it|them) onto the battlefield\b/],
+    // cycle 90: earthbend (a land you control becomes a creature and returns when it dies) and creating land tokens
+    ["landfall", /\bearthbend\b|\bcreates? [^.]*\bland (creature )?tokens?\b/],
     ["drain", /\b(each opponent|target opponent|target player|that player|each player|they) loses? (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player|they) lose (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player) loses life equal to\b/], // cycle 45: "loses life equal to"
     // cycle 46 (wording sweep, tester run 28 Valgavoth: Manabarbs, Sulfuric Vortex, Zo-Zu): damage to a player makes them lose life
     ["drain", /\bdeals? ([^.]{0,40}? )?damage to (each opponent|each player|target player|target opponent|that player|its controller|that creature's controller|that permanent's controller|that land's controller|that spell's controller|defending player|each other player|enchanted player|each of your opponents)\b|\b(its controller|that creature's controller|that permanent's controller|enchanted player) loses (\d+|x|that much) life\b/],
@@ -1290,6 +1295,10 @@
     ["oppsac", /\b(each|target) (opponent|player)\b[^.]*\b(sacrifices|discards)\b|\bthat player (sacrifices|discards)\b|\bunless (they|that player) (sacrifices?|discards?)\b|\bsacrifices? [^.]*\bor discards?\b/],
     ["targets", /\btarget (creature|permanent|nonland permanent|artifact|enchantment|planeswalker|player|opponent|spell|creature or planeswalker)\b(?! you control)/],
     ["exile", /\bexile the top [^.]*\.\s*(until [^,]*, )?you may (play|cast)\b|\byou may (play|cast) (that card|those cards|it|them|cards exiled)[^.]*\b(this turn|for as long as|until)\b|\bexile it face down\. you may play\b/],
+    // cycle 90 (cascade and discover cast from exile, so they count): exiling from the top of your library until a nonland card
+    // (Lady Loki), choose-one impulse (Tectonic Giant), "the exiled card this turn" (Expressive Iteration); not when an
+    // opponent's library is named (that's theft) and not hideaway's "play the exiled card without paying"
+    ["exile", /\b(cascade|discover (\d+|x))\b|\bexiles? cards from the top of your library until [^.]*\.\s*([^.]*\.\s*)?(you may )?(cast|play) (it|that card|those cards|them|the exiled card|any number of)\b|\bexile the top [^.]*\bof your library\b[^.]*\.\s*(choose|pick) [^.]*\.\s*(until [^,]*, )?you may (play|cast)\b|^(?![\s\S]*\b(opponent's|opponents'|that player's|each player's|their|target player's|defending player's) library\b)[\s\S]*\byou may (play|cast) the exiled cards? (this turn|until)\b/],
     // cycle 12: the Ring tempting you, amass (Armies), the monarch, keeping
     // attackers off you (goad, attack taxes, fogs, damage reflection),
     // tapping your creatures (crew, station, convoke), riot
@@ -1308,6 +1317,8 @@
     ["oppdraw", /\byou and (target|that|each) (opponent|player)s? each draws?\b|\beach opponent may draw\b|\bthat player draws (two|three|four|five|six|seven|x|\d+) cards\b/],
     // cycle 25 (outcome check: Bruvac, Phenax, Zellix read as graveyard): milling opponents
     ["oppmill", /\b(each opponent|target opponent|target player|each player|that player|defending player|each other player|any number of target players|those players|each of those players|controller) (mills?|gets? (\w+ )?rad counters?)\b|\bthey get (\w+ )?rad counters?\b|\bopponents? mills?\b|\bif an opponent would mill\b/],
+    // cycle 90: "enchanted player mills" (Fraying Sanity), "any number of target players each mill" (Singularity Rupture)
+    ["oppmill", /\b(enchanted player|(any number of )?target players each) mills?\b/],
     // cycle 42 (Marrow-Gnawer's 29 Rat Colony): a card a deck can run any number of
     ["samename", /\ba deck can have (any number of|up to [a-z]+) cards named ~/],
     // cycle 43 (Kudo): pumps your team or a group of your creatures (anthems, lords, Overrun, counters on each)
@@ -1321,7 +1332,7 @@
   })[0][1];
 
   // cycle 43: "whenever another <Type> you control <verb>", where the word isn't a card type or token kind
-  var NOT_A_TYPE = "(?!(?:land|artifact|enchantment|permanent|card|planeswalker|equipment|aura|vehicle|treasure|clue|food|token|nontoken|saga|battle|spell|room|class|case|attraction|contraption|blood|map|powerstone|gold|incubator|shard|role|background|creature|source|player|opponent)s?\\b)";
+  var NOT_A_TYPE = "(?!(?:land|artifact|enchantment|permanent|card|planeswalker|equipment|aura|vehicle|treasure|clue|food|token|nontoken|saga|battle|spell|room|class|case|attraction|contraption|blood|map|powerstone|gold|incubator|shard|role|background|creature|source|player|opponent|forest|island|plains|swamp|mountain|desert|gate|cave|town)s?\\b)"; // cycle 90: land subtypes
   function TYPED(verb) {
     return new RegExp("\\bwhenever (a|an|another|one or more)( other)?( nontoken)? " + NOT_A_TYPE + "[a-z]+ you control " + verb + "\\b");
   }
@@ -1380,11 +1391,17 @@
     // ability works while the card itself sits in the graveyard (the Incarnations, Genesis, Ichorid, Squee) wants to
     // be put there, the same as a card that is cast or returned from it
     ["graveyard", /~ is in your graveyard\b/],
+    // cycle 90: payoffs for cards put into your graveyard from your library or from anywhere but the battlefield
+    // (Sidisi, Narcomoeba, Disa), land cards from anywhere (Gitrog), and The Mimeoplasm's "creature cards from graveyards";
+    // other cards "from anywhere" include deaths (Raphael), so they stay out; Gaea's Blessing shuffles the graveyard away (cycle 73)
+    ["graveyard", /(~|\bcards?) (is|are|was|were) put into your graveyard from (your library|anywhere other than the battlefield)\b(?![^.]*\bshuffle your graveyard into your library\b)|\bland cards? (is|are) put into your graveyard from anywhere\b|\bcreature cards from graveyards\b/],
     // blink payoffs: the card's own enter trigger
     ["blink", /\bwhen ~ enters\b|\bentering( the battlefield)? causes a triggered ability\b/],
     // landfall payoffs
     // cycle 44 (tester run: Field of the Dead tied in at 13 in a lands deck): "~ or another land you control enters"
     ["landfall", /\bwhenever (a land|one or more lands) (you control )?enters?\b|\bwhenever (~ or )?(another|one or more other) lands? (you control )?enters?\b|\blandfall\b|\ba land entering\b/],
+    // cycle 90: "whenever a Forest / Swamp / Gate you control enters" (Necklace of Girion, Dread Presence, Guild Summit)
+    ["landfall", /\bwhenever (a|an|one or more|another) (forest|island|plains|swamp|mountain|desert|gate|cave|town)s? (you control )?enters?\b/],
     // cycle 11 payoffs
     ["dungeon", /\broom abilit(y|ies)\b|\bcompleted? (a|that) dungeon\b|\bdungeons? you own\b/],
     ["oppdraw", /\bwhenever (an opponent|a player) draws\b/],
@@ -1395,6 +1412,8 @@
     ["burn", /\bnoncombat damage\b|\bif a source you control would deal damage\b|\bwould deal damage to an opponent\b|\bwhenever an opponent is dealt damage\b|\bwhenever (a|another) (red )?source you control deals damage\b/],
     ["targets", /\bbecomes the target of a spell or ability you control\b|\bcommit a crime\b|\bcounters? on (a |one or more )?(creatures?|permanents?) you don't control\b/],
     ["exile", /\b(plays? a land|casts? a spell|cast spells?|play lands?) from exile\b|\bspells? you cast from exile\b|\bspells you cast but don't own\b|\bwhenever you cast a spell from anywhere other than your hand\b/],
+    // cycle 90: playing cards from exile (Prosper, Klaw), "if ~ was cast from exile" (Delayed Blast Fireball), foretell payoffs
+    ["exile", /\bplays? (a card|cards) from exile\b|(?<!being )\bcast from exile\b|\bwhenever you foretell\b|\bforetold cards?\b/],
     ["etb", /\bwhenever (a|an|another|one or more)( other)?( nontoken)? creatures?( you control)? enters?\b|\b(creature|permanent) entering( the battlefield)? causes a triggered ability\b/],
     ["poison", /\bproliferate\b|\bcorrupted\b|\bpoison counters\b|\binfect\b|\btoxic \d/], // cycle 45 (tester run, Atraxa poison)
     ["walkers", /\bwould put one or more counters on a permanent you control\b|\bplaneswalkers? you control\b|\bloyalty abilit(y|ies)\b|\bproliferate\b|\bplaneswalker (cards?|spells?)\b|\bplaneswalkers' loyalty\b/], // cycle 45: Deploy the Gatewatch
@@ -2319,9 +2338,12 @@
     GIVES.forEach(function (g) {
       if (g[1].test(ownText)) gives[g[0]] = true;
     });
+    // cycle 90: casting a card from your graveyard "this turn" (Emry, Tablet of Discovery) isn't casting from exile
+    if (gives.exile && !/\bexile|\b(cascade|discover)\b/.test(ownText)) delete gives.exile;
     // cycle 43 (agent "sweep"): playing cards exiled from an opponent's library, or taking an opponent's permanent, is theft
-    if (/\b(target opponent's|each opponent's|that player's|defending player's|an opponent's|target player's|each player's|their) library\b/.test(ownText) &&
-      /\byou may (play|cast)\b|\bmay cast (it|that card|spells from among)\b/.test(ownText)) gives.theft = true;
+    // cycle 90 (plan review): read without reminder text, and "you may play / cast" (or "put ... onto the battlefield under
+    // your control": Bribery) in the same or the next sentence as the opponent's library, not Tibalt's Trickery's "they may cast"
+    if (/\b(target opponent's|each opponent's|that player's|defending player's|an opponent's|target player's|each player's|their) library\b[^.]*\.?[^.]*\b(you may (look at and )?(play|cast)|(you may )?put [^.]*onto the battlefield under your control)\b/.test(ownText.replace(/\([^)]*\)/g, ""))) gives.theft = true;
     if (/\bgain control of (target|all|each|up to (one|two|x)( other)?( target)?|another target)\b[^.]*\b(an opponent controls|you don't control|your opponents control|target opponent controls|nonland permanents|permanents?|creatures?)\b/.test(ownText) &&
       !/\bgain control of [^.]*\byou control\b(?! but)/.test(ownText.replace(/you don't control/g, ""))) gives.theft = true;
     // cycle 43 (Toski): "~ attacks each combat if able" (or your creatures do) is a drawback, not keeping attackers away
@@ -3707,7 +3729,8 @@
    */
   // cycle 88 (plan review): milling as fuel and milling opponents out are two plans. MILL_ANY: a card that mills any
   // library (rad counters too) or names milled cards; MILL_PAY: a payoff that triggers on milling
-  var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b/;
+  // cycle 90: dredge (its mill is only in reminder text) and cards put into a graveyard from a library (Sidisi, Narcomoeba)
+  var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b|\bdredge \d|\b(is|are) put into (your|a) graveyard from (your|a) library\b/;
   var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
   var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
   // review of cycle 88: the commander's own mill aimed at opponents' libraries (Zellix, Sanity Flayer: "target player

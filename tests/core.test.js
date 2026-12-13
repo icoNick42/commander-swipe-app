@@ -6587,3 +6587,75 @@ test("cycle 89 fix (review S6): a pile reason is a short tag that adds to the cl
   const pile = CS.closerPile(ck, prof, [blood], { deckNames: {}, colors: ["G"] });
   assert.deepEqual(pile.map((x) => x.tags), [["drain", "backup"]]);
 });
+
+// ---- cycle 90 zones: graveyard, milling, opponent mill, exile, lands and theft wording rules
+const c90z = (name, typeLine, text, cmc) => ({ id: "c90z-" + name, name: name, typeLine: typeLine, cmc: cmc == null ? 3 : cmc, text: text, power: 2, toughness: 2 });
+const c90zT = (name, typeLine, text) => CS.cardTraits(c90z(name, typeLine, text));
+const c90zPlans = (card) => CS.commanderPlans(CS.deckProfile([card], card.name));
+
+test("cycle 90 zones: graveyard payoffs for cards put there from your library, not every 'from anywhere'", () => {
+  assert.ok(c90zT("C90 Sidisi", "Legendary Creature - Naga Shaman", "Whenever one or more creature cards are put into your graveyard from your library, create a 2/2 black Zombie creature token.").wants.graveyard);
+  assert.ok(c90zT("C90 Narcomoeba", "Creature - Illusion", "Flying\nWhen C90 Narcomoeba is put into your graveyard from your library, you may put it onto the battlefield.").wants.graveyard, "the ~ form");
+  assert.ok(c90zT("C90 Disa", "Legendary Creature - Human Cleric", "Whenever a Lhurgoyf permanent card is put into your graveyard from anywhere other than the battlefield, put it onto the battlefield.").wants.graveyard);
+  assert.ok(c90zT("C90 Gitrog", "Legendary Creature - Frog Horror", "Whenever one or more land cards are put into your graveyard from anywhere, draw a card.").wants.graveyard);
+  assert.ok(c90zT("C90 Mimeoplasm", "Legendary Creature - Ooze", "As C90 Mimeoplasm enters, you may exile two creature cards from graveyards. If you do, it enters as a copy of one of those cards.").wants.graveyard);
+  // a creature card "from anywhere" includes dying (Raphael); replacement effects aren't payoffs
+  assert.ok(!c90zT("C90 Raphael", "Legendary Creature - Devil", "At the beginning of each end step, if a creature card was put into your graveyard from anywhere this turn, create a 1/1 red Devil creature token.").wants.graveyard);
+  assert.ok(!c90zT("C90 Dominance", "Enchantment", "If a card or token would be put into your graveyard from anywhere, exile it instead.").wants.graveyard);
+  assert.ok(!c90zT("C90 Blessing", "Sorcery", "Draw a card.\nWhen C90 Blessing is put into your graveyard from your library, shuffle your graveyard into your library.").wants.graveyard, "cycle 73: it undoes the graveyard");
+});
+
+test("cycle 90 zones: graveyard fillers: a tutor that puts it there, optional discards, a target player's loot", () => {
+  assert.ok(c90zT("C90 Engineer", "Creature - Goblin Artificer", "When C90 Engineer enters, you may search your library for an artifact card, put it into your graveyard, then shuffle.").gives.graveyard);
+  assert.ok(c90zT("C90 Neheb", "Legendary Creature - Zombie Minotaur", "Whenever C90 Neheb deals combat damage to a player, you may discard any number of cards. If you do, draw that many cards.").gives.graveyard);
+  assert.ok(c90zT("C90 Command", "Instant", "Target player draws two cards, then discards two cards.").gives.graveyard);
+  assert.ok(!c90zT("C90 Artillerist", "Creature - Human Wizard", "Whenever you discard one or more cards, C90 Artillerist deals 1 damage to each opponent.").gives.graveyard, "a discard payoff");
+  assert.ok(!c90zT("C90 Balor", "Creature - Demon", "Target opponent draws three cards, then discards three cards at random.").gives.graveyard, "an opponent's loot");
+});
+
+test("cycle 90 zones: dredge serves milling (its mill is only in reminder text)", () => {
+  assert.ok(c90zPlans(c90z("C90 Thug", "Legendary Creature - Human Warrior", "When C90 Thug dies, put target creature card from your graveyard on top of your library.\nDredge 4 (If you would draw a card, you may mill four cards instead.)")).includes("milling"));
+  assert.ok(!c90zPlans(c90z("C90 Plain", "Legendary Creature - Human", "When C90 Plain dies, draw a card.")).includes("milling"));
+});
+
+test("cycle 90 zones: lands: earthbend, land tokens, land-type enters", () => {
+  assert.ok(c90zT("C90 Badger", "Creature - Badger Mole", "When C90 Badger enters, earthbend 2. (Target land you control becomes a 0/0 creature with haste that's still a land.)").gives.landfall);
+  assert.ok(c90zT("C90 Woods", "Sorcery", "Create X 1/1 green Forest Dryad land creature tokens.").gives.landfall);
+  assert.ok(!c90zT("C90 Saproling", "Sorcery", "Create X 1/1 green Saproling creature tokens.").gives.landfall);
+  const neck = c90zT("C90 Necklace", "Artifact", "Whenever a Forest you control enters, put a +1/+1 counter on target creature you control.");
+  assert.ok(neck.wants.landfall, "a land-type enter is landfall");
+  assert.ok(!neck.wants.bodies && !neck.wants.etb, "a Forest isn't a creature type");
+  const elf = c90zT("C90 Elf Lord", "Creature - Elf", "Whenever another Elf you control enters, you gain 1 life.");
+  assert.ok(elf.wants.bodies && !elf.wants.landfall, "a creature type still is");
+});
+
+test("cycle 90 zones: exile: cascade, discover, exile-until, choose-one impulse and payoffs; not graveyard casting or hideaway", () => {
+  assert.ok(c90zT("C90 Wanderer", "Legendary Creature - Elemental", "Creatures you control have haste.\nCascade, cascade").gives.exile);
+  assert.ok(c90zT("C90 Carnosaur", "Creature - Dinosaur", "When C90 Carnosaur enters, discover 5.").gives.exile);
+  assert.ok(c90zT("C90 Loki", "Legendary Creature - God", "Whenever you cast a spell, exile cards from the top of your library until you exile a nonland card. You may cast that card without paying its mana cost.").gives.exile);
+  assert.ok(c90zT("C90 Giant", "Creature - Elemental Giant", "Whenever C90 Giant attacks, exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.").gives.exile);
+  assert.ok(c90zT("C90 Iteration", "Instant", "Look at the top three cards of your library. Put one of them into your hand, put one of them on the bottom of your library, and exile one of them. You may play the exiled card this turn.").gives.exile);
+  assert.ok(c90zT("C90 Prosper", "Legendary Creature - Tiefling Warlock", "Whenever you play a card from exile, create a Treasure token.").wants.exile);
+  assert.ok(c90zT("C90 Fireball", "Sorcery", "C90 Fireball deals 2 damage to each opponent. If this spell was cast from exile, it deals 5 damage to each opponent instead.").wants.exile);
+  assert.ok(!c90zT("C90 Emry", "Legendary Creature - Merfolk Wizard", "{T}, Tap an untapped artifact you control: Choose target artifact card in your graveyard. You may cast that card this turn.").gives.exile, "cast from the graveyard");
+  assert.ok(!c90zT("C90 Bridge", "Land", "Hideaway 4\n{T}: Add {G}.\n{G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater.").gives.exile, "hideaway");
+  const etali = c90zT("C90 Etali", "Legendary Creature - Elder Dinosaur", "Whenever C90 Etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana costs.");
+  assert.ok(!etali.gives.exile && etali.gives.theft, "every player's library is theft");
+  const peek = c90zT("C90 Peek", "Creature - Human Rogue", "Whenever C90 Peek deals combat damage to a player, look at the top card of that player's library and exile it. You may play the exiled card this turn.");
+  assert.ok(!peek.gives.exile && peek.gives.theft, "an opponent's library is theft");
+  assert.ok(!c90zT("C90 Blink", "Instant", "If one or more creatures would enter from exile or after being cast from exile this turn, their owners shuffle them into their libraries instead.").wants.exile);
+});
+
+test("cycle 90 zones: opponent mill: enchanted player, any number of target players each", () => {
+  assert.ok(c90zT("C90 Sanity", "Enchantment - Aura", "Enchant player\nAt the beginning of each end step, enchanted player mills X cards.").gives.oppmill);
+  assert.ok(c90zT("C90 Rupture", "Sorcery", "Destroy all creatures, then any number of target players each mill half their library, rounded down.").gives.oppmill);
+  assert.ok(!c90zT("C90 Gift", "Enchantment - Aura", "Enchant player\nAt the beginning of each end step, enchanted player draws a card.").gives.oppmill);
+});
+
+test("cycle 90 zones: theft: an opponent's library, then 'you may play / cast / put it onto the battlefield under your control'; not their casting or reminder text", () => {
+  assert.ok(c90zT("C90 Sower", "Creature - Eldrazi", "When you cast this spell, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control.").gives.theft);
+  assert.ok(c90zT("C90 Bribery", "Sorcery", "Search target opponent's library for a creature card and put that card onto the battlefield under your control. Then that player shuffles.").gives.theft, "no 'you may'");
+  assert.ok(c90zT("C90 Lonis", "Legendary Creature - Snake Elf", "{G}{U}, Sacrifice a Clue: Look at the top card of target opponent's library. You may put it onto the battlefield under your control.").gives.theft, "the next sentence");
+  assert.ok(!c90zT("C90 Trickery", "Instant", "Counter target spell. Its controller mills three cards, then exiles cards from the top of their library until they exile a nonland card. They may cast that card without paying its mana cost.").gives.theft, "they cast it, not you");
+  assert.ok(!c90zT("C90 Echo", "Sorcery", "Each player shuffles their hand and graveyard into their library, then draws seven cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)").gives.theft, "reminder text");
+});
