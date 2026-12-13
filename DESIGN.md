@@ -7,11 +7,11 @@ The look and layout rules for `index.html`. Written in PM cycle 4 (2026-11-17). 
 1. **The card is the page.** On any screen, the card and the Skip / Maybe / Add buttons fit without scrolling. Everything else (piles, lists, filters) can scroll.
 2. **Card images stay whole.** Scryfall's rules: never crop a card or cover the artist and copyright line. Swipe labels (ADD / SKIP / MAYBE) only show while dragging. The one other picture is the commander's art behind the header (cycle 36). It's Scryfall's own art crop, not a crop of the card, and the artist is always named beside it.
 3. **Color means the choice.** Green = add, red = skip, amber = maybe, gold = "selected" and the focus ring. The main action is a light button (gold until cycle 68, when it measured the same as Maybe's amber; blue until cycle 36). Every colored control also has a text label, so color is never the only signal. The deck's own colors only tint the background (the spotlight and the pips); they never mark a control.
-4. **Cool ink lit by the deck's colors (cycle 68, Nick's pick "Deck colors"; was cycle 36's warm game table).** A cool near-black page with soft glows in the commander's colors behind the card and the side column, serif headings, and as few boxes as possible. The glows are background only: they never mark a control, never sit under the buttons, and text keeps 4.5:1 over them. Card art is still the brightest thing on the page.
+4. **Cool ink lit by the deck's colors (cycle 68, the "Deck colors" mockup; was cycle 36's warm game table).** A cool near-black page with soft glows in the commander's colors behind the card and the side column, serif headings, and as few boxes as possible. The glows are background only: they never mark a control, never sit under the buttons, and text keeps 4.5:1 over them. Card art is still the brightest thing on the page.
 
 ## Colors (CSS variables in `:root`)
 
-Cycle 68 (Nick's pick "Deck colors", Dec 7) replaced cycle 36's brown game table with cool ink lit by the deck's colors. The game-table values are in git history (`0cd2063` and before); the first cool blue-gray ones are at `dc73583` and before.
+Cycle 68 (the "Deck colors" mockup, Dec 7) replaced cycle 36's brown game table with cool ink lit by the deck's colors. The game-table values are in git history (`0cd2063` and before); the first cool blue-gray ones are at `dc73583` and before.
 
 | Token | Value | Use |
 |---|---|---|
@@ -47,7 +47,7 @@ Action buttons use their color as the border plus a see-through fill of the same
 
 - Spacing steps: 4, 8, 12, 16, 24 px (`--space-1` to `--space-5`).
 - Corners: 10 px for controls (`--r-sm`), 16 px for panels (`--r-md`), fully round for pile chips and the swipe buttons (cycle 36: 8 and 12 before).
-- Type (cycle 83, Nick's pick of three: "a more pleasant font"): **Figtree** for everything, text at 16 px (400-700) and the app name and headings at 800 with -0.01 em letter spacing (-0.02 em on the app name). One file, `fonts/figtree.woff2` (the variable font, weights 300-900, Latin letters only, 20 KB, from the Fontsource package), under the SIL Open Font License (`fonts/OFL-Figtree.txt`). Its letter widths are close to Nunito Sans, so nothing moved. The page never fetches a font from another site; the installed app's offline copy (`sw.js`, cache `cs-shell-v2`) holds it. Before: Nunito Sans with Fraunces headings (cycle 36). Small text 0.85-0.9 rem; the footer 0.78 rem.
+- Type (cycle 83, picked from three candidate fonts): **Figtree** for everything, text at 16 px (400-700) and the app name and headings at 800 with -0.01 em letter spacing (-0.02 em on the app name). One file, `fonts/figtree.woff2` (the variable font, weights 300-900, Latin letters only, 20 KB, from the Fontsource package), under the SIL Open Font License (`fonts/OFL-Figtree.txt`). Its letter widths are close to Nunito Sans, so nothing moved. The page never fetches a font from another site; the installed app's offline copy (`sw.js`, cache `cs-shell-v2`) holds it. Before: Nunito Sans with Fraunces headings (cycle 36). Small text 0.85-0.9 rem; the footer 0.78 rem.
 - Touch targets: the action buttons are at least 44 px tall.
 
 ## Layout
@@ -67,7 +67,7 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 
 - **Name line (cycle 7):** the card name and its badges (not on EDHREC, Game Changer, Combo) share one line; the name shortens with an ellipsis to make room. Before this, badges took their own line, which pushed the buttons 8 px off a 375x667 screen on any badged card. `--chrome` didn't change.
 - **Combo badge (cycle 7):** a small button styled as a badge, "Combo: completes N". Pressing it shows the combo list under the Fit line (and hides it again); it starts hidden on every card, so it never pushes the buttons down on its own. Green border for brackets 1-2, amber with "(bracket N+)" for 3 and up.
-- **First screen (cycle 7; cycle 14):** Load deck is the main button and the only one that loads a pasted list (the builds list and Your decks open saved ones). Paste from clipboard fills the box (cycle 14: Paste and load next to Load deck was confusing). Then Clear. (Try a sample deck went in cycle 52: Nick, "it just isn't helpful at this point".)
+- **First screen (cycle 7; cycle 14):** Load deck is the main button and the only one that loads a pasted list (the builds list and Your decks open saved ones). Paste from clipboard fills the box (cycle 14: Paste and load next to Load deck was confusing). Then Clear. (Try a sample deck went in cycle 52: it no longer helped.)
 - **Your decks (cycle 52):** decks loaded before, above the how-it-works steps (opened last first, ten at most). Each row is one 44 px button (the commander's name in bold, the card count and date, joined by a middle dot, muted under it) plus a muted x (44 px) that takes it off the list, with Undo in a status line right under the list. Two rows for the same commander add the time and a card only that list has ("with Blood Artist"). A tapped row says "Opening..." and ignores more taps until the load ends; an error scrolls into view. Rows are divided by `--line-soft`, no boxes. Hidden when empty.
 - **Switching decks (cycle 12):** Update or switch deck (called Change deck until cycle 14) opens the paste screen with a back bar: Back to swiping, then Start a different deck (empties the box; the deck's swipes stay saved). The deck bar keeps one button, so it still fits one row on a phone.
 
@@ -99,7 +99,7 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Pile counts (cycle 17):** a pile that loads when opened (roles, themes) shows no count until it's opened (tooltip: "Loads when you open it"); "..." now only means loading.
 - **Deck bar (cycle 17):** the commander menu stops at 24 rem wide; on phones the deck button is a little tighter (8x10 px padding, 0.92 rem).
 
-- **Fit in words (cycle 21, Nick's cycle 19 pick A):** the fit line under the card starts with "Strong fit", "Some fit" or "Little fit" (from tie-in: 70 and up, 30 and up, below 30; `CS.fitTier`) instead of "Fit 62". "Little fit" is `--muted`; the others are `--text`, bold. The Fit number and its parts are only in the opened fit line. List rows show the same as a 3-dot meter (7 px dots, 3 px apart: strong all three in `--text`, some two in `--muted`, little one in `--muted`, unlit dots in `--line`), labeled for screen readers and in its tooltip, because the words wrapped the card names in a 340 px column. The Your deck panel's title is "Your deck: game plan and roles"; the deck's score is in its first line. The Sort option is "Fits your list" (tie-in, then Fit; "Fits your deck" until cycle 65).
+- **Fit in words (cycle 21, cycle 19 pick A):** the fit line under the card starts with "Strong fit", "Some fit" or "Little fit" (from tie-in: 70 and up, 30 and up, below 30; `CS.fitTier`) instead of "Fit 62". "Little fit" is `--muted`; the others are `--text`, bold. The Fit number and its parts are only in the opened fit line. List rows show the same as a 3-dot meter (7 px dots, 3 px apart: strong all three in `--text`, some two in `--muted`, little one in `--muted`, unlit dots in `--line`), labeled for screen readers and in its tooltip, because the words wrapped the card names in a 340 px column. The Your deck panel's title is "Your deck: game plan and roles"; the deck's score is in its first line. The Sort option is "Fits your list" (tie-in, then Fit; "Fits your deck" until cycle 65).
 - **Stats line (cycle 21):** "in 64% of Zurgo decks" (the commander's short name: before a comma, the whole name if 14 characters or less or it starts with "The", else the first word; `CS.shortCommander`) instead of "of EDHREC decks"; the opened fit line says the numbers are EDHREC's.
 - **Swap prompt on phones (cycle 21):** at 520 px and under, `.wideonly` text is hidden: "2 over. Cut [card] [Why? (4)] [x]" (wider: "2 over 100. Cut ... Why? Other options (4)"). The Why? button keeps the full words as its label. At 375 px the card name now shows whole (it was "R...").
 - **Status line with the swap prompt (cycle 21):** visually hidden (`.vh`) while the prompt shows, so it doesn't repeat it or fall below a 375x667 screen; it stays a live region, so screen readers still hear each swipe.
@@ -108,7 +108,7 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 
 ## How it closes (cycle 89)
 
-Nick, Dec 11: "I would LOVE to be able to win more" (plan review step 2, approved Dec 13). The closing check and the Closers pile.
+Dec 11: help decks close out more games (plan review step 2, approved Dec 13). The closing check and the Closers pile.
 
 - **Closers row:** in Your Deck's Game Plan card, right after Wins With: the label Closers, then "6 main", "72% by turn 8" and "commander closes" joined by middle dots (`CS.closeItem`, through `CS.gamePlanItems`); a small muted line with the closers by type, the types as labels in title case ("Main: Drain 5, Big Threat 1", a middle dot, "Backup: Burn 3"); "Try:" and the first four Closers pile cards not swiped yet (short names); then Swipe Closers (a soft `.dkgo` button) and, when a win combo is one card away, "Win Combo Pieces (9)" (opens Combos; its title says how many cards finish one). A low check (fewer than `CS.WIN_MIN` main closers, or under 50% by turn 8) adds an amber chip like a short role's: Aim for 2+ or Few to Draw. On a phone both buttons open their pile on the Swipe tab. The Game Plan's (i) adds one short line of tags: "Closers", "cards that end the game", "% chance from the 99 by turn 8" (the commander is not in that chance).
 - **Your Build:** the same line as a fold after Wins With, amber with its flag ("(aim for 2+)" or "(few to draw)") when low like the other rows, the same lines inside with link buttons. While the check shows, Wins With keeps its text but never flags: one closer definition flags, so the two rows can't read as the app contradicting itself (c89 fix round).
@@ -117,16 +117,16 @@ Nick, Dec 11: "I would LOVE to be able to win more" (plan review step 2, approve
 
 ## One rule for short, and All Cards by type (cycle 85)
 
-From the Deck tab review handed over by the cycle 81 thread, and one note of Nick's round 5 marks.
+From the Deck tab review handed over by the cycle 81 thread, and one note from the round 5 marks.
 
-- **Fit row in title case:** the job tags under the card ("Works with Zurgo: Tokens", "Pays Off Creatures Dying") go through `CS.titleCase` like the fit badge beside them; Nick's round 5 arrow pointed at this row.
+- **Fit row in title case:** the job tags under the card ("Works with Zurgo: Tokens", "Pays Off Creatures Dying") go through `CS.titleCase` like the fit badge beside them; a round 5 mark pointed at this row.
 
 - **One "short":** a role is short when the deck has fewer than its usual count. The strip's amber meter, the Roles row's word and chip, and Best's gap cards all use that one rule (`CS.roleWord`; it was 75% of usual for the words, so 6 of ~7 read "about right" beside an amber meter). The chip says how many: Add 1, Add 1-2 or Add 2-3.
 - **All Cards by type:** the commander first, then Creatures, Planeswalkers, Battles, Artifacts, Enchantments, Instants, Sorceries, Lands (the way deck sites list a deck; `CS.cardGroup`, `CS.groupDeckRows`), each heading with its count in `--muted`. A build's basics from Fill sit with the lands. The list runs in the page, with no scroll box of its own.
 
 ## Round 5: meters, title case, a flat Your Deck (cycle 83)
 
-Nick, Dec 10, on live cycle 82 (marked screenshots): meters back in the strip, no plan question under the card, "capitalize the first letters in words", "a more pleasant font", and Your Deck was "counter intuitive... too much tucked menus that are really just crammed on top of each other". Mocked over the live app as round 5; he picked Figtree. This section wins over the older ones below.
+Dec 10, notes on live cycle 82 (marked screenshots): meters back in the strip, no plan question under the card, capital first letters in labels, a more pleasant font, and a Your Deck that was hard to follow (folded menus stacked on top of each other). Mocked over the live app as round 5; Figtree was picked. This section wins over the older ones below.
 
 - **Strip meters again:** Removal, Ramp, Draw and Wipes are back in the deck strip (`#stripMeters`), as cycles 60-81 had them: a muted label over "have/usual" and a thin bar, amber when short. Phones: under the buttons, one 28 px row; at 100 after changes, Done and Copy Deck take the meters' place (`.deckstrip.isdone`). Wide screens: the strip heads the side column, over the Picks / Your Deck tabs, the meters on their own row.
 - **Job tiles are one word:** Best, Removal, Ramp, Draw, Wipes, bold `--text`, no numbers (the counts are the strip's). From 1200 px each is a 36 px row in the pile column.
@@ -144,7 +144,7 @@ Nick, Dec 10, on live cycle 82 (marked screenshots): meters back in the strip, n
 
 ## Beginner friendly (cycle 82)
 
-Nick, Dec 10: "Nice, clearly labeled buttons instead of the generic, 'mixed in' the interface looking style." Four mock rounds; round 4 approved ("Much better, looks great"). The layout sections below are older; where they differ, this one wins.
+Dec 10: clearly labeled buttons, not controls that blend into the interface. Four mock rounds; round 4 approved. The layout sections below are older; where they differ, this one wins.
 
 - **Buttons:** every action is a soft-filled button (`--soft`, `--soft-2` on hover) with a bold word and, where it helps, a 16 px line icon; no outlines. One light main button per screen (`.primary`, `.bigcopy`). Gold marks only what's selected.
 - **Top row:** the deck as one button (`#deckBtn`, the commander's name and a chevron, 44 px), then Sort, then Filters (`#filtersBtn`, a count badge while any filter is on). The old Deck menu is gone.
@@ -160,7 +160,7 @@ Nick, Dec 10: "Nice, clearly labeled buttons instead of the generic, 'mixed in' 
 
 ## Phone screen (cycle 57)
 
-Nick's pick, Dec 6: "Declutter the current screen", the first step toward a phone layout with Swipe / Picks / Deck tabs (later). On a 375x667 phone the card was 226 px wide with about 190 px of controls above it; now it is 248 px wide and starts 116 px down. Under 900 px:
+Picked Dec 6: declutter the current screen, the first step toward a phone layout with Swipe / Picks / Deck tabs (later). On a 375x667 phone the card was 226 px wide with about 190 px of controls above it; now it is 248 px wide and starts 116 px down. Under 900 px:
 
 - **Top row:** the app name and a 44 px round menu button (hamburger icon, `aria-label="Menu"`), shown only with a deck open. The header's tagline is hidden while a deck is open; the art credit stays.
 - **Menu:** a panel under the button (`--panel-2`, 16 px corners, shadow). It holds the deck line ("Deck: 100 cards", opens to the details and Start fresh), Sort, the second commander ("Second commander", only when one can pair), Update or switch deck, Filters (opens the Filters panel and scrolls to it) and Copy swipe log (a test tool, muted; it left the Maybe section). The same nodes move there and back with the screen width (`placeControls`), so their ids and handlers don't change. Escape closes it and returns focus to the button; a tap outside or tabbing away closes it; arrow keys don't swipe while it is open. On wide screens the menu button stays in the header (it doesn't make the header taller) and holds Filters and Copy swipe log only.
@@ -171,7 +171,7 @@ Nick's pick, Dec 6: "Declutter the current screen", the first step toward a phon
 
 ## Phone tabs (cycle 58)
 
-Nick, Dec 6: "start with B, then A". Under 900 px, with a deck open, a bottom tab bar splits the page into three views. `--chrome` stays 322 px (the tab bar takes the floating bar's reserved room), so the card is the same size as in cycle 57 (248 px at 375x667).
+Dec 6: option B first, then A. Under 900 px, with a deck open, a bottom tab bar splits the page into three views. `--chrome` stays 322 px (the tab bar takes the floating bar's reserved room), so the card is the same size as in cycle 57 (248 px at 375x667).
 
 - **Tab bar:** fixed to the bottom (plus the safe area), `--bg` with a `--line-soft` top line, three equal buttons at least 56 px tall, each a 22 px line icon over a label: Swipe, Picks, Deck. The current tab is gold and has `aria-current="page"`; the bar is a `nav` labeled "Sections". The Picks tab has a badge (green, the picked count) and screen-reader text with the full "added, maybe, cut" line.
 - **Swipe:** the top row, the pills, the card, the buttons and the hint or swap line. Nothing below it (the footer is hidden).
@@ -181,7 +181,7 @@ Nick, Dec 6: "start with B, then A". Under 900 px, with a deck open, a bottom ta
 
 ## Out in the open, and the deck as it changes (cycle 60)
 
-Nick, Dec 6: "things are a bit too tucked away when using the app on mobile" (he picked all three fixes) and "it felt like i wasn't able to keep track of the deck as it was being worked on" (he picked a deck bar plus change pops). Under 900 px with a deck open; wide screens unchanged. The card stays 248 px wide at 375x667 (`--chrome` still 322 px: the name row went, the tab bar is 50 px, the gaps shrank).
+Dec 6: on phones too much was tucked away (all three fixes picked), and the deck was hard to keep track of as it changed (a deck bar plus change pops picked). Under 900 px with a deck open; wide screens unchanged. The card stays 248 px wide at 375x667 (`--chrome` still 322 px: the name row went, the tab bar is 50 px, the gaps shrank).
 
 - **Top row:** the app name's row is gone (the name stays for screen readers; the art credit moves into the Deck menu). One row: the commander pill (short name only: the pasted count went, since it went stale after picks), then a **Sort** chip (the native menu see-through on top; gold when it isn't Best overall) and a labeled **Deck** button (opens the menu: deck line, second commander, Update or switch deck, Filters, Copy swipe log). All 44 px, no wrap at 375, 390 or 412 px.
 - **Pile row:** the main piles are chips again (34 px tall, the open one gold, scrolling sideways with an edge fade), one tap each. **More** ends the row and opens the sheet (roles, themes, Add cards / Cut cards); with a role, theme or cut mode open it names it, in gold. In cut mode the chips step aside, as on wide screens.
@@ -192,7 +192,7 @@ Nick, Dec 6: "things are a bit too tucked away when using the app on mobile" (he
 
 ## One deck truth (cycle 61)
 
-From the UI panel (Dec 6, "UI panel 2026-12-06.md", Must 1, 4, 5 and Should 6, 7, 9); Nick picked "One deck truth + safety fixes". The goal: always know where the deck stands, the same on every screen.
+From the UI panel (Dec 6, Must 1, 4, 5 and Should 6, 7, 9); the pick was "One deck truth + safety fixes". The goal: always know where the deck stands, the same on every screen.
 
 - **One count:** the deck as it stands is the pasted list less its cuts, plus the picks. `CS.liveRoles` counts its roles the way the deck read does (a land that draws isn't draw; a wipe isn't removal too) and `CS.liveScore` averages its blended Fit (the read cards, and each pick's own Fit). The page keeps them on `profile.liveRoles` and `S.liveScore` (`liveSync()`, never saved) and redraws the Deck tab on every add, cut and undo.
 - **Who reads it:** the deck strip's meters, the Deck tab (the score and short/plenty lines, Roles, the game plan's mana line "Mana: 10 / removal 3 / wipes 1", the Answers line), card captions ("Removal / deck has 4, ~6 typical") and the cut ideas (their "Surplus" and keep rules). Before, the strip counted one way and the rest stayed at the pasted deck.
@@ -206,7 +206,7 @@ From the UI panel (Dec 6, "UI panel 2026-12-06.md", Must 1, 4, 5 and Should 6, 7
 
 ## Desktop parity (cycle 67)
 
-Nick, Dec 7: "I feel like the desktop version is missing some of the UX enhancements for the mobile version." A probe of the live site at 390, 1024, 1280 and 1366 px found the deck strip, its meters and the change pop were phone-only, desktop said "1 over 100. Cut" where phones say "Swap out", and at 1024x768 the swap prompt, plan line and done line sat under the fold (four rows of pile chips above the card). Table and screenshots: `User test 2026-12-07/desktop parity/`.
+Dec 7: the desktop layout lacked some of the phone layout's UX improvements. A probe of the live site at 390, 1024, 1280 and 1366 px found the deck strip, its meters and the change pop were phone-only, desktop said "1 over 100. Cut" where phones say "Swap out", and at 1024x768 the swap prompt, plan line and done line sat under the fold (four rows of pile chips above the card).
 
 - **Deck strip on every width:** on wide screens (900 px up) it heads the side column (count against 100, the four meters, the last picks), with a line under it; on phones it stays under the buttons. `placeControls` moves the one `#deckStrip`; the look moved out of the phone block. A click on the last picks scrolls to Added on wide screens (no tabs there).
 - **Change pop on every width:** the same "+1 removal 4/7 / over 100 / cut 1" over the foot of the card after an add, cut or undo with a key, a drag or a button.
@@ -227,7 +227,7 @@ From the Dec 8 review, at 375 x 667 and 375 x 812. The Swipe tab is sized to fil
 
 ## Sort names (cycle 65)
 
-Nick couldn't tell "Recommended" from "Fits your deck" ("the fact i couldnt tell what the difference is supposed to be might be a sign"). He asked for a fresh-eyes panel and a decision; the coordinator picked these. Keys stay the same (`rec`, `fit`, `played`, `synergy`, `cmc`), so nothing saved changes.
+"Recommended" and "Fits your deck" were hard to tell apart, a sign the names didn't work. A fresh-eyes panel weighed them and the coordinator picked these. Keys stay the same (`rec`, `fit`, `played`, `synergy`, `cmc`), so nothing saved changes.
 
 | Key | Name | What it does (the hint) |
 | --- | --- | --- |
@@ -253,7 +253,7 @@ Panel Must 2-3 and Should 8 (Dec 6): picks and cuts follow the short meters, fro
 
 ## Swipe feel (cycle 59)
 
-From the research on what makes swiping feel good (Project doc "Commander Swipe - Research 2026-12-06 swipe feel and UI"). The numbers live in one place, `FEEL`, next to the drag code in index.html.
+From the research on what makes swiping feel good. The numbers live in one place, `FEEL`, next to the drag code in index.html.
 
 - **Dead zone:** the card stays put until the finger moves 7 px, so a tap doesn't nudge it.
 - **Speed counts, not only distance:** a drag counts past the line (30% of the card's width, as before), or with a flick of at least 0.11 px/ms (speed over the last 100 ms) once it has gone 10% of the width, or when where it would be 160 ms later is past the line. A finger that stops before letting go has no speed, so a gentle nudge springs back.
@@ -265,7 +265,7 @@ From the research on what makes swiping feel good (Project doc "Commander Swipe 
 
 ## Deck colors (cycle 68)
 
-Nick, Dec 7: "the brown background is a bit stale". Four mockups (canvas https://claude.ai/artifact/DG9h6R78gKeoTt1hc5djt8, bottom row); he picked "Deck colors".
+Dec 7: the brown background felt stale. Four mockups; "Deck colors" was picked.
 
 - **Palette:** the table above. Fraunces for headings and Nunito Sans for the rest, as before (Figtree for both from cycle 83).
 - **Glows:** `showDeckIdentity` sets `--glow-1` / `--glow-2` from the commander's first and last colors in WUBRG order, at 30%. The colors are toned down and two are shifted so they can't be mistaken for a choice: green leans teal (56, 148, 140), away from Add's green; red leans rose (176, 80, 128; 28 degrees of hue from Skip's red), away from Skip's red. White is a dim warm grey (150, 147, 138) so muted text keeps 4.5:1. Colorless or no deck: a neutral slate (112, 122, 142). Gradients only (no blur, no backdrop-filter), sized in vw/vh, fixed to the screen. Phones: one glow high left, one mid right, both gone by 66% of the height (the buttons start near 75%). Wide screens: one behind the card column, one behind the side column; both gone by 80% (the buttons sit near 90%). The two don't overlap at their bright centres, so text never sits on a double glow.
@@ -275,7 +275,7 @@ Nick, Dec 7: "the brown background is a bit stale". Four mockups (canvas https:/
 
 ## The game-table look (cycle 36)
 
-Nick's picks from the design-council review: look A, the art banner with color tint, and the fonts stored in the repo. The words (a short verdict with the reasons one tap away) are cycle 37.
+Picks from the design-council review: look A, the art banner with color tint, and the fonts stored in the repo. The words (a short verdict with the reasons one tap away) are cycle 37.
 
 - **Commander art:** `showDeckIdentity(cmd)` runs when a commander is picked. If the card has an art crop from `cards.scryfall.io`, it shows behind the top 240 px of the page as `body.has-art::before`. It's faded to 32% and masked to nothing toward the bottom. It's a background, so no height changes and `--chrome` stays the same. "Art: <artist>" sits at the right end of the header. With no art crop there's no banner and no credit. `CS.slimCard` now keeps `art` and `artist` (not saved anywhere).
 - **Deck colors:** the two spotlights take the commander's first and last colors in WUBRG order. A colorless commander gets gold. Small pips (12 px circles, plain colors, no Wizards symbols) follow the commander menu, named for screen readers ("Colors: white, black, red"). Hidden at 520 px and under, where the deck bar has no room.
@@ -288,7 +288,7 @@ Checked (cycle 36): the page check's 7 screen sizes (buttons and Fit line in vie
 
 ## Words (cycle 37)
 
-Nick likes that the app explains its choices, but the explanations were "so wordy at times". The rule for any text the page shows:
+Explaining its choices is a strength of the app, but the explanations ran long. The rule for any text the page shows:
 
 1. **Verdict first.** Each line leads with the answer in about 8 words, 14 at most ("Deck score 62/100 · above most popular decks"). The page check counts the words of the summary and game plan lines.
 2. **The why is one tap away.** The full reason, card names and typical counts go behind the line, using `fold(head, why)` (a line with the same ▸ marker as the Fit line). Nothing the app knows is deleted, only moved. A section's general explanation goes behind a small closed "What's this?" (`tip(text)`).

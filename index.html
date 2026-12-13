@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Commander Swipe" />
     <style>
-      /* cycle 83 (Nick's pick, Dec 10: "a more pleasant font"): one font, Figtree, for text and headings, kept in
+      /* cycle 83 (Dec 10: a nicer-looking font): one font, Figtree, for text and headings, kept in
          fonts/ (SIL Open Font License, fonts/OFL-Figtree.txt), cut down to Latin letters, weights 300-900 in one file;
          nothing is fetched from another site. Was Nunito Sans with Fraunces headings (cycle 36). */
       @font-face {
@@ -24,7 +24,7 @@
         font-display: swap;
       }
       :root {
-        /* cycle 68: cool ink lit by the deck's colors (Nick's pick "Deck colors"; was cycle 36's game table); DESIGN.md has the table */
+        /* cycle 68: cool ink lit by the deck's colors (pick "Deck colors"; was cycle 36's game table); DESIGN.md has the table */
         --bg: #0f1016;
         --panel: #1a1b23;
         --line: #2d2f3a;
@@ -1464,7 +1464,7 @@
         }
       }
 
-      /* ===== cycle 36: the game-table look (Nick's pick A) =====
+      /* ===== cycle 36: the game-table look (pick A) =====
          Warm dark table, gold accent, serif headings, a spotlight behind the
          card tinted by the commander's colors, the commander's art faded in
          behind the top of the page, and fewer boxes. None of this changes
@@ -1955,7 +1955,7 @@
       .recentlist .recentx:hover {
         color: var(--text);
       }
-      /* ===== cycle 57: a calmer phone screen (Nick's pick, Dec 6) =====
+      /* ===== cycle 57: a calmer phone screen (picked Dec 6) =====
          One top row (the name and a menu), two pills (commander, pile), the
          piles in a sheet from the bottom, a floating picks bar, and no card
          name under the card (kept for screen readers and a missing image). */
@@ -2264,7 +2264,7 @@
           padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
         }
       }
-      /* ===== cycle 60: un-tuck the phone screen (Nick, Dec 6: "a bit too tucked away"), and the deck as it changes ===== */
+      /* ===== cycle 60: un-tuck the phone screen (Dec 6: controls were hidden too deep), and the deck as it changes ===== */
       .deckstrip,
       .deckpop,
       .swaptxt {
@@ -2413,8 +2413,8 @@
           min-height: 50px;
         }
       }
-      /* ===== cycle 67: desktop parity (Nick, Dec 7: "the desktop version is missing some of the UX
-         enhancements for the mobile version"). The deck strip, its meters and the change pop on every
+      /* ===== cycle 67: desktop parity (Dec 7: wide screens lacked the phone screen's newer
+         features). The deck strip, its meters and the change pop on every
          width; on wide screens the strip heads the side column; "Swap out" everywhere. */
       /* the deck strip under the buttons: the last picks, the count, four role meters */
       .peek:not([hidden]) {
@@ -2596,8 +2596,8 @@
           transition: none;
         }
       }
-      /* ===== cycle 82: beginner friendly (Nick, Dec 10: "nice, clearly labeled buttons instead of the generic, mixed
-         in the interface looking style"; mock rounds 2-4, approved). Every action is a soft-filled button with a bold
+      /* ===== cycle 82: easy for beginners (Dec 10: clear, labeled buttons, not controls that blend into the
+         interface; mock rounds 2-4, approved). Every action is a soft-filled button with a bold
          word and, where it helps, an icon; no outlines. The main action stays light (.primary, .bigcopy). ===== */
       :root {
         --soft: #252733;
@@ -2750,7 +2750,7 @@
         color: var(--accent-text);
         box-shadow: inset 0 0 0 1px rgba(224, 178, 90, 0.6);
       }
-      /* cycle 83 (Nick's round 5): a job tile is one word, like Best; the counts are the strip's meters */
+      /* cycle 83 (round 5): a job tile is one word, like Best; the counts are the strip's meters */
       .rolerow .job {
         display: inline-flex;
         align-items: center;
@@ -3626,8 +3626,8 @@
           font-weight: 600;
         }
       }
-      /* ===== cycle 83 (Nick, Dec 10: Your Deck was "counter intuitive... too much tucked menus that are really just
-         crammed on top of each other"; round 5 mock, his pick): flat cards with plain headings and numbers you can
+      /* ===== cycle 83 (Dec 10: Your Deck had too many folds stacked inside each other, hard to follow;
+         round 5 mock, picked): flat cards with plain headings and numbers you can
          read at a glance. One fold is left (All Cards); a card's (i) shows what it means and the longer reasons. ===== */
       .deckfit {
         display: flex;
@@ -4225,7 +4225,7 @@
 
       <!-- Step 2: swipe -->
       <section id="app" hidden>
-        <!-- cycle 82 (Nick, Dec 10: "beginner friendly", mock rounds 2-4): the deck as one button that opens Your decks,
+        <!-- cycle 82 (Dec 10: easy for beginners, mock rounds 2-4): the deck as one button that opens Your decks,
              then Sort and Filters (on wide screens they head the pile list) -->
         <div class="deckbar">
           <button type="button" id="deckBtn" class="deckbtn" aria-haspopup="dialog" aria-controls="deckSheet">
@@ -4299,8 +4299,8 @@
               >
             </p>
             <div class="swap" id="swapLine" hidden></div>
-            <!-- cycle 60 (Nick: keep track of the deck while swiping): the last picks, the count against 100 and four
-                 role meters (cycle 83, Nick's round 5: the meters are back from the job tiles); at 100, Done and, on a
+            <!-- cycle 60 (keep track of the deck while swiping): the last picks, the count against 100 and four
+                 role meters (cycle 83, round 5: the meters are back from the job tiles); at 100, Done and, on a
                  phone, Copy Deck in the meters' place. Cycle 83: no plan question under the card (Your Deck has it). -->
             <div class="deckstrip" id="deckStrip" hidden>
               <button type="button" class="peek" id="peekBtn" hidden></button>
@@ -4412,7 +4412,7 @@
                 aria-label="Whole deck to paste into Moxfield's Bulk Edit"
               ></textarea>
             </section>
-            <!-- cycle 83 (Nick, Dec 10: "way too much tucked menus"): Your Deck as flat cards, no fold but All Cards -->
+            <!-- cycle 83 (Dec 10: too many folds): Your Deck as flat cards, no fold but All Cards -->
             <div class="deckfit" id="deckFit" role="region" aria-labelledby="deckFitHead">
               <h2 class="vh" id="deckFitHead">Your Deck</h2>
               <div id="deckFitBody"></div>
@@ -4492,7 +4492,7 @@
           <button type="button" class="light" id="filterDone">Show Cards</button>
         </div>
       </dialog>
-      <!-- cycle 58: phone tabs (Nick: B, then A) -->
+      <!-- cycle 58: phone tabs (picks B, then A) -->
       <nav id="tabBar" class="tabbar" aria-label="Sections">
         <button type="button" data-tab="swipe" id="tabSwipe" aria-current="page">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="3" width="12" height="17" rx="2"></rect><path d="M4 6v13a2 2 0 002 2h9"></path></svg>
@@ -5333,7 +5333,7 @@
 
         function searchPiles(cmd) {
           return [
-            // cycle 29 (Nick's pick 2A): replaces Everything in your colors
+            // cycle 29 (pick 2A): replaces Everything in your colors
             searchPileShell(
               "any",
               "Good in any deck",
@@ -5729,7 +5729,7 @@
               S.edhrecMap = CS.edhrecById(page);
               S.tableP = loadTable(found.slug, token); // cycle 75
               S.pageInfo = { land: page.land, nonbasic: page.nonbasic, curve: page.panels && page.panels.mana_curve }; // cycle 47
-              // cycle 29: no Budget pile (Nick proxies). Good in any deck
+              // cycle 29: no Budget pile (price never counts). Good in any deck
               // may have loaded first: take out cards this page has.
               var any = pileByKey("any");
               if (any)
@@ -6195,7 +6195,7 @@
             byId[c.id] = c;
             var info = S.cardInfo[c.id];
             if (!info) return;
-            // cycle 47 (Nick: "a deck without a gameplan is just a series of cards"): tying in to the plan counts for
+            // cycle 47 (a deck needs a game plan, not just good cards): tying in to the plan counts for
             // more than in Best for your deck, as in Fill the rest (CS.FILL_PLAN_WEIGHT)
             var ft = fitFor(c.id);
             var e = S.edhrecMap[c.id];
@@ -6415,7 +6415,7 @@
         }
 
         /**
-         * Cycle 47: Fill the rest for me (Nick's Nov 29 pick, with the bracket, the mana base and the curve from Dec 4):
+         * Cycle 47: Fill the rest for me (picked Nov 29, with the bracket, the mana base and the curve from Dec 4):
          * CS.fillBuild on the build as it stands; the cards go in as picks and open in Filled for you. `only` "lands": the
          * mana base alone.
          */
@@ -6716,7 +6716,7 @@
         // ------------------------------------------- cycle 89: how it closes
 
         /**
-         * Cycle 89 (plan review step 2; Nick: "I would LOVE to be able to win more"): the closing check (CS.closingCheck) of
+         * Cycle 89 (plan review step 2; goal: decks that win more often): the closing check (CS.closingCheck) of
          * the deck as the game plan reads it (the same read as Wins with), worked out once per read and again when the
          * combo list or data/closers.json lands. Null when there is no read yet (the panels work without it).
          */
@@ -6937,7 +6937,7 @@
               }),
             ]),
           );
-          // cycle 47 (Nick: "a deck without a gameplan is just a series of cards"): the plan, its engine and how it
+          // cycle 47 (a deck needs a game plan, not just good cards): the plan, its engine and how it
           // wins come first; each line opens to the cards behind it
           var g = S.deckFit && S.deckFit.game;
           if (g) {
@@ -7644,7 +7644,7 @@
           return CS.planWord(k, r); // cycle 48: "Voltron" only for a deck that suits up one creature
         }
 
-        /** Cycle 34: the plan check (Nick: "a little questionnaire beforehand to make sure the recs make sense"). */
+        /** Cycle 34: the plan check (a short questionnaire first, so the recs make sense). */
         /** Cycle 61: the plan check's draft (from the saved answer, else the read) and the read in words. */
         function planDraftNow() {
           var read = CS.planRead(S.profile && S.profile.route);
@@ -7692,7 +7692,7 @@
           var name = S.commander.partner ? CS.teamName(teamNames()) : CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0]; // cycle 43
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick Check Before the Picks" }));
-          // cycle 37 (Nick: "so wordy at times"): the read in one line; why it matters behind a tap
+          // cycle 37 (shorter text): the read in one line; why it matters behind a tap
           box.appendChild(
             el("p", {
               class: "small",
@@ -7908,7 +7908,7 @@
          * run it, its EDHREC synergy, how strong it is, and a little of our
          * tie-in. The first pile.
          */
-        /** Cycle 83 (Nick: labels in title case): each pile's name as the tiles, chips, lists and sheet show it. */
+        /** Cycle 83 (labels in title case): each pile's name as the tiles, chips, lists and sheet show it. */
         function titled(list) {
           list.forEach(function (p) {
             if (p && p.label) p.label = CS.titleCase(p.label);
@@ -8399,7 +8399,7 @@
 
         // ------------------------------------------------ cycle 59: swipe feel
         // The numbers that set how a swipe feels, in one place. Research:
-        // Project doc "Commander Swipe - Research 2026-12-06 swipe feel and UI".
+        // a study of what makes a swipe feel good (Dec 6).
         var FEEL = {
           slop: 7, // px the finger moves before the card does, so a tap doesn't nudge it
           line: 0.3, // the line a drag must cross, as a share of the card's width
@@ -8646,7 +8646,7 @@
         }
 
         // ----------------------------------------------- start over (cycle 30)
-        // Nick's picks 3A and 6A: clear this deck's swipes, picks and cuts
+        // Picks 3A and 6A: clear this deck's swipes, picks and cuts
         // (and earlier versions that would carry into it), after a confirm,
         // with undo for CS.START_OVER_UNDO_MS (30 minutes) after the latest
         // Start over, or until Dismiss (Dec 1 2026; it was until the tab closed).
@@ -9292,7 +9292,7 @@
           S.piles.forEach(function (p) {
             if (p.group === "role" || p.group === "theme") return;
             if (p.key === bestKey()) return; // cycle 82: Best is the first job tile
-            // cycle 14 (Nick, cycle 13): a used-up pile's chip goes, unless it's open
+            // cycle 14 (from cycle 13): a used-up pile's chip goes, unless it's open
             if (p.key !== S.current && p.loaded && pileCount(p) === "0") return;
             chips.appendChild(
               el(
@@ -9570,7 +9570,7 @@
           sc.appendChild(document.createTextNode(String(now.total)));
           sc.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
           sc.appendChild(el("span", { class: "vh", text: " cards of 100" }));
-          // cycle 83 (Nick's round 5: "put the meters back"): the four role meters, here again (cycle 82 had them on the job tiles)
+          // cycle 83 (round 5: the meters are back): the four role meters, here again (cycle 82 had them on the job tiles)
           var ul = $("stripMeters");
           ul.textContent = "";
           STRIP_ROLES.forEach(function (r) {
@@ -9652,8 +9652,8 @@
           }, 1450);
         }
 
-        // ------------------------------------------- cycle 82: the job tiles (Nick, Dec 10: add cards by what they do, not
-        // only by type; "more like this" on the strip's meters)
+        // ------------------------------------------- cycle 82: the job tiles (Dec 10: add cards by what they do, not
+        // only by type; tiles for the roles the strip's meters count)
 
         /** The pile Best opens: For your build in a build, else Best for your deck. */
         function bestKey() {
@@ -9679,7 +9679,7 @@
         }
 
         /**
-         * Best, then Removal, Ramp, Draw and Wipes, then on wide screens a chip for each other job. Cycle 83 (Nick's
+         * Best, then Removal, Ramp, Draw and Wipes, then on wide screens a chip for each other job. Cycle 83 (mock
          * round 5): one word each; the counts are the strip's meters again. Built once per deck; after that only the
          * pressed states change, so focus stays where it is.
          */
@@ -10317,13 +10317,13 @@
             el("div", { class: "cardbox" }, under ? [under, card] : [card]),
           );
 
-          var line = []; // cycle 29: no price (Nick proxies)
-          // cycle 31 (Nick: "the EDHREC data seems broken" on Good in any deck; review: "+70% synergy"
+          var line = []; // cycle 29: no price (price never counts)
+          // cycle 31 (the EDHREC numbers looked broken on Good in any deck; review: "+70% synergy"
           // is jargon): the commander's share against other decks, and for a card off the commander's
           // page, how widely it's played overall (EDHREC rank, from Scryfall) instead of a bare badge
           var statTitle = "";
-          // cycle 78 (Nick, Dec 10: "I don't think the percentages are all that helpful, I'd prefer to know the
-          // function(s) the card serves"): the line says what the card does here; EDHREC's numbers stay in its title
+          // cycle 78 (Dec 10: name what a card does, not percentages; the tags give the
+          // function(s) the card serves): the line says what the card does here; EDHREC's numbers stay in its title
           var fnWords = cardFnLine(info, 2); // two tags fit a 375 px phone; the rest are in the title
           if (fnWords.length > 48) fnWords = cardFnLine(info, 1); // a long "Works with ..." tag goes alone (PC: Teysa, Isshin ran past 360 px)
           line.push(fnWords || "no clear job here");
@@ -10346,8 +10346,8 @@
             statTitle = "Stronger " + cmdShort() + " builds run it more often than the rest (EDHREC decks, Aug 2025)";
           }
           if (rec.section === "closer" && rec.closer && rec.closer.length) {
-            // cycle 89: how the card ends a game (its closer type and what it does), never how many decks run it (Nick,
-            // Dec 11: popularity is not a reason to show)
+            // cycle 89: how the card ends a game (its closer type and what it does), never how many decks run it
+            // (Dec 11: popularity is not a reason to show)
             line = [rec.closer.join(CS.DOT)];
             statTitle = "";
           }
@@ -10365,7 +10365,7 @@
           // screen readers and shows when the image fails. The badges share the stats line, so a line goes.
           var f = fitFor(rec.id);
           var statsTitle = (fnAll ? "Does: " + fnAll + "\n" : "") + statTitle;
-          // cycle 82 (Nick's round 4 pick): with a Fit, the jobs ride on the fit line as tags and the name row keeps only
+          // cycle 82 (round 4 pick): with a Fit, the jobs ride on the fit line as tags and the name row keeps only
           // the badges (Game Changer, combos); without one, the line stays on its own
           var bits = [
             el(
@@ -10602,7 +10602,7 @@
           return (S.commander && CS.shortCommander(S.commander.name)) || "this commander's";
         }
 
-        /** A Fit readout in words (cycle 21, Nick's cycle 19 pick A): "Strong fit". */
+        /** A Fit readout in words (cycle 21, cycle 19 pick A): "Strong fit". */
         function fitWordEl(f, cls) {
           var t = f ? CS.fitTier(f.tieIn != null ? f.tieIn : f.score) : null;
           if (!t) return null;
@@ -10626,7 +10626,7 @@
 
         /**
          * The line under the card: a fit badge ("Strong fit"), what the card does as tags, a chevron; the whole line opens
-         * to the reasons (cycle 82, Nick's round 4 pick; was "Strong fit - first reason").
+         * to the reasons (cycle 82, round 4 pick; was "Strong fit - first reason").
          */
         function fitDetails(f, edh, jobs, jobsTitle) {
           var tie = f.tieIn != null ? f.tieIn : f.score;
@@ -10641,7 +10641,7 @@
               j = j.trim();
               if (!j) return;
               if (tags.length) tags.push(el("span", { class: "vh", text: " \u00b7 " })); // heard as a list
-              tags.push(el("span", { class: "tag", text: CS.titleCase(j) })); // cycle 85 (Nick's round 5 arrow at this row): title case like the badge
+              tags.push(el("span", { class: "tag", text: CS.titleCase(j) })); // cycle 85 (round 5 mock note on this row): title case like the badge
             });
           var d = el("details", { class: "why" }, [
             el("summary", { title: f.reasons.join("\n") }, [
@@ -10662,8 +10662,8 @@
             ),
             el("div", {
               class: "small",
-              // cycle 26 (Nick: explanations are too wordy): the numbers, one line
-              // cycle 31 (Nick: "I barely know what any of this is supposed to mean"): each number named, out of 100
+              // cycle 26 (explanations were too wordy): the numbers, one line
+              // cycle 31 (the numbers were unclear): each number named, out of 100
               text:
                 "Ties into your deck " + tie + "/100 (" + CS.FIT_TIERS.strong + "+ is strong) \u00b7 card strength " +
                   (f.strength != null ? f.strength : "?") + "/100 \u00b7 Fit " + f.score + "/100.",
@@ -10684,8 +10684,8 @@
         }
 
         /**
-         * Cycle 83 (Nick, Dec 10: Your Deck was "counter intuitive... too much tucked menus that are really just crammed
-         * on top of each other"; his round 5 pick): the deck as flat cards with plain headings, no fold inside a fold.
+         * Cycle 83 (Dec 10: Your Deck had too many folds stacked inside each other, hard to follow;
+         * round 5 pick): the deck as flat cards with plain headings, no fold inside a fold.
          * In order: the deck at a glance (score, strength, cards, the plan), Roles, Game Plan, Themes, Cut Ideas, Combos,
          * then one fold, All Cards. A card's (i) shows what it means and the longer reasons (cycles 33-37 had a fold per
          * line); which ones are open is kept for this visit only (not saved).
@@ -10867,7 +10867,7 @@
             );
 
           // ---- Game Plan: Engine, Wins With and Interaction; Protection, Tutors and Mana with the (i) (Roles counts them)
-          // cycle 18 (a friend of Nick's: "unable to grasp the concept of a gameplan"): what each card is for
+          // cycle 18 (feedback: the idea of a game plan was hard to grasp): what each card is for
           if (d.game) {
             var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Closers" + CS.DOT + "cards that end the game" + CS.DOT + "% chance from the 99 by turn 8");
             var glist = el("ul", { class: "dk-list", id: "gamePlan" });
@@ -11343,7 +11343,7 @@
         }
 
         /**
-         * Cycle 14 (Nick: cuts until the deck is back to 100): while picks keep
+         * Cycle 14 (cuts until the deck is back to 100): while picks keep
          * the deck over 100, keep offering a cut, for the newest pick that
          * hasn't had one yet. Closing it with x hides it until the next Add.
          */
@@ -11705,7 +11705,7 @@
           if (t.cuts) tagsT.push("-" + t.cuts + " cut");
           note.appendChild(el("b", { text: tagsT[0] }));
           if (tagsT.length > 1) note.appendChild(document.createTextNode(CS.DOT + tagsT.slice(1).join(CS.DOT)));
-          // cycle 14 (Nick): cut ideas until the deck is back to 100, picks included
+          // cycle 14: cut ideas until the deck is back to 100, picks included
           var over = t.total - 100;
           var oc = $("overCuts");
           oc.textContent = "";
@@ -11769,7 +11769,7 @@
             need.forEach(function (x) {
               oc.appendChild(cutRow(x));
             });
-            // cycle 16 (Nick): more options than the count needed, to cut something else instead
+            // cycle 16: more options than the count needed, to cut something else instead
             if (need.length) {
               var alts = CS.cutAlternates(
                 pickSlims,
@@ -11923,7 +11923,7 @@
 
         // ------------------------------------------------------------ filters
 
-        // cycle 82 (Nick, Dec 10: "can you give the filters some attention?"): a sheet with the types as chips (All, or any
+        // cycle 82 (Dec 10: the filters needed work): a sheet with the types as chips (All, or any
         // types; they work with any pile, so Removal + Instant is instant removal) and a Game Changers switch. Same saved
         // settings (cs:settings v1), and the Filters button shows how many types are on.
         function fillFilters() {
@@ -12119,7 +12119,7 @@
           closeDialog($("deckSheet"));
           showSetup(true);
         });
-        // Start a different deck (cycle 12, Nick's ask): empty the box for
+        // Start a different deck (cycle 12): empty the box for
         // another deck's export. Nothing is deleted: this deck's swipes stay
         // saved under its own key, and Back still returns to it.
         $("newDeckBtn").addEventListener("click", function () {
@@ -12152,7 +12152,7 @@
         });
         $("copyDeckBtn").addEventListener("click", copyWholeDeck);
         // cycle 55 (stage 1, the swipe log): this deck's swipes as text, for training later (reads the save, writes nothing)
-        // cycle 82 (Nick: "Copy swipe log doesn't really benefit the user"): shown only with ?log in the address
+        // cycle 82 (the swipe log is no use to most users): shown only with ?log in the address
         $("logBox").hidden = !/[?&]log\b/.test(location.search);
         $("copyLogBtn").addEventListener("click", function () {
           if (!S.state) return;
@@ -12325,7 +12325,7 @@
             piles.appendChild(mode);
           }
           // cycle 67: the deck strip under the buttons on a phone, at the head of the side column on wide screens
-          // (cycle 83, Nick's round 5: over the Picks / Your Deck tabs, so the meters show with either)
+          // (cycle 83, round 5: over the Picks / Your Deck tabs, so the meters show with either)
           var strip = $("deckStrip");
           if (narrow) $("deckPop").parentNode.insertBefore(strip, $("deckPop"));
           else $("sideTabs").parentNode.insertBefore(strip, $("sideTabs"));

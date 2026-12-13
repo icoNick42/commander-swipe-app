@@ -197,7 +197,7 @@
       (sc.image_uris && sc.image_uris.art_crop) ||
       (f.image_uris && f.image_uris.art_crop) ||
       null;
-    // cycle 29: no price (Nick proxies; price never counts, AGENTS.md)
+    // cycle 29: no price (cards are proxied; price never counts, AGENTS.md)
     return {
       id: sc.id,
       name: sc.name,
@@ -274,7 +274,7 @@
   // ---------------------------------------------------------------- pairs (cycle 43, cycle 37's design)
 
   /**
-   * Cycle 43 (Nick: "still can't pick up on background commanders"; cycle 37's fix never left the desktop):
+   * Cycle 43 (Background commanders were still missed; cycle 37's fix never shipped):
    * how a card can share the command zone, read from its text. Returns null or {kind, name?, variant?}:
    * "partner", "with" (Partner with <name>, `name` as a name key), "variant" (Partner\u2014<variant>), "friends"
    * (Friends forever), "chooser" (Choose a Background), "background" (a Background enchantment),
@@ -807,7 +807,7 @@
   };
 
   /**
-   * Cycle 29 (Nick's pick 2A): the Good in any deck pile. One more page of
+   * Cycle 29 (pick 2A): the Good in any deck pile. One more page of
    * the colors' most played cards (Scryfall, order:edhrec), minus the cards
    * on the commander's EDHREC page (its own piles have those), the deck and
    * basics. Each page's new cards go strongest first (CS.strength: how
@@ -1240,7 +1240,7 @@
     ["attacks", /\bwhenever ~ (enters|blocks) or attacks\b|\bwhenever ~ attacks or blocks\b/],
     ["attacks", /\b(have|has|gains?|gets?)\b[^.]*\bhaste\b/],
     ["attacks", /\badditional combat phases?\b/], // cycle 42: Full Throttle's "two additional combat phases"
-    // cycle 31 (Nick: Reconnaissance in Zurgo): pulling your attackers out of combat, untapping them
+    // cycle 31 (Reconnaissance in Zurgo): pulling your attackers out of combat, untapping them
     // or giving the team vigilance makes attacking free, so it serves attack triggers like other attack help
     ["attacks", /\bremove (target|that|an|each) attacking creatures? you control from combat\b|\buntap (that creature|it) and remove it from combat\b|\bcreatures you control (have|gain) (vigilance|[^.]*\band vigilance)\b/],
     ["attacks", /\bcreatures you control (have|gain) [^.]*(menace|trample|flying|double strike|can't be blocked)/],
@@ -1365,7 +1365,7 @@
     // counters payoffs
     ["counters", /\bwith (a|one or more) \+1\/\+1 counters?\b|\bwith \+1\/\+1 counters on (it|them)\b|\bwhenever one or more \+1\/\+1 counters\b|\bproliferate\b|\bdouble the number of (each kind of )?counters?\b|\bfor each \+1\/\+1 counter\b|\bnumber of \+1\/\+1 counters\b/],
     ["counters", /\bwith (a|one or more) counters? on (it|them)\b|\bif it had (one or more )?counters on it\b|\+1\/\+1 counters? would be put on\b|\bwhenever you put one or more (\+1\/\+1 )?counters\b|\bwhenever one or more (\+1\/\+1 )?counters are put on\b/],
-    // cycle 69 (Nick, The Wise Mothman: Incubation Druid and counter doublers read as plain cards; tester run M7): a card
+    // cycle 69 (The Wise Mothman: Incubation Druid and counter doublers read as plain cards; tester run M7): a card
     // that grows what counters do (Doubling Season, Vorinclex, Winding Constrictor) or works better with one on it pays them off
     // cycle 70 (the sweep: Devoted Druid, River Kelpie): +1/+1 counters cancel -1/-1 counters, so a creature that pays
     // with -1/-1 counters on itself or has persist gets more out of every +1/+1 counter
@@ -1376,7 +1376,7 @@
     // graveyard payoffs
     ["graveyard", /\bleaves? your graveyard\b|\bcards? (are|is) milled\b|\bcards? (are )?in (your|all|each player's) graveyards?\b/],
     ["graveyard", /\bfrom your graveyard\b|\bfrom a graveyard\b|\b(escape|flashback|unearth|aftermath|embalm|eternalize|disturb|delve|jump-start|retrace)\b/],
-    // cycle 73 (Nick, Zimone: Wonder offered as a cut though manifest dread puts it where it works): a card whose
+    // cycle 73 (Zimone: Wonder offered as a cut though manifest dread puts it where it works): a card whose
     // ability works while the card itself sits in the graveyard (the Incarnations, Genesis, Ichorid, Squee) wants to
     // be put there, the same as a card that is cast or returned from it
     ["graveyard", /~ is in your graveyard\b/],
@@ -1499,7 +1499,7 @@
     noncreature: { g: "A noncreature spell", w: "Pays off noncreature spells", b: "Noncreature spell that pays off noncreature spells", short: "noncreature spells" }, // cycle 23
     copyab: { g: "Copies or doubles abilities", w: "Has abilities worth copying", b: "Copies abilities and has its own", short: "copying abilities" },
     untap: { g: "Untaps your artifacts or other permanents", w: "Has a tap ability worth untapping", b: "Untaps and has a tap ability", short: "untapping" },
-    // cycle 16 synergy audit (10 hand-mapped decks; Nick's Nelly Borca and Land Tax notes)
+    // cycle 16 synergy audit (10 hand-mapped decks; Nelly Borca and Land Tax notes)
     untapc: { g: "Untaps your creatures", w: "A creature with a tap ability worth untapping", b: "Untaps creatures and has a tap ability", short: "untapping creatures" },
     dietrig: { g: "Has a death trigger", w: "Doubles death triggers (each one happens twice)", b: "Doubles death triggers and has one", short: "doubling death triggers" },
     combats: { g: "Gives an extra combat", w: "Pays off extra combats", b: "Gives and pays off extra combats", short: "extra combats" }, // cycle 43
@@ -1507,7 +1507,7 @@
     defender: { g: "A creature with defender", w: "Pays off defenders (draws, attacks using toughness, or helps low-power creatures)", b: "Defender that pays off defenders", short: "defenders" },
     colorless: { g: "A colorless spell", w: "Pays off colorless spells", b: "Colorless spell that pays off colorless spells", short: "colorless spells" },
     lowlands: { g: "Sacrifices or returns your own lands", w: "Better while an opponent has more lands than you", b: "Keeps your land count low and pays it off", short: "staying behind on lands" },
-    // cycle 19 (Nick's Rayami and Elsha decks)
+    // cycle 19 (Rayami and Elsha decks)
     keywords: { g: "A creature with combat keywords (flying, deathtouch, hexproof...)", w: "Borrows keywords from other creatures", b: "Has keywords and borrows more", short: "borrowed keywords" },
     // cycle 42
     samename: { g: "A deck can run any number of copies", w: "Pays off copies of one card", b: "Runs as many copies as you like and pays them off", short: "copies of one card" },
@@ -1519,13 +1519,13 @@
   };
 
   /**
-   * "Makes creature tokens \u00b7 15 cards use it" and the like. Cycle 51 (Nick: "I want the reasoning in the app
-   * to not include many full sentences. Keep it brief."): every reason is a few short tags joined by CS.DOT.
+   * "Makes creature tokens \u00b7 15 cards use it" and the like. Cycle 51 (full-sentence reasons read as too long):
+   * every reason is a few short tags joined by CS.DOT.
    */
   CS.DOT = " \u00b7 ";
 
   /**
-   * Cycle 83 (Nick, Dec 10: "capitalize the first letters in words. It looks better that way"): a label in title
+   * Cycle 83 (Dec 10: labels read better capitalized): a label in title
    * case, for buttons, tabs, headings, chips and badges (never for reasons or sentences). Short joining words stay
    * small after the first word; a word with a capital inside it ("EDHREC", "McGee") is left as it is.
    */
@@ -2392,7 +2392,7 @@
       gives.stax = true;
       wants.stax = true;
     }
-    // cycle 16 (Nick's Nelly Borca list): forced combat. Goad, attack-if-able
+    // cycle 16 (a Nelly Borca deck): forced combat. Goad, attack-if-able
     // effects on opponents' creatures (Grand Melee), and attack-if-able tokens
     // handed to opponents (Goblin Spymaster; the token strip above drops those)
     // cycle 88 (plan review: Hot Pursuit's "that creature is also goaded" was missed; it also takes "all goaded and/or
@@ -2688,7 +2688,7 @@
     // a creature whose mana grows with the board (Priest of Titania, Kami of Whispered Hopes) is worth untapping
     if (!isLand && /\bcreature\b/.test(mainTypes) && /\{t\}[^:\n]*: add [^.\n]*\b(for each|equal to|where x is)\b/.test(bare)) wants.untapc = true;
     if (!isLand && /\}: untap ~/.test(bare)) wants.copyab = true; // Basalt Monolith wants Rings of Brighthearth
-    // cycle 26 (Nick: Marvin "works with almost nothing else" in a deck of mana Elves): a creature that borrows your
+    // cycle 26 (Marvin cut as "works with almost nothing else" in a deck of mana Elves): a creature that borrows your
     // creatures' activated abilities taps for their mana and abilities, so untappers and tap-ability creatures feed it
     if (!isLand && /\bcreature\b/.test(mainTypes) && /\b(has|have|gains?) all activated abilities of (all |each )?(other )?(creatures?|permanents?)( cards?)?( you control| in (all )?graveyards?| exiled with ~)?\b/.test(bare)) {
       wants.untapc = true;
@@ -3238,7 +3238,7 @@
   }
 
   /**
-   * Cycle 15 (Nick: Fit should blend synergy and strength, as the
+   * Cycle 15 (Fit should blend synergy and strength, as the
    * power-level sites do): how strong a card is, 0-100, whatever deck it's
    * in. Built from what edhpowerlevel, commanderpowermeter and commandersalt
    * score (fast mana, cheap tutors, cheap and instant-speed interaction,
@@ -3327,7 +3327,7 @@
   CS.FIT_STRENGTH_SHARE = 0.4;
 
   /**
-   * Cycle 21 (Nick's cycle 19 pick A: plain readouts instead of a Fit number):
+   * Cycle 21 (cycle 19 pick A: plain readouts instead of a Fit number):
    * how well a card ties into the deck, in words, from its tie-in (0-100).
    * Tie-in is mostly 0 or high (Zurgo's recs: a quarter at 10 or less, half
    * at 70 or more), so three steps cover it. Strength and popularity show as
@@ -3335,7 +3335,7 @@
    */
   CS.FIT_TIERS = { strong: 70, some: 30 };
   /**
-   * Cycle 31 (Nick: "I barely know what any of this means"): a word for a card's
+   * Cycle 31 (the numbers alone were hard to read): a word for a card's
    * strength (0-100, CS.strength), said next to the fit word so a staple with
    * few ties (Mind Stone in Zurgo) doesn't read as a bad card. Null below 60.
    */
@@ -3476,7 +3476,7 @@
           Math.min(b.gives, b.wants) - Math.min(a.gives, a.wants) ||
           b.gives + b.wants - (a.gives + a.wants);
       });
-    // cycle 16 (Nick: the panel needs context): two named examples on each side
+    // cycle 16 (the panel needs context): two named examples on each side
     // of each plan: the best tie-ins, not the commander (it's in most plans;
     // named only when it's the one card on that side) and, where possible,
     // not a card already named for an earlier plan.
@@ -3521,8 +3521,8 @@
 
 
   /**
-   * Cycle 18 (a friend of Nick's who has played a long time: "the machine is
-   * unable to grasp the concept of a gameplan"; his decks take a bunch of game
+   * Cycle 18 (review: the app read themes but not the game plan; many decks
+   * take a series of game
    * actions to build an overwhelming advantage, with value and protection).
    * Themes (CS.deckSynergy's plan) say what cards share; the game plan says
    * what each card is for: the engine (permanents that keep making cards,
@@ -3586,7 +3586,7 @@
    * ids: {id: "engine"|"win"}, notes: [text]}.
    */
   /**
-   * Cycle 19 (Nick's Rayami deck: "the voltron nature of the deck seems to be missed"): how a deck
+   * Cycle 19 (a Rayami deck read without its Voltron plan): how a deck
    * wins when the plan is one creature, the commander, dealing the damage. A creature commander plus
    * 6 or more Equipment and Auras that make it hit harder or get through, or a commander that pays off
    * connecting, wearing gear or borrowing keywords plus 6 or more Equipment, Auras and spells that
@@ -3697,7 +3697,7 @@
   };
 
   /**
-   * Cycle 20: the deck's route by archetype (Nick: lessons were applied one card at a time; read the
+   * Cycle 20: the deck's route by archetype (lessons were applied one card at a time; read the
    * plan the way a deck is built). Each route has labels that point to it; a card counts once per route,
    * the commander counts 12. Kindred needs the commander to share or name the type. Combo is the cEDH
    * shape (tutors + fast mana + free spells, average mana value 2.9 or less) and is the main route only
@@ -3818,7 +3818,7 @@
       return c.gives.blink && !(c.typeOnly && c.typeOnly.blink);
     }));
     if (blinkers < 4 && !cmd.gives.blink) score.blink = Math.min(score.blink, 3 * blinkers);
-    // cycle 49 (the terminology audit, Nick: "make sure things are accurately defined"): a plan with two sides needs
+    // cycle 49 (the terminology audit: plan names match their usual definitions): a plan with two sides needs
     // both, as Playgroup defines it, unless the commander is that side; below the floors, 1,047 Archidekt decks'
     // owners agreed with the name 10-33% of the time. Aristocrats is "sacrificing creatures to trigger drains": 6+
     // cards that make creatures die and 5+ that pay off deaths. Lifegain is "turning life gain into cards, counters,
@@ -3842,8 +3842,8 @@
       return c.gives.bodies && !(c.typeOnly && c.typeOnly.bodies);
     });
     if (makers < 8 && !cmd.gives.bodies && !cmd.wants.bodies) score["go-wide"] = Math.min(score["go-wide"], 7);
-    // cycle 88 (Nick, The Wise Mothman: "the engine that makes himself and the team big by consistently having separate
-    // instances of milling to trigger the +1/+1 counters"; mill was only ever read as a way to win): milling as fuel is a
+    // cycle 88 (The Wise Mothman: its engine grows itself and the team with +1/+1 counters from repeated
+    // milling; mill was only ever read as a way to win): milling as fuel is a
     // plan the deck runs on. It counts every card that mills any library or pays off milled cards, and like the plans
     // above it needs both sides: 3+ payoffs that trigger on milling, unless the commander is one
     var bareOf = function (c) {
@@ -4059,7 +4059,7 @@
       res.gear = volt.gear;
       res.heroic = volt.heroic;
     }
-    // cycle 48 (Nick's friend, a long-time player: "Voltron" is used much too broadly): how the deck gets to
+    // cycle 48 (review: "Voltron" was used much too broadly): how the deck gets to
     // commander damage. Only "gear" is Voltron (Equipment and Auras stacked on one creature, as EDHREC and
     // Playgroup define it); "pump" is spells that target it; "self" is a commander that grows itself
     var suit = suitOf(volt, res.grows, kind === "voltron" || also.indexOf("voltron") !== -1);
@@ -4075,7 +4075,7 @@
   // ---------------------------------------------------------------- plan answers (cycle 34)
 
   /**
-   * Cycle 34 (Nick: "a little questionnaire beforehand to make sure the recs make sense"; Later list Next up 1):
+   * Cycle 34 (a short questionnaire first, so the recs make sense; Later list Next up 1):
    * the player confirms or corrects the app's read of the plan in two parts: what the deck runs on (up to 2)
    * and how it wins (one, or not sure). Saved per commander under cs:plan:<commander slug>. Saying yes to the
    * app's read changes nothing; a plan the player adds moves its cards up (recs, keeps), and a plan the player
@@ -4103,7 +4103,7 @@
     enchantments: "enchantments", lands: "lands and landfall", graveyard: "the graveyard", blink: "blink", lifegain: "life gain", kindred: "a creature type",
     superfriends: "planeswalkers", theft: "opponents' cards", wheels: "wheels", stax: "stax", pillowfort: "pillow fort", "group-hug": "group hug", dungeon: "dungeons",
     goad: "goad", combats: "extra combats", fights: "letting opponents attack each other", pump: "pumping your team", toughness: "high toughness", exile: "casting from exile", // cycle 43
-    // cycle 69 (Nick, The Wise Mothman: "Mill wasn't a choice for game plans. It's not really the win-con here"): milling
+    // cycle 69 (The Wise Mothman: mill was missing from the game plans, and it isn't the win there): milling
     // was only offered as a way to win; a deck can run on it (Mothman grows its team off every milled card)
     milling: "mill as fuel",
   };
@@ -4620,7 +4620,7 @@
   };
 
   /**
-   * Cycle 16 (Nick: "Your deck" needs context): where a deck's Fit sits next
+   * Cycle 16 ("Your deck" needs context): where a deck's Fit sits next
    * to 57 well-liked Moxfield decks (cycles 10-12 benchmark, scored by the
    * cycle 16 core.js): lowest 31, middle half 45-51, highest 56. Cycle 18's core.js: 32, 45-52, 56.
    */
@@ -4707,7 +4707,7 @@
    * counts or null; `cuts`: how many cut ideas. Returns an array of strings.
    */
   CS.deckSummary = function (score, roleCount, plan, combos, cuts, targets) {
-    // cycle 37 (Nick: the reasons are good but "so wordy at times"): each line is a short verdict; `why`, when
+    // cycle 37 (the reasons ran long): each line is a short verdict; `why`, when
     // there is one, is the longer reason the page shows behind a tap. Returns [{text, why}].
     var b = CS.DECK_FIT_BENCH;
     var where = score > b.high ? "above most popular decks" : score >= b.low ? "about the same as most popular decks" : "below most popular decks";
@@ -4740,7 +4740,7 @@
   };
 
   /**
-   * Cycle 80 (Nick: "a system like playmanafold has"; strength lab 1 picked the port over learned weights):
+   * Cycle 80 (a strength read like playmanafold's; strength lab 1 picked the port over learned weights):
    * a deck's strength the way playmanafold.com reads it, ported from its page code (forgesim/manafold.py on the
    * sims branch, checked on Manafold's 185 precons: power exact on 150, within 1 point on 172).
    * power 0-100 = 26 + 3.2 fast mana + 4.6 Game Changers + 2 tutors + 0.5 ramp + 0.55 draw
@@ -4749,7 +4749,7 @@
    * 84+ is 5; 4+ or 70+ is 4; 1+ or 52+ is 3; else 2. A two-card combo lifts to 3 (4 when Spellbook tags it
    * Ruthless); Manafold's land-denial list lifts to 4. Level is where power sits in the band (thirds).
    * ten: band 2 -> 1-4 (power 20-52 in quarters), 3 -> 5-7 (its level), 4 -> 8-9 (halves), 5 -> 10.
-   * The band is kept for the math only; the page never shows it (Nick doesn't want bracket labels).
+   * The band is kept for the math only; the page never shows it (no bracket labels on the page).
    * `slims`: the deck's slim cards (commanders included), each with `copies` when more than 1.
    * `combos`: CS.deckCombos(...).inDeck, or null. Returns {power, band, level, ten, counts, gcCards, fastCards,
    * landDenial, combos, avgMv}.
@@ -5240,7 +5240,7 @@
       n++;
       if (s.cmc <= 2) cheapById[s.id] = true;
     });
-    // cycle 26 (Nick: land cuts should weigh the deck's mana value, ramp and lands): Frank Karsten's 99-card
+    // cycle 26 (land cuts should weigh the deck's mana value, ramp and lands): Frank Karsten's 99-card
     // regression (ChannelFireball, 2022), lands = 31.42 + 3.13 x average mana value - 0.28 x cheap ramp and
     // card draw (mana value 2 or less). It was 34.2 + 0.6 x average, which ignored ramp. Casual guides run more
     // (Playgroup: 38-42, ramp on top), so it's kept between 31 and 42.
@@ -5296,7 +5296,7 @@
   // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
   CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
   /**
-   * Cycle 70 (Nick: "Scavenging Ooze is there to remove things from your opponents graveyard if needed"; Roil Elemental
+   * Cycle 70 (Scavenging Ooze is there to answer opponents' graveyards; Roil Elemental
    * a cut idea in Zimone while it steals a creature each land drop): a card's interaction job, for the cut model. Before,
    * "has a job" meant only the six text roles (ramp, draw, removal, wipes, tutors, protection), while the axis reader
    * (data/axes.json, cycles 53-56: the meter and Fit's need match) already knew Roil Elemental answers creatures. The
@@ -5314,8 +5314,8 @@
   };
 
   /**
-   * Cycle 78 (Nick, Dec 10: "I don't think the percentages are all that helpful, I'd prefer to know the function(s)
-   * the card serves"; swaps "card function for card function", not slot for slot): what a card does in this deck, as
+   * Cycle 78 (Dec 10: the functions a card serves, not percentages;
+   * swaps match function for function, not slot for slot): what a card does in this deck, as
    * short tags, from the readers the app already has: the six text roles (with Scryfall Tagger's tags), the axis
    * reader's answers, protection and recursion (data/axes.json), graveyard hate, the game-plan job (finisher, suits
    * up or feeds the commander), and the deck's main themes. `slim`: the card; `profile`: CS.deckProfile; `plan`: the
@@ -5533,7 +5533,7 @@
       var onRoute = !c.land && routeKs.some(function (k) {
         return servesPlan(k, c, slim, routeTop);
       });
-      // Graveyard hate is kept either way: it is there for opponents' decks, not this one's plan (Nick, on Scavenging Ooze).
+      // Graveyard hate is kept either way: it is there for opponents' decks, not this one's plan (Scavenging Ooze).
       // Measured on the PC, Dec 9 (73 labeled decks): a job that always keeps cost 14 off-plan and 6 weak-role plants
       // in the top 10; this form loses none and keeps all 11 ledger rows.
       var jobKeeps = !!job && (onRoute || job === "graveyard hate");
@@ -5558,7 +5558,7 @@
       var reasons = [];
       // ---- how much the deck wants to keep it, 0-1
       var tie = fit / 100;
-      // cycle 69 (Nick, The Wise Mothman: Squirming Emergence and The Ozolith dealt as "weak fit here"): the link runs
+      // cycle 69 (The Wise Mothman: Squirming Emergence and The Ozolith dealt as "weak fit here"): the link runs
       // both ways. A card that pays off what the commander makes (graveyard cards, +1/+1 counters) is its engine too;
       // before, only a card that fed the commander counted, so a payoff read as a plain card
       var uses = !!(cmd && !c.land && Object.keys(c.wants).some(function (l) {
@@ -5693,14 +5693,14 @@
         reasons.push("Suits up your commander only" + CS.DOT + "weak fit here"); // cycle 60: plain tags, no bare scores
       else if (!c.land && fit < 40 && !roles.length && !jobKeeps && !payload && !landBack && !kin && !(fastCombo && cmc != null && cmc <= 3)) // cycle 43: not the commander's own type; cycle 44: nor a cheap card in fast combo
         reasons.push(
-          // cycle 16 (Nick: explanations need context): plain words, the number second
+          // cycle 16 (explanations need context): plain words, the number second
           (tiesToCommander(c) ? "Works with your commander only" + CS.DOT + "weak fit here" : "Ties in to little here"), // cycle 60: no bare score
         );
       var note = null; // informational: shown, but not a reason on its own
       if (inc != null && inc < 0.1 && fit < 60 && (fit < avgTie || fit < 40) && !isNew && !c.land && !(planJob === "engine" && fit >= 45) && !(fastCombo && cmc != null && cmc <= 3)) { // cycle 45
-        // cycle 78 (Nick, Dec 10: the percentages don't help; "popular with this commander", then deviations as needed)
+        // cycle 78 (Dec 10: no percentages; "popular with this commander", then deviations as needed)
         if (inc > 0) reasons.push("Uncommon with this commander");
-        // cycle 73 (Nick, Zimone: Wonder, in 7.5% of Zimone decks, called rare): EDHREC's page lists are capped (the
+        // cycle 73 (Zimone: Wonder, in 7.5% of Zimone decks, called rare): EDHREC's page lists are capped (the
         // Creatures list holds 50 cards and stopped at 11% for Zimone), so off the page isn't rare. Say what was checked
         else note = "Not on this commander's EDHREC page";
       }
@@ -5812,10 +5812,10 @@
   };
   /**
    * Cycle 84: how a card stands with its commander's decks, as a short label, or null where there is nothing to
-   * say. Nick, Dec 10: no percentages; "popular with this commander" and the deviations from it. Under 1% of the
+   * say. Dec 10: no percentages; "popular with this commander" and the deviations from it. Under 1% of the
    * commander's decks is "rare", under 10% "uncommon", 25% and up "popular" (left out with `lowOnly`): the words
    * the cut note and "why it might stay" use (cycle 78). It is
-   * a label, not a reason ("not a good why"): it follows the reason, never leads.
+   * a label, not a reason: it follows the reason, never leads.
    */
   CS.shareTag = function (share, lowOnly) {
     if (typeof share !== "number") return null;
@@ -5843,7 +5843,7 @@
   CS.BROAD_LABELS = { etb: true, copyab: true, untapc: true, tap: true, targets: true, keywords: true, evasion: true, crspell: true, noncreature: true, legend: true, colorless: true, artifacts: true, enchantments: true, instant: true };
 
   /**
-   * Cycle 69 (Nick, The Wise Mothman: The Ozolith, Devoted Druid, Incubation Druid, Scavenging Ooze and Squirming
+   * Cycle 69 (The Wise Mothman: The Ozolith, Devoted Druid, Incubation Druid, Scavenging Ooze and Squirming
    * Emergence offered as "weak fit here"): may a card with no concrete reason to go be offered as a cut? The cut list
    * (CS.cutSuggestions) has had this gate since cycles 18-44; the swaps (the Swap out row and the back-to-100 list)
    * read the raw pool and skipped it, so a role card, an engine piece or a card at the deck's average fit could be
@@ -5887,13 +5887,13 @@
       var hasConcrete = x.reasons.some(function (r) {
         return !CS.CUT_NOTE_RE.test(r);
       });
-      // cycle 26 (Nick: Mirri's Guile and Roil Elemental called weak in Zimone): for a card with no role, strength
+      // cycle 26 (Mirri's Guile and Roil Elemental called weak in Zimone): for a card with no role, strength
       // is only how widely it's played, so say that instead of calling it weak
       if (!hasConcrete)
         x.reasons.unshift(
           x.roles.length || x.land
             ? "Weaker fit and weaker card: lower than most of the deck" // cycle 60: no bare scores
-            // cycle 73 (Nick, Zimone: Wonder; the sweep found Eternal Witness, rank 122, with the same words): the second
+            // cycle 73 (Zimone: Wonder; the sweep found Eternal Witness, rank 122, with the same words): the second
             // half was said of every card that reached this line, played widely or not. Now only when it is true
             : "Ties in less than most of the deck" + (x.pop < 0.25 && !(x.inc >= 0.1) ? ", and few decks play it" : ""),
         );
@@ -6113,7 +6113,7 @@
         reasons: y.reasons || [],
       });
     });
-    // cycle 78 (Nick: "card function for card function", not slot for slot): what each card does in this deck
+    // cycle 78 (function for function, not slot for slot): what each card does in this deck
     // (CS.cardFunctions: roles, the axis reader's answers, protection and recursion, graveyard hate), matched job for job
     var slimById = {};
     (o.slims || []).forEach(function (s) {
@@ -6273,7 +6273,7 @@
   };
 
   /**
-   * Cycle 16 (Nick: "give more options than just what's over 100"): other
+   * Cycle 16 (more cut options than just the ones over 100): other
    * cuts to choose from instead of the ones already listed (`chosen`, by
    * name). Each pick's next like-for-like options first, then cut ideas,
    * then the deck's other easiest cuts. Returns up to n {name, id, why, forName, forId}.
@@ -6300,7 +6300,7 @@
     (o.ideas || []).forEach(function (x) {
       add(x);
     });
-    // cycle 26 (Nick: Imp's Mischief offered as "one of the weaker ties to its plan", though its job is
+    // cycle 26 (Imp's Mischief offered as "one of the weaker ties to its plan", though its job is
     // protection; Craterhoof and Green Sun's Zenith got the same line): the deck's other easy cuts, each with a
     // reason that's true of it. A card with a concrete reason uses it. Otherwise only a plain card (no role,
     // no finisher's job) that ties in below the deck's average. A role card is judged by its role, so it's
@@ -6399,9 +6399,9 @@
    * Sort orders for the open pile (cycle 17). "rec" keeps the pile's own
    * order. Each other order says which way is best first; a card without the
    * number (not on EDHREC, details not loaded) goes last. Cycle 29: no
-   * Cheapest order (price never counts; Nick proxies).
+   * Cheapest order (price never counts; cards are proxied).
    */
-  // cycle 65: names from a fresh-eyes panel (Nick couldn't tell Recommended from
+  // cycle 65: names from a fresh-eyes panel (Recommended was hard to tell from
   // Fits your deck). {who} is the commander's short name; {who} decks reads
   // "decks for this commander" when the name is too long (CS.sortLabel/sortHint).
   CS.SORTS = [
@@ -7054,7 +7054,7 @@
   // ---------------------------------------------------------- cut mode (cycle 35)
 
   /**
-   * Cycle 35 (a friend's idea, Nick's go): swipe through the deck's own cards
+   * Cycle 35: swipe through the deck's own cards
    * to cut. Cards kept on purpose are saved per commander under
    * cs:keep:<commander slug> as {v: 1, kept: {name key: {name, why, idea, at}},
    * updated}, so a kept card stays kept after the list is edited in Moxfield.
@@ -7257,7 +7257,7 @@
     if (!x) return out;
     // cycle 84: with the commander's table, its share of the commander's decks (the page's number where that is higher)
     var played = typeof x.share === "number" ? x.share : x.inc;
-    // cycle 78 (Nick: say the card's functions, not percentages): what it does here first, as one tag line
+    // cycle 78 (say the card's functions, not percentages): what it does here first, as one tag line
     if (x.fnList && x.fnList.length) {
       var line = CS.functionLine(x.fnList, 3);
       out.push(line.charAt(0).toUpperCase() + line.slice(1));
@@ -7309,7 +7309,7 @@
   // ---------------------------------------------------------- start over (cycle 30)
 
   /**
-   * What Start over would clear for the deck on screen (Nick's picks 3A and
+   * What Start over would clear for the deck on screen (picks 3A and
    * 6A): this deck's save (v2, and its v1 save if it has one) plus every
    * other save for the same commander that would carry into this list
    * (the carry-over rule: 60%+ of cards shared, not empty). Another deck
@@ -7390,7 +7390,7 @@
   };
 
   /**
-   * Dec 1 2026 (Nick: the "You started over" note never went away, since a phone
+   * Dec 1 2026 (the "You started over" note never went away, since a phone
    * tab is never closed): the note and its Undo last this long after the latest
    * Start over. After that, or after Dismiss, the undo copy is dropped, so a later
    * Start over begins a fresh one.
@@ -7462,7 +7462,7 @@
   // ---------------------------------------------------------------- deck builder (cycle 47)
 
   /*
-   * Cycle 47 (Nick, Nov 29 and Dec 4: "use the app for deck building", from a commander, not just tuning a
+   * Cycle 47 (Nov 29 and Dec 4: deck building from a commander, not just tuning a
    * finished deck). A pasted list under 90 cards, or one started from the commander search, is a build: its picks
    * count as part of the deck when it's read, a meter shows what it's short on, a "For your build" pile follows the
    * biggest gap, and Fill the rest can finish it inside a chosen bracket. Each build keeps a small record under
@@ -7858,7 +7858,7 @@
         targets[r.key] - ((opts.roles && opts.roles[r.key]) || 0),
       );
     });
-    // cycle 47 (Nick: the game plan): the plan's own needs join the gaps, [{key, target, have}] (an engine, ways to win)
+    // cycle 47 (the game plan): the plan's own needs join the gaps, [{key, target, have}] (an engine, ways to win)
     (opts.extra || []).forEach(function (x) {
       targets[x.key] = x.target;
       need[x.key] = Math.max(0, x.target - (x.have || 0));
@@ -7921,7 +7921,7 @@
 
   /**
    * Cycle 47: how good a nonbasic land is for a build in `colors` (the commanders' identity), for the mana base Fill
-   * builds. Price never counts (Nick proxies), so the best duals win over the cheap ones. Untapped lands that make
+   * builds. Price never counts (cards are proxied), so the best duals win over the cheap ones. Untapped lands that make
    * two or more of the colors (or any color) come first; then lands whose utility ties in (`tie`, 0-100) or that
    * decks with the commander run (`inc`, 0-1). Colorless-only lands and lands that always enter tapped lose ground
    * in decks of two or more colors. Worth a slot at CS.LAND_BAR or more.
@@ -8211,7 +8211,7 @@
         var f = CS.blendFit(CS.fitScore(p.slim, profile), CS.strength(p.slim));
         p.tie = f.tieIn;
         p.win = null; // repeat review note 5: a finisher can depend on the plan's route, which this read can change
-        // cycle 47 (Nick: "a deck without a gameplan is just a series of cards"): Best for your deck's order, with
+        // cycle 47 (a build needs a game plan to cohere): Best for your deck's order, with
         // more weight on tying in to the plan, since a build has only its commander and picks to cohere around
         p.score =
           CS.recScore(f.tieIn, p.rec && p.rec.onEdhrec ? p.rec : null, p.slim, f.strength, f.plan) +
@@ -8422,7 +8422,7 @@
       if (n) read();
       F.winsHad = wins;
     };
-    // cycle 47 (Nick: the game plan): an engine of cards that tie in and keep paying off (CS.gamePlan's engine), at
+    // cycle 47 (the game plan): an engine of cards that tie in and keep paying off (CS.gamePlan's engine), at
     // least CS.ENGINE_MIN pieces before the plan cards, the best-ranked first
     F.engine = function () {
       if (!profile) read();
@@ -8510,7 +8510,7 @@
   }
 
   /**
-   * Cycle 47: Fill the rest (Nick's Nov 29 plan): each role up to its usual count from the best-ranked cards that do
+   * Cycle 47: Fill the rest (the Nov 29 plan): each role up to its usual count from the best-ranked cards that do
    * it, reading the deck again after each role; then cards for the plan in Best for your deck's order (CS.recScore),
    * keeping near the curve decks with this commander run; then the mana base: the best nonbasic lands
    * (CS.landValue), then basics split by the spells' colored symbols. Inside the bracket the whole way.
@@ -8714,7 +8714,7 @@
   CS.RECENT_MAX = 10; // the list keeps the ten decks opened last
   CS.RECENT_TEXT_MAX = 30000; // review note 2: a 100-card export is under about 10,000 characters; storage is shared
   /**
-   * Cycle 52 (Nick: pasting a list on a phone feels disjointed): a pasted deck kept so it opens again with one tap,
+   * Cycle 52 (pasting a list on a phone felt disjointed): a pasted deck kept so it opens again with one tap,
    * saved as cs:recent:<deck id>: {v: 1, commander (the main commander's name), partner (the second's name, "none"
    * or ""), text (the pasted list), size (its card count), opened (when it was last loaded)}. Builds have their own
    * list (cs:build).
@@ -9109,14 +9109,14 @@
   // ---------------------------------------------------------------- how it closes (cycle 89)
 
   /**
-   * Cycle 89 (plan review Dec 11, step 2; Nick: "I would LOVE to be able to win more"; his decks win by combat or by
+   * Cycle 89 (plan review Dec 11, step 2: help decks close out games; many decks win by combat or by
    * grinding an edge, rarely by one named finisher): the closing check and the Closers pile. A closer is a card the
    * finisher rules list (CS.gamePlan's wins, main or backup; CS.isFinisher for cards outside the deck), a card owners
    * file as a finisher often enough (data/closers.json: the owner-finisher propensity, fitted offline on the plan
    * test's TUNE-half commanders only), or a card Scryfall Tagger marks as a closer the text rules miss (overrun, extra
    * combat, mass can't-block, mass theft, damage to each opponent, damage multipliers, alternate wins, extra turns,
    * poison, forced attacks, milling opponents; never Tagger's "alternate loss condition", which means ways for YOU to
-   * lose). The commander counts when it closes (Nick: "Dont discount the commander").
+   * lose). The commander counts when it closes.
    * data/closers.json: {v: 1, codes: {letter: Tagger tag}, cards: {name key: "NN" + letters}}: NN is the propensity in
    * percent (left out when owners file the card too rarely to say), each letter one Tagger closer tag. The file is
    * optional: without it the finisher rules work alone.
