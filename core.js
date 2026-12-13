@@ -4988,8 +4988,9 @@
   /**
    * Cycle 37: the game plan as a short head per line, with CS.gamePlanLines' full line kept as the reason
    * behind a tap (so nothing the app knows is lost). Returns [{key, head, why}] in the same order.
+   * Cycle 89: with `check` (CS.closingCheck's result), a last line {key: "close", ...} from CS.closeItem.
    */
-  CS.gamePlanItems = function (g, combos) {
+  CS.gamePlanItems = function (g, combos, check) {
     if (!g) return [];
     var lines = CS.gamePlanLines(g, combos);
     var short = function (n) {
@@ -5016,6 +5017,8 @@
     });
     var wh = names.length ? "Wins with: " + CS.listWords(names) + (combos ? ", or a combo" : "") : combos ? "Wins with: a combo" : "Wins with: no clear finisher";
     items.push({ key: "wins", head: wh, why: lines[i++] });
+    var close = check ? CS.closeItem(check) : null; // cycle 89: how it closes, after Wins with
+    if (close) items.push(close);
     return items;
   };
 
@@ -9807,6 +9810,43 @@
       );
     });
     return out;
+  };
+
+  /**
+   * Cycle 89 (page stage): the closing check as one game plan line, for Your Deck's Game Plan and Your Build. Short
+   * tags (cycle 51); the closer types are labels, so title case (cycle 83). Returns {key: "close", head ("Closers: 6
+   * main" + backups, the chance by turn 8, "commander closes"), why (the closers by type: "Main: Drain 5, Big Threat 1"
+   * then "Backup: ..."), low (CS.closingCheck's flag), flag ("aim for 2+", "few to draw" or "")}, or null.
+   */
+  CS.closeItem = function (check) {
+    if (!check || !Array.isArray(check.byType)) return null;
+    var head = [check.main + " main"];
+    if (check.backup) head.push(check.backup + " backup");
+    head.push(Math.round(100 * (check.chance || 0)) + "% by turn 8");
+    if (check.cmd) head.push("commander closes");
+    var label = function (t) {
+      return CS.titleCase(t.type === "other" ? "other" : t.label || t.type);
+    };
+    var part = function (field) {
+      return check.byType
+        .filter(function (t) {
+          return t[field] > 0;
+        })
+        .map(function (t) {
+          return label(t) + " " + t[field];
+        })
+        .join(", ");
+    };
+    var why = [];
+    if (part("main")) why.push("Main: " + part("main"));
+    if (part("backup")) why.push("Backup: " + part("backup"));
+    return {
+      key: "close",
+      head: "Closers: " + head.join(CS.DOT),
+      why: why.join(CS.DOT) || "no closer found",
+      low: !!check.low,
+      flag: check.low ? (check.main < CS.WIN_MIN ? "aim for " + CS.WIN_MIN + "+" : "few to draw") : "",
+    };
   };
 
   // ---------------------------------------------------------------- export

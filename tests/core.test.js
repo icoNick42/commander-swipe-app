@@ -6346,3 +6346,53 @@ test("cycle 89: a closer of another type follows the deck's own at CLOSER_OFFTYP
     CS.setClosers(null);
   }
 });
+
+test("cycle 89 page: the closing check as a game plan line (CS.closeItem, CS.gamePlanItems' last line)", () => {
+  const D = CS.DOT;
+  const check = {
+    main: 6,
+    backup: 3,
+    chance: 0.722,
+    cmd: { type: "drain", why: "drains the table" },
+    low: false,
+    byType: [
+      { type: "swing", label: "team swing", main: 0, backup: 2 },
+      { type: "drain", label: "drain", main: 5, backup: 0 },
+      { type: "big", label: "big threat", main: 1, backup: 1 },
+      { type: "other", label: "closer", main: 0, backup: 0 },
+    ],
+  };
+  const it = CS.closeItem(check);
+  assert.equal(it.key, "close");
+  assert.equal(it.head, "Closers: 6 main" + D + "3 backup" + D + "72% by turn 8" + D + "commander closes");
+  assert.equal(it.why, "Main: Drain 5, Big Threat 1" + D + "Backup: Team Swing 2, Big Threat 1");
+  assert.equal(it.low, false);
+  assert.equal(it.flag, "");
+  // short tags, no sentences, no popularity words
+  [it.head, it.why].forEach((t) => {
+    assert.ok(!/\.$/.test(t), "no closing period: " + t);
+    assert.ok(!/decks|popular|staple|%\s*of/i.test(t), "no popularity words: " + t);
+  });
+  // low: fewer than CS.WIN_MIN main closers, or under half a chance; "other" reads as Other
+  const few = CS.closeItem({ main: 1, backup: 0, chance: 0.31, cmd: null, low: true, byType: [{ type: "other", label: "closer", main: 1, backup: 0 }] });
+  assert.equal(few.head, "Closers: 1 main" + D + "31% by turn 8");
+  assert.equal(few.why, "Main: Other 1");
+  assert.equal(few.low, true);
+  assert.equal(few.flag, "aim for " + CS.WIN_MIN + "+");
+  const thin = CS.closeItem({ main: 3, backup: 0, chance: 0.42, cmd: null, low: true, byType: [{ type: "burn", label: "burn", main: 3, backup: 0 }] });
+  assert.equal(thin.flag, "few to draw");
+  assert.equal(CS.closeItem({ main: 0, backup: 0, chance: 0, cmd: null, low: true, byType: [] }).why, "no closer found");
+  assert.equal(CS.closeItem(null), null);
+  // the game plan's items: the same lines as before, then the check's line last
+  const deck = [C89_CMD, C89_HOOF].concat(c89fill(40));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const game = CS.deckSynergy(prof, deck).game;
+  const before = CS.gamePlanItems(game, 0);
+  const real = CS.closingCheck(prof, deck, { game });
+  const after = CS.gamePlanItems(game, 0, real);
+  assert.deepEqual(after.slice(0, before.length), before, "the other lines don't change");
+  assert.equal(after.length, before.length + 1);
+  assert.deepEqual(after[after.length - 1], CS.closeItem(real));
+  assert.ok(/^Closers: \d+ main/.test(after[after.length - 1].head));
+  assert.ok(/^[\x20-\x7e]*$/.test(after[after.length - 1].head.split(D).join(" ")), "plain text apart from the dots");
+});
