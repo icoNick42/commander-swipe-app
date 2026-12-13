@@ -3712,16 +3712,20 @@
   var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
   var WINS_FLOOR = 8; // the score a win plan needs to be read on its own (the route's own floor)
   // cycle 88 (TUNE: an aggro win picked on its own was wrong 28 times in 48; the right ones held team-swing closers):
-  // closers that swing with the whole team. An overrun counts 2, an extra combat or a mass-evasion card 1. An aggro
-  // win picked outside the runs-on read needs AGGRO_CLOSERS of them
+  // closers that swing with the whole team. An overrun counts 2; an extra combat, a mass-evasion card or counters on
+  // the whole team 1; a commander that is one counts AGGRO_CLOSERS, since it's there every game (The Wise Mothman).
+  // An aggro win picked outside the runs-on read needs AGGRO_CLOSERS of them, a big win BIG_FINISHERS cards that
+  // routeWin names for it (huge fliers and tramplers, extra combats)
   var TEAM_EVADE = /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/;
+  var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?((creature|[a-z]+) you control|of up to (x|two|three|four|five) target creatures)\b/;
   var AGGRO_CLOSERS = 3;
+  var BIG_FINISHERS = 4;
   function teamCloser(t) {
     var over = WIN_KINDS.filter(function (k) {
       return k[0] === "pumps your whole team";
     })[0][1];
     if (over.test(t)) return 2;
-    return /\badditional combat phases?\b/.test(t) || TEAM_EVADE.test(t) ? 1 : 0;
+    return /\badditional combat phases?\b/.test(t) || TEAM_EVADE.test(t) || TEAM_GROW.test(t) ? 1 : 0;
   }
   // cycle 88 (plan review: Charge Tyvar, Kudo and a rad-counter Mothman read "wins by combo" on mana dorks and creature
   // tutors): fast mana is mana now for less than it costs, not a creature with a mana ability: a noncreature card of mana
@@ -4091,16 +4095,26 @@
     // the top plan and won one of two slots; 54% of decks named no win): "wins by" is chosen on its own. It is the read's
     // own win plan when kind or also has one, else the best win plan the deck has WINS_FLOOR+ for, outside the 60% rule
     // and the two-plan cap. It takes no "runs on" slot. Self-growth a creature-heavy deck has only on the side (the
-    // cycle-32 cap) isn't picked here, nor an aggro win without AGGRO_CLOSERS team-swing closers.
+    // cycle-32 cap) isn't picked here, nor an aggro or big win short of its closers, nor a mill win when the commander
+    // pays off milling (its mill is fuel).
     var wins = [kind].concat(also).filter(function (k) {
       return CS.PLAN_WINS.indexOf(k) !== -1;
     })[0] || null;
     if (!wins) {
-      var closers = [cmd].concat(deck).reduce(function (a, c) {
+      var closers = deck.reduce(function (a, c) {
         return a + teamCloser(bareOf(c)) * (c.copies > 1 ? c.copies : 1);
-      }, 0);
+      }, teamCloser(bareOf(cmd)) ? AGGRO_CLOSERS : 0);
+      var bigFin = function () {
+        return copiesIn([cmd].concat(deck).filter(function (c) {
+          return !!byId[c.id] && !!CS.routeWin(c, byId[c.id], { kind: "big", also: [] });
+        }));
+      };
       var wp = ranked.filter(function (x) {
-        return CS.PLAN_WINS.indexOf(x[0]) !== -1 && x[1] >= WINS_FLOOR && !(x[0] === "voltron" && voltCapped) && !(x[0] === "aggro" && closers < AGGRO_CLOSERS);
+        if (CS.PLAN_WINS.indexOf(x[0]) === -1 || x[1] < WINS_FLOOR) return false;
+        if (x[0] === "voltron" && voltCapped) return false;
+        if (x[0] === "aggro" && closers < AGGRO_CLOSERS) return false;
+        if (x[0] === "mill" && cmdMillPay) return false;
+        return !(x[0] === "big" && bigFin() < BIG_FINISHERS);
       })[0];
       if (wp) wins = wp[0];
     }
@@ -4414,7 +4428,7 @@
     // combat decks: damage doublers (Fiendish Duo, The Sound of Drums, Torbran)
     if ((r.goad || r.fights || r.aggro || r["go-wide"] || r.kindred || r.voltron) && /\bwould deal (combat )?damage to (an opponent|a player|a permanent or player|an opponent or a permanent an opponent controls)\b[^.]*\b(double that damage|that much damage plus \d+)\b/.test(bare)) return "doubles the damage that gets through";
     // a team swing: counters on the whole team (Cathars' Crusade), the team gets through (Herald of Secret Streams, Kodama of the West Tree, Champion of Lambholt)
-    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/.test(bare)) return "grows the whole team";
+    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && TEAM_GROW.test(bare)) return "grows the whole team";
     if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && TEAM_EVADE.test(bare)) return "gets the team through";
     // commander damage: gear and spells that get the threat through or make one hit enough (Power Fist, Whispersilk Cloak, Vorpal Sword)
     if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|trample|infect|can't be blocked(?! (by|except)))\b|\b(equipped|enchanted|target) creature can't be blocked\b(?! (by|except))|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
