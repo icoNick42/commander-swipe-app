@@ -9103,6 +9103,693 @@
     return out;
   };
 
+  // ---------------------------------------------------------------- how it closes (cycle 89)
+
+  /**
+   * Cycle 89 (plan review Dec 11, step 2; Nick: "I would LOVE to be able to win more"; his decks win by combat or by
+   * grinding an edge, rarely by one named finisher): the closing check and the Closers pile. A closer is a card the
+   * finisher rules list (CS.gamePlan's wins, main or backup; CS.isFinisher for cards outside the deck), a card owners
+   * file as a finisher often enough (data/closers.json: the owner-finisher propensity, fitted offline on the plan
+   * test's TUNE-half commanders only), or a card Scryfall Tagger marks as a closer the text rules miss (overrun, extra
+   * combat, mass can't-block, mass theft, damage to each opponent, damage multipliers, alternate wins, extra turns,
+   * poison, forced attacks, milling opponents; never Tagger's "alternate loss condition", which means ways for YOU to
+   * lose). The commander counts when it closes (Nick: "Dont discount the commander").
+   * data/closers.json: {v: 1, codes: {letter: Tagger tag}, cards: {name key: "NN" + letters}}: NN is the propensity in
+   * percent (left out when owners file the card too rarely to say), each letter one Tagger closer tag. The file is
+   * optional: without it the finisher rules work alone.
+   */
+  var CLOSER_CARDS = null;
+  var CLOSER_CODES = {};
+  CS.CLOSER_URL = "data/closers.json";
+  CS.setClosers = function (data) {
+    CLOSER_CARDS =
+      data &&
+      data.v === 1 &&
+      data.cards &&
+      typeof data.cards === "object" &&
+      !Array.isArray(data.cards)
+        ? data.cards
+        : null;
+    CLOSER_CODES =
+      CLOSER_CARDS && data.codes && typeof data.codes === "object"
+        ? data.codes
+        : {};
+    return !!CLOSER_CARDS;
+  };
+  CS.hasClosers = function () {
+    return !!CLOSER_CARDS;
+  };
+  /** One card's closer data by name: {p: 0-1 or null, tags: [Tagger tag]}, or null. */
+  CS.closerInfo = function (name) {
+    var s = CLOSER_CARDS && name ? CLOSER_CARDS[CS.nameKey(name)] : null;
+    if (typeof s !== "string" || !s) return null;
+    var m = /^(\d{1,2})?([a-z]*)$/.exec(s);
+    if (!m) return null;
+    return {
+      p: m[1] ? parseInt(m[1], 10) / 100 : null,
+      tags: m[2]
+        .split("")
+        .map(function (ch) {
+          return CLOSER_CODES[ch] || "";
+        })
+        .filter(Boolean),
+    };
+  };
+
+  // closer types, in the order the check lists them
+  CS.CLOSER_TYPES = {
+    swing: "team swing",
+    cmdr: "commander damage",
+    drain: "drain",
+    burn: "burn",
+    combo: "combo",
+    big: "big threat",
+    alt: "alt win",
+    turns: "extra turns",
+    mill: "mill",
+    poison: "poison",
+    goad: "forced attacks",
+    other: "closer",
+  };
+  // owner-finisher propensity at which a card is a closer by itself (and a backup closer counts as main); tuned on TUNE
+  CS.CLOSER_PROP = 0.15;
+  // the propensity a closer gets in the pile's order when owners file it too rarely to say
+  CS.CLOSER_PRIOR = 0.05;
+  // cards seen by turn 8: a 7-card hand and 8 draws (on the draw); no mulligans
+  CS.CLOSE_SEEN = 15;
+  // the finisher reasons (CS.gameKinds, CS.routeWin, CS.gamePlan) as closer types
+  var WHY_TYPE = {
+    "wins the game outright": "alt",
+    "takes extra turns": "turns",
+    "drains the table": "drain",
+    "pumps your whole team": "swing",
+    "grows with your board": "big",
+    "hits every opponent": "burn",
+    "attacks using toughness": "swing",
+    "turns spare mana into damage": "burn",
+    "wins another way (an alternate win, extra turns or poison)": "alt",
+    "drains the table as creatures die": "drain",
+    "turns life gain into lost life": "drain",
+    "deals damage as you cast spells": "burn",
+    "punishes opponents for drawing": "drain",
+    "turns your board into damage": "burn",
+    "turns land drops into damage or an army": "burn",
+    "hits every opponent again and again": "drain",
+    "mills opponents out": "mill",
+    "gives an extra combat": "swing",
+    "makes your commander lethal": "cmdr",
+    "turns your artifacts into an army": "swing",
+    "pumps the team": "swing",
+    "makes forced attacks pay off": "goad",
+    "doubles the damage that gets through": "swing",
+    "grows the whole team": "swing",
+    "gets the team through": "swing",
+    "gets your commander through": "cmdr",
+    "wipes opponents' creatures (yours stay bigger)": "swing",
+    "a huge flier or trampler": "big",
+    "a huge body, put into play for free": "big",
+  };
+  // Tagger closer tags: [type, reason, main]. Team-swing tags count only in a creature deck (combat: 20+ creatures and
+  // token makers); a forced attack or a mill tag is backup, as owners rarely file those as finishers (cycle 88)
+  var CLOSER_TAG = {
+    overrun: ["swing", "pumps the team for a swing", true, true],
+    "extra-combat-phase": ["swing", "gives an extra combat", true, true],
+    "prevent-mass-blockers": ["swing", "stops blockers", true, true],
+    "theft-mass": ["swing", "steals creatures to swing", true, true],
+    "alternate-win-condition": ["alt", "wins another way", true],
+    "extra-turn": ["turns", "takes extra turns", true],
+    "poison-opponents": ["poison", "poisons every opponent", true],
+    "burn-player-each": ["burn", "hits every opponent", false],
+    "damage-multiplier": ["burn", "doubles damage", false],
+    "force-attacker": ["goad", "makes creatures attack", false],
+    "synergy-goad": ["goad", "pays off goad", false],
+    "mill-opponent": ["mill", "mills opponents", false],
+    "mill-each": ["mill", "mills every player", false],
+  };
+  CS.closerTypeOf = function (why) {
+    if (!why) return null;
+    if (/^commander damage\b/.test(why)) return "cmdr";
+    return WHY_TYPE[why] || "other";
+  };
+  // a card's closing type from its text alone, for a card owners file as a finisher that no rule reads (as wins-by's kinds)
+  function closerKindByText(t, slim) {
+    var bare = String(t.text || "").replace(/\([^)]*\)/g, "");
+    if (
+      /\byou win the game\b|\b(each|target) opponent loses the game\b/.test(bare)
+    )
+      return "alt";
+    if (/\binfect\b|\btoxic \d|\bpoison counters?\b/.test(bare)) return "poison";
+    if (/\bextra turn\b/.test(bare)) return "turns";
+    if (
+      /\b(target player|target opponent|each opponent|that player)( \w+)? mills?\b/.test(
+        bare,
+      )
+    )
+      return "mill";
+    if (
+      /\b(each|target) opponent loses\b|\bloses (x|\d+|that much) life\b/.test(
+        bare,
+      )
+    )
+      return "drain";
+    if (
+      /\bdeals? (x|\d+|that much) damage to (each opponent|any target|target player|target opponent)|\bdamage to each opponent\b/.test(
+        bare,
+      )
+    )
+      return "burn";
+    if (
+      /\b(equipped|enchanted) creature (gets \+|has double strike|gains double strike)/.test(
+        bare,
+      ) &&
+      (t.gives.gear || t.gives.heroic)
+    )
+      return "cmdr";
+    if (
+      /\bcreatures you control (get|gain|have)\b|\badditional combat\b/.test(bare)
+    )
+      return "swing";
+    var ty = String(
+      (slim && (slim.frontType || slim.typeLine)) || "",
+    ).toLowerCase();
+    if (
+      /\bcreature\b/.test(ty) &&
+      typeof slim.power === "number" &&
+      slim.power >= 5
+    )
+      return "big";
+    return null;
+  }
+  /** Cycle 89: a deck that wins in combat with its team: 20+ creatures and token makers (Tagger's team-swing tags count there). */
+  CS.closeCombat = function (profile) {
+    var n = 0;
+    ((profile && profile.cards) || []).forEach(function (c) {
+      if (c.land || c.commander) return;
+      if (
+        /\bcreature\b/.test(String(c.types || c.typeLine || "").toLowerCase()) ||
+        (c.gives && c.gives.bodies)
+      )
+        n += c.copies > 1 ? c.copies : 1;
+    });
+    return n >= 20;
+  };
+  /**
+   * Cycle 89: whether one card closes games for this deck. Returns {type, why, main, p} or null. `opts`: {traits,
+   * combat (CS.closeCombat), rulesDone (the finisher rules were already applied, as for the deck's own cards, which
+   * CS.gamePlan reads)}. Sources in order: the finisher rules, Tagger closer tags, then the owner propensity: a card at
+   * CS.CLOSER_PROP or more is a closer, and a main one even when a rule alone calls it backup.
+   */
+  CS.closerOf = function (slim, profile, opts) {
+    if (!slim) return null;
+    opts = opts || {};
+    var t = opts.traits || CS.cardTraits(slim);
+    var info = CS.closerInfo(slim.name);
+    var p = info ? info.p : null;
+    var land = isLandSlim(slim);
+    var hit = null;
+    if (!opts.rulesDone && !land) {
+      var route = profile && profile.route;
+      var why = CS.gameKinds(t, slim).win[0] || CS.routeWin(t, slim, route);
+      if (why) {
+        var small =
+          SMALL_DRAIN_WHY[why] &&
+          !(
+            route &&
+            [route.kind].concat(route.also || []).some(function (k) {
+              return DRAIN_ROUTES[k];
+            })
+          ) &&
+          !DRAIN_SCALES.test(String(t.text || "").replace(/\([^)]*\)/g, ""));
+        hit = {
+          type: CS.closerTypeOf(why),
+          why: why,
+          main: !BACKUP_WHY[why] && !small,
+        };
+      } else if (
+        profile &&
+        CS.isBigBody(t, slim) &&
+        CS.isCheatPayload(t, profile)
+      )
+        hit = {
+          type: "big",
+          why: "a huge body, put into play for free",
+          main: true,
+        };
+    }
+    if (!hit && info && !land) {
+      var combat = opts.combat != null ? opts.combat : CS.closeCombat(profile);
+      info.tags.some(function (tag) {
+        var d = CLOSER_TAG[tag];
+        if (!d || (d[3] && !combat)) return false;
+        hit = { type: d[0], why: d[1], main: d[2] };
+        return true;
+      });
+    }
+    if (p != null && p >= CS.CLOSER_PROP) {
+      if (!hit)
+        hit = {
+          type: closerKindByText(t, slim) || "other",
+          why: "a finisher",
+          main: true,
+        };
+      else hit.main = true;
+    }
+    if (!hit) return null;
+    hit.p = p;
+    return hit;
+  };
+  // a creature that gets through (the commander as a closer)
+  var EVADES =
+    /\b(flying|trample|menace|shadow|horsemanship|can't be blocked|double strike|infect)\b/;
+  /**
+   * Cycle 89: how the commander closes, or null. The finisher list's commander entry (commander damage by its gear or
+   * its own growth, a drain like Zurgo's), a Tagger closer tag, or a creature commander that gets through and grows
+   * (counters on itself or on target creatures, as The Wise Mothman does) or hits hard (power 5+).
+   */
+  CS.commanderCloses = function (profile, slims, game) {
+    var cmd = profile && profile.commander;
+    if (!cmd) return null;
+    var hit = null;
+    ((game && game.wins) || []).some(function (w) {
+      if (!w.commander) return false;
+      hit = { type: CS.closerTypeOf(w.why), why: w.why };
+      return true;
+    });
+    if (hit) return hit;
+    var byId = {};
+    (slims || []).forEach(function (s) {
+      if (s) byId[s.id] = s;
+    });
+    (cmd.parts || [cmd]).some(function (c) {
+      var s = byId[c.id];
+      if (!s) return false;
+      var info = CS.closerInfo(s.name);
+      (info ? info.tags : []).some(function (tag) {
+        var d = CLOSER_TAG[tag];
+        if (!d || !d[2]) return false;
+        hit = { type: d[0], why: d[1] };
+        return true;
+      });
+      if (hit) return true;
+      var ty = String(s.frontType || s.typeLine || "").toLowerCase();
+      var bare = String(c.text || "").replace(/\([^)]*\)/g, "");
+      // a repeat drain on the commander closes: it is always there (Zurgo Stormrender's "otherwise, each opponent loses 1 life")
+      var drain = /\b(whenever|at the beginning of)\b[^\n]*\b(each opponent loses \d+ life|deals? \d+ damage to each opponent)\b/.exec(bare);
+      if (drain) {
+        hit = { type: /damage/.test(drain[2]) ? "burn" : "drain", why: "drains the table" };
+        return true;
+      }
+      if (
+        !/\bcreature\b/.test(ty) ||
+        !EVADES.test(bare.replace(/\bcan't be blocked by\b[^.]*/g, ""))
+      )
+        return false;
+      var grows =
+        CS.selfGrows(c) ||
+        (/\bput (a|an|one|two|x|that many|\d+) \+1\/\+1 counters? on (each of )?(up to (one|two|x|\w+) )?(other )?target creatures?\b/.test(
+          bare,
+        )
+          ? "grows itself with counters"
+          : null);
+      if (grows || (typeof s.power === "number" && s.power >= 5))
+        hit = {
+          type: "cmdr",
+          why: "commander damage" + (grows ? ", it " + grows : ""),
+        };
+      return !!hit;
+    });
+    return hit;
+  };
+  /** Cycle 89: what a tutor can find: ["any"] or card types ("creature", "equipment" ...); null when it isn't one. */
+  CS.tutorFinds = function (traits) {
+    if (!traits || !traits.roles || !traits.roles.tutors) return null;
+    var m =
+      /\bsearch your library for (?:a|an|up to (?:one|two|three)|any number of) ([^.]*?)\bcards?\b/.exec(
+        String(traits.text || ""),
+      );
+    var what = m ? m[1] : "";
+    var out = [
+      "creature",
+      "artifact",
+      "enchantment",
+      "instant",
+      "sorcery",
+      "planeswalker",
+      "equipment",
+      "aura",
+    ].filter(function (w) {
+      return (
+        new RegExp("(^|[^a-z])" + w + "\\b").test(what) &&
+        !new RegExp("\\bnon-?" + w + "\\b").test(what)
+      );
+    });
+    return out.length ? out : ["any"];
+  };
+  function tutorCanFind(finds, slim) {
+    if (!finds) return false;
+    if (finds.indexOf("any") !== -1) return true;
+    var ty = String(
+      (slim && (slim.typeLine || slim.frontType)) || "",
+    ).toLowerCase();
+    return finds.some(function (w) {
+      return ty.indexOf(w) !== -1;
+    });
+  }
+  /** Cycle 89: the chance to see at least one of `k` copies (fractional: a tutor is half) in `seen` cards of `size`. */
+  CS.drawChance = function (k, seen, size) {
+    if (!(k > 0)) return 0;
+    if (size <= seen || k >= size - seen + 1) return 1;
+    var q = 1;
+    for (var i = 0; i < seen; i++) q *= Math.max(0, size - k - i) / (size - i);
+    return 1 - q;
+  };
+  /** Cycle 89: a Spellbook combo that wins the game (not one that only makes mana or a lock). */
+  CS.comboWins = function (combo) {
+    return ((combo && combo.produces) || []).some(function (r) {
+      return /\bwin the game\b|\bloses? the game\b|^(near-)?infinite (combat )?damage\b|^(near-)?infinite lifeloss\b|\binfinite combat phases\b|\binfinite turns\b|^(near-)?infinite mill\b|\bpoison\b|\binfinite creature tokens with haste\b/i.test(
+        String(r),
+      );
+    });
+  };
+  // the closer types a plan closes with: the read's wins plan, else its runs plans' natural closers (cycle 89)
+  var PLAN_CLOSE = {
+    aggro: ["swing"],
+    voltron: ["cmdr"],
+    drain: ["drain", "burn"],
+    combo: ["combo", "alt", "turns"],
+    big: ["big", "swing"],
+    mill: ["mill", "alt"],
+    fights: ["goad", "swing", "drain", "burn"],
+    poison: ["poison", "swing"],
+    "go-wide": ["swing", "drain"],
+    aristocrats: ["drain", "burn"],
+    spells: ["burn", "drain", "turns"],
+    counters: ["swing", "cmdr"],
+    artifacts: ["swing", "burn", "drain"],
+    enchantments: ["drain", "swing"],
+    lands: ["burn", "swing"],
+    graveyard: ["big", "drain"],
+    blink: ["drain", "swing"],
+    lifegain: ["drain"],
+    kindred: ["swing", "drain"],
+    superfriends: ["alt", "swing"],
+    theft: ["big", "swing"],
+    wheels: ["drain", "burn"],
+    stax: ["alt", "drain"],
+    pillowfort: ["alt", "drain", "burn"],
+    "group-hug": ["alt", "drain", "burn"],
+    dungeon: ["swing", "drain"],
+    goad: ["goad", "swing", "drain", "burn"],
+    combats: ["swing"],
+    pump: ["swing", "cmdr"],
+    toughness: ["swing"],
+    exile: ["drain", "big"],
+    legends: ["swing", "big"],
+    milling: ["swing", "cmdr"],
+  };
+  /** Cycle 89: the closer types this deck closes with (its wins plan, else its runs plans; the commander's own type too). */
+  CS.closeTypesFor = function (route, cmdType) {
+    var read = CS.planRead(route);
+    var plans = read.wins ? [read.wins] : read.runs;
+    var out = [];
+    var add = function (k) {
+      if (k && out.indexOf(k) === -1) out.push(k);
+    };
+    add(cmdType);
+    plans.forEach(function (k) {
+      (PLAN_CLOSE[k] || []).forEach(add);
+    });
+    if (!out.length) ["swing", "drain"].forEach(add);
+    return out;
+  };
+  /**
+   * Cycle 89: the closing check. `profile`: CS.deckProfile; `slims`: the deck's cards; `opts`: {game (CS.deckSynergy's
+   * game, worked out when left out), combos (CS.deckCombos' result, for win combos in the deck and one card away)}.
+   * Returns {closers: [{name, id, type, why, main, commander, p, copies}], byType: [{type, label, main, backup}],
+   * main (closers that count toward CS.WIN_MIN, the commander and win combos included), backup, cmd ({type, why} or
+   * null), library (cards in the 99), seen, copies (closer copies in the 99 plus half a copy per tutor that finds one),
+   * tutors ([names]), chance (at least one closer from the 99 by turn 8), chanceMain (main closers only), low (fewer than
+   * CS.WIN_MIN main closers or chance under 50%), types (the closer types the deck closes with, for the Closers pile),
+   * combosIn (win combos in the deck), combosAway ([card names] that would finish a win combo: the Combos pile has
+   * them), tags (short tags for the check's line)}.
+   */
+  CS.closingCheck = function (profile, slims, opts) {
+    opts = opts || {};
+    var byId = {};
+    var size = 0;
+    var cmdIds = {};
+    var cmd = profile.commander;
+    (cmd ? cmd.parts || [cmd] : []).forEach(function (c) {
+      cmdIds[c.id] = true;
+    });
+    if (cmd) cmdIds[cmd.id] = true;
+    (slims || []).forEach(function (s) {
+      if (!s || byId[s.id]) return;
+      byId[s.id] = s;
+      if (!cmdIds[s.id])
+        size +=
+          typeof s.copies === "number" && s.copies > 1 ? Math.floor(s.copies) : 1;
+    });
+    var game = opts.game || CS.deckSynergy(profile, slims).game || { wins: [] };
+    var combat = CS.closeCombat(profile);
+    var copiesOf = {};
+    profile.cards.forEach(function (c) {
+      copiesOf[c.id] = c.copies > 1 ? c.copies : 1;
+    });
+    var list = [];
+    var seen = {};
+    (game.wins || []).forEach(function (w) {
+      if (seen[w.id]) return; // a commander listed twice (Old Stickfingers) counts once
+      seen[w.id] = true;
+      var info = CS.closerInfo(w.name);
+      var p = info ? info.p : null;
+      list.push({
+        name: w.name,
+        id: w.id,
+        type: CS.closerTypeOf(w.why),
+        why: w.why,
+        main: !w.backup || (p != null && p >= CS.CLOSER_PROP),
+        commander: !!w.commander,
+        p: p,
+        copies: w.commander ? 0 : copiesOf[w.id] || 1,
+      });
+    });
+    profile.cards.forEach(function (c) {
+      if (seen[c.id] || c.commander || cmdIds[c.id] || !byId[c.id]) return;
+      var h = CS.closerOf(byId[c.id], profile, {
+        traits: c,
+        combat: combat,
+        rulesDone: true,
+      });
+      if (!h) return;
+      seen[c.id] = true;
+      list.push({
+        name: c.name,
+        id: c.id,
+        type: h.type,
+        why: h.why,
+        main: h.main,
+        commander: false,
+        p: h.p,
+        copies: copiesOf[c.id] || 1,
+      });
+    });
+    var cmdHit = CS.commanderCloses(profile, slims, game);
+    if (
+      cmdHit &&
+      cmd &&
+      !list.some(function (x) {
+        return x.commander;
+      })
+    )
+      list.unshift({
+        name: cmd.name,
+        id: cmd.id,
+        type: cmdHit.type,
+        why: cmdHit.why,
+        main: true,
+        commander: true,
+        p: null,
+        copies: 0,
+      });
+    list.sort(function (a, b) {
+      return (
+        (b.commander ? 1 : 0) - (a.commander ? 1 : 0) ||
+        (b.main ? 1 : 0) - (a.main ? 1 : 0)
+      );
+    });
+    var combos = opts.combos || { inDeck: [], oneAway: [] };
+    var combosIn = (combos.inDeck || []).filter(CS.comboWins).length;
+    var combosAway = (combos.oneAway || [])
+      .filter(function (g) {
+        return (g.combos || []).some(CS.comboWins);
+      })
+      .map(function (g) {
+        return g.name;
+      });
+    var order = Object.keys(CS.CLOSER_TYPES);
+    var by = {};
+    list.forEach(function (x) {
+      var b = (by[x.type] = by[x.type] || {
+        type: x.type,
+        label: CS.CLOSER_TYPES[x.type] || x.type,
+        main: 0,
+        backup: 0,
+      });
+      if (x.main) b.main++;
+      else b.backup++;
+    });
+    if (combosIn)
+      by.combo = {
+        type: "combo",
+        label: CS.CLOSER_TYPES.combo,
+        main: (by.combo ? by.combo.main : 0) + combosIn,
+        backup: by.combo ? by.combo.backup : 0,
+      };
+    var byType = order
+      .filter(function (k) {
+        return by[k];
+      })
+      .map(function (k) {
+        return by[k];
+      });
+    var mainN =
+      list.filter(function (x) {
+        return x.main;
+      }).length + combosIn;
+    var backupN =
+      list.length -
+      list.filter(function (x) {
+        return x.main;
+      }).length;
+    // from the 99: closer copies, plus half a copy per tutor that can find one of them (at most one per closer copy)
+    var drawn = list.filter(function (x) {
+      return !x.commander && x.copies > 0;
+    });
+    var k = 0,
+      kMain = 0;
+    drawn.forEach(function (x) {
+      k += x.copies;
+      if (x.main) kMain += x.copies;
+    });
+    var tutors = [],
+      tMain = 0;
+    profile.cards.forEach(function (c) {
+      if (c.commander || cmdIds[c.id] || seen[c.id] || !byId[c.id]) return;
+      var finds = CS.tutorFinds(c);
+      if (!finds) return;
+      var any = drawn.some(function (x) {
+        return tutorCanFind(finds, byId[x.id]);
+      });
+      if (!any) return;
+      tutors.push(CS.frontName(c.name));
+      if (
+        drawn.some(function (x) {
+          return x.main && tutorCanFind(finds, byId[x.id]);
+        })
+      )
+        tMain++;
+    });
+    var tk = Math.min(k, 0.5 * tutors.length),
+      tkMain = Math.min(kMain, 0.5 * tMain);
+    var seenN = CS.CLOSE_SEEN;
+    var chance = CS.drawChance(k + tk, seenN, size);
+    var chanceMain = CS.drawChance(kMain + tkMain, seenN, size);
+    var low = mainN < CS.WIN_MIN || chance < 0.5;
+    var pct = function (x) {
+      return Math.round(100 * x) + "%";
+    };
+    var tags = [mainN + (mainN === 1 ? " main closer" : " main closers")];
+    if (backupN) tags.push(backupN + " backup");
+    tags.push(pct(chance) + " by turn 8");
+    if (cmdHit) tags.push("commander closes");
+    if (low)
+      tags.push(
+        mainN < CS.WIN_MIN ? "aim for " + CS.WIN_MIN + "+" : "few to draw",
+      );
+    return {
+      closers: list,
+      byType: byType,
+      main: mainN,
+      backup: backupN,
+      cmd: cmdHit,
+      library: size,
+      seen: seenN,
+      copies: Math.round((k + tk) * 10) / 10,
+      tutors: tutors,
+      chance: chance,
+      chanceMain: chanceMain,
+      low: low,
+      types: CS.closeTypesFor(profile.route, cmdHit ? cmdHit.type : null),
+      combosIn: combosIn,
+      combosAway: combosAway,
+      tags: tags,
+    };
+  };
+  /**
+   * Cycle 89: the Closers pile. Cards the page already has (`cands`: slim cards: the commander's EDHREC page and the
+   * other piles' cards) that are not in the deck, are inside the commander's colors and close games the way this deck
+   * does (`check.types`), best first by owner-finisher propensity times fit. `opts`: {deckNames (CS.nameKey -> true),
+   * colors (the commanders' color identity), best (CS.nameKey -> place in Best for your deck, 0 first; when left out,
+   * Fit is used), fits (CS.nameKey -> Fit 0-100)}. Each card's reason is its closer type and what it does, never how
+   * many decks run it. Returns [{slim, name, id, type, label, why, main, p, score, tags}].
+   */
+  CS.CLOSER_BEST_R = 40; // a card's fit from its place in Best for your deck: 1 / (1 + place / R); tuned on TUNE
+  CS.closerPile = function (check, profile, cands, opts) {
+    opts = opts || {};
+    var want = {};
+    ((check && check.types) || []).forEach(function (k) {
+      want[k] = true;
+    });
+    var deckNames = opts.deckNames || {};
+    var colors = (opts.colors || []).map(function (c) {
+      return String(c).toUpperCase();
+    });
+    var combat = CS.closeCombat(profile);
+    var out = [];
+    var seen = {};
+    (cands || []).forEach(function (s) {
+      if (!s || !s.name) return;
+      var key = CS.nameKey(s.name);
+      if (seen[key] || deckNames[key] || CS.isBasicLand(s.name)) return;
+      seen[key] = true;
+      if (!CS.identityFits((s.colorIdentity || []).join(""), colors)) return;
+      var h = CS.closerOf(s, profile, { combat: combat });
+      if (!h || !want[h.type]) return;
+      var fit;
+      if (opts.best && opts.best[key] != null)
+        fit = 1 / (1 + opts.best[key] / CS.CLOSER_BEST_R);
+      else
+        fit =
+          Math.max(
+            1,
+            opts.fits && opts.fits[key] != null
+              ? opts.fits[key]
+              : CS.fitScore(s, profile).score,
+          ) / 100;
+      var p = h.p != null ? h.p : CS.CLOSER_PRIOR;
+      var label = CS.CLOSER_TYPES[h.type] || h.type;
+      out.push({
+        slim: s,
+        name: s.name,
+        id: s.id,
+        type: h.type,
+        label: label,
+        why: h.why,
+        main: h.main,
+        p: h.p,
+        score: p * fit,
+        tags: [label, h.why].concat(h.main ? [] : ["backup"]),
+      });
+    });
+    out.sort(function (a, b) {
+      return (
+        b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+      );
+    });
+    return out;
+  };
+
   // ---------------------------------------------------------------- export
 
   if (typeof module !== "undefined" && module.exports) module.exports = CS;
