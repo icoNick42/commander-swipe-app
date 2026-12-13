@@ -84,6 +84,7 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 - Combo lists live in `combos/<commander-slug>.json`: a trimmed copy of Commander Spellbook's answer for one deck (combos already in it and combos one card away). The page reads the file from its own site; it never calls Spellbook. `combos/_pool.json` is every commander's list together (no repeats, empty fields left out), which the page uses only to find combos already whole in a deck.
 - Synergy data: `data/synergy-taxonomy.json` is built from the YAML blocks in `docs/interaction-research.md` plus the tested fixes in `docs/taxonomy-additions.yaml`. `node tests/taxonomy.test.js` checks that every pattern compiles, that no theme is too broad, and that the sample deck reads as tokens and aristocrats.
 - Card tags: `data/card_tags.json` holds readings from Scryfall Tagger's community card tags that the app's own text rules miss (a pillowfort card, an alternate win, a cost reducer as ramp). It's built by `tools/tagger/build_tags.js` (outside this repo) from Scryfall's bulk data; the page works without it.
+- Closers: `data/closers.json` holds, for each card, how often deck owners file it as a finisher (a share worked out from public Archidekt decks) and its Scryfall Tagger closer tags (overrun, extra combat, alternate win and the like). The closing check and the Closers pile use it; the page never shows the share. It's built by `tools/closers/build_closers.js` (outside this repo); the page works without it.
 - Tests: `node tests/core.test.js` (Node 18 or newer). A few tests need a saved EDHREC page that isn't in this repo; they're skipped without it.
 - `AGENTS.md` has the rules for AI coding assistants; `DESIGN.md` has the colors, sizes and layout rules.
 
@@ -93,6 +94,7 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 - Decks like yours: the per-commander files are worked out from the public deck snapshot [bingbong-sempai/edh-decks-250810](https://huggingface.co/datasets/bingbong-sempai/edh-decks-250810) on Hugging Face (EDHREC's Commander decks, August 2025), with the EASE item-to-item model (Harald Steck, 2019). Only derived numbers are published.
 - Card data and images: [Scryfall](https://scryfall.com/). Card images are shown whole, with the artist and copyright line.
 - Card tags: [Scryfall Tagger](https://tagger.scryfall.com/), the community's card-function tags, from Scryfall's bulk data.
+- Closer shares: worked out from public decklists on [Archidekt](https://archidekt.com/) whose owners mark their finishers. Only derived numbers are published.
 - Combos and their bracket tags: [Commander Spellbook](https://commanderspellbook.com/). Each combo links to its page there for the full steps.
 - Bracket rules for builds: Wizards of the Coast's [Commander Brackets](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-october-21-2025) (beta; the October 21, 2025 update, which the February 9, 2026 update left as is).
 - Land counts: Frank Karsten's 99-card land regression (ChannelFireball, 2022).

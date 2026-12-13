@@ -5952,3 +5952,638 @@ test("cycle 84: with the commander's table the cut order follows the share of it
   assert.deepEqual(CS.whyStay({ share: null, inc: 0.3 }), ["Popular with this commander"]);
   assert.deepEqual(twice[0].reasons, ["Among the weakest \u00b7 weaker card \u00b7 uncommon with this commander"]);
 });
+// ---------------------------------------------------------------- cycle 89: how it closes
+const c89mk = (name, type, text, o) =>
+  CS.slimCard(
+    Object.assign(
+      {
+        id: "c89-" + name,
+        name: name,
+        type_line: type,
+        oracle_text: text,
+        color_identity: ["G"],
+        mana_cost: "{2}{G}",
+        cmc: 3,
+      },
+      o || {},
+    ),
+  );
+const c89fill = (n) =>
+  Array.from({ length: n }, (_, i) =>
+    c89mk("Filler Bear " + i, "Creature", "", {
+      power: "2",
+      toughness: "2",
+    }),
+  );
+const C89_HOOF = c89mk(
+  "Test Hoof",
+  "Creature",
+  "Trample\nWhen this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+  { power: "5", toughness: "5" },
+);
+const C89_CMD = c89mk("Plain Leader", "Legendary Creature", "", {
+  power: "2",
+  toughness: "2",
+});
+const C89_DATA = {
+  v: 1,
+  codes: { a: "overrun", b: "extra-turn", c: "force-attacker" },
+  cards: {
+    "plain beast": "40",
+    "swing spell": "a",
+    "turn spell": "b",
+    "goad card": "c",
+    "small ping": "20",
+  },
+};
+
+test("cycle 89: the closer chance is a hypergeometric draw, a tutor is half a copy", () => {
+  // 3 closers in a 99-card library, 15 cards seen by turn 8: 1 - (84*83*82)/(99*98*97)
+  assert.ok(
+    Math.abs(CS.drawChance(3, 15, 99) - (1 - (84 * 83 * 82) / (99 * 98 * 97))) <
+      1e-12,
+  );
+  assert.equal(CS.drawChance(0, 15, 99), 0);
+  assert.equal(
+    CS.drawChance(2, 15, 12),
+    1,
+    "a library smaller than the cards seen",
+  );
+  assert.ok(
+    CS.drawChance(1.5, 15, 99) > CS.drawChance(1, 15, 99) &&
+      CS.drawChance(1.5, 15, 99) < CS.drawChance(2, 15, 99),
+  );
+  assert.equal(CS.CLOSE_SEEN, 15);
+});
+
+test("cycle 89: closer types from the finisher reasons, win combos and the plan's own closing types", () => {
+  assert.equal(CS.closerTypeOf("drains the table as creatures die"), "drain");
+  assert.equal(CS.closerTypeOf("gives an extra combat"), "swing");
+  assert.equal(
+    CS.closerTypeOf("commander damage, it grows itself with counters"),
+    "cmdr",
+  );
+  assert.equal(CS.closerTypeOf("mills opponents out"), "mill");
+  assert.equal(CS.closerTypeOf("something new"), "other");
+  assert.equal(
+    CS.comboWins({ produces: ["Exile your library", "Win the game"] }),
+    true,
+  );
+  assert.equal(CS.comboWins({ produces: ["Near-infinite mill"] }), true);
+  assert.equal(
+    CS.comboWins({
+      produces: ["Infinite colorless mana", "Infinite storm count"],
+    }),
+    false,
+  );
+  assert.deepEqual(CS.closeTypesFor({ kind: "aggro", also: [] }, null), [
+    "swing",
+  ]);
+  assert.deepEqual(CS.closeTypesFor({ kind: "milling", also: [] }, "cmdr"), [
+    "cmdr",
+    "swing",
+  ]);
+  assert.deepEqual(CS.closeTypesFor(null, null), ["swing", "drain"]);
+});
+
+test("cycle 89: closers from the finisher rules, the owner propensity and Tagger tags; nothing breaks without the file", () => {
+  CS.setClosers(null);
+  assert.equal(CS.hasClosers(), false);
+  assert.equal(CS.closerInfo("Plain Beast"), null);
+  const deck = [C89_CMD, C89_HOOF].concat(c89fill(30));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const hoof = CS.closerOf(C89_HOOF, prof);
+  assert.equal(hoof.type, "swing");
+  assert.equal(hoof.main, true);
+  const beast = c89mk("Plain Beast", "Creature", "", {
+    power: "3",
+    toughness: "3",
+  });
+  assert.equal(
+    CS.closerOf(beast, prof),
+    null,
+    "no file: a vanilla creature is no closer",
+  );
+  const noFile = CS.closingCheck(prof, deck, {});
+  assert.ok(
+    noFile.closers.some((x) => x.name === "Test Hoof"),
+    "the finisher rules work alone",
+  );
+  assert.equal(CS.setClosers(C89_DATA), true);
+  try {
+    const b = CS.closerOf(beast, prof);
+    assert.equal(b.main, true);
+    assert.equal(b.p, 0.4);
+    assert.equal(b.type, "other", "owners file it, no rule types it");
+    assert.equal(b.why, null, "no filler reason: the type is the reason");
+    const swing = c89mk("Swing Spell", "Sorcery", "Draw a card.");
+    assert.equal(CS.closeCombat(prof, deck), true, "30 creatures");
+    assert.equal(
+      CS.closerOf(swing, prof, { combat: CS.closeCombat(prof, deck) }).type,
+      "swing",
+      "a team-swing tag counts in a creature deck",
+    );
+    const spells = CS.deckProfile(
+      [C89_CMD].concat(
+        Array.from({ length: 30 }, (_, i) =>
+          c89mk("Spell " + i, "Instant", "Draw a card."),
+        ),
+      ),
+      "Plain Leader",
+    );
+    assert.equal(
+      CS.closerOf(swing, spells),
+      null,
+      "and not in a deck with no creatures",
+    );
+    const turns = CS.closerOf(
+      c89mk("Turn Spell", "Sorcery", "Draw a card."),
+      spells,
+    );
+    assert.equal(turns.type, "turns");
+    assert.equal(turns.main, true);
+    const goad = CS.closerOf(
+      c89mk("Goad Card", "Enchantment", "Draw a card."),
+      prof,
+    );
+    assert.equal(goad.type, "goad");
+    assert.equal(goad.main, false, "forced attacks are backup");
+    // a small drain the rules call backup is main when owners file it as a finisher often enough
+    const ping = c89mk(
+      "Small Ping",
+      "Creature",
+      "Whenever a creature you control dies, each opponent loses 1 life.",
+      { power: "1", toughness: "1" },
+    );
+    CS.setClosers({ v: 1, codes: {}, cards: {} });
+    assert.equal(CS.closerOf(ping, prof).main, false);
+    CS.setClosers(C89_DATA);
+    assert.equal(CS.closerOf(ping, prof).main, true);
+    assert.equal(CS.closerOf(ping, prof).type, "drain");
+  } finally {
+    CS.setClosers(null);
+  }
+});
+
+test("cycle 89: the commander counts when it closes", () => {
+  const zc = CS.closingCheck(zurgoProfile, deckSlims, {});
+  assert.equal(zc.cmd.type, "drain", "Zurgo's own drain");
+  assert.equal(zc.closers[0].commander, true);
+  assert.equal(
+    zc.closers[0].copies,
+    0,
+    "the commander isn't drawn from the 99",
+  );
+  assert.ok(zc.tags.indexOf("commander closes") !== -1);
+  const flier = c89mk(
+    "Sky Grower",
+    "Legendary Creature",
+    "Flying\nWhenever Sky Grower attacks, put a +1/+1 counter on each of up to two target creatures.",
+    { power: "3", toughness: "3" },
+  );
+  const deck = [flier].concat(c89fill(40));
+  const prof = CS.deckProfile(deck, "Sky Grower");
+  const hit = CS.commanderCloses(prof, deck, CS.deckSynergy(prof, deck).game);
+  assert.equal(hit.type, "cmdr");
+  const ground = c89mk(
+    "Ground Grower",
+    "Legendary Creature",
+    "Whenever Ground Grower attacks, put a +1/+1 counter on target creature.",
+    { power: "3", toughness: "3" },
+  );
+  const gdeck = [ground].concat(c89fill(40));
+  const gprof = CS.deckProfile(gdeck, "Ground Grower");
+  assert.equal(
+    CS.commanderCloses(gprof, gdeck, CS.deckSynergy(gprof, gdeck).game),
+    null,
+    "no evasion, no commander damage closer",
+  );
+});
+
+test("cycle 89: the check counts closers from the 99, tutors that find one at half, and flags a thin deck", () => {
+  const ctutor = c89mk(
+    "Beast Finder",
+    "Sorcery",
+    "Search your library for a creature card, reveal it, put it into your hand, then shuffle.",
+  );
+  const atutor = c89mk(
+    "Relic Finder",
+    "Sorcery",
+    "Search your library for an artifact card, reveal it, put it into your hand, then shuffle.",
+  );
+  const deck = [C89_CMD, C89_HOOF, ctutor, atutor].concat(c89fill(95));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const ck = CS.closingCheck(prof, deck, {});
+  assert.equal(ck.library, 98);
+  assert.equal(ck.main, 1);
+  assert.deepEqual(
+    ck.tutors,
+    ["Beast Finder"],
+    "a tutor that can't find the closer doesn't count",
+  );
+  assert.equal(ck.copies, 1.5);
+  assert.ok(Math.abs(ck.chance - CS.drawChance(1.5, 15, 98)) < 1e-12);
+  assert.equal(ck.low, true);
+  assert.ok(ck.tags.indexOf("aim for " + CS.WIN_MIN + "+") !== -1);
+  assert.equal(ck.byType[0].type, "swing");
+  // two main closers but under 50% by turn 8 still flags
+  const hoof2 = c89mk(
+    "Test Hoof Two",
+    "Creature",
+    "When this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+    { power: "5", toughness: "5" },
+  );
+  const deck2 = [C89_CMD, C89_HOOF, hoof2].concat(c89fill(96));
+  const ck2 = CS.closingCheck(CS.deckProfile(deck2, "Plain Leader"), deck2, {});
+  assert.equal(ck2.main, 2);
+  assert.ok(
+    ck2.chance < 0.5 &&
+      ck2.low === true &&
+      ck2.tags.indexOf("few to draw") !== -1,
+  );
+  // eight closers: no flag
+  const many = Array.from({ length: 8 }, (_, i) =>
+    c89mk(
+      "Hoof " + i,
+      "Creature",
+      "When this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+      { power: "5", toughness: "5" },
+    ),
+  );
+  const deck3 = [C89_CMD].concat(many, c89fill(90));
+  const ck3 = CS.closingCheck(CS.deckProfile(deck3, "Plain Leader"), deck3, {});
+  assert.ok(ck3.chance > 0.5 && ck3.low === false, String(ck3.chance));
+  // win combos: one in the deck counts as a main way to win; a one-card-away win combo points to the Combos pile
+  const combos = {
+    inDeck: [{ cards: ["A", "B"], produces: ["Infinite lifeloss"] }],
+    oneAway: [
+      { name: "Missing Piece", combos: [{ produces: ["Win the game"] }] },
+      {
+        name: "Mana Piece",
+        combos: [{ produces: ["Infinite colorless mana"] }],
+      },
+    ],
+  };
+  const ck4 = CS.closingCheck(CS.deckProfile(deck, "Plain Leader"), deck, {
+    combos: combos,
+  });
+  assert.equal(ck4.main, 2);
+  assert.equal(ck4.combosIn, 1);
+  assert.deepEqual(ck4.combosAway, ["Missing Piece"]);
+});
+
+test("cycle 89: the Closers pile keeps to cards not in the deck, in the colors, of the deck's closing type, with no popularity words", () => {
+  const off = CS.CLOSER_OFFTYPE;
+  CS.CLOSER_OFFTYPE = 0;
+  try {
+    const deck = [C89_CMD, C89_HOOF].concat(c89fill(40));
+    const prof = CS.deckProfile(deck, "Plain Leader");
+    const ck = CS.closingCheck(prof, deck, {});
+    ck.types = ["swing"];
+    const inColor = c89mk(
+      "Green Hoof",
+      "Sorcery",
+      "Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+    );
+    const offColor = c89mk(
+      "Red Hoof",
+      "Sorcery",
+      "Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+      { color_identity: ["R"], mana_cost: "{2}{R}" },
+    );
+    const alt = c89mk(
+      "Green Win",
+      "Enchantment",
+      "At the beginning of your upkeep, if you control 100 creatures, you win the game.",
+    );
+    const plain = c89mk("Green Draw", "Sorcery", "Draw two cards.");
+    const forest = c89mk("Forest", "Basic Land", "({T}: Add {G}.)", {
+      color_identity: ["G"],
+    });
+    const deckNames = {};
+    deck.forEach((s) => (deckNames[CS.nameKey(s.name)] = true));
+    const pile = CS.closerPile(
+      ck,
+      prof,
+      [C89_HOOF, inColor, offColor, alt, plain, forest],
+      { deckNames: deckNames, colors: ["G"] },
+    );
+    assert.deepEqual(
+      pile.map((x) => x.name),
+      ["Green Hoof"],
+    );
+    assert.equal(pile[0].type, "swing");
+    assert.equal(pile[0].label, "team swing");
+    pile.forEach((x) =>
+      x.tags.forEach((t) => {
+        assert.ok(
+          !/popular|decks|share|staple|%|play rate|run it|common/i.test(t),
+          t,
+        );
+        assert.ok(t.length <= 40 && !/\.$/.test(t), t);
+      }),
+    );
+    ck.types = ["swing", "alt"];
+    const both = CS.closerPile(ck, prof, [inColor, alt], {
+      deckNames: deckNames,
+      colors: ["G"],
+      best: { "green win": 0, "green hoof": 1 },
+    });
+    assert.deepEqual(
+      both.map((x) => x.name),
+      ["Green Win", "Green Hoof"],
+      "best place leads when propensity is unknown",
+    );
+  } finally {
+    CS.CLOSER_OFFTYPE = off;
+  }
+});
+
+test("cycle 89: a closer of another type follows the deck's own at CLOSER_OFFTYPE; the shipped closer file loads", () => {
+  assert.ok(CS.CLOSER_OFFTYPE > 0 && CS.CLOSER_OFFTYPE < 1, "other closer types are kept, weighted down");
+  const deck = [C89_CMD, C89_HOOF].concat(c89fill(40));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const ck = CS.closingCheck(prof, deck, {});
+  ck.types = ["swing"];
+  const swing = c89mk(
+    "Green Hoof",
+    "Sorcery",
+    "Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+  );
+  const alt = c89mk(
+    "Green Win",
+    "Enchantment",
+    "At the beginning of your upkeep, if you control 100 creatures, you win the game.",
+  );
+  const pile = CS.closerPile(ck, prof, [alt, swing], {
+    deckNames: {},
+    colors: ["G"],
+    best: { "green win": 0, "green hoof": 1 },
+  });
+  assert.deepEqual(
+    pile.map((x) => x.name),
+    ["Green Hoof", "Green Win"],
+    "the deck's own closing type leads a close second place",
+  );
+  assert.ok(pile[1].score < pile[0].score);
+  const raw = fs.readFileSync(path.join(__dirname, "..", "data", "closers.json"), "utf8");
+  assert.ok(/^[\x20-\x7e]*$/.test(raw), "plain ASCII");
+  assert.ok(raw.length < 64000, "small enough to load with the page");
+  const file = JSON.parse(raw);
+  try {
+    assert.equal(CS.setClosers(file), true);
+    Object.keys(file.cards).forEach((k) => {
+      assert.ok(/^(\d{1,2})?[a-z]*$/.test(file.cards[k]) && file.cards[k], k);
+      assert.equal(k, CS.nameKey(k), "keys are name keys");
+    });
+    Object.keys(file.codes).forEach((ch) => assert.ok(/^[a-z]$/.test(ch) && typeof file.codes[ch] === "string"));
+    assert.ok(Object.keys(file.cards).length > 500);
+    const hoof = CS.closerInfo("Craterhoof Behemoth");
+    assert.ok(hoof && hoof.p >= CS.CLOSER_PROP, "Craterhoof is a closer by propensity");
+    assert.equal(CS.closerInfo("Lightning Greaves"), null);
+    assert.deepEqual(Object.keys(file).sort(), ["built", "cards", "codes", "p0", "source", "v"], "no other data (no prices)");
+  } finally {
+    CS.setClosers(null);
+  }
+});
+
+test("cycle 89 page: the closing check as a game plan line (CS.closeItem, CS.gamePlanItems' last line)", () => {
+  const D = CS.DOT;
+  const check = {
+    main: 6,
+    backup: 3,
+    chance: 0.722,
+    cmd: { type: "drain", why: "drains the table" },
+    low: false,
+    byType: [
+      { type: "swing", label: "team swing", main: 0, backup: 2 },
+      { type: "drain", label: "drain", main: 5, backup: 0 },
+      { type: "big", label: "big threat", main: 1, backup: 1 },
+      { type: "other", label: "closer", main: 0, backup: 0 },
+    ],
+  };
+  const it = CS.closeItem(check);
+  assert.equal(it.key, "close");
+  assert.equal(it.head, "Closers: 6 main" + D + "3 backup" + D + "72% by turn 8" + D + "commander closes");
+  assert.equal(it.why, "Main: Drain 5, Big Threat 1" + D + "Backup: Team Swing 2, Big Threat 1");
+  assert.equal(it.low, false);
+  assert.equal(it.flag, "");
+  // short tags, no sentences, no popularity words
+  [it.head, it.why].forEach((t) => {
+    assert.ok(!/\.$/.test(t), "no closing period: " + t);
+    assert.ok(!/decks|popular|staple|%\s*of/i.test(t), "no popularity words: " + t);
+  });
+  // low: fewer than CS.WIN_MIN main closers, or under half a chance; "other" reads as Other
+  const few = CS.closeItem({ main: 1, backup: 0, chance: 0.31, cmd: null, low: true, byType: [{ type: "other", label: "closer", main: 1, backup: 0 }] });
+  assert.equal(few.head, "Closers: 1 main" + D + "31% by turn 8");
+  assert.equal(few.why, "Main: Other 1");
+  assert.equal(few.low, true);
+  assert.equal(few.flag, "aim for " + CS.WIN_MIN + "+");
+  const thin = CS.closeItem({ main: 3, backup: 0, chance: 0.42, cmd: null, low: true, byType: [{ type: "burn", label: "burn", main: 3, backup: 0 }] });
+  assert.equal(thin.flag, "few to draw");
+  assert.equal(CS.closeItem({ main: 0, backup: 0, chance: 0, cmd: null, low: true, byType: [] }).why, "no closer found");
+  assert.equal(CS.closeItem(null), null);
+  // the game plan's items: the same lines as before, then the check's line last
+  const deck = [C89_CMD, C89_HOOF].concat(c89fill(40));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const game = CS.deckSynergy(prof, deck).game;
+  const before = CS.gamePlanItems(game, 0);
+  const real = CS.closingCheck(prof, deck, { game });
+  const after = CS.gamePlanItems(game, 0, real);
+  assert.deepEqual(after.slice(0, before.length), before, "the other lines don't change");
+  assert.equal(after.length, before.length + 1);
+  assert.deepEqual(after[after.length - 1], CS.closeItem(real));
+  assert.ok(/^Closers: \d+ main/.test(after[after.length - 1].head));
+  assert.ok(/^[\x20-\x7e]*$/.test(after[after.length - 1].head.split(D).join(" ")), "plain text apart from the dots");
+});
+
+// ---------------------------------------------------------------- cycle 89 fix round: the review's findings
+// Synthetic decks as cycle 88's (type lines with a plain hyphen); real oracle text where a card is named.
+const c89f = (id, typeLine, text, cmc, power) => ({ id: "c89f-" + id, name: id, typeLine, cmc: cmc == null ? 2 : cmc, text: text || "", power, toughness: power });
+const c89fCrab = (i) => c88("fcrab" + i, "Creature - Crab", "Landfall - Whenever a land you control enters, each opponent mills three cards.", 1, 0);
+const c89fSelfMill = (i) => c88("fmill" + i, "Sorcery", "Mill four cards. You may put a creature card from among them into your hand.", 2);
+const c89fGrow = (i) => c88("fgrow" + i, "Creature - Snake", "When this creature enters, put a +1/+1 counter on target creature.", 2, 2);
+const C89F_MOTH = { id: "c89f-moth", name: "The Wise Mothman", typeLine: "Legendary Creature - Insect Mutant", cmc: 4, power: 3, toughness: 3,
+  text: "Flying\nWhenever The Wise Mothman enters or attacks, each player gets a rad counter.\nWhenever one or more nonland cards are milled, put a +1/+1 counter on each of up to X target creatures, where X is the number of nonland cards milled this way." };
+const C89F_ZELLIX = { id: "c89f-zx", name: "Zellix, Sanity Flayer", typeLine: "Legendary Creature - Horror", cmc: 3, power: 2, toughness: 3,
+  text: "Whenever a player mills one or more creature cards, you create a 1/1 black Horror creature token.\n{1}, {T}: Target player mills three cards." };
+const c89fPileCands = (cards) => cards.map((s) => Object.assign({}, s, { id: s.id + "-pile", colorIdentity: [] }));
+
+test("cycle 89 fix (review M1): milling as fuel makes no mill closers; a mill win keeps them, in the check and the pile", () => {
+  const altar = c89f("Altar of the Brood", "Artifact", "Whenever another permanent you control enters, each opponent mills a card.", 1);
+  const tagOnly = c89f("C89 Mill Tag", "Enchantment", "Draw a card.", 3);
+  const ownerMill = c89f("C89 Owner Mill", "Enchantment", "Draw a card.", 3);
+  const data = { v: 1, codes: { m: "mill-opponent", e: "mill-each" }, cards: { "altar of the brood": "21m", "c89 mill tag": "m", "c89 owner mill": "40e" } };
+  const crabs = c88Many(6, c89fCrab);
+  crabs.forEach((c) => (data.cards[CS.nameKey(c.name)] = "m"));
+  CS.setClosers(data);
+  try {
+    // The Wise Mothman (Nick: "the engine that makes himself and the team big by consistently having separate
+    // instances of milling"; the win is a team swing or his commander damage)
+    const md = [C89F_MOTH].concat(crabs, c88Many(10, c89fSelfMill), c88Many(20, c89fGrow), [altar, tagOnly, ownerMill]);
+    const mp = CS.deckProfile(md, C89F_MOTH.name);
+    assert.notEqual(CS.planRead(mp.route).wins, "mill");
+    [altar, tagOnly, ownerMill, crabs[0]].forEach((c) => assert.equal(CS.closerOf(c, mp), null, c.name));
+    const mck = CS.closingCheck(mp, md, {});
+    assert.equal(mck.backup, 0, "no mill backups");
+    assert.ok(!mck.byType.some((t) => t.type === "mill"));
+    assert.equal(mck.cmd.type, "cmdr", "the commander closes by commander damage");
+    assert.equal(mck.chance, 0);
+    assert.equal(mck.low, true, "the flag fires");
+    // with a win combo in the deck (Mothman wjus): 2 main, 0 backup, few to draw
+    const wjus = CS.closingCheck(mp, md, { combos: { inDeck: [{ produces: ["Infinite lifeloss"] }], oneAway: [] } });
+    assert.equal(wjus.main, 2);
+    assert.equal(CS.closeItem(wjus).flag, "few to draw");
+    const cands = c89fPileCands([altar, tagOnly, ownerMill]);
+    assert.deepEqual(CS.closerPile(mck, mp, cands, { deckNames: {}, colors: [] }), [], "no mill cards in the Closers pile");
+    // Zellix mills opponents out: the same cards close
+    const zd = [C89F_ZELLIX].concat(c88Many(10, c89fCrab), c88Many(20, c89fGrow), [altar, tagOnly]);
+    const zp = CS.deckProfile(zd, C89F_ZELLIX.name);
+    assert.equal(CS.planRead(zp.route).wins, "mill");
+    assert.deepEqual(CS.closerOf(altar, zp), { type: "mill", why: "mills opponents out", main: true, p: 0.21 });
+    assert.deepEqual(CS.closerOf(tagOnly, zp), { type: "mill", why: "mills opponents", main: false, p: null });
+    assert.equal(CS.closerOf(ownerMill, zp).type, "mill");
+    const zck = CS.closingCheck(zp, zd, {});
+    assert.ok(zck.byType.some((t) => t.type === "mill" && t.main >= 10), JSON.stringify(zck.byType));
+    assert.deepEqual(CS.closerPile(zck, zp, cands, { deckNames: {}, colors: [] }).map((x) => x.name).sort(), ["Altar of the Brood", "C89 Mill Tag", "C89 Owner Mill"]);
+    // review S5: when the player answers that milling them out is the win, the answer counts
+    const ans = Object.assign({}, mp.route, { kind: "mill", also: ["counters", "milling"], answered: true, read: ["counters", "milling"] });
+    assert.equal(CS.closerOf(tagOnly, Object.assign({}, mp, { route: ans })).type, "mill");
+  } finally {
+    CS.setClosers(null);
+  }
+});
+
+test("cycle 89 fix (review S2): a card owners finish with takes its type from its own text before a Tagger tag's", () => {
+  const ulamog = c89f("Ulamog, the Defiler", "Legendary Creature - Eldrazi",
+    "When you cast this spell, target opponent exiles the top half of their library, rounded up.\nWard-Sacrifice two permanents.\nUlamog enters with a number of +1/+1 counters on it equal to the greatest mana value among cards in exile.\nUlamog has annihilator X, where X is the number of +1/+1 counters on it.", 10, 7);
+  const plain = c89f("C89 Owner Burn", "Enchantment", "Draw a card.", 3);
+  CS.setClosers({ v: 1, codes: { m: "mill-opponent", b: "burn-player-each" }, cards: { "ulamog, the defiler": "37m", "c89 owner burn": "40b" } });
+  try {
+    const cap = c89f("C89 Captain", "Legendary Creature - Human Knight", "Whenever C89 Captain attacks, it gets +2/+0 until end of turn.", 3, 3);
+    const cp = CS.deckProfile([cap].concat(c88Many(30, c89fGrow)), cap.name);
+    assert.deepEqual(CS.closerOf(ulamog, cp), { type: "big", why: null, main: true, p: 0.37 }, "a big threat, not mill, in a counters deck");
+    const zd = [C89F_ZELLIX].concat(c88Many(10, c89fCrab), c88Many(20, c89fGrow));
+    assert.equal(CS.closerOf(ulamog, CS.deckProfile(zd, C89F_ZELLIX.name)).type, "big", "its text first in a mill deck too");
+    // the tag's type when the text says nothing
+    assert.deepEqual(CS.closerOf(plain, cp), { type: "burn", why: "hits every opponent", main: true, p: 0.4 });
+  } finally {
+    CS.setClosers(null);
+  }
+});
+
+test("cycle 89 fix (review S1): a tutor finds what its search names: no closer from a land search, a creature type is a creature, a mana value limit holds", () => {
+  const tr = (c) => CS.cardTraits(c);
+  const tempt = c89f("Tempt with Discovery", "Sorcery", "Tempting offer - Search your library for a land card and put it onto the battlefield. Each opponent may search their library for a land card and put it onto the battlefield.", 4);
+  const map = c89f("Expedition Map", "Artifact", "{2}, {T}, Sacrifice this artifact: Search your library for a land card, reveal it, put it into your hand, then shuffle.", 1);
+  const harb = c89f("Elvish Harbinger", "Creature - Elf Druid", "When this creature enters, you may search your library for an Elf card, reveal it, then shuffle and put that card on top.\n{T}: Add one mana of any color.", 3, 1);
+  const finale = c89f("Finale of Devastation", "Sorcery", "Search your library and/or graveyard for a creature card with mana value X or less and put it onto the battlefield.", 2);
+  const dt = c89f("Demonic Tutor", "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.", 2);
+  const saga = c89f("Urza's Saga", "Enchantment Land - Urza's Saga", "III - Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.", 0);
+  assert.deepEqual(CS.tutorFinds(tr(tempt)), ["land"]);
+  assert.deepEqual(CS.tutorFinds(tr(map)), ["land"]);
+  assert.deepEqual(CS.tutorFinds(tr(harb)), ["elf"]);
+  assert.deepEqual(CS.tutorFinds(tr(finale)), ["creature"], "and/or graveyard");
+  assert.deepEqual(CS.tutorFinds(tr(dt)), ["any"]);
+  const st = tr(saga);
+  st.roles = Object.assign({}, st.roles, { tutors: true }); // Tagger marks Urza's Saga a tutor
+  const sf = CS.tutorFinds(st);
+  assert.deepEqual(sf.slice(), ["artifact"]);
+  assert.deepEqual(sf.mv, [0, 1]);
+  // in the check: land searches never count; Elvish Harbinger finds a creature closer, not an artifact one; Urza's Saga
+  // finds a 1-mana artifact closer, not a 3-mana one (Angel's Trumpet in Nelly)
+  const lead = c89f("C89 Lead", "Legendary Creature - Human", "", 3, 2);
+  const bears = c88Many(60, (i) => c88("fbear" + i, "Creature - Bear", "", 2, 2));
+  const pinger = (name, cmc) => c89f(name, "Artifact", "Whenever a creature you control attacks, this artifact deals 1 damage to each opponent.", cmc);
+  const check = (closer) => {
+    const d = [lead, closer, tempt, map, harb, saga].concat(bears);
+    const p = CS.deckProfile(d, lead.name);
+    const sc = p.cards.find((c) => c.name === "Urza's Saga");
+    sc.roles = Object.assign({}, sc.roles, { tutors: true });
+    return CS.closingCheck(p, d, {});
+  };
+  const three = check(pinger("C89 Trumpet", 3));
+  assert.ok(three.closers.some((x) => x.name === "C89 Trumpet"), JSON.stringify(three.closers));
+  assert.deepEqual(three.tutors, []);
+  assert.deepEqual(check(pinger("C89 Trinket", 1)).tutors, ["Urza's Saga"]);
+  const stampede = c89f("C89 Stampede", "Creature - Beast", "When this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.", 5, 5);
+  assert.deepEqual(check(stampede).tutors, [], "an Elf search can't find a Beast");
+  const elfhoof = c89f("C89 Elfhoof", "Creature - Elf Warrior", "When this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.", 5, 5);
+  assert.deepEqual(check(elfhoof).tutors, ["Elvish Harbinger"]);
+  // re-check of the fix round: quantity words are filler, a land search stays a land search, a second "or a ... card" counts
+  const forced = (c) => {
+    const t = tr(c);
+    t.roles = Object.assign({}, t.roles, { tutors: true });
+    return CS.tutorFinds(t);
+  };
+  const shift = c89f("C89 Shift", "Sorcery", "As an additional cost to cast this spell, sacrifice any number of lands. Search your library for up to that many land cards, put them onto the battlefield tapped, then shuffle.", 4);
+  const reshape = c89f("C89 Reshape", "Sorcery", "Search your library for up to ten land cards, put them onto the battlefield tapped, then shuffle.", 8);
+  const tome = c89f("C89 Tome", "Artifact", "When this artifact enters, search your library for five cards, exile them in a face-down pile, then shuffle.", 3);
+  const exact = c89f("C89 Exact", "Creature - Demon", "When this creature enters, you may search your library for exactly two cards not named C89 Exact that have different names. If you do, reveal those cards.", 6, 6);
+  const shep = c89f("C89 Shepherd", "Creature - Angel", "When this creature enters, you may search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.", 3, 2);
+  assert.deepEqual(forced(shift), ["land"]);
+  assert.deepEqual(forced(reshape), ["land"]);
+  assert.deepEqual(forced(tome), ["any"]);
+  assert.deepEqual(forced(exact), ["any"]);
+  const sh = forced(shep);
+  assert.deepEqual(sh.slice(), ["creature"]);
+  assert.deepEqual(sh.mv, [0, 1]);
+});
+
+test("cycle 89 fix (review S4): with a commander that closes by commander damage, gear and lands that get it through are backup closers", () => {
+  const fist = c89f("Power Fist", "Artifact - Equipment", "Equipped creature has trample and \"Whenever this creature deals combat damage to a player, put that many +1/+1 counters on it.\"\nEquip {2}", 2);
+  const passage = c89f("Rogue's Passage", "Land", "{T}: Add {C}.\n{4}, {T}: Target creature can't be blocked this turn.", 0);
+  const spear = c89f("Shadowspear", "Legendary Artifact - Equipment", "Equipped creature gets +1/+1 and has trample and lifelink.\n{1}: Permanents your opponents control lose hexproof and indestructible until end of turn.\nEquip {2}", 1);
+  const wings = c89f("C89 Wings", "Enchantment - Aura", "Enchant creature\nEnchanted creature gets +1/+1 and has flying.", 2);
+  const mask = c89f("C89 Mask", "Artifact - Equipment", "Equipped creature gets +1/+0 and has menace.\nEquip {1}", 1);
+  const gear = [fist, passage, spear, wings, mask];
+  const md = [C89F_MOTH].concat(c88Many(6, c89fCrab), c88Many(10, c89fSelfMill), c88Many(20, c89fGrow), gear);
+  const mp = CS.deckProfile(md, C89F_MOTH.name);
+  const ck = CS.closingCheck(mp, md, {});
+  assert.equal(ck.cmd.type, "cmdr");
+  const got = ck.closers.filter((x) => !x.commander).map((x) => x.name + ": " + x.type + (x.main ? "" : " backup") + ", " + x.why);
+  assert.deepEqual(got.sort(), ["C89 Mask: cmdr backup, gets your commander through", "Power Fist: cmdr backup, gets your commander through", "Rogue's Passage: cmdr backup, gets your commander through"],
+    "not plain trample gear (Shadowspear), not flying for a flier");
+  assert.ok(ck.chance > 0 && ck.backup === 3);
+  const pile = CS.closerPile(ck, mp, c89fPileCands(gear), { deckNames: {}, colors: [] });
+  assert.deepEqual(pile.map((x) => x.name).sort(), ["C89 Mask", "Power Fist", "Rogue's Passage"]);
+  assert.deepEqual(pile[0].tags, ["commander damage", "gets your commander through", "backup"]);
+  // a commander that doesn't close: the same cards close nothing (outside a voltron read)
+  const plain = c89f("C89 Plain", "Legendary Creature - Human", "", 3, 2);
+  const pd = [plain].concat(c88Many(30, c89fGrow), gear);
+  const pck = CS.closingCheck(CS.deckProfile(pd, plain.name), pd, {});
+  assert.equal(pck.cmd, null);
+  assert.deepEqual(pck.closers.map((x) => x.name), []);
+});
+
+test("cycle 89 fix (review S5): the closer types follow the player's answer, as routeWin does", () => {
+  assert.deepEqual(CS.closeTypesFor({ kind: "drain", also: [] }, null), ["drain", "burn"]);
+  // the player answered voltron over the app's drain read: route.read keeps the app's read, the closers follow the answer
+  const answered = { kind: "voltron", also: [], answered: true, read: ["drain"] };
+  assert.equal(CS.planRead(answered).wins, "drain", "planRead still gives the app's own read");
+  assert.deepEqual(CS.closeTypesFor(answered, null), ["cmdr"]);
+  assert.deepEqual(CS.closeTypesFor({ kind: "aggro", also: [], answered: true }, null), ["swing"], "a Looks right answer");
+});
+
+test("cycle 89 fix (review S6): a pile reason is a short tag that adds to the closer type", () => {
+  assert.equal(CS.pileWhy("drains the table", "drain"), null);
+  assert.equal(CS.pileWhy("mills opponents out", "mill"), null);
+  assert.equal(CS.pileWhy("takes extra turns", "extra turns"), null);
+  assert.equal(CS.pileWhy("wins the game outright", "alt win"), null);
+  assert.equal(CS.pileWhy("drains the table as creatures die", "drain"), "drains the table as creatures die");
+  assert.equal(CS.pileWhy("wins another way (an alternate win, extra turns or poison)", "alt win"), "wins another way");
+  assert.equal(CS.pileWhy("wipes opponents' creatures (yours stay bigger)", "team swing"), "wipes opponents' creatures");
+  assert.equal(CS.pileWhy("gives an extra combat", "team swing"), "gives an extra combat");
+  assert.equal(CS.pileWhy(null, "drain"), null);
+  ["a huge body, put into play for free", "turns land drops into damage or an army", "hits every opponent again and again", "doubles the damage that gets through"].forEach((w) => {
+    const s = CS.pileWhy(w, "closer");
+    assert.ok(s && s.length <= CS.PILE_TAG_MAX && !/\.$/.test(s), w);
+  });
+  // in the pile: "drain . backup", not "drain . drains the table . backup"
+  const deck = [C89_CMD, C89_HOOF].concat(c89fill(40));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const ck = Object.assign({}, CS.closingCheck(prof, deck, {}), { types: ["drain"] });
+  const blood = c89mk("C89 Blood", "Creature", "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.", { power: "1", toughness: "1" });
+  const pile = CS.closerPile(ck, prof, [blood], { deckNames: {}, colors: ["G"] });
+  assert.deepEqual(pile.map((x) => x.tags), [["drain", "backup"]]);
+});

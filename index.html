@@ -4021,6 +4021,21 @@
         font-size: 0.85rem;
         font-weight: 700;
       }
+      /* cycle 89: how it closes (Game Plan's Closers row, Your Build's line) */
+      .grow .closeflag {
+        display: inline-block;
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      .closego {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .closego .dkgo {
+        margin: 0;
+      }
       .dk .combos {
         margin: 6px 0 0;
         padding: 0;
@@ -4513,7 +4528,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=88"></script>
+    <script src="core.js?v=89"></script>
     <script>
       (function () {
         "use strict";
@@ -4619,6 +4634,10 @@
           landPool: null, // cycle 47: Scryfall ids of nonbasic lands in the colors, for the mana base
           pageInfo: null, // cycle 47: {land, nonbasic, curve} from the commander's EDHREC page
           bracketOpen: false, // cycle 47: the bracket chips are showing in Your build
+          closeMemo: null, // cycle 89: {fit, profile, combos, on, check} the closing check of the last read
+          closerView: null, // cycle 89: {key, profile, edhrec} what the Closers pile was last worked out from
+          closerAsk: 0, // cycle 89: the deck (S.token) whose table closers were asked of Scryfall
+          closerGot: 0, // cycle 89: counts the table closers' answers, so the pile is worked out again
         };
 
         // Cycle 20: card tags from Scryfall Tagger (data/card_tags.json, built by tools/tagger/build_tags.js).
@@ -4663,6 +4682,20 @@
           })
           .then(function (data) {
             if (data && data.v === 1 && Array.isArray(data.feats) && Array.isArray(data.layers)) blendModel = data;
+          })
+          .catch(function () {});
+        // Cycle 89: owner-finisher propensity and Scryfall Tagger closer tags (data/closers.json, built by
+        // tools/closers/build_closers.js) for the closing check and the Closers pile. Fetched once per visit; without it
+        // the finisher rules find the closers alone.
+        fetch(CS.CLOSER_URL + "?v=89", { headers: { Accept: "application/json" } })
+          .then(function (res) {
+            if (!res.ok) throw new Error("the site answered " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (!CS.setClosers(data) || !S.state) return;
+            render();
+            renderDeckFit();
           })
           .catch(function () {});
         var tableCache = {}; // URL -> promise of the commander's table (or null); each fetched at most once per visit
@@ -6310,7 +6343,7 @@
           };
           Object.keys(S.edhrecMap).forEach(add);
           S.piles.forEach(function (p) {
-            if (p.kind === "fit" || p.kind === "build" || p.kind === "review") return;
+            if (p.kind === "fit" || p.kind === "build" || p.kind === "review" || p.kind === "closer") return; // cycle 89
             (p.cards || []).forEach(function (c) {
               add(c.id);
             });
@@ -6680,6 +6713,199 @@
           };
         }
 
+        // ------------------------------------------- cycle 89: how it closes
+
+        /**
+         * Cycle 89 (plan review step 2; Nick: "I would LOVE to be able to win more"): the closing check (CS.closingCheck) of
+         * the deck as the game plan reads it (the same read as Wins with), worked out once per read and again when the
+         * combo list or data/closers.json lands. Null when there is no read yet (the panels work without it).
+         */
+        function closeCheck() {
+          var d = S.deckFit;
+          if (!S.profile || !d || !d.game) return null;
+          var on = CS.hasClosers();
+          var m = S.closeMemo;
+          if (m && m.fit === d && m.profile === S.profile && m.combos === S.combos && m.on === on) return m.check;
+          var check = null;
+          try {
+            check = CS.closingCheck(S.profile, readList(), { game: d.game, combos: S.combos && S.combos.deck ? S.combos.deck : null });
+          } catch (e) {
+            check = null;
+          }
+          S.closeMemo = { fit: d, profile: S.profile, combos: S.combos, on: on, check: check };
+          return check;
+        }
+
+        /**
+         * Cycle 89: the Closers pile (a main pile, after EDHREC's and before Combos): closers from the cards the page
+         * already has, the commander's EDHREC page and the decks-like-yours table's cards that data/closers.json knows (one
+         * Scryfall lookup per deck for those not loaded yet), not in the deck, in the colors, best first by CS.closerPile
+         * (owner-finisher propensity x place in Best for your deck's order, the deck's own closer types first). Worked out
+         * again only when the read, the table, the files or those cards change, never on a swipe. It never feeds Best
+         * for your deck or Fill. Swipes are saved as in any pile (no new key).
+         */
+        function syncCloserPile() {
+          if (!S.state || !S.commander || !S.profile) return;
+          var check = closeCheck();
+          var key = [S.token, S.detailsLoading ? 1 : 0, S.table ? 1 : 0, blendModel ? 1 : 0, CS.hasClosers() ? 1 : 0, S.closerGot, check ? check.types.join(",") + (check.combat ? "+" : "") + (check.cmd ? ":" + check.cmd.type : "") : "-"].join("|");
+          var v = S.closerView;
+          if (v && v.key === key && v.profile === S.profile && v.edhrec === S.edhrecMap) return;
+          S.closerView = { key: key, profile: S.profile, edhrec: S.edhrecMap };
+          var list = [];
+          if (check && !S.detailsLoading) {
+            try {
+              list = closerCards(check);
+            } catch (e) {
+              list = []; // the other piles work without it
+            }
+          }
+          var pile = pileByKey("closers");
+          if (!pile && list.length) {
+            pile = { key: "closers", label: "Closers", group: "main", kind: "closer", cards: [], loaded: true, error: "" };
+            var at = S.piles.indexOf(pileByKey("combos"));
+            if (at === -1) at = S.piles.indexOf(pileByKey("any"));
+            S.piles.splice(at === -1 ? S.piles.length : at, 0, pile);
+          }
+          if (pile) pile.cards = list;
+        }
+
+        /** Cycle 89: the Closers pile's cards, best first, each with its closer tags (CS.closerPile). */
+        function closerCards(check) {
+          var recs = [];
+          var have = {};
+          var add = function (rec, slim) {
+            var k = CS.nameKey(slim.name);
+            if (have[k] || S.deckNames[k] || CS.isBasicLand(slim.name)) return;
+            have[k] = true;
+            recs.push(rec);
+          };
+          Object.keys(S.edhrecMap).forEach(function (id) {
+            if (S.cardInfo[id]) add(S.edhrecMap[id], S.cardInfo[id]);
+          });
+          if (S.table && S.table.cards && CS.hasClosers()) {
+            var byName = {};
+            Object.keys(S.cardInfo).forEach(function (id) {
+              var s = S.cardInfo[id];
+              if (s && s.name && !byName[CS.nameKey(s.name)]) byName[CS.nameKey(s.name)] = s;
+            });
+            var want = [];
+            S.table.cards.forEach(function (n) {
+              var k = CS.nameKey(n);
+              if (have[k] || S.deckNames[k] || !CS.closerInfo(n)) return;
+              var s = byName[k];
+              if (s) add({ id: s.id, name: s.name, synergy: 0, inclusion: 0, numDecks: 0, potentialDecks: 0, onEdhrec: false }, s);
+              else want.push(n);
+            });
+            if (want.length && S.closerAsk !== S.token) askCloserCards(want);
+          }
+          if (!recs.length) return [];
+          var ranked = rankBest(recs); // Best for your deck's order over the same cards
+          var best = {};
+          var byId = {};
+          ranked.forEach(function (x, i) {
+            best[CS.nameKey(S.cardInfo[x.rec.id].name)] = i;
+            byId[x.rec.id] = x.rec;
+          });
+          return CS.closerPile(
+            check,
+            S.profile,
+            ranked.map(function (x) {
+              return S.cardInfo[x.rec.id];
+            }),
+            { deckNames: S.deckNames, colors: S.commander.colorIdentity || [], best: best },
+          ).map(function (x) {
+            return Object.assign({}, byId[x.id], { section: "closer", closer: x.tags });
+          });
+        }
+
+        /** Cycle 89: the table's closers the page has no details for, once per deck (Scryfall, through the queue). */
+        function askCloserCards(names) {
+          var token = S.token;
+          S.closerAsk = token;
+          collection(
+            names.map(function (n) {
+              return { name: CS.frontName(n) };
+            }),
+          )
+            .then(function (r) {
+              if (token !== S.token) return;
+              r.data.forEach(function (sc) {
+                if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
+              });
+              S.closerGot++;
+              render();
+              renderDeckFit();
+            })
+            .catch(function () {}); // the pile keeps the EDHREC page's closers
+        }
+
+        /** Cycle 89: the first `n` Closers pile cards not swiped yet, by short name, for the check's line. */
+        function closerTop(n) {
+          var pile = pileByKey("closers");
+          if (!pile || !S.state) return [];
+          var out = [];
+          for (var i = 0; i < pile.cards.length && out.length < n; i++)
+            if (!S.state.decisions[pile.cards[i].id]) out.push(String(pile.cards[i].name || "").split(",")[0]);
+          return out;
+        }
+
+        /** Cycle 89: open a pile from the closing check (on a phone, on the Swipe tab). */
+        function goPile(key) {
+          openFromTile(key);
+          if (isNarrow()) setTab("swipe");
+        }
+
+        /**
+         * Cycle 89: what follows the closing check's line: the closers by type, the best ones to add, Swipe Closers, and
+         * Win Combo Pieces (N), to the Combos pile, when a win combo is one card away. `deckTab`: Your Deck's Game Plan (small lines and
+         * soft buttons), else Your Build (plain lines and link buttons).
+         */
+        function closeMore(it, deckTab) {
+          var check = closeCheck();
+          var top = closerTop(4);
+          var away = check ? check.combosAway.length : 0;
+          var tagName = deckTab ? "small" : "div";
+          var out = [el(tagName, { class: "closewhy", text: it.why })];
+          if (top.length) out.push(el(tagName, { class: "closetop", text: "Try: " + top.join(", ") }));
+          var btns = [];
+          if (top.length && pileByKey("closers"))
+            btns.push(
+              el("button", {
+                type: "button",
+                class: deckTab ? "dkgo" : "linkbtn",
+                "data-go": "closers",
+                text: "Swipe Closers",
+                onclick: function () {
+                  goPile("closers");
+                },
+              }),
+            );
+          if (away && pileByKey("combos"))
+            btns.push(
+              el("button", {
+                type: "button",
+                class: deckTab ? "dkgo" : "linkbtn",
+                "data-go": "combos",
+                text: "Win Combo Pieces (" + away + ")",
+                title: away + (away === 1 ? " card finishes" : " cards finish") + " a win combo: open Combos",
+                onclick: function () {
+                  goPile("combos");
+                },
+              }),
+            );
+          if (btns.length) out.push(el("span", { class: "closego" }, btns));
+          return out;
+        }
+
+        /** Cycle 89: the closing check's row in Your Deck's Game Plan; the low flag as an amber chip, like a short role. */
+        function closeRow(it) {
+          var hs = dkSplit(it.head);
+          return el("li", { class: "grow close" + (it.low ? " low" : ""), id: "closeLine", "data-key": "close" }, [
+            el("span", { class: "gk", text: CS.titleCase(hs[0] || "closers") }),
+            el("span", { class: "gv" }, [hs[1], it.low ? el("span", { class: "chip short closeflag", text: CS.titleCase(it.flag) }) : null].concat(closeMore(it, true))),
+          ]);
+        }
+
         /** Cycle 47: the Your build section: what the build has against what decks with this commander run, and the fill buttons. */
         function renderBuild() {
           var sec = $("buildSec");
@@ -6725,13 +6951,21 @@
                   el("button", { type: "button", class: "linkbtn", text: "Tell It the Plan", onclick: openPlanAsk }),
                 ]),
               );
-            CS.gamePlanItems(g, comboN)
+            var ck = closeCheck();
+            CS.gamePlanItems(g, comboN, ck) // cycle 89: how it closes, after Wins with
               .filter(function (x) {
-                return x.key === "plan" || x.key === "engine" || x.key === "wins";
+                return x.key === "plan" || x.key === "engine" || x.key === "wins" || x.key === "close";
               })
               .forEach(function (x) {
-                var low = (x.key === "engine" && g.engineCount < CS.ENGINE_MIN) || (x.key === "wins" && winsHave + (comboN ? 1 : 0) < CS.WIN_MIN);
-                var head = x.head + (low ? (x.key === "engine" ? " (aim for " + CS.ENGINE_MIN + "+)" : " (aim for " + CS.WIN_MIN + "+)") : "");
+                // c89-fix (review S6): with the closing check shown, its row carries the low flag; Wins with keeps its text
+                var low = (x.key === "engine" && g.engineCount < CS.ENGINE_MIN) || (x.key === "wins" && !ck && winsHave + (comboN ? 1 : 0) < CS.WIN_MIN) || (x.key === "close" && x.low);
+                var head = x.head + (low ? (x.key === "engine" ? " (aim for " + CS.ENGINE_MIN + "+)" : x.key === "close" ? " (" + x.flag + ")" : " (aim for " + CS.WIN_MIN + "+)") : "");
+                if (x.key === "close") {
+                  body.appendChild(
+                    el("details", { class: "fold small" + (low ? " low" : ""), id: "buildClose" }, [el("summary", { text: head }), el("div", { class: "because" }, closeMore(x, false))]),
+                  );
+                  return;
+                }
                 body.appendChild(
                   x.why
                     ? el("details", { class: "fold small" + (low ? " low" : "") }, [el("summary", { text: head }), el("div", { class: "because", text: x.why })])
@@ -7700,7 +7934,7 @@
             recs[id] = S.edhrecMap[id];
           });
           S.piles.forEach(function (p) {
-            if (p.kind === "fit") return;
+            if (p.kind === "fit" || p.kind === "closer") return; // cycle 89: the Closers pile never adds cards here
             (p.cards || []).forEach(function (c) {
               if (!recs[c.id] || (c.onEdhrec && !recs[c.id].onEdhrec))
                 recs[c.id] = c;
@@ -8358,6 +8592,7 @@
           fillSort(); // cycle 65: the names follow the commander
           renderMode(); // cycle 35
           renderNotices();
+          syncCloserPile(); // cycle 89 (worked out again only when what it reads changed)
           renderPiles();
           renderStage();
           renderLists();
@@ -10110,6 +10345,12 @@
             line = [CS.powerReason(info, S.profile, S.deckFit && S.deckFit.plan)];
             statTitle = "Stronger " + cmdShort() + " builds run it more often than the rest (EDHREC decks, Aug 2025)";
           }
+          if (rec.section === "closer" && rec.closer && rec.closer.length) {
+            // cycle 89: how the card ends a game (its closer type and what it does), never how many decks run it (Nick,
+            // Dec 11: popularity is not a reason to show)
+            line = [rec.closer.join(CS.DOT)];
+            statTitle = "";
+          }
           var badges = [];
           if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
           if (info.gameChanger)
@@ -10510,6 +10751,7 @@
 
         function renderDeckFit() {
           liveSync(); // cycle 61
+          syncCloserPile(); // cycle 89: the check names the Closers pile's best cards
           var d = S.deckFit;
           var body = $("deckFitBody");
           body.textContent = "";
@@ -10525,7 +10767,7 @@
             return n.split(",")[0];
           };
           var comboN = S.combos && S.combos.deck ? S.combos.deck.inDeck.length : 0;
-          var planItems = d.game ? CS.gamePlanItems(d.game, comboN) : []; // cycle 37: short heads, the longer lines behind (i)
+          var planItems = d.game ? CS.gamePlanItems(d.game, comboN, closeCheck()) : []; // cycle 37: short heads, the longer lines behind (i); cycle 89: how it closes
           var ideas = cutIdeas();
           var t = S.state && S.parsed ? deckTotals() : null;
 
@@ -10627,10 +10869,14 @@
           // ---- Game Plan: Engine, Wins With and Interaction; Protection, Tutors and Mana with the (i) (Roles counts them)
           // cycle 18 (a friend of Nick's: "unable to grasp the concept of a gameplan"): what each card is for
           if (d.game) {
-            var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish.");
+            var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Closers" + CS.DOT + "cards that end the game" + CS.DOT + "% chance from the 99 by turn 8");
             var glist = el("ul", { class: "dk-list", id: "gamePlan" });
             planItems.forEach(function (it) {
               if (it.key === "plan") return;
+              if (it.key === "close") {
+                glist.appendChild(closeRow(it)); // cycle 89
+                return;
+              }
               var hs = dkSplit(it.head);
               var why = it.why ? dkSplit(it.why) : null;
               var extra = it.key === "protection" || it.key === "tutors" || it.key === "mana";

@@ -106,6 +106,15 @@ Checked in cycle 6 (Chrome, fixtures): the buttons and the Fit line are in view 
 - **Deck total (cycle 21):** the note reads as a sum: "100 in your deck + 2 added - 1 cut = 101, 1 over 100." The other cut options fold behind a "Show N other cut options" button (not saved; closed on reload).
 - **Big screens (cycle 21):** at 1200 px wide and 860 px tall the card can grow to 440 px (1920x1080: 440; 1280x860: 373; 1366x768: unchanged).
 
+## How it closes (cycle 89)
+
+Nick, Dec 11: "I would LOVE to be able to win more" (plan review step 2, approved Dec 13). The closing check and the Closers pile.
+
+- **Closers row:** in Your Deck's Game Plan card, right after Wins With: the label Closers, then "6 main", "72% by turn 8" and "commander closes" joined by middle dots (`CS.closeItem`, through `CS.gamePlanItems`); a small muted line with the closers by type, the types as labels in title case ("Main: Drain 5, Big Threat 1", a middle dot, "Backup: Burn 3"); "Try:" and the first four Closers pile cards not swiped yet (short names); then Swipe Closers (a soft `.dkgo` button) and, when a win combo is one card away, "Win Combo Pieces (9)" (opens Combos; its title says how many cards finish one). A low check (fewer than `CS.WIN_MIN` main closers, or under 50% by turn 8) adds an amber chip like a short role's: Aim for 2+ or Few to Draw. On a phone both buttons open their pile on the Swipe tab. The Game Plan's (i) adds one short line of tags: "Closers", "cards that end the game", "% chance from the 99 by turn 8" (the commander is not in that chance).
+- **Your Build:** the same line as a fold after Wins With, amber with its flag ("(aim for 2+)" or "(few to draw)") when low like the other rows, the same lines inside with link buttons. While the check shows, Wins With keeps its text but never flags: one closer definition flags, so the two rows can't read as the app contradicting itself (c89 fix round).
+- **Closers pile:** a main pile chip after EDHREC's piles and before Combos. Its cards are the commander's EDHREC page and the decks-like-yours table's cards that `data/closers.json` knows (one Scryfall lookup per deck for those not loaded yet), in `CS.closerPile`'s order. The tags under the card are its closer type and what it does ("Burn", "Hits Every Opponent", "Backup"), never a share or a deck count; its title has no EDHREC numbers. The reason shows only when it adds to the type ("Drain", not "Drain", "Drains the Table") and is about 40 characters at most (no parenthesis; "Wins Another Way"). It never adds cards to Best for Your Deck or Fill.
+- The check reads the deck as the game plan does (the pasted list, or a build's last read), so picks count at the next read; the "Try:" names skip cards already swiped.
+
 ## One rule for short, and All Cards by type (cycle 85)
 
 From the Deck tab review handed over by the cycle 81 thread, and one note of Nick's round 5 marks.

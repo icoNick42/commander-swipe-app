@@ -17,6 +17,7 @@ var SHELL = [
   "data/card_tags.json",
   "data/axes.json",
   "data/blend.json",
+  "data/closers.json", // cycle 89
   "fonts/figtree.woff2",
   "icons/icon.svg",
   "icons/icon-192.png",
