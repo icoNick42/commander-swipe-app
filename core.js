@@ -9738,14 +9738,15 @@
   };
   /**
    * Cycle 89: the Closers pile. Cards the page already has (`cands`: slim cards: the commander's EDHREC page and the
-   * other piles' cards) that are not in the deck, are inside the commander's colors and close games the way this deck
-   * does (`check.types`), best first by owner-finisher propensity times fit. `opts`: {deckNames (CS.nameKey -> true),
+   * other piles' cards) that are not in the deck, are inside the commander's colors and close games, best first by
+   * owner-finisher propensity times fit; a closer of another type than the deck's own (`check.types`) counts at
+   * CS.CLOSER_OFFTYPE. `opts`: {deckNames (CS.nameKey -> true),
    * colors (the commanders' color identity), best (CS.nameKey -> place in Best for your deck, 0 first; when left out,
    * Fit is used), fits (CS.nameKey -> Fit 0-100)}. Each card's reason is its closer type and what it does, never how
    * many decks run it. Returns [{slim, name, id, type, label, why, main, p, score, tags}].
    */
-  CS.CLOSER_BEST_R = 40; // a card's fit from its place in Best for your deck: 1 / (1 + place / R); tuned on TUNE
-  CS.CLOSER_OFFTYPE = 0; // weight of a closer of another type than the deck's (0: left out); tuned on TUNE
+  CS.CLOSER_BEST_R = 10; // a card's fit from its place in Best for your deck: 1 / (1 + place / R); tuned on TUNE
+  CS.CLOSER_OFFTYPE = 0.5; // weight of a closer of another type than the deck's (0: left out); tuned on TUNE (0 lost)
   CS.CLOSER_P_EXP = 1; // the order is propensity ^ CLOSER_P_EXP x fit; tuned on TUNE
   CS.closerPile = function (check, profile, cands, opts) {
     opts = opts || {};

@@ -6297,3 +6297,51 @@ test("cycle 89: the Closers pile keeps to cards not in the deck, in the colors, 
     CS.CLOSER_OFFTYPE = off;
   }
 });
+
+test("cycle 89: a closer of another type follows the deck's own at CLOSER_OFFTYPE; the shipped closer file loads", () => {
+  assert.ok(CS.CLOSER_OFFTYPE > 0 && CS.CLOSER_OFFTYPE < 1, "other closer types are kept, weighted down");
+  const deck = [C89_CMD, C89_HOOF].concat(c89fill(40));
+  const prof = CS.deckProfile(deck, "Plain Leader");
+  const ck = CS.closingCheck(prof, deck, {});
+  ck.types = ["swing"];
+  const swing = c89mk(
+    "Green Hoof",
+    "Sorcery",
+    "Creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.",
+  );
+  const alt = c89mk(
+    "Green Win",
+    "Enchantment",
+    "At the beginning of your upkeep, if you control 100 creatures, you win the game.",
+  );
+  const pile = CS.closerPile(ck, prof, [alt, swing], {
+    deckNames: {},
+    colors: ["G"],
+    best: { "green win": 0, "green hoof": 1 },
+  });
+  assert.deepEqual(
+    pile.map((x) => x.name),
+    ["Green Hoof", "Green Win"],
+    "the deck's own closing type leads a close second place",
+  );
+  assert.ok(pile[1].score < pile[0].score);
+  const raw = fs.readFileSync(path.join(__dirname, "..", "data", "closers.json"), "utf8");
+  assert.ok(/^[\x20-\x7e]*$/.test(raw), "plain ASCII");
+  assert.ok(raw.length < 64000, "small enough to load with the page");
+  const file = JSON.parse(raw);
+  try {
+    assert.equal(CS.setClosers(file), true);
+    Object.keys(file.cards).forEach((k) => {
+      assert.ok(/^(\d{1,2})?[a-z]*$/.test(file.cards[k]) && file.cards[k], k);
+      assert.equal(k, CS.nameKey(k), "keys are name keys");
+    });
+    Object.keys(file.codes).forEach((ch) => assert.ok(/^[a-z]$/.test(ch) && typeof file.codes[ch] === "string"));
+    assert.ok(Object.keys(file.cards).length > 500);
+    const hoof = CS.closerInfo("Craterhoof Behemoth");
+    assert.ok(hoof && hoof.p >= CS.CLOSER_PROP, "Craterhoof is a closer by propensity");
+    assert.equal(CS.closerInfo("Lightning Greaves"), null);
+    assert.deepEqual(Object.keys(file).sort(), ["built", "cards", "codes", "p0", "source", "v"], "no other data (no prices)");
+  } finally {
+    CS.setClosers(null);
+  }
+});
