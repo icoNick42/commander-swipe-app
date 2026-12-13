@@ -9281,15 +9281,18 @@
     return null;
   }
   /** Cycle 89: a deck that wins in combat with its team: 20+ creatures and token makers (Tagger's team-swing tags count there). */
-  CS.closeCombat = function (profile) {
+  CS.closeCombat = function (profile, slims) {
+    var byId = {};
+    (slims || []).forEach(function (s) {
+      if (s) byId[s.id] = s;
+    });
     var n = 0;
     ((profile && profile.cards) || []).forEach(function (c) {
       if (c.land || c.commander) return;
-      if (
-        /\bcreature\b/.test(String(c.types || c.typeLine || "").toLowerCase()) ||
-        (c.gives && c.gives.bodies)
-      )
-        n += c.copies > 1 ? c.copies : 1;
+      var s = byId[c.id];
+      // without the slim cards, a creature type stands in for the type line
+      var creature = s ? /\bcreature\b/i.test(String(s.frontType || s.typeLine || "").split("//")[0]) : Object.keys(c.subtypes || {}).length > 0;
+      if (creature || (c.gives && c.gives.bodies)) n += c.copies > 1 ? c.copies : 1;
     });
     return n >= 20;
   };
@@ -9551,7 +9554,7 @@
           typeof s.copies === "number" && s.copies > 1 ? Math.floor(s.copies) : 1;
     });
     var game = opts.game || CS.deckSynergy(profile, slims).game || { wins: [] };
-    var combat = CS.closeCombat(profile);
+    var combat = CS.closeCombat(profile, slims);
     var copiesOf = {};
     profile.cards.forEach(function (c) {
       copiesOf[c.id] = c.copies > 1 ? c.copies : 1;
@@ -9721,6 +9724,7 @@
       chanceMain: chanceMain,
       low: low,
       types: CS.closeTypesFor(profile.route, cmdHit ? cmdHit.type : null),
+      combat: combat,
       combosIn: combosIn,
       combosAway: combosAway,
       tags: tags,
@@ -9747,7 +9751,7 @@
     var colors = (opts.colors || []).map(function (c) {
       return String(c).toUpperCase();
     });
-    var combat = CS.closeCombat(profile);
+    var combat = check && check.combat != null ? check.combat : CS.closeCombat(profile);
     var out = [];
     var seen = {};
     (cands || []).forEach(function (s) {
