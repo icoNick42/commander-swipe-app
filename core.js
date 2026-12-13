@@ -9300,7 +9300,8 @@
    * Cycle 89: whether one card closes games for this deck. Returns {type, why, main, p} or null. `opts`: {traits,
    * combat (CS.closeCombat), rulesDone (the finisher rules were already applied, as for the deck's own cards, which
    * CS.gamePlan reads)}. Sources in order: the finisher rules, Tagger closer tags, then the owner propensity: a card at
-   * CS.CLOSER_PROP or more is a closer, and a main one even when a rule alone calls it backup.
+   * CS.CLOSER_PROP or more is a closer, and a main one even when a rule alone calls it backup (why is null when only
+   * the propensity says so: its type is then the whole reason).
    */
   CS.closerOf = function (slim, profile, opts) {
     if (!slim) return null;
@@ -9349,10 +9350,11 @@
       });
     }
     if (p != null && p >= CS.CLOSER_PROP) {
+      // owners finish with it, but the text rules can't say how: the type is the reason (no "a finisher" filler)
       if (!hit)
         hit = {
           type: closerKindByText(t, slim) || "other",
-          why: "a finisher",
+          why: null,
           main: true,
         };
       else hit.main = true;
@@ -9793,7 +9795,10 @@
         main: h.main,
         p: h.p,
         score: Math.pow(p, CS.CLOSER_P_EXP) * fit * w,
-        tags: [label, h.why].concat(h.main ? [] : ["backup"]),
+        tags: [label].concat(
+          h.why && h.why !== label ? [h.why] : [],
+          h.main ? [] : ["backup"],
+        ),
       });
     });
     out.sort(function (a, b) {

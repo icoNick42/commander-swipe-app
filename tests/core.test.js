@@ -6075,6 +6075,7 @@ test("cycle 89: closers from the finisher rules, the owner propensity and Tagger
     assert.equal(b.main, true);
     assert.equal(b.p, 0.4);
     assert.equal(b.type, "other", "owners file it, no rule types it");
+    assert.equal(b.why, null, "no filler reason: the type is the reason");
     const swing = c89mk("Swing Spell", "Sorcery", "Draw a card.");
     assert.equal(CS.closeCombat(prof, deck), true, "30 creatures");
     assert.equal(
