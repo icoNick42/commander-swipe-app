@@ -3706,12 +3706,10 @@
    * Database lists (combo or spells for 50 of them). Returns {kind, also: [up to 2], scores, power} or null.
    */
   // cycle 88 (plan review): milling as fuel and milling opponents out are two plans. MILL_ANY: a card that mills any
-  // library (rad counters too) or names milled cards; MILL_PAY: a payoff that triggers on milling; MILL_OPP: mill aimed
-  // at opponents (not each player, not you)
+  // library (rad counters too) or names milled cards; MILL_PAY: a payoff that triggers on milling
   var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b/;
   var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
-  var MILL_OPP = /\b(each opponent|target opponent|target player|that player|defending player|each other player|any number of target players|those players|each of those players) (mills?|gets? (\w+ )?rad counters?)\b|\bthey get (\w+ )?rad counters?\b|\bopponents? mills?\b|\bif an opponent would mill\b/;
-  var MILL_OPP_MIN = 4; // cards that mill opponents before milling them out is the win, unless the commander does
+  var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
   var WINS_FLOOR = 8; // the score a win plan needs to be read on its own (the route's own floor)
   // cycle 88 (plan review: Charge Tyvar, Kudo and a rad-counter Mothman read "wins by combo" on mana dorks and creature
   // tutors): fast mana is mana now for less than it costs, not a creature with a mana ability: a noncreature card of mana
@@ -3741,7 +3739,7 @@
   function creatureTutor(t) {
     var m = TUTOR_FOR.exec(t);
     if (!m) return false;
-    var obj = m[1].replace(/\b(a|an|up to|one|two|three|x|any number of|with [^,]*)\b/g, " ").trim();
+    var obj = m[1].replace(/\b(a|an|up to|one|two|three|four|five|six|seven|x|any number of|with [^,]*)\b/g, " ").trim();
     return !!obj && !TUTOR_NONCREATURE.test(obj);
   }
   var ROUTE_SIG = {
@@ -3890,12 +3888,12 @@
         return has(c, ROUTE_SIG.graveyard) && !c.wants.graveyard && MILL_ANY.test(bareOf(c));
       }));
     }
-    // milling opponents out is the win only when the deck aims its mill at them: the commander mills opponents (not each
-    // player, not itself), or MILL_OPP_MIN+ cards do. A commander that mills every player to feed itself is the engine.
-    var cmdOppMill = MILL_OPP.test(bareOf(cmd));
-    if (!cmdOppMill && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
-    if (!cmdOppMill && sideOf(function (c) {
-      return MILL_OPP.test(bareOf(c));
+    // milling opponents out is the win only when the deck aims at their libraries: a commander that mills every player to
+    // trigger itself is the milling engine, not a mill win, and without a commander that empties opponents' libraries the
+    // deck needs MILL_OPP_MIN+ cards that do (a payoff for full graveyards alone isn't a mill plan)
+    if (cmdMillPay && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
+    if ((cmdMillPay || !(cmd.gives.oppmill && !(cmd.typeOnly && cmd.typeOnly.oppmill))) && sideOf(function (c) {
+      return c.gives.oppmill && !(c.typeOnly && c.typeOnly.oppmill);
     }) < MILL_OPP_MIN) score.mill = Math.min(score.mill, 7);
     // kindred: the deck's most common creature type, when the commander shares or names it
     var tc = {};
@@ -4397,14 +4395,14 @@
     // cycle 88 (plan review: finishers came only from the main route's branches, so goad, fights and commander-damage decks
     // listed none: Nelly Borca, Sisters of Stone Death): how the deck closes when that isn't its main plan.
     // Goad: payoffs for goaded or forced attacks, and making the whole table attack (Hot Pursuit, Vengeful Ancestor, Taunt from the Rampart)
-    if ((r.goad || r.fights) && (w.forced || /\bgoad all creatures\b|\bcreatures your opponents control attack each combat if able\b/.test(bare))) return "makes forced attacks pay off";
+    if ((r.goad || r.fights) && ((w.forced && /\bgoaded\b/.test(bare)) || /\bgoad all creatures\b|\bcreatures your opponents control attack each combat if able\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b/.test(bare))) return "makes forced attacks pay off";
     // combat decks: damage doublers (Fiendish Duo, The Sound of Drums, Torbran)
     if ((r.goad || r.fights || r.aggro || r["go-wide"] || r.kindred || r.voltron) && /\bwould deal (combat )?damage to (an opponent|a player|a permanent or player|an opponent or a permanent an opponent controls)\b[^.]*\b(double that damage|that much damage plus \d+)\b/.test(bare)) return "doubles the damage that gets through";
     // a team swing: counters on the whole team (Cathars' Crusade), the team gets through (Herald of Secret Streams, Kodama of the West Tree, Champion of Lambholt)
     if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/.test(bare)) return "grows the whole team";
-    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b|\bcan't block creatures you control\b/.test(bare)) return "gets the team through";
+    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/.test(bare)) return "gets the team through";
     // commander damage: gear and spells that get the threat through or make one hit enough (Power Fist, Whispersilk Cloak, Vorpal Sword)
-    if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|trample|infect|can't be blocked)\b|\b(equipped|enchanted|target) creature can't be blocked\b|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
+    if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|trample|infect|can't be blocked(?! (by|except)))\b|\b(equipped|enchanted|target) creature can't be blocked\b(?! (by|except))|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
     // cycle 43 (Kudo + Elesh Norn): with every creature leveled, -N/-N to opponents' creatures wipes their board
     var shrink = /\bcreatures your opponents control get -(\d+)\/-(\d+)\b/.exec(bare);
     if (route.level && shrink && parseInt(shrink[2], 10) >= route.level.t) return "wipes opponents' creatures (yours stay bigger)";
