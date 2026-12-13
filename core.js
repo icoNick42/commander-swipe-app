@@ -2395,10 +2395,12 @@
     // cycle 16 (Nick's Nelly Borca list): forced combat. Goad, attack-if-able
     // effects on opponents' creatures (Grand Melee), and attack-if-able tokens
     // handed to opponents (Goblin Spymaster; the token strip above drops those)
-    if (/\bgoads?\b|\b(is|are) goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
+    // cycle 88 (plan review: Hot Pursuit's "that creature is also goaded" was missed; it also takes "all goaded and/or
+    // suspected creatures")
+    if (/\bgoads?\b|\b(is|are) (also )?goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
       /\b(that player|each opponent|target opponent|its controller) creates?\b[^.]*"[^"]*\battacks? each combat if able\b/.test(bare))
       gives.forced = true;
-    if (/\bgoaded creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
+    if (/\bgoaded (and\/or [a-z]+ )?creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
       wants.forced = true;
     // opponents' things entering tapped (Authority of the Consuls, Kismet, Blind Obedience) slows them
     if (/\byour opponents control enter (the battlefield )?tapped\b|\benter (the battlefield )?under (an opponent's|your opponents') control tapped\b/.test(bare)) {
@@ -3620,7 +3622,7 @@
   // creatures, so it never suits up one of yours
   function forOpponents(c) {
     var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
-    return /\bis goaded\b|\battacks each combat if able\b|\bcan't attack you\b|\benchant creature (an opponent controls|you don't control)\b/.test(gt);
+    return /\bis (also )?goaded\b|\battacks each combat if able\b|\bcan't attack you\b|\benchant creature (an opponent controls|you don't control)\b/.test(gt);
   }
   function isThreatGear(c) {
     var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
@@ -3703,6 +3705,19 @@
    * Measured on 73 hand-labeled benchmark decks (tools/benchmark/plans.js) and the 56 cEDH Decklist
    * Database lists (combo or spells for 50 of them). Returns {kind, also: [up to 2], scores, power} or null.
    */
+  // cycle 88 (plan review): milling as fuel and milling opponents out are two plans. MILL_ANY: a card that mills any
+  // library (rad counters too) or names milled cards; MILL_PAY: a payoff that triggers on milling
+  var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b/;
+  var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
+  var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
+  // review of cycle 88: the commander's own mill aimed at opponents' libraries (Zellix, Sanity Flayer: "target player
+  // mills"; Saruman of Many Colors: "each opponent mills"), not at every player alike (The Wise Mothman's rad counters)
+  var MILL_AIMED = /\b(target player|target opponent|each opponent|that player)\b[^.]*\bmills?\b/;
+  // cycle 88 (plan review): closers that swing with the whole team, finishers when the deck attacks with it: the team
+  // gets through (Herald of Secret Streams, Kodama of the West Tree) or grows all at once (Cathars' Crusade); counters on
+  // a few targets (Rishkar, Peema Renegade: "each of up to two target creatures") aren't the whole team (review of cycle 88)
+  var TEAM_EVADE = /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/;
+  var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/;
   var ROUTE_SIG = {
     lands: [["landfall", "landyard", "landhand", "landsac"], ["landfall", "landyard", "landhand", "landsac"]], // cycle 45: landsac (Hearthhull)
     aristocrats: [["deaths", "dietrig"], ["fodder", "deaths", "dietrig"]],
@@ -3743,6 +3758,7 @@
     pump: "pumping your team (anthems, lords and counters)",
     toughness: "high-toughness creatures that deal damage with toughness",
     exile: "casting from exile (impulse draw, foretell, suspend)",
+    milling: "mill as fuel (cards that mill, and payoffs for milled cards)", // cycle 88
   };
   var GROW_SKIP = { etb: true, copyab: true, untapc: true, tap: true, targets: true };
   CS.deckRoute = function (cards, slims) {
@@ -3826,6 +3842,37 @@
       return c.gives.bodies && !(c.typeOnly && c.typeOnly.bodies);
     });
     if (makers < 8 && !cmd.gives.bodies && !cmd.wants.bodies) score["go-wide"] = Math.min(score["go-wide"], 7);
+    // cycle 88 (Nick, The Wise Mothman: "the engine that makes himself and the team big by consistently having separate
+    // instances of milling to trigger the +1/+1 counters"; mill was only ever read as a way to win): milling as fuel is a
+    // plan the deck runs on. It counts every card that mills any library or pays off milled cards, and like the plans
+    // above it needs both sides: 3+ payoffs that trigger on milling, unless the commander is one
+    var bareOf = function (c) {
+      return String((c && c.text) || "").replace(/\([^)]*\)/g, "");
+    };
+    var cmdMillPay = MILL_PAY.test(bareOf(cmd));
+    score.milling = sideOf(function (c) {
+      return servesPlan("milling", c, null, null);
+    }) + (servesPlan("milling", cmd, null, null) ? 12 : 0);
+    if (!cmdMillPay && sideOf(function (c) {
+      return MILL_PAY.test(bareOf(c));
+    }) < 3) score.milling = Math.min(score.milling, 7);
+    // a commander whose own engine is milling, and that never names the graveyard, fills it as fuel: its own mill and
+    // the cards that only mill count for milling, not for the graveyard plan
+    if (cmdMillPay && !/\bgraveyards?\b/.test(bareOf(cmd))) {
+      if (has(cmd, ROUTE_SIG.graveyard)) score.graveyard -= 12;
+      score.graveyard = Math.max(0, score.graveyard - sideOf(function (c) {
+        return has(c, ROUTE_SIG.graveyard) && !c.wants.graveyard && MILL_ANY.test(bareOf(c));
+      }));
+    }
+    // milling opponents out is the win only when the deck aims at their libraries: a commander that pays off milling and
+    // mills every player alike to trigger itself (The Wise Mothman) is the milling engine, not a mill win; one whose own
+    // mill is aimed at opponents (MILL_AIMED: Zellix, Saruman) keeps it. Without a commander that empties opponents'
+    // libraries the deck needs MILL_OPP_MIN+ cards that do (a payoff for full graveyards alone isn't a mill plan)
+    var cmdSelfFuel = cmdMillPay && !MILL_AIMED.test(bareOf(cmd));
+    if (cmdSelfFuel && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
+    if ((cmdSelfFuel || !(cmd.gives.oppmill && !(cmd.typeOnly && cmd.typeOnly.oppmill))) && sideOf(function (c) {
+      return c.gives.oppmill && !(c.typeOnly && c.typeOnly.oppmill);
+    }) < MILL_OPP_MIN) score.mill = Math.min(score.mill, 7);
     // kindred: the deck's most common creature type, when the commander shares or names it
     var tc = {};
     deck.forEach(function (c) {
@@ -4138,8 +4185,8 @@
     if (k === "big") return !!(c.gives.big || (/\bcreature\b/.test(types) && slim && typeof slim.cmc === "number" && slim.cmc >= 6));
     if (k === "combo") return !!(c.roles && c.roles.tutors);
     if (k === "fights") return routeHas(c, ROUTE_SIG.goad); // cycle 43
-    // cycle 69: milling as what the deck runs on (any library), not the win; no ROUTE_SIG entry, so the app's own read doesn't change
-    if (k === "milling") return !!(routeHas(c, ROUTE_SIG.mill) || /\bmills?\b|\bmilled\b|\brad counters?\b/.test(String(c.text || "").replace(/\([^)]*\)/g, "")));
+    // cycle 69: milling as what the deck runs on (any library), not the win; cycle 88: CS.deckRoute scores it too
+    if (k === "milling") return !!(routeHas(c, ROUTE_SIG.mill) || MILL_ANY.test(String(c.text || "").replace(/\([^)]*\)/g, "")));
     return false;
   }
 
@@ -4267,9 +4314,13 @@
   CS.routeWin = function (traits, slim, route) {
     if (!traits || traits.land || !route) return null;
     var r = {};
-    [route.kind].concat(route.also || []).forEach(function (k) {
+    var ks = [route.kind].concat(route.also || []);
+    ks.forEach(function (k) {
       r[k] = true;
     });
+    var wn = ks.filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    })[0] || null; // cycle 88: the read's win plan
     var g = traits.gives, w = traits.wants;
     var bare = String(traits.text || "").replace(/\([^)]*\)/g, "");
     var hurts = g.drain || g.burn;
@@ -4281,7 +4332,8 @@
     if ((r["go-wide"] || r.kindred || r.aggro) && /\bdeals? damage to [^.]*\bequal to the number of (creatures|[a-z]+s)( you control)?\b/.test(bare)) return "turns your board into damage";
     if (r.lands && w.landfall && (hurts || g.bodies)) return "turns land drops into damage or an army";
     if ((r.drain || r.lands || r.artifacts || r["go-wide"]) && /\bdeals? \d+ damage to each opponent\b|\beach opponent loses \d+ life\b/.test(bare) && /\bwhenever\b/.test(bare)) return "hits every opponent again and again";
-    if (r.mill && g.oppmill) return "mills opponents out";
+    // cycle 88: only when milling opponents out is how the deck wins (The Wise Mothman mills to fuel itself)
+    if (wn === "mill" && g.oppmill) return "mills opponents out";
     // cycle 32 (Archidekt: owners file Aurelia, Aggravated Assault, Karlach and Relentless Assault as finishers)
     if ((r.aggro || r["go-wide"] || r.kindred || r.voltron || r.counters || r.big) && /\badditional combat phases?\b/.test(bare)) return "gives an extra combat";
     // cycle 32 (Archidekt: Kaldra Compleat, Colossus Hammer): gear that makes the commander lethal in a few hits
@@ -4289,6 +4341,18 @@
     // cycle 32 (Archidekt: Cyberdrive Awakener, filed as a finisher 13 times): artifacts that become an army
     if (r.artifacts && /\beach noncreature artifact you control becomes\b|\bnoncreature artifacts you control (are|become) [^.]*\bcreatures?\b/.test(bare)) return "turns your artifacts into an army";
     if ((r["go-wide"] || r.kindred || r.aggro || r.counters || r.pump) && /\b(other )?(creatures|[a-z]+s) you control get \+(\d+|x)\/\+(\d+|x)\b/.test(bare)) return "pumps the team";
+    // cycle 88 (plan review: finishers came only from the main route's branches, so goad, fights and commander-damage decks
+    // listed none: Nelly Borca, Sisters of Stone Death): how the deck closes when that isn't its main plan.
+    // Goad: payoffs for goaded or forced attacks, and making the whole table attack (Hot Pursuit, Vengeful Ancestor, Taunt from the Rampart)
+    if ((r.goad || r.fights) && ((w.forced && /\bgoaded\b/.test(bare)) || /\bgoad all creatures\b|\bcreatures your opponents control attack each combat if able\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b/.test(bare))) return "makes forced attacks pay off";
+    // combat decks: damage doublers (Fiendish Duo, The Sound of Drums, Torbran)
+    if ((r.goad || r.fights || r.aggro || r["go-wide"] || r.kindred || r.voltron) && /\bwould deal (combat )?damage to (an opponent|a player|a permanent or player|an opponent or a permanent an opponent controls)\b[^.]*\b(double that damage|that much damage plus \d+)\b/.test(bare)) return "doubles the damage that gets through";
+    // a team swing: counters on the whole team (Cathars' Crusade), the team gets through (Herald of Secret Streams, Kodama of the West Tree, Champion of Lambholt)
+    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && TEAM_GROW.test(bare)) return "grows the whole team";
+    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && TEAM_EVADE.test(bare)) return "gets the team through";
+    // commander damage: gear and spells that get the threat through or make one hit enough (Power Fist, Whispersilk Cloak, Vorpal Sword)
+    // review of cycle 88: plain trample on gear isn't enough (Shadowspear, The Reaver Cleaver were listed in every voltron deck)
+    if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|infect|can't be blocked(?! (by|except)))\b|\b(equipped|enchanted|target) creature can't be blocked\b(?! (by|except))|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
     // cycle 43 (Kudo + Elesh Norn): with every creature leveled, -N/-N to opponents' creatures wipes their board
     var shrink = /\bcreatures your opponents control get -(\d+)\/-(\d+)\b/.exec(bare);
     if (route.level && shrink && parseInt(shrink[2], 10) >= route.level.t) return "wipes opponents' creatures (yours stay bigger)";
@@ -4331,6 +4395,10 @@
   var SMALL_DRAIN_WHY = { "drains the table": true, "hits every opponent": true, "turns spare mana into damage": true };
   var DRAIN_SCALES = /\brepeat the following process x times\b|\btimes x damage\b|\b(loses|deals) x\b|\bx (life|damage)\b|\bthat much\b|\b(life|damage) equal to\b|\bfor each\b|\bwhere x is\b|\bhalf (their|his or her)\b/;
   var DRAIN_STACK = 4; // cycle 25: this many small drains add up to a finisher (outcome check: 3, 4 and 5 keep 95%, 94% and 94% of real drain decks)
+  // review of cycle 88 (TOPUP TUNE, the owners' own finisher calls): route closers owners rarely file as finishers are
+  // backup. Team-wide counters 4 of 97, forced-attack payoffs 0 of 13, evasion gear 1 of 19; a reason under 13% (half
+  // the finisher F1 of 26%) lowers F1, and the other new ones clear it (the team gets through 14%, damage doublers 15%)
+  var BACKUP_WHY = { "grows the whole team": true, "makes forced attacks pay off": true, "gets your commander through": true };
   CS.gamePlan = function (profile, byId, fits) {
     var engine = [];
     var wins = [];
@@ -4452,6 +4520,17 @@
         }).concat(pings);
       }
     }
+    // review of cycle 88: closers owners rarely call finishers (BACKUP_WHY) are listed after the main ones and don't count
+    // toward CS.WIN_MIN, so a deck they'd fill still reads short on ways to win
+    var late = wins.filter(function (w) {
+      return !w.commander && BACKUP_WHY[w.why];
+    });
+    late.forEach(function (w) {
+      w.backup = true;
+    });
+    wins = wins.filter(function (w) {
+      return late.indexOf(w) === -1;
+    }).concat(late);
     if (route && route.kind === "voltron" && cmd) {
       var suit = route.gear + " Equipment and Auras" + (route.heroic ? " and " + route.heroic + " spells that target it" : "");
       // cycle 48: a deck carried by pump spells says so first
