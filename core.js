@@ -2395,10 +2395,12 @@
     // cycle 16 (Nick's Nelly Borca list): forced combat. Goad, attack-if-able
     // effects on opponents' creatures (Grand Melee), and attack-if-able tokens
     // handed to opponents (Goblin Spymaster; the token strip above drops those)
-    if (/\bgoads?\b|\b(is|are) goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
+    // cycle 88 (plan review: Hot Pursuit's "that creature is also goaded" was missed; it also takes "all goaded and/or
+    // suspected creatures")
+    if (/\bgoads?\b|\b(is|are) (also )?goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
       /\b(that player|each opponent|target opponent|its controller) creates?\b[^.]*"[^"]*\battacks? each combat if able\b/.test(bare))
       gives.forced = true;
-    if (/\bgoaded creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
+    if (/\bgoaded (and\/or [a-z]+ )?creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
       wants.forced = true;
     // opponents' things entering tapped (Authority of the Consuls, Kismet, Blind Obedience) slows them
     if (/\byour opponents control enter (the battlefield )?tapped\b|\benter (the battlefield )?under (an opponent's|your opponents') control tapped\b/.test(bare)) {
@@ -3620,7 +3622,7 @@
   // creatures, so it never suits up one of yours
   function forOpponents(c) {
     var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
-    return /\bis goaded\b|\battacks each combat if able\b|\bcan't attack you\b|\benchant creature (an opponent controls|you don't control)\b/.test(gt);
+    return /\bis (also )?goaded\b|\battacks each combat if able\b|\bcan't attack you\b|\benchant creature (an opponent controls|you don't control)\b/.test(gt);
   }
   function isThreatGear(c) {
     var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
@@ -3703,6 +3705,45 @@
    * Measured on 73 hand-labeled benchmark decks (tools/benchmark/plans.js) and the 56 cEDH Decklist
    * Database lists (combo or spells for 50 of them). Returns {kind, also: [up to 2], scores, power} or null.
    */
+  // cycle 88 (plan review): milling as fuel and milling opponents out are two plans. MILL_ANY: a card that mills any
+  // library (rad counters too) or names milled cards; MILL_PAY: a payoff that triggers on milling; MILL_OPP: mill aimed
+  // at opponents (not each player, not you)
+  var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b/;
+  var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
+  var MILL_OPP = /\b(each opponent|target opponent|target player|that player|defending player|each other player|any number of target players|those players|each of those players) (mills?|gets? (\w+ )?rad counters?)\b|\bthey get (\w+ )?rad counters?\b|\bopponents? mills?\b|\bif an opponent would mill\b/;
+  var MILL_OPP_MIN = 4; // cards that mill opponents before milling them out is the win, unless the commander does
+  var WINS_FLOOR = 8; // the score a win plan needs to be read on its own (the route's own floor)
+  // cycle 88 (plan review: Charge Tyvar, Kudo and a rad-counter Mothman read "wins by combo" on mana dorks and creature
+  // tutors): fast mana is mana now for less than it costs, not a creature with a mana ability: a noncreature card of mana
+  // value 3 or less that adds more mana than it costs (Sol Ring, the Moxen, Dark Ritual), or one of CS.MF_FAST
+  var MANA_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+  function manaAdded(t) {
+    var best = 0;
+    var re = /\badds? ([^.]*)/g;
+    var m;
+    while ((m = re.exec(t))) {
+      var n = (m[1].match(/\{[wubrgc]\}/g) || []).length;
+      var w = /\b(one|two|three|four|five) mana\b/.exec(m[1]);
+      if (w) n = Math.max(n, MANA_WORDS[w[1]]);
+      best = Math.max(best, n);
+    }
+    return best;
+  }
+  function isFastMana(c, slim) {
+    if (MF_FAST_K[mfKey(c.name)] || MF_FAST_K[mfKey(CS.frontName(c.name))]) return true;
+    if (!slim || typeof slim.cmc !== "number" || slim.cmc > 3) return false;
+    if (/\bcreature\b/.test(String(slim.frontType || slim.typeLine || "").toLowerCase().split("//")[0])) return false;
+    return manaAdded(String(c.text || "").replace(/\([^)]*\)/g, "").toLowerCase()) > slim.cmc;
+  }
+  // a tutor that only finds creatures (or a creature type): it fetches the deck's creatures, not combo pieces
+  var TUTOR_FOR = /\bsearch your library (?:and\/or graveyard )?for ([^.]*?)\bcards?\b/;
+  var TUTOR_NONCREATURE = /\b(instant|sorcery|artifact|enchantment|planeswalker|noncreature|nonland|aura|equipment|land|battle|permanent)\b/;
+  function creatureTutor(t) {
+    var m = TUTOR_FOR.exec(t);
+    if (!m) return false;
+    var obj = m[1].replace(/\b(a|an|up to|one|two|three|x|any number of|with [^,]*)\b/g, " ").trim();
+    return !!obj && !TUTOR_NONCREATURE.test(obj);
+  }
   var ROUTE_SIG = {
     lands: [["landfall", "landyard", "landhand", "landsac"], ["landfall", "landyard", "landhand", "landsac"]], // cycle 45: landsac (Hearthhull)
     aristocrats: [["deaths", "dietrig"], ["fodder", "deaths", "dietrig"]],
@@ -3743,6 +3784,7 @@
     pump: "pumping your team (anthems, lords and counters)",
     toughness: "high-toughness creatures that deal damage with toughness",
     exile: "casting from exile (impulse draw, foretell, suspend)",
+    milling: "mill as fuel (cards that mill, and payoffs for milled cards)", // cycle 88
   };
   var GROW_SKIP = { etb: true, copyab: true, untapc: true, tap: true, targets: true };
   CS.deckRoute = function (cards, slims) {
@@ -3826,6 +3868,35 @@
       return c.gives.bodies && !(c.typeOnly && c.typeOnly.bodies);
     });
     if (makers < 8 && !cmd.gives.bodies && !cmd.wants.bodies) score["go-wide"] = Math.min(score["go-wide"], 7);
+    // cycle 88 (Nick, The Wise Mothman: "the engine that makes himself and the team big by consistently having separate
+    // instances of milling to trigger the +1/+1 counters"; mill was only ever read as a way to win): milling as fuel is a
+    // plan the deck runs on. It counts every card that mills any library or pays off milled cards, and like the plans
+    // above it needs both sides: 3+ payoffs that trigger on milling, unless the commander is one
+    var bareOf = function (c) {
+      return String((c && c.text) || "").replace(/\([^)]*\)/g, "");
+    };
+    var cmdMillPay = MILL_PAY.test(bareOf(cmd));
+    score.milling = sideOf(function (c) {
+      return servesPlan("milling", c, null, null);
+    }) + (servesPlan("milling", cmd, null, null) ? 12 : 0);
+    if (!cmdMillPay && sideOf(function (c) {
+      return MILL_PAY.test(bareOf(c));
+    }) < 3) score.milling = Math.min(score.milling, 7);
+    // a commander whose own engine is milling, and that never names the graveyard, fills it as fuel: its own mill and
+    // the cards that only mill count for milling, not for the graveyard plan
+    if (cmdMillPay && !/\bgraveyards?\b/.test(bareOf(cmd))) {
+      if (has(cmd, ROUTE_SIG.graveyard)) score.graveyard -= 12;
+      score.graveyard = Math.max(0, score.graveyard - sideOf(function (c) {
+        return has(c, ROUTE_SIG.graveyard) && !c.wants.graveyard && MILL_ANY.test(bareOf(c));
+      }));
+    }
+    // milling opponents out is the win only when the deck aims its mill at them: the commander mills opponents (not each
+    // player, not itself), or MILL_OPP_MIN+ cards do. A commander that mills every player to feed itself is the engine.
+    var cmdOppMill = MILL_OPP.test(bareOf(cmd));
+    if (!cmdOppMill && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
+    if (!cmdOppMill && sideOf(function (c) {
+      return MILL_OPP.test(bareOf(c));
+    }) < MILL_OPP_MIN) score.mill = Math.min(score.mill, 7);
     // kindred: the deck's most common creature type, when the commander shares or names it
     var tc = {};
     deck.forEach(function (c) {
@@ -3882,13 +3953,16 @@
         if (namedT.length > 1) topTypes = namedT.slice();
       }
     }
-    // combo: the cEDH shape
+    // combo: the cEDH shape. Cycle 88: fast mana is isFastMana's (no mana dorks); a tutor that only finds creatures
+    // counts half (creatureTutor)
     var tutors = deck.filter(function (c) {
       return c.roles.tutors;
     }).length;
+    var creTutors = deck.filter(function (c) {
+      return c.roles.tutors && creatureTutor(bareOf(c));
+    }).length;
     var fast = deck.filter(function (c) {
-      // cycle 23: a land dropper (Sakura-Tribe Scout) is ramp but not fast mana
-      return c.roles.ramp && byId[c.id] && byId[c.id].cmc != null && byId[c.id].cmc <= 1 && /\badds?\b/.test(String(c.text || ""));
+      return isFastMana(c, byId[c.id]);
     }).length;
     var free = deck.filter(function (c) {
       // cycle 44 (tester run: 0 free spells in a cEDH list): card text says "~'s" by now, and "without paying"
@@ -3901,8 +3975,8 @@
     var avg = mvs.reduce(function (a, b) {
       return a + b;
     }, 0) / Math.max(1, mvs.length);
-    var power = { tutors: tutors, fast: fast, free: free, avg: Math.round(avg * 100) / 100, total: tutors + fast + free };
-    score.combo = power.total >= 14 && avg <= 2.9 ? power.total * 2 : 0;
+    var power = { tutors: tutors, creTutors: creTutors, fast: fast, free: free, avg: Math.round(avg * 100) / 100, total: tutors - creTutors / 2 + fast + free };
+    score.combo = power.total >= 14 && avg <= 2.9 ? Math.round(power.total * 2) : 0;
     // big: a commander that cheats big things in or costs 7+, or 8+ creatures at 6+ mana
     var big = deck.filter(function (c) {
       return byId[c.id] && byId[c.id].cmc >= 6 && /\bcreature\b/.test(typeOf(c));
@@ -3913,6 +3987,7 @@
     // Cycle 43 (37): checked per commander; a Background's text counts for the creature it's paired with.
     var grows = null;
     var grower = null;
+    var voltCapped = false; // cycle 88
     var isCreature = function (c) {
       return /\bcreature\b/.test(String((byId[c.id] && (byId[c.id].frontType || byId[c.id].typeLine)) || "").toLowerCase().split("//")[0]);
     };
@@ -3954,7 +4029,10 @@
       var others = deck.filter(function (c) {
         return /\bcreature\b/.test(typeOf(c));
       }).length;
-      if (others >= VOLTRON_CREATURE_CAP) score.voltron = Math.min(score.voltron, Math.floor(0.95 * topOther));
+      if (others >= VOLTRON_CREATURE_CAP) {
+        score.voltron = Math.min(score.voltron, Math.floor(0.95 * topOther));
+        voltCapped = true;
+      }
     }
     // cycle 43 (37): a tied plan goes to the one the commander does over one it only wants
     var cmdDoes = function (k) {
@@ -3999,7 +4077,21 @@
       return CS.PLAN_WINS.indexOf(k) !== -1;
     });
     if ((kind === "pump" || also.indexOf("pump") !== -1) && !hasWin) also = also.concat(["aggro"]);
-    var res = { kind: kind, also: also, scores: score, power: power };
+    // cycle 88 (plan review: one ranking answered both questions, so a win plan showed only when it scored within 60% of
+    // the top plan and won one of two slots; 54% of decks named no win): "wins by" is chosen on its own. It is the read's
+    // own win plan when kind or also has one, else the best win plan the deck has WINS_FLOOR+ for, outside the 60% rule
+    // and the two-plan cap. It takes no "runs on" slot. Self-growth a creature-heavy deck has only on the side (the
+    // cycle-32 cap) isn't picked here.
+    var wins = [kind].concat(also).filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    })[0] || null;
+    if (!wins) {
+      var wp = ranked.filter(function (x) {
+        return CS.PLAN_WINS.indexOf(x[0]) !== -1 && x[1] >= WINS_FLOOR && !(x[0] === "voltron" && voltCapped);
+      })[0];
+      if (wp) wins = wp[0];
+    }
+    var res = { kind: kind, also: also, wins: wins, scores: score, power: power };
     var lvl = levelOf(cmd.text);
     if (lvl) res.level = lvl; // cycle 43
     if (top) res.topType = top; // cycle 34: the deck's most common creature type, for a kindred answer
@@ -4074,10 +4166,18 @@
     return "plan:" + CS.commanderSlug(commanderName);
   };
 
+  /** Cycle 88: the route's plans, kind and also, then its separately chosen win plan (route.wins) when not among them. */
+  function planKs(route) {
+    if (!route || !route.kind) return [];
+    var ks = [route.kind].concat(route.also || []);
+    if (route.wins && ks.indexOf(route.wins) === -1) ks.push(route.wins);
+    return ks;
+  }
+
   /** The app's read as an answer: {runs: [up to 2], wins: kind or null}. `route`: CS.deckRoute's result. */
   CS.planRead = function (route) {
     // an answered route keeps the app's own read in `read`
-    var ks = route && route.read ? route.read.slice() : route && route.kind ? [route.kind].concat(route.also || []) : [];
+    var ks = route && route.read ? route.read.slice() : planKs(route);
     return {
       runs: ks.filter(function (k) {
         return CS.PLAN_RUNS.indexOf(k) !== -1;
@@ -4138,8 +4238,8 @@
     if (k === "big") return !!(c.gives.big || (/\bcreature\b/.test(types) && slim && typeof slim.cmc === "number" && slim.cmc >= 6));
     if (k === "combo") return !!(c.roles && c.roles.tutors);
     if (k === "fights") return routeHas(c, ROUTE_SIG.goad); // cycle 43
-    // cycle 69: milling as what the deck runs on (any library), not the win; no ROUTE_SIG entry, so the app's own read doesn't change
-    if (k === "milling") return !!(routeHas(c, ROUTE_SIG.mill) || /\bmills?\b|\bmilled\b|\brad counters?\b/.test(String(c.text || "").replace(/\([^)]*\)/g, "")));
+    // cycle 69: milling as what the deck runs on (any library), not the win; cycle 88: CS.deckRoute scores it too
+    if (k === "milling") return !!(routeHas(c, ROUTE_SIG.mill) || MILL_ANY.test(String(c.text || "").replace(/\([^)]*\)/g, "")));
     return false;
   }
 
@@ -4156,7 +4256,7 @@
   };
 
   function answerRoute(route, answer, cards, slims) {
-    var cur = route && route.kind ? [route.kind].concat(route.also || []) : [];
+    var cur = planKs(route); // cycle 88: with the separately chosen win plan
     // review Must 1: an answer is kept per commander, but the read is worked out per deck (and can change with an
     // edit, new tags or a later cycle). Steer only by what the player changed from the read they saw, on top of
     // this deck's read now: a "Looks right" never adds a plan the deck no longer reads.
@@ -4267,9 +4367,13 @@
   CS.routeWin = function (traits, slim, route) {
     if (!traits || traits.land || !route) return null;
     var r = {};
-    [route.kind].concat(route.also || []).forEach(function (k) {
+    var ks = planKs(route); // cycle 88: the separately chosen win plan too
+    ks.forEach(function (k) {
       r[k] = true;
     });
+    var wn = ks.filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    })[0] || null;
     var g = traits.gives, w = traits.wants;
     var bare = String(traits.text || "").replace(/\([^)]*\)/g, "");
     var hurts = g.drain || g.burn;
@@ -4281,7 +4385,8 @@
     if ((r["go-wide"] || r.kindred || r.aggro) && /\bdeals? damage to [^.]*\bequal to the number of (creatures|[a-z]+s)( you control)?\b/.test(bare)) return "turns your board into damage";
     if (r.lands && w.landfall && (hurts || g.bodies)) return "turns land drops into damage or an army";
     if ((r.drain || r.lands || r.artifacts || r["go-wide"]) && /\bdeals? \d+ damage to each opponent\b|\beach opponent loses \d+ life\b/.test(bare) && /\bwhenever\b/.test(bare)) return "hits every opponent again and again";
-    if (r.mill && g.oppmill) return "mills opponents out";
+    // cycle 88: only when milling opponents out is how the deck wins (The Wise Mothman mills to fuel itself)
+    if (wn === "mill" && g.oppmill) return "mills opponents out";
     // cycle 32 (Archidekt: owners file Aurelia, Aggravated Assault, Karlach and Relentless Assault as finishers)
     if ((r.aggro || r["go-wide"] || r.kindred || r.voltron || r.counters || r.big) && /\badditional combat phases?\b/.test(bare)) return "gives an extra combat";
     // cycle 32 (Archidekt: Kaldra Compleat, Colossus Hammer): gear that makes the commander lethal in a few hits
@@ -4289,6 +4394,17 @@
     // cycle 32 (Archidekt: Cyberdrive Awakener, filed as a finisher 13 times): artifacts that become an army
     if (r.artifacts && /\beach noncreature artifact you control becomes\b|\bnoncreature artifacts you control (are|become) [^.]*\bcreatures?\b/.test(bare)) return "turns your artifacts into an army";
     if ((r["go-wide"] || r.kindred || r.aggro || r.counters || r.pump) && /\b(other )?(creatures|[a-z]+s) you control get \+(\d+|x)\/\+(\d+|x)\b/.test(bare)) return "pumps the team";
+    // cycle 88 (plan review: finishers came only from the main route's branches, so goad, fights and commander-damage decks
+    // listed none: Nelly Borca, Sisters of Stone Death): how the deck closes when that isn't its main plan.
+    // Goad: payoffs for goaded or forced attacks, and making the whole table attack (Hot Pursuit, Vengeful Ancestor, Taunt from the Rampart)
+    if ((r.goad || r.fights) && (w.forced || /\bgoad all creatures\b|\bcreatures your opponents control attack each combat if able\b/.test(bare))) return "makes forced attacks pay off";
+    // combat decks: damage doublers (Fiendish Duo, The Sound of Drums, Torbran)
+    if ((r.goad || r.fights || r.aggro || r["go-wide"] || r.kindred || r.voltron) && /\bwould deal (combat )?damage to (an opponent|a player|a permanent or player|an opponent or a permanent an opponent controls)\b[^.]*\b(double that damage|that much damage plus \d+)\b/.test(bare)) return "doubles the damage that gets through";
+    // a team swing: counters on the whole team (Cathars' Crusade), the team gets through (Herald of Secret Streams, Kodama of the West Tree, Champion of Lambholt)
+    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/.test(bare)) return "grows the whole team";
+    if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b|\bcan't block creatures you control\b/.test(bare)) return "gets the team through";
+    // commander damage: gear and spells that get the threat through or make one hit enough (Power Fist, Whispersilk Cloak, Vorpal Sword)
+    if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|trample|infect|can't be blocked)\b|\b(equipped|enchanted|target) creature can't be blocked\b|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
     // cycle 43 (Kudo + Elesh Norn): with every creature leveled, -N/-N to opponents' creatures wipes their board
     var shrink = /\bcreatures your opponents control get -(\d+)\/-(\d+)\b/.exec(bare);
     if (route.level && shrink && parseInt(shrink[2], 10) >= route.level.t) return "wipes opponents' creatures (yours stay bigger)";
@@ -4436,7 +4552,7 @@
         if (ids[w.id] === "win") delete ids[w.id];
       });
     }
-    var drainRoute = route && [route.kind].concat(route.also || []).some(function (k) {
+    var drainRoute = route && planKs(route).some(function (k) {
       return DRAIN_ROUTES[k];
     });
     if (!drainRoute) {
@@ -4496,7 +4612,8 @@
       };
       var pw = g.route.power;
       // cycle 51: tags, no closing period
-      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (g.route.also && g.route.also.length ? CS.DOT + "also " + g.route.also.map(rw).join(", ") : "");
+      var ak = planKs(g.route).slice(1); // cycle 88: with the separately chosen win plan
+      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (ak.length ? CS.DOT + "also " + ak.map(rw).join(", ") : "");
       // cycle 34: when the player's answer differs from the app's read, say what the app read
       if (g.route.read && g.route.read.length) plan += CS.DOT + "my read: " + CS.listWords(g.route.read.map(function (k) {
         return CS.planWord(k, g.route);
@@ -4893,7 +5010,7 @@
    */
   CS.planShort = function (route) {
     if (!route || !route.kind) return "";
-    var ks = [route.kind].concat(route.also || []);
+    var ks = planKs(route); // cycle 88
     var w = function (k) {
       return CS.planWord(k, route); // cycle 48
     };
