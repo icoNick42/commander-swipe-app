@@ -1778,7 +1778,7 @@ test("cycle 10: cut ideas", () => {
     i.reasons.filter((r) => /Game Changer/.test(r)).forEach((r) => assert.match(r, /the deck has \d+/)));
   const cropC = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
   assert.ok(cropC && cropC.reasons.includes("Game Changer \u00b7 deck has 3 \u00b7 any is bracket 3+"), cropC && cropC.reasons.join("; "));
-  // cycle 15 (Nick: strong cards aren't held back): up to 3 Game Changers is
+  // cycle 15 (strong cards aren't held back): up to 3 Game Changers is
   // a note, not a reason to cut on its own
   const crop = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
   assert.ok(!crop || crop.reasons.some((r) => !/^Game Changer/.test(r)), crop && crop.reasons.join("; "));
@@ -2230,7 +2230,7 @@ test("cycle 15: missed synergies: evasion, copying abilities, untapping", () => 
 });
 
 // ---------------------------------------------------------------- cycle 16: synergy audit (10 hand-mapped decks; Nelly Borca, Land Tax)
-test("cycle 16: forced combat, opponents entering tapped, attack limits (Nick's Nelly Borca list)", () => {
+test("cycle 16: forced combat, opponents entering tapped, attack limits (a Nelly Borca list)", () => {
   const t = (n, ty, tx, c) => CS.cardTraits(fc(n, ty, tx, c));
   const spy = t("Goblin Spymaster", "Creature \u2014 Goblin Rogue", 'First strike\nAt the beginning of each opponent\'s end step, that player creates a 1/1 red Goblin creature token with "Creatures you control attack each combat if able."', 3);
   assert.ok(spy.gives.forced, "a token handed to an opponent that must attack forces combat");
@@ -2360,7 +2360,7 @@ test("cycle 29: Good in any deck leaves out the commander's EDHREC page, stronge
   assert.equal(CS.onEdhrecPage("x", null), false);
 });
 
-// cycle 18: Frumpmanfresh's decks (via Nick): "the machine is unable to grasp the concept of a gameplan"
+// cycle 18: an Arcades deck and a Speed Demon deck whose game plans the app failed to grasp
 const c18 = JSON.parse(read("scryfall_2026-11-20_decks.json"));
 const c18card = (n) => CS.slimCard(c18.cards.concat(c18.arcades, c18.speed).find((c) => c.name === n));
 const c18deck = (k, cmd) => {
@@ -2528,7 +2528,7 @@ test("cycle 18: finisher and engine edges (Craterhoof's wording, an off-plan eng
 });
 
 // ---------------------------------------------------------------- cycle 19: the game plan in every part of the app
-// Nick, on his own decks: Kozilek cut "as card draw" for They Came from the Pipes; Graduation Day cut because
+// Notes on three test decks: Kozilek cut "as card draw" for They Came from the Pipes; Graduation Day cut because
 // "few decks with this commander" run it; Rayami's Voltron plan missed.
 const c19 = JSON.parse(read("scryfall_2026-11-21_decks.json"));
 const c19card = (n) => CS.slimCard(c19.cards.concat(c19.zimone, c19.elsha, c19.rayami).find((c) => c.name === n));
@@ -2912,7 +2912,7 @@ test("cycle 25: one ping card is a backup finisher unless the deck is built to d
   assert.equal(winsOf(four).main.filter((n) => /^Ping Tremors/.test(n)).length, 4, "four add up");
 });
 
-// ---------------------------------------------------------------- cycle 26: Nick's notes, fixed at the rule
+// ---------------------------------------------------------------- cycle 26: review notes, fixed at the rule
 test("cycle 26: a creature that borrows your creatures' activated abilities wants untappers (Marvin)", () => {
   const marvin = CS.cardTraits(sc25("Marvin, Murderous Mimic", "Legendary Artifact Creature — Toy", "Marvin has all activated abilities of creatures you control that don't have the same name as this creature.", 2, { power: 2, toughness: 2 }));
   assert.ok(marvin.wants.untapc && marvin.wants.tap, JSON.stringify(marvin.wants));
@@ -3152,7 +3152,7 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   assert.deepEqual(CS.roleAdvice(5, 7), { word: "fewer than most", advice: "consider 1-2 more" });
   assert.equal(CS.roleWord(7, 7), "about right");
   assert.equal(CS.roleWord(9, 7), "about right");
-  // cycle 37 (Nick: "so wordy at times"): short lines, each with its reason (if any) behind a tap
+  // cycle 37 (explanations ran long): short lines, each with its reason (if any) behind a tap
   const sum = CS.deckSummary(62, { ramp: 10, draw: 14, removal: 8, wipes: 1, tutors: 2, protection: 3 }, "Plan: going wide", { inDeck: 0, oneAway: 45 }, 1);
   assert.equal(sum.length, 4);
   assert.equal(sum[0].text, "Deck score 62/100 \u00b7 above most popular decks");
@@ -4608,7 +4608,7 @@ test("cycle 47: Copy whole deck with a build's basics; a build is a list under 9
   assert.ok(CS.isBuildList(CS.parseExport("1 Zurgo Stormrender").cards));
   assert.ok(
     !CS.isBuildList(parsed.cards),
-    "Nick's Zurgo list is a deck to tune",
+    "the Zurgo list is a deck to tune",
   );
 });
 
@@ -5282,7 +5282,7 @@ test("cycle 55: the swipe log lists swipes in the order made, then any the histo
 });
 
 // ---------------------------------------------------------------- cycle 69: swaps pass the cut list's gate
-// Nick, The Wise Mothman: The Ozolith, Devoted Druid, Incubation Druid, Scavenging Ooze and Squirming Emergence were
+// In a Wise Mothman deck: The Ozolith, Devoted Druid, Incubation Druid, Scavenging Ooze and Squirming Emergence were
 // offered as "weak fit here". The swaps read the raw pool and labeled whatever came out on top.
 test("cycle 69: a swap with no reason of its own is only a card the cut list would offer", () => {
   const DEFAULT = /^(weak fit here|fits less than most here|one of the weaker cards)$/;
@@ -5428,7 +5428,7 @@ test("cycle 76: a card that fills a role the deck is clearly short on takes the 
 });
 
 // ---------------------------------------------------------------- cycle 70: an interaction job is a job
-// Nick: "Scavenging Ooze is there to remove things from your opponents graveyard if needed"; Roil Elemental was a cut
+// Scavenging Ooze is in a deck to exile cards from opponents' graveyards; Roil Elemental was a cut
 // idea in Zimone though the axis data says it answers creatures. The cut model only knew the six text roles.
 test("cycle 70: answers, protection, recursion and graveyard hate keep a no-role card off the reasonless cut list", () => {
   const card = (name, oracle_text) => Object.assign(CS.cardTraits(CS.slimCard({ id: "t70-" + name, name, type_line: "Creature", oracle_text, cmc: 2, mana_cost: "", color_identity: [], keywords: [] })), { name });
@@ -5476,7 +5476,7 @@ test("cycle 70: answers, protection, recursion and graveyard hate keep a no-role
   assert.equal(CS.cutOfferable(Object.assign({}, plain, { job: "graveyard hate" }), { score: 60 }, false), false);
 });
 
-// cycle 70, the sweep (Nick: "are you just spot checking these?"): every cut idea across the test decks was read through
+// cycle 70, the sweep (not just spot checks): every cut idea across the test decks was read through
 test("cycle 70 sweep: -1/-1 self counters and persist want +1/+1 counters; any creature card milled pays off mill; popularity isn't held against an average fit", () => {
   const t = (name, type_line, oracle_text) => CS.cardTraits(CS.slimCard({ id: "t70b-" + name, name, type_line, oracle_text, cmc: 2, mana_cost: "", color_identity: [], keywords: [] }));
   assert.ok(t("Devoted Druid", "Creature \u2014 Elf Druid", "{T}: Add {G}.\nPut a -1/-1 counter on Devoted Druid: Untap Devoted Druid.").wants.counters);
@@ -5489,7 +5489,7 @@ test("cycle 70 sweep: -1/-1 self counters and persist want +1/+1 counters; any c
 });
 
 // ---------------------------------------------------------------- cycle 73: a card that works from the graveyard
-// Nick: "verify the logic used for the cut reasons on Wonder and Zhalfirin Void in my Zimone deck". Wonder was read
+// The cut reasons on Wonder and Zhalfirin Void in the Zimone test deck, checked. Wonder was read
 // as a plain flier: nothing read "as long as this card is in your graveyard", so manifest dread (which puts it there)
 // didn't count as a link, and the cut list said "few decks play it" of every card that reached its last line.
 test("cycle 73: a card that works while it is in the graveyard wants the graveyard; 'few decks play it' only when true", () => {
@@ -5532,8 +5532,8 @@ test("cycle 73: a card that works while it is in the graveyard wants the graveya
 });
 
 // ---------------------------------------------------------------- cycle 78
-// Nick, Dec 10: "I'd prefer to know the function(s) the card serves" over percentages, and swaps "card function for
-// card function". CS.cardFunctions reads roles, the axis reader and graveyard hate; swaps match job for job.
+// Dec 10: show the function(s) a card serves rather than percentages, and match swaps card function for
+// card function. CS.cardFunctions reads roles, the axis reader and graveyard hate; swaps match job for job.
 test("cycle 78: a card's functions, and swaps matched function for function", () => {
   const AX = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "axes.json"), "utf8"));
   const findCard = (n) => {
@@ -5751,7 +5751,7 @@ test("cycle 88: milling as fuel is a runs-on plan; milling opponents out is a wi
   const crab = (i) => c88("crab" + i, "Creature - Crab", "Landfall - Whenever a land you control enters, each opponent mills three cards.", 1, 0);
   const selfMill = (i) => c88("mill" + i, "Sorcery", "Mill four cards. You may put a creature card from among them into your hand.", 2);
   const grow = (i) => c88("grow" + i, "Creature - Snake", "When this creature enters, put a +1/+1 counter on target creature.", 2, 2);
-  // The Wise Mothman (Nick): its mill, the table's included, feeds its counters
+  // The Wise Mothman: its mill, the table's included, feeds its counters
   const moth = { id: "c88-moth", name: "The Wise Mothman", typeLine: "Legendary Creature - Insect Mutant", cmc: 4, power: 3, toughness: 3,
     text: "Flying\nWhenever The Wise Mothman enters or attacks, each player gets a rad counter.\nWhenever one or more nonland cards are milled, put a +1/+1 counter on each of up to X target creatures, where X is the number of nonland cards milled this way." };
   const md = [moth].concat(c88Many(6, crab), c88Many(10, selfMill), c88Many(20, grow));
@@ -5863,7 +5863,7 @@ test("cycle 84: with the commander's table the cut order follows the share of it
   assert.equal(CS.shareTerm(0.001), 0);
   assert.ok(Math.abs(CS.shareTerm(0.01) - 1 / 3) < 1e-9 && Math.abs(CS.shareTerm(0.1) - 2 / 3) < 1e-9);
   assert.ok(Math.abs(CS.cutOrder(0.6, 0.1) - (0.15 * 0.6 - 0.4 * (2 / 3))) < 1e-9);
-  // Nick, Dec 10: no numbers; "popular with this commander" and its deviations
+  // Dec 10: no numbers; "popular with this commander" and its deviations
   assert.equal(CS.shareTag(0), "rare with this commander");
   assert.equal(CS.shareTag(0.005), "rare with this commander");
   assert.equal(CS.shareTag(0.034), "uncommon with this commander");
@@ -6418,8 +6418,8 @@ test("cycle 89 fix (review M1): milling as fuel makes no mill closers; a mill wi
   crabs.forEach((c) => (data.cards[CS.nameKey(c.name)] = "m"));
   CS.setClosers(data);
   try {
-    // The Wise Mothman (Nick: "the engine that makes himself and the team big by consistently having separate
-    // instances of milling"; the win is a team swing or his commander damage)
+    // The Wise Mothman (its engine grows itself and the team through repeated, separate mill instances;
+    // the win is a team swing or its commander damage)
     const md = [C89F_MOTH].concat(crabs, c88Many(10, c89fSelfMill), c88Many(20, c89fGrow), [altar, tagOnly, ownerMill]);
     const mp = CS.deckProfile(md, C89F_MOTH.name);
     assert.notEqual(CS.planRead(mp.route).wins, "mill");
