@@ -5745,67 +5745,13 @@ test("cycle 86: a card that serves the deck's plan isn't the same-job swap for a
 // Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
 // card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
 // pool; here the order is used inside the lists the app shows (cut ideas, the back-to-100 fill, cut mode's extras).
-// ---------------------------------------------------------------- cycle 88: the plan review's rules
+// ---------------------------------------------------------------- cycle 88: the plan review's rules (milling, finishers)
 // Synthetic decks (type lines with a plain hyphen) and real oracle text where a card is named.
 const c88 = (id, typeLine, text, cmc, power) => ({ id: "c88-" + id, name: "C88 " + id, typeLine, cmc: cmc == null ? 2 : cmc, text: text || "", power, toughness: power });
-const c88Captain = { id: "c88-cap", name: "C88 Captain", typeLine: "Legendary Creature - Human Soldier", cmc: 3, power: 3, toughness: 3, text: "Whenever C88 Captain attacks, draw a card." };
 const c88Many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-// 40 token makers lead the read; 10 attack triggers give an aggro score outside the runs-on read
-function c88Deck(cmd, extra) {
-  return [cmd].concat(
-    c88Many(40, (i) => c88("tok" + i, "Sorcery", "Create a 1/1 white Soldier creature token.")),
-    c88Many(10, (i) => c88("atk" + i, "Creature - Human Warrior", "Whenever this creature attacks, it gets +1/+0 until end of turn.", 2, 2)),
-    extra || []
-  );
-}
 const c88Route = (d) => CS.deckProfile(d, d[0].name).route;
 
-test("cycle 88: wins-by is chosen on its own, takes no runs-on slot, and saved answers still read", () => {
-  const u = c43deck("ukkima");
-  const route = u.profile.route;
-  assert.equal(route.kind, "counters");
-  assert.ok(!route.also.includes("drain"), "no runs-on slot");
-  assert.equal(route.wins, "drain", JSON.stringify(route.scores));
-  const read = CS.planRead(route);
-  assert.deepEqual(read, { runs: ["counters"], wins: "drain" });
-  // "Looks right" changes nothing
-  const yes = CS.deckProfile(u.slims, u.d.commanders, CS.cleanPlanAnswer({ v: 1, runs: read.runs, wins: read.wins, read, updated: 1 })).route;
-  assert.equal(yes.answered, true);
-  assert.equal(yes.steer, undefined);
-  assert.equal(yes.wins, "drain");
-  // an answer saved before the win was read (cs:plan v1, "not sure" on wins) keeps the read's win plan
-  const old = CS.deckProfile(u.slims, u.d.commanders, CS.cleanPlanAnswer({ v: 1, runs: ["counters"], wins: null, read: { runs: ["counters"], wins: null }, updated: 1 })).route;
-  assert.equal(old.steer, undefined);
-  assert.deepEqual(CS.planRead(old), read);
-  // a different win steers away from the read's, and the app's read is kept to show
-  const volt = CS.deckProfile(u.slims, u.d.commanders, CS.cleanPlanAnswer({ v: 1, runs: ["counters"], wins: "voltron", read, updated: 1 })).route;
-  assert.deepEqual(volt.steer.added, ["voltron"]);
-  assert.deepEqual(volt.steer.dropped, ["drain"]);
-  assert.deepEqual(CS.planRead(volt), read);
-  // the plan line names it after the runs-on plans
-  assert.match(CS.gamePlanLines(u.syn.game, 0)[0], new RegExp("also " + CS.planWord("drain", route, true)));
-});
-
-test("cycle 88: an aggro or big win picked on its own needs cards that close that way", () => {
-  assert.equal(c88Route(c88Deck(c88Captain)).wins, null, "attack triggers alone");
-  const hoof = (i) => c88("hoof" + i, "Creature - Beast", "Haste\nWhen this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.", 8, 5);
-  const crusade = c88("crusade", "Enchantment", "Whenever a creature you control enters, put a +1/+1 counter on each creature you control.", 5);
-  assert.equal(c88Route(c88Deck(c88Captain, [hoof(1)])).wins, null, "an overrun counts 2 of 3");
-  assert.equal(c88Route(c88Deck(c88Captain, [hoof(1), hoof(2)])).wins, "aggro");
-  assert.equal(c88Route(c88Deck(c88Captain, [hoof(1), crusade])).wins, "aggro", "counters on the whole team count");
-  assert.ok(!c88Route(c88Deck(c88Captain, [hoof(1), hoof(2)])).also.includes("aggro"));
-  // a commander that grows the team is there every game: a closer by itself
-  const grower = Object.assign({}, c88Captain, { text: "Whenever C88 Captain attacks, put a +1/+1 counter on each of up to X target creatures, where X is the number of opponents you have." });
-  assert.equal(c88Route(c88Deck(grower)).wins, "aggro");
-  // big: 8+ creatures at 6+ mana score it; picked on its own only with 4+ huge fliers or tramplers
-  const fat = (fly) => (i) => c88("fat" + i, "Creature - Dragon", fly ? "Flying" : "", 6, fly ? 6 : 4);
-  assert.equal(c88Route(c88Deck(c88Captain, c88Many(10, fat(false)))).wins, null);
-  assert.equal(c88Route(c88Deck(c88Captain, c88Many(10, fat(true)))).wins, "big");
-  // the closers are finishers too
-  assert.equal(CS.routeWin(CS.cardTraits(crusade), crusade, { kind: "go-wide", also: [], wins: "aggro" }), "grows the whole team");
-});
-
-test("cycle 88: milling as fuel is a runs-on plan; milling opponents out wins only with the pressure and no mill engine", () => {
+test("cycle 88: milling as fuel is a runs-on plan; milling opponents out is a win only with the pressure", () => {
   const crab = (i) => c88("crab" + i, "Creature - Crab", "Landfall - Whenever a land you control enters, each opponent mills three cards.", 1, 0);
   const selfMill = (i) => c88("mill" + i, "Sorcery", "Mill four cards. You may put a creature card from among them into your hand.", 2);
   const grow = (i) => c88("grow" + i, "Creature - Snake", "When this creature enters, put a +1/+1 counter on target creature.", 2, 2);
@@ -5814,14 +5760,15 @@ test("cycle 88: milling as fuel is a runs-on plan; milling opponents out wins on
     text: "Flying\nWhenever The Wise Mothman enters or attacks, each player gets a rad counter.\nWhenever one or more nonland cards are milled, put a +1/+1 counter on each of up to X target creatures, where X is the number of nonland cards milled this way." };
   const md = [moth].concat(c88Many(6, crab), c88Many(10, selfMill), c88Many(20, grow));
   const mr = c88Route(md);
-  assert.deepEqual(CS.planRead(mr), { runs: ["counters", "milling"], wins: "aggro" }, JSON.stringify(mr.scores));
+  const read = CS.planRead(mr);
+  assert.deepEqual(read.runs, ["counters", "milling"], JSON.stringify(mr.scores));
+  assert.notEqual(read.wins, "mill");
   assert.ok(mr.scores.mill <= 7, "its own mill isn't pressure on opponents");
+  assert.ok(mr.scores.graveyard < mr.scores.milling, "milling as fuel, not the graveyard plan");
   assert.equal(CS.routeWin(CS.cardTraits(md[1]), md[1], mr), null, "not 'mills opponents out'");
-  // a commander that pays off milling never reads "wins by mill" on its own, even with opponents' mill in the deck
-  const eng = { id: "c88-eng", name: "C88 Engine", typeLine: "Legendary Creature - Insect", cmc: 3, power: 2, toughness: 2, text: "Whenever one or more cards are milled, put a +1/+1 counter on target creature you control." };
-  const er = c88Route([eng].concat(c88Many(12, crab), c88Many(10, selfMill), c88Many(20, grow)));
-  assert.ok(er.scores.mill >= 8 && CS.planRead(er).runs.includes("milling"), JSON.stringify(er.scores));
-  assert.equal(er.wins, null);
+  // with no milling payoff in the deck or the command zone, milling isn't a plan
+  const cap = { id: "c88-cap", name: "C88 Captain", typeLine: "Legendary Creature - Human Soldier", cmc: 3, power: 3, toughness: 3, text: "Whenever C88 Captain attacks, draw a card." };
+  assert.ok(c88Route([cap].concat(c88Many(10, selfMill), c88Many(20, grow))).scores.milling <= 7);
   // a commander that mills opponents, with the pressure: mill is the win, and its millers are finishers
   const miller = { id: "c88-mlr", name: "C88 Miller", typeLine: "Legendary Creature - Human Wizard", cmc: 3, power: 1, toughness: 3, text: "Whenever C88 Miller attacks, each opponent mills five cards." };
   const ld = [miller].concat(c88Many(10, crab), c88Many(20, grow));
@@ -5829,31 +5776,9 @@ test("cycle 88: milling as fuel is a runs-on plan; milling opponents out wins on
   assert.equal(CS.planRead(lr).wins, "mill");
   const ct = CS.cardTraits(ld[1]);
   assert.equal(CS.routeWin(ct, ld[1], lr), "mills opponents out");
-  // the separately chosen win counts for finishers
-  assert.equal(CS.routeWin(ct, ld[1], { kind: "counters", also: [], wins: "mill" }), "mills opponents out");
-  assert.equal(CS.routeWin(ct, ld[1], { kind: "counters", also: [], wins: null }), null);
+  // "mills opponents out" only when mill is the read's win plan, not just somewhere in it
+  assert.equal(CS.routeWin(ct, ld[1], { kind: "counters", also: ["aggro", "mill"] }), null);
   assert.ok(CS.PLAN_WORDS.milling && CS.ROUTE_WORDS.milling);
-});
-
-test("cycle 88: fast mana is mana now for less than it costs, and creature tutors count half", () => {
-  const cards = [
-    ["Sol Ring", "Artifact", "{T}: Add {C}{C}.", 1],
-    ["Dark Ritual", "Instant", "Add {B}{B}{B}.", 1],
-    ["Llanowar Elves", "Creature - Elf Druid", "{T}: Add {G}.", 1],
-    ["Elvish Mystic", "Creature - Elf Druid", "{T}: Add {G}.", 1],
-    ["Worldly Tutor", "Instant", "Search your library for a creature card, reveal it, then shuffle and put the card on top.", 1],
-    ["Chord of Calling", "Instant", "Convoke\nSearch your library for a creature card with mana value X or less, put it onto the battlefield, then shuffle.", 3],
-    ["Demonic Tutor", "Sorcery", "Search your library for a card, put that card into your hand, then shuffle.", 2],
-    ["Gifts Ungiven", "Instant", "Search your library for up to four cards with different names and reveal them. Target opponent chooses two of those cards. Put the chosen cards into your graveyard and the rest into your hand. Then shuffle.", 4],
-  ].map(([name, typeLine, text, cmc], i) => ({ id: "c88-p" + i, name, typeLine, text, cmc }));
-  const p = c88Route(c88Deck(c88Captain, cards)).power;
-  assert.equal(p.fast, 2, "Sol Ring and Dark Ritual, not the mana dorks");
-  assert.equal(p.creTutors, 2, "Worldly Tutor and Chord of Calling, not Gifts Ungiven");
-  assert.equal(p.total, p.tutors - p.creTutors / 2 + p.fast + p.free);
-  // Kudo's tutors find creatures, and it has no fast mana: it doesn't read combo (Nick)
-  const k = c43deck("kudo").profile.route;
-  assert.equal(k.scores.combo, 0);
-  assert.ok(k.power.creTutors >= 1 && k.power.fast === 0, JSON.stringify(k.power));
 });
 
 test("cycle 88: goad reads 'is also goaded', and a deck lists closers when its win isn't the main plan", () => {
@@ -5871,8 +5796,11 @@ test("cycle 88: goad reads 'is also goaded', and a deck lists closers when its w
   const duo = { id: "c88-fd", name: "Fiendish Duo", typeLine: "Creature - Devil", cmc: 6, power: 4, toughness: 4,
     text: "First strike\nIf a source would deal damage to an opponent, it deals double that damage to that player instead." };
   assert.equal(CS.routeWin(CS.cardTraits(duo), duo, goad), "doubles the damage that gets through");
+  // a team swing: the team gets through, or grows all at once
   const herald = { id: "c88-hs", name: "Herald of Secret Streams", typeLine: "Creature - Merfolk Warrior", cmc: 4, power: 2, toughness: 3, text: "Creatures you control with +1/+1 counters on them can't be blocked." };
   assert.equal(CS.routeWin(CS.cardTraits(herald), herald, { kind: "counters", also: [] }), "gets the team through");
+  const crusade = c88("crusade", "Enchantment", "Whenever a creature you control enters, put a +1/+1 counter on each creature you control.", 5);
+  assert.equal(CS.routeWin(CS.cardTraits(crusade), crusade, { kind: "go-wide", also: [] }), "grows the whole team");
   // commander damage: gear that gets the commander through, not "can't be blocked by more than one"
   const volt = { kind: "voltron", also: [] };
   const cloak = { id: "c88-wc", name: "Whispersilk Cloak", typeLine: "Artifact - Equipment", cmc: 3, text: "Equipped creature can't be blocked and has shroud.\nEquip {2}" };

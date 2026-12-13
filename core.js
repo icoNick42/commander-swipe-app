@@ -3710,54 +3710,10 @@
   var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b/;
   var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
   var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
-  var WINS_FLOOR = 8; // the score a win plan needs to be read on its own (the route's own floor)
-  // cycle 88 (TUNE: an aggro win picked on its own was wrong 28 times in 48; the right ones held team-swing closers):
-  // closers that swing with the whole team. An overrun counts 2; an extra combat, a mass-evasion card or counters on
-  // the whole team 1; a commander that is one counts AGGRO_CLOSERS, since it's there every game (The Wise Mothman).
-  // An aggro win picked outside the runs-on read needs AGGRO_CLOSERS of them, a big win BIG_FINISHERS cards that
-  // routeWin names for it (huge fliers and tramplers, extra combats)
+  // cycle 88 (plan review): closers that swing with the whole team, finishers when the deck attacks with it: the team
+  // gets through (Herald of Secret Streams, Kodama of the West Tree) or grows all at once (Cathars' Crusade)
   var TEAM_EVADE = /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/;
   var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?((creature|[a-z]+) you control|of up to (x|two|three|four|five) target creatures)\b/;
-  var AGGRO_CLOSERS = 3;
-  var BIG_FINISHERS = 4;
-  function teamCloser(t) {
-    var over = WIN_KINDS.filter(function (k) {
-      return k[0] === "pumps your whole team";
-    })[0][1];
-    if (over.test(t)) return 2;
-    return /\badditional combat phases?\b/.test(t) || TEAM_EVADE.test(t) || TEAM_GROW.test(t) ? 1 : 0;
-  }
-  // cycle 88 (plan review: Charge Tyvar, Kudo and a rad-counter Mothman read "wins by combo" on mana dorks and creature
-  // tutors): fast mana is mana now for less than it costs, not a creature with a mana ability: a noncreature card of mana
-  // value 3 or less that adds more mana than it costs (Sol Ring, the Moxen, Dark Ritual), or one of CS.MF_FAST
-  var MANA_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
-  function manaAdded(t) {
-    var best = 0;
-    var re = /\badds? ([^.]*)/g;
-    var m;
-    while ((m = re.exec(t))) {
-      var n = (m[1].match(/\{[wubrgc]\}/g) || []).length;
-      var w = /\b(one|two|three|four|five) mana\b/.exec(m[1]);
-      if (w) n = Math.max(n, MANA_WORDS[w[1]]);
-      best = Math.max(best, n);
-    }
-    return best;
-  }
-  function isFastMana(c, slim) {
-    if (MF_FAST_K[mfKey(c.name)] || MF_FAST_K[mfKey(CS.frontName(c.name))]) return true;
-    if (!slim || typeof slim.cmc !== "number" || slim.cmc > 3) return false;
-    if (/\bcreature\b/.test(String(slim.frontType || slim.typeLine || "").toLowerCase().split("//")[0])) return false;
-    return manaAdded(String(c.text || "").replace(/\([^)]*\)/g, "").toLowerCase()) > slim.cmc;
-  }
-  // a tutor that only finds creatures (or a creature type): it fetches the deck's creatures, not combo pieces
-  var TUTOR_FOR = /\bsearch your library (?:and\/or graveyard )?for ([^.]*?)\bcards?\b/;
-  var TUTOR_NONCREATURE = /\b(instant|sorcery|artifact|enchantment|planeswalker|noncreature|nonland|aura|equipment|land|battle|permanent)\b/;
-  function creatureTutor(t) {
-    var m = TUTOR_FOR.exec(t);
-    if (!m) return false;
-    var obj = m[1].replace(/\b(a|an|up to|one|two|three|four|five|six|seven|x|any number of|with [^,]*)\b/g, " ").trim();
-    return !!obj && !TUTOR_NONCREATURE.test(obj);
-  }
   var ROUTE_SIG = {
     lands: [["landfall", "landyard", "landhand", "landsac"], ["landfall", "landyard", "landhand", "landsac"]], // cycle 45: landsac (Hearthhull)
     aristocrats: [["deaths", "dietrig"], ["fodder", "deaths", "dietrig"]],
@@ -3967,16 +3923,13 @@
         if (namedT.length > 1) topTypes = namedT.slice();
       }
     }
-    // combo: the cEDH shape. Cycle 88: fast mana is isFastMana's (no mana dorks); a tutor that only finds creatures
-    // counts half (creatureTutor)
+    // combo: the cEDH shape
     var tutors = deck.filter(function (c) {
       return c.roles.tutors;
     }).length;
-    var creTutors = deck.filter(function (c) {
-      return c.roles.tutors && creatureTutor(bareOf(c));
-    }).length;
     var fast = deck.filter(function (c) {
-      return isFastMana(c, byId[c.id]);
+      // cycle 23: a land dropper (Sakura-Tribe Scout) is ramp but not fast mana
+      return c.roles.ramp && byId[c.id] && byId[c.id].cmc != null && byId[c.id].cmc <= 1 && /\badds?\b/.test(String(c.text || ""));
     }).length;
     var free = deck.filter(function (c) {
       // cycle 44 (tester run: 0 free spells in a cEDH list): card text says "~'s" by now, and "without paying"
@@ -3989,8 +3942,8 @@
     var avg = mvs.reduce(function (a, b) {
       return a + b;
     }, 0) / Math.max(1, mvs.length);
-    var power = { tutors: tutors, creTutors: creTutors, fast: fast, free: free, avg: Math.round(avg * 100) / 100, total: tutors - creTutors / 2 + fast + free };
-    score.combo = power.total >= 14 && avg <= 2.9 ? Math.round(power.total * 2) : 0;
+    var power = { tutors: tutors, fast: fast, free: free, avg: Math.round(avg * 100) / 100, total: tutors + fast + free };
+    score.combo = power.total >= 14 && avg <= 2.9 ? power.total * 2 : 0;
     // big: a commander that cheats big things in or costs 7+, or 8+ creatures at 6+ mana
     var big = deck.filter(function (c) {
       return byId[c.id] && byId[c.id].cmc >= 6 && /\bcreature\b/.test(typeOf(c));
@@ -4001,7 +3954,6 @@
     // Cycle 43 (37): checked per commander; a Background's text counts for the creature it's paired with.
     var grows = null;
     var grower = null;
-    var voltCapped = false; // cycle 88
     var isCreature = function (c) {
       return /\bcreature\b/.test(String((byId[c.id] && (byId[c.id].frontType || byId[c.id].typeLine)) || "").toLowerCase().split("//")[0]);
     };
@@ -4043,10 +3995,7 @@
       var others = deck.filter(function (c) {
         return /\bcreature\b/.test(typeOf(c));
       }).length;
-      if (others >= VOLTRON_CREATURE_CAP) {
-        score.voltron = Math.min(score.voltron, Math.floor(0.95 * topOther));
-        voltCapped = true;
-      }
+      if (others >= VOLTRON_CREATURE_CAP) score.voltron = Math.min(score.voltron, Math.floor(0.95 * topOther));
     }
     // cycle 43 (37): a tied plan goes to the one the commander does over one it only wants
     var cmdDoes = function (k) {
@@ -4091,34 +4040,7 @@
       return CS.PLAN_WINS.indexOf(k) !== -1;
     });
     if ((kind === "pump" || also.indexOf("pump") !== -1) && !hasWin) also = also.concat(["aggro"]);
-    // cycle 88 (plan review: one ranking answered both questions, so a win plan showed only when it scored within 60% of
-    // the top plan and won one of two slots; 54% of decks named no win): "wins by" is chosen on its own. It is the read's
-    // own win plan when kind or also has one, else the best win plan the deck has WINS_FLOOR+ for, outside the 60% rule
-    // and the two-plan cap. It takes no "runs on" slot. Self-growth a creature-heavy deck has only on the side (the
-    // cycle-32 cap) isn't picked here, nor an aggro or big win short of its closers, nor a mill win when the commander
-    // pays off milling (its mill is fuel).
-    var wins = [kind].concat(also).filter(function (k) {
-      return CS.PLAN_WINS.indexOf(k) !== -1;
-    })[0] || null;
-    if (!wins) {
-      var closers = deck.reduce(function (a, c) {
-        return a + teamCloser(bareOf(c)) * (c.copies > 1 ? c.copies : 1);
-      }, teamCloser(bareOf(cmd)) ? AGGRO_CLOSERS : 0);
-      var bigFin = function () {
-        return copiesIn([cmd].concat(deck).filter(function (c) {
-          return !!byId[c.id] && !!CS.routeWin(c, byId[c.id], { kind: "big", also: [] });
-        }));
-      };
-      var wp = ranked.filter(function (x) {
-        if (CS.PLAN_WINS.indexOf(x[0]) === -1 || x[1] < WINS_FLOOR) return false;
-        if (x[0] === "voltron" && voltCapped) return false;
-        if (x[0] === "aggro" && closers < AGGRO_CLOSERS) return false;
-        if (x[0] === "mill" && cmdMillPay) return false;
-        return !(x[0] === "big" && bigFin() < BIG_FINISHERS);
-      })[0];
-      if (wp) wins = wp[0];
-    }
-    var res = { kind: kind, also: also, wins: wins, scores: score, power: power };
+    var res = { kind: kind, also: also, scores: score, power: power };
     var lvl = levelOf(cmd.text);
     if (lvl) res.level = lvl; // cycle 43
     if (top) res.topType = top; // cycle 34: the deck's most common creature type, for a kindred answer
@@ -4193,18 +4115,10 @@
     return "plan:" + CS.commanderSlug(commanderName);
   };
 
-  /** Cycle 88: the route's plans, kind and also, then its separately chosen win plan (route.wins) when not among them. */
-  function planKs(route) {
-    if (!route || !route.kind) return [];
-    var ks = [route.kind].concat(route.also || []);
-    if (route.wins && ks.indexOf(route.wins) === -1) ks.push(route.wins);
-    return ks;
-  }
-
   /** The app's read as an answer: {runs: [up to 2], wins: kind or null}. `route`: CS.deckRoute's result. */
   CS.planRead = function (route) {
     // an answered route keeps the app's own read in `read`
-    var ks = route && route.read ? route.read.slice() : planKs(route);
+    var ks = route && route.read ? route.read.slice() : route && route.kind ? [route.kind].concat(route.also || []) : [];
     return {
       runs: ks.filter(function (k) {
         return CS.PLAN_RUNS.indexOf(k) !== -1;
@@ -4283,7 +4197,7 @@
   };
 
   function answerRoute(route, answer, cards, slims) {
-    var cur = planKs(route); // cycle 88: with the separately chosen win plan
+    var cur = route && route.kind ? [route.kind].concat(route.also || []) : [];
     // review Must 1: an answer is kept per commander, but the read is worked out per deck (and can change with an
     // edit, new tags or a later cycle). Steer only by what the player changed from the read they saw, on top of
     // this deck's read now: a "Looks right" never adds a plan the deck no longer reads.
@@ -4394,13 +4308,13 @@
   CS.routeWin = function (traits, slim, route) {
     if (!traits || traits.land || !route) return null;
     var r = {};
-    var ks = planKs(route); // cycle 88: the separately chosen win plan too
+    var ks = [route.kind].concat(route.also || []);
     ks.forEach(function (k) {
       r[k] = true;
     });
     var wn = ks.filter(function (k) {
       return CS.PLAN_WINS.indexOf(k) !== -1;
-    })[0] || null;
+    })[0] || null; // cycle 88: the read's win plan
     var g = traits.gives, w = traits.wants;
     var bare = String(traits.text || "").replace(/\([^)]*\)/g, "");
     var hurts = g.drain || g.burn;
@@ -4579,7 +4493,7 @@
         if (ids[w.id] === "win") delete ids[w.id];
       });
     }
-    var drainRoute = route && planKs(route).some(function (k) {
+    var drainRoute = route && [route.kind].concat(route.also || []).some(function (k) {
       return DRAIN_ROUTES[k];
     });
     if (!drainRoute) {
@@ -4639,8 +4553,7 @@
       };
       var pw = g.route.power;
       // cycle 51: tags, no closing period
-      var ak = planKs(g.route).slice(1); // cycle 88: with the separately chosen win plan
-      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (ak.length ? CS.DOT + "also " + ak.map(rw).join(", ") : "");
+      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (g.route.also && g.route.also.length ? CS.DOT + "also " + g.route.also.map(rw).join(", ") : "");
       // cycle 34: when the player's answer differs from the app's read, say what the app read
       if (g.route.read && g.route.read.length) plan += CS.DOT + "my read: " + CS.listWords(g.route.read.map(function (k) {
         return CS.planWord(k, g.route);
@@ -5037,7 +4950,7 @@
    */
   CS.planShort = function (route) {
     if (!route || !route.kind) return "";
-    var ks = planKs(route); // cycle 88
+    var ks = [route.kind].concat(route.also || []);
     var w = function (k) {
       return CS.planWord(k, route); // cycle 48
     };
