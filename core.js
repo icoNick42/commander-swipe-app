@@ -9413,9 +9413,16 @@
       hit = { type: "cmdr", why: "gets your commander through", main: false };
     if (p != null && p >= CS.CLOSER_PROP) {
       // owners finish with it: its own text says how (no "a finisher" filler: the type is the reason), else a Tagger
-      // tag's type; a card whose only closing text is milling closes only a deck that mills opponents out
+      // tag's type; a card whose only closing text (or only tag) is milling closes only a deck that mills opponents out
       var kind = closerKindByText(t, slim, millOut);
-      var offMill = kind === "mill" && !millOut;
+      var offMill =
+        !millOut &&
+        (kind === "mill" ||
+          (!kind &&
+            !!info &&
+            info.tags.some(function (tag) {
+              return CLOSER_TAG[tag] && CLOSER_TAG[tag][0] === "mill";
+            })));
       if (!hit) {
         if (offMill) return null;
         hit = { type: kind || "other", why: null, main: true };
