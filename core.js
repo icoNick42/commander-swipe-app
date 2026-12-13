@@ -9511,17 +9511,19 @@
     milling: ["swing", "cmdr"],
   };
   /** Cycle 89: the closer types this deck closes with (its wins plan, else its runs plans; the commander's own type too). */
-  CS.closeTypesFor = function (route, cmdType) {
+  CS.CLOSER_HELD = 1; // the main closer types a deck already holds count as its own (1) or not (0); tuned on TUNE
+  CS.closeTypesFor = function (route, cmdType, held) {
     var read = CS.planRead(route);
     var plans = read.wins ? [read.wins] : read.runs;
     var out = [];
     var add = function (k) {
-      if (k && out.indexOf(k) === -1) out.push(k);
+      if (k && k !== "other" && out.indexOf(k) === -1) out.push(k);
     };
     add(cmdType);
     plans.forEach(function (k) {
       (PLAN_CLOSE[k] || []).forEach(add);
     });
+    if (CS.CLOSER_HELD) (held || []).forEach(add);
     if (!out.length) ["swing", "drain"].forEach(add);
     return out;
   };
@@ -9723,7 +9725,11 @@
       chance: chance,
       chanceMain: chanceMain,
       low: low,
-      types: CS.closeTypesFor(profile.route, cmdHit ? cmdHit.type : null),
+      types: CS.closeTypesFor(profile.route, cmdHit ? cmdHit.type : null, list.filter(function (x) {
+        return x.main && !x.commander;
+      }).map(function (x) {
+        return x.type;
+      })),
       combat: combat,
       combosIn: combosIn,
       combosAway: combosAway,
