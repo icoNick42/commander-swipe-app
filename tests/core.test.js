@@ -6482,7 +6482,7 @@ test("cycle 89 fix (review S1): a tutor finds what its search names: no closer f
   const saga = c89f("Urza's Saga", "Enchantment Land - Urza's Saga", "III - Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle.", 0);
   assert.deepEqual(CS.tutorFinds(tr(tempt)), ["land"]);
   assert.deepEqual(CS.tutorFinds(tr(map)), ["land"]);
-  assert.deepEqual(CS.tutorFinds(tr(harb)), ["creature"]);
+  assert.deepEqual(CS.tutorFinds(tr(harb)), ["elf"]);
   assert.deepEqual(CS.tutorFinds(tr(finale)), ["creature"], "and/or graveyard");
   assert.deepEqual(CS.tutorFinds(tr(dt)), ["any"]);
   const st = tr(saga);
@@ -6507,7 +6507,27 @@ test("cycle 89 fix (review S1): a tutor finds what its search names: no closer f
   assert.deepEqual(three.tutors, []);
   assert.deepEqual(check(pinger("C89 Trinket", 1)).tutors, ["Urza's Saga"]);
   const stampede = c89f("C89 Stampede", "Creature - Beast", "When this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.", 5, 5);
-  assert.deepEqual(check(stampede).tutors, ["Elvish Harbinger"]);
+  assert.deepEqual(check(stampede).tutors, [], "an Elf search can't find a Beast");
+  const elfhoof = c89f("C89 Elfhoof", "Creature - Elf Warrior", "When this creature enters, creatures you control gain trample and get +X/+X until end of turn, where X is the number of creatures you control.", 5, 5);
+  assert.deepEqual(check(elfhoof).tutors, ["Elvish Harbinger"]);
+  // re-check of the fix round: quantity words are filler, a land search stays a land search, a second "or a ... card" counts
+  const forced = (c) => {
+    const t = tr(c);
+    t.roles = Object.assign({}, t.roles, { tutors: true });
+    return CS.tutorFinds(t);
+  };
+  const shift = c89f("C89 Shift", "Sorcery", "As an additional cost to cast this spell, sacrifice any number of lands. Search your library for up to that many land cards, put them onto the battlefield tapped, then shuffle.", 4);
+  const reshape = c89f("C89 Reshape", "Sorcery", "Search your library for up to ten land cards, put them onto the battlefield tapped, then shuffle.", 8);
+  const tome = c89f("C89 Tome", "Artifact", "When this artifact enters, search your library for five cards, exile them in a face-down pile, then shuffle.", 3);
+  const exact = c89f("C89 Exact", "Creature - Demon", "When this creature enters, you may search your library for exactly two cards not named C89 Exact that have different names. If you do, reveal those cards.", 6, 6);
+  const shep = c89f("C89 Shepherd", "Creature - Angel", "When this creature enters, you may search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.", 3, 2);
+  assert.deepEqual(forced(shift), ["land"]);
+  assert.deepEqual(forced(reshape), ["land"]);
+  assert.deepEqual(forced(tome), ["any"]);
+  assert.deepEqual(forced(exact), ["any"]);
+  const sh = forced(shep);
+  assert.deepEqual(sh.slice(), ["creature"]);
+  assert.deepEqual(sh.mv, [0, 1]);
 });
 
 test("cycle 89 fix (review S4): with a commander that closes by commander damage, gear and lands that get it through are backup closers", () => {

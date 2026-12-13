@@ -9502,15 +9502,17 @@
   /**
    * Cycle 89: what a tutor can find: ["any"] or card types ("creature", "equipment" ...); null when it isn't one.
    * c89-fix (review S1): a search with no card type finds any card only when nothing else limits it. A land search
-   * finds ["land"], never a closer (Tempt with Discovery, Expedition Map); a creature type reads as "creature" (Elvish
-   * Harbinger's Elf card); a noncreature subtype reads as itself (a Vehicle card); a "permanent card" is any nonland
+   * finds ["land"], never a closer (Tempt with Discovery, Expedition Map); a creature type reads as itself, so the
+   * closer's type line must carry it (Elvish Harbinger's Elf card; re-check of the fix round); quantity words are filler
+   * ("up to that many land cards", "exactly two cards": Scapeshift, Burning-Rune Demon), and a second "or a ... card"
+   * counts too (Starfield Shepherd); a noncreature subtype reads as itself (a Vehicle card); a "permanent card" is any nonland
    * permanent; "and/or graveyard" searches read too (Finale of Devastation); a stated mana value limit is kept as
    * `mv` ([low, high]: Urza's Saga's "mana cost {0} or {1}" can't find a 3-mana card).
    */
   var TUTOR_TYPES = ["creature", "artifact", "enchantment", "instant", "sorcery", "planeswalker", "battle", "equipment", "aura"];
   var TUTOR_LAND = /^(lands?|basic|plains|islands?|swamps?|mountains?|forests?|gates?|deserts?|locus|lairs?|caves?|towns?|spheres?|urza's)$/;
   var TUTOR_SUB = /^(vehicles?|sagas?|curses?|shrines?|class|case|rooms?|backgrounds?|food|treasures?|clues?|cartouches?|runes?|roles?|fortifications?|attractions?|contraptions?|arcane|traps?|lessons?|adventures?)$/;
-  var TUTOR_WORDS = /^(a|an|the|or|and|and\/or|other|another|different|legendary|nonlegendary|historic|snow|world|tribal|kindred|permanent|permanents|colorless|multicolored|monocolored|white|blue|black|red|green|x|\d+)$/;
+  var TUTOR_WORDS = /^(a|an|the|or|and|and\/or|other|another|different|legendary|nonlegendary|historic|snow|world|tribal|kindred|permanent|permanents|colorless|multicolored|monocolored|white|blue|black|red|green|x|\d+|up|to|that|many|exactly|any|number|of|one|two|three|four|five|six|seven|eight|nine|ten|half|all|those|each|more|fewer|less|than)$/;
   function tutorMv(s) {
     var m = /\bmana cost \{(\d+)\}(?:,? or \{(\d+)\})?/.exec(s);
     if (m) return [Math.min(+m[1], m[2] ? +m[2] : +m[1]), Math.max(+m[1], m[2] ? +m[2] : +m[1])];
@@ -9527,6 +9529,8 @@
         String(traits.text || ""),
       );
     var what = m ? m[1] : "";
+    var more = m ? /^\s*(?:,\s*)?(?:or|and\/or) (?:a|an) ([^.]*?)\bcards?\b/.exec(m[2]) : null;
+    if (more) what += " " + more[1];
     var out = TUTOR_TYPES.filter(function (w) {
       return (
         new RegExp("(^|[^a-z])" + w + "\\b").test(what) &&
@@ -9538,7 +9542,7 @@
       if (!w || /^non-?/.test(w) || TUTOR_WORDS.test(w) || TUTOR_TYPES.indexOf(w) !== -1) return;
       if (TUTOR_LAND.test(w)) land = true;
       else if (TUTOR_SUB.test(w)) out.push(w.replace(/s$/, ""));
-      else if (out.indexOf("creature") === -1) out.push("creature"); // a creature type: an Elf card
+      else if (out.indexOf(w) === -1) out.push(w); // a creature type: an Elf card finds an Elf
     });
     if (!out.length && /(^|[^a-z-])permanents?\b/.test(what))
       out = ["creature", "artifact", "enchantment", "planeswalker", "battle"];
