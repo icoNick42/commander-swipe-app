@@ -5741,10 +5741,6 @@ test("cycle 86: a card that serves the deck's plan isn't the same-job swap for a
   }
 });
 
-// ---------------------------------------------------------------- cycle 84: the cut order reads the commander's table
-// Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
-// card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
-// pool; here the order is used inside the lists the app shows (cut ideas, the back-to-100 fill, cut mode's extras).
 // ---------------------------------------------------------------- cycle 88: the plan review's rules (milling, finishers)
 // Synthetic decks (type lines with a plain hyphen) and real oracle text where a card is named.
 const c88 = (id, typeLine, text, cmc, power) => ({ id: "c88-" + id, name: "C88 " + id, typeLine, cmc: cmc == null ? 2 : cmc, text: text || "", power, toughness: power });
@@ -5809,6 +5805,58 @@ test("cycle 88: goad reads 'is also goaded', and a deck lists closers when its w
   assert.equal(CS.routeWin(CS.cardTraits(alpha), alpha, volt), null);
 });
 
+test("cycle 88 review: an aimed mill keeps the mill win; counters on a few targets aren't the team; low-precision closers are backup", () => {
+  const crab = (i) => c88("rcrab" + i, "Creature - Crab", "Landfall - Whenever a land you control enters, each opponent mills three cards.", 1, 0);
+  const grow = (i) => c88("rgrow" + i, "Creature - Snake", "When this creature enters, put a +1/+1 counter on target creature.", 2, 2);
+  // a commander that pays off milling and mills a player or each opponent aims at their libraries (The Wise Mothman, which
+  // gives every player rad counters, is the milling engine: the cycle 88 test above)
+  const zellix = { id: "c88-zx", name: "Zellix, Sanity Flayer", typeLine: "Legendary Creature - Horror", cmc: 3, power: 2, toughness: 3,
+    text: "Whenever a player mills one or more creature cards, you create a 1/1 black Horror creature token.\n{1}, {T}: Target player mills three cards." };
+  const saruman = { id: "c88-sa", name: "Saruman of Many Colors", typeLine: "Legendary Creature - Avatar Wizard", cmc: 6, power: 5, toughness: 4,
+    text: "Whenever you cast your second spell each turn, each opponent mills two cards. When one or more cards are milled this way, exile target enchantment, instant, or sorcery card with equal or lesser mana value than that spell from an opponent's graveyard. Copy the exiled card. You may cast the copy without paying its mana cost." };
+  [zellix, saruman].forEach((cmd) => {
+    const d = [cmd].concat(c88Many(10, crab), c88Many(20, grow));
+    const r = c88Route(d);
+    assert.equal(CS.planRead(r).wins, "mill", cmd.name + " " + JSON.stringify(r.scores));
+    assert.equal(CS.routeWin(CS.cardTraits(d[1]), d[1], r), "mills opponents out", cmd.name);
+  });
+  // Rishkar, Peema Renegade: counters on each of up to two targets don't grow the whole team
+  const rish = { id: "c88-rk", name: "Rishkar, Peema Renegade", typeLine: "Legendary Creature - Elf Druid", cmc: 3, power: 2, toughness: 2,
+    text: "When Rishkar, Peema Renegade enters, put a +1/+1 counter on each of up to two target creatures.\nEach creature you control with a counter on it has \"{T}: Add {G}.\"" };
+  assert.equal(CS.routeWin(CS.cardTraits(rish), rish, { kind: "counters", also: ["go-wide"] }), null);
+  // trample alone on gear doesn't get the commander through (Shadowspear); evasion gear and team-wide counters are backup
+  // finishers, the commander and a team that gets through stay main
+  const spear = { id: "c88-ss", name: "Shadowspear", typeLine: "Legendary Artifact - Equipment", cmc: 1,
+    text: "Equipped creature gets +1/+1 and has trample and lifelink.\n{1}: Permanents your opponents control lose hexproof and indestructible until end of turn.\nEquip {2}" };
+  const cloak = { id: "c88-wc", name: "Whispersilk Cloak", typeLine: "Artifact - Equipment", cmc: 3, text: "Equipped creature can't be blocked and has shroud.\nEquip {2}" };
+  const crusade = { id: "c88-cc", name: "Cathars' Crusade", typeLine: "Enchantment", cmc: 5, text: "Whenever a creature you control enters, put a +1/+1 counter on each creature you control." };
+  const herald = { id: "c88-hs", name: "Herald of Secret Streams", typeLine: "Creature - Merfolk Warrior", cmc: 4, power: 2, toughness: 3, text: "Creatures you control with +1/+1 counters on them can't be blocked." };
+  const volt = { kind: "voltron", also: ["counters"], gear: 2, heroic: 0 };
+  assert.equal(CS.routeWin(CS.cardTraits(spear), spear, volt), null, "trample alone");
+  const cap = { id: "c88-vc", name: "C88 Champion", typeLine: "Legendary Creature - Human Knight", cmc: 3, power: 3, toughness: 3, text: "Whenever C88 Champion attacks, it gets +2/+0 until end of turn." };
+  const deck = [cap, spear, cloak, crusade, herald].concat(c88Many(20, grow));
+  const prof = CS.deckProfile(deck, cap.name);
+  prof.route = volt;
+  const byId = {}, fits = {};
+  deck.forEach((s) => {
+    byId[s.id] = s;
+    fits[s.id] = 50;
+  });
+  const wins = CS.gamePlan(prof, byId, fits).wins;
+  const of = (name) => wins.find((w) => w.name === name);
+  const show = wins.map((w) => w.name + ": " + w.why + (w.backup ? " (backup)" : "")).join(" | ");
+  assert.ok(!of("Shadowspear"), show);
+  assert.ok(of("Whispersilk Cloak") && of("Whispersilk Cloak").why === "gets your commander through" && of("Whispersilk Cloak").backup, show);
+  assert.ok(of("Cathars' Crusade") && of("Cathars' Crusade").why === "grows the whole team" && of("Cathars' Crusade").backup, show);
+  assert.ok(of("Herald of Secret Streams") && !of("Herald of Secret Streams").backup, show);
+  assert.ok(of(cap.name) && of(cap.name).commander && !of(cap.name).backup, show);
+  assert.equal(wins.filter((w) => !w.backup).length, 2, "the backups don't count toward CS.WIN_MIN: " + show);
+});
+
+// ---------------------------------------------------------------- cycle 84: the cut order reads the commander's table
+// Labs 68-71 (the scoring work): today's cut score plus the share of the commander's own decks that run a card finds a
+// card planted from another deck far more often, and an owner's staple almost never leads. The lab ranked the raw
+// pool; here the order is used inside the lists the app shows (cut ideas, the back-to-100 fill, cut mode's extras).
 test("cycle 84: with the commander's table the cut order follows the share of its decks; without one today's order stands", () => {
   assert.equal(CS.shareTerm(1), 1);
   assert.equal(CS.shareTerm(0), 0);

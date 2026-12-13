@@ -3710,10 +3710,14 @@
   var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b/;
   var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
   var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
+  // review of cycle 88: the commander's own mill aimed at opponents' libraries (Zellix, Sanity Flayer: "target player
+  // mills"; Saruman of Many Colors: "each opponent mills"), not at every player alike (The Wise Mothman's rad counters)
+  var MILL_AIMED = /\b(target player|target opponent|each opponent|that player)\b[^.]*\bmills?\b/;
   // cycle 88 (plan review): closers that swing with the whole team, finishers when the deck attacks with it: the team
-  // gets through (Herald of Secret Streams, Kodama of the West Tree) or grows all at once (Cathars' Crusade)
+  // gets through (Herald of Secret Streams, Kodama of the West Tree) or grows all at once (Cathars' Crusade); counters on
+  // a few targets (Rishkar, Peema Renegade: "each of up to two target creatures") aren't the whole team (review of cycle 88)
   var TEAM_EVADE = /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/;
-  var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?((creature|[a-z]+) you control|of up to (x|two|three|four|five) target creatures)\b/;
+  var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/;
   var ROUTE_SIG = {
     lands: [["landfall", "landyard", "landhand", "landsac"], ["landfall", "landyard", "landhand", "landsac"]], // cycle 45: landsac (Hearthhull)
     aristocrats: [["deaths", "dietrig"], ["fodder", "deaths", "dietrig"]],
@@ -3860,11 +3864,13 @@
         return has(c, ROUTE_SIG.graveyard) && !c.wants.graveyard && MILL_ANY.test(bareOf(c));
       }));
     }
-    // milling opponents out is the win only when the deck aims at their libraries: a commander that mills every player to
-    // trigger itself is the milling engine, not a mill win, and without a commander that empties opponents' libraries the
-    // deck needs MILL_OPP_MIN+ cards that do (a payoff for full graveyards alone isn't a mill plan)
-    if (cmdMillPay && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
-    if ((cmdMillPay || !(cmd.gives.oppmill && !(cmd.typeOnly && cmd.typeOnly.oppmill))) && sideOf(function (c) {
+    // milling opponents out is the win only when the deck aims at their libraries: a commander that pays off milling and
+    // mills every player alike to trigger itself (The Wise Mothman) is the milling engine, not a mill win; one whose own
+    // mill is aimed at opponents (MILL_AIMED: Zellix, Saruman) keeps it. Without a commander that empties opponents'
+    // libraries the deck needs MILL_OPP_MIN+ cards that do (a payoff for full graveyards alone isn't a mill plan)
+    var cmdSelfFuel = cmdMillPay && !MILL_AIMED.test(bareOf(cmd));
+    if (cmdSelfFuel && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
+    if ((cmdSelfFuel || !(cmd.gives.oppmill && !(cmd.typeOnly && cmd.typeOnly.oppmill))) && sideOf(function (c) {
       return c.gives.oppmill && !(c.typeOnly && c.typeOnly.oppmill);
     }) < MILL_OPP_MIN) score.mill = Math.min(score.mill, 7);
     // kindred: the deck's most common creature type, when the commander shares or names it
@@ -4345,7 +4351,8 @@
     if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && TEAM_GROW.test(bare)) return "grows the whole team";
     if ((r.aggro || r["go-wide"] || r.kindred || r.counters || r.pump) && TEAM_EVADE.test(bare)) return "gets the team through";
     // commander damage: gear and spells that get the threat through or make one hit enough (Power Fist, Whispersilk Cloak, Vorpal Sword)
-    if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|trample|infect|can't be blocked(?! (by|except)))\b|\b(equipped|enchanted|target) creature can't be blocked\b(?! (by|except))|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
+    // review of cycle 88: plain trample on gear isn't enough (Shadowspear, The Reaver Cleaver were listed in every voltron deck)
+    if (r.voltron && (g.gear || g.heroic) && /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|infect|can't be blocked(?! (by|except)))\b|\b(equipped|enchanted|target) creature can't be blocked\b(?! (by|except))|\bthat player loses the game\b/.test(bare)) return "gets your commander through";
     // cycle 43 (Kudo + Elesh Norn): with every creature leveled, -N/-N to opponents' creatures wipes their board
     var shrink = /\bcreatures your opponents control get -(\d+)\/-(\d+)\b/.exec(bare);
     if (route.level && shrink && parseInt(shrink[2], 10) >= route.level.t) return "wipes opponents' creatures (yours stay bigger)";
@@ -4388,6 +4395,10 @@
   var SMALL_DRAIN_WHY = { "drains the table": true, "hits every opponent": true, "turns spare mana into damage": true };
   var DRAIN_SCALES = /\brepeat the following process x times\b|\btimes x damage\b|\b(loses|deals) x\b|\bx (life|damage)\b|\bthat much\b|\b(life|damage) equal to\b|\bfor each\b|\bwhere x is\b|\bhalf (their|his or her)\b/;
   var DRAIN_STACK = 4; // cycle 25: this many small drains add up to a finisher (outcome check: 3, 4 and 5 keep 95%, 94% and 94% of real drain decks)
+  // review of cycle 88 (TOPUP TUNE, the owners' own finisher calls): route closers owners rarely file as finishers are
+  // backup. Team-wide counters 4 of 97, forced-attack payoffs 0 of 13, evasion gear 1 of 19; a reason under 13% (half
+  // the finisher F1 of 26%) lowers F1, and the other new ones clear it (the team gets through 14%, damage doublers 15%)
+  var BACKUP_WHY = { "grows the whole team": true, "makes forced attacks pay off": true, "gets your commander through": true };
   CS.gamePlan = function (profile, byId, fits) {
     var engine = [];
     var wins = [];
@@ -4509,6 +4520,17 @@
         }).concat(pings);
       }
     }
+    // review of cycle 88: closers owners rarely call finishers (BACKUP_WHY) are listed after the main ones and don't count
+    // toward CS.WIN_MIN, so a deck they'd fill still reads short on ways to win
+    var late = wins.filter(function (w) {
+      return !w.commander && BACKUP_WHY[w.why];
+    });
+    late.forEach(function (w) {
+      w.backup = true;
+    });
+    wins = wins.filter(function (w) {
+      return late.indexOf(w) === -1;
+    }).concat(late);
     if (route && route.kind === "voltron" && cmd) {
       var suit = route.gear + " Equipment and Auras" + (route.heroic ? " and " + route.heroic + " spells that target it" : "");
       // cycle 48: a deck carried by pump spells says so first
