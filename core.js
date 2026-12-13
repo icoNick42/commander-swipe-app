@@ -9735,6 +9735,8 @@
    * many decks run it. Returns [{slim, name, id, type, label, why, main, p, score, tags}].
    */
   CS.CLOSER_BEST_R = 40; // a card's fit from its place in Best for your deck: 1 / (1 + place / R); tuned on TUNE
+  CS.CLOSER_OFFTYPE = 0; // weight of a closer of another type than the deck's (0: left out); tuned on TUNE
+  CS.CLOSER_P_EXP = 1; // the order is propensity ^ CLOSER_P_EXP x fit; tuned on TUNE
   CS.closerPile = function (check, profile, cands, opts) {
     opts = opts || {};
     var want = {};
@@ -9755,7 +9757,8 @@
       seen[key] = true;
       if (!CS.identityFits((s.colorIdentity || []).join(""), colors)) return;
       var h = CS.closerOf(s, profile, { combat: combat });
-      if (!h || !want[h.type]) return;
+      var w = h && want[h.type] ? 1 : CS.CLOSER_OFFTYPE;
+      if (!h || !(w > 0)) return;
       var fit;
       if (opts.best && opts.best[key] != null)
         fit = 1 / (1 + opts.best[key] / CS.CLOSER_BEST_R);
@@ -9778,7 +9781,7 @@
         why: h.why,
         main: h.main,
         p: h.p,
-        score: p * fit,
+        score: Math.pow(p, CS.CLOSER_P_EXP) * fit * w,
         tags: [label, h.why].concat(h.main ? [] : ["backup"]),
       });
     });
