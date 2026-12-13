@@ -6856,8 +6856,8 @@
         }
 
         /**
-         * Cycle 89: what follows the closing check's line: the closers by type, the best ones to add, Swipe Closers, and a
-         * line to the Combos pile when a win combo is one card away. `deckTab`: Your Deck's Game Plan (small lines and
+         * Cycle 89: what follows the closing check's line: the closers by type, the best ones to add, Swipe Closers, and
+         * Win Combo Pieces (N), to the Combos pile, when a win combo is one card away. `deckTab`: Your Deck's Game Plan (small lines and
          * soft buttons), else Your Build (plain lines and link buttons).
          */
         function closeMore(it, deckTab) {
@@ -6886,7 +6886,8 @@
                 type: "button",
                 class: deckTab ? "dkgo" : "linkbtn",
                 "data-go": "combos",
-                text: CS.titleCase(away + (away === 1 ? " card finishes" : " cards finish") + " a win combo"),
+                text: "Win Combo Pieces (" + away + ")",
+                title: away + (away === 1 ? " card finishes" : " cards finish") + " a win combo: open Combos",
                 onclick: function () {
                   goPile("combos");
                 },
