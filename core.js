@@ -9234,8 +9234,11 @@
     if (/^commander damage\b/.test(why)) return "cmdr";
     return WHY_TYPE[why] || "other";
   };
-  // a card's closing type from its text alone, for a card owners file as a finisher that no rule reads (as wins-by's kinds)
-  function closerKindByText(t, slim) {
+  // a card's closing type from its text alone, for a card owners file as a finisher that no rule reads (as wins-by's kinds).
+  // c89-fix (review S2): a body that wins by itself (CS.isBigBody: annihilator, 10+ power) is a big threat before its mill
+  // (Ulamog, the Defiler). Review M1: with `millOut` false (the deck doesn't win by milling opponents out) milling is the
+  // last resort, so a card that also drains or burns reads that way, and "mill" means milling is all it does to close
+  function closerKindByText(t, slim, millOut) {
     var bare = String(t.text || "").replace(/\([^)]*\)/g, "");
     if (
       /\byou win the game\b|\b(each|target) opponent loses the game\b/.test(bare)
@@ -9243,12 +9246,12 @@
       return "alt";
     if (/\binfect\b|\btoxic \d|\bpoison counters?\b/.test(bare)) return "poison";
     if (/\bextra turn\b/.test(bare)) return "turns";
-    if (
+    if (CS.isBigBody(t, slim)) return "big";
+    var mills =
       /\b(target player|target opponent|each opponent|that player)( \w+)? mills?\b/.test(
         bare,
-      )
-    )
-      return "mill";
+      ) || !!(t.gives && t.gives.oppmill && !(t.typeOnly && t.typeOnly.oppmill));
+    if (mills && millOut) return "mill";
     if (
       /\b(each|target) opponent loses\b|\bloses (x|\d+|that much) life\b/.test(
         bare,
@@ -9281,7 +9284,52 @@
       slim.power >= 5
     )
       return "big";
-    return null;
+    return mills ? "mill" : null;
+  }
+  /**
+   * c89-fix (review S5): the plan the closers follow, read as CS.routeWin reads it: the player's answer when there is one
+   * (route.kind and also). CS.planRead gives the app's own read for an answered route (route.read), which the answer
+   * replaced.
+   */
+  function closeRead(route) {
+    return CS.planRead(
+      route && route.answered
+        ? { kind: route.kind, also: route.also || [] }
+        : route,
+    );
+  }
+  // c89-fix (review S4): with a commander that closes by commander damage (CS.commanderCloses' "cmdr"), a card that gets a
+  // creature through or makes one hit count closes with it in any deck (the finisher list keeps this to voltron reads):
+  // routeWin's "gets your commander through" text on gear, a spell or a land (Rogue's Passage), gear that makes it lethal
+  // (+4 power, double strike) or that grants evasion the commander lacks (flying, menace, shadow; trample only with
+  // growth, as Power Fist: plain trample gear was cycle 88's Shadowspear noise)
+  var CMDR_THROUGH =
+    /\b(equipped|enchanted|target) creature (gets [^.]*and )?(has|gains?) [^.]*\b(double strike|infect|can't be blocked(?! (by|except)))\b|\b(equipped|enchanted|target) creature can't be blocked\b(?! (by|except))|\b(equipped|enchanted) creature gets \+([4-9]|\d\d)\//;
+  var CMDR_TRAMPLE = /\b(equipped|enchanted) creature (gets [^.]*and )?(has|gains?) [^.]*\btrample\b/;
+  var CMDR_GROW =
+    /\+1\/\+1 counters? on (it|equipped creature|enchanted creature)\b|\b(equipped|enchanted) creature gets \+([2-9]|\d\d)\//;
+  function cmdrThrough(t, land, cmdText) {
+    if (!t || !(land || (t.gives && (t.gives.gear || t.gives.heroic))))
+      return false;
+    var bare = String(t.text || "").replace(/\([^)]*\)/g, "");
+    if (CMDR_THROUGH.test(bare)) return true;
+    if (land) return false;
+    var own = String(cmdText || "").replace(/\([^)]*\)/g, "");
+    var evade = ["flying", "menace", "shadow", "horsemanship"].filter(
+      function (k) {
+        // a keyword line of the commander's own ("flying", "flying, first strike")
+        return !new RegExp("(^|\\n)([a-z ]+, )*" + k + "\\b").test(own);
+      },
+    );
+    return (
+      (evade.length > 0 &&
+        new RegExp(
+          "\\b(equipped|enchanted) creature (gets [^.]*and )?(has|gains?) [^.]*\\b(" +
+            evade.join("|") +
+            ")\\b",
+        ).test(bare)) ||
+      (CMDR_TRAMPLE.test(bare) && CMDR_GROW.test(bare))
+    );
   }
   /** Cycle 89: a deck that wins in combat with its team: 20+ creatures and token makers (Tagger's team-swing tags count there). */
   CS.closeCombat = function (profile, slims) {
@@ -9305,6 +9353,10 @@
    * CS.gamePlan reads)}. Sources in order: the finisher rules, Tagger closer tags, then the owner propensity: a card at
    * CS.CLOSER_PROP or more is a closer, and a main one even when a rule alone calls it backup (why is null when only
    * the propensity says so: its type is then the whole reason).
+   * c89-fix: a mill closer (a rule, a Tagger tag or its text) counts only when milling opponents out is the deck's win
+   * (review M1, cycle 88's rule; closeRead, as CS.routeWin); a card the propensity makes main takes its type from its
+   * own text before a Tagger tag's (review S2); with opts.cmdType "cmdr" (the commander closes by commander damage),
+   * gear and lands that get it through are backup closers (review S4).
    */
   CS.closerOf = function (slim, profile, opts) {
     if (!slim) return null;
@@ -9313,9 +9365,10 @@
     var info = CS.closerInfo(slim.name);
     var p = info ? info.p : null;
     var land = isLandSlim(slim);
+    var route = profile && profile.route;
+    var millOut = closeRead(route).wins === "mill";
     var hit = null;
     if (!opts.rulesDone && !land) {
-      var route = profile && profile.route;
       var why = CS.gameKinds(t, slim).win[0] || CS.routeWin(t, slim, route);
       if (why) {
         var small =
@@ -9347,24 +9400,35 @@
       var combat = opts.combat != null ? opts.combat : CS.closeCombat(profile);
       info.tags.some(function (tag) {
         var d = CLOSER_TAG[tag];
-        if (!d || (d[3] && !combat)) return false;
-        hit = { type: d[0], why: d[1], main: d[2] };
+        if (!d || (d[3] && !combat) || (d[0] === "mill" && !millOut)) return false;
+        hit = { type: d[0], why: d[1], main: d[2], tag: true };
         return true;
       });
     }
+    if (
+      !hit &&
+      opts.cmdType === "cmdr" &&
+      cmdrThrough(t, land, profile && profile.commander && profile.commander.text)
+    )
+      hit = { type: "cmdr", why: "gets your commander through", main: false };
     if (p != null && p >= CS.CLOSER_PROP) {
-      // owners finish with it, but the text rules can't say how: the type is the reason (no "a finisher" filler)
-      if (!hit)
-        hit = {
-          type: closerKindByText(t, slim) || "other",
-          why: null,
-          main: true,
-        };
-      else hit.main = true;
+      // owners finish with it: its own text says how (no "a finisher" filler: the type is the reason), else a Tagger
+      // tag's type; a card whose only closing text is milling closes only a deck that mills opponents out
+      var kind = closerKindByText(t, slim, millOut);
+      var offMill = kind === "mill" && !millOut;
+      if (!hit) {
+        if (offMill) return null;
+        hit = { type: kind || "other", why: null, main: true };
+      } else {
+        if (hit.tag && kind && !offMill && kind !== hit.type) {
+          hit.type = kind;
+          hit.why = null;
+        }
+        hit.main = true;
+      }
     }
     if (!hit) return null;
-    hit.p = p;
-    return hit;
+    return { type: hit.type, why: hit.why, main: hit.main, p: p };
   };
   // a creature that gets through (the commander as a closer)
   var EVADES =
@@ -9428,39 +9492,64 @@
     });
     return hit;
   };
-  /** Cycle 89: what a tutor can find: ["any"] or card types ("creature", "equipment" ...); null when it isn't one. */
+  /**
+   * Cycle 89: what a tutor can find: ["any"] or card types ("creature", "equipment" ...); null when it isn't one.
+   * c89-fix (review S1): a search with no card type finds any card only when nothing else limits it. A land search
+   * finds ["land"], never a closer (Tempt with Discovery, Expedition Map); a creature type reads as "creature" (Elvish
+   * Harbinger's Elf card); a noncreature subtype reads as itself (a Vehicle card); a "permanent card" is any nonland
+   * permanent; "and/or graveyard" searches read too (Finale of Devastation); a stated mana value limit is kept as
+   * `mv` ([low, high]: Urza's Saga's "mana cost {0} or {1}" can't find a 3-mana card).
+   */
+  var TUTOR_TYPES = ["creature", "artifact", "enchantment", "instant", "sorcery", "planeswalker", "battle", "equipment", "aura"];
+  var TUTOR_LAND = /^(lands?|basic|plains|islands?|swamps?|mountains?|forests?|gates?|deserts?|locus|lairs?|caves?|towns?|spheres?|urza's)$/;
+  var TUTOR_SUB = /^(vehicles?|sagas?|curses?|shrines?|class|case|rooms?|backgrounds?|food|treasures?|clues?|cartouches?|runes?|roles?|fortifications?|attractions?|contraptions?|arcane|traps?|lessons?|adventures?)$/;
+  var TUTOR_WORDS = /^(a|an|the|or|and|and\/or|other|another|different|legendary|nonlegendary|historic|snow|world|tribal|kindred|permanent|permanents|colorless|multicolored|monocolored|white|blue|black|red|green|x|\d+)$/;
+  function tutorMv(s) {
+    var m = /\bmana cost \{(\d+)\}(?:,? or \{(\d+)\})?/.exec(s);
+    if (m) return [Math.min(+m[1], m[2] ? +m[2] : +m[1]), Math.max(+m[1], m[2] ? +m[2] : +m[1])];
+    if ((m = /\bmana value (\d+) or less\b/.exec(s))) return [0, +m[1]];
+    if ((m = /\bmana value less than (\d+)\b/.exec(s))) return [0, +m[1] - 1];
+    if ((m = /\bmana value (\d+) or (greater|more)\b/.exec(s))) return [+m[1], 99];
+    if ((m = /\bmana value (\d+)\b/.exec(s))) return [+m[1], +m[1]];
+    return null;
+  }
   CS.tutorFinds = function (traits) {
     if (!traits || !traits.roles || !traits.roles.tutors) return null;
     var m =
-      /\bsearch your library for (?:a|an|up to (?:one|two|three)|any number of) ([^.]*?)\bcards?\b/.exec(
+      /\bsearch your library(?: and\/or (?:your )?graveyard)? for (?:(?:a|an|up to (?:one|two|three|four|five|x|\d+)|any number of|one|two|three|x|\d+) )?([^.]*?)\bcards?\b([^.]*)/.exec(
         String(traits.text || ""),
       );
     var what = m ? m[1] : "";
-    var out = [
-      "creature",
-      "artifact",
-      "enchantment",
-      "instant",
-      "sorcery",
-      "planeswalker",
-      "equipment",
-      "aura",
-    ].filter(function (w) {
+    var out = TUTOR_TYPES.filter(function (w) {
       return (
         new RegExp("(^|[^a-z])" + w + "\\b").test(what) &&
         !new RegExp("\\bnon-?" + w + "\\b").test(what)
       );
     });
-    return out.length ? out : ["any"];
+    var land = false;
+    what.split(/[\s,]+/).forEach(function (w) {
+      if (!w || /^non-?/.test(w) || TUTOR_WORDS.test(w) || TUTOR_TYPES.indexOf(w) !== -1) return;
+      if (TUTOR_LAND.test(w)) land = true;
+      else if (TUTOR_SUB.test(w)) out.push(w.replace(/s$/, ""));
+      else if (out.indexOf("creature") === -1) out.push("creature"); // a creature type: an Elf card
+    });
+    if (!out.length && /(^|[^a-z-])permanents?\b/.test(what))
+      out = ["creature", "artifact", "enchantment", "planeswalker", "battle"];
+    if (!out.length) out = land ? ["land"] : ["any"];
+    var mv = m ? tutorMv(m[2] + " " + what) : null;
+    if (mv) out.mv = mv;
+    return out;
   };
   function tutorCanFind(finds, slim) {
     if (!finds) return false;
+    var mv = slim && typeof slim.cmc === "number" ? slim.cmc : null;
+    if (finds.mv && mv != null && (mv < finds.mv[0] || mv > finds.mv[1])) return false;
     if (finds.indexOf("any") !== -1) return true;
     var ty = String(
       (slim && (slim.typeLine || slim.frontType)) || "",
     ).toLowerCase();
     return finds.some(function (w) {
-      return ty.indexOf(w) !== -1;
+      return w !== "land" && ty.indexOf(w) !== -1; // a land search never finds a closer
     });
   }
   /** Cycle 89: the chance to see at least one of `k` copies (fractional: a tutor is half) in `seen` cards of `size`. */
@@ -9518,7 +9607,7 @@
   /** Cycle 89: the closer types this deck closes with (its wins plan, else its runs plans; the commander's own type too). */
   CS.CLOSER_HELD = 1; // the main closer types a deck already holds count as its own (1) or not (0); tuned on TUNE
   CS.closeTypesFor = function (route, cmdType, held) {
-    var read = CS.planRead(route);
+    var read = closeRead(route); // c89-fix (review S5): the player's answer, as CS.routeWin reads it
     var plans = read.wins ? [read.wins] : read.runs;
     var out = [];
     var add = function (k) {
@@ -9584,12 +9673,14 @@
         copies: w.commander ? 0 : copiesOf[w.id] || 1,
       });
     });
+    var cmdHit = CS.commanderCloses(profile, slims, game); // c89-fix: before the 99, for commander damage gear (review S4)
     profile.cards.forEach(function (c) {
       if (seen[c.id] || c.commander || cmdIds[c.id] || !byId[c.id]) return;
       var h = CS.closerOf(byId[c.id], profile, {
         traits: c,
         combat: combat,
         rulesDone: true,
+        cmdType: cmdHit ? cmdHit.type : null,
       });
       if (!h) return;
       seen[c.id] = true;
@@ -9604,7 +9695,6 @@
         copies: copiesOf[c.id] || 1,
       });
     });
-    var cmdHit = CS.commanderCloses(profile, slims, game);
     if (
       cmdHit &&
       cmd &&
@@ -9750,6 +9840,29 @@
    * Fit is used), fits (CS.nameKey -> Fit 0-100)}. Each card's reason is its closer type and what it does, never how
    * many decks run it. Returns [{slim, name, id, type, label, why, main, p, score, tags}].
    */
+  // c89-fix (review S6): a pile reason is a short tag (cycle 51): no parenthesis, about 40 characters at most (cut at a
+  // comma), and left out when it only repeats the closer type ("drain . drains the table", "mill . mills opponents")
+  var PILE_FILL = { the: 1, a: 1, an: 1, every: 1, each: 1, all: 1, your: 1, their: 1, opponent: 1, opponents: 1, player: 1, players: 1, table: 1, out: 1, game: 1, outright: 1, takes: 1, makes: 1, gets: 1, gives: 1, to: 1, for: 1, of: 1 };
+  CS.PILE_TAG_MAX = 40;
+  CS.pileWhy = function (why, label) {
+    if (!why) return null;
+    var w = String(why).replace(/\s*\([^)]*\)/g, "").trim();
+    if (w.length > CS.PILE_TAG_MAX && w.indexOf(",") > 0) w = w.slice(0, w.indexOf(",")).trim();
+    if (w.length > CS.PILE_TAG_MAX) w = w.slice(0, CS.PILE_TAG_MAX).replace(/\s+\S*$/, "");
+    var stem = function (x) {
+      return x.replace(/s$/, "");
+    };
+    var own = {};
+    String(label || "")
+      .split(/\s+/)
+      .forEach(function (x) {
+        if (x) own[stem(x)] = true;
+      });
+    var adds = w.split(/[\s,]+/).some(function (x) {
+      return x && !PILE_FILL[x] && !own[stem(x)];
+    });
+    return adds ? w : null;
+  };
   CS.CLOSER_BEST_R = 10; // a card's fit from its place in Best for your deck: 1 / (1 + place / R); tuned on TUNE
   CS.CLOSER_OFFTYPE = 0.5; // weight of a closer of another type than the deck's (0: left out); tuned on TUNE (0 lost)
   CS.CLOSER_P_EXP = 1; // the order is propensity ^ CLOSER_P_EXP x fit; tuned on TUNE
@@ -9772,7 +9885,10 @@
       if (seen[key] || deckNames[key] || CS.isBasicLand(s.name)) return;
       seen[key] = true;
       if (!CS.identityFits((s.colorIdentity || []).join(""), colors)) return;
-      var h = CS.closerOf(s, profile, { combat: combat });
+      var h = CS.closerOf(s, profile, {
+        combat: combat,
+        cmdType: check && check.cmd ? check.cmd.type : null,
+      });
       var w = h && want[h.type] ? 1 : CS.CLOSER_OFFTYPE;
       if (!h || !(w > 0)) return;
       var fit;
@@ -9788,6 +9904,7 @@
           ) / 100;
       var p = h.p != null ? h.p : CS.CLOSER_PRIOR;
       var label = CS.CLOSER_TYPES[h.type] || h.type;
+      var short = CS.pileWhy(h.why, label);
       out.push({
         slim: s,
         name: s.name,
@@ -9798,10 +9915,7 @@
         main: h.main,
         p: h.p,
         score: Math.pow(p, CS.CLOSER_P_EXP) * fit * w,
-        tags: [label].concat(
-          h.why && h.why !== label ? [h.why] : [],
-          h.main ? [] : ["backup"],
-        ),
+        tags: [label].concat(short ? [short] : [], h.main ? [] : ["backup"]),
       });
     });
     out.sort(function (a, b) {

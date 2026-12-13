@@ -6747,7 +6747,7 @@
         function syncCloserPile() {
           if (!S.state || !S.commander || !S.profile) return;
           var check = closeCheck();
-          var key = [S.token, S.detailsLoading ? 1 : 0, S.table ? 1 : 0, blendModel ? 1 : 0, CS.hasClosers() ? 1 : 0, S.closerGot, check ? check.types.join(",") + (check.combat ? "+" : "") : "-"].join("|");
+          var key = [S.token, S.detailsLoading ? 1 : 0, S.table ? 1 : 0, blendModel ? 1 : 0, CS.hasClosers() ? 1 : 0, S.closerGot, check ? check.types.join(",") + (check.combat ? "+" : "") + (check.cmd ? ":" + check.cmd.type : "") : "-"].join("|");
           var v = S.closerView;
           if (v && v.key === key && v.profile === S.profile && v.edhrec === S.edhrecMap) return;
           S.closerView = { key: key, profile: S.profile, edhrec: S.edhrecMap };
@@ -6951,12 +6951,14 @@
                   el("button", { type: "button", class: "linkbtn", text: "Tell It the Plan", onclick: openPlanAsk }),
                 ]),
               );
-            CS.gamePlanItems(g, comboN, closeCheck()) // cycle 89: how it closes, after Wins with
+            var ck = closeCheck();
+            CS.gamePlanItems(g, comboN, ck) // cycle 89: how it closes, after Wins with
               .filter(function (x) {
                 return x.key === "plan" || x.key === "engine" || x.key === "wins" || x.key === "close";
               })
               .forEach(function (x) {
-                var low = (x.key === "engine" && g.engineCount < CS.ENGINE_MIN) || (x.key === "wins" && winsHave + (comboN ? 1 : 0) < CS.WIN_MIN) || (x.key === "close" && x.low);
+                // c89-fix (review S6): with the closing check shown, its row carries the low flag; Wins with keeps its text
+                var low = (x.key === "engine" && g.engineCount < CS.ENGINE_MIN) || (x.key === "wins" && !ck && winsHave + (comboN ? 1 : 0) < CS.WIN_MIN) || (x.key === "close" && x.low);
                 var head = x.head + (low ? (x.key === "engine" ? " (aim for " + CS.ENGINE_MIN + "+)" : x.key === "close" ? " (" + x.flag + ")" : " (aim for " + CS.WIN_MIN + "+)") : "");
                 if (x.key === "close") {
                   body.appendChild(
@@ -10867,7 +10869,7 @@
           // ---- Game Plan: Engine, Wins With and Interaction; Protection, Tutors and Mana with the (i) (Roles counts them)
           // cycle 18 (a friend of Nick's: "unable to grasp the concept of a gameplan"): what each card is for
           if (d.game) {
-            var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Closers are the cards that can end the game, by type (backups help but count less); the chance is drawing one from the 99 by turn 8 (15 cards seen, no mulligan; a tutor that finds one counts as half). The commander counts when it closes.");
+            var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Closers" + CS.DOT + "cards that end the game" + CS.DOT + "% to draw one by turn 8");
             var glist = el("ul", { class: "dk-list", id: "gamePlan" });
             planItems.forEach(function (it) {
               if (it.key === "plan") return;
