@@ -6659,3 +6659,95 @@ test("cycle 90 zones: theft: an opponent's library, then 'you may play / cast / 
   assert.ok(!c90zT("C90 Trickery", "Instant", "Counter target spell. Its controller mills three cards, then exiles cards from the top of their library until they exile a nonland card. They may cast that card without paying its mana cost.").gives.theft, "they cast it, not you");
   assert.ok(!c90zT("C90 Echo", "Sorcery", "Each player shuffles their hand and graveyard into their library, then draws seven cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)").gives.theft, "reminder text");
 });
+
+// ---------------------------------------------------------------- cycle 90 permanents: plan-read wording
+// (artifacts, Treasure payoffs, kindred, group hug, opponents drawing, enchantments, spells). Synthetic cards; type lines
+// get the real dash from a char code so subtypes are read.
+const C90P_DASH = String.fromCharCode(8212);
+const c90p = (id, typeLine, text, cmc, power) => ({ id: "c90p-" + id, name: "C90 " + id, typeLine: typeLine.replace(" - ", " " + C90P_DASH + " "), cmc: cmc == null ? 2 : cmc, text: text || "", power, toughness: power });
+const c90pT = (id, typeLine, text) => CS.cardTraits(c90p(id, typeLine, text));
+const c90pMany = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const c90pScores = (deck) => (CS.deckProfile(deck, deck[0].name).route || { scores: {} }).scores; // no route: nothing scored
+
+test("cycle 90 permanents: Treasure / Food / Clue payoffs, artifact-token replacement and historic spells want artifacts", () => {
+  assert.ok(c90pT("Goldspan", "Creature - Dragon", "Flying, haste\nWhenever this creature attacks, create a Treasure token.\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"").wants.artifacts);
+  assert.ok(c90pT("Breaker", "Creature - Human Warrior", "Menace\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.").wants.artifacts);
+  assert.ok(c90pT("Manufactor", "Artifact Creature - Construct", "If you would create a Clue, Food, or Treasure token, instead create one of each.").wants.artifacts);
+  assert.ok(c90pT("Familiar", "Artifact Creature - Bird", "Flying\nHistoric spells you cast cost {1} less to cast. (Artifacts, legendaries, and sagas are historic.)").wants.artifacts);
+  // not: removal, a doubler for any token, a Treasure maker alone, "target historic permanent"
+  assert.ok(!c90pT("Smash", "Instant", "Destroy target artifact creature.").wants.artifacts);
+  assert.ok(!c90pT("Doubler", "Enchantment", "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.").wants.artifacts);
+  const maker = c90pT("Maker", "Creature - Goblin", "When this creature enters, create a Treasure token.");
+  assert.ok(maker.gives.artifacts && !maker.wants.artifacts && !maker.wants.treasure);
+  assert.ok(!c90pT("Lost", "Instant", "Put target nonland historic permanent into its owner's library fourth from the top.").wants.artifacts);
+});
+
+test("cycle 90 permanents: counting Treasures wants treasure, and Treasure payoffs (not makers) read as the artifacts plan", () => {
+  assert.ok(c90pT("Riches", "Enchantment", "At the beginning of your upkeep, if you control ten or more Treasures, you win the game.").wants.treasure);
+  assert.ok(c90pT("Hoard", "Creature - Dragon", "This creature gets +1/+0 for each Treasure you control.").wants.treasure);
+  assert.ok(!c90pT("Forgemaster", "Artifact Creature - Construct", "{T}, Sacrifice three artifacts: Search your library for an artifact card, put it onto the battlefield, then shuffle.").wants.treasure, "the bigger counts are Treasures only");
+  const lead = c90p("Leader", "Legendary Creature - Human Noble", "Vigilance", 3, 3);
+  const pay = (i) => c90p("pay" + i, "Creature - Goblin", "Sacrifice an artifact: Add {C}{C}.", 2, 2);
+  const mk = (i) => c90p("mk" + i, "Creature - Goblin", "When this creature enters, create a Treasure token.", 2, 2);
+  assert.equal(c90pScores([lead].concat(c90pMany(14, pay))).artifacts, 14);
+  assert.ok(!c90pScores([lead].concat(c90pMany(14, mk))).artifacts, "Treasure makers alone are not the artifacts plan");
+});
+
+test("cycle 90 permanents: kindred support cards, Oracle plurals, Kindred spells and changelings count for the tribe", () => {
+  const elf = (i) => c90p("elf" + i, "Creature - Elf", "", 2, 2);
+  const horn = (i) => c90p("horn" + i, "Artifact", "As this artifact enters, choose a creature type.\nCreature spells you cast of the chosen type cost {1} less to cast.", 3);
+  const plain = c90p("Plain", "Legendary Creature - Human Noble", "Vigilance", 3, 3);
+  // 15+ of one type and 3+ support cards read kindred even when the commander doesn't share or name the type
+  const s3 = c90pScores([plain].concat(c90pMany(16, elf), c90pMany(3, horn)));
+  assert.equal(s3.kindred, 19, JSON.stringify(s3));
+  assert.ok(!c90pScores([plain].concat(c90pMany(16, elf), c90pMany(2, horn))).kindred, "two support cards and no commander tie");
+  // "Other Mice you control": the commander names the type in its Oracle plural
+  const mouse = (i) => c90p("mouse" + i, "Creature - Mouse", "", 2, 1);
+  const mabel = c90p("Mabel", "Legendary Creature - Human Warrior", "Other Mice you control get +1/+1.", 3, 3);
+  assert.equal(c90pScores([mabel].concat(c90pMany(10, mouse))).kindred, 18);
+  const anthem = c90p("Anthem", "Legendary Creature - Human Warrior", "Other creatures you control get +1/+1.", 3, 3);
+  assert.ok(!c90pScores([anthem].concat(c90pMany(10, mouse))).kindred);
+  // a Kindred (Tribal) spell is a member of its tribe; an Aura's subtype is not a creature type
+  assert.ok(c90pT("Blossom", "Kindred Enchantment - Faerie", "At the beginning of your upkeep, you lose 1 life.").subtypes.faerie);
+  assert.deepEqual(Object.keys(c90pT("Wings", "Enchantment - Aura", "Enchant creature").subtypes), []);
+  // changelings count for the commander's tribe; a Shapeshifter without changeling doesn't
+  const lord = c90p("Lord", "Legendary Creature - Elf Druid", "Vigilance", 3, 3);
+  const ch = (i) => c90p("ch" + i, "Creature - Shapeshifter", "Changeling (This card is every creature type.)", 2, 2);
+  const shape = (i) => c90p("sh" + i, "Creature - Shapeshifter", "", 2, 2);
+  assert.equal(c90pScores([lord].concat(c90pMany(8, elf))).kindred, 8);
+  assert.equal(c90pScores([lord].concat(c90pMany(8, elf), c90pMany(4, ch))).kindred, 12);
+  assert.equal(c90pScores([lord].concat(c90pMany(8, elf), c90pMany(4, shape))).kindred, 8);
+});
+
+test("cycle 90 permanents: group hug from the text: giving permanents away, tempting offer, each player may draw", () => {
+  assert.ok(c90pT("Offering", "Instant", "Target opponent gains control of target permanent you control.").gives.hug);
+  assert.ok(c90pT("Tempt", "Sorcery", "Tempting offer - Search your library for a land card and put it onto the battlefield. Each opponent may search their library for a land card and put it onto the battlefield.").gives.hug);
+  assert.ok(c90pT("Truce", "Instant", "Each player may draw up to two cards.").gives.hug);
+  assert.ok(!c90pT("Steal", "Sorcery", "Gain control of target creature an opponent controls.").gives.hug);
+});
+
+test("cycle 90 permanents: 'target player draws' is you; optional, pronoun and triggered draws are the opponents'", () => {
+  assert.ok(!c90pT("Blood", "Sorcery", "Target player draws two cards and loses 2 life.").gives.oppdraw);
+  assert.ok(c90pT("Prosper", "Sorcery", "Each player draws X cards.").gives.oppdraw);
+  assert.ok(c90pT("Technique", "Sorcery", "Each player may discard their hand and draw seven cards.").gives.oppdraw);
+  assert.ok(c90pT("Contract", "Creature - Human Rogue", "Whenever this creature attacks, defending player may discard their hand. If they do, they draw seven cards.").gives.oppdraw);
+  assert.ok(c90pT("Greed", "Artifact", "Whenever a player plays a land, that player draws a card.").gives.oppdraw);
+  assert.ok(!c90pT("Gift", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCreatures you control gain hexproof until end of turn.").gives.oppdraw, "gift's reminder text");
+  assert.ok(!c90pT("Monarch", "Creature - Human", "When this creature enters, you become the monarch.\nAt the beginning of the monarch's end step, that player draws a card.").gives.oppdraw, "the monarch is you");
+  assert.ok(c90pT("Thief", "Creature - Human Rogue", "Flash\nIf an opponent would draw a card except the first one they draw in each of their draw steps, instead that player skips that draw and you draw a card.").wants.oppdraw);
+});
+
+test("cycle 90 permanents: enchantment tutors, enchantment creatures and Shrines want enchantments", () => {
+  assert.ok(c90pT("Tutor", "Instant", "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.").wants.enchantments);
+  assert.ok(c90pT("Bestow", "Enchantment Creature - Nymph", "Other enchantment creatures you control get +1/+1.").wants.enchantments);
+  assert.ok(c90pT("Shrine", "Legendary Enchantment - Shrine", "At the beginning of your upkeep, draw a card for each Shrine you control.").wants.enchantments);
+  assert.ok(!c90pT("Disenchant", "Instant", "Destroy target artifact or enchantment.").wants.enchantments);
+});
+
+test("cycle 90 permanents: a payoff for any player's noncreature spell that grows it wants spells", () => {
+  const med = { id: "c90p-med", name: "C90 Medusa", typeLine: "Legendary Creature " + C90P_DASH + " Gorgon", cmc: 3, power: 2, toughness: 4,
+    text: "Reach, vigilance\nWhenever a player casts a noncreature spell, put a +1/+1 counter on C90 Medusa." };
+  assert.ok(CS.cardTraits(med).wants.spells);
+  assert.ok(!c90pT("Levy", "Enchantment", "Whenever a player casts a noncreature spell, put a collection counter on this enchantment.").wants.spells, "a counter that isn't growth");
+  assert.ok(!c90pT("Taxer", "Creature - Human", "Noncreature spells cost {1} more to cast.").wants.spells);
+});

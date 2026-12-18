@@ -1291,7 +1291,7 @@
     // cycle 11: dungeons, opponents drawing, opponents sacrificing or discarding,
     // noncombat damage, targeting what opponents control, casting from exile
     ["dungeon", /\bventure into (the dungeon|undercity)\b|\b(take|takes|have|has) the initiative\b/],
-    ["oppdraw", /\beach player draws\b|\b(each|target) (opponent|player) draws\b|\b(that|each|target) (player|opponent) draws? (an|one|two) additional cards?\b|\beach player (discards|shuffles) [^.]*\bthen draws\b/],
+    ["oppdraw", /\beach player draws\b|\beach opponent draws\b|\btarget opponent draws\b|\b(that|each|target) (player|opponent) draws? (an|one|two) additional cards?\b|\beach player (discards|shuffles) [^.]*\bthen draws\b/],
     ["oppsac", /\b(each|target) (opponent|player)\b[^.]*\b(sacrifices|discards)\b|\bthat player (sacrifices|discards)\b|\bunless (they|that player) (sacrifices?|discards?)\b|\bsacrifices? [^.]*\bor discards?\b/],
     ["targets", /\btarget (creature|permanent|nonland permanent|artifact|enchantment|planeswalker|player|opponent|spell|creature or planeswalker)\b(?! you control)/],
     ["exile", /\bexile the top [^.]*\.\s*(until [^,]*, )?you may (play|cast)\b|\byou may (play|cast) (that card|those cards|it|them|cards exiled)[^.]*\b(this turn|for as long as|until)\b|\bexile it face down\. you may play\b/],
@@ -1314,6 +1314,9 @@
     ["attacked", /\bwhenever (a|an|one or more) creatures? (an opponent controls |your opponents control )?attacks? (you|you or a planeswalker you control|you or a permanent you control)\b|\bwhenever (a|an|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (you|with)\b|\bwhenever (enchanted player|you) (is|are) attacked\b/],
     ["attacks", /\briot\b/],
     ["lifegain", /\b(target player|you) gains? (\d+|x|twice x|that much|life)\b/],
+    // cycle 90: group hug from the text (the Tagger slug was the only source): tempting offer, demonstrate, giving your
+    // permanents away (Harmless Offering, Pendant of Prosperity), "each player may draw", "you and target opponent each"
+    ["hug", /\btempting offer\b|\bdemonstrate\b|\b(target|an) opponent gains control of\b|\benters under the control of an opponent\b|\beach player may (draw|put a land|search)\b|\b(two target players|you and target (opponent|player)) each (draw|create|gain|put|search)\b|\beach other player (draws|gains|creates|may)\b/],
     ["oppdraw", /\byou and (target|that|each) (opponent|player)s? each draws?\b|\beach opponent may draw\b|\bthat player draws (two|three|four|five|six|seven|x|\d+) cards\b/],
     // cycle 25 (outcome check: Bruvac, Phenax, Zellix read as graveyard): milling opponents
     ["oppmill", /\b(each opponent|target opponent|target player|each player|that player|defending player|each other player|any number of target players|those players|each of those players|controller) (mills?|gets? (\w+ )?rad counters?)\b|\bthey get (\w+ )?rad counters?\b|\bopponents? mills?\b|\bif an opponent would mill\b/],
@@ -1372,6 +1375,8 @@
     ["attacks", /\bwhenever you attack\b|\b(myriad|mobilize|battle cry|exalted|melee|dethrone|firebending)\b|\battacking creatures?\b|\bcreature attacking causes\b|\bwhenever a creature you control that's [^.]*\battacks\b|\bdeals? combat damage to (a player|an opponent)\b|\bif it was attacking\b|\b(equipped|enchanted) creature is attacking\b/],
     // treasure and artifact payoffs
     ["treasure", /\bsacrifice (a|an|x|one or more|two) (treasures?|artifacts?|clues?|foods?)\b|\bsacrifice an artifact\b|\bwhenever you sacrifice (a|an|another|one or more)( other)? (treasures?|artifacts?|clues?|foods?)\b/], // cycle 45: Hearthhull
+    // cycle 90: counting or boosting Treasures (Goldspan Dragon, Smaug, Magda, Revel in Riches, Rain of Riches)
+    ["treasure", /\btreasures? (tokens? )?you control\b|\bfor each treasure\b|\bnumber of treasures\b|\bcontrol (x|[a-z]+|\d+) or more treasures\b|\bmana from a treasure (was|is) spent\b|\bsacrifice (three|four|five|six|seven) treasures\b/],
     ["artifacts", /\bartifacts? you control\b|\bwhenever (an|one or more) artifacts? (you control )?enters?\b|\bfor each artifact\b|\baffinity for artifacts\b|\bimprovise\b|\bmetalcraft\b/],
     // counters payoffs
     ["counters", /\bwith (a|one or more) \+1\/\+1 counters?\b|\bwith \+1\/\+1 counters on (it|them)\b|\bwhenever one or more \+1\/\+1 counters\b|\bproliferate\b|\bdouble the number of (each kind of )?counters?\b|\bfor each \+1\/\+1 counter\b|\bnumber of \+1\/\+1 counters\b/],
@@ -1405,6 +1410,7 @@
     // cycle 11 payoffs
     ["dungeon", /\broom abilit(y|ies)\b|\bcompleted? (a|that) dungeon\b|\bdungeons? you own\b/],
     ["oppdraw", /\bwhenever (an opponent|a player) draws\b/],
+    ["oppdraw", /\bif an opponent would draw\b|\bwhenever enchanted player draws\b/], // cycle 90: Notion Thief, Curse of Fool's Wisdom
     // cycle 25: payoffs for opponents' milled cards and full graveyards
     ["oppmill", /\bwhenever (a player|an opponent|one or more opponents) mills?\b|\bcards? (are|is) milled\b|\b(if|whenever) an opponent would mill\b|\bcards? in (target|each|an|that) (opponent's|player's) graveyard\b|\bcards? in (your )?opponents' graveyards\b|\bwhenever (a|one or more) (creature )?cards? (is|are) put into an opponent's graveyard from (anywhere|(their|a) library)\b|\bno cards in (their|his or her) library\b/],
     ["drawing", /\bwhenever you draw (a|your second|one or more) cards?\b/],
@@ -1430,7 +1436,12 @@
     ["colorless", /\bcolorless (spells?|creatures?|permanents?)\b|\bwhenever you tap a permanent for \{c\}|\bpermanents? that'?s? one or more colors\b|\bpermanents? they control that are one or more colors\b/],
     ["instant", /\bwhenever you cast a spell (while|during)\b|\bwhenever you cast a spell during an opponent's turn\b/],
     ["enchantments", /\benchantment cards? (from|in) your graveyard\b|\benchantment spells? you cast\b/],
+    ["enchantments", /\benchantment cards?\b|\benchantment creatures? you control\b|\bshrines? you control\b|\bnumber of shrines\b/], // cycle 90: Enlightened Tutor, Shrines
     ["artifacts", /\bartifact cards?\b|\bartifact spells? you cast\b/],
+    // cycle 90: Treasure, Food, Clue and other artifact-token payoffs (Goldspan Dragon, Professional Face-Breaker, Gilded Goose,
+    // Nuka-Cola Vending Machine) and artifact-token replacement (Academy Manufactor, Xorn)
+    ["artifacts", /\b(treasures|foods|clues|thopters|servos|powerstones|blood tokens|maps|junk tokens|incubator tokens) you control\b|\bsacrifice (a|an|x|two|three|one or more|another) (treasures?|foods?|clues?|blood tokens?|maps?|powerstones?)\b|\bwhenever you sacrifice (a|an|another|one or more) (treasures?|foods?|clues?|blood tokens?|maps?)\b|\bwhenever (a|an|one or more) (treasures?|foods?|clues?)( tokens?)? (you control )?(is|are) put into a graveyard\b|\bif (you|an effect) would create (a|an|one or more) ([a-z]+, )*(or )?(clue|food|treasure|artifact|blood|map)\b|\b(clue|food|treasure|artifact) tokens? would be created\b/],
+    ["artifacts", /\bhistoric spells?\b|(?<!\btarget (nonland )?)\bhistoric permanents?\b/], // cycle 90: historic payoffs (Jhoira's Familiar), not "target historic permanent"
     // cycle 12 payoffs
     ["ring", /\bwhenever the ring tempts you\b|\bring-bearer\b/],
     ["army", /\barm(y|ies) you control\b|\bwhenever you amass\b/],
@@ -1723,6 +1734,20 @@
   };
 
   var COMMON_TYPES = { human: true }; // too common to count as a tribe
+  // cycle 90: a creature type's plural as Oracle text spells it (Mice, Heroes, Allies, Fungi, Octopuses)
+  var KIN_IRREG = { hero: "heroes", mouse: "mice", fungus: "fungi", pegasus: "pegasi", child: "children", ox: "oxen", cyclops: "cyclopes", homunculus: "homunculi" };
+  function kinPlural(t) {
+    if (KIN_IRREG[t]) return KIN_IRREG[t];
+    if (/(f|fe)$/.test(t)) return t.replace(/fe?$/, "ves");
+    if (/(s|x|ch|sh)$/.test(t)) return t + "es";
+    if (/[^aeiou]y$/.test(t)) return t.replace(/y$/, "ies");
+    return t + "s";
+  }
+  // cycle 90: kindred support, a card that works with whatever type you choose (Herald's Horn, Roaming Throne, Kindred Discovery)
+  var KIN_SUP = /\bchoose a creature type\b|\bcreature type of your choice\b|\bshares? a creature type\b|\bname a creature type\b/;
+  // cycle 90: a member of every tribe, read on bare text: the changeling keyword on the card itself (not a token maker,
+  // Black Market Connections) or "creatures you control are every creature type" (Maskwood Nexus)
+  var CH_MEMBER = /(^|\n)changeling\b|\b(~|creatures you control) (is|are) every creature type\b/;
 
   // Labels read from the text without reminder text (the part in
   // parentheses), since morph and manifest reminders say "turn it face up"
@@ -1745,6 +1770,9 @@
     // any card word ("a creature card", "two artifact cards"), any amount, every typecycling, "each player discards",
     // and the keywords whose reminder text discards (connive, learn, recruit, jump-start, retrace, Blood tokens)
     ["discard", /(^|[^a-z])discard (a|an|x|one|two|three|four|five|seven|one or more|that many|any number of|up to (one|two|three|x)|all|that) ([a-z-]+ (or [a-z-]+ )?)?cards?\b|\bdiscarding (a|an|that|x) ([a-z-]+ )?cards?\b|\b[a-z]*cycling\b|\bchannel\b|\bdiscards? (their|your) hands?\b|\bdiscard all the cards in your hand\b|\beach player discards (a|an|x|two|three|their hand|all)\b|\bthen discards? (a|an|x|two|three) ([a-z-]+ )?cards?\b|\bconnives?\b|\blearn\b|\brecruit\b|\bjump-start\b|\bretrace\b|\bblood tokens?\b/],
+    // cycle 90: optional and pronoun wheels (Raphael's Technique, Miss Highwater: "they draw seven cards"), each other player
+    // drawing, and a player drawing off their own trigger (Horn of Greed); bare text, so gift's "they draw a card" stays out
+    ["oppdraw", /\beach (other )?player may (discard [^.]*and )?draw\b|\beach other player draws\b|\b(any number of |two )?target players each draw\b|\bthey (may )?draw (two|three|four|five|six|seven|x|that many|\d+) cards\b|\b(whenever (a|an) (player|opponent)|at the beginning of each (player's|opponent's))\b[^.]*, that player draws\b|\bthe attacking player draws a card\b/],
     // color changers: Painter's Servant, Eight-and-a-Half-Tails, Distorting Lens
     ["color", /\bbecomes? (the color of your choice|the chosen color|white|blue|black|red|green|colorless)\b|\b(are|is) the chosen color\b|\bin addition to (its|their) other colors\b|\bnonland permanents you control are (white|blue|black|red|green)\b/],
   ];
@@ -2545,6 +2573,10 @@
     // permanent that makes instants and sorceries cheaper, copies them or gets them back is the spells plan too
     if (!/\b(instant|sorcery)\b/.test(mainTypes) && /\b(instant and sorcery|instant or sorcery|instant|sorcery) spells you cast cost \{\d+\} less\b|\bcopy target (instant or sorcery |instant |sorcery )?spell\b|\b(when|whenever) you next cast an? (instant or sorcery|instant|sorcery) spell\b|\breturn (up to (one|two) )?target (instant or sorcery|instant|sorcery) card\b|\b(instant or sorcery|instant|sorcery) card [^.]*\bgains? flashback\b/.test(bare))
       wants.spells = true;
+    // cycle 90: a payoff for any player's noncreature spell that grows ~ or helps you (Medusa, Inhuman Queen); not a
+    // counter that isn't growth (Charitable Levy) or a punisher aimed at "that player"
+    if (/\bwhenever a player casts (a|an) (noncreature|instant or sorcery|instant|sorcery) spell, (put (a|an|one) \+1\/\+1 counters? on ~|you (may )?(draw|create|scry|gain|put|add)\b)/.test(bare))
+      wants.spells = true;
     // a card only pays off its own label when it says so for others too
     // cycle 42 (Boggart Trawler // Boggart Bog, Glasspool Mimic): a spell whose back face is a land is a land drop
     // when played that way, not ramp; its roles come from the front face
@@ -2721,9 +2753,9 @@
     var subtypes = {};
     types.split("//").forEach(function (face) {
       var parts = face.split("\u2014");
-      if (parts.length > 1 && /\bcreature\b/.test(parts[0]))
+      if (parts.length > 1 && /\b(creature|kindred|tribal)\b/.test(parts[0])) // cycle 90: Kindred spells (Bitterblossom) too
         parts[1].trim().split(/\s+/).forEach(function (s) {
-          if (s) subtypes[s] = true;
+          if (s && !/^(aura|equipment)$/.test(s)) subtypes[s] = true; // cycle 90: not a Kindred Aura's or Equipment's own subtype
         });
     });
     types.split("//").forEach(function (face) {
@@ -2979,8 +3011,7 @@
     Object.keys(typeCount).forEach(function (t) {
       // cycle 23 (Winota names Humans): a common type counts when the commander itself names it
       if ((COMMON_TYPES[t] && !allowCommon) || t.length < 3) return;
-      var plural = t + "s";
-      if (/(f|fe)$/.test(t)) plural = t.replace(/fe?$/, "ves");
+      var plural = kinPlural(t); // cycle 90
       var re = new RegExp("\\b(" + t + "|" + plural + ")\\b(?! creature tokens?)(?! token)");
       // naming a type only to make tokens of it isn't a payoff
       var stripped = text.replace(/\bcreate\b[^.]*\btokens?\b/g, "");
@@ -3748,7 +3779,7 @@
     toughness: [["tough", "defender"], ["tough", "defender"]], // cycle 43 (agent "symmetric")
     spells: [[], ["spells", "instant", "bigspell", "xspells", "nc2", "nc3", "nc4", "nc5"]], // cycle 45: nc (Y'shtola)
     counters: [["counters"], ["counters"]],
-    artifacts: [[], ["artifacts"]],
+    artifacts: [[], ["artifacts", "treasure"]], // cycle 90: Treasure payoffs count; makers alone don't
     enchantments: [[], ["enchantments", "sagas"]],
     graveyard: [["graveyard"], ["graveyard"]],
     blink: [["blink"], ["etb", "blink"]],
@@ -3911,16 +3942,19 @@
     var grant = grantOf(cmd.text);
     if (grant) {
       top = grant;
-      var gp = grant + "s";
-      if (/(f|fe)$/.test(grant)) gp = grant.replace(/fe?$/, "ves");
+      var gp = kinPlural(grant); // cycle 90
       var namedGrant = new RegExp("\\b(" + grant + "|" + gp + ")\\b");
       tc[grant] = copiesIn(deck.filter(function (c) {
         return ((c.subtypes || {})[grant] && c.granted !== grant) || namedGrant.test(String(c.text || "").replace(/\bcreate\b[^.]*\btokens?\b/g, ""));
       }));
     }
+    // cycle 90: changelings (and "creatures you control are every creature type") are members of the top type too
+    if (top && !grant) tc[top] += copiesIn(deck.filter(function (c) {
+      return !(c.subtypes || {})[top] && CH_MEMBER.test(String(c.text || "").replace(/\([^)]*\)/g, ""));
+    }));
     score.kindred = 0;
     if (top) {
-      var plural = /(f|fe)$/.test(top) ? top.replace(/fe?$/, "ves") : top + "s";
+      var plural = kinPlural(top); // cycle 90: Mabel's "other Mice you control"
       var named = new RegExp("\\b(" + top + "|" + plural + ")\\b").test(String(cmd.text || ""));
       if (named || (cmd.subtypes || {})[top]) score.kindred = tc[top] + (named ? 8 : 0);
     }
@@ -3928,10 +3962,10 @@
     // every type the commander names counts, together, and changelings are every type
     var cmdBare = String(cmd.text || "").replace(/\([^)]*\)/g, "").replace(/\bcreates?\b[^.]*\btokens?\b/g, "");
     var isCh = function (c) {
-      return /\bchangeling\b|\bis every creature type\b/.test(String(c.text || ""));
+      return CH_MEMBER.test(String(c.text || "").replace(/\([^)]*\)/g, "")); // cycle 90
     };
     var plOf = function (t) {
-      return /(f|fe)$/.test(t) ? t.replace(/fe?$/, "ves") : /(s|x|ch|sh)$/.test(t) ? t + "es" : /[^aeiou]y$/.test(t) ? t.replace(/y$/, "ies") : t + "s";
+      return kinPlural(t); // cycle 90: irregular plurals too
     };
     var namedT = Object.keys(tc).filter(function (t) {
       return t.length > 2 && !COMMON_TYPES[t] && t !== grant && new RegExp("\\b(" + t + "|" + plOf(t) + ")\\b").test(cmdBare);
@@ -3952,6 +3986,13 @@
         if (namedT.length > 1) topTypes = namedT.slice();
       }
     }
+    // cycle 90: kindred support cards (nonland) add to the tribe's score; with 3+ of them and 15+ of the top type, the deck
+    // reads kindred even when the commander doesn't share or name the type
+    var kinSup = copiesIn(deck.filter(function (c) {
+      return KIN_SUP.test(String(c.text || "").replace(/\([^)]*\)/g, ""));
+    }));
+    if (top && score.kindred > 0) score.kindred += kinSup;
+    else if (top && kinSup >= 3 && tc[top] >= 15) score.kindred = tc[top] + kinSup;
     // combo: the cEDH shape
     var tutors = deck.filter(function (c) {
       return c.roles.tutors;
@@ -4201,6 +4242,9 @@
     if (ROUTE_SIG[k]) return routeHas(c, ROUTE_SIG[k]);
     var types = String((slim && (slim.frontType || slim.typeLine)) || "").toLowerCase().split("//")[0];
     if (k === "voltron") return !!(c.gives.heroic || isThreatGear(c)); // review Should 7: not Greaves or Skullclamp
+    // cycle 90: kindred support (Herald's Horn: "choose a creature type") serves the deck's tribe
+    if (k === "kindred" && topType && !c.land && KIN_SUP.test(String(c.text || "").replace(/\([^)]*\)/g, ""))) return true;
+    if (k === "kindred" && topType && !c.land && CH_MEMBER.test(String(c.text || "").replace(/\([^)]*\)/g, ""))) return true; // cycle 90: changelings
     if (k === "kindred") // cycle 43: one type or several
       return !!(topType && c.subtypes && (Array.isArray(topType) ? topType.some(function (t) {
         return c.subtypes[t];
