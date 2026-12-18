@@ -10755,6 +10755,23 @@
         }
 
         /**
+         * Cycle 92 (review): the two-card combos the deck's bracket reads: the commander's whole list, so a combo the
+         * picks complete counts too (the deck's own in-deck list is read from the pasted cards), plus the in-deck ones
+         * found in every commander's lists. CS.deckBracket keeps those whose cards are all in the deck. Kept per list.
+         */
+        function bracketCombos() {
+          if (!S.combos) return null;
+          if (S.twoCombosFor !== S.combos || S.twoCombosDeck !== S.combos.deck) {
+            S.twoCombosFor = S.combos;
+            S.twoCombosDeck = S.combos.deck;
+            S.twoCombos = ((S.combos.file && S.combos.file.combos) || [])
+              .concat((S.combos.deck && S.combos.deck.inDeck) || [])
+              .filter(CS.isTwoCardCombo);
+          }
+          return S.twoCombos;
+        }
+
+        /**
          * Cycle 92: the deck's bracket by Wizards' Dec 14 2026 rules (CS.deckBracket on the deck as it stands), with what
          * puts it there and, behind (i), the cuts that bring it down one. One element, #bracketRow, or null.
          */
@@ -10765,7 +10782,7 @@
             ((S.profile && S.profile.cards) || []).forEach(function (c) {
               if (c.commander) cmd[CS.nameKey(c.name)] = true;
             });
-            line = CS.deckBracketLine(CS.deckBracket(slimsNow(), S.combos && S.combos.deck ? S.combos.deck.inDeck : null, cmd));
+            line = CS.deckBracketLine(CS.deckBracket(slimsNow(), bracketCombos(), cmd));
           } catch (e) {
             line = null; // the panel works without it
           }
@@ -10815,7 +10832,7 @@
           var glance = dkCard(body, "glance", "", "", [
             el("p", null, ["Deck Score" + CS.DOT + "how well the cards tie into each other and how strong they are" + CS.DOT + "well-liked decks: " + b.low + "-" + b.high]),
             pw ? el("p", null, ["Strength" + CS.DOT + pw.why]) : null,
-            el("p", null, ["Bracket" + CS.DOT + "Wizards' Commander Brackets (Dec 14 2026) read from the cards" + CS.DOT + "Game Changers, fast mana, two-card combos, land denial, extra turns" + CS.DOT + "brackets 1 and 2 share card limits; the deck's intent and your table decide the rest"]), // cycle 92
+            el("p", null, ["Bracket" + CS.DOT + "Wizards' Commander Brackets (Dec 14 2026) read from the cards" + CS.DOT + "Game Changers, fast mana, two-card combos, land denial, extra turns" + CS.DOT + "brackets 1 and 2 share card limits" + CS.DOT + "the deck's intent and your table decide the rest"]), // cycle 92
           ]);
           glance.appendChild(
             el("div", { class: "dk-stats", id: "deckFitSummary" }, [
@@ -11057,7 +11074,8 @@
             table: S.table || null, // cycle 84: the commander's table, for the cut order (today's order without it)
             plan: S.deckFit ? S.deckFit.plan : null, // cycle 78: the deck's themes, for what a card does (CS.cardFunctions)
             today: new Date().toISOString().slice(0, 10), // cycle 19: a card in its first year isn't marked down for low play counts
-            combos: S.combos && S.combos.deck ? S.combos.deck.inDeck : null, // cycle 92: two-card combos, for the deck's bracket
+            combos: bracketCombos(), // cycle 92: two-card combos, for the deck's bracket
+            deckNow: slimsNow(), // cycle 92 (review): the deck as it stands, picks in, as the Bracket row reads it
           };
         }
 

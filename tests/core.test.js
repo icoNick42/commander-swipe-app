@@ -1814,6 +1814,11 @@ test("cycle 10: cut ideas", () => {
   const gc4First = gc4Cands.find((i) => i.id === firstIdea.id);
   assert.ok(gc4First.reasons.includes("Game Changer \u00b7 bracket 3 without it"), gc4First.reasons.join("; "));
   assert.ok(gc4First.cut > gcCands.find((i) => i.id === firstIdea.id).cut, "and it pushes the card toward a cut");
+  // review: the deck as it stands (deckNow, picks in) decides the bracket when the page passes it: two picked Game
+  // Changers (5 in all) make the Cradle's cut one of two
+  const picksGc = [slimOf({ name: "Picked Changer", gameChanger: true }), slimOf({ name: "Picked Changer Two", gameChanger: true })];
+  const nowCands = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, { deckNow: zimoneSlims.concat(picksGc) });
+  assert.ok(nowCands.find((i) => i.name === "Gaea's Cradle").reasons.includes("Game Changer \u00b7 fast mana \u00b7 1 of 2 cuts to bracket 3"));
   // with more (8, Unlimited), one cut can't change the bracket: each is 1 of the 2 cuts to High-Power, a note only
   const gcMany = zimoneSlims.map((s, i) => ((i > 0 && i < 5) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const manyCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcMany, {});
@@ -7221,7 +7226,7 @@ test("cycle 92: the deck's bracket from its cards, and the cuts that bring it do
   b = CS.deckBracket(["Mana Vault", "Mox Diamond", "Chrome Mox", "Ancient Tomb"].map((n) => s(n)), null, {});
   assert.equal(b.n, 5);
   assert.equal(line(b).why, "High-Power with 1 cut \u00b7 1 of 4 fast mana");
-  assert.equal(line(b).text, "5 Unlimited \u00b7 4 Game Changers \u00b7 4 fast-mana Game Changers");
+  assert.equal(line(b).text, "5 Unlimited \u00b7 4 Game Changers \u00b7 4 of them fast mana");
   // mass land denial: Unlimited only; extra turns: one card up to Clash, a second is High-Power
   b = CS.deckBracket([s("Armageddon", { text: "Destroy all lands." }), s("Opt")], null, {});
   assert.equal(b.n, 5);
@@ -7262,6 +7267,12 @@ test("cycle 92: the deck's bracket from its cards, and the cuts that bring it do
   assert.equal(b.n, 4);
   assert.equal(b.down.count, 1);
   assert.deepEqual(b.drop, { "demonic consultation": 3, "thassa's oracle": 3 });
+  // review: the other piece is a choice only when it does the same job (here only the Game Changer piece also brings
+  // the count down)
+  b = CS.deckBracket([gc("A"), s("B"), gc("C"), gc("D"), gc("E"), gc("F")], [{ cards: ["A", "B"], needs: [] }], {});
+  assert.equal(line(b).why, "Clash with 2 cuts \u00b7 A \u00b7 1 of 4 Game Changers");
+  b = CS.deckBracket([s("A"), s("B")], [{ cards: ["A", "B"], needs: [] }], {});
+  assert.equal(line(b).why, "Clash with 1 cut \u00b7 A or B");
   assert.equal(CS.deckBracketLine(null), null);
 });
 

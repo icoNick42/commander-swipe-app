@@ -5476,7 +5476,8 @@
    * cut, basic lands (they're handled from the export lines).
    * `syn`: CS.deckSynergy result; `slims`: the deck's slim cards;
    * opts: {protect: {nameKey: true}, cuts: {name: n}, edhrec: {nameKey: {inclusion}}, deckCards, combos
-   * (CS.deckCombos(...).inDeck, for the deck's bracket)}.
+   * (two-card combos, for the deck's bracket; one counts while both its cards are in the deck), deckNow (the deck as it
+   * stands, picks in and cuts out, for the deck's bracket; else the deck's own cards less its cuts)}.
    * Returns [{id, name, cut (higher = better cut), keep, tie, strength, inc,
    * reasons, roles, cmc, land, landInfo, locked (a role at or under its
    * typical count), staple}] in deck order.
@@ -5690,7 +5691,7 @@
       brSeen[c.id] = true;
       brSlims.push(byId[c.id]);
     });
-    var deckBr = CS.deckBracket(brSlims, o.combos || null, cmdKeys);
+    var deckBr = CS.deckBracket(o.deckNow || brSlims, o.combos || null, cmdKeys); // review: picks count, as on the Bracket row
     var colorCount = cmd && byId[cmd.id] ? (byId[cmd.id].colorIdentity || []).length : 0;
     // cycle 18: the game plan (engine pieces and finishers are the deck's job; a deck built for lots of mana isn't over on ramp)
     var game = (syn && syn.game) || null;
@@ -7854,7 +7855,14 @@
           if (!best) return null; // both pieces are commanders
           var hit = open.filter(function (ks) { return ks.indexOf(best.k) !== -1; });
           take(best.k);
-          groups.push({ k: 1, of: [best.k].concat(hit.length === 1 ? hit[0].filter(function (k) { return k !== best.k && !cmd[k] && !cut[k]; }) : []), what: "combo" });
+          // the other piece is a choice only when it also does what this cut does for the other limits (review: a Game
+          // Changer piece also brings the count down, a plain one doesn't)
+          var same = function (k) {
+            return ["gc", "fast", "mld", "extra"].every(function (x) {
+              return !flags[best.k][x] || flags[k][x];
+            });
+          };
+          groups.push({ k: 1, of: [best.k].concat(hit.length === 1 ? hit[0].filter(function (k) { return k !== best.k && !cmd[k] && !cut[k] && same(k); }) : []), what: "combo" });
           open = open.filter(function (ks) { return ks.indexOf(best.k) === -1; });
         }
       }
@@ -7936,7 +7944,7 @@
     };
     var tags = [];
     if (br.gc.length) tags.push(many(br.gc.length, "Game Changer"));
-    if (lower && br.fast.length > lower.fast) tags.push(br.fast.length === 1 ? "fast mana: " + br.fast[0] : br.fast.length + " fast-mana Game Changers");
+    if (lower && br.fast.length > lower.fast) tags.push(br.fast.length === 1 ? "fast mana: " + br.fast[0] : br.fast.length + " of them fast mana");
     if (lower && br.combos.length && !lower.combo2) tags.push(many(br.combos.length, "two-card combo"));
     if (lower && br.mld.length && !lower.mld) tags.push("land denial");
     if (lower && br.extra.length > lower.extra) tags.push(br.extra.length + " extra-turn cards");
