@@ -7536,9 +7536,12 @@ test("cycle 91 deck read: a tribe that leads the read doesn't push the win plan 
   const gob = (i) => c90p("gob" + i, "Creature - Goblin", "Haste", 1, 1);
   const swing = (i) => c90p("swing" + i, "Creature - Goblin Berserker", "Whenever this creature attacks, it gets +2/+0 until end of turn.", 2, 2);
   const wide = (i) => c90p("wide" + i, "Sorcery", "Create two 1/1 red Goblin creature tokens.", 2);
-  const r = c91r([lord].concat(c90pMany(25, gob), c90pMany(16, swing), c90pMany(6, wide)));
+  const r = c91r([lord].concat(c90pMany(25, gob), c90pMany(22, swing), c90pMany(6, wide)));
   assert.equal(r.kind, "kindred");
-  assert.ok(r.scores.aggro < 0.6 * r.scores.kindred && r.scores.aggro >= CS.WIN_BAR, JSON.stringify(r.scores));
+  assert.ok(r.scores.aggro < 0.6 * r.scores.kindred && r.scores.aggro >= CS.WIN_BARS.aggro, JSON.stringify(r.scores));
+  // cycle 91 (win bars): 16 attack cards clear the general bar but not aggro's own
+  const r16 = c91r([lord].concat(c90pMany(25, gob), c90pMany(16, swing), c90pMany(6, wide)));
+  assert.equal(CS.planRead(r16).wins, null, JSON.stringify(r16.scores));
   assert.equal(CS.planRead(r).wins, "aggro", "the win gets its own slot");
   // under the bar no win is named
   const r2 = c91r([lord].concat(c90pMany(25, gob), c90pMany(6, swing), c90pMany(6, wide)));

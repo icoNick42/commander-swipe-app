@@ -4074,6 +4074,10 @@
   // cycle 91 (deck read): the bar a win plan clears to be named in its own slot: the commander's weight (12) and 3 cards
   // of the deck's own, or 15 cards without the commander
   CS.WIN_BAR = 15;
+  // cycle 91 (win bars): a bar per plan where 15 doesn't fit. Attack and pump cards turn up in any creature deck, so
+  // aggro needs 20; cards that make opponents lose life are a finisher of their own, so 12 do for drain; voltron is
+  // read by the suit-up route (a commander that could carry gear isn't a win plan by itself), never by this slot
+  CS.WIN_BARS = { aggro: 20, drain: 12, voltron: Infinity };
   CS.deckRoute = function (cards, slims) {
     var volt = voltronRoute(cards, slims);
     var cmd = CS.teamOf(cards); // cycle 43
@@ -4429,7 +4433,7 @@
       return CS.PLAN_WINS.indexOf(k) !== -1;
     })) {
       var winPick = ranked.filter(function (x) {
-        return CS.PLAN_WINS.indexOf(x[0]) !== -1 && x[1] >= CS.WIN_BAR;
+        return CS.PLAN_WINS.indexOf(x[0]) !== -1 && x[1] >= (Object.prototype.hasOwnProperty.call(CS.WIN_BARS, x[0]) ? CS.WIN_BARS[x[0]] : CS.WIN_BAR);
       })[0];
       if (winPick) also = also.concat([winPick[0]]);
     }
