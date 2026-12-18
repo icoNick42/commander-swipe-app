@@ -24,6 +24,7 @@ If something I ask conflicts with this file, do what I asked and mention the con
 - The page must keep working when storage is missing or throws.
 - "Copy picks" output is one `1 Card Name` per line, nothing else. "Copy whole deck" keeps the pasted export's own lines as they are (minus cut copies) and adds the picks as `1 Card Name` lines at the end. A build's basic lands from Fill follow them as `N Name` lines (added 2026-12-04, cycle 47).
 - Carrying swipes over to an edited deck never uses another commander's saves, and Start fresh must put the earlier save back.
+- Swipe sharing (added cycle 94; README "What the app shares"): only the fields `CS.learnEvent` keeps, and never a name, account, deck name or link, export text or anything that could identify a person. Nothing is sent with `cs:share` off, under Global Privacy Control or Do Not Track, or without a collector address, and a send never stops a swipe. Anything new that's sent is added to that README section in the same change.
 
 ## Working rules
 - Plan first only when a decision needs me (direction, scope, money). Otherwise build and say what you chose.
