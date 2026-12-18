@@ -904,12 +904,35 @@
 
   /**
    * Cycle 92 (Wizards' Dec 14 2026 bracket update: two-card combos are out of brackets 1-3 at any turn): a combo of
-   * two named cards that needs no other kind of card (Spellbook's `needs`) is a two-card combo, a commander counted
-   * as one of the two. comboBracketOf: a combo's {n, label}, a two-card combo at bracket 4 at least whatever
-   * Spellbook's tag says.
+   * two named cards that needs no other kind of card (Spellbook's `needs`) and whose prerequisites ask for no other
+   * card (CS.noteNeedsCard) is a two-card combo, a commander counted as one of the two. comboBracketOf: a combo's
+   * {n, label}, a two-card combo at bracket 4 at least whatever Spellbook's tag says.
    */
   CS.isTwoCardCombo = function (c) {
-    return !!(c && Array.isArray(c.cards) && c.cards.length >= 1 && c.cards.length <= 2 && !(Array.isArray(c.needs) && c.needs.length));
+    return !!(
+      c && Array.isArray(c.cards) && c.cards.length >= 1 && c.cards.length <= 2 && !(Array.isArray(c.needs) && c.needs.length) &&
+      !CS.noteNeedsCard(c.note)
+    );
+  };
+
+  /**
+   * Cycle 92 (Edge page check: Gravecrawler + Phyrexian Altar read as a two-card combo, but it needs another Zombie):
+   * Spellbook writes some of a combo's pieces only in its notable prerequisites (`note`), which its own bracket
+   * estimate counts as a possible extra card. A sentence there that asks for another creature, card or permanent
+   * ("an additional Zombie", "another creature") or for three or more of a kind ("at least five Elves") adds a card.
+   * Sentences about lands or mana, about what an opponent has, optional ones, and ones that ask for a single
+   * permanent of a kind (one of the two cards may be it) or a game state (summoning sickness, life) don't.
+   */
+  CS.NOTE_SKIP_RE = /^\s*optionally\b|for an additional result|beyond this minimum|^\s*(?:an? )?opponents?\b|\bthe other\b|\blands?\b|\bforests?\b|\bproduce\b|\btap for\b|mana-producing/i;
+  CS.NOTE_MORE_RE = /\b(?:additional|another|other)\b(?!\s+(?:have|has)\b)/i;
+  CS.NOTE_COUNT_RE =
+    /(?:\b(?:control|are|have)\s+(?:at least\s+|up to\s+)?|^\s*[Aa]t least\s+)(?:three|four|five|six|seven|eight|nine|ten|[3-9]|[1-9]\d)\s+(?:or more\s+)?(?:[\w-]+\s+){0,2}?(?:creatures|artifacts|enchantments|planeswalkers|permanents|tokens|[A-Z][a-z]+s)\b/;
+  CS.noteNeedsCard = function (note) {
+    return String(note || "")
+      .split(/[.;]\s*/)
+      .some(function (s) {
+        return !CS.NOTE_SKIP_RE.test(s) && (CS.NOTE_MORE_RE.test(s) || CS.NOTE_COUNT_RE.test(s));
+      });
   };
   CS.comboBracketOf = function (c) {
     var b = CS.comboBracket(c && c.bracket);
@@ -6373,7 +6396,12 @@
         else if (short) pair += 0.2; // the deck needed this land; a spell makes room
         else return; // like for like: a land for a land
         if (x.land && !x.basic && !why)
-          why = (y.reasons && y.reasons[0] ? y.reasons[0].charAt(0).toLowerCase() + y.reasons[0].slice(1) : "a weaker land here");
+          why =
+            y.reasons && y.reasons[0]
+              ? /^(Game Changer|Land denial|Extra turn)/.test(y.reasons[0])
+                ? y.reasons[0] // cycle 92: a bracket reason keeps its capitals, as on spell swaps
+                : y.reasons[0].charAt(0).toLowerCase() + y.reasons[0].slice(1)
+              : "a weaker land here";
       } else {
         if (x.land) {
           if (spare >= 2 && me.roles.ramp) {

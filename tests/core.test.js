@@ -1794,6 +1794,13 @@ test("cycle 10: cut ideas", () => {
   const cradleC = zCands.find((i) => i.name === "Gaea's Cradle");
   assert.ok(cradleC && cradleC.reasons.includes("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"), cradleC && cradleC.reasons.join("; "));
   assert.ok(!CS.CUT_NOTE_RE.test("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"), "a reason, not a note");
+  // a land swap keeps the bracket reason's capitals (it lowercased the first letter: "game Changer")
+  const zBase = zimoneSlims.find((c) => /Land/.test(c.typeLine) && !CS.isBasicLand(c.name) && c.name !== "Gaea's Cradle");
+  const zLand = Object.assign({}, zBase, { id: "new-land", name: "New Land", front: "New Land" });
+  const zOpts = { slims: zimoneSlims };
+  const zSlimCands = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, zOpts);
+  const cradleSwap = CS.swapSuggestions(zLand, zSlimCands, zimoneProfile, zimoneParsed.cards, {}, zOpts).find((x) => x.name === "Gaea's Cradle");
+  assert.ok(cradleSwap && cradleSwap.why === "Game Changer \u00b7 fast mana \u00b7 bracket 3 without it", cradleSwap && cradleSwap.why);
   assert.ok(CS.CUT_NOTE_RE.test("Game Changer \u00b7 deck has 3") && CS.CUT_NOTE_RE.test("Land denial \u00b7 1 of 2 cuts to bracket 4"));
   // cycle 15 (strong cards aren't held back): a Game Changer count is a note, not a reason to cut on its own
   const crop = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
@@ -7185,6 +7192,19 @@ test("cycle 92: two-card combos", () => {
   assert.ok(CS.isTwoCardCombo({ cards: ["A", "B"], needs: [] }));
   assert.ok(CS.isTwoCardCombo({ cards: ["A", "B"] }));
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], needs: ["Persist Creature"] }), "needs a third kind of card");
+  // Edge page check: a third card asked for only in Spellbook's prerequisites (the note) counts too
+  assert.ok(!CS.isTwoCardCombo({ cards: ["Gravecrawler", "Phyrexian Altar"], needs: [], note: "You control an additional Zombie." }));
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "Priest of Titania does not have summoning sickness. There are at least five Elves on the battlefield." }));
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "You control four or more Squirrels." }));
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "At least 10 total Gates with different names in your library and/or on the battlefield." }));
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "You have a way to cast an additional instant or sorcery, or an opponent is casting one." }));
+  // a game state, mana, lands, an opponent's board, a single permanent of a kind or an optional extra don't
+  ["You have a way to gain life.", "Devoted Druid does not have summoning sickness.", "Nonland permanents you control can tap to produce at least {3}.",
+    "You control at least one additional land without summoning sickness.", "Opponents control at least seven artifacts and/or enchantments; additional permanents beyond this minimum can reduce the mana needed.",
+    "You control at least one creature.", "Optionally, you control an additional creature with power 2 or greater.", "Curiosity attached to Niv-Mizzet. You have a way to draw a card.",
+    "All modes but \"Abandon Ship\" and one other have been chosen for Kobayashi Maru Scenario.", "Walking Ballista has at least two +1/+1 counters on it."].forEach((note) =>
+    assert.ok(CS.isTwoCardCombo({ cards: ["A", "B"], note }), note));
+  assert.equal(CS.comboBracketOf({ cards: ["Gravecrawler", "Phyrexian Altar"], bracket: "E", note: "You control an additional Zombie." }).n, 1, "Spellbook's tag decides");
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B", "C"], needs: [] }));
   assert.ok(!CS.isTwoCardCombo(null) && !CS.isTwoCardCombo({ cards: [] }));
   assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B"], bracket: "E" }), { n: 4, label: "Two-card" });
