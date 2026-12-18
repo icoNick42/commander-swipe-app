@@ -7196,11 +7196,13 @@ test("cycle 92: two-card combos", () => {
   assert.ok(!CS.isTwoCardCombo({ cards: ["Gravecrawler", "Phyrexian Altar"], needs: [], note: "You control an additional Zombie." }));
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "Priest of Titania does not have summoning sickness. There are at least five Elves on the battlefield." }));
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "You control four or more Squirrels." }));
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "An opponent cannot block creatures you control. You control at least five Deserts." }), "Deserts are cards it adds");
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "You have an additional instant or sorcery card in hand." }), "a kind of card in hand");
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "At least 10 total Gates with different names in your library and/or on the battlefield." }));
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], note: "You have a way to cast an additional instant or sorcery, or an opponent is casting one." }));
   // a game state, mana, lands, an opponent's board, a single permanent of a kind or an optional extra don't
   ["You have a way to gain life.", "Devoted Druid does not have summoning sickness.", "Nonland permanents you control can tap to produce at least {3}.",
-    "You control at least one additional land without summoning sickness.", "Opponents control at least seven artifacts and/or enchantments; additional permanents beyond this minimum can reduce the mana needed.",
+    "You control at least one additional land without summoning sickness.", "At least seven Swamps under your control.", "another card in hand.", "Opponents control at least seven artifacts and/or enchantments; additional permanents beyond this minimum can reduce the mana needed.",
     "You control at least one creature.", "Optionally, you control an additional creature with power 2 or greater.", "Curiosity attached to Niv-Mizzet. You have a way to draw a card.",
     "All modes but \"Abandon Ship\" and one other have been chosen for Kobayashi Maru Scenario.", "Walking Ballista has at least two +1/+1 counters on it."].forEach((note) =>
     assert.ok(CS.isTwoCardCombo({ cards: ["A", "B"], note }), note));

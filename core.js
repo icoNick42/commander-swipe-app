@@ -920,10 +920,11 @@
    * Spellbook writes some of a combo's pieces only in its notable prerequisites (`note`), which its own bracket
    * estimate counts as a possible extra card. A sentence there that asks for another creature, card or permanent
    * ("an additional Zombie", "another creature") or for three or more of a kind ("at least five Elves") adds a card.
-   * Sentences about lands or mana, about what an opponent has, optional ones, and ones that ask for a single
-   * permanent of a kind (one of the two cards may be it) or a game state (summoning sickness, life) don't.
+   * Sentences about lands (basic land types too: a deck's mana base, where a Gate or a Desert is a card it adds) or
+   * mana, about what an opponent has, optional ones, ones that ask for any card in hand, and ones that ask for a
+   * single permanent of a kind (one of the two cards may be it) or a game state (summoning sickness, life) don't.
    */
-  CS.NOTE_SKIP_RE = /^\s*optionally\b|for an additional result|beyond this minimum|^\s*(?:an? )?opponents?\b|\bthe other\b|\blands?\b|\bforests?\b|\bproduce\b|\btap for\b|mana-producing/i;
+  CS.NOTE_SKIP_RE = /^\s*optionally\b|for an additional result|beyond this minimum|^\s*(?:an? )?opponents?\b|\bthe other\b|\blands?\b|\b(?:plains|islands?|swamps?|mountains?|forests?)\b|\b(?:another|additional) cards? in (?:your )?hand\b|\bproduce\b|\btap for\b|mana-producing/i;
   CS.NOTE_MORE_RE = /\b(?:additional|another|other)\b(?!\s+(?:have|has)\b)/i;
   CS.NOTE_COUNT_RE =
     /(?:\b(?:control|are|have)\s+(?:at least\s+|up to\s+)?|^\s*[Aa]t least\s+)(?:three|four|five|six|seven|eight|nine|ten|[3-9]|[1-9]\d)\s+(?:or more\s+)?(?:[\w-]+\s+){0,2}?(?:creatures|artifacts|enchantments|planeswalkers|permanents|tokens|[A-Z][a-z]+s)\b/;
