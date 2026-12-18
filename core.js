@@ -1165,11 +1165,14 @@
    */
 
   /** Rules text of every face, lowercase, with the card's own name as "~". */
+  // cycle 90: words before a legend's name that are titles, not its name (Captain James T. Kirk, Dr. Beverly Crusher)
+  var NAME_TITLE = /^(captain|dr\.|doctor|ensign|commander|general|professor|lieutenant|lt\.|admiral|mister|mr\.|sir|lady|lord|king|queen|prince|princess|agent|chancellor|president|grand|high|saint|st\.|the|madame|uncle|aunt|mother|father|sister|brother|baron|count|duke|emperor|empress|chief|elder|old|young|great|archmage|master|mistress|warlord|overlord)$/;
   CS.synText = function (slim) {
     var t = String((slim && (slim.text != null ? slim.text : slim.oracle)) || "")
       .toLowerCase()
       .replace(/\u2212/g, "-");
-    var names = [];
+    var names = [], words = []; // cycle 90: words are swapped as whole words only
+    var faceTypes = String((slim && (slim.typeLine || slim.types)) || "").toLowerCase().split("//"), faceIx = 0;
     String((slim && slim.name) || "")
       .split(FACE_SPLIT)
       .forEach(function (n) {
@@ -1178,6 +1181,22 @@
         names.push(n);
         var short = n.split(",")[0].trim();
         if (short.length > 3 && short !== n) names.push(short);
+        // cycle 90: on a legendary face, a short name of 2-3 letters (Pia, Nev, Jet, Koh); and on a legendary creature or
+        // planeswalker without a comma, its first word (Shang-Chi), or after a title the title and last word and the last
+        // word (Captain Kirk, Dr. Crusher); not a word that is one of its own types, nor a name about another ("'s")
+        var ft = faceTypes[faceIx++] || "";
+        if (/\blegendary\b/.test(ft) && short.length > 1 && short.length <= 3 && short !== n) words.push(short);
+        var ws = n.split(/\s+/);
+        if (/\blegendary\b/.test(ft) && /\b(creature|planeswalker)\b/.test(ft) && short === n && ws.length > 1 && !/'s\b/.test(n)) {
+          var subs = " " + ft.replace(/[^a-z ]+/g, " ") + " ";
+          var own = function (w) {
+            return subs.indexOf(" " + w + " ") !== -1 || subs.indexOf(" " + w.replace(/s$/, "") + " ") !== -1;
+          };
+          var last = ws[ws.length - 1];
+          if (NAME_TITLE.test(ws[0])) {
+            if (ws.length > 2 && last.length > 2 && !own(last)) words.push(ws[0] + " " + last, last);
+          } else if (ws[0].length > 2 && !own(ws[0])) words.push(ws[0]);
+        }
         // cycle 25 (Karlov, Bruvac): a legendary card's text uses its first name when the name has no comma
         var lead = /^([a-z'-]+) (of|the) /.exec(n);
         if (lead && lead[1].length > 3 && lead[1] !== "the" && /\blegendary\b/i.test(String((slim && (slim.typeLine || slim.types)) || "")))
@@ -1188,6 +1207,11 @@
     });
     names.forEach(function (n) {
       t = t.split(n).join("~");
+    });
+    words.sort(function (a, b) {
+      return b.length - a.length;
+    }).forEach(function (n) {
+      t = t.replace(new RegExp("(^|[^a-z0-9~])" + n.replace(/[^a-z0-9 ]/g, "\\$&") + "(?![a-z0-9])", "g"), "$1~");
     });
     // cycle 44 (tester run: Lord Windgrace read as tokens and sacrifice from its -11): a planeswalker's ultimate (a
     // minus more than its starting loyalty + 3) rarely happens, so it isn't what the card does
@@ -1269,7 +1293,7 @@
     // cycle 25: milling yourself fills your graveyard; "each opponent mills" doesn't (that's oppmill)
     ["graveyard", /\b(you|~|target player|each player|that player|its owner|their owner|controller)( may)? mills?\b|(^|[.:,;\n]\s*|\b(then|and|may|or) )mill (a|an|one|two|three|four|five|six|seven|eight|nine|ten|x|that many|half|cards|\d+)\b|\bwhenever you mill\b|\bsurveil\b|\bdiscard (a|two|three|x|your hand|that many)\b|\bdiscards? (their|your) hands?\b/],
     // blink
-    ["blink", /\bexile\b[^.]*\breturn (it|them|that card|those cards) to the battlefield\b/],
+    ["blink", /\bexile\b[^.]*\breturn (it|them|that card|those cards) to the battlefield\b(?! transformed)/], // cycle 90: not a Saga turning over
     ["blink", /\breturn (another )?target (creature|nonland permanent|permanent) you control to (its owner's|your) hand\b/],
     ["blink", /\bexile (another|up to one other|any number of other|up to (one|two|three) other|one or more other|target)( target)? [^.]*\. (at the beginning of the next end step, )?return (it|them|that card|those cards) to the battlefield\b/], // cycle 90: two-sentence flickers
     // cycle 18 (held-back decks: Phantasmal Image, Spark Double, Mockingbird): clones re-use enter triggers too
@@ -1414,7 +1438,8 @@
     ["counters", /\bpersist\b|\bput a -1\/-1 counter on ~:/],
     ["counters", /\b(more|\+1\/\+1) counters would be put on\b|\bwould put one or more counters\b|\bhas (a|an|one or more) (\+1\/\+1 )?counters? on (it\b|~)/], // review: not -1/-1 counters (Vizier of Remedies)
     // life gain payoffs
-    ["lifegain", /\bwhenever you gain life\b|\bif you gained life\b|\bgained life this turn\b|\bamount of life you gained\b|\bif you would gain life\b|\b(\d+|thirty|forty|fifty) or more life\b/],
+    // cycle 90: "if you gained or lost life this turn" (Starseer Mentor, Star Charter)
+    ["lifegain", /\bwhenever you gain life\b|\bif you gained life\b|\bif you gained or lost life\b|\bgained life this turn\b|\bamount of life you gained\b|\bif you would gain life\b|\b(\d+|thirty|forty|fifty) or more life\b/],
     // graveyard payoffs
     ["graveyard", /\bleaves? your graveyard\b|\bcards? (are|is) milled\b|\bcards? (are )?in (your|all|each player's) graveyards?\b/],
     ["graveyard", /\bfrom your graveyard\b|\bfrom a graveyard\b|\b(escape|flashback|unearth|aftermath|embalm|eternalize|disturb|delve|jump-start|retrace)\b/],
@@ -1809,7 +1834,7 @@
     return g[0] === "top";
   })[0][1]; // cycle 74: read again without a one-time scry 1
   var BARE_WANTS = [
-    ["facedown", /\bface-down (creatures?|permanents?|spells?)\b|\bturn(s|ed)? [^.]*\bface up\b|\bwhenever you (manifest|cloak)\b|\bexile (this creature|~|target (creature|permanent)[^.,]*|another target [^.,]*), then return (it|that card|them|those cards) to the battlefield\b/],
+    ["facedown", /\bface-down (creatures?|permanents?|spells?)\b|\bturn(s|ed)? [^.]*\bface up\b|\bwhenever you (manifest|cloak)\b|\bexile (this creature|~|target (creature|permanent)[^.,]*|another target [^.,]*), then return (it|that card|them|those cards) to the battlefield\b(?! transformed)/], // cycle 90: not a card turning over
     ["top", /\b(look at|play with) the top card of your library (any time|revealed)\b|\b(play|cast) [^.,]*\bfrom the top of your library\b|\bmanifest (dread|the top card)\b|\breveal the top card of your library\b|\bmiracle\b|\breveal (that many|x) cards from the top of your library\b/],
     // cheat effects: free casting, putting a permanent card into play,
     // reanimation, and flipping a face-down card without paying for it
@@ -1821,7 +1846,7 @@
     ["landhand", /\bdiscard (a|x|two|one or more) land cards?\b|\bdiscarding a land card\b|\bput a land card from your hand onto the battlefield\b/],
     // cares about colors: color hosers and color protection (with a color changer, these hit or dodge anything)
     ["color", /\b(non)?(white|blue|black|red|green|multicolored|monocolored) (source|permanent|creature|spell)s?\b|\bprotection from (white|blue|black|red|green|the color of your choice|the chosen color|each color|all colors|its colors|their colors|each of (its|their) colors)\b|\bsource of the color of your choice\b|\bof the chosen color\b|\bshares a color\b/],
-    ["big", /(?<!(?:this spell|~) )\bwithout paying (its|their|the) mana costs?\b|\bput (a|an|target|that|up to one) [^.]*?\b(creature|permanent|artifact) cards? [^.]*\bonto the battlefield\b|\breturn target creature card from (your|a) graveyard to the battlefield\b|\byou may turn [^.]*\bface up\b|\bturn target [^.]*\bface up\b/],
+    ["big", /(?<!(?:this spell|~) )\bwithout paying (its|their|the) mana costs?\b|(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (?![^.]*\b(mana value|power) [0-5]\b(?! or (more|greater))|[^.]*\bless than or equal to [0-5]\b|[^.]*\bunder (their|that player's) control\b)[^.]*?\b(creature|permanent|artifact|planeswalker) cards? [^.]*\b(onto|to) the battlefield\b|\breturn (from your graveyard )?to the battlefield (?![^.]*\b(mana value|power) [0-5]\b(?! or (more|greater))|[^.]*\bless than or equal to [0-5]\b|[^.]*\bunder (their|that player's) control\b)[^.]*\bcreature cards?\b|\b(creature|permanent|planeswalker) cards?\b(?![^.]*\b(mana value|power) [0-5]\b(?! or (more|greater))|[^.]*\bless than or equal to [0-5]\b|[^.]*\bunder (their|that player's) control\b)[^.]*(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (it|them|that card|those cards|all cards|each of them|one of them|any number of them)\b[^.]*\b(onto|to) the battlefield\b|\b(creature|planeswalker) cards?\b[^]*\b(put|return) (those|the chosen) cards (onto|to) the battlefield\b|\b(put|return) enchanted creature card\b|\byou may turn [^.]*\bface up\b|\bturn target [^.]*\bface up\b/],
   ];
   var BIG_CMC = 7; // a permanent card this costly is worth cheating into play
 
@@ -2704,11 +2729,16 @@
     // cycle 42 (Aveline de Grandpre): one keyword the deck pays off. A creature with it, or a card that gives it
     // to your creatures, gives "kw<keyword>"; a card that pays off your creatures with it wants it
     var kwOwn = slim.keywords || [];
+    var kwText = bare.replace(/\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner) (creates?|puts?)\b[^.]*/g, "")
+      .replace(/\b(if|unless|whether|as long as|while)( [^,.;:]{1,30}?)? (has|have)\b|\b(that|which) (has|have)\b/g, "$1$4"); // cycle 90
     KW_MATTERS.forEach(function (k) {
       var lab = "kw" + k.replace(/ /g, "");
       if (new RegExp("\\bcreatures? you control with " + k + "\\b|\\b(other )?" + k + " creatures you control\\b").test(bare)) wants[lab] = true;
       var hasKw = /\bcreature\b/.test(mainTypes) && !isLand && kwOwn.indexOf(k) !== -1;
       var grants = new RegExp("\\b(creatures|[a-z]+s) you control (have|gain|get [^.]*and (have|gain)) [^.]*\\b" + k + "\\b|\\b(equipped|enchanted) creature (has|gains|gets [^.]*and (has|gains)) [^.]*\\b" + k + "\\b").test(bare);
+      // cycle 90: grants to one creature or to itself, tokens made with it (Hornet Nest) and keyword counters (Gift of the Viper);
+      // read without tokens or counters an opponent gets (Swan Song) and without conditions ("if that creature has flying")
+      if (!grants && !forOpponents({ text: bare }) && new RegExp("\\b(gains?|have|has)( [a-z]+,?){0,4} " + k + "\\b|\\bcreature tokens? with( [a-z]+,?){0,4} " + k + "\\b|\\b" + k + " counters?\\b").test(kwText)) grants = true;
       if (hasKw || grants) gives[lab] = true;
     });
     // cycle 19 (Rayami): commanders that borrow keywords (Rayami, Odric, Kathril, Majestic Myriarch,
@@ -2725,8 +2755,9 @@
     if (/\bif (a|another) (nontoken )?creature (an opponent controls )?would die\b/.test(bare)) wants.deaths = true;
     // cycle 19 (Graduation Day in Elsha): heroic. Spells and Auras that target your own creature give it;
     // "whenever you cast a spell that targets a creature" and heroic want it
-    if (!isLand && (/\b(instant|sorcery)\b/.test(mainTypes) || (/\baura\b/.test(types) && /\benchant creature\b/.test(text))) &&
-      /\btarget creature( you control)? (gets \+|gains?|has|can't be blocked|becomes)|\bput (a|an|one|two|three|x) \+1\/\+1 counters? on target creature\b|\buntap target creature\b|\benchanted creature (gets \+|has|gains?)/.test(bare))
+    // cycle 90: a spell whose back face is a land (Legion Leadership // Legion Stronghold) is still cast as a pump spell
+    if ((!isLand || /\b(instant|sorcery)\b/.test(faceTypes[0])) && (/\b(instant|sorcery)\b/.test(mainTypes) || (/\baura\b/.test(types) && /\benchant creature\b/.test(text))) &&
+      /\btarget creature( you control)? (gets \+|gains?|has|can't be blocked|becomes)|\bput (a|an|one|two|three|x) \+1\/\+1 counters? on target creature\b|\buntap target creature\b|\benchanted creature (gets \+|has|gains?)|\bdouble (target creature's power|the power( and toughness)? of target creature)\b|\btarget creatures( you control)? each (get \+|gain)/.test(bare)) // cycle 90: Bulk Up, Unleash Fury, Epic Fight
       gives.heroic = true;
     // cycle 48 (the Voltron sweep): "targets ~," never matched \b after the ~ (Zada, Hedron Grinder; heroic legends)
     if (/\bwhenever you cast (a|an) ([a-z]+ )*spells? that targets? (~|a creature|one or more creatures|only ~|a creature you control)(?![a-z])|(^|\n)heroic\b|\bwhenever ~ becomes the target of a spell( or ability)? you control\b/.test(bare))
@@ -3695,8 +3726,11 @@
   CS.selfGrows = function (cmd) {
     if (!cmd) return null;
     var bare = String(cmd.text || "").replace(/\([^)]*\)/g, "");
-    if (/\bput (a|an|one|two|three|four|x|that many|\d+) \+1\/\+1 counters? on (~|him|her)(?![a-z])/.test(bare) ||
-      /(^|[^a-z])~ enters with (x|\d+|that many) \+1\/\+1 counters\b/.test(bare)) return "grows itself with counters";
+    // cycle 90 (plan review: Nev, Gorma): a commander that counters itself but pays off the whole team (TEAM_GROW, or
+    // "creatures you control ... get / enter with / have") puts its counters to work for the team; read on
+    if ((/\bput (a|an|one|two|three|four|x|that many|\d+) \+1\/\+1 counters? on (~|him|her)(?![a-z])/.test(bare) ||
+      /(^|[^a-z])~ enters with (x|\d+|that many) \+1\/\+1 counters\b/.test(bare)) &&
+      !(TEAM_GROW.test(bare) || /\b(other )?(nontoken )?creatures you control( with [^.]*?)? (get \+|enter with|have (?!total\b))/.test(bare))) return "grows itself with counters";
     if (/(^|[^a-z])~ gets \+(\d+|x)\/\+(\d+|x) for each\b|(^|[^a-z])~ gets \+\d+\/\+0 for each\b|(^|[^a-z])~'s power (and toughness )?(is|are each) equal to\b/.test(bare)) return "grows with the game";
     if (/\bdouble ~'s power\b|\bdouble all (combat )?damage ~ would deal\b/.test(bare)) return "doubles its own damage";
     // cycle 43: a Background's text, read with the creature it's paired with
@@ -3719,7 +3753,11 @@
   }
   function isThreatGear(c) {
     var gt = String(c.text || "").replace(/\([^)]*\)/g, "");
-    return !!c.gives.gear && !forOpponents(c) && /\b(gets|get) \+\d+\/\+\d+|\+1\/\+1 counters?\b|\bdouble strike\b|\badditional combat\b|\bcan't be blocked\b|\bhas flying\b|\btrample\b|\bdeals combat damage to a player\b/.test(gt) &&
+    // cycle 90: gear that grows its wearer by X or sets its base size (Bonehoard, Pact Weapon, Idolized, Belt of Giant
+    // Strength) is threat gear too; read on the Equipment or Aura itself, not on a creature that only helps gear
+    var worn = /\b(equipped|enchanted) creature\b|(^|\n)(equip|enchant|reconfigure)\b/.test(gt);
+    return !!c.gives.gear && !forOpponents(c) && (/\b(gets|get) \+\d+\/\+\d+|\+1\/\+1 counters?\b|\bdouble strike\b|\badditional combat\b|\bcan't be blocked\b|\bhas flying\b|\btrample\b|\bdeals combat damage to a player\b/.test(gt) ||
+      worn && /\bgets? \+(\d+|x)\/\+(\d+|x)\b|\bhas base power and toughness\b/.test(gt)) &&
       !/\bwhenever equipped creature dies\b|\bmyriad\b/.test(gt);
   }
   function suitCounts(cards) {

@@ -6921,3 +6921,76 @@ test("cycle 90 combat: offspring and reminder-named creature tokens make bodies"
   assert.ok(c90t("Test Ginger", "Legendary Creature", "At the beginning of each upkeep, if you're the monarch, create a Gingerbrute token. (It's a 1/1 colorless Food Golem artifact creature with haste.)").gives.bodies, "a named token whose creature part is in its reminder");
   assert.ok(!c90t("Test Baker", "Creature", "When this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")").gives.bodies, "a Food token isn't a body");
 });
+
+// ---- cycle 90 threats: threat gear, pump spells, cheat wording, a legend's own name, a self-grower that pays off the
+// team, a card turning over, life gain and keyword grants
+const c90th = (name, type, text, extra) =>
+  CS.slimCard(Object.assign({ id: "c90th-" + name, name: name, type_line: type, oracle_text: text, cmc: 3, mana_cost: "", color_identity: [], legalities: { commander: "legal" } }, extra || {}));
+const c90thT = (name, type, text, extra) => CS.cardTraits(c90th(name, type, text, extra));
+const c90thVolt = { route: { steer: { added: ["voltron"], dropped: [], picked: [] } } };
+const c90thSuits = (s) => {
+  const m = CS.planMatch(CS.cardTraits(s), s, c90thVolt);
+  return !!(m && m.match === 1 && m.kind === "voltron");
+};
+
+test("cycle 90 threats: gear that grows its wearer by X is threat gear; a creature that only helps gear isn't", () => {
+  assert.ok(c90thSuits(c90th("C90 Hoard", "Artifact - Equipment", "Equipped creature gets +X/+X, where X is the number of creature cards in all graveyards.\nEquip {2}")));
+  assert.ok(c90thSuits(c90th("C90 Pact", "Artifact - Equipment", "Whenever equipped creature attacks, draw a card and reveal it. The creature gets +X/+X until end of turn and you lose X life, where X is that card's mana value.\nEquip {3}")));
+  assert.ok(!c90thSuits(c90th("C90 Trainer", "Creature - Fox Samurai", "Aura and Equipment spells you cast cost {X} less to cast, where X is this creature's power.\nWhenever this creature attacks, other modified creatures you control get +X/+X until end of turn, where X is this creature's power.", { power: 2, toughness: 2 })));
+});
+
+test("cycle 90 threats: pump spells that double a target's power or pump several targets; a spell // land is cast as a spell", () => {
+  assert.ok(c90thT("C90 Bulk", "Instant", "Double target creature's power until end of turn.").gives.heroic);
+  assert.ok(c90thT("C90 Fight", "Instant", "Up to two target creatures you control each get +2/+2 and gain trample until end of turn.").gives.heroic);
+  assert.ok(!c90thT("C90 Overrun", "Sorcery", "Double the power of each creature you control until end of turn.").gives.heroic, "a team pump");
+  const mdfc = (name, front) => CS.cardTraits(CS.slimCard({ id: "c90th-" + name, name: name + " // " + name + " Ruins", type_line: front + " // Land", cmc: 2, mana_cost: "", color_identity: [], legalities: { commander: "legal" },
+    card_faces: [{ name: name, type_line: front, oracle_text: "Target creature gets +2/+2 and gains trample until end of turn." }, { name: name + " Ruins", type_line: "Land", oracle_text: "{T}: Add {G}." }] }));
+  assert.ok(mdfc("C90 Battle", "Instant").gives.heroic);
+  assert.ok(!mdfc("C90 Beast", "Creature - Beast").gives.heroic, "a creature // land isn't a pump spell");
+});
+
+test("cycle 90 threats: cheat and reanimation wording wants big; not a capped size or an owner's put", () => {
+  assert.ok(c90thT("C90 Gate", "Sorcery", "Put any number of creature cards from your hand onto the battlefield.").wants.big);
+  assert.ok(c90thT("C90 Call", "Sorcery", "Search your library for a creature card, reveal it, then put it onto the battlefield. Then shuffle.").wants.big);
+  assert.ok(c90thT("C90 Animate", "Enchantment - Aura", "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, return enchanted creature card to the battlefield under your control and attach this Aura to it.").wants.big);
+  assert.ok(!c90thT("C90 Recall", "Sorcery", "Return target creature card with mana value 3 or less from your graveyard to the battlefield.").wants.big, "a capped size");
+  assert.ok(!c90thT("C90 Warp", "Instant", "The owner of target permanent shuffles it into their library, then reveals the top card of their library. If it's a permanent card, they put it onto the battlefield.").wants.big, "the owner puts it");
+});
+
+test("cycle 90 threats: a legend's short name, first word or title and last word is the card itself", () => {
+  const syn = (name, type, text) => CS.synText(c90th(name, type, text));
+  assert.match(syn("Zed, the Test Dean", "Legendary Creature - Human Wizard", "Whenever another creature you control dies, put a +1/+1 counter on Zed."), /counter on ~/);
+  assert.match(syn("Quorvo Brightblade", "Legendary Creature - Human Warrior", "Whenever Quorvo attacks, it gets +1/+0."), /whenever ~ attacks/);
+  assert.match(syn("Captain Dax Rook", "Legendary Creature - Human Soldier", "When Captain Rook enters, draw a card. Whenever Rook attacks, scry 1."), /when ~ enters[^]*whenever ~ attacks/);
+  assert.match(syn("Zed, the Test Dean", "Legendary Creature - Human Wizard", "Zed pays the zedonk tax."), /zedonk/, "whole words only");
+  assert.match(syn("Wizard Supreme", "Legendary Creature - Human Wizard", "Whenever you cast a Wizard spell, draw a card."), /a wizard spell/, "a word that is its own type");
+  assert.match(syn("Quorvo Brightblade", "Creature - Human Warrior", "Whenever Quorvo attacks, it gets +1/+0."), /whenever quorvo attacks/, "not legendary");
+});
+
+test("cycle 90 threats: a commander that counters itself but pays off the whole team isn't a lone grower", () => {
+  const t = (text) => CS.cardTraits(c90th("Zedrin, the Test Dean", "Legendary Creature - Human Wizard", text, { power: 2, toughness: 2 }));
+  assert.ok(!CS.selfGrows(t("Whenever another creature you control dies, put a +1/+1 counter on Zedrin. Creatures you control with +1/+1 counters on them have trample.")));
+  assert.ok(!CS.selfGrows(t("At the beginning of combat on your turn, put a +1/+1 counter on Zedrin. Other creatures you control enter with an additional +1/+1 counter on them.")));
+  assert.equal(CS.selfGrows(t("Whenever you gain life, put a +1/+1 counter on Zedrin.")), "grows itself with counters", "a life gain grower keeps the cycle 25 rule");
+  assert.equal(CS.selfGrows(t("At the beginning of combat on your turn, put a +1/+1 counter on Zedrin. Then if creatures you control have total power 8 or greater, draw a card.")), "grows itself with counters", "total power isn't a team payoff");
+});
+
+test("cycle 90 threats: a card turning over ('return it to the battlefield transformed') isn't a blink", () => {
+  assert.ok(c90thT("C90 Flicker", "Instant", "Exile target creature you control, then return it to the battlefield under its owner's control.").gives.blink);
+  assert.ok(!c90thT("C90 Saga", "Enchantment - Saga", "III - Exile this Saga, then return it to the battlefield transformed under your control.").gives.blink, "turning over");
+  assert.ok(!c90thT("C90 Praetor", "Legendary Creature - Phyrexian Praetor", "At the beginning of your upkeep, exile this creature, then return it to the battlefield transformed under its owner's control.").wants.facedown);
+});
+
+test("cycle 90 threats: 'if you gained or lost life this turn' pays off life gain", () => {
+  assert.ok(c90thT("C90 Mentor", "Creature - Vampire Warlock", "At the beginning of your end step, if you gained or lost life this turn, target opponent loses 3 life.", { power: 3, toughness: 5 }).wants.lifegain);
+  assert.ok(!c90thT("C90 Lost", "Creature - Vampire Warlock", "At the beginning of your end step, if you lost life this turn, draw a card.", { power: 3, toughness: 5 }).wants.lifegain);
+});
+
+test("cycle 90 threats: keyword grants to one creature, tokens made with it and keyword counters; not an opponent's tokens or a condition", () => {
+  assert.ok(c90thT("C90 Touch", "Instant", "Target creature gains deathtouch until end of turn. Draw a card.").gives.kwdeathtouch);
+  const nest = c90thT("C90 Nest", "Creature - Insect", "Defender\nWhenever this creature is dealt damage, create that many 1/1 green Insect creature tokens with flying and deathtouch.", { power: 0, toughness: 2 });
+  assert.ok(nest.gives.kwflying && nest.gives.kwdeathtouch);
+  assert.ok(c90thT("C90 Viper", "Instant", "Put a deathtouch counter on target creature. Draw a card.").gives.kwdeathtouch);
+  assert.ok(!c90thT("C90 Song", "Instant", "Counter target noncreature spell. Its controller creates a 2/2 blue Bird creature token with flying.").gives.kwflying, "an opponent's token");
+  assert.ok(!c90thT("C90 Snipe", "Instant", "C90 Snipe deals 2 damage to target creature. If that creature has flying, it deals 4 damage instead.").gives.kwflying, "a condition");
+});
