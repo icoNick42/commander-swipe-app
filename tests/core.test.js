@@ -6862,3 +6862,62 @@ test("cycle 90 wrongreads: a Tagger damage doubler for noncombat or spell damage
     CS.setCardTags(null);
   }
 });
+
+// ---------------------------------------------------------------- cycle 90 combat: plan wording (drain, aggro, goad, aristocrats, go-wide)
+const c90t = (name, types, text) => CS.cardTraits({ id: "c90-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: name, types: types, typeLine: types, text: text });
+
+test("cycle 90 combat: drain reads more loss subjects, two times X, any other target, and who lost life this turn", () => {
+  assert.ok(c90t("Test Blade", "Creature", "Whenever this creature attacks, defending player loses 1 life and you gain 1 life.").gives.drain, "defending player loses");
+  assert.ok(c90t("Test Debt", "Sorcery", "Each opponent loses two times X life. You gain life equal to the life lost this way.").gives.drain, "two times X");
+  assert.ok(c90t("Test Luck", "Enchantment", "At the beginning of your end step, two target players each reveal the top card of their library. They each lose life equal to the mana value of the card revealed by the other player.").gives.drain, "they each lose life equal to");
+  assert.ok(!c90t("Test Tempest", "Sorcery", "Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.").gives.drain, "every player's own loss isn't a drain");
+  assert.ok(c90t("Test Crackle", "Sorcery", "Test Crackle deals five times X damage to each of up to X targets.").gives.burn, "each of up to X targets");
+  assert.ok(c90t("Test Nemesis", "Creature", "Haste\nWhenever this creature is dealt damage, it deals that much damage to any other target.").gives.burn, "any other target");
+  assert.ok(!c90t("Test Shock", "Instant", "Test Shock deals 2 damage to target creature.").gives.burn, "damage to a creature isn't burn");
+  assert.ok(c90t("Test Oligarch", "Creature", "At the beginning of your end step, investigate for each opponent who lost life this turn.").wants.drain, "each opponent who lost life this turn");
+  assert.ok(c90t("Test Eternal", "Creature", "At the beginning of each of your postcombat main phases, add {R} for each 1 life your opponents have lost this turn.").wants.drain, "life your opponents have lost this turn");
+  assert.ok(!c90t("Test Ledger", "Enchantment", "At the beginning of your end step, draw a card for each 1 life you lost this turn.").wants.drain, "your own lost life is not a drain payoff");
+});
+
+test("cycle 90 combat: attack payoffs: enters or attacks, when you next attack, and sneak", () => {
+  assert.ok(c90t("Test Discovery", "Enchantment", "As this enchantment enters, choose a creature type.\nWhenever a creature you control of the chosen type enters or attacks, draw a card.").wants.attacks, "a creature of the chosen type enters or attacks");
+  assert.ok(c90t("Test Tome", "Artifact", "Whenever your commander enters or attacks, put a page counter on this artifact.").wants.attacks, "your commander enters or attacks");
+  assert.ok(!c90t("Test Ranks", "Sorcery", "For each opponent, you create a 2/1 black Villain creature token with menace.\nWhenever your commander enters or attacks, you may pay {1}{B}. If you do, return this card from your graveyard to your hand.").wants.attacks, "a trigger that only returns the card isn't an attack payoff");
+  assert.ok(c90t("Test Landing", "Enchantment", "When you attack with three or more creatures, transform this enchantment.").wants.attacks, "when you attack with");
+  assert.ok(!c90t("Test Truce", "Enchantment - Aura", "Enchant opponent\nWhen you attack enchanted opponent or a planeswalker they control, sacrifice this enchantment.").wants.attacks, "a drawback isn't a payoff");
+  assert.ok(c90t("Test Ninja", "Creature", "Sneak {1}{R}{R} (You may cast this spell for {1}{R}{R} if you also return an unblocked attacker you control to hand during the declare blockers step.)\nAttacking creatures you control have double strike.").wants.evasion, "sneak");
+  assert.ok(!c90t("Test Rogue", "Creature", "Sneak Attack - Whenever this creature attacks, roll a d20.").wants.evasion, "the Sneak Attack ability word isn't sneak");
+});
+
+test("cycle 90 combat: forced attacks for more subjects and for one turn, and attacks on your opponents", () => {
+  assert.ok(c90t("Test Bident", "Legendary Enchantment Artifact", "Whenever a creature you control deals combat damage to a player, you may draw a card.\n{1}{U}, {T}: Creatures your opponents control attack this turn if able.").gives.forced, "creatures your opponents control attack this turn");
+  assert.ok(c90t("Test Rowan", "Legendary Planeswalker - Rowan", "+2: During target player's next turn, each creature that player controls attacks if able.").gives.forced, "each creature that player controls attacks");
+  const curse = c90t("Test Hunt", "Enchantment - Aura Curse", "Enchant player\nCreatures enchanted player controls attack each combat if able.");
+  assert.ok(curse.gives.forced && !curse.gives.deter, "enchanted player's creatures: goad, not pillow fort");
+  assert.ok(c90t("Test Turlough", "Legendary Creature", "When this creature enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.").gives.forced, "it's goaded");
+  const gahiji = c90t("Test Gahiji", "Legendary Creature", "Whenever a creature attacks one of your opponents or a planeswalker an opponent controls, that creature gets +2/+0 until end of turn.");
+  assert.ok(gahiji.wants.forced && CS.commanderPlans({ commander: gahiji }).includes("goad"), "a creature attacking one of your opponents");
+  assert.ok(!c90t("Test Brute", "Creature", "This creature attacks each combat if able.").gives.forced, "your own creature's drawback isn't goad");
+  assert.ok(!c90t("Test Charge", "Instant", "Creatures you control get +1/+0 until end of turn and attack this turn if able.").gives.forced, "your own creatures attacking isn't goad");
+});
+
+test("cycle 90 combat: death payoffs: a creature leaving the battlefield or put into a graveyard, never the card itself", () => {
+  const siege = c90t("Test Siege", "Enchantment", "Whenever a creature you control leaves the battlefield, this enchantment deals 1 damage to any target.");
+  assert.ok(siege.wants.deaths && CS.commanderPlans({ commander: siege }).includes("aristocrats"), "a creature you control leaves the battlefield");
+  assert.ok(c90t("Test Kingpin", "Legendary Creature", "Menace\nWhenever you sacrifice Test Kingpin or another creature, create two Treasure tokens.").wants.deaths, "sacrifice ~ or another creature");
+  assert.ok(!c90t("Test Nightblade", "Creature", "Whenever a token you control leaves the battlefield, each opponent loses 1 life and you gain 1 life.").wants.deaths, "any token leaving (Treasure, Food) isn't a death");
+  assert.ok(!c90t("Test Wanderer", "Creature", "Whenever another creature you control leaves the battlefield without dying, draw a card.").wants.deaths, "leaving without dying");
+  assert.ok(c90t("Test Bridge", "Enchantment", "Whenever a nontoken creature is put into your graveyard from the battlefield, if this enchantment is in your graveyard, create a 2/2 black Zombie creature token.").wants.deaths, "a creature put into your graveyard");
+  assert.ok(c90t("Test Witch", "Creature - Goblin Shaman", "Whenever a Goblin you control is put into a graveyard from the battlefield, you may put a +1/+1 counter on this creature.").wants.deaths, "a creature type put into a graveyard");
+  assert.ok(!c90t("Test Rancor", "Enchantment - Aura", "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.").wants.deaths, "the card itself");
+  assert.ok(!c90t("Test Spirit", "Enchantment Creature - Spirit", "Flying\nAfterlife 1 (When this permanent is put into a graveyard from the battlefield, create a 1/1 white and black Spirit creature token with flying.)").wants.deaths, "an afterlife reminder");
+  assert.ok(!c90t("Test Disciple", "Artifact Creature", "Whenever an artifact is put into a graveyard from the battlefield, you may have target opponent lose 1 life.").wants.deaths, "an artifact put there isn't a creature death");
+  assert.ok(!c90t("Test Titan", "Creature", "Whenever a land you control is put into a graveyard from the battlefield, create a 5/3 green Elemental creature token.").wants.deaths, "a land put there");
+});
+
+test("cycle 90 combat: offspring and reminder-named creature tokens make bodies", () => {
+  const mage = c90t("Test Mage", "Creature - Otter Wizard", "Offspring {2} (You may pay an additional {2} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nWhenever you cast a noncreature spell, this creature deals 1 damage to each opponent.");
+  assert.ok(mage.gives.bodies && mage.gives.fodder && CS.commanderPlans({ commander: mage }).includes("go-wide"), "offspring");
+  assert.ok(c90t("Test Ginger", "Legendary Creature", "At the beginning of each upkeep, if you're the monarch, create a Gingerbrute token. (It's a 1/1 colorless Food Golem artifact creature with haste.)").gives.bodies, "a named token whose creature part is in its reminder");
+  assert.ok(!c90t("Test Baker", "Creature", "When this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")").gives.bodies, "a Food token isn't a body");
+});

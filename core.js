@@ -1221,10 +1221,14 @@
     ["bodies", /\bcreates?\b[^.]*\bcreature tokens?\b/],
     ["bodies", /\b(myriad|mobilize|squad|populate|amass|incubate|afterlife|fabricate|embalm|eternalize|encore)\b/],
     ["bodies", /\bcreate\b[^.]*\btokens? that'?s? (are |is )?(a )?cop(y|ies)\b/],
+    // cycle 90 (plan review: Coruscation Mage, Zinnia, Ginger): offspring, and a named token whose creature part is only
+    // in its reminder text ("create a Gingerbrute token. (It's a 1/1 ... artifact creature ...)")
+    ["bodies", /\boffspring\b|\bcreates? [^.]*\btokens?\.? \((it's|they're) [^)"]*\b\d+\/\d+ [^)"]*\bcreatures?\b/],
     // fodder: bodies, plus creatures that are worth sacrificing
     ["fodder", /\bcreates?\b[^.]*\bcreature tokens?\b/],
     ["fodder", /\b(myriad|mobilize|squad|populate|amass|afterlife|fabricate|persist|undying|escape)\b/],
     ["fodder", /\bwhen ~ dies\b/],
+    ["fodder", /\boffspring\b|\bcreates? [^.]*\btokens?\.? \((it's|they're) [^)"]*\b\d+\/\d+ [^)"]*\bcreatures?\b/], // cycle 90: as bodies
     // deaths: sacrifice outlets and wipes
     ["deaths", /\bsacrifice (a|an|another|one or more|x|two|three)( other)? ((nontoken|white|blue|black|red|green|artifact|legendary) )?(creatures?|artifact or creature|creature or artifact|permanents?|nonland permanents?)\b/],
     ["deaths", /\b(destroy|exile) all (other )?(creatures|nonland permanents)\b/],
@@ -1284,6 +1288,10 @@
     ["landfall", /\breturn (a|an|all|up to (one|two|three)|target|each) [^.]*\bland cards? [^.]*from (your|a) graveyard (to|onto) the battlefield\b|\bland cards? (is|are) put into your graveyard from your library, put (it|them) onto the battlefield\b/],
     // cycle 90: earthbend (a land you control becomes a creature and returns when it dies) and creating land tokens
     ["landfall", /\bearthbend\b|\bcreates? [^.]*\bland (creature )?tokens?\b/],
+    // cycle 90 (plan review: Agate-Blade Assassin, Debt to the Deathless, Parker Luck): more loss subjects ("defending
+    // player", "each other player", "they each"), "two times x", and "they each lose life equal to"; "each player loses
+    // life equal to" stays out (Deadly Tempest, Goblin Game: every player's loss, often your own)
+    ["drain", /\b(defending player|each other player|the chosen player|those players|each of those players|they each|each of your opponents|that opponent) loses? (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player|each player|they|defending player|each other player|they each|each of your opponents|that opponent) loses? two times x life\b|\b(defending player|each other player|the chosen player|they|they each|that opponent) loses? life equal to\b/],
     ["drain", /\b(each opponent|target opponent|target player|that player|each player|they) loses? (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player|they) lose (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player) loses life equal to\b/], // cycle 45: "loses life equal to"
     // cycle 46 (wording sweep, tester run 28 Valgavoth: Manabarbs, Sulfuric Vortex, Zo-Zu): damage to a player makes them lose life
     ["drain", /\bdeals? ([^.]{0,40}? )?damage to (each opponent|each player|target player|target opponent|that player|its controller|that creature's controller|that permanent's controller|that land's controller|that spell's controller|defending player|each other player|enchanted player|each of your opponents)\b|\b(its controller|that creature's controller|that permanent's controller|enchanted player) loses (\d+|x|that much) life\b/],
@@ -1314,6 +1322,9 @@
     // cycle 46 (wave 5 Isshin: Hissing Miasma, Caltrops, Blood Reckoning cut): triggers when you're attacked; Isshin doubles them
     ["attacked", /\bwhenever (a|an|one or more) creatures? (an opponent controls |your opponents control )?attacks? (you|you or a planeswalker you control|you or a permanent you control)\b|\bwhenever (a|an|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (you|with)\b|\bwhenever (enchanted player|you) (is|are) attacked\b/],
     ["attacks", /\briot\b/],
+    // cycle 90 (plan review: Kindred Discovery, Tome of Legends, Norn's Choirmaster): "<a creature or your commander>
+    // enters or attacks"; not a trigger that only returns the card from your graveyard (Endless Ranks of HYDRA)
+    ["attacks", /\bwhenever [^.,]{1,60}? enters or attacks\b(?!,( [^.]*\. if you do,)?( you may)? return ~ from your graveyard)/],
     ["lifegain", /\b(target player|you) gains? (\d+|x|twice x|that much|life)\b/],
     // cycle 90: group hug from the text (the Tagger slug was the only source): tempting offer, demonstrate, giving your
     // permanents away (Harmless Offering, Pendant of Prosperity), "each player may draw", "you and target opponent each"
@@ -1359,11 +1370,19 @@
     ["deaths", /\bwhenever a player sacrifices (a|an|another|one or more)( other)?( nontoken)? (creatures?|permanents?)\b|\bif you('ve)? sacrificed (a|an|another) (creature|permanent|nontoken permanent) this turn\b|\b(creatures|permanents) you('ve)? sacrificed this turn\b/],
     ["counters", /\bwhenever (a|one or more) \+1\/\+1 counters? (is|are) put on\b/], // cycle 16: Fathom Mage
     ["deaths", /\bwhenever (a|an|another)( other)?( nontoken)? creature you control (with|without) [a-z ]{1,20}? dies\b/],
-    ["deaths", /\bwhenever ~ or another (nontoken )?creature( or (planeswalker|artifact|enchantment))*( you control)? dies\b|\bwhenever a creature an opponent controls dies\b|\ba creature dying\b|\bcreatures? (that )?(died|have died) this turn\b|\bwhenever equipped creature dies\b|\bput into a graveyard from the battlefield\b/],
+    ["deaths", /\bwhenever ~ or another (nontoken )?creature( or (planeswalker|artifact|enchantment))*( you control)? dies\b|\bwhenever a creature an opponent controls dies\b|\ba creature dying\b|\bcreatures? (that )?(died|have died) this turn\b|\bwhenever equipped creature dies\b/],
+    // cycle 90 (plan review: Rancor, Ichor Wellspring and every afterlife reminder read as death payoffs): "put into a
+    // graveyard from the battlefield" pays off deaths when a creature is put there (Bridge from Below, Marionette
+    // Apprentice, Knucklebone Witch's Goblins), not the card itself, an artifact or a land
+    ["deaths", new RegExp("\\b(creatures?|creature or artifact|artifact or creature|artifacts and\\/or creatures|creatures and\\/or artifacts)( you control)? ((is|are|was|were) )?put into (a|your) graveyard from the battlefield\\b|\\b(a|an|another|one or more)( other)?( nontoken)? (?!curses?\\b)" + NOT_A_TYPE + "[a-z]+( you control)? (is|are) put into (a|your) graveyard from the battlefield\\b")],
     // cycle 44 (tester run: Lord Windgrace's -3 and Splendid Reclamation read as death payoffs): not land cards
     ["deaths", /\bcreature cards? [^.]*from your graveyard\b|\b(?!lands?\b)[a-z]+ cards? ([^.]*? )?from your graveyard to the battlefield\b|(~|\b(it|them|that card|those cards)) from your graveyard to the battlefield\b/],
     ["deaths", /\bcreature cards? from (their|all|each player's|a) graveyards?\b|\ball creature cards from\b/],
     ["deaths", /\bwhenever a creature token you control leaves\b/],
+    // cycle 90 (plan review: Outpost Siege, Tokka & Rahzar, Twilight Drover, Kingpin): a creature leaving the battlefield
+    // (not "without dying") and "whenever you sacrifice ~ or another creature" pay off deaths; any token leaving or being
+    // sacrificed doesn't (Treasure and Food leave too)
+    ["deaths", /\bwhenever (~ or )?(a|an|another|one or more)( other)?( nontoken)? (creatures?|creature tokens?)( you control)? leaves? the battlefield\b(?!,? without dying|, if it (didn't die|had))|\bwhenever you sacrifice ~ or (a|an|another|one or more)( other)?( nontoken)? creatures?\b/],
     // attack payoffs
     ["attacks", /\bwhenever (~|you|one or more (other )?creatures( you control)?|a creature you control|another creature you control|equipped creature|enchanted creature|a (\w+ )?token you control) attacks?\b/],
     ["attacks", /\bwhenever ~ (enters|blocks) or attacks\b|\bwhenever ~ attacks or blocks\b/],
@@ -1371,6 +1390,12 @@
     // "with a +1/+1 counter", "a Samurai or Warrior ... alone"), attacks on you, and battalion
     ["attacks", /\bwhenever (a|an|one or more|another)( other)?( nontoken| modified| tapped| untapped| attacking| legendary| artifact| [a-z]+ or [a-z]+| non-?[a-z]+)? creatures?( you control)?( with [^.,]{1,40}?| that's [^.,]{1,30}?)? attacks?\b(?! you\b)|\bwhenever (a|an) [a-z]+( or [a-z]+)+ you control attacks\b|\bwhenever (a|an) [a-z]+ you control attacks alone\b|\bwhenever a creature attacks (one of your opponents|an opponent)\b|\bbattalion\b|\band at least two other creatures attack\b/],
     ["attacks", /\braid\b|\bif you attacked (this turn|with)\b|\bcreatures? that attacked this turn\b/],
+    // cycle 90 (plan review: Legion's Landing, All-Out Assault): "when you (next) attack"; not "when you attack enchanted
+    // opponent", a drawback (Tenuous Truce)
+    ["attacks", /\bwhen you (next )?attack\b(?! enchanted (opponent|player))/],
+    // cycle 90 (plan review: Kindred Discovery, Tome of Legends, Norn's Choirmaster): "<a creature or your commander>
+    // enters or attacks"; not a trigger that only returns the card from your graveyard (Endless Ranks of HYDRA)
+    ["attacks", /\bwhenever [^.,]{1,60}? enters or attacks\b(?!,( [^.]*\. if you do,)?( you may)? return ~ from your graveyard)/],
     // cycle 23 (Winota): "whenever a non-Human creature you control attacks" pays off attacking too
     ["attacks", /\bwhenever (a|an|one or more|another) non-?[a-z]+ creatures? you control attacks?\b/],
     ["attacks", /\bwhenever you attack\b|\b(myriad|mobilize|battle cry|exalted|melee|dethrone|firebending)\b|\battacking creatures?\b|\bcreature attacking causes\b|\bwhenever a creature you control that's [^.]*\battacks\b|\bdeals? combat damage to (a player|an opponent)\b|\bif it was attacking\b|\b(equipped|enchanted) creature is attacking\b/],
@@ -1428,6 +1453,9 @@
     ["xspells", /\bwith \{x\} in (its|their) mana costs?\b|\bspells? with \{x\}\b/],
     ["devotion", /\bdevotion to (white|blue|black|red|green|that color|the chosen color)\b|\byour devotion\b/],
     ["drain", /\bwhenever (one or more opponents|one or more players) each lose (exactly )?(\d+|one) or more life\b|\bwhenever (one or more opponents|one or more players) each lose (exactly )?(\d+|one) life\b|\bwhenever (an opponent|a player|one or more opponents|each opponent) loses? (\d+ or more )?life\b|\bwhenever an opponent is dealt damage or loses life\b|\bif an opponent lost (\d+ or more )?life\b|\bif (a|an|any) (player|opponent) lost (\d+ or more )?life this turn\b/], // cycle 45: Y'shtola
+    // cycle 90 (plan review: Teysa, Opulent Oligarch, Reaper's Scythe, Neheb, the Eternal, Florian): counting the players
+    // who lost life this turn, or the life opponents lost this turn
+    ["drain", /\b(players?|opponents?) who lost life this turn\b|\blife (your opponents|opponents|they) (have )?lost this turn\b/],
     ["lifeloss", /\blife you('ve)? lost this turn\b|\bwhenever you lose life\b|\bif you('ve)? lost life\b/],
     // cycle 18: speed goes up when an opponent loses life during your turn (The Speed Demon)
     ["drain", /\bstart your engines\b|\bmax speed\b/],
@@ -2453,6 +2481,12 @@
     if (/\bgoads?\b|\b(is|are) (also )?goaded\b/.test(bare) || /\b(all|each) creatures? attacks? each combat if able\b|\bcreatures (your opponents control|target opponent controls|each opponent controls) attack each (combat|turn) if able\b/.test(bare) ||
       /\b(that player|each opponent|target opponent|its controller) creates?\b[^.]*"[^"]*\battacks? each combat if able\b/.test(bare))
       gives.forced = true;
+    // cycle 90 (plan review: Bident of Thassa, Curse of the Nightly Hunt, Rowan Kenrith, The Brothers' War, Jon Irenicus):
+    // forced attacks for more subjects ("creatures enchanted player controls", "each creature that player controls"), for
+    // one turn too, and "it's goaded"; payoffs for any creature attacking one of your opponents (Gahiji, Frontier Warmonger)
+    if (/\bit's (also )?goaded\b|\bcreatures (your opponents control|target opponent controls|each opponent controls|enchanted player controls|that player controls|target player controls|they control) attack (each combat|each turn|this turn)[^.]{0,40}? if able\b|\beach creature (that player|target player|target opponent|they) controls? attacks\b[^.]{0,40}?\bif able\b/.test(bare))
+      gives.forced = true;
+    if (/\bwhenever (a|one or more) creatures? attacks? one of your opponents\b/.test(bare)) wants.forced = true;
     if (/\bgoaded (and\/or [a-z]+ )?creatures?\b|\bwhenever a goaded creature\b|\bcreatures? (an opponent controls|your opponents control) deals? combat damage to (one or more of )?your opponents\b|\bwhenever (a|one or more) creatures? (an opponent controls|your opponents control) attacks?\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/.test(bare))
       wants.forced = true;
     // opponents' things entering tapped (Authority of the Consuls, Kismet, Blind Obedience) slows them
@@ -2559,7 +2593,9 @@
         gives.devotion = true;
     }
     // noncombat damage to opponents (combat damage is the "attacks" label)
-    if (/\bdamage to (each opponent|each player|any target|target player|target opponent|each of your opponents|that player|target player or planeswalker|that source's controller|the source's controller|its controller)\b/.test(text.replace(/\bcombat damage\b/g, "")))
+    // cycle 90 (plan review: Crackle with Power, Chandra, Hope's Beacon, Screaming Nemesis): "any other target" and "each
+    // of up to N targets" can be players too
+    if (/\bdamage to (each opponent|each player|any target|any other target|each of up to [a-z]+ targets|target player|target opponent|each of your opponents|that player|target player or planeswalker|that source's controller|the source's controller|its controller)\b/.test(text.replace(/\bcombat damage\b/g, "")))
       gives.burn = true;
     // grants ninjutsu to creature cards: big creatures come in without being cast
     if (/\b(has|have) ninjutsu\b/.test(bare)) {
@@ -2725,7 +2761,8 @@
     }).length;
     if (/\bcreature\b/.test(mainTypes) && paid >= 2) wants.actcost = true;
     if (/\bwhenever you activate an ability\b|\bactivated abilities of creatures you control\b/.test(bare)) wants.actcost = true;
-    if (/\bninjutsu\b|\bwhenever (a|one or more|another)( other)? creatures?( you control)? deals? combat damage to (a player|an opponent|one of your opponents)\b|\bwhenever (a|an|one or more)( other)? (army|armies) you control deals? combat damage to (a player|an opponent|one of your opponents)\b|\bwhenever a creature deals combat damage to one of your opponents\b/.test(bare))
+    // cycle 90 (plan review: the TMNT sneak cards): sneak returns an unblocked attacker, as ninjutsu does
+    if (/\bninjutsu\b|(^|\n)sneak \{|\bha(s|ve) sneak\b|\bwhenever (a|one or more|another)( other)? creatures?( you control)? deals? combat damage to (a player|an opponent|one of your opponents)\b|\bwhenever (a|an|one or more)( other)? (army|armies) you control deals? combat damage to (a player|an opponent|one of your opponents)\b|\bwhenever a creature deals combat damage to one of your opponents\b/.test(bare))
       wants.evasion = true;
     if (/\bcopy (target|that|it|the) (activated or triggered |triggered |activated )?abilit(y|ies)\b|\bcopy that ability\b|\btriggers? an additional time\b/.test(bare))
       gives.copyab = true;
