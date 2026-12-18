@@ -1166,6 +1166,7 @@
 
   /** Rules text of every face, lowercase, with the card's own name as "~". */
   // cycle 90: words before a legend's name that are titles, not its name (Captain James T. Kirk, Dr. Beverly Crusher)
+  var NAME_RULE_WORD = /^(you|your|yours|mana|don't|can't|the|a|an|of|and|or|to|in|on|it|its|each|target|this|that|card|cards|player|players|creature|creatures|spell|spells|land|lands|turn|life|damage|counter|counters|token|tokens|more|less|other|another|any|all|one|two|three|x)$/; // review of cycle 90
   var NAME_TITLE = /^(captain|dr\.|doctor|ensign|commander|general|professor|lieutenant|lt\.|admiral|mister|mr\.|sir|lady|lord|king|queen|prince|princess|agent|chancellor|president|grand|high|saint|st\.|the|madame|uncle|aunt|mother|father|sister|brother|baron|count|duke|emperor|empress|chief|elder|old|young|great|archmage|master|mistress|warlord|overlord)$/;
   CS.synText = function (slim) {
     var t = String((slim && (slim.text != null ? slim.text : slim.oracle)) || "")
@@ -1185,12 +1186,12 @@
         // planeswalker without a comma, its first word (Shang-Chi), or after a title the title and last word and the last
         // word (Captain Kirk, Dr. Crusher); not a word that is one of its own types, nor a name about another ("'s")
         var ft = faceTypes[faceIx++] || "";
-        if (/\blegendary\b/.test(ft) && short.length > 1 && short.length <= 3 && short !== n) words.push(short);
+        if (/\blegendary\b/.test(ft) && short.length > 1 && short.length <= 3 && short !== n && !NAME_RULE_WORD.test(short)) words.push(short);
         var ws = n.split(/\s+/);
         if (/\blegendary\b/.test(ft) && /\b(creature|planeswalker)\b/.test(ft) && short === n && ws.length > 1 && !/'s\b/.test(n)) {
           var subs = " " + ft.replace(/[^a-z ]+/g, " ") + " ";
           var own = function (w) {
-            return subs.indexOf(" " + w + " ") !== -1 || subs.indexOf(" " + w.replace(/s$/, "") + " ") !== -1;
+            return subs.indexOf(" " + w + " ") !== -1 || subs.indexOf(" " + w.replace(/s$/, "") + " ") !== -1 || subs.indexOf(" " + w.replace(/ves$/, "f") + " ") !== -1 || NAME_RULE_WORD.test(w);
           };
           var last = ws[ws.length - 1];
           if (NAME_TITLE.test(ws[0])) {
@@ -1352,7 +1353,7 @@
     ["lifegain", /\b(target player|you) gains? (\d+|x|twice x|that much|life)\b/],
     // cycle 90: group hug from the text (the Tagger slug was the only source): tempting offer, demonstrate, giving your
     // permanents away (Harmless Offering, Pendant of Prosperity), "each player may draw", "you and target opponent each"
-    ["hug", /\btempting offer\b|\bdemonstrate\b|\b(target|an) opponent gains control of\b|\benters under the control of an opponent\b|\beach player may (draw|put a land|search)\b|\b(two target players|you and target (opponent|player)) each (draw|create|gain|put|search)\b|\beach other player (draws|gains|creates|may)\b/],
+    ["hug", /\btempting offer\b|\bdemonstrate\b|\b(target|an) (opponent|player) gains control of (another |up to (one|two|x) |any number of )?target [^.]*\byou control\b|\beach player may (draw|put a land|search)\b|\b(two target players|you and target (opponent|player)) each (draw|create|gain(?! control)|put|search)\b|\beach other player (draws|gains|creates|may)\b/],
     ["oppdraw", /\byou and (target|that|each) (opponent|player)s? each draws?\b|\beach opponent may draw\b|\bthat player draws (two|three|four|five|six|seven|x|\d+) cards\b/],
     // cycle 25 (outcome check: Bruvac, Phenax, Zellix read as graveyard): milling opponents
     ["oppmill", /\b(each opponent|target opponent|target player|each player|that player|defending player|each other player|any number of target players|those players|each of those players|controller) (mills?|gets? (\w+ )?rad counters?)\b|\bthey get (\w+ )?rad counters?\b|\bopponents? mills?\b|\bif an opponent would mill\b/],
@@ -1398,7 +1399,7 @@
     // cycle 90 (plan review: Rancor, Ichor Wellspring and every afterlife reminder read as death payoffs): "put into a
     // graveyard from the battlefield" pays off deaths when a creature is put there (Bridge from Below, Marionette
     // Apprentice, Knucklebone Witch's Goblins), not the card itself, an artifact or a land
-    ["deaths", new RegExp("\\b(creatures?|creature or artifact|artifact or creature|artifacts and\\/or creatures|creatures and\\/or artifacts)( you control)? ((is|are|was|were) )?put into (a|your) graveyard from the battlefield\\b|\\b(a|an|another|one or more)( other)?( nontoken)? (?!curses?\\b)" + NOT_A_TYPE + "[a-z]+( you control)? (is|are) put into (a|your) graveyard from the battlefield\\b")],
+    ["deaths", new RegExp("\\b(creatures?|creature or artifact|artifact or creature|artifacts and\\/or creatures|creatures and\\/or artifacts|nonland permanents?)( you control)?( or (a|an) [a-z]+ you control)? ((is|are|was|were) )?put into (a|your) graveyard from the battlefield\\b|\\b(a|another) permanent other than ~ is put into a graveyard from the battlefield\\b|\\b(a|an|another|one or more)( other)?( nontoken)? (?!curses?\\b)" + NOT_A_TYPE + "[a-z]+( you control)? (is|are) put into (a|your) graveyard from the battlefield\\b")],
     // cycle 44 (tester run: Lord Windgrace's -3 and Splendid Reclamation read as death payoffs): not land cards
     ["deaths", /\bcreature cards? [^.]*from your graveyard\b|\b(?!lands?\b)[a-z]+ cards? ([^.]*? )?from your graveyard to the battlefield\b|(~|\b(it|them|that card|those cards)) from your graveyard to the battlefield\b/],
     ["deaths", /\bcreature cards? from (their|all|each player's|a) graveyards?\b|\ball creature cards from\b/],
@@ -1470,7 +1471,7 @@
     ["targets", /\bbecomes the target of a spell or ability you control\b|\bcommit a crime\b|\bcounters? on (a |one or more )?(creatures?|permanents?) you don't control\b/],
     ["exile", /\b(plays? a land|casts? a spell|cast spells?|play lands?) from exile\b|\bspells? you cast from exile\b|\bspells you cast but don't own\b|\bwhenever you cast a spell from anywhere other than your hand\b/],
     // cycle 90: playing cards from exile (Prosper, Klaw), "if ~ was cast from exile" (Delayed Blast Fireball), foretell payoffs
-    ["exile", /\bplays? (a card|cards) from exile\b|(?<!being )\bcast from exile\b|\bwhenever you foretell\b|\bforetold cards?\b/],
+    ["exile", /\bplays? (a card|cards) from exile\b|(?<!being |~ is |\bit is )\bcast from exile\b|\bwhenever you foretell\b|\bforetold cards?\b/],
     ["etb", /\bwhenever (a|an|another|one or more)( other)?( nontoken)? creatures?( you control)? enters?\b|\b(creature|permanent) entering( the battlefield)? causes a triggered ability\b/],
     ["poison", /\bproliferate\b|\bcorrupted\b|\bpoison counters\b|\binfect\b|\btoxic \d/], // cycle 45 (tester run, Atraxa poison)
     ["walkers", /\bwould put one or more counters on a permanent you control\b|\bplaneswalkers? you control\b|\bloyalty abilit(y|ies)\b|\bproliferate\b|\bplaneswalker (cards?|spells?)\b|\bplaneswalkers' loyalty\b/], // cycle 45: Deploy the Gatewatch
@@ -1801,7 +1802,18 @@
   var KIN_SUP = /\bchoose a creature type\b|\bcreature type of your choice\b|\bshares? a creature type\b|\bname a creature type\b/;
   // cycle 90: a member of every tribe, read on bare text: the changeling keyword on the card itself (not a token maker,
   // Black Market Connections) or "creatures you control are every creature type" (Maskwood Nexus)
-  var CH_MEMBER = /(^|\n)changeling\b|\b(~|creatures you control) (is|are) every creature type\b/;
+  var CH_MEMBER = /(^|\n)changeling\b|(^|[^a-z])(~|creatures you control) (is|are) every creature type\b/; // review of cycle 90: Mistform Ultimus
+  // review of cycle 90: a tribal hoser (Plague Engineer, Extinction, Coward // Killer) isn't kindred support, and
+  // "shares a creature type with ~" (kinship: Wolf-Skull Shaman) supports only a tribe the card is in; "with it" (Shared
+  // Animosity) and a quoted ability granted to a commander (Folk Hero) are about other creatures and support any tribe
+  var KIN_HOSE = /\bcreatures? (of the chosen type|of the creature type of your choice|of that type)( [a-z]+){0,4} gets? -|\b(destroy|exile) all creatures (of the chosen type|of the creature type of your choice|of that type|that share a creature type)\b|\bcreatures of (the chosen type|the creature type of your choice)[^.]*\b(don't untap|can't (attack|block)|attack this turn if able|to (their|its) owner'?s'? hands?)\b|\bprotection from (creatures of )?the chosen (creature )?type\b|\ba creature of the chosen type would deal damage to you\b|\bdeals? \d+ damage to [^.]*\bshares? a creature type\b/;
+  function isKinSupport(c, top) {
+    var t = String(c.text || "").replace(/\([^)]*\)/g, "");
+    if (!KIN_SUP.test(t) || KIN_HOSE.test(t)) return false;
+    if (!/\bchoose a creature type\b|\bcreature type of your choice\b|\bname a creature type\b/.test(t) && /\bshares? a creature type with ~/.test(t.replace(/"[^"]*"/g, "")))
+      return !!(top && (c.subtypes || {})[top]);
+    return true;
+  }
 
   // Labels read from the text without reminder text (the part in
   // parentheses), since morph and manifest reminders say "turn it face up"
@@ -1846,7 +1858,7 @@
     ["landhand", /\bdiscard (a|x|two|one or more) land cards?\b|\bdiscarding a land card\b|\bput a land card from your hand onto the battlefield\b/],
     // cares about colors: color hosers and color protection (with a color changer, these hit or dodge anything)
     ["color", /\b(non)?(white|blue|black|red|green|multicolored|monocolored) (source|permanent|creature|spell)s?\b|\bprotection from (white|blue|black|red|green|the color of your choice|the chosen color|each color|all colors|its colors|their colors|each of (its|their) colors)\b|\bsource of the color of your choice\b|\bof the chosen color\b|\bshares a color\b/],
-    ["big", /(?<!(?:this spell|~) )\bwithout paying (its|their|the) mana costs?\b|(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (?![^.]*\b(mana value|power) [0-5]\b(?! or (more|greater))|[^.]*\bless than or equal to [0-5]\b|[^.]*\bunder (their|that player's) control\b)[^.]*?\b(creature|permanent|artifact|planeswalker) cards? [^.]*\b(onto|to) the battlefield\b|\breturn (from your graveyard )?to the battlefield (?![^.]*\b(mana value|power) [0-5]\b(?! or (more|greater))|[^.]*\bless than or equal to [0-5]\b|[^.]*\bunder (their|that player's) control\b)[^.]*\bcreature cards?\b|\b(creature|permanent|planeswalker) cards?\b(?![^.]*\b(mana value|power) [0-5]\b(?! or (more|greater))|[^.]*\bless than or equal to [0-5]\b|[^.]*\bunder (their|that player's) control\b)[^.]*(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (it|them|that card|those cards|all cards|each of them|one of them|any number of them)\b[^.]*\b(onto|to) the battlefield\b|\b(creature|planeswalker) cards?\b[^]*\b(put|return) (those|the chosen) cards (onto|to) the battlefield\b|\b(put|return) enchanted creature card\b|\byou may turn [^.]*\bface up\b|\bturn target [^.]*\bface up\b/],
+    ["big", /(?<!(?:this spell|~) )\bwithout paying (its|their|the) mana costs?\b|(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (?![^.]*\b(mana value|power) ([0-6]\b|x\b(?![^.]*\bwhere x is\b))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?![^.]*\bwhere x is\b))|[^.]*\bunder (their|that player's) control\b)[^.]*?\b(creature|permanent|artifact|planeswalker) cards? [^.]*\b(onto|to) the battlefield\b|\breturn (from your graveyard )?to the battlefield (?![^.]*\b(mana value|power) ([0-6]\b|x\b(?![^.]*\bwhere x is\b))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?![^.]*\bwhere x is\b))|[^.]*\bunder (their|that player's) control\b)[^.]*\bcreature cards?\b|\b(creature|permanent|planeswalker) cards?\b(?![^.]*\b(mana value|power) ([0-6]\b|x\b(?![^.]*\bwhere x is\b))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?![^.]*\bwhere x is\b))|[^.]*\bunder (their|that player's) control\b)[^.]*(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (it|them|that card|those cards|all cards|each of them|one of them|any number of them)\b[^.]*\b(onto|to) the battlefield\b|\b(creature|planeswalker) cards?\b[^]*\b(put|return) (those|the chosen) cards (onto|to) the battlefield\b|\b(put|return) enchanted creature card\b|\byou may turn [^.]*\bface up\b|\bturn target [^.]*\bface up\b/], // review of cycle 90: caps 6 and X
   ];
   var BIG_CMC = 7; // a permanent card this costly is worth cheating into play
 
@@ -1857,6 +1869,12 @@
   // not a tax: it needs "unless", a counter or a payment to read as stax
   var STAX =
     /\b(spells|abilities)[^.]*\bcost \{\d+\} more\b|\bcost \{\d+\} more to (cast|activate)\b|\bactivated abilities of [^.]*can't be activated\b|\bwhenever an opponent (casts|draws|searches)\b[^.]*\b(unless|counter|pays?)\b|\bunless (that player|its controller|they) pays? \{|\bcan't attack you\b[^.]*\bunless\b|\byour opponents can't (cast|search|draw|gain|activate)\b|\beach opponent can't\b|\bif no mana was spent to cast it, counter\b|\bopponents? (draws?|casts?) (their|a) second\b|\bdon't untap during\b|\bnonbasic lands are\b|\bif an opponent would (search|draw)\b/;
+  // review of cycle 90: a punisher, a trigger on a player's cast, draw, search or land play that costs that player life or
+  // damage (Spiteful Visions, Eidolon of the Great Revel); STAX leaves it out, and it beats a Tagger stax code too
+  var PUNISHER = /\bwhenever (a player|an opponent|each opponent|one or more opponents) (casts|draws|searches|plays)\b[^.]*\b(loses? (\d+|x|that much) life|deals? ([^.]{0,40}? )?damage to (that player|them|each opponent))\b/;
+  // review of cycle 90: a damage doubler limited to noncombat damage or to instant and sorcery damage (Solphim, Mayhem
+  // Dominus; Fire Servant) doesn't pay off attacking; one that doubles all damage or life loss does (City on Fire)
+  var DOUBLER_NONCOMBAT = /\bwould deal noncombat damage\b[^.]*\b(double|triple|twice) that damage\b|\binstant or sorcery spell you control would deal damage, it deals (double|triple|twice) that damage\b/;
 
   /**
    * What a commander does for one kind of card, read from its text, for
@@ -2427,7 +2445,7 @@
     // cycle 43 (agent "sweep"): playing cards exiled from an opponent's library, or taking an opponent's permanent, is theft
     // cycle 90 (plan review): read without reminder text, and "you may play / cast" (or "put ... onto the battlefield under
     // your control": Bribery) in the same or the next sentence as the opponent's library, not Tibalt's Trickery's "they may cast"
-    if (/\b(target opponent's|each opponent's|that player's|defending player's|an opponent's|target player's|each player's|their) library\b[^.]*\.?[^.]*\b(you may (look at and )?(play|cast)|(you may )?put [^.]*onto the battlefield under your control)\b/.test(ownText.replace(/\([^)]*\)/g, ""))) gives.theft = true;
+    if (/\b(target opponent's|each opponent's|that player's|defending player's|an opponent's|target player's|each player's|their) library\b[^.]*(\.[^.]*)?\b(you may (look at and )?(play|cast)|(you may )?put [^.]*onto the battlefield under your control)\b/.test(ownText.replace(/\([^)]*\)/g, ""))) gives.theft = true;
     if (/\bgain control of (target|all|each|up to (one|two|x)( other)?( target)?|another target)\b[^.]*\b(an opponent controls|you don't control|your opponents control|target opponent controls|nonland permanents|permanents?|creatures?)\b/.test(ownText) &&
       !/\bgain control of [^.]*\byou control\b(?! but)/.test(ownText.replace(/you don't control/g, ""))) gives.theft = true;
     // cycle 43 (Toski): "~ attacks each combat if able" (or your creatures do) is a drawback, not keeping attackers away
@@ -2641,6 +2659,16 @@
     // counter that isn't growth (Charitable Levy) or a punisher aimed at "that player"
     if (/\bwhenever a player casts (a|an) (noncreature|instant or sorcery|instant|sorcery) spell, (put (a|an|one) \+1\/\+1 counters? on ~|you (may )?(draw|create|scry|gain|put|add)\b)/.test(bare))
       wants.spells = true;
+    // review of cycle 90: a spell whose artifact sacrifice is optional (kicker, or instead of paying mana: Deadly Precision,
+    // Stir Up Trouble, Eject the Warp Core) doesn't need artifacts; a required one (Deadly Dispute, Hellish Sideswipe) does
+    var optSac = /\bkicker\W+sacrifice an artifact or creature\b|\bpay \{\d+\} or sacrifice an artifact or creature\b|\bsacrifice an artifact or creature or pay \{\d+\}/;
+    if (wants.treasure && /\b(instant|sorcery)\b/.test(mainTypes) && optSac.test(bare) &&
+      !/\bsacrifice (a|an|x|one or more|two) (treasures?|artifacts?|clues?|foods?)\b|\bwhenever you sacrifice\b|\btreasures? (tokens? )?you control\b|\bfor each treasure\b|\bnumber of treasures\b|\bmana from a treasure\b/.test(bare.replace(new RegExp(optSac.source, "g"), "")))
+      delete wants.treasure;
+    // review of cycle 90: a card that gives itself away while it draws for whoever holds it (Humble Defector, Pendant of
+    // Prosperity, Yes Man) is a group hug gift; one that gives itself away as a drawback (Akroan Horse, Jinxed Idol) isn't
+    if (/\b(target|an) opponent gains control of (~|it\b)|\benters under the control of an opponent\b/.test(bare) && /\{t\}[^:\n]{0,30}: [^\n]*\bdraws?\b/.test(bare))
+      gives.hug = true;
     // a card only pays off its own label when it says so for others too
     // cycle 42 (Boggart Trawler // Boggart Bog, Glasspool Mimic): a spell whose back face is a land is a land drop
     // when played that way, not ramp; its roles come from the front face
@@ -2730,7 +2758,7 @@
     // to your creatures, gives "kw<keyword>"; a card that pays off your creatures with it wants it
     var kwOwn = slim.keywords || [];
     var kwText = bare.replace(/\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner) (creates?|puts?)\b[^.]*/g, "")
-      .replace(/\b(if|unless|whether|as long as|while)( [^,.;:]{1,30}?)? (has|have)\b|\b(that|which) (has|have)\b/g, "$1$4"); // cycle 90
+      .replace(/\b(if|unless|whether|as long as|while)( [^,.;:]{1,30}?)? (has|have)\b|\b(that|which) (doesn't |don't |does not |do not )?(has|have)\b/g, "$1$4"); // cycle 90; review: "that doesn't have"
     KW_MATTERS.forEach(function (k) {
       var lab = "kw" + k.replace(/ /g, "");
       if (new RegExp("\\bcreatures? you control with " + k + "\\b|\\b(other )?" + k + " creatures you control\\b").test(bare)) wants[lab] = true;
@@ -2826,7 +2854,7 @@
       var parts = face.split("\u2014");
       if (parts.length > 1 && /\b(creature|kindred|tribal)\b/.test(parts[0])) // cycle 90: Kindred spells (Bitterblossom) too
         parts[1].trim().split(/\s+/).forEach(function (s) {
-          if (s && !/^(aura|equipment)$/.test(s)) subtypes[s] = true; // cycle 90: not a Kindred Aura's or Equipment's own subtype
+          if (s && !/^(aura|equipment|vehicle)$/.test(s)) subtypes[s] = true; // cycle 90: not a Kindred Aura's or Equipment's own subtype
         });
     });
     types.split("//").forEach(function (face) {
@@ -2850,6 +2878,7 @@
     // cycle 20: Scryfall Tagger tags fill what the text rules miss (data/card_tags.json, see CS.setCardTags).
     // A tag only adds; it never removes a reading. A role the text reads as a rider (a cantrip) stays a side job.
     var tagJobs = {};
+    var preTag = { gstax: !!gives.stax, wstax: !!wants.stax, wattacks: !!wants.attacks }; // review of cycle 90
     var tagCodes = TAG_CARDS ? TAG_CARDS[CS.nameKey(slim && slim.name)] : null;
     if (tagCodes)
       String(tagCodes)
@@ -2863,6 +2892,13 @@
           else if (kind === "r" && !sideRoles[key] && !castRoles[key] && !(isLand && key === "removal")) roles[key] = true;
           else if (kind === "j") tagJobs[key] = true;
         });
+    // review of cycle 90: the text wins over two Tagger codes, so a rebuilt tag file can't bring them back: a punisher
+    // reads drain, not stax (Tagger's draw-hate and hatebear tags); a noncombat or spell damage doubler doesn't want attacks
+    if (tagCodes && PUNISHER.test(bare)) {
+      if (!preTag.gstax) delete gives.stax;
+      if (!preTag.wstax) delete wants.stax;
+    }
+    if (tagCodes && !preTag.wattacks && DOUBLER_NONCOMBAT.test(bare)) delete wants.attacks;
     // cycle 43 (cycle 37's goad fix: Nelly read as pillow fort because the deter label matches goad text)
     if ((gives.forced || wants.forced) && (gives.deter || wants.deter)) {
       var notGoad = bare.replace(/\bgoad(s|ed)?\b[^.]*|\battacks? each combat if able\b|\battacks? a player other than you\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/g, "");
@@ -3839,7 +3875,7 @@
   // cycle 88 (plan review): milling as fuel and milling opponents out are two plans. MILL_ANY: a card that mills any
   // library (rad counters too) or names milled cards; MILL_PAY: a payoff that triggers on milling
   // cycle 90: dredge (its mill is only in reminder text) and cards put into a graveyard from a library (Sidisi, Narcomoeba)
-  var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b|\bdredge \d|\b(is|are) put into (your|a) graveyard from (your|a) library\b/;
+  var MILL_ANY = /\bmills?\b|\bmilled\b|\brad counters?\b|\bdredge \d|\b(is|are) put into (your|a) graveyard from (your|a) library\b(?![^.]*\bshuffle your graveyard into your library\b)/; // review: Gaea's Blessing
   var MILL_PAY = /\bwhenever (you|a player|an opponent|one or more (players|opponents)) mills?\b|\bcards? (are|is) milled\b|\bfor each (nonland )?card milled\b/;
   var MILL_OPP_MIN = 4; // cards that empty opponents' libraries before milling them out is the win, unless the commander does
   // review of cycle 88: the commander's own mill aimed at opponents' libraries (Zellix, Sanity Flayer: "target player
@@ -4081,7 +4117,7 @@
     // cycle 90: kindred support cards (nonland) add to the tribe's score; with 3+ of them and 15+ of the top type, the deck
     // reads kindred even when the commander doesn't share or name the type
     var kinSup = copiesIn(deck.filter(function (c) {
-      return KIN_SUP.test(String(c.text || "").replace(/\([^)]*\)/g, ""));
+      return isKinSupport(c, top); // review of cycle 90: not hosers
     }));
     if (top && score.kindred > 0) score.kindred += kinSup;
     else if (top && kinSup >= 3 && tc[top] >= 15) score.kindred = tc[top] + kinSup;
@@ -4335,7 +4371,7 @@
     var types = String((slim && (slim.frontType || slim.typeLine)) || "").toLowerCase().split("//")[0];
     if (k === "voltron") return !!(c.gives.heroic || isThreatGear(c)); // review Should 7: not Greaves or Skullclamp
     // cycle 90: kindred support (Herald's Horn: "choose a creature type") serves the deck's tribe
-    if (k === "kindred" && topType && !c.land && KIN_SUP.test(String(c.text || "").replace(/\([^)]*\)/g, ""))) return true;
+    if (k === "kindred" && topType && !c.land && [].concat(topType).some(function (t) { return isKinSupport(c, t); })) return true; // review of cycle 90
     if (k === "kindred" && topType && !c.land && CH_MEMBER.test(String(c.text || "").replace(/\([^)]*\)/g, ""))) return true; // cycle 90: changelings
     if (k === "kindred") // cycle 43: one type or several
       return !!(topType && c.subtypes && (Array.isArray(topType) ? topType.some(function (t) {
