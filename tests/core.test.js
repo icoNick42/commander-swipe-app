@@ -945,15 +945,25 @@ test("combos: what the deck has and what's one card away", () => {
   const d = CS.deckCombos(file, names, ["R", "B"]);
   assert.deepEqual(d.inDeck.map((c) => c.id), ["a"]);
   assert.deepEqual(d.needsPiece.map((c) => c.id), ["b"]);
-  // Zombie and Loop each complete 2, best bracket 1; Zombie's bracket-1 combo is more popular
+  // cycle 92: each of these is two cards with nothing else needed, so bracket 4 at least (Wizards' Dec 14 2026 rules:
+  // no two-card combos in brackets 1-3). Zombie and Loop each complete 2; Zombie's are more popular
   assert.deepEqual(d.oneAway.map((g) => g.name), ["Zombie", "Loop"]);
   const loop = d.oneAway[1];
-  assert.equal(loop.best, 1);
-  assert.deepEqual(loop.combos.map((c) => c.id), ["d", "e"], "lowest bracket first");
-  assert.deepEqual(loop.combos[0].others, ["Engine"]);
-  assert.equal(loop.combos[1].bracketLabel, "Core");
+  assert.equal(loop.best, 4);
+  assert.deepEqual(loop.combos.map((c) => c.id), ["e", "d"], "same bracket: more popular first");
+  assert.deepEqual(loop.combos[1].others, ["Engine"]);
+  assert.equal(loop.combos[1].bracketLabel, "Two-card");
   const zombie = d.oneAway[0];
-  assert.deepEqual(zombie.combos.map((c) => c.id), ["f", "c"]);
+  assert.deepEqual(zombie.combos.map((c) => c.id), ["c", "f"]);
+  // a bigger combo keeps Spellbook's tag, and the lowest bracket still comes first
+  const big = {
+    v: 1,
+    combos: [
+      { id: "x", cards: ["Altar", "Engine", "Loop"], identity: "B", bracket: "S", popularity: 1, needs: [], commanderOnly: [] },
+      { id: "y", cards: ["Altar", "Loop"], identity: "B", bracket: "E", popularity: 9, needs: [], commanderOnly: [] },
+    ],
+  };
+  assert.deepEqual(CS.deckCombos(big, names, ["B"]).oneAway[0].combos.map((c) => [c.id, c.bracketN]), [["x", 3], ["y", 4]]);
   // nothing for the wrong file version or junk
   assert.deepEqual(CS.deckCombos({ v: 2, combos: file.combos }, names, MARDU).oneAway, []);
   assert.deepEqual(CS.deckCombos(null, names, MARDU).inDeck, []);
@@ -1776,26 +1786,39 @@ test("cycle 10: cut ideas", () => {
   const syn = CS.deckSynergy(prof, slims);
   CS.cutSuggestions(prof, syn, slims, {}).forEach((i) =>
     i.reasons.filter((r) => /Game Changer/.test(r)).forEach((r) => assert.match(r, /the deck has \d+/)));
-  const cropC = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
-  assert.ok(cropC && cropC.reasons.includes("Game Changer \u00b7 deck has 3 \u00b7 any is bracket 3+"), cropC && cropC.reasons.join("; "));
-  // cycle 15 (strong cards aren't held back): up to 3 Game Changers is
-  // a note, not a reason to cut on its own
+  // cycle 92 (Wizards' Dec 14 2026 rules): Zimone's list is bracket 4 through Gaea's Cradle alone (fast mana, which
+  // Clash allows none of), so the Cradle's cut is the one that takes the deck to Clash; the others are a note
+  const zCands = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {});
+  const cropC = zCands.find((i) => i.name === "Crop Rotation");
+  assert.ok(cropC && cropC.reasons.includes("Game Changer \u00b7 deck has 3"), cropC && cropC.reasons.join("; "));
+  const cradleC = zCands.find((i) => i.name === "Gaea's Cradle");
+  assert.ok(cradleC && cradleC.reasons.includes("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"), cradleC && cradleC.reasons.join("; "));
+  assert.ok(!CS.CUT_NOTE_RE.test("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"), "a reason, not a note");
+  assert.ok(CS.CUT_NOTE_RE.test("Game Changer \u00b7 deck has 3") && CS.CUT_NOTE_RE.test("Land denial \u00b7 1 of 2 cuts to bracket 4"));
+  // cycle 15 (strong cards aren't held back): a Game Changer count is a note, not a reason to cut on its own
   const crop = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {}).find((i) => i.name === "Crop Rotation");
   assert.ok(!crop || crop.reasons.some((r) => !/^Game Changer/.test(r)), crop && crop.reasons.join("; "));
-  // over three Game Changers: bracket 4
   // cycle 23: Zimone's rocks are no longer spare ramp (a lands deck makes lots of mana), so mark a card that is a cut idea
   const firstIdea = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {})[0];
-  // cycle 44 (tester run): only at exactly 4 does cutting one bring the deck to bracket 3, so only then is it a reason
   assert.equal(zimoneSlims.filter((s) => s.gameChanger).length, 3, "Zimone's list has 3 Game Changers");
   assert.ok(!firstIdea.reasons.some((r) => /^Game Changer/.test(r)), "the first idea isn't a Game Changer yet");
+  // cycle 44 (tester run): only a cut that brings the deck to Clash is a reason. A 4th Game Changer: the Cradle's cut
+  // still does that alone (3 left, none fast); the 4th one's doesn't, so it is a note
   const gcSlims = zimoneSlims.map((s) => (s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
-  const gcIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, gcSlims, {});
-  assert.ok(gcIdeas.some((i) => i.reasons.some((r) => /^Game Changer \u00b7 deck has 4 \u00b7 over 3 is bracket 4$/.test(r))));
-  // with more, one cut can't change the bracket: a note only
+  const gcCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcSlims, {});
+  assert.ok(gcCands.find((i) => i.id === firstIdea.id).reasons.includes("Game Changer \u00b7 deck has 4"));
+  assert.ok(gcCands.find((i) => i.name === "Gaea's Cradle").reasons.includes("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"));
+  // with the Cradle cut and four other Game Changers, any one of them takes the deck to Clash (the 4th-card rule)
+  const gc4 = zimoneSlims.map((s, i) => (i === 1 || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
+  const gc4Cands = CS.cutCandidates(zimoneProfile, zimoneSyn, gc4, { cuts: { "Gaea's Cradle": 1 } });
+  const gc4First = gc4Cands.find((i) => i.id === firstIdea.id);
+  assert.ok(gc4First.reasons.includes("Game Changer \u00b7 bracket 3 without it"), gc4First.reasons.join("; "));
+  assert.ok(gc4First.cut > gcCands.find((i) => i.id === firstIdea.id).cut, "and it pushes the card toward a cut");
+  // with more (8, Unlimited), one cut can't change the bracket: each is 1 of the 2 cuts to High-Power, a note only
   const gcMany = zimoneSlims.map((s, i) => ((i > 0 && i < 5) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const manyCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcMany, {});
-  assert.ok(manyCands.some((i) => i.reasons.some((r) => /^Game Changer \u00b7 deck has \d+ \u00b7 bracket 4 anyway$/.test(r))));
-  assert.ok(!manyCands.some((i) => i.reasons.some((r) => /over 3 means/.test(r))));
+  assert.ok(manyCands.some((i) => i.reasons.includes("Game Changer \u00b7 1 of 2 cuts to bracket 4")));
+  assert.ok(manyCands.every((i) => i.reasons.every((r) => !/^Game Changer/.test(r) || CS.CUT_NOTE_RE.test(r))), "notes only");
   const manyIdeas = CS.cutSuggestions(zimoneProfile, zimoneSyn, gcMany, {});
   manyIdeas.forEach((i) => assert.ok(!/^Game Changer/.test(i.reasons[0]), i.name + ": a Game Changer count isn't the lead reason"));
   // a role card a little over the usual count isn't a surplus; a strong-fit one isn't cut for it
@@ -3173,7 +3196,9 @@ test("cycle 33: the Your deck panel in plain words (summary, roles, combos)", ()
   assert.equal(CS.comboNeedWords("Haste Enabler"), "a card that gives haste");
   assert.equal(CS.comboNeedWords("Zombie Creature"), "a zombie Creature");
   assert.equal(CS.comboBracketWords(1), "fine at casual tables (bracket 1)");
-  assert.equal(CS.comboBracketWords(4), "high-power tables only (bracket 4)");
+  assert.equal(CS.comboBracketWords(3), "for Clash tables and up (bracket 3)"); // cycle 92: the Dec 14 2026 names
+  assert.equal(CS.comboBracketWords(4), "High-Power tables and up (bracket 4)");
+  assert.equal(CS.comboBracketWords(5), "Unlimited tables only (bracket 5)");
 });
 
 test("cycle 33: a land that tutors counts as a tutor in the game plan, as in Roles", () => {
@@ -4236,7 +4261,11 @@ const slimOf = (o) =>
   );
 
 test("cycle 47: bracket rules and what a card means for a bracket", () => {
-  assert.equal(CS.bracketRules().n, 3, "Upgraded by default");
+  assert.equal(CS.bracketRules().n, 3, "Clash by default");
+  // cycle 92: the Dec 14 2026 names
+  assert.deepEqual(CS.BRACKETS.map((b) => b.name), ["Exhibition", "Battlecruiser", "Clash", "High-Power", "Unlimited"]);
+  assert.deepEqual([CS.bracketRules(4).gc, CS.bracketRules(4).fast, CS.bracketRules(4).mld, CS.bracketRules(4).combo2], [6, 3, false, true]);
+  assert.equal(CS.GC_FAST.length, 12);
   assert.equal(CS.bracketRules(9).n, 3);
   assert.equal(CS.bracketRules(2).gc, 0);
   assert.equal(CS.bracketRules(3).gc, 3);
@@ -4267,9 +4296,13 @@ test("cycle 47: bracket rules and what a card means for a bracket", () => {
       .extra,
   );
   assert.ok(flag("gc", "", { gameChanger: true }).gc);
+  // cycle 92: the fast-mana Game Changers by name, a Game Changer even before Scryfall flags it
+  const vault = flag("Mana Vault", "");
+  assert.ok(vault.fast && vault.gc);
+  assert.ok(!flag("Sol Ring", "").fast, "Sol Ring isn't a Game Changer");
 });
 
-test("cycle 47: a build's filters: Game Changers to the bracket's count, no mass land denial below 4, one extra turn", () => {
+test("cycle 47: a build's filters: Game Changers to the bracket's count, no mass land denial below 5, one extra turn", () => {
   const gc = slimOf({ name: "Rhystic Study", gameChanger: true });
   const mld = slimOf({ name: "Armageddon", text: "Destroy all lands." });
   const turn = slimOf({
@@ -4284,22 +4317,33 @@ test("cycle 47: a build's filters: Game Changers to the bracket's count, no mass
   );
   assert.ok(!CS.passesFilters(gc, CS.buildFilters(plain, 3, { gc: 3 })));
   assert.ok(!CS.passesFilters(gc, CS.buildFilters(plain, 2, {})));
+  // cycle 92: High-Power holds 6, Unlimited any
   assert.ok(
     CS.passesFilters(
       gc,
-      CS.buildFilters({ ...plain, hideGameChangers: true }, 4, { gc: 9 }),
+      CS.buildFilters({ ...plain, hideGameChangers: true }, 4, { gc: 5 }),
     ),
-    "bracket 4 shows them even with the filter on",
+    "bracket 4 shows them even with the filter on, up to 6",
   );
+  assert.ok(!CS.passesFilters(gc, CS.buildFilters(plain, 4, { gc: 6 })));
+  assert.ok(CS.passesFilters(gc, CS.buildFilters(plain, 5, { gc: 9 })));
+  // fast mana: none up to Clash, 3 in High-Power
+  const vault = slimOf({ name: "Mana Vault", typeLine: "Artifact", gameChanger: true });
+  assert.ok(!CS.passesFilters(vault, f3), "Clash has room for a Game Changer, not fast mana");
+  assert.ok(CS.passesFilters(vault, CS.buildFilters(plain, 4, { gc: 2, fast: 2 })));
+  assert.ok(!CS.passesFilters(vault, CS.buildFilters(plain, 4, { gc: 3, fast: 3 })));
   assert.ok(
     !CS.passesFilters(mld, f3) &&
-      CS.passesFilters(mld, CS.buildFilters(plain, 4, {})),
+      !CS.passesFilters(mld, CS.buildFilters(plain, 4, {})) &&
+      CS.passesFilters(mld, CS.buildFilters(plain, 5, {})),
+    "mass land denial only in Unlimited",
   );
   assert.ok(
     CS.passesFilters(turn, f3) &&
       !CS.passesFilters(turn, CS.buildFilters(plain, 3, { extra: 1 })),
   );
-  assert.ok(!CS.passesFilters(turn, CS.buildFilters(plain, 1, {})));
+  // cycle 92: brackets 1-3 all allow one extra-turn card (no intent to take more than one)
+  assert.ok(CS.passesFilters(turn, CS.buildFilters(plain, 1, {})) && !CS.passesFilters(turn, CS.buildFilters(plain, 1, { extra: 1 })));
   assert.ok(
     CS.passesFilters(mld, plain),
     "the saved filters alone never hide mass land denial",
@@ -4574,7 +4618,15 @@ test("cycle 47: build records: cs:build:<deck id>, checked when read, listed new
   assert.deepEqual(back.basics, { Plains: 7, Swamp: 6 });
   assert.deepEqual(back.filled, [{ id: "x", job: "ramp" }]);
   assert.equal(back.bracket, 2);
-  assert.deepEqual(CS.cleanBuild({ v: 2 }), { newer: true });
+  assert.deepEqual(CS.cleanBuild({ v: 3 }), { newer: true });
+  // cycle 92: v2. A v1 record's bracket 4 (the old Optimized, no card limits) reads as 5 (Unlimited); 1-3 and 5 keep theirs
+  assert.equal(rec.v, 2);
+  assert.equal(back.v, 2);
+  const v1 = (b) => CS.cleanBuild(Object.assign({}, rec, { v: 1, bracket: b }));
+  assert.deepEqual([1, 2, 3, 4, 5].map((b) => v1(b).bracket), [1, 2, 3, 5, 5]);
+  assert.equal(v1(4).v, 2, "written back as v2");
+  assert.equal(CS.cleanBuild(Object.assign({}, rec, { v: 2, bracket: 4 })).bracket, 4, "a v2 record's 4 is High-Power");
+  assert.equal(CS.cleanBuild(v1(4)).bracket, 5, "read again, it stays 5");
   assert.equal(CS.cleanBuild({ v: 0 }), null);
   assert.equal(CS.cleanBuild("x"), null);
   store.set(
@@ -7120,4 +7172,128 @@ test("review of cycle 90: a legend's name word is never a rules word or its own 
   assert.equal(syn("The Queen of Wolves", "Legendary Creature - Wolf Noble", "Other Wolves and Werewolves you control get +1/+1."), "other wolves and werewolves you control get +1/+1.");
   assert.equal(syn("Shang-Chi Rising", "Legendary Creature - Human Monk", "Whenever Shang-Chi attacks, draw a card."), "whenever ~ attacks, draw a card.", "a first-word swap still works");
   assert.deepEqual(Object.keys(c90rT("Barge", "Legendary Kindred Artifact - Wizard Vehicle", "Crew 1").subtypes), ["wizard"]);
+});
+
+// ---------------------------------------------------------------- cycle 92: the Dec 14 2026 Commander Brackets
+
+test("cycle 92: two-card combos", () => {
+  assert.ok(CS.isTwoCardCombo({ cards: ["A", "B"], needs: [] }));
+  assert.ok(CS.isTwoCardCombo({ cards: ["A", "B"] }));
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B"], needs: ["Persist Creature"] }), "needs a third kind of card");
+  assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B", "C"], needs: [] }));
+  assert.ok(!CS.isTwoCardCombo(null) && !CS.isTwoCardCombo({ cards: [] }));
+  assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B"], bracket: "E" }), { n: 4, label: "Two-card" });
+  assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B"], bracket: "B" }), { n: 5, label: "Banned" });
+  assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B", "C"], bracket: "C" }), { n: 2, label: "Core" });
+});
+
+test("cycle 92: the deck's bracket from its cards, and the cuts that bring it down one", () => {
+  const s = (name, o) => slimOf(Object.assign({ name: name }, o || {}));
+  const gc = (name) => s(name, { gameChanger: true });
+  const line = (b) => CS.deckBracketLine(b);
+  // nothing that raises it: 2 (cards can't tell 1 from 2)
+  let b = CS.deckBracket([s("Boss"), s("Llanowar Elves")], null, { boss: true });
+  assert.equal(b.n, 2);
+  assert.equal(b.down, null);
+  assert.deepEqual(line(b), {
+    text: "2 Battlecruiser \u00b7 no Game Changers or two-card combos",
+    why: "Brackets 1 and 2 share card limits \u00b7 Exhibition is about the deck's theme",
+  });
+  // 1-3 Game Changers: Clash; all of them out is Battlecruiser
+  b = CS.deckBracket([gc("Rhystic Study"), gc("Smothering Tithe"), s("Opt")], null, {});
+  assert.equal(b.n, 3);
+  assert.deepEqual([b.down.n, b.down.count], [2, 2]);
+  assert.deepEqual(b.drop, {}, "no one cut does it");
+  assert.deepEqual(line(b), { text: "3 Clash \u00b7 2 Game Changers", why: "Battlecruiser with 2 cuts \u00b7 Rhystic Study \u00b7 Smothering Tithe" });
+  // 4: High-Power, and any one of them out is Clash
+  b = CS.deckBracket([gc("G1"), gc("G2"), gc("G3"), gc("G4")], null, {});
+  assert.equal(b.n, 4);
+  assert.deepEqual(b.drop, { g1: 3, g2: 3, g3: 3, g4: 3 });
+  assert.equal(line(b).why, "Clash with 1 cut \u00b7 1 of 4 Game Changers");
+  // 7: Unlimited
+  assert.equal(CS.deckBracket(["a", "b", "c", "d", "e", "f", "g"].map(gc), null, {}).n, 5);
+  // fast mana: one is High-Power (Clash allows none), named even without Scryfall's flag; four is Unlimited
+  b = CS.deckBracket([s("Mana Vault"), gc("Rhystic Study")], null, {});
+  assert.equal(b.n, 4);
+  assert.deepEqual(b.fast, ["Mana Vault"]);
+  assert.deepEqual(b.drop, { "mana vault": 3 });
+  assert.deepEqual(line(b), { text: "4 High-Power \u00b7 2 Game Changers \u00b7 fast mana: Mana Vault", why: "Clash with 1 cut \u00b7 Mana Vault" });
+  b = CS.deckBracket(["Mana Vault", "Mox Diamond", "Chrome Mox", "Ancient Tomb"].map((n) => s(n)), null, {});
+  assert.equal(b.n, 5);
+  assert.equal(line(b).why, "High-Power with 1 cut \u00b7 1 of 4 fast mana");
+  assert.equal(line(b).text, "5 Unlimited \u00b7 4 Game Changers \u00b7 4 fast-mana Game Changers");
+  // mass land denial: Unlimited only; extra turns: one card up to Clash, a second is High-Power
+  b = CS.deckBracket([s("Armageddon", { text: "Destroy all lands." }), s("Opt")], null, {});
+  assert.equal(b.n, 5);
+  assert.deepEqual(b.drop, { armageddon: 2 });
+  assert.equal(line(b).text, "5 Unlimited \u00b7 land denial");
+  const xt = (n) => s(n, { text: "Take an extra turn after this one." });
+  assert.equal(CS.deckBracket([xt("Time Warp")], null, {}).n, 2);
+  assert.equal(CS.deckBracket([xt("Time Warp"), xt("Temporal Manipulation")], null, {}).n, 4);
+  // two-card combos: High-Power. The cut breaks the most combos first, offers the other piece where it would do too,
+  // and never takes a commander; bigger combos, ones that need another kind of card, and ones not whole don't count
+  const deck = ["Boss", "Piece", "Staff of Domination", "Elf A", "Elf B", "Umbral Mantle", "Elf C", "Brine Elemental", "Vesuvan Shapeshifter"].map((n) => s(n));
+  const combos = [
+    { cards: ["Staff of Domination", "Elf A"], needs: [] },
+    { cards: ["Staff of Domination", "Elf B"], needs: [] },
+    { cards: ["Elf A", "Staff of Domination"], needs: [], id: "same pair again" },
+    { cards: ["Umbral Mantle", "Elf C"], needs: [] },
+    { cards: ["Brine Elemental", "Vesuvan Shapeshifter"], needs: [] },
+    { cards: ["Boss", "Piece"], needs: [] },
+    { cards: ["Elf A", "Elf B", "Elf C"], needs: [] },
+    { cards: ["Elf A", "Elf C"], needs: ["Haste Enabler"] },
+    { cards: ["Elf B", "Missing"], needs: [] },
+  ];
+  b = CS.deckBracket(deck, combos, { boss: true });
+  assert.equal(b.n, 4);
+  assert.equal(b.combos.length, 5);
+  assert.deepEqual(line(b), {
+    text: "4 High-Power \u00b7 5 two-card combos",
+    why: "Clash with 4 cuts \u00b7 Staff of Domination \u00b7 Brine Elemental or Vesuvan Shapeshifter \u00b7 Elf C or Umbral Mantle \u00b7 Piece",
+  });
+  assert.ok(b.down.keys.piece && !b.down.keys.boss);
+  // a combo of two commanders: nothing brings the deck down
+  b = CS.deckBracket([s("Boss"), s("Partner")], [{ cards: ["Boss", "Partner"], needs: [] }], { boss: true, partner: true });
+  assert.equal(b.n, 4);
+  assert.equal(b.down, null);
+  assert.equal(line(b).why, "A commander holds it here");
+  // a Game Changer that is also a combo piece is one cut for both
+  b = CS.deckBracket([gc("Thassa's Oracle"), gc("Demonic Consultation"), gc("Rhystic Study"), gc("Cyclonic Rift")], [{ cards: ["Thassa's Oracle", "Demonic Consultation"], needs: [] }], {});
+  assert.equal(b.n, 4);
+  assert.equal(b.down.count, 1);
+  assert.deepEqual(b.drop, { "demonic consultation": 3, "thassa's oracle": 3 });
+  assert.equal(CS.deckBracketLine(null), null);
+});
+
+test("cycle 92: Fill keeps to the Dec 14 2026 brackets: fast mana, two-card combos, Game Changer lands", () => {
+  const all = recScry.data.concat(deckScry.data || deckScry).map(CS.slimCard);
+  const zurgo = all.find((s) => s.name === "Zurgo Stormrender");
+  const rock = (n) => slimOf({ name: n, typeLine: "Artifact", text: "{T}: Add {C}{C}.", gameChanger: true, cmc: 1 });
+  const fastPool = ["Mana Vault", "Grim Monolith", "Chrome Mox", "Mox Diamond"].map((n) => ({ id: n, slim: rock(n), rec: null }));
+  const took = (bracket) =>
+    CS.fillBuild({ deck: [zurgo], commander: zurgo.name, pool: fastPool, colors: zurgo.colorIdentity, bracket: bracket, page: {} }).adds.filter((a) =>
+      fastPool.some((p) => p.id === a.id),
+    ).length;
+  assert.equal(took(3), 0, "Clash: no fast mana");
+  assert.equal(took(4), 3, "High-Power: three at most");
+  assert.equal(took(5), 4);
+  // two-card combos stay out below bracket 4 whatever Spellbook's tag; a bigger combo, or one that needs another kind
+  // of card, isn't a Fill limit
+  const spells = all.filter((s) => !/Land/.test(s.frontType) && s.id !== zurgo.id).slice(0, 60);
+  const deck = [zurgo].concat(spells);
+  const piece = all.filter((s) => !deck.includes(s)).find((s) => !/Land/.test(s.frontType));
+  const small = [zurgo].concat(spells.slice(0, 40));
+  const fill = (bracket, combos) =>
+    CS.fillBuild({ deck: small, commander: zurgo.name, pool: [{ id: piece.id, slim: piece, rec: null }], colors: zurgo.colorIdentity, bracket: bracket, combos: combos, page: {} }).adds.some(
+      (a) => a.id === piece.id,
+    );
+  const two = [{ cards: [spells[0].name, piece.name], bracket: "E", needs: [] }];
+  assert.ok(!fill(3, two), "an Exhibition-tagged two-card combo is still a two-card combo");
+  assert.ok(fill(4, two));
+  assert.ok(fill(3, [{ cards: [spells[0].name, spells[1].name, piece.name], bracket: "R", needs: [] }]), "three cards");
+  assert.ok(fill(3, [{ cards: [spells[0].name, piece.name], bracket: "R", needs: ["Persist Creature"] }]), "needs a third card");
+  // a Game Changer land counts for the bracket too (Gaea's Cradle is fast mana)
+  const cradle = slimOf({ name: "Gaea's Cradle", typeLine: "Legendary Land", gameChanger: true });
+  const c = CS.buildCounts([zurgo, cradle], CS.deckProfile([zurgo, cradle], zurgo.name), {}, {});
+  assert.deepEqual([c.gc, c.fast, c.lands], [1, 1, 1]);
 });

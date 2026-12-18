@@ -902,6 +902,20 @@
     return CS.COMBO_BRACKETS[tag] || { n: 4, label: "Unknown" };
   };
 
+  /**
+   * Cycle 92 (Wizards' Dec 14 2026 bracket update: two-card combos are out of brackets 1-3 at any turn): a combo of
+   * two named cards that needs no other kind of card (Spellbook's `needs`) is a two-card combo, a commander counted
+   * as one of the two. comboBracketOf: a combo's {n, label}, a two-card combo at bracket 4 at least whatever
+   * Spellbook's tag says.
+   */
+  CS.isTwoCardCombo = function (c) {
+    return !!(c && Array.isArray(c.cards) && c.cards.length >= 1 && c.cards.length <= 2 && !(Array.isArray(c.needs) && c.needs.length));
+  };
+  CS.comboBracketOf = function (c) {
+    var b = CS.comboBracket(c && c.bracket);
+    return CS.isTwoCardCombo(c) && b.n < 4 ? { n: 4, label: "Two-card" } : b;
+  };
+
   /** Where the page finds a commander's combo file (on its own site). */
   CS.comboFileUrl = function (commanderName) {
     var slug = CS.commanderSlug(commanderName);
@@ -1061,7 +1075,7 @@
         return deckNames[CS.nameKey(n)] !== true;
       });
       if (missing.length > 1) return;
-      var b = CS.comboBracket(c.bracket);
+      var b = CS.comboBracketOf(c); // cycle 92: a two-card combo is bracket 4 at least
       var entry = Object.assign({}, c, {
         bracketN: b.n,
         bracketLabel: b.label,
@@ -4944,7 +4958,7 @@
    * 84+ is 5; 4+ or 70+ is 4; 1+ or 52+ is 3; else 2. A two-card combo lifts to 3 (4 when Spellbook tags it
    * Ruthless); Manafold's land-denial list lifts to 4. Level is where power sits in the band (thirds).
    * ten: band 2 -> 1-4 (power 20-52 in quarters), 3 -> 5-7 (its level), 4 -> 8-9 (halves), 5 -> 10.
-   * The band is kept for the math only; the page never shows it (no bracket labels on the page).
+   * The band is kept for the math only; the page never shows it (the page's Bracket row is CS.deckBracket, Wizards' own rules).
    * `slims`: the deck's slim cards (commanders included), each with `copies` when more than 1.
    * `combos`: CS.deckCombos(...).inDeck, or null. Returns {power, band, level, ten, counts, gcCards, fastCards,
    * landDenial, combos, avgMv}.
@@ -5254,11 +5268,12 @@
     if (/^mana dork or mana dork creator$/i.test(n)) return "a creature that taps for mana (or makes one)";
     return "a " + n.charAt(0).toLowerCase() + n.slice(1);
   };
+  // cycle 92: the Dec 14 2026 bracket names (Battlecruiser, Clash, High-Power, Unlimited)
   CS.comboBracketWords = function (n) {
     if (n <= 2) return "fine at casual tables (bracket " + n + ")";
-    if (n === 3) return "for upgraded tables (bracket 3)";
-    if (n === 4) return "high-power tables only (bracket 4)";
-    return "cEDH only (bracket " + n + ")";
+    if (n === 3) return "for Clash tables and up (bracket 3)";
+    if (n === 4) return "High-Power tables and up (bracket 4)";
+    return "Unlimited tables only (bracket " + n + ")";
   };
 
   /**
@@ -5455,11 +5470,13 @@
    * Without EDHREC numbers: 60% tie-in + 40% strength. Lands are judged on
    * what they do (enters tapped every time, colorless only, a utility that
    * ties in). Then the cut score adds a role the deck has too many of, a
-   * 6+ drop that isn't part of the plan, and a Game Changer past 3 (bracket 4).
+   * 6+ drop that isn't part of the plan, and a card that alone holds the deck above Clash (cycle 92: a Game
+   * Changer, fast mana, land denial or an extra-turn card whose cut takes the deck to bracket 3 or lower).
    * Never a candidate: the commander, protected combo pieces, cards already
    * cut, basic lands (they're handled from the export lines).
    * `syn`: CS.deckSynergy result; `slims`: the deck's slim cards;
-   * opts: {protect: {nameKey: true}, cuts: {name: n}, edhrec: {nameKey: {inclusion}}, deckCards}.
+   * opts: {protect: {nameKey: true}, cuts: {name: n}, edhrec: {nameKey: {inclusion}}, deckCards, combos
+   * (CS.deckCombos(...).inDeck, for the deck's bracket)}.
    * Returns [{id, name, cut (higher = better cut), keep, tie, strength, inc,
    * reasons, roles, cmc, land, landInfo, locked (a role at or under its
    * typical count), staple}] in deck order.
@@ -5487,7 +5504,7 @@
   CS.isNewCard = isNewCard;
   /** Cycle 45 (EDHREC tester run: "Only 6% of this commander's EDHREC decks run it" as the only reason in 19 of 21
    * commanders): the notes that never make a card a cut on their own. */
-  CS.CUT_NOTE_RE = /^Game Changer \u00b7 deck has \d+ \u00b7 (any|bracket 4 anyway)|^Not on this commander's EDHREC page|^Only in \d+% of this commander|^Few of this commander's decks play it|^Uncommon with this commander/; // cycle 51 wording; cycle 73: the off-page note; cycle 78: no percentage
+  CS.CUT_NOTE_RE = /^(Game Changer|Land denial|Extra turn)( \u00b7 fast mana)? \u00b7 (deck has \d+|1 of \d+ cuts to bracket \d)$|^Not on this commander's EDHREC page|^Only in \d+% of this commander|^Few of this commander's decks play it|^Uncommon with this commander/; // cycle 51 wording; cycle 73: the off-page note; cycle 78: no percentage; cycle 92: bracket notes
   // cycle 70: cards that deal with opponents' graveyards (Scavenging Ooze, Soul-Guide Lantern, Rest in Peace)
   CS.GY_HATE_RE = /\bexile (up to \w+ |any number of )?(target|all|each) [^.]*?\bcards? (from|in) (a|all|each|target player's|target opponent's|each opponent's|an opponent's|a single|that player's|their) graveyards?\b|\bexile (target player's|target opponent's|each opponent's|each player's|all) graveyards?\b|\bexiles? (all cards from )?(all|their) graveyards?\b|\bwould be put into (a|an opponent's) graveyard from anywhere[^.]*\bexile (it|that card) instead\b/;
   /**
@@ -5663,10 +5680,17 @@
     var cmdTypes = cmd ? namedTypes(cmd.text, profile.typeCount, true) : [];
     var protectPlan = !!(cmd && (cmd.gives.protect || cmd.wants.protect || cmd.wants.gear));
     var cmdCmc = cmd && byId[cmd.id] && typeof byId[cmd.id].cmc === "number" ? byId[cmd.id].cmc : 0;
-    var gcCount = 0;
+    // cycle 92: the deck's bracket as it stands (cuts out), by Wizards' Dec 14 2026 rules, and what brings it down
+    var cmdKeys = {};
+    var brSlims = [];
+    var brSeen = {};
     profile.cards.forEach(function (c) {
-      if (byId[c.id] && byId[c.id].gameChanger) gcCount++;
+      if (c.commander) cmdKeys[CS.nameKey(c.name)] = true;
+      if (!byId[c.id] || brSeen[c.id] || cutKeys[CS.nameKey(c.name)]) return;
+      brSeen[c.id] = true;
+      brSlims.push(byId[c.id]);
     });
+    var deckBr = CS.deckBracket(brSlims, o.combos || null, cmdKeys);
     var colorCount = cmd && byId[cmd.id] ? (byId[cmd.id].colorIdentity || []).length : 0;
     // cycle 18: the game plan (engine pieces and finishers are the deck's job; a deck built for lots of mana isn't over on ramp)
     var game = (syn && syn.game) || null;
@@ -5872,13 +5896,19 @@
         surplusRole = null;
       }
       var offCurve = !c.land && cmc != null && cmc >= 6 && fit < 60 && !payload && !inPlan && !planJob ? 1 : 0;
-      var gc = slim.gameChanger ? 1 : 0;
+      // cycle 92: what the card means for the deck's bracket (CS.deckBracket): its cut alone takes the deck from 4 or 5
+      // to Clash or lower (bPush), or it is one of the cuts that bring the deck down a bracket
+      var bf = CS.bracketFlags(slim);
+      var bKind = bf.gc ? "Game Changer" + (bf.fast ? CS.DOT + "fast mana" : "") : bf.mld ? "Land denial" : bf.extra ? "Extra turn" : null;
+      var bDrop = bKind && deckBr.drop[key] != null && deckBr.n >= 4 && deckBr.drop[key] <= 3 ? deckBr.drop[key] : null;
+      var bPush = bDrop != null && planJob !== "engine" && planJob !== "win";
       var locked = roles.some(function (r) {
         return ((KEEP_ROLES[r] || r === "protection" || r === "tutors") && (roleCount[r] || 0) <= CS.roleTarget(profile, r)) || (fastCombo && r === "tutors"); // cycle 45
       });
       var staple = roles.length > 0 && str >= 70;
-      // cycle 44 (tester run: 23 Game Changers in a cEDH list): only at 4 does one cut bring the deck to bracket 3
-      var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (gc && gcCount === 4 && planJob !== "engine" && planJob !== "win" ? 0.1 : 0); // cycle 45: not an engine piece
+      // cycle 44 (tester run: 23 Game Changers in a cEDH list): only when one cut brings the deck to bracket 3 (cycle 92:
+      // Clash or lower, by the Dec 14 2026 rules)
+      var cut = 1 - keep + 0.25 * surplus * (1 - keep) + 0.15 * offCurve + (offPlan ? CS.PLAN_CUT_WEIGHT : 0) + (bPush ? 0.1 : 0); // cycle 45: not an engine piece
       if (offPlan) reasons.push("Mostly " + CS.planWord(planHit.kind, profile.route) + CS.DOT + "not your plan");
       // cycle 43 (agent "sweep": Exsanguinate, Overrun, Approach of the Second Sun offered as cuts): a finisher ties in
       // to little by nature, so that isn't a reason to cut it
@@ -5916,11 +5946,14 @@
             (profile.roleTargets ? " for this commander" : " typical"),
         );
       if (offCurve) reasons.push("Costs " + cmc + CS.DOT + "off-plan");
-      if (gc && !(gcCount === 4 && (planJob === "engine" || planJob === "win"))) // cycle 45 (Edgar: Bolas's Citadel)
-        reasons.push(
-          "Game Changer" + CS.DOT + "deck has " + gcCount + CS.DOT +
-            (gcCount === 4 ? "over 3 is bracket 4" : gcCount > 4 ? "bracket 4 anyway" /* cycle 44: a note, not a reason */ : "any is bracket 3+"),
-        );
+      // cycle 92: a reason when its cut alone takes the deck to Clash or lower; otherwise a note (CS.CUT_NOTE_RE), never
+      // a cut's reason on its own. An engine piece or finisher that alone holds the deck there gets no tag (cycle 45,
+      // Edgar: Bolas's Citadel)
+      var bDown = deckBr.down;
+      if (bPush) reasons.push(bKind + CS.DOT + "bracket " + bDrop + " without it");
+      else if (bKind && deckBr.n >= 4 && bDown && bDown.count > 1 && bDown.keys[key])
+        reasons.push(bKind + CS.DOT + "1 of " + bDown.count + " cuts to bracket " + bDown.n);
+      else if (bf.gc && bDrop == null) reasons.push(bKind + CS.DOT + "deck has " + deckBr.gc.length);
       if (note) reasons.push(note);
       var fnList = CS.cardFunctions(slim || c, profile, syn && syn.plan);
       out.push({
@@ -6400,7 +6433,7 @@
       // (review: not for a land pick; a deck short of lands still makes room with a spell, cycle 31)
       if (!why && !firm && !x.land && x.y && !meLand && !CS.cutOfferable(y, null, false)) return;
       if (!why && !firm && !x.land && meLand) why = "makes room for a land";
-      if (!why) why = firm ? (/^Game Changer/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
+      if (!why) why = firm ? (/^(Game Changer|Land denial|Extra turn)/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
         typeof y.tie === "number" ? (y.tie < 40 ? "weak fit here" : "fits less than most here") : "one of the weaker cards"; // cycle 60; cycle 69: "weak" only when it is
       out.push({ name: x.name, id: x.id, why: why, pair: pair, shared: !!(sameRole && /^same job: /.test(why)), fns: x.basic ? "" : CS.functionLine(theirFns, 2) });
     });
@@ -6555,9 +6588,9 @@
     if (!slim) return false;
     if (s.hideGameChangers && slim.gameChanger) return false;
     // cycle 47: a build's bracket (CS.buildFilters; never saved)
-    if (s.hideMld || s.hideExtraTurns) {
+    if (s.hideMld || s.hideExtraTurns || s.hideFastMana) {
       var bf = CS.bracketFlags(slim);
-      if ((s.hideMld && bf.mld) || (s.hideExtraTurns && bf.extra)) return false;
+      if ((s.hideMld && bf.mld) || (s.hideExtraTurns && bf.extra) || (s.hideFastMana && bf.fast)) return false; // cycle 92: fast mana
     }
     if (s.types && s.types.length) {
       var t = CS.cardTypes(slim);
@@ -7672,19 +7705,44 @@
   };
 
   /**
-   * Wizards' Commander Brackets (beta), as the builder keeps to them: Game Changers allowed, whether mass land denial
-   * is out, how many extra-turn cards (brackets 2 and 3 say "low, not chained": one here, the synergy research's
-   * LGS-friendly preset), and the highest Commander Spellbook bracket tag a combo the build completes may carry.
-   * Tutors have no limit since the Oct 21 2025 update; the Feb 9 2026 update changed no bracket rules.
+   * Wizards' Commander Brackets (beta) as of the Dec 14 2026 update (cycle 92), as the builder and the deck's Bracket
+   * row keep to them: Game Changers allowed (gc), how many of them may be Permanent Fast Mana (fast, CS.GC_FAST),
+   * whether mass land denial is in (mld), how many extra-turn cards (extra: brackets 1-3 say no intent to take more
+   * than one, so one card), and whether two-card combos are in (combo2: out of brackets 1-3 at any turn). setup: the
+   * turns of setup Wizards expects (0: no expectation). Brackets 1 and 2 have the same card limits; Exhibition is
+   * about the deck's intent. Tutors have no limit. Old 4 (Optimized) and 5 (cEDH) are 5 (Unlimited) now; High-Power
+   * is new, from the top of old 3.
    */
   CS.BRACKETS = [
-    { n: 1, name: "Exhibition", gc: 0, mld: false, extra: 0, combo: 1 },
-    { n: 2, name: "Core", gc: 0, mld: false, extra: 1, combo: 2 },
-    { n: 3, name: "Upgraded", gc: 3, mld: false, extra: 1, combo: 3 },
-    { n: 4, name: "Optimized", gc: 99, mld: true, extra: 99, combo: 5 },
-    { n: 5, name: "cEDH", gc: 99, mld: true, extra: 99, combo: 5 },
+    { n: 1, name: "Exhibition", gc: 0, fast: 0, mld: false, extra: 1, combo2: false, setup: 9 },
+    { n: 2, name: "Battlecruiser", gc: 0, fast: 0, mld: false, extra: 1, combo2: false, setup: 8 },
+    { n: 3, name: "Clash", gc: 3, fast: 0, mld: false, extra: 1, combo2: false, setup: 7 },
+    { n: 4, name: "High-Power", gc: 6, fast: 3, mld: false, extra: 99, combo2: true, setup: 5 },
+    { n: 5, name: "Unlimited", gc: 99, fast: 99, mld: true, extra: 99, combo2: true, setup: 0 },
   ];
-  CS.BUILD_BRACKET = 3; // Upgraded: where most LGS tables sit (the synergy research's "lgs-friendly" preset)
+  CS.BUILD_BRACKET = 3; // Clash: where most LGS tables sit (the synergy research's "lgs-friendly" preset)
+  /**
+   * Cycle 92: Wizards' Permanent Fast Mana Game Changers (Dec 14 2026): none in Clash, three at most in High-Power.
+   * Scryfall flags Game Changers (slim.gameChanger) but not this group, so it is named here.
+   */
+  CS.GC_FAST = [
+    "Ancient Tomb",
+    "Chrome Mox",
+    "Gaea's Cradle",
+    "Gemstone Caverns",
+    "Grim Monolith",
+    "Lion's Eye Diamond",
+    "Mana Vault",
+    "Mishra's Workshop",
+    "Mox Amber",
+    "Mox Diamond",
+    "Mox Opal",
+    "Serra's Sanctum",
+  ];
+  var FAST_K = {};
+  CS.GC_FAST.forEach(function (n) {
+    FAST_K[CS.nameKey(n)] = true;
+  });
   CS.bracketRules = function (n) {
     var k = parseInt(n, 10);
     if (!(k >= 1 && k <= 5)) k = CS.BUILD_BRACKET;
@@ -7698,18 +7756,21 @@
   var EXTRA_TURN_RE = /\btakes? an extra turn\b|\bextra turn after this one\b/;
   var FLAG_CACHE = {};
   /**
-   * Cycle 47: what a card means for a bracket: {gc: a Game Changer, mld: mass land denial, extra: an extra-turn
+   * Cycle 47: what a card means for a bracket: {gc: a Game Changer, fast: one of the fast-mana Game Changers (cycle
+   * 92, CS.GC_FAST; a Game Changer too), mld: mass land denial, extra: an extra-turn
    * card}. Reads every face's text, reminder text left out.
    */
   CS.bracketFlags = function (slim) {
-    if (!slim) return { gc: false, mld: false, extra: false };
-    var key = slim.id ? slim.id + "|" + (slim.name || "") : null;
+    if (!slim) return { gc: false, fast: false, mld: false, extra: false };
+    var key = slim.id ? slim.id + "|" + (slim.name || "") + "|" + (slim.gameChanger === true ? 1 : 0) : null; // cycle 92: the flag too
     if (key && FLAG_CACHE[key]) return FLAG_CACHE[key];
     var t = String((slim.text != null ? slim.text : slim.oracle) || "")
       .toLowerCase()
       .replace(/\([^)]*\)/g, "");
+    var fast = !!FAST_K[CS.nameKey(slim.name || "")];
     var out = {
-      gc: slim.gameChanger === true,
+      gc: slim.gameChanger === true || fast,
+      fast: fast,
       mld: MLD_RE.test(t),
       extra: EXTRA_TURN_RE.test(t),
     };
@@ -7718,10 +7779,188 @@
   };
 
   /**
+   * Cycle 92: the bracket a deck's cards put it in, by Wizards' Dec 14 2026 rules (CS.BRACKETS), and the fewest cuts
+   * that bring it down one. `slims`: the deck as it stands (commanders included); `combos`: CS.deckCombos(...).inDeck
+   * or null (a two-card combo counts while both its cards are in `slims`); `cmdKeys`: {nameKey: true} for the
+   * commanders, never a cut. Cards can't tell bracket 1 from 2 (the same card limits; Exhibition is the deck's
+   * intent), so the lowest it says is 2. Returns {n, name, gc, fast, mld, extra: [names], combos: [[name, name]],
+   * drop: {nameKey: the bracket without that one card} for each card whose cut alone lowers it, down: {n, name, count,
+   * keys: {nameKey: true} for the cards that count toward it, groups: [{k, of: [names], what}] (cut k of `of`)} or
+   * null (at 2, or a commander holds the deck where it is)}.
+   */
+  CS.deckBracket = function (slims, combos, cmdKeys) {
+    var cmd = cmdKeys || {};
+    var names = {};
+    var flags = {};
+    var st = { gc: [], fast: [], mld: [], extra: [], combos: [] };
+    (slims || []).forEach(function (s) {
+      if (!s || !s.name) return;
+      var k = CS.nameKey(s.name);
+      if (names[k]) return;
+      names[k] = s.name;
+      var f = CS.bracketFlags(s);
+      flags[k] = f;
+      ["gc", "fast", "mld", "extra"].forEach(function (x) {
+        if (f[x]) st[x].push(k);
+      });
+    });
+    var pairSeen = {};
+    (combos || []).forEach(function (c) {
+      if (!CS.isTwoCardCombo(c)) return;
+      var ks = c.cards.map(CS.nameKey);
+      var sig = ks.slice().sort().join("|");
+      if (pairSeen[sig] || !ks.every(function (k) { return names[k]; })) return;
+      pairSeen[sig] = true;
+      st.combos.push(ks);
+    });
+    var level = function (cut) {
+      var left = function (list) {
+        return list.filter(function (k) { return !cut[k]; }).length;
+      };
+      var combo = st.combos.some(function (ks) {
+        return !ks.some(function (k) { return cut[k]; });
+      });
+      for (var i = 1; i < CS.BRACKETS.length; i++) {
+        var r = CS.BRACKETS[i];
+        if (left(st.gc) <= r.gc && left(st.fast) <= r.fast && (r.mld || !left(st.mld)) && left(st.extra) <= r.extra && (r.combo2 || !combo)) return r.n;
+      }
+      return CS.BRACKETS.length;
+    };
+    // the fewest cuts (greedy) that keep the deck to `r`: two-card combos first (the card in most of them), then land
+    // denial, fast mana, Game Changers and extra turns over the limits; null when a commander holds it there
+    var cutsTo = function (r) {
+      var cut = {};
+      var groups = [];
+      var count = 0;
+      var take = function (k) {
+        if (!cut[k]) count++;
+        cut[k] = true;
+      };
+      if (!r.combo2) {
+        var open = st.combos.slice();
+        while (open.length) {
+          var tally = {};
+          open.forEach(function (ks) {
+            ks.forEach(function (k) {
+              if (!cmd[k]) tally[k] = (tally[k] || 0) + 1;
+            });
+          });
+          var best = null;
+          Object.keys(tally).forEach(function (k) {
+            // most combos broken, then a card that raises the bracket on its own too, then name order
+            var sc = tally[k] * 10 + (flags[k].gc || flags[k].mld || flags[k].extra ? 1 : 0);
+            if (!best || sc > best.sc || (sc === best.sc && k < best.k)) best = { k: k, sc: sc };
+          });
+          if (!best) return null; // both pieces are commanders
+          var hit = open.filter(function (ks) { return ks.indexOf(best.k) !== -1; });
+          take(best.k);
+          groups.push({ k: 1, of: [best.k].concat(hit.length === 1 ? hit[0].filter(function (k) { return k !== best.k && !cmd[k] && !cut[k]; }) : []), what: "combo" });
+          open = open.filter(function (ks) { return ks.indexOf(best.k) === -1; });
+        }
+      }
+      var over = function (list, cap, what) {
+        var live = list.filter(function (k) { return !cut[k]; });
+        var n = live.length - cap;
+        if (n <= 0) return true;
+        var free = live.filter(function (k) { return !cmd[k]; });
+        if (free.length < n) return false;
+        if (n === free.length)
+          free.forEach(function (k) {
+            take(k);
+            groups.push({ k: 1, of: [k], what: what });
+          });
+        else {
+          free.slice(0, n).forEach(take);
+          groups.push({ k: n, of: free, what: what });
+        }
+        return true;
+      };
+      if (!over(st.mld, r.mld ? 99 : 0, "mld") || !over(st.fast, r.fast, "fast") || !over(st.gc, r.gc, "gc") || !over(st.extra, r.extra, "extra")) return null;
+      var keys = {};
+      groups.forEach(function (g) {
+        g.of.forEach(function (k) {
+          keys[k] = true;
+        });
+        g.of = g.of.map(function (k) {
+          return names[k];
+        });
+      });
+      return { n: r.n, name: r.name, count: count, keys: keys, groups: groups };
+    };
+    var n = level({});
+    var drop = {};
+    var cands = {};
+    st.gc.concat(st.fast, st.mld, st.extra).forEach(function (k) {
+      cands[k] = true;
+    });
+    st.combos.forEach(function (ks) {
+      ks.forEach(function (k) {
+        cands[k] = true;
+      });
+    });
+    Object.keys(cands).forEach(function (k) {
+      if (cmd[k]) return;
+      var one = {};
+      one[k] = true;
+      var m = level(one);
+      if (m < n) drop[k] = m;
+    });
+    var nm = function (list) {
+      return list.map(function (k) {
+        return names[k];
+      });
+    };
+    return {
+      n: n,
+      name: CS.bracketRules(n).name,
+      gc: nm(st.gc),
+      fast: nm(st.fast),
+      mld: nm(st.mld),
+      extra: nm(st.extra),
+      combos: st.combos.map(nm),
+      drop: drop,
+      down: n > 2 ? cutsTo(CS.bracketRules(n - 1)) : null,
+    };
+  };
+
+  /**
+   * Cycle 92: the deck's bracket as tags joined by CS.DOT. text: the bracket and what puts it there (4 High-Power,
+   * 4 Game Changers, fast mana); why: the cuts that bring it down one (Clash with 2 cuts, Gaea's Cradle, Brine
+   * Elemental or Vesuvan Shapeshifter), or why nothing does.
+   */
+  CS.deckBracketLine = function (br) {
+    if (!br) return null;
+    var lower = br.n > 2 ? CS.bracketRules(br.n - 1) : null;
+    var many = function (n, w) {
+      return n + " " + w + (n === 1 ? "" : "s");
+    };
+    var tags = [];
+    if (br.gc.length) tags.push(many(br.gc.length, "Game Changer"));
+    if (lower && br.fast.length > lower.fast) tags.push(br.fast.length === 1 ? "fast mana: " + br.fast[0] : br.fast.length + " fast-mana Game Changers");
+    if (lower && br.combos.length && !lower.combo2) tags.push(many(br.combos.length, "two-card combo"));
+    if (lower && br.mld.length && !lower.mld) tags.push("land denial");
+    if (lower && br.extra.length > lower.extra) tags.push(br.extra.length + " extra-turn cards");
+    if (!tags.length) tags.push("no Game Changers or two-card combos");
+    var d = br.down;
+    var why = "";
+    if (d) {
+      var parts = d.groups.map(function (g) {
+        if (g.k === 1 && g.of.length <= 2) return g.of.join(" or ");
+        return g.k + " of " + g.of.length + " " + (g.what === "fast" ? "fast mana" : g.what === "extra" ? "extra-turn cards" : g.what === "mld" ? "land denial cards" : "Game Changers");
+      });
+      if (parts.length > 5) parts = parts.slice(0, 4).concat([parts.length - 4 + " more"]);
+      why = d.name + " with " + many(d.count, "cut") + CS.DOT + parts.join(CS.DOT);
+    } else if (br.n > 2) why = "A commander holds it here";
+    else why = "Brackets 1 and 2 share card limits" + CS.DOT + "Exhibition is about the deck's theme";
+    return { text: br.n + " " + br.name + CS.DOT + tags.join(CS.DOT), why: why };
+  };
+
+  /**
    * Cycle 47: the filters a build's piles use: the saved filters with the bracket's limits on top. Game Changers
-   * show while the build has room for one (none in brackets 1-2, three in bracket 3, any above); mass land denial
-   * hides below bracket 4; extra-turn cards hide once the build has as many as its bracket allows. Never saved.
-   * `have`: {gc, extra}, what the build holds now.
+   * show while the build has room for one (cycle 92: none in brackets 1-2, three in Clash, six in High-Power, any in
+   * Unlimited), fast-mana Game Changers while it has room for one of those (none up to Clash, three in High-Power);
+   * mass land denial hides below bracket 5; extra-turn cards hide once the build has as many as its bracket allows.
+   * Never saved. `have`: {gc, fast, extra}, what the build holds now.
    */
   CS.buildFilters = function (settings, bracket, have) {
     var s = settings || CS.defaultSettings();
@@ -7730,6 +7969,7 @@
     return {
       v: s.v,
       hideGameChangers: (h.gc || 0) >= r.gc,
+      hideFastMana: (h.fast || 0) >= r.fast, // cycle 92
       maxPrice: s.maxPrice,
       types: s.types || [],
       hideMld: !r.mld,
@@ -7973,7 +8213,7 @@
    * included, `copies` counted); `profile`: CS.deckProfile of them (for which cards are commanders and the role
    * counts); `basics`: {name: n} from the build record; `tie`: {id: tie-in} for the cards that tie in to the plan.
    * Returns {total, lands, basics, nonland, curve: [6], avg (spells' average mana value), roles: {key: n}, plan,
-   * gc, extra, mld}.
+   * gc, fast, extra, mld} (cycle 92: lands count for the bracket too: Gaea's Cradle, Ancient Tomb).
    */
   CS.buildCounts = function (slims, profile, basics, tie) {
     var out = {
@@ -7986,6 +8226,7 @@
       roles: {},
       plan: 0,
       gc: 0,
+      fast: 0,
       extra: 0,
       mld: 0,
     };
@@ -7999,15 +8240,16 @@
       if (!s) return;
       var k = s.copies > 1 ? s.copies : 1;
       out.total += k;
+      var f = CS.bracketFlags(s);
+      if (f.gc) out.gc++;
+      if (f.fast) out.fast++;
+      if (f.extra) out.extra++;
+      if (f.mld) out.mld++;
       if (isLandSlim(s)) {
         out.lands += k;
         return;
       }
       out.nonland += k;
-      var f = CS.bracketFlags(s);
-      if (f.gc) out.gc++;
-      if (f.extra) out.extra++;
-      if (f.mld) out.mld++;
       if (cmd[s.id]) return;
       out.curve[CS.curveBucket(s.cmc)] += k;
       if (typeof s.cmc === "number") {
@@ -8346,21 +8588,19 @@
       });
     });
     var gc = 0;
+    var fast = 0;
     var extra = 0;
     deck.forEach(function (s) {
       var f = CS.bracketFlags(s);
       if (f.gc) gc++;
+      if (f.fast) fast++;
       if (f.extra) extra++;
     });
-    // combos over the bracket, by piece: a card that would complete one stays out
+    // cycle 92: two-card combos below bracket 4 (Wizards' Dec 14 2026 rules), by piece: a card that would complete one
+    // stays out (Spellbook's own bracket tag no longer limits Fill)
     var comboBy = {};
     (o.combos || []).forEach(function (c) {
-      if (
-        !c ||
-        !Array.isArray(c.cards) ||
-        CS.comboBracket(c.bracket).n <= rules.combo
-      )
-        return;
+      if (rules.combo2 || !CS.isTwoCardCombo(c)) return;
       var keys = c.cards.map(CS.nameKey);
       keys.forEach(function (k) {
         (comboBy[k] = comboBy[k] || []).push(keys);
@@ -8422,6 +8662,7 @@
       var f = CS.bracketFlags(p.slim);
       if (
         (f.gc && gc >= rules.gc) ||
+        (f.fast && fast >= rules.fast) ||
         (f.mld && !rules.mld) ||
         (f.extra && extra >= rules.extra)
       )
@@ -8448,6 +8689,7 @@
       inDeck[CS.nameKey(p.slim.name)] = true;
       var f = CS.bracketFlags(p.slim);
       if (f.gc) gc++;
+      if (f.fast) fast++;
       if (f.extra) extra++;
       if (p.land) {
         have.lands++;
@@ -8475,6 +8717,7 @@
         delete inDeck[CS.nameKey(p.slim.name)];
         var f = CS.bracketFlags(p.slim);
         if (f.gc) gc--;
+        if (f.fast) fast--;
         if (f.extra) extra--;
         have.nonland--;
         have.curve[CS.curveBucket(p.slim.cmc)]--;
@@ -8711,7 +8954,7 @@
    * (CS.landValue), then basics split by the spells' colored symbols. Inside the bracket the whole way.
    * o: {deck: slims of the build so far (commanders included), commander: name or [names], answer: the plan answer,
    *   roleTargets: {key: n} or null, pool: [{id, slim, rec}] cards that could go in (`rec`: EDHREC numbers or null),
-   *   colors: the commanders' identity, bracket: 1-5, combos: [{cards: [names], bracket: tag}],
+   *   colors: the commanders' identity, bracket: 1-5, combos: [{cards: [names], needs}] (two-card ones count below 4),
    *   page: {land, nonbasic, curve} from the EDHREC page (any may be missing), only: "lands" for the mana base
    *   alone, rolesOf: function (slim) (optional, cached)}.
    * Returns {adds: [{id, job}], basics: {name: n} (the build's whole basic count), landTarget, short: [jobs nothing
@@ -8746,10 +8989,10 @@
   CS.buildKey = function (deckId) {
     return "build:" + deckId;
   };
-  CS.BUILD_V = 1;
+  CS.BUILD_V = 2; // cycle 92: the Dec 14 2026 brackets (a v1 record's 4 reads as 5)
   CS.BUILD_LIST_MAX = 200;
   /**
-   * Cycle 47: a build's record, saved as cs:build:<deck id>: {v: 1, commander, partner, text (the list it started
+   * Cycle 47: a build's record, saved as cs:build:<deck id>: {v: 2 (cycle 92), commander, partner, text (the list it started
    * from, so it can be opened again), search (started from the commander search), bracket (1-5), basics ({name: n}
    * added by Fill), filled ([{id, job}] the cards Fill added, oldest first), seen ([id] fills already checked),
    * created, updated}.
@@ -8757,7 +9000,7 @@
   CS.newBuild = function (o, now) {
     var x = o || {};
     return {
-      v: 1,
+      v: CS.BUILD_V,
       commander: String(x.commander || ""),
       partner: String(x.partner || ""),
       text: String(x.text || ""),
@@ -8775,7 +9018,7 @@
   CS.cleanBuild = function (raw) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
     if (typeof raw.v === "number" && raw.v > CS.BUILD_V) return { newer: true };
-    if (raw.v !== 1) return null;
+    if (raw.v !== 1 && raw.v !== 2) return null;
     var str = function (x, max) {
       return typeof x === "string" ? x.slice(0, max) : "";
     };
@@ -8796,13 +9039,17 @@
       )
         basics[n] = Math.floor(b[n]);
     });
+    // cycle 92 (Wizards' Dec 14 2026 update): a v1 record's brackets are the earlier ones. Its 4 (Optimized, no card
+    // limits) is 5 (Unlimited) now; 1-3 keep their numbers (Core is Battlecruiser, Upgraded is Clash), and 5 stays 5
+    var bracket = CS.bracketRules(raw.bracket).n;
+    if (raw.v === 1 && bracket === 4) bracket = 5;
     return {
-      v: 1,
+      v: CS.BUILD_V,
       commander: str(raw.commander, 300),
       partner: str(raw.partner, 300),
       text: str(raw.text, 200000),
       search: raw.search === true,
-      bracket: CS.bracketRules(raw.bracket).n,
+      bracket: bracket,
       basics: basics,
       filled: (Array.isArray(raw.filled) ? raw.filled : [])
         .filter(function (f) {
