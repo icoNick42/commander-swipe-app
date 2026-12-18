@@ -1950,7 +1950,7 @@ test("cycle 12: the Ring and Armies (Sauron)", () => {
 
 test("cycle 12: an opponent-cast trigger is a tax only with a cost or a punishment", () => {
   assert.ok(!t12("Sauron, the Dark Lord").gives.stax, "amassing on their spells isn't a tax");
-  assert.ok(t12("Kambal").gives.stax, "Kambal still punishes noncreature spells");
+  assert.ok(!t12("Kambal").gives.stax && t12("Kambal").gives.drain, "cycle 90: Kambal's life loss on noncreature spells is a punisher (drain), not a tax");
 });
 
 test("cycle 12: the monarch and keeping attackers away (Queen Marchesa)", () => {
@@ -6750,4 +6750,115 @@ test("cycle 90 permanents: a payoff for any player's noncreature spell that grow
   assert.ok(CS.cardTraits(med).wants.spells);
   assert.ok(!c90pT("Levy", "Enchantment", "Whenever a player casts a noncreature spell, put a collection counter on this enchantment.").wants.spells, "a counter that isn't growth");
   assert.ok(!c90pT("Taxer", "Creature - Human", "Noncreature spells cost {1} more to cast.").wants.spells);
+});
+
+// ---------------------------------------------------------------- cycle 90 wrongreads: wrong plan reads
+const c90w = (name, type, text, cmc) =>
+  CS.slimCard({ id: "c90w-" + name, name: name, type_line: type, oracle_text: text || "", cmc: cmc || 3, mana_cost: "{2}{W}", color_identity: ["W"], legalities: { commander: "legal" }, power: "2", toughness: "2" });
+const c90wMany = (n, prefix, type, text, cmc) => Array.from({ length: n }, (_, i) => c90w(prefix + " " + i, type, text, cmc));
+const c90wRead = (deck, cmdName) => {
+  const p = CS.deckProfile(deck, cmdName);
+  return { read: CS.planRead(p.route), scores: p.route ? p.route.scores : {} };
+};
+
+test("cycle 90 wrongreads: clones and token copies stay in the blink score but aren't blinkers for the floor", () => {
+  const lead = c90w("C90W Leader", "Legendary Creature - Human Wizard", "When this creature enters, draw a card.");
+  const etb = c90wMany(12, "C90W Seer", "Creature", "When this creature enters, draw a card.");
+  const clones = c90wMany(3, "C90W Mimic", "Creature - Shapeshifter", "You may have this creature enter as a copy of a creature you control.");
+  const twins = c90wMany(2, "C90W Twin", "Sorcery", "Create a token that's a copy of target creature you control.");
+  const flick = c90wMany(4, "C90W Flicker", "Instant", "Exile target creature you control, then return that card to the battlefield under its owner's control.");
+  const fill = c90wMany(40, "C90W Bear", "Creature", "");
+  // a clone and a token copy still give blink (they re-use enter triggers) and still serve the plan
+  assert.ok(CS.cardTraits(clones[0]).gives.blink && CS.cardTraits(twins[0]).gives.blink);
+  // five copy cards and no card that blinks: under the floor of 4 blinkers, blink isn't named
+  const copies = c90wRead([lead].concat(etb, clones, twins, fill), "C90W Leader");
+  assert.ok(!copies.read.runs.includes("blink"), JSON.stringify(copies.read));
+  assert.ok(!(copies.scores.blink > 3), JSON.stringify(copies.scores));
+  // four cards that exile and return your creatures make it a blink deck, and the copies add to its score
+  const real = c90wRead([lead].concat(etb, clones, twins, flick, fill), "C90W Leader");
+  assert.ok(real.read.runs.includes("blink"), JSON.stringify(real.read));
+  assert.equal(real.scores.blink, 12 + 12 + 5 + 4);
+  // a commander that only copies doesn't lift the floor; one that blinks does
+  const copier = c90w("C90W Copier", "Legendary Creature - Human Wizard", "At the beginning of combat on your turn, create a token that's a copy of target creature you control, except it isn't legendary.");
+  const cp = c90wRead([copier].concat(etb, clones, twins, fill), "C90W Copier");
+  assert.ok(!cp.read.runs.includes("blink"), JSON.stringify(cp.read));
+  const blinker = c90w("C90W Blinker", "Legendary Creature - Human Wizard", "At the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under its owner's control.");
+  const bl = c90wRead([blinker].concat(etb, clones, twins, fill), "C90W Blinker");
+  assert.ok(bl.read.runs.includes("blink"), JSON.stringify(bl.read));
+});
+
+test("cycle 90 wrongreads: a flicker written as two sentences gives blink; exile until it leaves doesn't", () => {
+  const wisp = CS.cardTraits(c90w("C90W Wisp", "Creature - Elemental", "Flying\nWhen this creature enters, exile another target permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step."));
+  assert.ok(wisp.gives.blink, "exile, then return that card");
+  const oath = CS.cardTraits(c90w("C90W Oath", "Legendary Enchantment", "When this enchantment enters, exile another target permanent you control. Return it to the battlefield under its owner's control at the beginning of the next end step."));
+  assert.ok(oath.gives.blink, "exile, then return it");
+  const hunter = CS.cardTraits(c90w("C90W Hunter", "Creature - Human Cleric", "When this creature enters, you may exile another target creature.\nWhen this creature leaves the battlefield, return the exiled card to the battlefield under its owner's control."));
+  assert.ok(!hunter.gives.blink, "exile until this leaves is removal, not a flicker");
+});
+
+test("cycle 90 wrongreads: the monarch isn't a pillow-fort piece; a creature that damages you and is destroyed is", () => {
+  const queen = c90w("C90W Queen", "Legendary Creature - Human Noble", "Deathtouch, haste\nWhen this creature enters, you become the monarch.");
+  const courts = c90wMany(6, "C90W Court", "Enchantment", "When this enchantment enters, you become the monarch.\nAt the beginning of your upkeep, draw a card.");
+  const prison = c90wMany(9, "C90W Prison", "Enchantment", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.");
+  const fill = c90wMany(40, "C90W Bear", "Creature", "");
+  const court = CS.cardTraits(courts[0]);
+  assert.ok(court.gives.monarch && court.wants.monarch, "the monarch keeps its own label");
+  assert.ok(court.wants.deter && !court.gives.deter, "a monarch card still wants attackers kept off you (card pairs)");
+  // a monarch commander and Courts with 3 pillow-fort cards: not a pillow-fort deck, and the commander doesn't offer it
+  const crown = CS.deckProfile([queen].concat(courts, prison.slice(0, 3), fill), "C90W Queen");
+  assert.ok(!CS.planRead(crown.route).runs.includes("pillowfort"), JSON.stringify(CS.planRead(crown.route)));
+  assert.ok(!CS.commanderPlans(crown).includes("pillowfort"));
+  // nine cards that keep attackers away are
+  const fort = c90wRead([queen].concat(courts, prison, fill), "C90W Queen");
+  assert.ok(fort.read.runs.includes("pillowfort"), JSON.stringify(fort.read));
+  assert.equal(fort.scores.pillowfort, 9);
+  const mercy = CS.cardTraits(c90w("C90W Mercy", "Enchantment", "Whenever a creature deals damage to you, destroy it."));
+  assert.ok(mercy.gives.deter, "a creature that damages you is destroyed");
+  const envoy = CS.cardTraits(c90w("C90W Envoy", "Legendary Creature - Human Advisor", "Vigilance, protection from creatures\nWhenever a creature deals combat damage to you, destroy that creature. Create a 1/1 white and black Spirit creature token with flying."));
+  assert.ok(envoy.gives.deter, "combat damage to you, destroy that creature");
+  const lord = CS.cardTraits(c90w("C90W Lord", "Legendary Creature - Human Cleric", "Other Human creatures you control get +1/+1.\nWhenever a Human deals damage to you, destroy it."));
+  assert.ok(!lord.gives.deter, "a typed trigger isn't a deterrent against every attacker");
+});
+
+test("cycle 90 wrongreads: punisher triggers are drain, not stax; taxes stay stax", () => {
+  const dreams = CS.cardTraits(c90w("C90W Dreams", "Enchantment", "Whenever an opponent draws a card, this enchantment deals 1 damage to that player."));
+  assert.ok(!dreams.gives.stax && !dreams.wants.stax && dreams.gives.drain, "damage on an opponent's draw is drain");
+  const apo = CS.cardTraits(c90w("C90W Apocalypse", "Legendary Creature - Phyrexian Praetor", "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life."));
+  assert.ok(!apo.gives.stax && apo.gives.drain, "life loss on an opponent's draw is drain");
+  const striker = CS.cardTraits(c90w("C90W Striker", "Legendary Creature - Human Warrior", "First strike\nWhenever a player casts a noncreature spell, they lose 2 life."));
+  assert.ok(!striker.gives.stax && striker.gives.drain, "life loss on any player's cast is drain");
+  const shirriff = CS.cardTraits(c90w("C90W Shirriff", "Legendary Creature - Halfling Rogue", "Whenever a player casts their second spell each turn, you lose 1 life and create a Treasure token."));
+  assert.ok(!shirriff.gives.stax, "losing life yourself isn't a tax on opponents");
+  const study = CS.cardTraits(c90w("C90W Study", "Enchantment", "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}."));
+  assert.ok(study.gives.stax && study.wants.stax, "a payment or else is still a tax");
+  const remora = CS.cardTraits(c90w("C90W Remora", "Enchantment", "Cumulative upkeep {1}\nWhenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}."));
+  assert.ok(remora.gives.stax);
+});
+
+test("cycle 90 wrongreads: proliferate reads as a poison plan only next to 3+ cards that give poison", () => {
+  const sage = c90w("C90W Oil Sage", "Legendary Creature - Phyrexian Advisor", "At the beginning of your end step, proliferate.");
+  const prol = c90wMany(10, "C90W Spreader", "Instant", "Proliferate. Draw a card.");
+  const tox = c90wMany(4, "C90W Stinger", "Creature - Phyrexian", "Toxic 1");
+  const fill = c90wMany(40, "C90W Bear", "Creature", "");
+  const two = c90wRead([sage].concat(prol, tox.slice(0, 2), fill), "C90W Oil Sage");
+  assert.notEqual(two.read.wins, "poison", JSON.stringify(two.read));
+  assert.ok(two.scores.poison <= 7, JSON.stringify(two.scores));
+  const four = c90wRead([sage].concat(prol, tox, fill), "C90W Oil Sage");
+  assert.equal(four.read.wins, "poison", JSON.stringify(four.read));
+  // a commander that gives poison itself needs no floor
+  const skrelv = c90w("C90W Toxic Lead", "Legendary Creature - Phyrexian Soldier", "Toxic 1\nAt the beginning of your end step, proliferate.");
+  const own = c90wRead([skrelv].concat(prol, tox.slice(0, 1), fill), "C90W Toxic Lead");
+  assert.equal(own.read.wins, "poison", JSON.stringify(own.read));
+});
+
+test("cycle 90 wrongreads: a Tagger damage doubler for noncombat or spell damage doesn't pay off attacking", () => {
+  const sl = (n) => sc20(n, "Creature", "", 3);
+  CS.setCardTags(TAGS20);
+  try {
+    for (const n of ["Solphim, Mayhem Dominus", "The Rollercrusher Ride", "Fire Servant"]) assert.ok(!CS.cardTraits(sl(n)).wants.attacks, n);
+    assert.ok(CS.cardTraits(sl("Fire Servant")).wants.burn, "it still pays off burn");
+    for (const n of ["Bloodletter of Aclazotz", "Selenia, the Cursed Heart", "City on Fire"]) assert.ok(CS.cardTraits(sl(n)).wants.attacks, n + " doubles combat damage or life loss too");
+  } finally {
+    CS.setCardTags(null);
+  }
 });

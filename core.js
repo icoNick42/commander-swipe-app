@@ -1267,6 +1267,7 @@
     // blink
     ["blink", /\bexile\b[^.]*\breturn (it|them|that card|those cards) to the battlefield\b/],
     ["blink", /\breturn (another )?target (creature|nonland permanent|permanent) you control to (its owner's|your) hand\b/],
+    ["blink", /\bexile (another|up to one other|any number of other|up to (one|two|three) other|one or more other|target)( target)? [^.]*\. (at the beginning of the next end step, )?return (it|them|that card|those cards) to the battlefield\b/], // cycle 90: two-sentence flickers
     // cycle 18 (held-back decks: Phantasmal Image, Spark Double, Mockingbird): clones re-use enter triggers too
     ["blink", /\benters? as a copy of (any|a|an|another|target) (creature|artifact or creature|nonland permanent|permanent|creature or planeswalker)\b/],
     ["copyab", /\benters? as a copy of (any|a|an|another|target) (creature|artifact or creature|nonland permanent|permanent|creature or planeswalker)\b/],
@@ -1305,7 +1306,7 @@
     ["ring", /\bthe ring tempts you\b/],
     ["army", /\bamass\b/],
     ["monarch", /\bmonarch\b/],
-    ["deter", /\bgoads?\b|\battacks? each combat if able\b|\battacks? a player other than you\b|\bcan't attack you\b|\bprevent all (combat )?damage that would be dealt to you\b|\bwhenever enchanted player is attacked\b|\bdeals? that much damage to (that source's|the source's|its) controller\b|\bdeals damage equal to its power to its controller\b|\bwhenever ~ is dealt damage, it deals that much damage\b|\bdeals that much damage to each other creature and each player\b/],
+    ["deter", /\bgoads?\b|\battacks? each combat if able\b|\battacks? a player other than you\b|\bcan't attack you\b|\bprevent all (combat )?damage that would be dealt to you\b|\bwhenever enchanted player is attacked\b|\bdeals? that much damage to (that source's|the source's|its) controller\b|\bdeals damage equal to its power to its controller\b|\bwhenever ~ is dealt damage, it deals that much damage\b|\bdeals that much damage to each other creature and each player\b|\bwhenever a creature deals (combat )?damage to you, destroy (it|that creature)\b/], // cycle 90: No Mercy, Dread
     ["tap", /\bcrew \d+\b|\bstation\b|\bconvoke\b|\btap (an|one|two|three|x|any number of|one or more) untapped (creatures?|artifacts? or creatures?|creatures? or artifacts?)( you control)?\b|\btap an untapped creature you control\b/],
     // cycle 46 (wording sweep, tester runs 25 Isshin and 27-30): any creature attacking, a creature of a kind ("with reach",
     // "with a +1/+1 counter", "a Samurai or Warrior ... alone"), attacks on you, and battalion
@@ -1799,8 +1800,10 @@
   // Taxes and locks on opponents (Thalia, Esper Sentinel, Ghostly Prison,
   // Linvala). A pile-on theme: each piece is better next to the others, so
   // a card with it both gives and wants the label.
+  // cycle 90: a trigger on an opponent's cast, draw or search that only costs them life or damage is a punisher (drain),
+  // not a tax: it needs "unless", a counter or a payment to read as stax
   var STAX =
-    /\b(spells|abilities)[^.]*\bcost \{\d+\} more\b|\bcost \{\d+\} more to (cast|activate)\b|\bactivated abilities of [^.]*can't be activated\b|\bwhenever an opponent (casts|draws|searches)\b[^.]*\b(unless|loses?|damage|counter|pays?)\b|\bwhenever a player casts [^.]*\bloses? \d+ life\b|\bunless (that player|its controller|they) pays? \{|\bcan't attack you\b[^.]*\bunless\b|\byour opponents can't (cast|search|draw|gain|activate)\b|\beach opponent can't\b|\bif no mana was spent to cast it, counter\b|\bopponents? (draws?|casts?) (their|a) second\b|\bdon't untap during\b|\bnonbasic lands are\b|\bif an opponent would (search|draw)\b/;
+    /\b(spells|abilities)[^.]*\bcost \{\d+\} more\b|\bcost \{\d+\} more to (cast|activate)\b|\bactivated abilities of [^.]*can't be activated\b|\bwhenever an opponent (casts|draws|searches)\b[^.]*\b(unless|counter|pays?)\b|\bunless (that player|its controller|they) pays? \{|\bcan't attack you\b[^.]*\bunless\b|\byour opponents can't (cast|search|draw|gain|activate)\b|\beach opponent can't\b|\bif no mana was spent to cast it, counter\b|\bopponents? (draws?|casts?) (their|a) second\b|\bdon't untap during\b|\bnonbasic lands are\b|\bif an opponent would (search|draw)\b/;
 
   /**
    * What a commander does for one kind of card, read from its text, for
@@ -3772,6 +3775,12 @@
   // a few targets (Rishkar, Peema Renegade: "each of up to two target creatures") aren't the whole team (review of cycle 88)
   var TEAM_EVADE = /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/;
   var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/;
+  // cycle 90: copying a creature (a clone, a token copy) or doubling enter triggers (copyab) gives blink, but that card
+  // isn't a blinker for the blink floor: a blinker exiles and returns, bounces or brings back your own permanents
+  var BLINK_COPY = /\bcop(y|ies) of\b/;
+  function isBlinker(c) {
+    return !!(c && c.gives.blink && !(c.typeOnly && c.typeOnly.blink) && !c.gives.copyab && !BLINK_COPY.test(String(c.text || "").replace(/\([^)]*\)/g, "")));
+  }
   var ROUTE_SIG = {
     lands: [["landfall", "landyard", "landhand", "landsac"], ["landfall", "landyard", "landhand", "landsac"]], // cycle 45: landsac (Hearthhull)
     aristocrats: [["deaths", "dietrig"], ["fodder", "deaths", "dietrig"]],
@@ -3792,7 +3801,7 @@
     exile: [["exile"], ["exile"]], // cycle 43 (agent "sweep": Zuko, Spider-Man 2099, Ognis)
     superfriends: [[], ["walkers"]],
     stax: [["stax"], []],
-    pillowfort: [["deter"], ["deter"]],
+    pillowfort: [["deter"], []], // cycle 90: wanting attackers kept off you (the monarch) isn't a pillow-fort piece
     "group-hug": [["hug", "oppdraw"], ["hug"]],
     wheels: [["oppdraw"], ["oppdraw"]],
     dungeon: [["dungeon"], ["dungeon"]],
@@ -3869,9 +3878,17 @@
     score.superfriends += 2 * count(/\bplaneswalker\b/);
     // cycle 43: creatures with their own enter triggers aren't a blink plan without cards that blink them
     var blinkers = copiesIn(deck.filter(function (c) {
-      return c.gives.blink && !(c.typeOnly && c.typeOnly.blink);
+      // cycle 90: clones, token copies and enter-trigger doublers re-use enter triggers but don't blink (Spark Double,
+      // Kiki-Jiki, Panharmonicon): they stay in the blink score, not in the blinker count
+      return isBlinker(c);
     }));
-    if (blinkers < 4 && !cmd.gives.blink) score.blink = Math.min(score.blink, 3 * blinkers);
+    if (blinkers < 4 && !(cmd.parts || [cmd]).some(isBlinker)) score.blink = Math.min(score.blink, 3 * blinkers);
+    // cycle 90: proliferate and corrupted pay off poison only next to cards that give it: under 3 cards that give poison
+    // (infect, toxic, poison counters) and with a commander that gives none, poison scores 7 at most
+    var poisoners = copiesIn(deck.filter(function (c) {
+      return c.gives.poison && !(c.typeOnly && c.typeOnly.poison);
+    }));
+    if (poisoners < 3 && !(cmd.gives.poison && !(cmd.typeOnly && cmd.typeOnly.poison))) score.poison = Math.min(score.poison, 7);
     // cycle 49 (the terminology audit: plan names match their usual definitions): a plan with two sides needs
     // both, as Playgroup defines it, unless the commander is that side; below the floors, 1,047 Archidekt decks'
     // owners agreed with the name 10-33% of the time. Aristocrats is "sacrificing creatures to trigger drains": 6+

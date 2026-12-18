@@ -4644,7 +4644,7 @@
         // Fetched once per visit. Until it arrives, or if it never does (offline, opened from the folder),
         // the text rules read the cards alone; a deck read before it arrived is read again with it.
         var tagsNote = "";
-        fetch("data/card_tags.json?v=20", { headers: { Accept: "application/json" } })
+        fetch("data/card_tags.json?v=21", { headers: { Accept: "application/json" } })
           .then(function (res) {
             if (!res.ok) throw new Error("the site answered " + res.status);
             return res.json();
