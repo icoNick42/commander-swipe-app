@@ -1950,7 +1950,7 @@ test("cycle 12: the Ring and Armies (Sauron)", () => {
 
 test("cycle 12: an opponent-cast trigger is a tax only with a cost or a punishment", () => {
   assert.ok(!t12("Sauron, the Dark Lord").gives.stax, "amassing on their spells isn't a tax");
-  assert.ok(t12("Kambal").gives.stax, "Kambal still punishes noncreature spells");
+  assert.ok(!t12("Kambal").gives.stax && t12("Kambal").gives.drain, "cycle 90: Kambal's life loss on noncreature spells is a punisher (drain), not a tax");
 });
 
 test("cycle 12: the monarch and keeping attackers away (Queen Marchesa)", () => {
@@ -6586,4 +6586,538 @@ test("cycle 89 fix (review S6): a pile reason is a short tag that adds to the cl
   const blood = c89mk("C89 Blood", "Creature", "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.", { power: "1", toughness: "1" });
   const pile = CS.closerPile(ck, prof, [blood], { deckNames: {}, colors: ["G"] });
   assert.deepEqual(pile.map((x) => x.tags), [["drain", "backup"]]);
+});
+
+// ---- cycle 90 zones: graveyard, milling, opponent mill, exile, lands and theft wording rules
+const c90z = (name, typeLine, text, cmc) => ({ id: "c90z-" + name, name: name, typeLine: typeLine, cmc: cmc == null ? 3 : cmc, text: text, power: 2, toughness: 2 });
+const c90zT = (name, typeLine, text) => CS.cardTraits(c90z(name, typeLine, text));
+const c90zPlans = (card) => CS.commanderPlans(CS.deckProfile([card], card.name));
+
+test("cycle 90 zones: graveyard payoffs for cards put there from your library, not every 'from anywhere'", () => {
+  assert.ok(c90zT("C90 Sidisi", "Legendary Creature - Naga Shaman", "Whenever one or more creature cards are put into your graveyard from your library, create a 2/2 black Zombie creature token.").wants.graveyard);
+  assert.ok(c90zT("C90 Narcomoeba", "Creature - Illusion", "Flying\nWhen C90 Narcomoeba is put into your graveyard from your library, you may put it onto the battlefield.").wants.graveyard, "the ~ form");
+  assert.ok(c90zT("C90 Disa", "Legendary Creature - Human Cleric", "Whenever a Lhurgoyf permanent card is put into your graveyard from anywhere other than the battlefield, put it onto the battlefield.").wants.graveyard);
+  assert.ok(c90zT("C90 Gitrog", "Legendary Creature - Frog Horror", "Whenever one or more land cards are put into your graveyard from anywhere, draw a card.").wants.graveyard);
+  assert.ok(c90zT("C90 Mimeoplasm", "Legendary Creature - Ooze", "As C90 Mimeoplasm enters, you may exile two creature cards from graveyards. If you do, it enters as a copy of one of those cards.").wants.graveyard);
+  // a creature card "from anywhere" includes dying (Raphael); replacement effects aren't payoffs
+  assert.ok(!c90zT("C90 Raphael", "Legendary Creature - Devil", "At the beginning of each end step, if a creature card was put into your graveyard from anywhere this turn, create a 1/1 red Devil creature token.").wants.graveyard);
+  assert.ok(!c90zT("C90 Dominance", "Enchantment", "If a card or token would be put into your graveyard from anywhere, exile it instead.").wants.graveyard);
+  assert.ok(!c90zT("C90 Blessing", "Sorcery", "Draw a card.\nWhen C90 Blessing is put into your graveyard from your library, shuffle your graveyard into your library.").wants.graveyard, "cycle 73: it undoes the graveyard");
+});
+
+test("cycle 90 zones: graveyard fillers: a tutor that puts it there, optional discards, a target player's loot", () => {
+  assert.ok(c90zT("C90 Engineer", "Creature - Goblin Artificer", "When C90 Engineer enters, you may search your library for an artifact card, put it into your graveyard, then shuffle.").gives.graveyard);
+  assert.ok(c90zT("C90 Neheb", "Legendary Creature - Zombie Minotaur", "Whenever C90 Neheb deals combat damage to a player, you may discard any number of cards. If you do, draw that many cards.").gives.graveyard);
+  assert.ok(c90zT("C90 Command", "Instant", "Target player draws two cards, then discards two cards.").gives.graveyard);
+  assert.ok(!c90zT("C90 Artillerist", "Creature - Human Wizard", "Whenever you discard one or more cards, C90 Artillerist deals 1 damage to each opponent.").gives.graveyard, "a discard payoff");
+  assert.ok(!c90zT("C90 Balor", "Creature - Demon", "Target opponent draws three cards, then discards three cards at random.").gives.graveyard, "an opponent's loot");
+});
+
+test("cycle 90 zones: dredge serves milling (its mill is only in reminder text)", () => {
+  assert.ok(c90zPlans(c90z("C90 Thug", "Legendary Creature - Human Warrior", "When C90 Thug dies, put target creature card from your graveyard on top of your library.\nDredge 4 (If you would draw a card, you may mill four cards instead.)")).includes("milling"));
+  assert.ok(!c90zPlans(c90z("C90 Plain", "Legendary Creature - Human", "When C90 Plain dies, draw a card.")).includes("milling"));
+});
+
+test("cycle 90 zones: lands: earthbend, land tokens, land-type enters", () => {
+  assert.ok(c90zT("C90 Badger", "Creature - Badger Mole", "When C90 Badger enters, earthbend 2. (Target land you control becomes a 0/0 creature with haste that's still a land.)").gives.landfall);
+  assert.ok(c90zT("C90 Woods", "Sorcery", "Create X 1/1 green Forest Dryad land creature tokens.").gives.landfall);
+  assert.ok(!c90zT("C90 Saproling", "Sorcery", "Create X 1/1 green Saproling creature tokens.").gives.landfall);
+  const neck = c90zT("C90 Necklace", "Artifact", "Whenever a Forest you control enters, put a +1/+1 counter on target creature you control.");
+  assert.ok(neck.wants.landfall, "a land-type enter is landfall");
+  assert.ok(!neck.wants.bodies && !neck.wants.etb, "a Forest isn't a creature type");
+  const elf = c90zT("C90 Elf Lord", "Creature - Elf", "Whenever another Elf you control enters, you gain 1 life.");
+  assert.ok(elf.wants.bodies && !elf.wants.landfall, "a creature type still is");
+});
+
+test("cycle 90 zones: exile: cascade, discover, exile-until, choose-one impulse and payoffs; not graveyard casting or hideaway", () => {
+  assert.ok(c90zT("C90 Wanderer", "Legendary Creature - Elemental", "Creatures you control have haste.\nCascade, cascade").gives.exile);
+  assert.ok(c90zT("C90 Carnosaur", "Creature - Dinosaur", "When C90 Carnosaur enters, discover 5.").gives.exile);
+  assert.ok(c90zT("C90 Loki", "Legendary Creature - God", "Whenever you cast a spell, exile cards from the top of your library until you exile a nonland card. You may cast that card without paying its mana cost.").gives.exile);
+  assert.ok(c90zT("C90 Giant", "Creature - Elemental Giant", "Whenever C90 Giant attacks, exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.").gives.exile);
+  assert.ok(c90zT("C90 Iteration", "Instant", "Look at the top three cards of your library. Put one of them into your hand, put one of them on the bottom of your library, and exile one of them. You may play the exiled card this turn.").gives.exile);
+  assert.ok(c90zT("C90 Prosper", "Legendary Creature - Tiefling Warlock", "Whenever you play a card from exile, create a Treasure token.").wants.exile);
+  assert.ok(c90zT("C90 Fireball", "Sorcery", "C90 Fireball deals 2 damage to each opponent. If this spell was cast from exile, it deals 5 damage to each opponent instead.").wants.exile);
+  assert.ok(!c90zT("C90 Emry", "Legendary Creature - Merfolk Wizard", "{T}, Tap an untapped artifact you control: Choose target artifact card in your graveyard. You may cast that card this turn.").gives.exile, "cast from the graveyard");
+  assert.ok(!c90zT("C90 Bridge", "Land", "Hideaway 4\n{T}: Add {G}.\n{G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater.").gives.exile, "hideaway");
+  const etali = c90zT("C90 Etali", "Legendary Creature - Elder Dinosaur", "Whenever C90 Etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana costs.");
+  assert.ok(!etali.gives.exile && etali.gives.theft, "every player's library is theft");
+  const peek = c90zT("C90 Peek", "Creature - Human Rogue", "Whenever C90 Peek deals combat damage to a player, look at the top card of that player's library and exile it. You may play the exiled card this turn.");
+  assert.ok(!peek.gives.exile && peek.gives.theft, "an opponent's library is theft");
+  assert.ok(!c90zT("C90 Blink", "Instant", "If one or more creatures would enter from exile or after being cast from exile this turn, their owners shuffle them into their libraries instead.").wants.exile);
+});
+
+test("cycle 90 zones: opponent mill: enchanted player, any number of target players each", () => {
+  assert.ok(c90zT("C90 Sanity", "Enchantment - Aura", "Enchant player\nAt the beginning of each end step, enchanted player mills X cards.").gives.oppmill);
+  assert.ok(c90zT("C90 Rupture", "Sorcery", "Destroy all creatures, then any number of target players each mill half their library, rounded down.").gives.oppmill);
+  assert.ok(!c90zT("C90 Gift", "Enchantment - Aura", "Enchant player\nAt the beginning of each end step, enchanted player draws a card.").gives.oppmill);
+});
+
+test("cycle 90 zones: theft: an opponent's library, then 'you may play / cast / put it onto the battlefield under your control'; not their casting or reminder text", () => {
+  assert.ok(c90zT("C90 Sower", "Creature - Eldrazi", "When you cast this spell, target opponent exiles the top four cards of their library, then you may put any number of land cards that player owns from exile onto the battlefield under your control.").gives.theft);
+  assert.ok(c90zT("C90 Bribery", "Sorcery", "Search target opponent's library for a creature card and put that card onto the battlefield under your control. Then that player shuffles.").gives.theft, "no 'you may'");
+  assert.ok(c90zT("C90 Lonis", "Legendary Creature - Snake Elf", "{G}{U}, Sacrifice a Clue: Look at the top card of target opponent's library. You may put it onto the battlefield under your control.").gives.theft, "the next sentence");
+  assert.ok(!c90zT("C90 Trickery", "Instant", "Counter target spell. Its controller mills three cards, then exiles cards from the top of their library until they exile a nonland card. They may cast that card without paying its mana cost.").gives.theft, "they cast it, not you");
+  assert.ok(!c90zT("C90 Echo", "Sorcery", "Each player shuffles their hand and graveyard into their library, then draws seven cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)").gives.theft, "reminder text");
+});
+
+// ---------------------------------------------------------------- cycle 90 permanents: plan-read wording
+// (artifacts, Treasure payoffs, kindred, group hug, opponents drawing, enchantments, spells). Synthetic cards; type lines
+// get the real dash from a char code so subtypes are read.
+const C90P_DASH = String.fromCharCode(8212);
+const c90p = (id, typeLine, text, cmc, power) => ({ id: "c90p-" + id, name: "C90 " + id, typeLine: typeLine.replace(" - ", " " + C90P_DASH + " "), cmc: cmc == null ? 2 : cmc, text: text || "", power, toughness: power });
+const c90pT = (id, typeLine, text) => CS.cardTraits(c90p(id, typeLine, text));
+const c90pMany = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const c90pScores = (deck) => (CS.deckProfile(deck, deck[0].name).route || { scores: {} }).scores; // no route: nothing scored
+
+test("cycle 90 permanents: Treasure / Food / Clue payoffs, artifact-token replacement and historic spells want artifacts", () => {
+  assert.ok(c90pT("Goldspan", "Creature - Dragon", "Flying, haste\nWhenever this creature attacks, create a Treasure token.\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"").wants.artifacts);
+  assert.ok(c90pT("Breaker", "Creature - Human Warrior", "Menace\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.").wants.artifacts);
+  assert.ok(c90pT("Manufactor", "Artifact Creature - Construct", "If you would create a Clue, Food, or Treasure token, instead create one of each.").wants.artifacts);
+  assert.ok(c90pT("Familiar", "Artifact Creature - Bird", "Flying\nHistoric spells you cast cost {1} less to cast. (Artifacts, legendaries, and sagas are historic.)").wants.artifacts);
+  // not: removal, a doubler for any token, a Treasure maker alone, "target historic permanent"
+  assert.ok(!c90pT("Smash", "Instant", "Destroy target artifact creature.").wants.artifacts);
+  assert.ok(!c90pT("Doubler", "Enchantment", "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.").wants.artifacts);
+  const maker = c90pT("Maker", "Creature - Goblin", "When this creature enters, create a Treasure token.");
+  assert.ok(maker.gives.artifacts && !maker.wants.artifacts && !maker.wants.treasure);
+  assert.ok(!c90pT("Lost", "Instant", "Put target nonland historic permanent into its owner's library fourth from the top.").wants.artifacts);
+});
+
+test("cycle 90 permanents: counting Treasures wants treasure, and Treasure payoffs (not makers) read as the artifacts plan", () => {
+  assert.ok(c90pT("Riches", "Enchantment", "At the beginning of your upkeep, if you control ten or more Treasures, you win the game.").wants.treasure);
+  assert.ok(c90pT("Hoard", "Creature - Dragon", "This creature gets +1/+0 for each Treasure you control.").wants.treasure);
+  assert.ok(!c90pT("Forgemaster", "Artifact Creature - Construct", "{T}, Sacrifice three artifacts: Search your library for an artifact card, put it onto the battlefield, then shuffle.").wants.treasure, "the bigger counts are Treasures only");
+  const lead = c90p("Leader", "Legendary Creature - Human Noble", "Vigilance", 3, 3);
+  const pay = (i) => c90p("pay" + i, "Creature - Goblin", "Sacrifice an artifact: Add {C}{C}.", 2, 2);
+  const mk = (i) => c90p("mk" + i, "Creature - Goblin", "When this creature enters, create a Treasure token.", 2, 2);
+  assert.equal(c90pScores([lead].concat(c90pMany(14, pay))).artifacts, 14);
+  assert.ok(!c90pScores([lead].concat(c90pMany(14, mk))).artifacts, "Treasure makers alone are not the artifacts plan");
+});
+
+test("cycle 90 permanents: kindred support cards, Oracle plurals, Kindred spells and changelings count for the tribe", () => {
+  const elf = (i) => c90p("elf" + i, "Creature - Elf", "", 2, 2);
+  const horn = (i) => c90p("horn" + i, "Artifact", "As this artifact enters, choose a creature type.\nCreature spells you cast of the chosen type cost {1} less to cast.", 3);
+  const plain = c90p("Plain", "Legendary Creature - Human Noble", "Vigilance", 3, 3);
+  // 15+ of one type and 3+ support cards read kindred even when the commander doesn't share or name the type
+  const s3 = c90pScores([plain].concat(c90pMany(16, elf), c90pMany(3, horn)));
+  assert.equal(s3.kindred, 19, JSON.stringify(s3));
+  assert.ok(!c90pScores([plain].concat(c90pMany(16, elf), c90pMany(2, horn))).kindred, "two support cards and no commander tie");
+  // "Other Mice you control": the commander names the type in its Oracle plural
+  const mouse = (i) => c90p("mouse" + i, "Creature - Mouse", "", 2, 1);
+  const mabel = c90p("Mabel", "Legendary Creature - Human Warrior", "Other Mice you control get +1/+1.", 3, 3);
+  assert.equal(c90pScores([mabel].concat(c90pMany(10, mouse))).kindred, 18);
+  const anthem = c90p("Anthem", "Legendary Creature - Human Warrior", "Other creatures you control get +1/+1.", 3, 3);
+  assert.ok(!c90pScores([anthem].concat(c90pMany(10, mouse))).kindred);
+  // a Kindred (Tribal) spell is a member of its tribe; an Aura's subtype is not a creature type
+  assert.ok(c90pT("Blossom", "Kindred Enchantment - Faerie", "At the beginning of your upkeep, you lose 1 life.").subtypes.faerie);
+  assert.deepEqual(Object.keys(c90pT("Wings", "Enchantment - Aura", "Enchant creature").subtypes), []);
+  // changelings count for the commander's tribe; a Shapeshifter without changeling doesn't
+  const lord = c90p("Lord", "Legendary Creature - Elf Druid", "Vigilance", 3, 3);
+  const ch = (i) => c90p("ch" + i, "Creature - Shapeshifter", "Changeling (This card is every creature type.)", 2, 2);
+  const shape = (i) => c90p("sh" + i, "Creature - Shapeshifter", "", 2, 2);
+  assert.equal(c90pScores([lord].concat(c90pMany(8, elf))).kindred, 8);
+  assert.equal(c90pScores([lord].concat(c90pMany(8, elf), c90pMany(4, ch))).kindred, 12);
+  assert.equal(c90pScores([lord].concat(c90pMany(8, elf), c90pMany(4, shape))).kindred, 8);
+});
+
+test("cycle 90 permanents: group hug from the text: giving permanents away, tempting offer, each player may draw", () => {
+  assert.ok(c90pT("Offering", "Instant", "Target opponent gains control of target permanent you control.").gives.hug);
+  assert.ok(c90pT("Tempt", "Sorcery", "Tempting offer - Search your library for a land card and put it onto the battlefield. Each opponent may search their library for a land card and put it onto the battlefield.").gives.hug);
+  assert.ok(c90pT("Truce", "Instant", "Each player may draw up to two cards.").gives.hug);
+  assert.ok(!c90pT("Steal", "Sorcery", "Gain control of target creature an opponent controls.").gives.hug);
+});
+
+test("cycle 90 permanents: 'target player draws' is you; optional, pronoun and triggered draws are the opponents'", () => {
+  assert.ok(!c90pT("Blood", "Sorcery", "Target player draws two cards and loses 2 life.").gives.oppdraw);
+  assert.ok(c90pT("Prosper", "Sorcery", "Each player draws X cards.").gives.oppdraw);
+  assert.ok(c90pT("Technique", "Sorcery", "Each player may discard their hand and draw seven cards.").gives.oppdraw);
+  assert.ok(c90pT("Contract", "Creature - Human Rogue", "Whenever this creature attacks, defending player may discard their hand. If they do, they draw seven cards.").gives.oppdraw);
+  assert.ok(c90pT("Greed", "Artifact", "Whenever a player plays a land, that player draws a card.").gives.oppdraw);
+  assert.ok(!c90pT("Gift", "Instant", "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.)\nCreatures you control gain hexproof until end of turn.").gives.oppdraw, "gift's reminder text");
+  assert.ok(!c90pT("Monarch", "Creature - Human", "When this creature enters, you become the monarch.\nAt the beginning of the monarch's end step, that player draws a card.").gives.oppdraw, "the monarch is you");
+  assert.ok(c90pT("Thief", "Creature - Human Rogue", "Flash\nIf an opponent would draw a card except the first one they draw in each of their draw steps, instead that player skips that draw and you draw a card.").wants.oppdraw);
+});
+
+test("cycle 90 permanents: enchantment tutors, enchantment creatures and Shrines want enchantments", () => {
+  assert.ok(c90pT("Tutor", "Instant", "Search your library for an artifact or enchantment card, reveal it, then shuffle and put that card on top.").wants.enchantments);
+  assert.ok(c90pT("Bestow", "Enchantment Creature - Nymph", "Other enchantment creatures you control get +1/+1.").wants.enchantments);
+  assert.ok(c90pT("Shrine", "Legendary Enchantment - Shrine", "At the beginning of your upkeep, draw a card for each Shrine you control.").wants.enchantments);
+  assert.ok(!c90pT("Disenchant", "Instant", "Destroy target artifact or enchantment.").wants.enchantments);
+});
+
+test("cycle 90 permanents: a payoff for any player's noncreature spell that grows it wants spells", () => {
+  const med = { id: "c90p-med", name: "C90 Medusa", typeLine: "Legendary Creature " + C90P_DASH + " Gorgon", cmc: 3, power: 2, toughness: 4,
+    text: "Reach, vigilance\nWhenever a player casts a noncreature spell, put a +1/+1 counter on C90 Medusa." };
+  assert.ok(CS.cardTraits(med).wants.spells);
+  assert.ok(!c90pT("Levy", "Enchantment", "Whenever a player casts a noncreature spell, put a collection counter on this enchantment.").wants.spells, "a counter that isn't growth");
+  assert.ok(!c90pT("Taxer", "Creature - Human", "Noncreature spells cost {1} more to cast.").wants.spells);
+});
+
+// ---------------------------------------------------------------- cycle 90 wrongreads: wrong plan reads
+const c90w = (name, type, text, cmc) =>
+  CS.slimCard({ id: "c90w-" + name, name: name, type_line: type, oracle_text: text || "", cmc: cmc || 3, mana_cost: "{2}{W}", color_identity: ["W"], legalities: { commander: "legal" }, power: "2", toughness: "2" });
+const c90wMany = (n, prefix, type, text, cmc) => Array.from({ length: n }, (_, i) => c90w(prefix + " " + i, type, text, cmc));
+const c90wRead = (deck, cmdName) => {
+  const p = CS.deckProfile(deck, cmdName);
+  return { read: CS.planRead(p.route), scores: p.route ? p.route.scores : {} };
+};
+
+test("cycle 90 wrongreads: clones and token copies stay in the blink score but aren't blinkers for the floor", () => {
+  const lead = c90w("C90W Leader", "Legendary Creature - Human Wizard", "When this creature enters, draw a card.");
+  const etb = c90wMany(12, "C90W Seer", "Creature", "When this creature enters, draw a card.");
+  const clones = c90wMany(3, "C90W Mimic", "Creature - Shapeshifter", "You may have this creature enter as a copy of a creature you control.");
+  const twins = c90wMany(2, "C90W Twin", "Sorcery", "Create a token that's a copy of target creature you control.");
+  const flick = c90wMany(4, "C90W Flicker", "Instant", "Exile target creature you control, then return that card to the battlefield under its owner's control.");
+  const fill = c90wMany(40, "C90W Bear", "Creature", "");
+  // a clone and a token copy still give blink (they re-use enter triggers) and still serve the plan
+  assert.ok(CS.cardTraits(clones[0]).gives.blink && CS.cardTraits(twins[0]).gives.blink);
+  // five copy cards and no card that blinks: under the floor of 4 blinkers, blink isn't named
+  const copies = c90wRead([lead].concat(etb, clones, twins, fill), "C90W Leader");
+  assert.ok(!copies.read.runs.includes("blink"), JSON.stringify(copies.read));
+  assert.ok(!(copies.scores.blink > 3), JSON.stringify(copies.scores));
+  // four cards that exile and return your creatures make it a blink deck, and the copies add to its score
+  const real = c90wRead([lead].concat(etb, clones, twins, flick, fill), "C90W Leader");
+  assert.ok(real.read.runs.includes("blink"), JSON.stringify(real.read));
+  assert.equal(real.scores.blink, 12 + 12 + 5 + 4);
+  // a commander that only copies doesn't lift the floor; one that blinks does
+  const copier = c90w("C90W Copier", "Legendary Creature - Human Wizard", "At the beginning of combat on your turn, create a token that's a copy of target creature you control, except it isn't legendary.");
+  const cp = c90wRead([copier].concat(etb, clones, twins, fill), "C90W Copier");
+  assert.ok(!cp.read.runs.includes("blink"), JSON.stringify(cp.read));
+  const blinker = c90w("C90W Blinker", "Legendary Creature - Human Wizard", "At the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under its owner's control.");
+  const bl = c90wRead([blinker].concat(etb, clones, twins, fill), "C90W Blinker");
+  assert.ok(bl.read.runs.includes("blink"), JSON.stringify(bl.read));
+});
+
+test("cycle 90 wrongreads: a flicker written as two sentences gives blink; exile until it leaves doesn't", () => {
+  const wisp = CS.cardTraits(c90w("C90W Wisp", "Creature - Elemental", "Flying\nWhen this creature enters, exile another target permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step."));
+  assert.ok(wisp.gives.blink, "exile, then return that card");
+  const oath = CS.cardTraits(c90w("C90W Oath", "Legendary Enchantment", "When this enchantment enters, exile another target permanent you control. Return it to the battlefield under its owner's control at the beginning of the next end step."));
+  assert.ok(oath.gives.blink, "exile, then return it");
+  const hunter = CS.cardTraits(c90w("C90W Hunter", "Creature - Human Cleric", "When this creature enters, you may exile another target creature.\nWhen this creature leaves the battlefield, return the exiled card to the battlefield under its owner's control."));
+  assert.ok(!hunter.gives.blink, "exile until this leaves is removal, not a flicker");
+});
+
+test("cycle 90 wrongreads: the monarch isn't a pillow-fort piece; a creature that damages you and is destroyed is", () => {
+  const queen = c90w("C90W Queen", "Legendary Creature - Human Noble", "Deathtouch, haste\nWhen this creature enters, you become the monarch.");
+  const courts = c90wMany(6, "C90W Court", "Enchantment", "When this enchantment enters, you become the monarch.\nAt the beginning of your upkeep, draw a card.");
+  const prison = c90wMany(9, "C90W Prison", "Enchantment", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.");
+  const fill = c90wMany(40, "C90W Bear", "Creature", "");
+  const court = CS.cardTraits(courts[0]);
+  assert.ok(court.gives.monarch && court.wants.monarch, "the monarch keeps its own label");
+  assert.ok(court.wants.deter && !court.gives.deter, "a monarch card still wants attackers kept off you (card pairs)");
+  // a monarch commander and Courts with 3 pillow-fort cards: not a pillow-fort deck, and the commander doesn't offer it
+  const crown = CS.deckProfile([queen].concat(courts, prison.slice(0, 3), fill), "C90W Queen");
+  assert.ok(!CS.planRead(crown.route).runs.includes("pillowfort"), JSON.stringify(CS.planRead(crown.route)));
+  assert.ok(!CS.commanderPlans(crown).includes("pillowfort"));
+  // nine cards that keep attackers away are
+  const fort = c90wRead([queen].concat(courts, prison, fill), "C90W Queen");
+  assert.ok(fort.read.runs.includes("pillowfort"), JSON.stringify(fort.read));
+  assert.equal(fort.scores.pillowfort, 9);
+  const mercy = CS.cardTraits(c90w("C90W Mercy", "Enchantment", "Whenever a creature deals damage to you, destroy it."));
+  assert.ok(mercy.gives.deter, "a creature that damages you is destroyed");
+  const envoy = CS.cardTraits(c90w("C90W Envoy", "Legendary Creature - Human Advisor", "Vigilance, protection from creatures\nWhenever a creature deals combat damage to you, destroy that creature. Create a 1/1 white and black Spirit creature token with flying."));
+  assert.ok(envoy.gives.deter, "combat damage to you, destroy that creature");
+  const lord = CS.cardTraits(c90w("C90W Lord", "Legendary Creature - Human Cleric", "Other Human creatures you control get +1/+1.\nWhenever a Human deals damage to you, destroy it."));
+  assert.ok(!lord.gives.deter, "a typed trigger isn't a deterrent against every attacker");
+});
+
+test("cycle 90 wrongreads: punisher triggers are drain, not stax; taxes stay stax", () => {
+  const dreams = CS.cardTraits(c90w("C90W Dreams", "Enchantment", "Whenever an opponent draws a card, this enchantment deals 1 damage to that player."));
+  assert.ok(!dreams.gives.stax && !dreams.wants.stax && dreams.gives.drain, "damage on an opponent's draw is drain");
+  const apo = CS.cardTraits(c90w("C90W Apocalypse", "Legendary Creature - Phyrexian Praetor", "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life."));
+  assert.ok(!apo.gives.stax && apo.gives.drain, "life loss on an opponent's draw is drain");
+  const striker = CS.cardTraits(c90w("C90W Striker", "Legendary Creature - Human Warrior", "First strike\nWhenever a player casts a noncreature spell, they lose 2 life."));
+  assert.ok(!striker.gives.stax && striker.gives.drain, "life loss on any player's cast is drain");
+  const shirriff = CS.cardTraits(c90w("C90W Shirriff", "Legendary Creature - Halfling Rogue", "Whenever a player casts their second spell each turn, you lose 1 life and create a Treasure token."));
+  assert.ok(!shirriff.gives.stax, "losing life yourself isn't a tax on opponents");
+  const study = CS.cardTraits(c90w("C90W Study", "Enchantment", "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}."));
+  assert.ok(study.gives.stax && study.wants.stax, "a payment or else is still a tax");
+  const remora = CS.cardTraits(c90w("C90W Remora", "Enchantment", "Cumulative upkeep {1}\nWhenever an opponent casts a noncreature spell, you may draw a card unless that player pays {4}."));
+  assert.ok(remora.gives.stax);
+});
+
+test("cycle 90 wrongreads: proliferate reads as a poison plan only next to 3+ cards that give poison", () => {
+  const sage = c90w("C90W Oil Sage", "Legendary Creature - Phyrexian Advisor", "At the beginning of your end step, proliferate.");
+  const prol = c90wMany(10, "C90W Spreader", "Instant", "Proliferate. Draw a card.");
+  const tox = c90wMany(4, "C90W Stinger", "Creature - Phyrexian", "Toxic 1");
+  const fill = c90wMany(40, "C90W Bear", "Creature", "");
+  const two = c90wRead([sage].concat(prol, tox.slice(0, 2), fill), "C90W Oil Sage");
+  assert.notEqual(two.read.wins, "poison", JSON.stringify(two.read));
+  assert.ok(two.scores.poison <= 7, JSON.stringify(two.scores));
+  const four = c90wRead([sage].concat(prol, tox, fill), "C90W Oil Sage");
+  assert.equal(four.read.wins, "poison", JSON.stringify(four.read));
+  // a commander that gives poison itself needs no floor
+  const skrelv = c90w("C90W Toxic Lead", "Legendary Creature - Phyrexian Soldier", "Toxic 1\nAt the beginning of your end step, proliferate.");
+  const own = c90wRead([skrelv].concat(prol, tox.slice(0, 1), fill), "C90W Toxic Lead");
+  assert.equal(own.read.wins, "poison", JSON.stringify(own.read));
+});
+
+test("cycle 90 wrongreads: a Tagger damage doubler for noncombat or spell damage doesn't pay off attacking", () => {
+  // review of cycle 90: the card's own text wins over the built tag file's attacks code, so a rebuild can't bring it back
+  const TEXT = {
+    "Solphim, Mayhem Dominus": "If a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals double that damage to that player or permanent instead.",
+    "The Rollercrusher Ride": "Delirium - If a source you control would deal noncombat damage to a permanent or player while there are four or more card types among cards in your graveyard, it deals double that damage instead.\nWhen The Rollercrusher Ride enters, it deals X damage to each of up to X target creatures.",
+    "Fire Servant": "If a red instant or sorcery spell you control would deal damage, it deals double that damage instead.",
+    "Bloodletter of Aclazotz": "Flying\nIf an opponent would lose life during your turn, they lose twice that much life instead.",
+    "Selenia, the Cursed Heart": "Flying, lifelink\nIf you would gain life, you gain twice that much life instead.",
+    "City on Fire": "Convoke\nIf a source you control would deal damage to a permanent or player, it deals triple that damage instead.",
+  };
+  const sl = (n) => sc20(n, "Creature", TEXT[n], 3);
+  CS.setCardTags(TAGS20);
+  try {
+    assert.ok(/(^| )ww( |$)/.test(TAGS20.cards["solphim, mayhem dominus"] || ""), "the built file still has the attacks code");
+    for (const n of ["Solphim, Mayhem Dominus", "The Rollercrusher Ride", "Fire Servant"]) assert.ok(!CS.cardTraits(sl(n)).wants.attacks, n);
+    assert.ok(CS.cardTraits(sl("Fire Servant")).wants.burn, "it still pays off burn");
+    for (const n of ["Bloodletter of Aclazotz", "Selenia, the Cursed Heart", "City on Fire"]) assert.ok(CS.cardTraits(sl(n)).wants.attacks, n + " doubles combat damage or life loss too");
+  } finally {
+    CS.setCardTags(null);
+  }
+});
+
+// ---------------------------------------------------------------- cycle 90 combat: plan wording (drain, aggro, goad, aristocrats, go-wide)
+const c90t = (name, types, text) => CS.cardTraits({ id: "c90-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: name, types: types, typeLine: types, text: text });
+
+test("cycle 90 combat: drain reads more loss subjects, two times X, any other target, and who lost life this turn", () => {
+  assert.ok(c90t("Test Blade", "Creature", "Whenever this creature attacks, defending player loses 1 life and you gain 1 life.").gives.drain, "defending player loses");
+  assert.ok(c90t("Test Debt", "Sorcery", "Each opponent loses two times X life. You gain life equal to the life lost this way.").gives.drain, "two times X");
+  assert.ok(c90t("Test Luck", "Enchantment", "At the beginning of your end step, two target players each reveal the top card of their library. They each lose life equal to the mana value of the card revealed by the other player.").gives.drain, "they each lose life equal to");
+  assert.ok(!c90t("Test Tempest", "Sorcery", "Destroy all creatures. Each player loses life equal to the number of creatures they controlled that were destroyed this way.").gives.drain, "every player's own loss isn't a drain");
+  assert.ok(c90t("Test Crackle", "Sorcery", "Test Crackle deals five times X damage to each of up to X targets.").gives.burn, "each of up to X targets");
+  assert.ok(c90t("Test Nemesis", "Creature", "Haste\nWhenever this creature is dealt damage, it deals that much damage to any other target.").gives.burn, "any other target");
+  assert.ok(!c90t("Test Shock", "Instant", "Test Shock deals 2 damage to target creature.").gives.burn, "damage to a creature isn't burn");
+  assert.ok(c90t("Test Oligarch", "Creature", "At the beginning of your end step, investigate for each opponent who lost life this turn.").wants.drain, "each opponent who lost life this turn");
+  assert.ok(c90t("Test Eternal", "Creature", "At the beginning of each of your postcombat main phases, add {R} for each 1 life your opponents have lost this turn.").wants.drain, "life your opponents have lost this turn");
+  assert.ok(!c90t("Test Ledger", "Enchantment", "At the beginning of your end step, draw a card for each 1 life you lost this turn.").wants.drain, "your own lost life is not a drain payoff");
+});
+
+test("cycle 90 combat: attack payoffs: enters or attacks, when you next attack, and sneak", () => {
+  assert.ok(c90t("Test Discovery", "Enchantment", "As this enchantment enters, choose a creature type.\nWhenever a creature you control of the chosen type enters or attacks, draw a card.").wants.attacks, "a creature of the chosen type enters or attacks");
+  assert.ok(c90t("Test Tome", "Artifact", "Whenever your commander enters or attacks, put a page counter on this artifact.").wants.attacks, "your commander enters or attacks");
+  assert.ok(!c90t("Test Ranks", "Sorcery", "For each opponent, you create a 2/1 black Villain creature token with menace.\nWhenever your commander enters or attacks, you may pay {1}{B}. If you do, return this card from your graveyard to your hand.").wants.attacks, "a trigger that only returns the card isn't an attack payoff");
+  assert.ok(c90t("Test Landing", "Enchantment", "When you attack with three or more creatures, transform this enchantment.").wants.attacks, "when you attack with");
+  assert.ok(!c90t("Test Truce", "Enchantment - Aura", "Enchant opponent\nWhen you attack enchanted opponent or a planeswalker they control, sacrifice this enchantment.").wants.attacks, "a drawback isn't a payoff");
+  assert.ok(c90t("Test Ninja", "Creature", "Sneak {1}{R}{R} (You may cast this spell for {1}{R}{R} if you also return an unblocked attacker you control to hand during the declare blockers step.)\nAttacking creatures you control have double strike.").wants.evasion, "sneak");
+  assert.ok(!c90t("Test Rogue", "Creature", "Sneak Attack - Whenever this creature attacks, roll a d20.").wants.evasion, "the Sneak Attack ability word isn't sneak");
+});
+
+test("cycle 90 combat: forced attacks for more subjects and for one turn, and attacks on your opponents", () => {
+  assert.ok(c90t("Test Bident", "Legendary Enchantment Artifact", "Whenever a creature you control deals combat damage to a player, you may draw a card.\n{1}{U}, {T}: Creatures your opponents control attack this turn if able.").gives.forced, "creatures your opponents control attack this turn");
+  assert.ok(c90t("Test Rowan", "Legendary Planeswalker - Rowan", "+2: During target player's next turn, each creature that player controls attacks if able.").gives.forced, "each creature that player controls attacks");
+  const curse = c90t("Test Hunt", "Enchantment - Aura Curse", "Enchant player\nCreatures enchanted player controls attack each combat if able.");
+  assert.ok(curse.gives.forced && !curse.gives.deter, "enchanted player's creatures: goad, not pillow fort");
+  assert.ok(c90t("Test Turlough", "Legendary Creature", "When this creature enters, you may have an opponent gain control of it. If you do, it's goaded for as long as they control it.").gives.forced, "it's goaded");
+  const gahiji = c90t("Test Gahiji", "Legendary Creature", "Whenever a creature attacks one of your opponents or a planeswalker an opponent controls, that creature gets +2/+0 until end of turn.");
+  assert.ok(gahiji.wants.forced && CS.commanderPlans({ commander: gahiji }).includes("goad"), "a creature attacking one of your opponents");
+  assert.ok(!c90t("Test Brute", "Creature", "This creature attacks each combat if able.").gives.forced, "your own creature's drawback isn't goad");
+  assert.ok(!c90t("Test Charge", "Instant", "Creatures you control get +1/+0 until end of turn and attack this turn if able.").gives.forced, "your own creatures attacking isn't goad");
+});
+
+test("cycle 90 combat: death payoffs: a creature leaving the battlefield or put into a graveyard, never the card itself", () => {
+  const siege = c90t("Test Siege", "Enchantment", "Whenever a creature you control leaves the battlefield, this enchantment deals 1 damage to any target.");
+  assert.ok(siege.wants.deaths && CS.commanderPlans({ commander: siege }).includes("aristocrats"), "a creature you control leaves the battlefield");
+  assert.ok(c90t("Test Kingpin", "Legendary Creature", "Menace\nWhenever you sacrifice Test Kingpin or another creature, create two Treasure tokens.").wants.deaths, "sacrifice ~ or another creature");
+  assert.ok(!c90t("Test Nightblade", "Creature", "Whenever a token you control leaves the battlefield, each opponent loses 1 life and you gain 1 life.").wants.deaths, "any token leaving (Treasure, Food) isn't a death");
+  assert.ok(!c90t("Test Wanderer", "Creature", "Whenever another creature you control leaves the battlefield without dying, draw a card.").wants.deaths, "leaving without dying");
+  assert.ok(c90t("Test Bridge", "Enchantment", "Whenever a nontoken creature is put into your graveyard from the battlefield, if this enchantment is in your graveyard, create a 2/2 black Zombie creature token.").wants.deaths, "a creature put into your graveyard");
+  assert.ok(c90t("Test Witch", "Creature - Goblin Shaman", "Whenever a Goblin you control is put into a graveyard from the battlefield, you may put a +1/+1 counter on this creature.").wants.deaths, "a creature type put into a graveyard");
+  assert.ok(!c90t("Test Rancor", "Enchantment - Aura", "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.").wants.deaths, "the card itself");
+  assert.ok(!c90t("Test Spirit", "Enchantment Creature - Spirit", "Flying\nAfterlife 1 (When this permanent is put into a graveyard from the battlefield, create a 1/1 white and black Spirit creature token with flying.)").wants.deaths, "an afterlife reminder");
+  assert.ok(!c90t("Test Disciple", "Artifact Creature", "Whenever an artifact is put into a graveyard from the battlefield, you may have target opponent lose 1 life.").wants.deaths, "an artifact put there isn't a creature death");
+  assert.ok(!c90t("Test Titan", "Creature", "Whenever a land you control is put into a graveyard from the battlefield, create a 5/3 green Elemental creature token.").wants.deaths, "a land put there");
+});
+
+test("cycle 90 combat: offspring and reminder-named creature tokens make bodies", () => {
+  const mage = c90t("Test Mage", "Creature - Otter Wizard", "Offspring {2} (You may pay an additional {2} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nWhenever you cast a noncreature spell, this creature deals 1 damage to each opponent.");
+  assert.ok(mage.gives.bodies && mage.gives.fodder && CS.commanderPlans({ commander: mage }).includes("go-wide"), "offspring");
+  assert.ok(c90t("Test Ginger", "Legendary Creature", "At the beginning of each upkeep, if you're the monarch, create a Gingerbrute token. (It's a 1/1 colorless Food Golem artifact creature with haste.)").gives.bodies, "a named token whose creature part is in its reminder");
+  assert.ok(!c90t("Test Baker", "Creature", "When this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")").gives.bodies, "a Food token isn't a body");
+});
+
+// ---- cycle 90 threats: threat gear, pump spells, cheat wording, a legend's own name, a self-grower that pays off the
+// team, a card turning over, life gain and keyword grants
+const c90th = (name, type, text, extra) =>
+  CS.slimCard(Object.assign({ id: "c90th-" + name, name: name, type_line: type, oracle_text: text, cmc: 3, mana_cost: "", color_identity: [], legalities: { commander: "legal" } }, extra || {}));
+const c90thT = (name, type, text, extra) => CS.cardTraits(c90th(name, type, text, extra));
+const c90thVolt = { route: { steer: { added: ["voltron"], dropped: [], picked: [] } } };
+const c90thSuits = (s) => {
+  const m = CS.planMatch(CS.cardTraits(s), s, c90thVolt);
+  return !!(m && m.match === 1 && m.kind === "voltron");
+};
+
+test("cycle 90 threats: gear that grows its wearer by X is threat gear; a creature that only helps gear isn't", () => {
+  assert.ok(c90thSuits(c90th("C90 Hoard", "Artifact - Equipment", "Equipped creature gets +X/+X, where X is the number of creature cards in all graveyards.\nEquip {2}")));
+  assert.ok(c90thSuits(c90th("C90 Pact", "Artifact - Equipment", "Whenever equipped creature attacks, draw a card and reveal it. The creature gets +X/+X until end of turn and you lose X life, where X is that card's mana value.\nEquip {3}")));
+  assert.ok(!c90thSuits(c90th("C90 Trainer", "Creature - Fox Samurai", "Aura and Equipment spells you cast cost {X} less to cast, where X is this creature's power.\nWhenever this creature attacks, other modified creatures you control get +X/+X until end of turn, where X is this creature's power.", { power: 2, toughness: 2 })));
+});
+
+test("cycle 90 threats: pump spells that double a target's power or pump several targets; a spell // land is cast as a spell", () => {
+  assert.ok(c90thT("C90 Bulk", "Instant", "Double target creature's power until end of turn.").gives.heroic);
+  assert.ok(c90thT("C90 Fight", "Instant", "Up to two target creatures you control each get +2/+2 and gain trample until end of turn.").gives.heroic);
+  assert.ok(!c90thT("C90 Overrun", "Sorcery", "Double the power of each creature you control until end of turn.").gives.heroic, "a team pump");
+  const mdfc = (name, front) => CS.cardTraits(CS.slimCard({ id: "c90th-" + name, name: name + " // " + name + " Ruins", type_line: front + " // Land", cmc: 2, mana_cost: "", color_identity: [], legalities: { commander: "legal" },
+    card_faces: [{ name: name, type_line: front, oracle_text: "Target creature gets +2/+2 and gains trample until end of turn." }, { name: name + " Ruins", type_line: "Land", oracle_text: "{T}: Add {G}." }] }));
+  assert.ok(mdfc("C90 Battle", "Instant").gives.heroic);
+  assert.ok(!mdfc("C90 Beast", "Creature - Beast").gives.heroic, "a creature // land isn't a pump spell");
+});
+
+test("cycle 90 threats: cheat and reanimation wording wants big; not a capped size or an owner's put", () => {
+  assert.ok(c90thT("C90 Gate", "Sorcery", "Put any number of creature cards from your hand onto the battlefield.").wants.big);
+  assert.ok(c90thT("C90 Call", "Sorcery", "Search your library for a creature card, reveal it, then put it onto the battlefield. Then shuffle.").wants.big);
+  assert.ok(c90thT("C90 Animate", "Enchantment - Aura", "Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, return enchanted creature card to the battlefield under your control and attach this Aura to it.").wants.big);
+  assert.ok(!c90thT("C90 Recall", "Sorcery", "Return target creature card with mana value 3 or less from your graveyard to the battlefield.").wants.big, "a capped size");
+  assert.ok(!c90thT("C90 Warp", "Instant", "The owner of target permanent shuffles it into their library, then reveals the top card of their library. If it's a permanent card, they put it onto the battlefield.").wants.big, "the owner puts it");
+});
+
+test("cycle 90 threats: a legend's short name, first word or title and last word is the card itself", () => {
+  const syn = (name, type, text) => CS.synText(c90th(name, type, text));
+  assert.match(syn("Zed, the Test Dean", "Legendary Creature - Human Wizard", "Whenever another creature you control dies, put a +1/+1 counter on Zed."), /counter on ~/);
+  assert.match(syn("Quorvo Brightblade", "Legendary Creature - Human Warrior", "Whenever Quorvo attacks, it gets +1/+0."), /whenever ~ attacks/);
+  assert.match(syn("Captain Dax Rook", "Legendary Creature - Human Soldier", "When Captain Rook enters, draw a card. Whenever Rook attacks, scry 1."), /when ~ enters[^]*whenever ~ attacks/);
+  assert.match(syn("Zed, the Test Dean", "Legendary Creature - Human Wizard", "Zed pays the zedonk tax."), /zedonk/, "whole words only");
+  assert.match(syn("Wizard Supreme", "Legendary Creature - Human Wizard", "Whenever you cast a Wizard spell, draw a card."), /a wizard spell/, "a word that is its own type");
+  assert.match(syn("Quorvo Brightblade", "Creature - Human Warrior", "Whenever Quorvo attacks, it gets +1/+0."), /whenever quorvo attacks/, "not legendary");
+});
+
+test("cycle 90 threats: a commander that counters itself but pays off the whole team isn't a lone grower", () => {
+  const t = (text) => CS.cardTraits(c90th("Zedrin, the Test Dean", "Legendary Creature - Human Wizard", text, { power: 2, toughness: 2 }));
+  assert.ok(!CS.selfGrows(t("Whenever another creature you control dies, put a +1/+1 counter on Zedrin. Creatures you control with +1/+1 counters on them have trample.")));
+  assert.ok(!CS.selfGrows(t("At the beginning of combat on your turn, put a +1/+1 counter on Zedrin. Other creatures you control enter with an additional +1/+1 counter on them.")));
+  assert.equal(CS.selfGrows(t("Whenever you gain life, put a +1/+1 counter on Zedrin.")), "grows itself with counters", "a life gain grower keeps the cycle 25 rule");
+  assert.equal(CS.selfGrows(t("At the beginning of combat on your turn, put a +1/+1 counter on Zedrin. Then if creatures you control have total power 8 or greater, draw a card.")), "grows itself with counters", "total power isn't a team payoff");
+});
+
+test("cycle 90 threats: a card turning over ('return it to the battlefield transformed') isn't a blink", () => {
+  assert.ok(c90thT("C90 Flicker", "Instant", "Exile target creature you control, then return it to the battlefield under its owner's control.").gives.blink);
+  assert.ok(!c90thT("C90 Saga", "Enchantment - Saga", "III - Exile this Saga, then return it to the battlefield transformed under your control.").gives.blink, "turning over");
+  assert.ok(!c90thT("C90 Praetor", "Legendary Creature - Phyrexian Praetor", "At the beginning of your upkeep, exile this creature, then return it to the battlefield transformed under its owner's control.").wants.facedown);
+});
+
+test("cycle 90 threats: 'if you gained or lost life this turn' pays off life gain", () => {
+  assert.ok(c90thT("C90 Mentor", "Creature - Vampire Warlock", "At the beginning of your end step, if you gained or lost life this turn, target opponent loses 3 life.", { power: 3, toughness: 5 }).wants.lifegain);
+  assert.ok(!c90thT("C90 Lost", "Creature - Vampire Warlock", "At the beginning of your end step, if you lost life this turn, draw a card.", { power: 3, toughness: 5 }).wants.lifegain);
+});
+
+test("cycle 90 threats: keyword grants to one creature, tokens made with it and keyword counters; not an opponent's tokens or a condition", () => {
+  assert.ok(c90thT("C90 Touch", "Instant", "Target creature gains deathtouch until end of turn. Draw a card.").gives.kwdeathtouch);
+  const nest = c90thT("C90 Nest", "Creature - Insect", "Defender\nWhenever this creature is dealt damage, create that many 1/1 green Insect creature tokens with flying and deathtouch.", { power: 0, toughness: 2 });
+  assert.ok(nest.gives.kwflying && nest.gives.kwdeathtouch);
+  assert.ok(c90thT("C90 Viper", "Instant", "Put a deathtouch counter on target creature. Draw a card.").gives.kwdeathtouch);
+  assert.ok(!c90thT("C90 Song", "Instant", "Counter target noncreature spell. Its controller creates a 2/2 blue Bird creature token with flying.").gives.kwflying, "an opponent's token");
+  assert.ok(!c90thT("C90 Snipe", "Instant", "C90 Snipe deals 2 damage to target creature. If that creature has flying, it deals 4 damage instead.").gives.kwflying, "a condition");
+});
+
+// ---------------------------------------------------------------- review of cycle 90: fixes from the code and label review
+const c90r = (id, typeLine, text, cmc) => ({ id: "c90r-" + id, name: "C90R " + id, typeLine: typeLine.replace(" - ", " " + String.fromCharCode(8212) + " "), cmc: cmc == null ? 3 : cmc, text: text || "", power: 2, toughness: 2 });
+const c90rT = (id, typeLine, text, cmc) => CS.cardTraits(c90r(id, typeLine, text, cmc));
+const c90rServes = (plan, card, extra) =>
+  (CS.planMatch(CS.cardTraits(card), card, { route: Object.assign({ steer: { added: [plan], dropped: [], picked: [] } }, extra || {}) }) || {}).match === 1;
+
+test("review of cycle 90: a punisher reads drain, not stax, even with a Tagger stax code; a tax keeps it", () => {
+  CS.setCardTags({ v: 1, codes: { 1: "stax" }, cards: { "c90r visions": "g1 w1", "c90r revel": "g1 w1", "c90r study": "g1 w1", "c90r bear": "g1 w1" } });
+  try {
+    const visions = c90rT("Visions", "Enchantment", "At the beginning of each player's draw step, that player draws an additional card.\nWhenever a player draws a card, this enchantment deals 1 damage to that player.");
+    assert.ok(!visions.gives.stax && !visions.wants.stax, JSON.stringify(visions.gives));
+    assert.ok(visions.gives.drain, "it reads drain");
+    const revel = c90rT("Revel", "Enchantment Creature - Spirit", "Whenever a player casts a spell with mana value 3 or less, this creature deals 2 damage to that player.");
+    assert.ok(!revel.gives.stax && !revel.wants.stax, JSON.stringify(revel.gives));
+    const study = c90rT("Study", "Enchantment", "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.");
+    assert.ok(study.gives.stax && study.wants.stax, "a payment is a tax");
+    assert.ok(c90rT("Bear", "Creature - Human", "First strike").gives.stax, "the tag still adds where the text says nothing else");
+  } finally {
+    CS.setCardTags(null);
+  }
+});
+
+test("review of cycle 90: '~ is every creature type' is a member of every tribe (Mistform Ultimus)", () => {
+  const mist = c90r("Mist", "Legendary Creature - Illusion", "C90R Mist is every creature type (even if this card isn't on the battlefield).");
+  assert.ok(c90rServes("kindred", mist, { topType: "elf" }));
+  assert.ok(!c90rServes("kindred", c90r("Plainwall", "Creature - Wall", "Defender"), { topType: "elf" }));
+});
+
+test("review of cycle 90: tribal hosers aren't kindred support; kinship supports only its own tribe", () => {
+  const elfTop = { topType: "elf" };
+  assert.ok(c90rServes("kindred", c90r("Horn", "Artifact", "As this artifact enters, choose a creature type.\nCreature spells you cast of the chosen type cost {1} less to cast."), elfTop));
+  assert.ok(c90rServes("kindred", c90r("Dominance", "Sorcery", "Choose a creature type. Destroy all creatures that aren't of the chosen type."), elfTop), "a one-sided wrath for the tribe");
+  for (const [id, text] of [
+    ["Engineer", "Deathtouch\nAs this creature enters, choose a creature type.\nCreatures of the chosen type your opponents control get -1/-1."],
+    ["Extinction", "Destroy all creatures of the creature type of your choice."],
+    ["Killer", "C90R Killer deals 3 damage to target creature and each other creature that shares a creature type with it."],
+    ["Snare", "Return X target creatures of the creature type of your choice to their owner's hand."],
+    ["Riders", "As this creature enters, choose a creature type.\nHuman creatures you control have protection from creatures of the chosen type."],
+    ["Ruins", "As this land enters, choose a creature type.\nCreatures of the chosen type don't untap during their controllers' untap steps."],
+  ])
+    assert.ok(!c90rServes("kindred", c90r(id, "Sorcery", text), elfTop), id);
+  const kin = "Kinship - At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, create a 2/2 green Wolf creature token.";
+  assert.ok(c90rServes("kindred", c90r("Shaman", "Creature - Elf Shaman", kin), elfTop), "kinship serves its own tribe");
+  assert.ok(!c90rServes("kindred", c90r("Gorger", "Creature - Goblin Shaman", kin), elfTop), "not another tribe");
+  assert.ok(c90rServes("kindred", c90r("Animosity", "Enchantment", "Whenever a creature you control attacks, it gets +1/+0 until end of turn for each other attacking creature that shares a creature type with it."), elfTop), "'with it' is another creature");
+  assert.ok(c90rServes("kindred", c90r("Hero", "Legendary Enchantment - Background", "Commander creatures you own have \"Whenever you cast a spell that shares a creature type with this creature, draw a card.\""), elfTop), "a granted ability");
+  // hosers don't lift a tribe without a commander tie
+  const plain = c90r("Plain", "Legendary Creature - Human Noble", "Vigilance");
+  const elves = Array.from({ length: 16 }, (_, i) => c90r("elf" + i, "Creature - Elf", "", 2));
+  const eng = Array.from({ length: 3 }, (_, i) => c90r("eng" + i, "Creature - Phyrexian Carrier", "Deathtouch\nAs this creature enters, choose a creature type.\nCreatures of the chosen type your opponents control get -1/-1."));
+  const sc = (CS.deckProfile([plain].concat(elves, eng), plain.name).route || { scores: {} }).scores;
+  assert.ok(!sc.kindred, JSON.stringify(sc));
+});
+
+test("review of cycle 90: group hug is donating a target permanent, not a card that gives itself away", () => {
+  for (const [id, type, text] of [
+    ["Horse", "Artifact Creature - Horse", "Defender\nWhen this creature enters, an opponent gains control of it."],
+    ["Idol", "Artifact", "At the beginning of your upkeep, this artifact deals 2 damage to you.\nSacrifice a creature: Target opponent gains control of this artifact."],
+    ["Agent", "Creature - Phyrexian Minion", "When this creature enters, target opponent gains control of it.\nAt the beginning of your upkeep, this creature deals 2 damage to you."],
+    ["Xantcha", "Legendary Creature - Phyrexian Minion", "C90R Xantcha enters under the control of an opponent of your choice."],
+    ["Swallower", "Creature - Leviathan", "Flying\nWhen this creature enters, target opponent gains control of all other permanents you control."],
+    ["Twist", "Sorcery", "You and target opponent each gain control of all creatures the other controls until end of turn. Untap those creatures. Those creatures gain haste until end of turn."],
+  ])
+    assert.ok(!c90rT(id, type, text).gives.hug, id);
+  assert.ok(c90rT("Zedruu", "Legendary Creature - Minotaur Monk", "{U}{R}{W}: Target opponent gains control of target permanent you control.").gives.hug);
+  assert.ok(c90rT("Donate", "Sorcery", "Target player gains control of target permanent you control.").gives.hug);
+  assert.ok(c90rT("Trader", "Creature - Goblin", "{T}: Target player gains control of target artifact, creature, or land you control.").gives.hug);
+  assert.ok(c90rT("Moogle", "Legendary Creature - Moogle", "Lifelink\n{2}, {T}: Target opponent gains control of another target permanent you control. If they do, you draw a card.").gives.hug, "another target");
+  assert.ok(c90rT("Defector", "Creature - Human Rogue", "{T}: Draw two cards. Target opponent gains control of this creature. Activate only during your turn.").gives.hug, "a gift that draws for whoever holds it");
+  assert.ok(!c90rT("Engine", "Creature - Horror", "{T}: Add {B}{B}{B}{B}. Target opponent gains control of this creature. Activate only as an instant.").gives.hug, "a drawback gift");
+  assert.ok(c90rT("Pact", "Sorcery", "You and target opponent each draw three cards.").gives.hug, "each draw still counts");
+});
+
+test("review of cycle 90: a card that casts itself from exile isn't a cast-from-exile payoff", () => {
+  assert.ok(!c90rT("Outlaw", "Creature - Vampire Rogue", "When this creature enters, it deals 2 damage to each opponent and you scry 2.\n{2}, Exile this card from your hand: Target land gains \"{T}: Add {U}, {B}, or {R}\" until this card is cast from exile. You may cast this card for as long as it remains exiled.").wants.exile);
+  assert.ok(c90rT("Fireball", "Sorcery", "C90R Fireball deals 2 damage to each opponent and each creature they control. If this spell was cast from exile, C90R Fireball deals 5 damage instead.").wants.exile, "being cast from exile pays off");
+});
+
+test("review of cycle 90: an optional 'sacrifice an artifact or creature' doesn't want artifacts; a required one does", () => {
+  for (const [id, type, text] of [
+    ["Precision", "Sorcery", "As an additional cost to cast this spell, pay {4} or sacrifice an artifact or creature.\nDestroy target creature."],
+    ["Trouble", "Sorcery", "As an additional cost to cast this spell, sacrifice an artifact or creature or pay {4}.\nDestroy target creature."],
+    ["Warp", "Instant", "Kicker - Sacrifice an artifact or creature. (You may sacrifice an artifact or creature in addition to any other costs as you cast this spell.)\nTarget creature gets -2/-2 until end of turn. If this spell was kicked, that creature gets -6/-6 until end of turn instead."],
+  ])
+    assert.ok(!c90rT(id, type, text).wants.treasure, id);
+  assert.ok(c90rT("Oblivion", "Sorcery", "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDestroy target creature or Spacecraft.").wants.treasure, "a required sacrifice needs the fodder");
+  assert.ok(c90rT("Dispute", "Instant", "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards and create a Treasure token.").wants.treasure);
+  assert.ok(c90rT("Blast", "Instant", "As an additional cost to cast this spell, sacrifice an artifact.\nC90R Blast deals 5 damage to any target.").wants.treasure, "an artifact alone");
+  assert.ok(c90rT("Ironworks", "Artifact", "Sacrifice an artifact or creature: Add {C}{C}.").wants.treasure, "a permanent's sacrifice outlet");
+});
+
+test("review of cycle 90: a cheat capped at mana value 6 or a paid X isn't a big payoff", () => {
+  assert.ok(!c90rT("Hulk", "Creature - Beast", "When this creature dies, search your library for any number of creature cards with total mana value 6 or less, put them onto the battlefield, then shuffle.", 7).wants.big);
+  assert.ok(!c90rT("Zenith", "Sorcery", "Search your library for a green creature card with mana value X or less, put it onto the battlefield, then shuffle.").wants.big);
+  assert.ok(c90rT("Piper", "Creature - Elf Shaman", "{G}, {T}: You may put a creature card from your hand onto the battlefield.").wants.big, "no cap");
+  assert.ok(c90rT("Sentry", "Creature - Kithkin Soldier", "Whenever this creature attacks, you may put a creature card with mana value X or less from your hand onto the battlefield tapped and attacking, where X is the number of attacking creatures you control.").wants.big, "X is not what you pay");
+});
+
+test("review of cycle 90: 'that doesn't have' a keyword grants nothing; Gaea's Blessing isn't milling; death payoffs worded with permanents", () => {
+  const p = c90rT("Path", "Legendary Enchantment", "When C90R Path enters, it deals 1 damage to each creature that doesn't have first strike, double strike, vigilance, or haste.");
+  assert.ok(!p.gives.kwfirststrike && !p.gives.kwdoublestrike && !p.gives.kwvigilance && !p.gives.kwhaste, JSON.stringify(p.gives));
+  assert.ok(c90rServes("milling", c90r("Moeba", "Creature - Illusion", "Flying\nWhen this card is put into your graveyard from your library, you may put it onto the battlefield.")));
+  assert.ok(!c90rServes("milling", c90r("Blessing", "Sorcery", "Draw a card.\nWhen this card is put into your graveyard from your library, shuffle your graveyard into your library.")));
+  assert.ok(c90rT("Feng", "Legendary Creature - Human Advisor", "Whenever another creature you control or a land you control is put into a graveyard from the battlefield, put a +1/+1 counter on target creature you control.").wants.deaths);
+  assert.ok(c90rT("Bond", "Enchantment", "Whenever this enchantment or another nonland permanent you control is put into a graveyard from the battlefield, each opponent sacrifices a permanent of their choice that shares a card type with it.").wants.deaths);
+  assert.ok(c90rT("Laugh", "Enchantment", "Whenever a permanent other than this enchantment is put into a graveyard from the battlefield, this enchantment deals 1 damage to each creature and each player.").wants.deaths);
+  assert.ok(!c90rT("Rancor", "Enchantment - Aura", "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand.").wants.deaths, "the card itself");
+});
+
+test("review of cycle 90: a legend's name word is never a rules word or its own type; a Kindred Vehicle isn't a tribe", () => {
+  const syn = (name, type, text) => CS.synText({ name: name, typeLine: type, text: text });
+  assert.equal(syn("Your Favorite Character", "Legendary Creature - Human", "If your commander is tapped, draw a card."), "if your commander is tapped, draw a card.");
+  assert.equal(syn("The Queen of Wolves", "Legendary Creature - Wolf Noble", "Other Wolves and Werewolves you control get +1/+1."), "other wolves and werewolves you control get +1/+1.");
+  assert.equal(syn("Shang-Chi Rising", "Legendary Creature - Human Monk", "Whenever Shang-Chi attacks, draw a card."), "whenever ~ attacks, draw a card.", "a first-word swap still works");
+  assert.deepEqual(Object.keys(c90rT("Barge", "Legendary Kindred Artifact - Wizard Vehicle", "Crew 1").subtypes), ["wizard"]);
 });
