@@ -1356,6 +1356,9 @@
     // life equal to" stays out (Deadly Tempest, Goblin Game: every player's loss, often your own)
     ["drain", /\b(defending player|each other player|the chosen player|those players|each of those players|they each|each of your opponents|that opponent) loses? (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player|each player|they|defending player|each other player|they each|each of your opponents|that opponent) loses? two times x life\b|\b(defending player|each other player|the chosen player|they|they each|that opponent) loses? life equal to\b/],
     ["drain", /\b(each opponent|target opponent|target player|that player|each player|they) loses? (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player|they) lose (\d+|x|that much|half their) life\b|\b(each opponent|target opponent|target player|that player) loses life equal to\b/], // cycle 45: "loses life equal to"
+    // cycle 91 (drain wording): an opponent's loss after another clause: "each opponent discards two cards and loses 2
+    // life" (Junji), "each opponent with no cards in hand loses 10 life" (Tinybones), "each opponent who ... loses"
+    ["drain", /\b(each opponent|each of your opponents|target opponent|each other player|defending player)( (with|who|that) [^.;]{1,60}?)? [^.;]{0,60}?\b(and|then) loses? (\d+|x|that much|half their) life\b|\b(each opponent|each of your opponents|target opponent|each other player) (with|who|that) [^.;]{1,60}? loses? (\d+|x|that much|half their) life\b/],
     // cycle 46 (wording sweep, tester run 28 Valgavoth: Manabarbs, Sulfuric Vortex, Zo-Zu): damage to a player makes them lose life
     ["drain", /\bdeals? ([^.]{0,40}? )?damage to (each opponent|each player|target player|target opponent|that player|its controller|that creature's controller|that permanent's controller|that land's controller|that spell's controller|defending player|each other player|enchanted player|each of your opponents)\b|\b(its controller|that creature's controller|that permanent's controller|enchanted player) loses (\d+|x|that much) life\b/],
     ["lifegain", /\bdouble (target player's|your) life total\b/],
@@ -1378,6 +1381,12 @@
     ["army", /\bamass\b/],
     ["monarch", /\bmonarch\b/],
     ["deter", /\bgoads?\b|\battacks? each combat if able\b|\battacks? a player other than you\b|\bcan't attack you\b|\bprevent all (combat )?damage that would be dealt to you\b|\bwhenever enchanted player is attacked\b|\bdeals? that much damage to (that source's|the source's|its) controller\b|\bdeals damage equal to its power to its controller\b|\bwhenever ~ is dealt damage, it deals that much damage\b|\bdeals that much damage to each other creature and each player\b|\bwhenever a creature deals (combat )?damage to you, destroy (it|that creature)\b/], // cycle 90: No Mercy, Dread
+    // cycle 91: more ways to keep attackers off you: no life lost to damage (Archon of Coronation), damage to you dealt to
+    // something else for good (Pariah, Protector of the Crown; not for one turn: Heroic Sacrifice), an attack on you that
+    // costs the attacker (Kazuul's tax, Revenge of Ravens, MacCready, Cunning Rhetoric, Tomik, Wielder of Law, Lost in the
+    // Woods, a flier punisher like Raking Canopy), and attackers that get -N/-0 (Boarded Window); one-shot fogs and wanting or
+    // making the monarch alone stay out
+    ["deter", /\bdamage doesn't cause you to lose life\b|(?<!\buntil end of turn, [^.]*)\bdamage that would be dealt to you\b[^.]{0,40}? is dealt to [^.]*\binstead\b|(\bwhenever (a|an|one or more) [a-z0-9 ]{0,30}?(creatures?|[a-z]+s)( with [a-z0-9 ]{1,30}?)? (an opponent controls |your opponents control )?attacks?( you\b|[^.]{0,20}?\bif you're the defending player\b)|\bwhenever (an opponent|a player) attacks you\b|\bwhenever an opponent attacks with creatures, if [^.]*\battacking you\b)[^.]*?(\.\s[^.]*?)?\b(unless (that creature's|its|that player's|their) controller pays|(that creature's|its) controller (loses|mills|sacrifices)|(that player|that opponent) (loses|mills|sacrifices|gets [^.]*\brad counters)|deals? [^.]{0,40}?damage\b[^.]{0,40}?\bto (that player|that creature's controller|its controller|that creature|it)\b|(it|that creature|those creatures|target attacking creature) gets? -\d+\/-0|exile the top card of that player's library|remove that creature from combat)|\b(all )?creatures attacking you get -\d+\/-0\b/],
     ["tap", /\bcrew \d+\b|\bstation\b|\bconvoke\b|\btap (an|one|two|three|x|any number of|one or more) untapped (creatures?|artifacts? or creatures?|creatures? or artifacts?)( you control)?\b|\btap an untapped creature you control\b/],
     // cycle 46 (wording sweep, tester runs 25 Isshin and 27-30): any creature attacking, a creature of a kind ("with reach",
     // "with a +1/+1 counter", "a Samurai or Warrior ... alone"), attacks on you, and battalion
@@ -1391,7 +1400,7 @@
     ["lifegain", /\b(target player|you) gains? (\d+|x|twice x|that much|life)\b/],
     // cycle 90: group hug from the text (the Tagger slug was the only source): tempting offer, demonstrate, giving your
     // permanents away (Harmless Offering, Pendant of Prosperity), "each player may draw", "you and target opponent each"
-    ["hug", /\btempting offer\b|\bdemonstrate\b|\b(target|an) (opponent|player) gains control of (another |up to (one|two|x) |any number of )?target [^.]*\byou control\b|\beach player may (draw|put a land|search)\b|\b(two target players|you and target (opponent|player)) each (draw|create|gain(?! control)|put|search)\b|\beach other player (draws|gains|creates|may)\b/],
+    ["hug", /\btempting offer\b|\bdemonstrate\b|\b(target|an) (opponent|player) gains control of (another |up to (one|two|x) |any number of )?target [^.]*\byou control\b|\beach player may (draw|put a land|search)\b|\b(two target players|you and target (opponent|player)) each (draw|create|gain(?! control)|put|search)\b|\beach other player (draws|gains|creates)\b/], // cycle 91: "may" offers moved to HUG_OFFER
     ["oppdraw", /\byou and (target|that|each) (opponent|player)s? each draws?\b|\beach opponent may draw\b|\bthat player draws (two|three|four|five|six|seven|x|\d+) cards\b/],
     // cycle 25 (outcome check: Bruvac, Phenax, Zellix read as graveyard): milling opponents
     ["oppmill", /\b(each opponent|target opponent|target player|each player|that player|defending player|each other player|any number of target players|those players|each of those players|controller) (mills?|gets? (\w+ )?rad counters?)\b|\bthey get (\w+ )?rad counters?\b|\bopponents? mills?\b|\bif an opponent would mill\b/],
@@ -1405,9 +1414,12 @@
   ];
 
   // cycle 43: the pillow-fort reading, for telling goad apart from it
-  var DETER_GIVES = GIVES.filter(function (g) {
+  // cycle 91: every deter entry, so a later wording isn't dropped by the checks that read this again
+  var DETER_GIVES = new RegExp(GIVES.filter(function (g) {
     return g[0] === "deter";
-  })[0][1];
+  }).map(function (g) {
+    return "(?:" + g[1].source + ")";
+  }).join("|"));
 
   // cycle 43: "whenever another <Type> you control <verb>", where the word isn't a card type or token kind
   var NOT_A_TYPE = "(?!(?:land|artifact|enchantment|permanent|card|planeswalker|equipment|aura|vehicle|treasure|clue|food|token|nontoken|saga|battle|spell|room|class|case|attraction|contraption|blood|map|powerstone|gold|incubator|shard|role|background|creature|source|player|opponent|forest|island|plains|swamp|mountain|desert|gate|cave|town)s?\\b)"; // cycle 90: land subtypes
@@ -1445,7 +1457,7 @@
     // cycle 90 (plan review: Outpost Siege, Tokka & Rahzar, Twilight Drover, Kingpin): a creature leaving the battlefield
     // (not "without dying") and "whenever you sacrifice ~ or another creature" pay off deaths; any token leaving or being
     // sacrificed doesn't (Treasure and Food leave too)
-    ["deaths", /\bwhenever (~ or )?(a|an|another|one or more)( other)?( nontoken)? (creatures?|creature tokens?)( you control)? leaves? the battlefield\b(?!,? without dying|, if it (didn't die|had))|\bwhenever you sacrifice ~ or (a|an|another|one or more)( other)?( nontoken)? creatures?\b/],
+    ["deaths", /\bwhenever (~ or )?(a|an|another|one or more)( other)?( nontoken)? (creatures?|creature tokens?)( you control)? leaves? the battlefield\b(?!,? without dying|, if it (didn't die|had)|, exile all tokens\b)|\bwhenever you sacrifice ~ or (a|an|another|one or more)( other)?( nontoken)? creatures?\b/],
     // attack payoffs
     ["attacks", /\bwhenever (~|you|one or more (other )?creatures( you control)?|a creature you control|another creature you control|equipped creature|enchanted creature|a (\w+ )?token you control) attacks?\b/],
     ["attacks", /\bwhenever ~ (enters|blocks) or attacks\b|\bwhenever ~ attacks or blocks\b/],
@@ -1896,7 +1908,12 @@
     ["landhand", /\bdiscard (a|x|two|one or more) land cards?\b|\bdiscarding a land card\b|\bput a land card from your hand onto the battlefield\b/],
     // cares about colors: color hosers and color protection (with a color changer, these hit or dodge anything)
     ["color", /\b(non)?(white|blue|black|red|green|multicolored|monocolored) (source|permanent|creature|spell)s?\b|\bprotection from (white|blue|black|red|green|the color of your choice|the chosen color|each color|all colors|its colors|their colors|each of (its|their) colors)\b|\bsource of the color of your choice\b|\bof the chosen color\b|\bshares a color\b/],
-    ["big", /(?<!(?:this spell|~) )\bwithout paying (its|their|the) mana costs?\b|(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (?![^.]*\b(mana value|power) ([0-6]\b|x\b(?![^.]*\bwhere x is\b))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?![^.]*\bwhere x is\b))|[^.]*\bunder (their|that player's) control\b)[^.]*?\b(creature|permanent|artifact|planeswalker) cards? [^.]*\b(onto|to) the battlefield\b|\breturn (from your graveyard )?to the battlefield (?![^.]*\b(mana value|power) ([0-6]\b|x\b(?![^.]*\bwhere x is\b))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?![^.]*\bwhere x is\b))|[^.]*\bunder (their|that player's) control\b)[^.]*\bcreature cards?\b|\b(creature|permanent|planeswalker) cards?\b(?![^.]*\b(mana value|power) ([0-6]\b|x\b(?![^.]*\bwhere x is\b))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?![^.]*\bwhere x is\b))|[^.]*\bunder (their|that player's) control\b)[^.]*(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (it|them|that card|those cards|all cards|each of them|one of them|any number of them)\b[^.]*\b(onto|to) the battlefield\b|\b(creature|planeswalker) cards?\b[^]*\b(put|return) (those|the chosen) cards (onto|to) the battlefield\b|\b(put|return) enchanted creature card\b|\byou may turn [^.]*\bface up\b|\bturn target [^.]*\bface up\b/], // review of cycle 90: caps 6 and X
+    // cycle 91: an X the card sets itself, in an earlier sentence too ("where X is its power": Emergent Woodwurm, Hatchery
+    // Spider), isn't paid, so "mana value X or less" isn't a cap there
+    // cycle 91: a mana value one to three above another card's ("equal to 1 plus", "where X is 2 plus", "lesser mana value":
+    // Birthing Pod, Kodama of the East Tree) or below it ("less than that creature's mana value": Arni Metalbrow; "less
+    // than X" where X is a sacrificed artifact's: Scrap Welder) is a step, not a cheat
+    ["big", /(?<!(?:this spell|~) )\bwithout paying (its|their|the) mana costs?\b|(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (?![^.]*\b(mana value|power) (less than )?([0-6]\b|x\b(?<!\bwhere x is (?!(1|one|2|two|3|three) plus\b)[\s\S]*)(?![^.]*\bwhere x is\b(?! (1|one|2|two|3|three) plus\b)))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?<!\bwhere x is (?!(1|one|2|two|3|three) plus\b)[\s\S]*)(?![^.]*\bwhere x is\b(?! (1|one|2|two|3|three) plus\b)))|[^.]*\bunder (their|that player's) control\b|[^.]*\bmana value (equal to )?(1|one|2|two|3|three) (plus|greater than)\b|[^.]*\blesser mana value\b|[^.]*\bless than( or equal to)? (that|the sacrificed|the exiled|the discarded|target|enchanted|equipped)\b[^.]*?\bmana value\b)[^.]*?\b(creature|permanent|artifact|planeswalker) cards? [^.]*\b(onto|to) the battlefield\b|\breturn (from your graveyard )?to the battlefield (?![^.]*\b(mana value|power) (less than )?([0-6]\b|x\b(?<!\bwhere x is (?!(1|one|2|two|3|three) plus\b)[\s\S]*)(?![^.]*\bwhere x is\b(?! (1|one|2|two|3|three) plus\b)))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?<!\bwhere x is (?!(1|one|2|two|3|three) plus\b)[\s\S]*)(?![^.]*\bwhere x is\b(?! (1|one|2|two|3|three) plus\b)))|[^.]*\bunder (their|that player's) control\b|[^.]*\bmana value (equal to )?(1|one|2|two|3|three) (plus|greater than)\b|[^.]*\blesser mana value\b|[^.]*\bless than( or equal to)? (that|the sacrificed|the exiled|the discarded|target|enchanted|equipped)\b[^.]*?\bmana value\b)[^.]*\bcreature cards?\b|\b(creature|permanent|planeswalker) cards?\b(?![^.]*\b(mana value|power) (less than )?([0-6]\b|x\b(?<!\bwhere x is (?!(1|one|2|two|3|three) plus\b)[\s\S]*)(?![^.]*\bwhere x is\b(?! (1|one|2|two|3|three) plus\b)))(?! or (more|greater))|[^.]*\bless than or equal to ([0-6]\b|x\b(?<!\bwhere x is (?!(1|one|2|two|3|three) plus\b)[\s\S]*)(?![^.]*\bwhere x is\b(?! (1|one|2|two|3|three) plus\b)))|[^.]*\bunder (their|that player's) control\b|[^.]*\bmana value (equal to )?(1|one|2|two|3|three) (plus|greater than)\b|[^.]*\blesser mana value\b|[^.]*\bless than( or equal to)? (that|the sacrificed|the exiled|the discarded|target|enchanted|equipped)\b[^.]*?\bmana value\b)[^.]*(?<!\b(they|that player|its owner|its controller|target opponent|an opponent|each opponent) )\b(put|puts|return|returns) (it|them|that card|those cards|all cards|each of them|one of them|any number of them)\b[^.]*\b(onto|to) the battlefield\b|\b(creature|planeswalker) cards?\b[^]*\b(put|return) (those|the chosen) cards (onto|to) the battlefield\b|\b(put|return) enchanted creature card\b|\byou may turn [^.]*\bface up\b|\bturn target [^.]*\bface up\b/], // review of cycle 90: caps 6 and X; cycle 91
   ];
   var BIG_CMC = 7; // a permanent card this costly is worth cheating into play
 
@@ -2004,7 +2021,7 @@
     }
     if (hooks.attackNot) {
       var fa = front.split("//")[0];
-      var other = /\bcreature\b/.test(fa) && !(traits.subtypes || {})[hooks.attackNot] && !/\bchangeling\b/.test(traits.text || "");
+      var other = /\bcreature\b/.test(fa) && !(traits.subtypes || {})[hooks.attackNot] && !CH_MEMBER.test(String(traits.text || "").replace(/\([^)]*\)/g, "")); // cycle 91
       var otherTokens = traits.gives.bodies && Object.keys(traits.tokenTypes || {}).some(function (k) {
         return k !== hooks.attackNot;
       });
@@ -2015,7 +2032,7 @@
     // cycle 45 (tester run, Ur-Dragon: Kiora and Return of the Wildspeaker cut): a 4+ power creature feeds "power 4 or greater"
     if (/\bcreature\b/.test(f1) && typeof slim.power === "number" && slim.power >= 4) traits.gives.bigp = true;
     // cycle 45 (tester run, Kaalia): a commander that puts only some creature types into play doesn't cheat in the others
-    if (hooks.cheatTypes && traits.gives.big && /\bcreature\b/.test(f1) && !/\bchangeling\b/.test(traits.text || "") &&
+    if (hooks.cheatTypes && traits.gives.big && /\bcreature\b/.test(f1) && !CH_MEMBER.test(String(traits.text || "").replace(/\([^)]*\)/g, "")) && // cycle 91
       !hooks.cheatTypes.some(function (k) { return (traits.subtypes || {})[k]; }))
       delete traits.gives.big;
     if (hooks.freeSpell && typeof slim.cmc === "number" && slim.cmc >= BIG_CMC && /\b(instant|sorcery)\b/.test(f1)) traits.gives.big = true;
@@ -2843,6 +2860,26 @@
     return null;
   };
 
+  // cycle 91: text about the other side of the table: an emblem an opponent gets (Garruk, Apex Predator), and creatures
+  // blocking or blocked by this one (Alms Beast): what they get or have goes to opponents' creatures (what this card does to
+  // them, removal or damage, stays)
+  var OPP_SIDE = /\b(target opponent|each opponent|an opponent|each other player) gets? an emblem with "[^"]*"?|\b(each )?creatures? (blocking or blocked by|blocked by or blocking|blocking|blocked by) (~|it) (have|has|gains?|gets? \+)[^.]*/g;
+  // cycle 91: an offer the other players may take is group hug (Tempting Contract, Ghirapur Orrery, Orzhov Advokist); so is
+  // "that player may draw" on each player's turn or after combat damage to an opponent (Peace in Our Time, Willie Lumpkin)
+  var HUG_OFFER = /\b(each opponent|target opponent|each other player) may (create|draw|gain|put|search|return|copy)\b|\beach player may (play an additional land|put (a|an|one|two|three|x) \+1\/\+1 counters?|create)\b|\b(each player's|each opponent's|each other player's) [^.]*\bthat player may draw\b|\bdeals combat damage to (an opponent|a player)\b[^.]*\bthat player may draw\b/;
+  // cycle 91: an offer that is bait is not a gift: a punisher choice ("if they don't, ...", casting from their hand: Kuroki)
+  // or a goad (Agitator Ant)
+  var HUG_BAIT = /\bif (they|that player|the player|a player|an opponent) (don't|doesn't)\b|\bfrom (their|that player's) hand\b|\bgoad\b|\battacks? each combat if able\b/;
+  var SAMENAME_WANT = WANTS.filter(function (w) {
+    return w[0] === "samename";
+  })[0][1];
+  // cycle 91: theft in more words: control of it or that permanent for any time (Treasure Nabber, Willbreaker), "x target"
+  // and "any number of target" (Mass Manipulation), a type after "target" or "all" (Olivia Voldaren, Karrthus), "a creature
+  // that player controls" (Seize the Spotlight), and an exchange with an opponent's permanent (Gilded Drake, Oko); not
+  // another player gaining control (Stardew Valley, Vislor Turlough) and not control of a player's turn (Emrakul, the
+  // Promised End)
+  var THEFT_WIDE = /(?<!\b(player|players|opponent|opponents|they|choice)( may| can't| cannot)? )\bgain control of ((target|all|each|x target|any number of target|up to (one|two|three|x)( other)?( target)?|another target) (?!(player|opponent)s?\b)[a-z]+|(it|them|that [a-z]+|those [a-z]+|enchanted [a-z]+)\b|(a|an|one) [^.]*\b(that player|an opponent|target opponent|defending player) controls\b)/;
+  var THEFT_SWAP = /\bexchange control of [^.]*\b(an opponent controls|you don't control|controlled by different players|you neither own nor control)\b|\bexchange control of two (other )?target\b/;
   CS.cardTraits = function (slim) {
     var text = CS.synText(slim);
     var types = synTypes(slim);
@@ -2850,21 +2887,41 @@
     var wants = {};
     // cycle 11: Beast Within's "its controller creates a 3/3 Beast" makes a
     // token for someone else, so it isn't fodder or a body for you
-    var ownText = text.replace(/\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner) creates?\b[^.]*/g, "");
+    // cycle 91: kept when "its controller" is whoever controls any creature entering or dying (Dual Nature, Genesis
+    // Chamber): that includes you
+    var ownText = text.replace(/(\bwhenever (a|an|another)( nontoken)? creature (enters|dies)\b[^.]*?)?\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner) creates?\b[^.]*/g, function (m, sym) {
+      return sym ? m : "";
+    });
+    ownText = ownText.replace(OPP_SIDE, ""); // cycle 91: not what an opponent's emblem or their blockers get
     GIVES.forEach(function (g) {
       if (g[1].test(ownText)) gives[g[0]] = true;
     });
+    // cycle 91: "whenever a nontoken creature enters, its controller creates a token that's a copy of that creature" (Dual
+    // Nature) copies your creatures too; not a copy given to another player (Fractured Identity, Echocasting Symposium)
+    if (/\bwhenever (a|an|another)( nontoken)? creature enters\b[^.]*\bits controller creates (a|x|that many) tokens? that'?s? (a )?cop(y|ies)\b/.test(text)) gives.bodies = true;
     // cycle 90: casting a card from your graveyard "this turn" (Emry, Tablet of Discovery) isn't casting from exile
     if (gives.exile && !/\bexile|\b(cascade|discover)\b/.test(ownText)) delete gives.exile;
     // cycle 43 (agent "sweep"): playing cards exiled from an opponent's library, or taking an opponent's permanent, is theft
     // cycle 90 (plan review): read without reminder text, and "you may play / cast" (or "put ... onto the battlefield under
     // your control": Bribery) in the same or the next sentence as the opponent's library, not Tibalt's Trickery's "they may cast"
     if (/\b(target opponent's|each opponent's|that player's|defending player's|an opponent's|target player's|each player's|their) library\b[^.]*(\.[^.]*)?\b(you may (look at and )?(play|cast)|(you may )?put [^.]*onto the battlefield under your control)\b/.test(ownText.replace(/\([^)]*\)/g, ""))) gives.theft = true;
-    if (/\bgain control of (target|all|each|up to (one|two|x)( other)?( target)?|another target)\b[^.]*\b(an opponent controls|you don't control|your opponents control|target opponent controls|nonland permanents|permanents?|creatures?)\b/.test(ownText) &&
-      !/\bgain control of [^.]*\byou control\b(?! but)/.test(ownText.replace(/you don't control/g, ""))) gives.theft = true;
+    // cycle 91: Threaten-style theft of artifacts, lands, enchantments and planeswalkers too (Joven and Chandler, Hellkite
+    // Tyrant, Dack Fayden), "untap target creature and gain control of it" (Threaten); a duration or a count that names
+    // what you control ("for as long as you control ~": Dragonlord Silumgar; "the number of Islands you control") isn't
+    // taking your own permanent
+    var theftText = ownText.replace(/\bfor as long as you control [^.,]*|\bthe number of [^.,]*?\byou control\b/g, "");
+    // cycle 91: read one sentence at a time, so giving away your own permanent in one sentence doesn't hide a theft in
+    // another (Infernal Denizen)
+    if (theftText.split(/\n|\.\s/).some(function (s) {
+      return ((/\bgain control of (target|all|each|up to (one|two|x)( other)?( target)?|another target)\b[^.]*\b(an opponent controls|you don't control|your opponents control|target opponent controls|nonland permanents|permanents?|creatures?|artifacts?|lands?|enchantments?|planeswalkers?)\b/.test(s) || /\buntap target [^.]*\band gain control of it\b|\bgain control of (it|that creature|that artifact|that permanent) until end of turn\b/.test(s) || THEFT_WIDE.test(s)) &&
+        !/\bgain control of [^.]*\byou control\b(?! but)/.test(s.replace(/you don't control/g, ""))) || THEFT_SWAP.test(s);
+    })) gives.theft = true;
     // cycle 43 (Toski): "~ attacks each combat if able" (or your creatures do) is a drawback, not keeping attackers away
     if (gives.deter) {
       var dt = ownText.replace(/(^|[^a-z])(~|(other )?([a-z]+ )*creatures? you control|[a-z]+s you control) attacks? each combat if able\b/g, "$1");
+      // cycle 91: gear that pumps the creature it's on and takes your damage onto it (With Great Power) protects that
+      // creature's owner as a voltron piece; it doesn't keep attackers off you
+      if (/\b(enchanted|equipped) creature gets \+/.test(dt)) dt = dt.replace(/\bdamage that would be dealt to you\b[^.]*\bis dealt to (enchanted|equipped) creature instead\b/g, "");
       if (!DETER_GIVES.test(dt)) delete gives.deter;
     }
     // cycle 43 (Sauron, the Dark Lord): amass grows one Army token (counters); it doesn't go wide
@@ -2882,9 +2939,15 @@
     WANTS.forEach(function (w) {
       if (w[1].test(w[0] === "attacks" ? wantText : hateFree)) wants[w[0]] = true;
     });
+    // cycle 91: "with the same name as" in removal and hate (Maelstrom Pulse, Echoing Truth, Surgical Extraction, Reflector
+    // Mage, Dual Nature's token clean-up) hits copies of a card; it doesn't pay them off
+    if (wants.samename && !SAMENAME_WANT.test(hateFree.replace(/[^.\n]*\bsame name\b[^.\n]*/g, function (s) {
+      return /\b(destroy|exile|exiles|can't (cast|play)|get -\d|gets -\d|deals? \d+ damage|owners'? hands?|discards|loses \d+ life|goaded)\b/.test(s) ? "" : s;
+    })))
+      delete wants.samename;
     var bare = text.replace(/\([^)]*\)/g, "");
     // "whenever you manifest dread" pays off manifesting; it doesn't do it
-    var bareGive = bare.replace(/\bwhenever you (manifest|cloak)[^,.]*/g, "");
+    var bareGive = bare.replace(/\bwhenever you (manifest|cloak)[^,.]*/g, "").replace(OPP_SIDE, ""); // cycle 91: OPP_SIDE
     BARE_GIVES.forEach(function (g) {
       if (g[1].test(bareGive)) gives[g[0]] = true;
     });
@@ -2959,10 +3022,10 @@
     // cycle 16 (held-back decks): a creature that sacrifices itself (Sakura-Tribe Elder, Spore Frog) dies
     if (/\bcreature\b/.test(types.split("\u2014")[0]) && /(^|\n|, )sacrifice ~[,:]/.test(bare)) gives.deaths = true;
 
-    // putting a creature card onto the battlefield (Birthing Pod, Natural Order) or granting undying/persist
-    // (Mikaeus) re-buys enter triggers, like blink
-    if (/\bsearch your library for (a|an|up to one) [^.]*\bcreature card\b[^.]*\bput (it|that card) onto the battlefield\b/.test(bare) ||
-      /\b(have|has|gains?|gets? [^.]* and (have|has)) [^.]*\b(undying|persist)\b/.test(bare)) gives.blink = true;
+    // granting undying/persist (Mikaeus) re-buys enter triggers, like blink
+    // cycle 91: a tutor that puts a creature card onto the battlefield (Green Sun's Zenith, Natural Order, Birthing Pod)
+    // brings in a new creature once; it doesn't re-use an enter trigger, so it isn't blink
+    if (/\b(have|has|gains?|gets? [^.]* and (have|has)) [^.]*\b(undying|persist)\b/.test(bare)) gives.blink = true;
 
     // a creature that returns itself from the graveyard (Reassembling Skeleton) is fodder
     if (/\breturn ~ from your graveyard to the battlefield\b/.test(bare)) gives.fodder = true;
@@ -3052,7 +3115,9 @@
     // noncombat damage to opponents (combat damage is the "attacks" label)
     // cycle 90 (plan review: Crackle with Power, Chandra, Hope's Beacon, Screaming Nemesis): "any other target" and "each
     // of up to N targets" can be players too
-    if (/\bdamage to (each opponent|each player|any target|any other target|each of up to [a-z]+ targets|target player|target opponent|each of your opponents|that player|target player or planeswalker|that source's controller|the source's controller|its controller)\b/.test(text.replace(/\bcombat damage\b/g, "")))
+    // cycle 91: also "deals damage equal to its power to any target" (Fling, Soul's Fire, Terror of the Peaks, Warstorm Surge);
+    // not when it hits only creatures (Rabid Bite)
+    if (/\bdamage to (each opponent|each player|any target|any other target|each of up to [a-z]+ targets|target player|target opponent|each of your opponents|that player|target player or planeswalker|that source's controller|the source's controller|its controller)\b|\bdamage equal to [^.]*? to (each opponent|each player|any target|any other target|target player|target opponent|each of your opponents|that player|the player|defending player|its controller)\b/.test(text.replace(/\bcombat damage\b/g, "")))
       gives.burn = true;
     // grants ninjutsu to creature cards: big creatures come in without being cast
     if (/\b(has|have) ninjutsu\b/.test(bare)) {
@@ -3082,6 +3147,19 @@
     // review of cycle 90: a card that gives itself away while it draws for whoever holds it (Humble Defector, Pendant of
     // Prosperity, Yes Man) is a group hug gift; one that gives itself away as a drawback (Akroan Horse, Jinxed Idol) isn't
     if (/\b(target|an) opponent gains control of (~|it\b)|\benters under the control of an opponent\b/.test(bare) && /\{t\}[^:\n]{0,30}: [^\n]*\bdraws?\b/.test(bare))
+      gives.hug = true;
+    // cycle 91: an offer the other players may take (HUG_OFFER) is group hug; not when it is bait (HUG_BAIT, read in the rest
+    // of that ability), not "may have you draw", and not a creature's own enter, cast or echo trigger that hands opponents
+    // cards, lands or creatures as a drawback that pays for its size (Hunted Wumpus, Boldwyr Heavyweights), unless you get
+    // the same (Tataru Taru)
+    if (!gives.hug && bare.split("\n").some(function (line) {
+      var ss = line.split(/\.\s/);
+      return ss.some(function (s, i) {
+        return HUG_OFFER.test(s) && !HUG_BAIT.test(ss.slice(i).join(". ")) &&
+          !(/\bcreature\b/.test(mainTypes) && /^\s*when (~|this creature)('s echo cost is paid| enters)\b|^\s*when you cast (~|this spell)(?![a-z])/.test(s) &&
+          !/\byou (draw|create|gain|put|search)\b|\bfor each (opponent|player) who\b/.test(s));
+      });
+    }))
       gives.hug = true;
     // a card only pays off its own label when it says so for others too
     // cycle 42 (Boggart Trawler // Boggart Bog, Glasspool Mimic): a spell whose back face is a land is a land drop
@@ -3171,7 +3249,10 @@
     // cycle 42 (Aveline de Grandpre): one keyword the deck pays off. A creature with it, or a card that gives it
     // to your creatures, gives "kw<keyword>"; a card that pays off your creatures with it wants it
     var kwOwn = slim.keywords || [];
-    var kwText = bare.replace(/\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner) (creates?|puts?)\b[^.]*/g, "")
+    // cycle 91: also an emblem an opponent gets, creatures in combat with this one (OPP_SIDE), and a grant to a creature an
+    // opponent controls (Kitt Kanto: "target creature that player controls gets +2/+2 and gains trample ... goad that creature")
+    var kwText = bare.replace(/\b(its controller|that player|that creature's controller|target opponent|each opponent|its owner) (creates?|puts?)\b[^.]*/g, "").replace(OPP_SIDE, "")
+      .replace(/\b(target )?creatures? (that player|an opponent|target opponent|defending player|your opponents|you don't) controls? (gets?|gains?|has|have)\b[^.]*/g, "")
       .replace(/\b(if|unless|whether|as long as|while)( [^,.;:]{1,30}?)? (has|have)\b|\b(that|which) (doesn't |don't |does not |do not )?(has|have)\b/g, "$1$4"); // cycle 90; review: "that doesn't have"
     KW_MATTERS.forEach(function (k) {
       var lab = "kw" + k.replace(/ /g, "");
@@ -3615,7 +3696,8 @@
     var tribal = null;
     var cares = {};
     // cycle 11: a changeling (or "gains all creature types") is every type the deck has
-    if (/\bchangeling\b|\bis every creature type\b|\bgain all creature types\b/.test(me.text) && /\b(creature|kindred|tribal)\b/i.test(String(slim.typeLine || ""))) // cycle 45: not Black Market Connections
+    // cycle 91: a member by CH_MEMBER (reminder text removed), as in plan reads
+    if ((CH_MEMBER.test(String(me.text || "").replace(/\([^)]*\)/g, "")) || /\bgain all creature types\b/.test(me.text)) && /\b(creature|kindred|tribal)\b/i.test(String(slim.typeLine || ""))) // cycle 45: not Black Market Connections
       Object.keys(profile.typeCount).forEach(function (t) {
         me.subtypes[t] = true;
       });
@@ -4180,7 +4262,7 @@
     // "creatures you control ... get / enter with / have") puts its counters to work for the team; read on
     if ((/\bput (a|an|one|two|three|four|x|that many|\d+) \+1\/\+1 counters? on (~|him|her)(?![a-z])/.test(bare) ||
       /(^|[^a-z])~ enters with (x|\d+|that many) \+1\/\+1 counters\b/.test(bare)) &&
-      !(TEAM_GROW.test(bare) || /\b(other )?(nontoken )?creatures you control( with [^.]*?)? (get \+|enter with|have (?!total\b))/.test(bare))) return "grows itself with counters";
+      !(TEAM_GROW.test(bare) || /\b(other )?(nontoken )?creatures you control( with [^.]*?)? (get \+(?![^.]*\buntil end of turn\b)|enter with|have (?!total\b))/.test(bare))) return "grows itself with counters"; // cycle 91: not a one-turn pump (Qala)
     if (/(^|[^a-z])~ gets \+(\d+|x)\/\+(\d+|x) for each\b|(^|[^a-z])~ gets \+\d+\/\+0 for each\b|(^|[^a-z])~'s power (and toughness )?(is|are each) equal to\b/.test(bare)) return "grows with the game";
     if (/\bdouble ~'s power\b|\bdouble all (combat )?damage ~ would deal\b/.test(bare)) return "doubles its own damage";
     // cycle 43: a Background's text, read with the creature it's paired with
@@ -4300,6 +4382,13 @@
   // a few targets (Rishkar, Peema Renegade: "each of up to two target creatures") aren't the whole team (review of cycle 88)
   var TEAM_EVADE = /\b(other )?(modified )?(creatures|[a-z]+s) you control( with [^.]*?)? (gain|have|get [^.]*?and (gain|have)) [^.]*?\b(flying|trample|menace|double strike|shadow)\b|\b(creatures|[a-z]+s) you control( with [^.]*?)? can't be blocked\b(?! (by|except))|\bcan't block creatures you control\b/;
   var TEAM_GROW = /\bput (a|an|one|two|three|x|that many) \+1\/\+1 counters? on each (other )?(creature|[a-z]+) you control\b/;
+  // cycle 91: damage that counts your creatures and reaches a player (any target, a player, each opponent), in each word
+  // order ("damage to any target equal to the number of creatures you control", "damage equal to the number of Dwarves you
+  // control to each opponent", "X damage to any target, where X is the number of Dragons you control"); not creature-only
+  // damage (Will of the Mardu, Outnumber) and not a count of cards in hand or of an opponent's permanents
+  var BOARD_HIT = "(any (other )?target|each (opponent|player|foe)|each of your opponents|(target|that|defending|the|each other) (player|opponent))";
+  var BOARD_COUNT = "the number of ((other )?(attacking |equipped |modified |tapped |untapped )?(creatures|creature tokens|" + NOT_A_TYPE + "[a-z]+s)( and [a-z]+s)? you control\\b|permanents you control of the chosen type\\b)";
+  var BOARD_DMG = new RegExp("\\bdeals? damage to " + BOARD_HIT + "\\b[^.]*?\\bequal to (twice )?" + BOARD_COUNT + "|\\bdeals? damage equal to (twice )?" + BOARD_COUNT + "[^.]*? to " + BOARD_HIT + "\\b|\\bdeals? x damage to " + BOARD_HIT + "\\b[^.]*?\\bwhere x is (twice )?" + BOARD_COUNT);
   // cycle 90: copying a creature (a clone, a token copy) or doubling enter triggers (copyab) gives blink, but that card
   // isn't a blinker for the blink floor: a blinker exiles and returns, bounces or brings back your own permanents
   var BLINK_COPY = /\bcop(y|ies) of\b/;
@@ -4318,7 +4407,9 @@
     graveyard: [["graveyard"], ["graveyard"]],
     blink: [["blink"], ["etb", "blink"]],
     lifegain: [["lifegain"], ["lifegain"]],
-    drain: [["drain", "burn", "lifeloss"], ["drain", "burn"]],
+    // cycle 91 (deck read): drain is opponents losing life; paying or losing your own life (Toxic Deluge, Necropotence,
+    // The One Ring) is a cost, not this plan
+    drain: [["drain", "burn"], ["drain", "burn"]],
     mill: [["oppmill"], ["oppmill"]],
     poison: [["poison"], ["poison"]], // cycle 45 (tester run, Atraxa)
     legends: [["legend"], ["legend"]], // cycle 45 (tester run, Jodah)
@@ -4349,6 +4440,20 @@
     milling: "mill as fuel (cards that mill, and payoffs for milled cards)", // cycle 88
   };
   var GROW_SKIP = { etb: true, copyab: true, untapc: true, tap: true, targets: true };
+  // cycle 91 (deck read): one weight for the commander in every plan its own text touches (gives, pays off, names the
+  // tribe, cheats in big creatures or is one, grows itself), counted where the deck backs that plan with CS.CMD_BACK+
+  // cards of its own (3, as the lifegain, milling and poison floors). A plan the commander runs on with CS.CMD_NAMED+
+  // cards of the deck's own (the commander's weight and its backing) is named, ahead of plans the commander doesn't touch
+  CS.CMD_WEIGHT = 12;
+  CS.CMD_BACK = 3;
+  CS.CMD_NAMED = 15;
+  // cycle 91 (deck read): the bar a win plan clears to be named in its own slot: the commander's weight (12) and 3 cards
+  // of the deck's own, or 15 cards without the commander
+  CS.WIN_BAR = 15;
+  // cycle 91 (win bars): a bar per plan where 15 doesn't fit. Attack and pump cards turn up in any creature deck, so
+  // aggro needs 20; cards that make opponents lose life are a finisher of their own, so 12 do for drain; voltron is
+  // read by the suit-up route (a commander that could carry gear isn't a win plan by itself), never by this slot
+  CS.WIN_BARS = { aggro: 20, drain: 12, voltron: Infinity };
   CS.deckRoute = function (cards, slims) {
     var volt = voltronRoute(cards, slims);
     var cmd = CS.teamOf(cards); // cycle 43
@@ -4378,10 +4483,19 @@
       }, 0);
     };
     var score = {};
+    // cycle 91 (deck read): cmdPart keeps the commander's part of each plan's score
+    var CMD_W = CS.CMD_WEIGHT;
+    var cmdPart = {};
+    // cycle 91 (deck read, life upkeep): a commander that costs you life every turn wants life gain to stay alive; that
+    // is upkeep, not a plan it runs, unless its own text also pays off gaining life
+    var cmdLifeText = String(cmd.text || "").replace(/\([^)]*\)/g, "");
+    var cmdLifeUpkeep = !cmd.gives.lifegain && /\bat the beginning of [^.]*\byou (draw [^.]*\band (you )?)?lose (x|\d+|that much) life\b/.test(cmdLifeText) &&
+      !/\bwhenever you gain life\b|\bif you gained life\b|\bgained life this turn\b|\bamount of life you gained\b/.test(cmdLifeText);
     Object.keys(ROUTE_SIG).forEach(function (r) {
+      cmdPart[r] = has(cmd, ROUTE_SIG[r]) && !(r === "lifegain" && cmdLifeUpkeep) ? CMD_W : 0;
       score[r] = copiesIn(deck.filter(function (c) {
         return has(c, ROUTE_SIG[r]);
-      })) + (has(cmd, ROUTE_SIG[r]) ? 12 : 0);
+      })) + cmdPart[r];
     });
     var count = function (re) {
       return copiesIn(deck.filter(function (c) {
@@ -4395,7 +4509,10 @@
       });
       if (trig.length && trig.every(function (s) {
         return /\bgoads?\b/.test(s);
-      })) score.aggro -= 12;
+      })) {
+        score.aggro -= CMD_W;
+        cmdPart.aggro = 0;
+      }
     }
     score.spells += Math.max(0, count(/\b(instant|sorcery)\b/) - 18);
     score.artifacts += Math.max(0, count(/\bartifact\b/) - 15);
@@ -4446,16 +4563,18 @@
       return String((c && c.text) || "").replace(/\([^)]*\)/g, "");
     };
     var cmdMillPay = MILL_PAY.test(bareOf(cmd));
+    cmdPart.milling = servesPlan("milling", cmd, null, null) ? CMD_W : 0;
     score.milling = sideOf(function (c) {
       return servesPlan("milling", c, null, null);
-    }) + (servesPlan("milling", cmd, null, null) ? 12 : 0);
+    }) + cmdPart.milling;
     if (!cmdMillPay && sideOf(function (c) {
       return MILL_PAY.test(bareOf(c));
     }) < 3) score.milling = Math.min(score.milling, 7);
     // a commander whose own engine is milling, and that never names the graveyard, fills it as fuel: its own mill and
     // the cards that only mill count for milling, not for the graveyard plan
     if (cmdMillPay && !/\bgraveyards?\b/.test(bareOf(cmd))) {
-      if (has(cmd, ROUTE_SIG.graveyard)) score.graveyard -= 12;
+      score.graveyard -= cmdPart.graveyard;
+      cmdPart.graveyard = 0;
       score.graveyard = Math.max(0, score.graveyard - sideOf(function (c) {
         return has(c, ROUTE_SIG.graveyard) && !c.wants.graveyard && MILL_ANY.test(bareOf(c));
       }));
@@ -4465,7 +4584,10 @@
     // mill is aimed at opponents (MILL_AIMED: Zellix, Saruman) keeps it. Without a commander that empties opponents'
     // libraries the deck needs MILL_OPP_MIN+ cards that do (a payoff for full graveyards alone isn't a mill plan)
     var cmdSelfFuel = cmdMillPay && !MILL_AIMED.test(bareOf(cmd));
-    if (cmdSelfFuel && has(cmd, ROUTE_SIG.mill)) score.mill = Math.max(0, score.mill - 12);
+    if (cmdSelfFuel && cmdPart.mill) {
+      score.mill = Math.max(0, score.mill - cmdPart.mill);
+      cmdPart.mill = 0;
+    }
     if ((cmdSelfFuel || !(cmd.gives.oppmill && !(cmd.typeOnly && cmd.typeOnly.oppmill))) && sideOf(function (c) {
       return c.gives.oppmill && !(c.typeOnly && c.typeOnly.oppmill);
     }) < MILL_OPP_MIN) score.mill = Math.min(score.mill, 7);
@@ -4498,7 +4620,8 @@
     if (top) {
       var plural = kinPlural(top); // cycle 90: Mabel's "other Mice you control"
       var named = new RegExp("\\b(" + top + "|" + plural + ")\\b").test(String(cmd.text || ""));
-      if (named || (cmd.subtypes || {})[top]) score.kindred = tc[top] + (named ? 8 : 0);
+      cmdPart.kindred = named ? CMD_W : 0; // cycle 91 (deck read): was 8
+      if (named || (cmd.subtypes || {})[top]) score.kindred = tc[top] + cmdPart.kindred;
     }
     // cycle 43 (agent "sweep": Raphael's Demons, Devils, Imps and Tieflings; Kenessos's sea monsters; Cid's Artificers):
     // every type the commander names counts, together, and changelings are every type
@@ -4520,8 +4643,9 @@
           return (c.subtypes || {})[t] && c.granted !== t;
         });
       }));
-      if (nCount + 8 > score.kindred) {
-        score.kindred = nCount + 8;
+      if (nCount + CMD_W > score.kindred) {
+        score.kindred = nCount + CMD_W;
+        cmdPart.kindred = CMD_W;
         top = namedT.sort(function (a, b) {
           return tc[b] - tc[a];
         })[0];
@@ -4535,6 +4659,15 @@
     }));
     if (top && score.kindred > 0) score.kindred += kinSup;
     else if (top && kinSup >= 3 && tc[top] >= 15) score.kindred = tc[top] + kinSup;
+    // cycle 91 (deck read): the commander alone isn't a plan. Its weight counts where the deck backs the plan with
+    // CS.CMD_BACK+ cards of its own; a plan its text touches in passing (an attack trigger in a deck with nothing else that
+    // attacks, a proliferate in a deck with no poison) keeps the deck's own count
+    Object.keys(cmdPart).forEach(function (k) {
+      if (cmdPart[k] && score[k] >= 8 && score[k] - cmdPart[k] < CS.CMD_BACK) {
+        score[k] = Math.max(0, score[k] - cmdPart[k]);
+        cmdPart[k] = 0;
+      }
+    });
     // combo: the cEDH shape
     var tutors = deck.filter(function (c) {
       return c.roles.tutors;
@@ -4561,7 +4694,10 @@
       return byId[c.id] && byId[c.id].cmc >= 6 && /\bcreature\b/.test(typeOf(c));
     }).length;
     var cmdCmc = (byId[cmd.id] && byId[cmd.id].cmc) || 0;
-    score.big = (cmd.wants.big ? 12 : 0) + (big >= 8 ? big : 0) + (cmdCmc >= 7 ? cmdCmc * 2 : 0);
+    // cycle 91 (deck read): one commander weight for big too (it cheats big things in, or costs 7+; was 12 plus mana value
+    // x 2), backed by CS.CMD_BACK+ big creatures of the deck's own
+    cmdPart.big = (cmd.wants.big || cmdCmc >= 7) && big >= CS.CMD_BACK ? CMD_W : 0;
+    score.big = cmdPart.big + (big >= 8 ? big : 0);
     // cycle 25: a creature commander that grows itself wins by commander damage without gear.
     // Cycle 43 (37): checked per commander; a Background's text counts for the creature it's paired with.
     var grows = null;
@@ -4601,7 +4737,8 @@
       var topOther = Math.max.apply(null, Object.keys(score).map(function (k) {
         return score[k];
       }));
-      score.voltron = Math.min(12 + suits + fed, Math.max(12 + suits, Math.floor(0.95 * topOther)));
+      cmdPart.voltron = suits + fed >= CS.CMD_BACK ? CMD_W : 0; // cycle 91 (deck read): backed like the other plans
+      score.voltron = Math.min(cmdPart.voltron + suits + fed, Math.max(cmdPart.voltron + suits, Math.floor(0.95 * topOther)));
       // cycle 32 (Archidekt: Animar, Helga, Eshki and Sisay decks with 28+ creatures read Voltron first; real
       // commander-damage wins 3-19%): with that many creatures, self-growth is a second plan, not the main one
       var others = deck.filter(function (c) {
@@ -4640,10 +4777,23 @@
     var kind = volt ? "voltron" : out.length ? out[0][0] : null;
     if (!kind) return null;
     var lead = volt ? (out[0] ? out[0][1] : 0) : out[0][1];
-    var also = out.map(function (x) {
+    // cycle 91 (deck read): the read starts from the commander. A plan the commander's own text runs on, with
+    // CS.CMD_NAMED+ cards of the deck's own behind it, is named even under 0.6 of the lead, and the commander's plans come
+    // first (kind too, unless the deck suits up one creature)
+    var cmdNamed = function (k) {
+      return cmdPart[k] > 0 && score[k] - cmdPart[k] >= CS.CMD_NAMED;
+    };
+    var band = out.map(function (x) {
       return x[0];
     }).filter(function (k) {
-      return k !== kind && score[k] >= 0.6 * lead;
+      return k === kind || score[k] >= 0.6 * lead || cmdNamed(k);
+    });
+    band = band.filter(cmdNamed).concat(band.filter(function (k) {
+      return !cmdNamed(k);
+    }));
+    if (!volt) kind = band[0];
+    var also = band.filter(function (k) {
+      return k !== kind;
     }).slice(0, 2);
     // cycle 43 (37): a goad deck wins by letting opponents knock each other out, unless another win made the read
     if (kind === "goad" || also.indexOf("goad") !== -1) also = also.concat(["fights"]);
@@ -4652,6 +4802,17 @@
       return CS.PLAN_WINS.indexOf(k) !== -1;
     });
     if ((kind === "pump" || also.indexOf("pump") !== -1) && !hasWin) also = also.concat(["aggro"]);
+    // cycle 91 (deck read): the win gets its own slot. A tribe or an artifact count that leads the read pushed a win plan
+    // under 0.6 of the lead and out of the read; when kind and also name no win plan, the top win plan joins also once
+    // its own score clears CS.WIN_BAR (the runs plans stay as they were; CS.planRead takes the first win plan)
+    if (![kind].concat(also).some(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    })) {
+      var winPick = ranked.filter(function (x) {
+        return CS.PLAN_WINS.indexOf(x[0]) !== -1 && x[1] >= (Object.prototype.hasOwnProperty.call(CS.WIN_BARS, x[0]) ? CS.WIN_BARS[x[0]] : CS.WIN_BAR);
+      })[0];
+      if (winPick) also = also.concat([winPick[0]]);
+    }
     var res = { kind: kind, also: also, scores: score, power: power };
     var lvl = levelOf(cmd.text);
     if (lvl) res.level = lvl; // cycle 43
@@ -4915,6 +5076,35 @@
     return { match: 0 };
   };
 
+  // cycle 91: the trigger a finisher reason names leads to the damage or life loss: both in one ability (one line, with
+  // its modes: Blood Artist, Mayhem Devil, Goblin Bombardment's sacrifice cost, a Devil token's "when this token dies",
+  // Guttersnipe, Sphinx-Bone Wand), or the trigger feeds the card and another ability spends that on damage (Goblin
+  // Sharpshooter's untap, Deathbringer Thoctar's counters, Dynavolt Tower's energy, Aetherflux Reservoir's and South Wind
+  // Avatar's life, Niv-Mizzet, Parun's draws). Not a one-shot "when ~ dies" (Juri), an end-step or attack trigger (Syrix,
+  // Tetsuo), an emblem (Lukka) or a spell's own damage next to an unrelated death or spell payoff (Kolaghan's Command)
+  var ROUTE_HURT = /\bdeals? [^.]*\bdamage\b|(?<!\byou )\bloses? (\d+|x|that much|half|life)\b/;
+  var DIES_TRIGGER = /\bwhenever\b[^.]*\b(dies|die|sacrifices?|(is|are) put into (a|an opponent's|your|their owners'?) graveyards? from the battlefield|leaves? the battlefield)\b|\bwhen this token dies\b|\bsacrifice (a|an|another|x|two|three|one or more|any number of)\b[^:.]*:|\b(died|sacrificed) this turn\b/;
+  var CAST_TRIGGER = /\bwhenever (you|a player|an opponent|each opponent|another player|target opponent|enchanted player)( [a-z]+)? (casts?|copy|copies)\b|\bmagecraft\b|\bspells? (is|are) cast\b|\b(spells?|instants?|sorcer(y|ies))\b[^.]*\b(you've|you have) cast this turn\b/;
+  var ROUTE_FEEDS = [
+    [/\buntap ~/, /\{t\}[^:\n]*: [^\n]*\b(deals?|loses?)\b/],
+    [/\bput (a|an|one|two|three|x|that many) [^.\n]*\bcounters? on ~/, /\bremove\b[^:\n]*\bcounters?\b[^:\n]*: [^\n]*\b(deals?|loses?)\b/],
+    [/\byou get \{e\}/, /\bpay \{e\}[^:\n]*: [^\n]*\b(deals?|loses?)\b/],
+    [/\byou gain\b[^.\n]*\blife\b/, /\bwhenever you gain life\b[^\n]*\b(deals?|loses?)\b|\bpay (\d+|x) life: [^\n]*\bdeals?\b/],
+    [/\byou draw\b|\bdraw (a|an|one|two|three|x) cards?\b/, /\bwhenever you draw\b[^\n]*\b(deals?|loses?)\b/],
+  ];
+  function hurtsOnTrigger(bare, trig) {
+    var lines = bare.replace(/\n(?=[^\x00-\x7f])/g, " ").split("\n");
+    return lines.some(function (line, i) {
+      if (!trig.test(line)) return false;
+      if (ROUTE_HURT.test(line)) return true;
+      return ROUTE_FEEDS.some(function (f) {
+        return f[0].test(line) && lines.some(function (o, j) {
+          return j !== i && f[1].test(o);
+        });
+      });
+    });
+  }
+
   /**
    * Cycle 20: a card that closes the game for the deck's route, though its text isn't a finisher by itself:
    * death drains in an aristocrats deck, team pumps in a wide deck, spell burn in a spells deck, life-gain
@@ -4933,12 +5123,12 @@
     var g = traits.gives, w = traits.wants;
     var bare = String(traits.text || "").replace(/\([^)]*\)/g, "");
     var hurts = g.drain || g.burn;
-    if ((r.aristocrats || r["go-wide"] || r.kindred) && hurts && w.deaths) return "drains the table as creatures die";
+    if ((r.aristocrats || r["go-wide"] || r.kindred) && hurts && w.deaths && hurtsOnTrigger(bare, DIES_TRIGGER)) return "drains the table as creatures die"; // cycle 91: tied
     if ((r.lifegain || r.drain) && hurts && w.lifegain) return "turns life gain into lost life";
-    if ((r.spells || r.drain) && hurts && w.spells) return "deals damage as you cast spells";
+    if ((r.spells || r.drain) && hurts && w.spells && (hurtsOnTrigger(bare, CAST_TRIGGER) || /\b(extort|storm)\b/.test(bare))) return "deals damage as you cast spells"; // cycle 91: tied (extort and storm hurt per spell)
     if ((r.drain || r.wheels) && hurts && w.oppdraw) return "punishes opponents for drawing";
     // cycle 45 (tester run, Krenko: Goblin War Strike and Massive Raid dealt as weak): damage equal to your board
-    if ((r["go-wide"] || r.kindred || r.aggro) && /\bdeals? damage to [^.]*\bequal to the number of (creatures|[a-z]+s)( you control)?\b/.test(bare)) return "turns your board into damage";
+    if ((r["go-wide"] || r.kindred || r.aggro) && BOARD_DMG.test(bare)) return "turns your board into damage"; // cycle 91: reaches a player
     if (r.lands && w.landfall && (hurts || g.bodies)) return "turns land drops into damage or an army";
     if ((r.drain || r.lands || r.artifacts || r["go-wide"]) && /\bdeals? \d+ damage to each opponent\b|\beach opponent loses \d+ life\b/.test(bare) && /\bwhenever\b/.test(bare)) return "hits every opponent again and again";
     // cycle 88: only when milling opponents out is how the deck wins (The Wise Mothman mills to fuel itself)
@@ -5022,11 +5212,18 @@
     var cards = profile.cards.filter(function (c) {
       return !c.land;
     }).slice().sort(byFit);
+    // cycle 91 (engine list): a draw engine that fires only on spells of a creature type the deck barely runs (a Wizard
+    // engine with no Wizards) can't fire here
+    var typeGatedOff = function (c) {
+      var m = /\bwhenever you cast an? ([a-z]+) spell\b/.exec(String(c.text || ""));
+      if (!m || /^(creature|noncreature|instant|sorcery|artifact|nonartifact|enchantment|planeswalker|battle|legendary|historic|multicolored|monocolored|colorless|white|blue|black|red|green|kicked|modal|permanent|nonland|aura|equipment|vehicle|saga|adventure|outlaw|tribal|kindred)$/.test(m[1])) return false;
+      return ((profile.typeCount || {})[m[1]] || 0) < 3;
+    };
     cards.forEach(function (c) {
       var g = CS.gameKinds(c, byId[c.id]);
       if (g.engine.indexOf("mana") !== -1) manaCards++;
       // an engine piece is part of this deck's engine only when it ties in (an off-plan engine is just a card)
-      if (g.engine.length && (c.commander || (fits[c.id] || 0) >= 40 || ((fits[c.id] || 0) >= 15 && profile.route && profile.route.kind === "combo" && g.engine.indexOf("cards") !== -1))) { // cycle 45 (Mothman: Rhystic Study, Mystic Remora)
+      if (g.engine.length && (c.commander || (fits[c.id] || 0) >= 40 || ((fits[c.id] || 0) >= 15 && profile.route && profile.route.kind === "combo" && g.engine.indexOf("cards") !== -1 && !typeGatedOff(c)))) { // cycle 45 (Mothman: Rhystic Study, Mystic Remora)
         engine.push({ name: c.name, id: c.id, kinds: g.engine, commander: !!c.commander });
         g.engine.forEach(function (k) {
           kinds[k].push(CS.frontName(c.name));
@@ -6168,7 +6365,7 @@
       var kinNamed = cmdTypes.length ? namedTypes(c.text, profile.typeCount, true) : [];
       var kin = cmdTypes.some(function (t) {
         // a Dragon in a Dragon commander's deck is the plan; cycle 42: so is a card that finds or pays off that type (Ratcatcher)
-        return (c.subtypes[t] && c.granted !== t) || kinNamed.indexOf(t) !== -1 || (c.tokenTypes || {})[t] || /\bchangeling\b/.test(String(c.text || "")); // cycle 43
+        return (c.subtypes[t] && c.granted !== t) || kinNamed.indexOf(t) !== -1 || (c.tokenTypes || {})[t] || CH_MEMBER.test(String(c.text || "").replace(/\([^)]*\)/g, "")); // cycle 43; cycle 91: CH_MEMBER
       });
       var planHit = CS.planMatch(c, slim, profile); // cycle 34: the plan the player picked
       var offPlan = !!(planHit && planHit.match === -1);
