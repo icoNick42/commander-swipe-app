@@ -2492,7 +2492,7 @@
     askMax: 3, // questions per visit
     sureTop: 5, // a card this high in Best for your deck's order is one the app expects to be added
     sureTie: 80, // ...or one with at least this tie-in in the first 10 of its pile
-    surpriseLow: 40, // an add from this far down the default order is one the app didn't expect
+    surpriseLow: 40, // an add of a little-fit card that isn't strong, from outside Best's top this many, wasn't expected
   };
   CS.SHARE_KEY = "share";
 
@@ -2716,7 +2716,7 @@
         e.c = lStr(o.c, 80);
         return e.ch && e.c ? e : null;
       case "undo":
-        e.m = o.mode === "cut" ? "cut" : "add";
+        e.m = o.mode === "cut" || o.mode === "fill" ? o.mode : "add";
         e.c = lStr(o.c, 80);
         return e.c ? e : null;
       case "cut": {
@@ -2826,8 +2826,9 @@
   /**
    * Whether to ask why after a swipe: the app was sure one way and the player went the other. Sure of an add: the card
    * was in the top CS.LEARN.sureTop of Best for your deck's own order, or had a tie-in of sureTie or more in the
-   * first 10 of its pile; a skip of it asks why. Sure of a skip: the default order put it surpriseLow or further
-   * down; an add of it asks why. Maybe never asks, nor does a pile in another sort. `sw`: {ch, best, sort, pos, ti};
+   * first 10 of its pile (in the default order); a skip of it asks why. Sure of a skip: the card read as a little fit
+   * (tie-in under CS.FIT_TIERS.some), not a strong card, and wasn't in Best's top surpriseLow; an add of it asks why,
+   * whatever the sort (the card is judged, not its place). Maybe never asks. `sw`: {ch, best, sort, pos, ti, st};
    * `st`: {swipes (this visit, this one included), last (the swipe count at the last question, or null), asked
    * (questions this visit)}. Returns "skip", "add" or null.
    */
@@ -2837,9 +2838,8 @@
     if ((st.asked || 0) >= L.askMax || (st.swipes || 0) <= L.askFirst) return null;
     if (st.last != null && st.swipes - st.last < L.askGap) return null;
     var plain = !sw.sort || sw.sort === "rec";
-    if (!plain) return null;
-    if (sw.ch === "skip" && ((sw.best && sw.pos <= L.sureTop) || (sw.pos <= 10 && (sw.ti || 0) >= L.sureTie))) return "skip";
-    if (sw.ch === "add" && sw.pos >= L.surpriseLow) return "add";
+    if (sw.ch === "skip" && plain && ((sw.best && sw.pos <= L.sureTop) || (sw.pos <= 10 && (sw.ti || 0) >= L.sureTie))) return "skip";
+    if (sw.ch === "add" && typeof sw.ti === "number" && sw.ti < CS.FIT_TIERS.some && !(sw.st >= CS.STRONG_CARD) && !(sw.best && sw.pos <= L.surpriseLow)) return "add";
     return null;
   };
 

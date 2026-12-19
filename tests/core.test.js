@@ -7375,6 +7375,19 @@ test("cycle 94: nothing is sent without a collector, when switched off, or when 
   assert.deepEqual(CS.shareState(on, { doNotTrack: "1" }, url), { on: false, why: "gpc" });
   assert.deepEqual(CS.shareState(on, { doNotTrack: "0" }, url), { on: true, why: "" });
   assert.deepEqual(CS.shareState(null, null, url), { on: true, why: "" });
+  assert.deepEqual(CS.shareState(on, { doNotTrack: "yes" }, url), { on: false, why: "gpc" });
+  assert.deepEqual(CS.shareState(on, { msDoNotTrack: "1" }, url), { on: false, why: "gpc" });
+  // the page leaves the url out, so CS.LEARN.url decides
+  const saved = CS.LEARN.url;
+  try {
+    CS.LEARN.url = "";
+    assert.deepEqual(CS.shareState(on, {}), { on: false, why: "none" });
+    CS.LEARN.url = url;
+    assert.deepEqual(CS.shareState(on, {}), { on: true, why: "" });
+    assert.deepEqual(CS.shareState(on, { globalPrivacyControl: true }), { on: false, why: "gpc" });
+  } finally {
+    CS.LEARN.url = saved;
+  }
 });
 
 test("cycle 94: a visit's code is 12 random letters and digits", () => {
@@ -7408,6 +7421,8 @@ test("cycle 94: each event kind keeps only its own fields", () => {
   assert.equal(CS.learnEvent("swipe", { ch: "add" }), null, "no card");
   assert.equal(CS.learnEvent("password", { d: 1 }), null, "an unknown kind");
   assert.deepEqual(CS.learnEvent("undo", { d: 2, t: 1, mode: "cut", c: "Opt" }), { k: "undo", d: 2, t: 1, m: "cut", c: "Opt" });
+  assert.equal(CS.learnEvent("undo", { mode: "fill", c: "Opt" }).m, "fill");
+  assert.equal(CS.learnEvent("undo", { mode: "other", c: "Opt" }).m, "add");
   assert.deepEqual(CS.learnEvent("cut", { d: 1, t: 3, ch: "skip", c: "Opt", src: "list", idea: true, why: ["4 card draw over usual", 7, ""], pos: 3, ms: 999 }), { k: "cut", d: 1, t: 3, ch: "skip", c: "Opt", src: "list", idea: 1, pos: 3, why: ["4 card draw over usual"], ms: 1000 });
   assert.deepEqual(CS.learnEvent("swap", { d: 1, t: 4, ch: "take", c: "Opt", pick: "Ponder", n: 1 }), { k: "swap", d: 1, t: 4, ch: "take", c: "Opt", pick: "Ponder", n: 1 });
   assert.equal(CS.learnEvent("swap", { ch: "nuke" }), null);
@@ -7500,8 +7515,13 @@ test("cycle 94: why is asked only when the app was sure and the swipe went the o
   assert.equal(CS.learnAskWhy(Object.assign({}, top, { ch: "maybe" }), st(30, null, 0)), null);
   assert.equal(CS.learnAskWhy(Object.assign({}, top, { best: false }), st(30, null, 0)), null, "top of another pile, weak tie-in");
   assert.equal(CS.learnAskWhy({ ch: "skip", pile: "role:ramp", pos: 7, ti: 85 }, st(30, null, 0)), "skip", "a strong fit near the top");
-  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 10 }, st(30, null, 0)), "add");
-  assert.equal(CS.learnAskWhy({ ch: "add", sort: "mv", pos: 55 }, st(30, null, 0)), null, "another sort");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 10 }, st(30, null, 0)), "add", "a little fit, not a strong card");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "mv", pos: 3, ti: 10, st: 40 }, st(30, null, 0)), "add", "the card is judged, not its place");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 10, st: 75 }, st(30, null, 0)), null, "a strong card");
+  assert.equal(CS.learnAskWhy({ ch: "add", best: true, sort: "rec", pos: 12, ti: 10 }, st(30, null, 0)), null, "in Best's top 40");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 45 }, st(30, null, 0)), null, "some fit");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: null }, st(30, null, 0)), null, "no fit read");
+  assert.equal(CS.learnAskWhy(Object.assign({}, top, { sort: "mv" }), st(30, null, 0)), null, "a skip in another sort");
   assert.equal(CS.learnAskWhy(top, st(CS.LEARN.askFirst, null, 0)), null, "not in the first swipes");
   assert.equal(CS.learnAskWhy(top, st(40, 30, 1)), null, "not again so soon");
   assert.equal(CS.learnAskWhy(top, st(30 + CS.LEARN.askGap, 30, 1)), "skip");

@@ -4619,6 +4619,8 @@
          */
         var learn = (function () {
           var pref = CS.loadShare(store);
+          var unsaved = !store.ok; // the choice can't be saved here, so a change lasts this visit only
+          if (unsaved && !pref.off) pref = { off: true, locked: pref.locked }; // and sharing starts off, so an Off can't lapse
           var state = CS.shareState(pref, navigator);
           var sid = state.on ? CS.learnSessionId() : null;
           var t0 = Date.now();
@@ -4627,6 +4629,8 @@
           var timer = null;
           var deckN = 0;
           var deckFor = null; // S.token of the deck the current number belongs to
+          var deckSig = ""; // deckState() when its deck event was made
+          var names = null; // the card names the page resolved, by name key
           var ask = { swipes: 0, last: null, asked: 0 };
           var APP = "c94";
 
@@ -4700,15 +4704,49 @@
             if (queue.length >= CS.LEARN.batch) flush();
             else if (!timer) timer = setTimeout(flush, CS.LEARN.flushMs);
           }
+          /** What a deck event holds that can arrive or change after the deck's first event. */
+          function deckState() {
+            var a = S.planAnswer;
+            return [!!S.combos, !!S.roleTargets, S.profile && S.profile.route ? S.profile.route.kind : "", a ? JSON.stringify([a.runs, a.wins, !!a.skipped]) : ""].join("|");
+          }
+          /** A card name as the page resolved it (Scryfall's), or "" for one it didn't: typed export text never leaves. */
+          function realName(n) {
+            if (typeof n !== "string" || !n) return "";
+            var size = Object.keys(S.cardInfo || {}).length;
+            if (!names || names.tok !== S.token || names.size !== size) {
+              names = { tok: S.token, size: size, map: {} };
+              Object.keys(S.cardInfo || {}).forEach(function (id) {
+                var c = S.cardInfo[id];
+                if (c && c.name) names.map[CS.nameKey(c.name)] = c.name;
+              });
+              (S.matched || []).forEach(function (x) {
+                var c = x && x.card && x.line ? S.cardInfo[x.card.id] : null;
+                if (c && c.name) names.map[CS.nameKey(x.line.name)] = c.name;
+              });
+            }
+            return names.map[CS.nameKey(n)] || "";
+          }
           function note(kind, o) {
             if (!state.on || !S.state || count >= CS.LEARN.maxEvents) return;
             try {
+              var x = Object.assign({}, o);
+              ["c", "pick"].forEach(function (k) {
+                if (k in x) x[k] = realName(x[k]);
+              });
+              ["adds", "cuts"].forEach(function (k) {
+                if (Array.isArray(x[k])) x[k] = x[k].map(realName).filter(Boolean);
+              });
+              var sig = deckState();
               if (deckFor !== S.token) {
                 deckFor = S.token;
                 deckN++;
+                deckSig = sig;
+                push("deck", deckContext());
+              } else if (sig !== deckSig) {
+                deckSig = sig; // the plan answer, combos or role targets came in: the deck's event again, same number
                 push("deck", deckContext());
               }
-              push(kind, o);
+              push(kind, x);
             } catch (e) {} // learning never stops a swipe
           }
           function flush() {
@@ -4739,9 +4777,11 @@
             box.textContent = "";
             return true;
           }
-          /** Answered or closed: the cut idea it stood in for comes back. */
+          /** Answered or closed: the cut idea it stood in for comes back, and keyboard focus goes to Undo, not the page. */
           function hideWhy() {
+            var had = $("whyLine").contains(document.activeElement);
             if (clearWhy() && S.swap && S.mode !== "cut") renderSwap();
+            if (had) $("undoBtn").focus({ preventScroll: true });
           }
           /** After a swipe the app was sure of the other way: one line of one-tap reasons, easy to ignore. */
           function maybeAsk(sw, name) {
@@ -4752,6 +4792,7 @@
             if (!q) return;
             ask.last = ask.swipes;
             ask.asked++;
+            var tok = S.token;
             var box = $("whyLine");
             var short = String(name || "").split(" // ")[0].split(",")[0];
             box.appendChild(el("span", { class: "q", id: "whyText", text: (q === "skip" ? "Why skip " : "Why add ") + short + "?" }));
@@ -4761,7 +4802,7 @@
                   type: "button",
                   text: r[1],
                   onclick: function () {
-                    note("why", { c: name, ch: q, r: r[0] });
+                    if (S.token === tok) note("why", { c: name, ch: q, r: r[0] }); // never filed under another deck
                     hideWhy();
                     status("Thanks. That helps the suggestions.");
                   },
@@ -4783,8 +4824,10 @@
                   why === "gpc"
                     ? "Your browser asks sites not to track it, so no swipes are shared. "
                     : why === "off"
-                      ? "Sharing swipes is off. "
-                      : "Your swipes, and the cards in the deck they're for, are shared anonymously to improve suggestions for everyone. No names, accounts or IP addresses. ",
+                      ? unsaved
+                        ? "Sharing swipes is off. This browser isn't saving settings, so a change lasts this visit only. "
+                        : "Sharing swipes is off. "
+                      : "Your swipes, and the cards in the deck they're for, are shared anonymously to improve suggestions for everyone. No names or accounts, and IP addresses aren't kept. ",
                 ),
               );
               line.appendChild(el("a", { href: "https://github.com/icoNick42/commander-swipe-app#what-the-app-shares", rel: "noopener", text: "What's Shared" }));
@@ -4807,21 +4850,35 @@
             $("shareSwitch").checked = state.on;
             $("shareSwitch").disabled = why === "gpc";
             $("shareNote").textContent =
-              why === "gpc" ? "Off: your browser asks sites not to track it." : "Helps improve suggestions for everyone. No names, accounts or IP addresses.";
-            $("footShare").hidden = why === "none" || why === "gpc";
+              why === "gpc" ? "Off: your browser asks sites not to track it." : "Helps improve suggestions for everyone. No names or accounts, and IP addresses aren't kept.";
+            $("footShare").hidden = !state.on;
           }
           function setOff(off) {
-            CS.saveShare(store, pref, off); // this visit follows the choice even if it can't be saved
+            // this visit follows the choice even if it can't be saved, and the note then says it lasts this visit only
+            unsaved = !CS.saveShare(store, pref, off) && !pref.locked;
             pref = { off: !!off, locked: pref.locked };
+            apply();
+          }
+          /** Follows pref. Off drops what's waiting, the deck's event included, so turning back on sends it again. */
+          function apply() {
             state = CS.shareState(pref, navigator);
             if (!state.on) {
               queue = [];
               if (timer) clearTimeout(timer);
               timer = null;
-              clearWhy();
-              if (S.swap && S.mode !== "cut") renderSwap();
+              deckFor = null;
+              hideWhy();
             } else if (!sid) sid = CS.learnSessionId();
             renderShare();
+          }
+          /** cs:share changed in another tab (follow it), or storage was cleared (key null: save an Off again). */
+          function onStorage(key) {
+            if (key === null) {
+              if (pref.off && !pref.locked) unsaved = !CS.saveShare(store, pref, true);
+              return;
+            }
+            pref = CS.loadShare(store);
+            apply();
           }
           document.addEventListener("visibilitychange", function () {
             if (document.visibilityState === "hidden") flush();
@@ -4839,6 +4896,7 @@
             maybeAsk: maybeAsk,
             hideWhy: hideWhy,
             clearWhy: clearWhy,
+            onStorage: onStorage,
             flush: flush,
           };
         })();
@@ -5304,9 +5362,14 @@
 
         // Another tab changed this deck's swipes or the filters: pick up its version.
         window.addEventListener("storage", function (e) {
+          if (e.key === "cs:" + CS.SHARE_KEY) {
+            learn.onStorage(e.key); // cycle 94: Share Swipes changed in another tab
+            return;
+          }
           if (e.key === null) {
             // Storage was cleared (another tab or app on this address): save what's on screen again.
             persist();
+            learn.onStorage(null); // cycle 94: an Off is saved again
             CS.saveSettings(store, settings);
             saveKeep(); // cycle 35 review S5
             if (S.build && S.build.saved) saveBuild(); // cycle 47 (review M2)
@@ -5929,6 +5992,7 @@
           S.startOverPlan = null; // cycle 30: a confirm left open belongs to the old deck
           $("startOverAsk").hidden = true;
           S.swap = null;
+          learn.clearWhy(); // cycle 94
           S.swapPaired = {};
           S.swapCuts = {}; // cycle 61
           S.putBack = {}; // cycle 62
@@ -6925,6 +6989,7 @@
           });
           var info = S.cardInfo[e.id];
           status("Undid: " + (info ? info.name : "last swipe"));
+          learn.note("undo", { mode: "fill", c: info ? info.name : "" }); // cycle 94
           S.justSwiped = false;
           render();
         }
@@ -8564,6 +8629,7 @@
             S.swapOff = false; // a new pick brings a closed prompt back
             showSwapFor(rec.id);
           } else refreshSwap(); // cycle 14: still over 100? the prompt stays
+          if (rev) learn.hideWhy(); // cycle 94: no question in Filled for You
           if (rev) learn.note("fill", { ch: choice, c: info ? info.name : rec.name }); // cycle 94
           else learnSwipe(rec, choice, place, fromDrag);
           var card = document.querySelector("#stage .card");
@@ -8615,7 +8681,8 @@
               drag: !!fromDrag,
               hideGc: settings.hideGameChangers,
               types: settings.types,
-              ti: f ? f.tieIn : 0,
+              ti: f ? f.tieIn : null,
+              st: f ? f.strength : null,
               card: { name: name, slim: info, item: item, fit: f, jobs: jobs },
             };
             learn.note("swipe", sw);
@@ -8677,6 +8744,9 @@
         function undo() {
           flushPending();
           if (!S.state) return;
+          learn.hideWhy(); // cycle 94: a question about a swipe being undone goes
+          S.shownAtId = null; // and the look time starts again for the card that comes back
+          S.cutAtName = null;
           if (S.mode === "cut") {
             cutUndo(); // cycle 35
             return;
@@ -9090,6 +9160,7 @@
           // review Should 4: a plan made for another deck never runs
           if (!plan || !S.state || plan.deckId !== String(S.deckId)) return;
           flushPending();
+          learn.clearWhy(); // cycle 94
           hideSwap();
           var older = startOverBackup();
           var shown = S.state;
@@ -9250,6 +9321,8 @@
           flushPending();
           S.mode = m;
           learn.clearWhy(); // cycle 94 (the swap line follows the mode below)
+          S.shownAtId = null; // look times start when the mode's card shows
+          S.cutAtName = null;
           learn.note("mode", { mode: m });
           if (m === "cut") resetCutVisit();
           else refreshSwap();
@@ -10173,6 +10246,7 @@
         function showSetup(fresh) {
           flushPending();
           hideSwap();
+          learn.clearWhy(); // cycle 94: a question belongs to the deck it was asked on
           $("app").hidden = true;
           $("setup").hidden = false;
           $("backBar").hidden = !S.state;
