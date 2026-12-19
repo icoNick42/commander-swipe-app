@@ -6928,7 +6928,8 @@ test("cycle 90 wrongreads: a Tagger damage doubler for noncombat or spell damage
   const sl = (n) => sc20(n, "Creature", TEXT[n], 3);
   CS.setCardTags(TAGS20);
   try {
-    assert.ok(/(^| )ww( |$)/.test(TAGS20.cards["solphim, mayhem dominus"] || ""), "the built file still has the attacks code");
+    const att = Object.keys(TAGS20.codes).find((k) => TAGS20.codes[k] === "attacks");
+    assert.ok(att && String(TAGS20.cards["solphim, mayhem dominus"] || "").split(" ").includes("w" + att), "the built file still has the attacks code");
     for (const n of ["Solphim, Mayhem Dominus", "The Rollercrusher Ride", "Fire Servant"]) assert.ok(!CS.cardTraits(sl(n)).wants.attacks, n);
     assert.ok(CS.cardTraits(sl("Fire Servant")).wants.burn, "it still pays off burn");
     for (const n of ["Bloodletter of Aclazotz", "Selenia, the Cursed Heart", "City on Fire"]) assert.ok(CS.cardTraits(sl(n)).wants.attacks, n + " doubles combat damage or life loss too");
