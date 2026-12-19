@@ -7330,3 +7330,202 @@ test("cycle 92: Fill keeps to the Dec 14 2026 brackets: fast mana, two-card comb
   const c = CS.buildCounts([zurgo, cradle], CS.deckProfile([zurgo, cradle], zurgo.name), {}, {});
   assert.deepEqual([c.gc, c.fast, c.lands], [1, 1, 1]);
 });
+
+// ---------------------------------------------------------------- cycle 94: learning from swipes
+
+test("cycle 94: the Share Swipes choice saves under cs:share, starts on, and keeps a newer version's save", () => {
+  const mem = memoryStorage();
+  const store = CS.makeStore(mem);
+  assert.deepEqual(CS.loadShare(store), { off: false, locked: false }, "on until switched off");
+  assert.ok(CS.saveShare(store, CS.loadShare(store), true));
+  assert.equal(mem.getItem("cs:share"), JSON.stringify({ v: 1, off: true }));
+  assert.deepEqual(CS.loadShare(store), { off: true, locked: false });
+  assert.ok(CS.saveShare(store, CS.loadShare(store), false));
+  assert.deepEqual(CS.loadShare(store), { off: false, locked: false });
+  // junk reads as the default; a newer version's save reads as off and is never written over
+  mem.setItem("cs:share", "not json");
+  assert.deepEqual(CS.loadShare(store), { off: false, locked: false });
+  mem.setItem("cs:share", JSON.stringify({ v: 1, off: "yes" }));
+  assert.deepEqual(CS.loadShare(store), { off: false, locked: false });
+  mem.setItem("cs:share", JSON.stringify({ v: 2, mode: "x" }));
+  const newer = CS.loadShare(store);
+  assert.deepEqual(newer, { off: true, locked: true });
+  assert.equal(CS.saveShare(store, newer, false), false);
+  assert.equal(mem.getItem("cs:share"), JSON.stringify({ v: 2, mode: "x" }));
+  assert.equal(CS.cleanShare([1]), null);
+  // no storage, or storage that throws: on, and saving reports false
+  const none = CS.makeStore(null);
+  assert.deepEqual(CS.loadShare(none), { off: false, locked: false });
+  assert.equal(CS.saveShare(none, CS.loadShare(none), true), false);
+  const boom = () => {
+    throw new Error("blocked");
+  };
+  const throwing = CS.makeStore({ getItem: boom, setItem: boom, removeItem: boom, key: boom, length: 0 });
+  assert.deepEqual(CS.loadShare(throwing), { off: false, locked: false });
+  assert.equal(CS.saveShare(throwing, CS.loadShare(throwing), true), false);
+});
+
+test("cycle 94: nothing is sent without a collector, when switched off, or when the browser asks not to be tracked", () => {
+  const on = { off: false, locked: false };
+  assert.deepEqual(CS.shareState(on, {}, ""), { on: false, why: "none" });
+  const url = "https://example.test/c";
+  assert.deepEqual(CS.shareState(on, {}, url), { on: true, why: "" });
+  assert.deepEqual(CS.shareState({ off: true }, {}, url), { on: false, why: "off" });
+  assert.deepEqual(CS.shareState(on, { globalPrivacyControl: true }, url), { on: false, why: "gpc" });
+  assert.deepEqual(CS.shareState(on, { doNotTrack: "1" }, url), { on: false, why: "gpc" });
+  assert.deepEqual(CS.shareState(on, { doNotTrack: "0" }, url), { on: true, why: "" });
+  assert.deepEqual(CS.shareState(null, null, url), { on: true, why: "" });
+  assert.deepEqual(CS.shareState(on, { doNotTrack: "yes" }, url), { on: false, why: "gpc" });
+  assert.deepEqual(CS.shareState(on, { msDoNotTrack: "1" }, url), { on: false, why: "gpc" });
+  // the page leaves the url out, so CS.LEARN.url decides
+  const saved = CS.LEARN.url;
+  try {
+    CS.LEARN.url = "";
+    assert.deepEqual(CS.shareState(on, {}), { on: false, why: "none" });
+    CS.LEARN.url = url;
+    assert.deepEqual(CS.shareState(on, {}), { on: true, why: "" });
+    assert.deepEqual(CS.shareState(on, { globalPrivacyControl: true }), { on: false, why: "gpc" });
+  } finally {
+    CS.LEARN.url = saved;
+  }
+});
+
+test("cycle 94: a visit's code is 12 random letters and digits", () => {
+  let i = 0;
+  const seq = [0, 0.5, 0.999999, 0.1];
+  const id = CS.learnSessionId(() => seq[i++ % seq.length]);
+  assert.equal(id, "as9das9das9d");
+  assert.match(CS.learnSessionId(), /^[a-z0-9]{12}$/);
+  assert.notEqual(CS.learnSessionId(), CS.learnSessionId());
+});
+
+test("cycle 94: a dealt card is sent as the app read it, with only the listed fields", () => {
+  const slim = { name: "Sol Ring", typeLine: "Artifact", frontType: "Artifact", cmc: 1, gameChanger: true, oracle: "secret text", image: "x" };
+  const item = { name: "Sol Ring", rec: 0.81234, on: true, inc: 0.91234, syn: 0.01, fit: 12, str: 95, plan: 1, pop: 0.99, isNew: false, land: false, need: 0.4 };
+  const fit = { score: 47, tieIn: 12, strength: 95, reasons: ["x"] };
+  const c = CS.learnCard({ name: "Sol Ring", slim: slim, item: item, fit: fit, jobs: ["ramp", "bad key!"] });
+  assert.deepEqual(c, { c: "Sol Ring", on: 1, inc: 0.912, syn: 0.01, ti: 12, st: 95, fs: 47, pl: 1, pop: 0.99, nd: 0.4, rs: 0.812, gc: 1, mv: 1, ty: "Artifact", j: ["ramp"] });
+  // off the commander's page: no EDHREC numbers
+  const off = CS.learnCard({ name: "Rare Card", slim: { name: "Rare Card", typeLine: "Creature - Elf" }, item: { on: false, fit: 70, str: 20 } });
+  assert.deepEqual(off, { c: "Rare Card", ti: 70, st: 20, ty: "Creature" });
+  assert.equal(CS.learnType({ frontType: "Legendary Enchantment Creature - God" }), "Creature");
+  assert.equal(CS.learnType({ typeLine: "Land // Land" }), "Land");
+  assert.equal(CS.learnType(null), "");
+});
+
+test("cycle 94: each event kind keeps only its own fields", () => {
+  const card = { name: "Sol Ring", slim: { name: "Sol Ring", typeLine: "Artifact", cmc: 1 }, item: { on: true, inc: 0.9, fit: 10, str: 90 } };
+  const sw = CS.learnEvent("swipe", { d: 1, t: 12.345, ch: "skip", pile: "fit", best: true, sort: "rec", pos: 2, shown: 1, ms: 2345, drag: true, hideGc: false, types: ["Instant"], card: card, deckId: "zurgo-1234", name: "A Player", ip: "1.2.3.4" });
+  assert.deepEqual(sw, { k: "swipe", d: 1, t: 12.3, ch: "skip", p: "fit", best: 1, so: "rec", pos: 2, sh: 1, ms: 2300, dr: 1, gcOn: 1, types: ["Instant"], c: "Sol Ring", on: 1, inc: 0.9, ti: 10, st: 90, mv: 1, ty: "Artifact" });
+  assert.equal(CS.learnEvent("swipe", { ch: "delete", card: card }), null, "a choice the app doesn't have");
+  assert.equal(CS.learnEvent("swipe", { ch: "add" }), null, "no card");
+  assert.equal(CS.learnEvent("password", { d: 1 }), null, "an unknown kind");
+  assert.deepEqual(CS.learnEvent("undo", { d: 2, t: 1, mode: "cut", c: "Opt" }), { k: "undo", d: 2, t: 1, m: "cut", c: "Opt" });
+  assert.equal(CS.learnEvent("undo", { mode: "fill", c: "Opt" }).m, "fill");
+  assert.equal(CS.learnEvent("undo", { mode: "other", c: "Opt" }).m, "add");
+  assert.deepEqual(CS.learnEvent("cut", { d: 1, t: 3, ch: "skip", c: "Opt", src: "list", idea: true, why: ["4 card draw over usual", 7, ""], pos: 3, ms: 999 }), { k: "cut", d: 1, t: 3, ch: "skip", c: "Opt", src: "list", idea: 1, pos: 3, why: ["4 card draw over usual"], ms: 1000 });
+  assert.deepEqual(CS.learnEvent("swap", { d: 1, t: 4, ch: "take", c: "Opt", pick: "Ponder", n: 1 }), { k: "swap", d: 1, t: 4, ch: "take", c: "Opt", pick: "Ponder", n: 1 });
+  assert.equal(CS.learnEvent("swap", { ch: "nuke" }), null);
+  assert.deepEqual(CS.learnEvent("drop", { d: 1, t: 5, c: "Opt", from: "maybe" }), { k: "drop", d: 1, t: 5, c: "Opt", from: "maybe" });
+  assert.deepEqual(CS.learnEvent("late", { d: 1, t: 5, c: "Opt", from: "x" }), { k: "late", d: 1, t: 5, c: "Opt", from: null });
+  assert.deepEqual(CS.learnEvent("copy", { d: 1, t: 9, what: "deck", adds: ["Opt", "Opt", "Ponder"], cuts: ["Shock"], total: 100, text: "1 Opt (M21) 59" }), { k: "copy", d: 1, t: 9, what: "deck", adds: ["Opt", "Ponder"], cuts: ["Shock"], total: 100 });
+  assert.deepEqual(CS.learnEvent("pile", { d: 1, t: 1, pile: "role:removal" }), { k: "pile", d: 1, t: 1, p: "role:removal" });
+  assert.deepEqual(CS.learnEvent("mode", { d: 1, t: 1, mode: "cut" }), { k: "mode", d: 1, t: 1, m: "cut" });
+  assert.deepEqual(CS.learnEvent("why", { d: 1, t: 2, c: "Opt", ch: "skip", r: "tired" }), { k: "why", d: 1, t: 2, c: "Opt", ch: "skip", r: "tired" });
+  assert.equal(CS.learnEvent("why", { c: "Opt", ch: "skip", r: "fun" }), null, "a reason the skip question doesn't offer");
+  assert.equal(CS.learnEvent("why", { c: "Opt", ch: "maybe", r: "weak" }), null);
+});
+
+test("cycle 94: a deck is sent as its cards, plan read and counts, never its export text or a deck id", () => {
+  const e = CS.learnEvent("deck", {
+    d: 1,
+    t: 0,
+    cmd: ["Zurgo Stormrender"],
+    cards: ["Zurgo Stormrender", "Sol Ring", "sol ring", ""],
+    basics: { Mountain: 8, Swamp: 7, "bad key!": 3 },
+    colors: "RBW?",
+    size: 99.6,
+    build: false,
+    target: 9,
+    bracket: 3,
+    gc: 2,
+    fast: 0,
+    combos: 1,
+    power: 6.25,
+    route: "aggro",
+    read: { runs: ["go-wide", "nonsense"], wins: "aggro" },
+    answer: { runs: ["aristocrats"], wins: "drain", updated: 5 },
+    wins: ["Zurgo Stormrender"],
+    roles: { ramp: 9, draw: 8.25 },
+    usual: { ramp: 10 },
+    engine: 4,
+    deckId: "zurgo-12345678",
+    text: "1 Sol Ring (C21) 263 *F*",
+    deckName: "My Deck",
+  });
+  assert.deepEqual(e, {
+    k: "deck",
+    d: 1,
+    t: 0,
+    cmd: ["Zurgo Stormrender"],
+    cards: ["Zurgo Stormrender", "Sol Ring"],
+    basics: { Mountain: 8, Swamp: 7 },
+    colors: "RBW",
+    size: 100,
+    bracket: 3,
+    gc: 2,
+    fast: 0,
+    combos: 1,
+    engine: 4,
+    power: 6.3,
+    route: "aggro",
+    read: { runs: ["go-wide"], wins: "aggro" },
+    answer: { runs: ["aristocrats"], wins: "drain" },
+    wins: ["Zurgo Stormrender"],
+    roles: { ramp: 9, draw: 8.3 },
+    usual: { ramp: 10 },
+  });
+  assert.deepEqual(CS.learnEvent("deck", { answer: { skipped: true } }).answer, { skipped: 1 });
+  const many = Array.from({ length: 400 }, (_, i) => "Card " + i);
+  assert.equal(CS.learnEvent("deck", { cards: many }).cards.length, CS.LEARN.maxCards);
+});
+
+test("cycle 94: sends stay under the size cap and an event too big to go alone is left out", () => {
+  const ev = Array.from({ length: 30 }, (_, i) => ({ k: "pile", d: 1, t: i, p: "x".repeat(30) }));
+  const one = CS.learnPayloads("abc", "c94", ev);
+  assert.equal(one.length, 1);
+  const p = JSON.parse(one[0]);
+  assert.deepEqual(Object.keys(p), ["v", "s", "app", "ev"]);
+  assert.equal(p.ev.length, 30);
+  const split = CS.learnPayloads("abc", "c94", ev, 600);
+  assert.ok(split.length > 1);
+  split.forEach((s) => assert.ok(s.length <= 600, s.length + " over the cap"));
+  assert.equal(split.map((s) => JSON.parse(s).ev.length).reduce((a, b) => a + b, 0), 30);
+  const big = [{ k: "pile", d: 1, t: 0, p: "y".repeat(700) }].concat(ev.slice(0, 2));
+  const kept = CS.learnPayloads("abc", "c94", big, 600);
+  assert.equal(kept.map((s) => JSON.parse(s).ev.length).reduce((a, b) => a + b, 0), 2);
+  assert.deepEqual(CS.learnPayloads("abc", "c94", []), []);
+});
+
+test("cycle 94: why is asked only when the app was sure and the swipe went the other way, and rarely", () => {
+  const st = (swipes, last, asked) => ({ swipes: swipes, last: last, asked: asked });
+  const top = { ch: "skip", best: true, sort: "rec", pos: 2, ti: 30 };
+  assert.equal(CS.learnAskWhy(top, st(30, null, 0)), "skip");
+  assert.equal(CS.learnAskWhy(Object.assign({}, top, { ch: "add" }), st(30, null, 0)), null, "an expected add");
+  assert.equal(CS.learnAskWhy(Object.assign({}, top, { ch: "maybe" }), st(30, null, 0)), null);
+  assert.equal(CS.learnAskWhy(Object.assign({}, top, { best: false }), st(30, null, 0)), null, "top of another pile, weak tie-in");
+  assert.equal(CS.learnAskWhy({ ch: "skip", pile: "role:ramp", pos: 7, ti: 85 }, st(30, null, 0)), "skip", "a strong fit near the top");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 10 }, st(30, null, 0)), "add", "a little fit, not a strong card");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "mv", pos: 3, ti: 10, st: 40 }, st(30, null, 0)), "add", "the card is judged, not its place");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 10, st: 75 }, st(30, null, 0)), null, "a strong card");
+  assert.equal(CS.learnAskWhy({ ch: "add", best: true, sort: "rec", pos: 12, ti: 10 }, st(30, null, 0)), null, "in Best's top 40");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: 45 }, st(30, null, 0)), null, "some fit");
+  assert.equal(CS.learnAskWhy({ ch: "add", sort: "rec", pos: 55, ti: null }, st(30, null, 0)), null, "no fit read");
+  assert.equal(CS.learnAskWhy(Object.assign({}, top, { sort: "mv" }), st(30, null, 0)), null, "a skip in another sort");
+  assert.equal(CS.learnAskWhy(top, st(CS.LEARN.askFirst, null, 0)), null, "not in the first swipes");
+  assert.equal(CS.learnAskWhy(top, st(40, 30, 1)), null, "not again so soon");
+  assert.equal(CS.learnAskWhy(top, st(30 + CS.LEARN.askGap, 30, 1)), "skip");
+  assert.equal(CS.learnAskWhy(top, st(200, 100, CS.LEARN.askMax)), null, "a few per visit at most");
+  assert.equal(CS.learnAskWhy({ ch: "skip" }, st(30, null, 0)), null, "no place in a pile");
+  CS.LEARN_WHY.skip.concat(CS.LEARN_WHY.add).forEach((r) => assert.match(r[0], /^[a-z]+$/));
+});

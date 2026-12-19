@@ -2467,6 +2467,382 @@
     );
   };
 
+  // ---------------------------------------------------------------- learning from swipes (cycle 94)
+
+  /*
+   * Cycle 94: anonymous swipe events, so the ranking, the plan reads and the cuts can be tuned on how the app is
+   * really used, across every commander and deck (README, "What the app shares"). Sent only while CS.LEARN.url is
+   * set: each visit's swipes, cuts, undos, removals and copies, the app's own reading of each dealt card at that
+   * moment (pile, rank, score terms, jobs), and each deck's context once per visit (commanders, card names, game
+   * plan, roles, size, bracket, strength). Never sent: a name, an account, the deck's name, the pasted export's own
+   * text (printings, tags, notes), or any id kept on the device; a visit gets a random code held in memory only.
+   * A browser that sends Global Privacy Control or Do Not Track sends nothing, and the Share Swipes switch
+   * (cs:share {v: 1, off: true}) turns it off. The events carry no address; the collector never sees one.
+   */
+  CS.LEARN = {
+    v: 1,
+    url: "", // the collector's address (a web app that appends each send to a private sheet); empty sends nothing
+    batch: 25, // events per send
+    flushMs: 60000, // or this long after the first event that's waiting
+    maxBytes: 48000, // one send at most (fetch keepalive allows 64 KB in flight)
+    maxEvents: 3000, // events per visit
+    maxCards: 250, // card names in one deck event
+    askFirst: 2, // no "why" question on a visit's first swipes (a straight run deals Best's top cards first)
+    askGap: 20, // swipes between two questions
+    askMax: 3, // questions per visit
+    sureTop: 5, // a card this high in Best for your deck's order is one the app expects to be added
+    sureTie: 80, // ...or one with at least this tie-in in the first 10 of its pile
+    surpriseLow: 40, // an add of a little-fit card that isn't strong, from outside Best's top this many, wasn't expected
+  };
+  CS.SHARE_KEY = "share";
+
+  /** cs:share as saved: {v: 1, off}; null when it isn't one. */
+  CS.cleanShare = function (raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.v !== 1 || typeof raw.off !== "boolean") return null;
+    return { v: 1, off: raw.off };
+  };
+
+  /**
+   * The Share Swipes choice: {off, locked}. Sharing is on until switched off. A save from a newer version of the page
+   * (v above 1) can't be read, so it counts as off and is never written over (locked).
+   */
+  CS.loadShare = function (store) {
+    var raw = store.get(CS.SHARE_KEY, null);
+    if (raw && typeof raw === "object" && typeof raw.v === "number" && raw.v > 1) return { off: true, locked: true };
+    var c = CS.cleanShare(raw);
+    return { off: c ? c.off : false, locked: false };
+  };
+
+  /** Saves the Share Swipes choice; false when storage refused it or a newer version's save is kept. */
+  CS.saveShare = function (store, pref, off) {
+    if (pref && pref.locked) return false;
+    return store.set(CS.SHARE_KEY, { v: 1, off: !!off });
+  };
+
+  /**
+   * Whether this visit sends events. `pref`: CS.loadShare; `nav`: navigator (or {globalPrivacyControl, doNotTrack});
+   * `url`: the collector (CS.LEARN.url when left out). Returns {on, why}: why "none" (no collector), "gpc" (the
+   * browser asks sites not to track it), "off" (switched off), "" when on.
+   */
+  CS.shareState = function (pref, nav, url) {
+    var n = nav || {};
+    if (!(url !== undefined ? url : CS.LEARN.url)) return { on: false, why: "none" };
+    if (n.globalPrivacyControl === true || n.doNotTrack === "1" || n.doNotTrack === "yes" || n.msDoNotTrack === "1") return { on: false, why: "gpc" };
+    if (pref && pref.off) return { on: false, why: "off" };
+    return { on: true, why: "" };
+  };
+
+  /** A random code for one visit: 12 letters and digits, held in memory only. `rand`: () -> [0, 1), for tests. */
+  CS.learnSessionId = function (rand) {
+    var r = rand;
+    if (!r) {
+      var c = root.crypto;
+      if (c && c.getRandomValues) {
+        var buf = new Uint32Array(12);
+        c.getRandomValues(buf);
+        var at = 0;
+        r = function () {
+          return buf[at++ % 12] / 4294967296;
+        };
+      } else r = Math.random;
+    }
+    var abc = "abcdefghijklmnopqrstuvwxyz0123456789";
+    var out = "";
+    for (var k = 0; k < 12; k++) out += abc.charAt(Math.min(35, Math.floor(r() * 36)));
+    return out;
+  };
+
+  function lNum(x, dp) {
+    if (typeof x !== "number" || !isFinite(x)) return null;
+    var m = Math.pow(10, dp || 0);
+    return Math.round(x * m) / m;
+  }
+  function lStr(x, max) {
+    return typeof x === "string" ? x.slice(0, max || 80) : "";
+  }
+  function lNames(list, max) {
+    var seen = {};
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (n) {
+      var s = lStr(n, 80);
+      var k = s.toLowerCase();
+      if (!s || seen[k] || out.length >= (max || 20)) return;
+      seen[k] = true;
+      out.push(s);
+    });
+    return out;
+  }
+  function lCounts(obj, maxKeys) {
+    var out = {};
+    var n = 0;
+    var src = obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    Object.keys(src).forEach(function (k) {
+      var v = src[k];
+      if (n >= (maxKeys || 24) || !/^[A-Za-z0-9_ -]{1,24}$/.test(k) || typeof v !== "number" || !isFinite(v)) return;
+      out[k] = lNum(v, 1);
+      n++;
+    });
+    return out;
+  }
+  var LEARN_TYPES = ["Land", "Creature", "Planeswalker", "Battle", "Instant", "Sorcery", "Artifact", "Enchantment"];
+  /** A card's main type: the first of LEARN_TYPES on its front face ("" when none). */
+  CS.learnType = function (slim) {
+    var t = String((slim && (slim.frontType || slim.typeLine)) || "").split("//")[0];
+    for (var i = 0; i < LEARN_TYPES.length; i++) if (new RegExp("\\b" + LEARN_TYPES[i] + "\\b").test(t)) return LEARN_TYPES[i];
+    return "";
+  };
+
+  /**
+   * One card as the app read it when it was dealt. `o`: {name, slim, item (CS.blendItem), fit (CS.blendFit result),
+   * jobs (CS.cardFunctions keys)}. Short keys: on (the commander's EDHREC page lists it), inc and syn (its inclusion
+   * and synergy there), ti (tie-in), st (strength), fs (the Fit score shown), pl (plan +1 / -1), pop (popularity),
+   * nw (new card), nd (role need 0-1), rs (the older order's score), gc (Game Changer), mv (mana value), ty (main
+   * type), j (jobs).
+   */
+  CS.learnCard = function (o) {
+    o = o || {};
+    var it = o.item || {};
+    var f = o.fit || {};
+    var s = o.slim || {};
+    var out = { c: lStr(o.name || s.name || it.name, 80) };
+    if (it.on) {
+      out.on = 1;
+      if (typeof it.inc === "number") out.inc = lNum(it.inc, 3);
+      if (typeof it.syn === "number") out.syn = lNum(it.syn, 3);
+    }
+    var ti = lNum(typeof f.tieIn === "number" ? f.tieIn : it.fit, 0);
+    var st = lNum(typeof f.strength === "number" ? f.strength : it.str, 0);
+    if (ti != null) out.ti = ti;
+    if (st != null) out.st = st;
+    if (typeof f.score === "number") out.fs = lNum(f.score, 0);
+    if (it.plan === 1 || it.plan === -1) out.pl = it.plan;
+    if (typeof it.pop === "number") out.pop = lNum(it.pop, 3);
+    if (it.isNew) out.nw = 1;
+    if (typeof it.need === "number" && it.need > 0) out.nd = lNum(it.need, 2);
+    if (typeof it.rec === "number") out.rs = lNum(it.rec, 3);
+    if (s.gameChanger) out.gc = 1;
+    if (typeof s.cmc === "number") out.mv = lNum(s.cmc, 1);
+    var ty = CS.learnType(s);
+    if (ty) out.ty = ty;
+    var jobs = (Array.isArray(o.jobs) ? o.jobs : []).filter(function (j) {
+      return typeof j === "string" && /^[a-z0-9_-]{1,16}$/i.test(j);
+    }).slice(0, 6);
+    if (jobs.length) out.j = jobs;
+    return out;
+  };
+
+  var LEARN_CH = { add: true, skip: true, maybe: true };
+  var LEARN_SWAP = { take: true, close: true, more: true };
+  var LEARN_SRC = { deal: true, list: true };
+
+  /**
+   * One event as it is sent, or null when `kind` or its fields aren't ones the app sends. Every event has k (kind),
+   * d (which deck this visit, from 1) and t (seconds since the visit started). `o` holds the kind's fields:
+   * deck {cmd, cards, basics, colors, size, build, target, bracket, gc, fast, combos, power, route, read, answer,
+   *   wins, roles, usual, engine, protection, tutors, wide}: the deck as pasted, once per deck per visit;
+   * swipe {ch, pile, best, sort, pos, shown, ms, drag, card (CS.learnCard's input), hideGc, types}; fill {ch, c};
+   * undo {mode, c}; cut {ch, c, src, idea, deep, why, pos, ms}; swap {ch, c, pick, n}; back {c}; drop {c, from};
+   * late {c, from}; copy {what, adds, cuts, total}; pile {pile}; mode {mode}; why {c, ch, r}.
+   */
+  CS.learnEvent = function (kind, o) {
+    o = o || {};
+    var e = { k: kind, d: Math.max(0, Math.round(+o.d || 0)), t: Math.max(0, lNum(+o.t || 0, 1)) };
+    var choice = function (v, ok) {
+      return typeof v === "string" && ok[v] ? v : null;
+    };
+    var ms = function (v) {
+      return typeof v === "number" && v > 0 ? Math.min(600000, Math.round(v / 100) * 100) : 0;
+    };
+    switch (kind) {
+      case "deck": {
+        e.cmd = lNames(o.cmd, 2);
+        e.cards = lNames(o.cards, CS.LEARN.maxCards);
+        var b = lCounts(o.basics, 12);
+        if (Object.keys(b).length) e.basics = b;
+        e.colors = typeof o.colors === "string" ? o.colors.replace(/[^WUBRG]/g, "").slice(0, 5) : "";
+        if (typeof o.size === "number") e.size = Math.round(o.size);
+        if (o.build) e.build = 1;
+        if (o.target >= 1 && o.target <= 5) e.target = Math.round(o.target);
+        if (o.bracket >= 1 && o.bracket <= 5) e.bracket = Math.round(o.bracket);
+        ["gc", "fast", "combos", "engine", "protection", "tutors"].forEach(function (k) {
+          if (typeof o[k] === "number" && isFinite(o[k])) e[k] = Math.max(0, Math.round(o[k]));
+        });
+        if (typeof o.power === "number") e.power = lNum(o.power, 1);
+        if (typeof o.route === "string" && /^[a-z0-9_-]{1,24}$/i.test(o.route)) e.route = o.route;
+        var plan = function (p) {
+          if (!p || typeof p !== "object") return null;
+          var runs = (Array.isArray(p.runs) ? p.runs : []).filter(function (k) {
+            return CS.PLAN_RUNS.indexOf(k) !== -1;
+          }).slice(0, 3);
+          var wins = typeof p.wins === "string" && CS.PLAN_WINS.indexOf(p.wins) !== -1 ? p.wins : null;
+          return runs.length || wins ? { runs: runs, wins: wins } : null;
+        };
+        var rd = plan(o.read);
+        if (rd) e.read = rd; // the app's read of the plan
+        if (o.answer && typeof o.answer === "object") {
+          var an = o.answer.skipped ? { skipped: 1 } : plan(o.answer);
+          if (an) e.answer = an; // what the player said the deck does, when they answered
+        }
+        var wn = lNames(o.wins, 12);
+        if (wn.length) e.wins = wn;
+        var r = lCounts(o.roles, 24);
+        if (Object.keys(r).length) e.roles = r;
+        var u = lCounts(o.usual, 24);
+        if (Object.keys(u).length) e.usual = u;
+        if (o.wide) e.wide = 1;
+        return e;
+      }
+      case "swipe": {
+        e.ch = choice(o.ch, LEARN_CH);
+        if (!e.ch || !o.card) return null;
+        e.p = lStr(o.pile, 40);
+        if (o.best) e.best = 1;
+        if (o.sort) e.so = lStr(o.sort, 12);
+        if (o.pos > 0) e.pos = Math.round(o.pos);
+        if (o.shown > 0) e.sh = Math.round(o.shown);
+        if (ms(o.ms)) e.ms = ms(o.ms);
+        if (o.drag) e.dr = 1;
+        if (o.hideGc === false) e.gcOn = 1;
+        var ty = lNames(o.types, 8);
+        if (ty.length) e.types = ty;
+        var c = CS.learnCard(o.card);
+        Object.keys(c).forEach(function (k) {
+          e[k] = c[k];
+        });
+        return e.c ? e : null;
+      }
+      case "fill":
+        e.ch = choice(o.ch, LEARN_CH);
+        e.c = lStr(o.c, 80);
+        return e.ch && e.c ? e : null;
+      case "undo":
+        e.m = o.mode === "cut" || o.mode === "fill" ? o.mode : "add";
+        e.c = lStr(o.c, 80);
+        return e.c ? e : null;
+      case "cut": {
+        e.ch = choice(o.ch, LEARN_CH);
+        e.c = lStr(o.c, 80);
+        e.src = choice(o.src, LEARN_SRC) || "deal";
+        if (o.idea) e.idea = 1;
+        if (o.deep) e.deep = 1;
+        if (o.pos > 0) e.pos = Math.round(o.pos);
+        var why = (Array.isArray(o.why) ? o.why : []).map(function (w) {
+          return lStr(typeof w === "string" ? w : "", 60);
+        }).filter(Boolean).slice(0, 4);
+        if (why.length) e.why = why;
+        if (ms(o.ms)) e.ms = ms(o.ms);
+        return e.ch && e.c ? e : null;
+      }
+      case "swap":
+        e.ch = choice(o.ch, LEARN_SWAP);
+        e.c = lStr(o.c, 80);
+        e.pick = lStr(o.pick, 80);
+        if (o.n > 0) e.n = Math.round(o.n);
+        return e.ch ? e : null;
+      case "back":
+        e.c = lStr(o.c, 80);
+        return e.c ? e : null;
+      case "drop":
+      case "late":
+        e.c = lStr(o.c, 80);
+        e.from = choice(o.from, LEARN_CH);
+        return e.c ? e : null;
+      case "copy":
+        e.what = o.what === "deck" ? "deck" : "picks";
+        e.adds = lNames(o.adds, 200);
+        e.cuts = lNames(o.cuts, 200);
+        if (typeof o.total === "number") e.total = Math.round(o.total);
+        return e;
+      case "pile":
+        e.p = lStr(o.pile, 40);
+        return e.p ? e : null;
+      case "mode":
+        e.m = o.mode === "cut" ? "cut" : "add";
+        return e;
+      case "why": {
+        e.c = lStr(o.c, 80);
+        e.ch = choice(o.ch, LEARN_CH);
+        var list = (e.ch && CS.LEARN_WHY[e.ch]) || [];
+        var known = list.some(function (x) {
+          return x[0] === o.r;
+        });
+        if (!known || !e.c) return null;
+        e.r = o.r;
+        return e;
+      }
+    }
+    return null;
+  };
+
+  /**
+   * The events as sends: JSON texts {v, s (the visit's code), app, ev}, each at most `maxBytes` long
+   * (CS.LEARN.maxBytes when left out). An event too big to go alone is left out.
+   */
+  CS.learnPayloads = function (sid, app, events, maxBytes) {
+    var cap = maxBytes || CS.LEARN.maxBytes;
+    var head = { v: CS.LEARN.v, s: lStr(sid, 16), app: lStr(app, 16), ev: [] };
+    var base = JSON.stringify(head).length;
+    var out = [];
+    var cur = [];
+    var size = base;
+    var push = function () {
+      if (!cur.length) return;
+      head.ev = cur;
+      out.push(JSON.stringify(head));
+      cur = [];
+      size = base;
+    };
+    (events || []).forEach(function (e) {
+      var n = JSON.stringify(e).length + 1;
+      if (base + n > cap) return;
+      if (size + n > cap) push();
+      cur.push(e);
+      size += n;
+    });
+    push();
+    return out;
+  };
+
+  /** The reasons a "why" question offers: [code, chip label], for a skip the app didn't expect and for an add. */
+  CS.LEARN_WHY = {
+    skip: [
+      ["weak", "Not Good Enough"],
+      ["plan", "Wrong for My Plan"],
+      ["have", "Have One Like It"],
+      ["strong", "Too Strong for My Table"],
+      ["tired", "Tired of It"],
+      ["taste", "Just Not for Me"],
+      ["own", "Don't Own It"],
+    ],
+    add: [
+      ["need", "Fills a Need"],
+      ["combo", "Combo or Synergy"],
+      ["power", "Strong Card"],
+      ["fun", "Looks Fun"],
+      ["own", "I Own It"],
+    ],
+  };
+
+  /**
+   * Whether to ask why after a swipe: the app was sure one way and the player went the other. Sure of an add: the card
+   * was in the top CS.LEARN.sureTop of Best for your deck's own order, or had a tie-in of sureTie or more in the
+   * first 10 of its pile (in the default order); a skip of it asks why. Sure of a skip: the card read as a little fit
+   * (tie-in under CS.FIT_TIERS.some), not a strong card, and wasn't in Best's top surpriseLow; an add of it asks why,
+   * whatever the sort (the card is judged, not its place). Maybe never asks. `sw`: {ch, best, sort, pos, ti, st};
+   * `st`: {swipes (this visit, this one included), last (the swipe count at the last question, or null), asked
+   * (questions this visit)}. Returns "skip", "add" or null.
+   */
+  CS.learnAskWhy = function (sw, st) {
+    var L = CS.LEARN;
+    if (!sw || !st || !(sw.pos > 0)) return null;
+    if ((st.asked || 0) >= L.askMax || (st.swipes || 0) <= L.askFirst) return null;
+    if (st.last != null && st.swipes - st.last < L.askGap) return null;
+    var plain = !sw.sort || sw.sort === "rec";
+    if (sw.ch === "skip" && plain && ((sw.best && sw.pos <= L.sureTop) || (sw.pos <= 10 && (sw.ti || 0) >= L.sureTie))) return "skip";
+    if (sw.ch === "add" && typeof sw.ti === "number" && sw.ti < CS.FIT_TIERS.some && !(sw.st >= CS.STRONG_CARD) && !(sw.best && sw.pos <= L.surpriseLow)) return "add";
+    return null;
+  };
+
   CS.cardTraits = function (slim) {
     var text = CS.synText(slim);
     var types = synTypes(slim);
