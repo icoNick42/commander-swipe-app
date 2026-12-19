@@ -2065,10 +2065,14 @@
   /**
    * Cycle 20: card tags from Scryfall Tagger, trimmed to what the app's text rules miss
    * (tools/tagger/build_tags.js writes data/card_tags.json). `data`: {v, codes: {short: label}, cards: {name key: "gstax wstax"}}.
+   * Kinds: g gives a label, w wants a label, r a main role, j a plan job, x a main role the card does NOT do
+   * (from reviewed tags: the text rules read it, a reviewer ruled it out; the page removes it).
    * The page loads the file once; without it (offline, file missing) the text rules work alone.
    */
   var TAG_CARDS = null;
   var TAG_CODE = {};
+  // labels cardTraits copies from a text role; an x code for the role removes them too
+  var TAG_ROLE_LABEL = { protection: "protect", draw: "drawing" };
   CS.setCardTags = function (data) {
     TAG_CARDS = data && data.cards && typeof data.cards === "object" ? data.cards : null;
     TAG_CODE = (data && data.codes) || {};
@@ -2995,8 +2999,11 @@
     });
     if (/\bmobilize\b/.test(text)) tokenTypes.warrior = true;
     // cycle 20: Scryfall Tagger tags fill what the text rules miss (data/card_tags.json, see CS.setCardTags).
-    // A tag only adds; it never removes a reading. A role the text reads as a rider (a cantrip) stays a side job.
+    // A tag adds a reading, except an x code, which removes a main role a reviewer ruled out (the opponent draws,
+    // a mana filter, a spell that targets only your own creature). A role the text reads as a rider (a cantrip)
+    // stays a side job.
     var tagJobs = {};
+    var tagNot = {};
     var preTag = { gstax: !!gives.stax, wstax: !!wants.stax, wattacks: !!wants.attacks }; // review of cycle 90
     var tagCodes = TAG_CARDS ? TAG_CARDS[CS.nameKey(slim && slim.name)] : null;
     if (tagCodes)
@@ -3010,7 +3017,12 @@
           // cycle 44 (tester run: Strip Mine and Ghost Quarter counted as removal, then cut as spare removal): a land is a land
           else if (kind === "r" && !sideRoles[key] && !castRoles[key] && !(isLand && key === "removal")) roles[key] = true;
           else if (kind === "j") tagJobs[key] = true;
+          else if (kind === "x") tagNot[key] = true;
         });
+    Object.keys(tagNot).forEach(function (key) {
+      delete roles[key];
+      if (TAG_ROLE_LABEL[key]) delete gives[TAG_ROLE_LABEL[key]];
+    });
     // review of cycle 90: the text wins over two Tagger codes, so a rebuilt tag file can't bring them back: a punisher
     // reads drain, not stax (Tagger's draw-hate and hatebear tags); a noncombat or spell damage doubler doesn't want attacks
     if (tagCodes && PUNISHER.test(bare)) {
