@@ -2744,6 +2744,46 @@ test("cycle 20: a tag adds a reading the text doesn't have", () => {
   assert.ok(!CS.cardTraits(bland).gives.deter, "and only while the tags are loaded");
 });
 
+test("tagger stage 1: an x code removes a main role a reviewer ruled out, only while the tags are loaded", () => {
+  const gift = sc20("C20 Gift Of Words", "Sorcery", "Target player draws three cards.", 3);
+  CS.setCardTags(null);
+  assert.ok(CS.cardTraits(gift).roles.draw, "the text rules read draw");
+  CS.setCardTags({ v: 1, codes: { a: "draw", b: "removal" }, cards: { "c20 gift of words": "xa rb" } });
+  const t = CS.cardTraits(gift);
+  CS.setCardTags(null);
+  assert.ok(!t.roles.draw, "the x code removes the role: " + JSON.stringify(t.roles));
+  assert.ok(t.roles.removal, "other codes on the card still add their reading");
+  assert.ok(CS.cardTraits(gift).roles.draw, "without the file the text reading is back");
+});
+
+test("tagger stage 1: an x code leaves side jobs and other cards alone", () => {
+  const pump = sc20("C20 Quick Pump", "Instant", "Target creature gets +2/+2 until end of turn.\nDraw a card.", 1);
+  const other = sc20("C20 Other Gift", "Sorcery", "Target player draws three cards.", 3);
+  CS.setCardTags(null);
+  const side = CS.cardTraits(pump).sideRoles.draw;
+  CS.setCardTags({ v: 1, codes: { a: "draw" }, cards: { "c20 quick pump": "xa" } });
+  const t = CS.cardTraits(pump);
+  const o = CS.cardTraits(other);
+  CS.setCardTags(null);
+  assert.equal(!!t.sideRoles.draw, !!side, "a cantrip's side job is not a main role, so the x code leaves it");
+  assert.ok(o.roles.draw, "a card the file doesn't name keeps its reading");
+});
+
+test("tagger stage 1: the built file's x codes name app roles", () => {
+  const roleKeys = new Set(CS.SYN_ROLES.map((r) => r.key));
+  let n = 0;
+  Object.values(TAGS20.cards).forEach((enc) =>
+    String(enc)
+      .split(" ")
+      .forEach((code) => {
+        if (code.charAt(0) !== "x") return;
+        n++;
+        assert.ok(roleKeys.has(TAGS20.codes[code.slice(1)]), "x code " + code + " names a role");
+      }),
+  );
+  assert.ok(n > 0, "the built file carries reviewed role vetoes");
+});
+
 test("cycle 20: a card's type is fuel when the commander pays off that type (Sagas for a Saga commander)", () => {
   const cmd = sc20("C20 Lorekeeper", "Legendary Creature \u2014 Human Wizard", "Whenever you cast a Saga spell, draw a card. Sagas you control have hexproof.", 3);
   const saga = sc20("C20 Old Tale", "Enchantment \u2014 Saga", "I \u2014 Scry 2.\nII \u2014 Draw a card.\nIII \u2014 You gain 3 life.", 2);
