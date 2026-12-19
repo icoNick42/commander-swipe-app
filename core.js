@@ -2054,6 +2054,8 @@
    */
   var TAG_CARDS = null;
   var TAG_CODE = {};
+  // labels cardTraits copies from a text role; an x code for the role removes them too
+  var TAG_ROLE_LABEL = { protection: "protect", draw: "drawing" };
   CS.setCardTags = function (data) {
     TAG_CARDS = data && data.cards && typeof data.cards === "object" ? data.cards : null;
     TAG_CODE = (data && data.codes) || {};
@@ -2938,6 +2940,7 @@
         });
     Object.keys(tagNot).forEach(function (key) {
       delete roles[key];
+      if (TAG_ROLE_LABEL[key]) delete gives[TAG_ROLE_LABEL[key]];
     });
     // review of cycle 90: the text wins over two Tagger codes, so a rebuilt tag file can't bring them back: a punisher
     // reads drain, not stax (Tagger's draw-hate and hatebear tags); a noncombat or spell damage doubler doesn't want attacks
