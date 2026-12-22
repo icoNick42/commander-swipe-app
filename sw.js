@@ -9,10 +9,10 @@
  * Other apps share this github.io address, so the cache name keeps the "cs-" prefix, and only "cs-shell-"
  * caches are ever deleted here.
  */
-var CACHE = "cs-shell-v2"; // cycle 83: v2 (the fonts changed)
+var CACHE = "cs-shell-v3"; // Spell Glow uses the updated core helpers.
 var SHELL = [
   "./",
-  "core.js",
+  "core.js?v=93",
   "manifest.webmanifest",
   "data/card_tags.json",
   "data/axes.json",

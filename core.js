@@ -7158,6 +7158,30 @@
     return s;
   };
 
+  /**
+   * Cycle 93: puts one card's earlier swipe back where it was. Used when a list's Add moved a Maybe or a Skip to
+   * Added and that Add is undone: CS.undo drops the card's choice and ctx, and CS.decide had moved it to the end of
+   * history. `saved`: {choice, ctx, index} taken before the move (the choice, its ctx entry or null, and its place
+   * in history). The card goes back to that place (clamped to the history's length); any other copy of it in history
+   * is taken out first. An unknown choice changes nothing. Returns a new state; the old one is unchanged.
+   */
+  CS.restoreDecision = function (state, id, saved, now) {
+    var s = copyState(state);
+    if (!id || !saved || CS.CHOICES.indexOf(saved.choice) === -1) return s;
+    s.history = s.history.filter(function (x) {
+      return x !== id;
+    });
+    s.decisions[id] = saved.choice;
+    var c = cleanCtx1(saved.ctx);
+    if (c) s.ctx[id] = c;
+    else delete s.ctx[id];
+    var at = typeof saved.index === "number" && isFinite(saved.index) ? Math.floor(saved.index) : s.history.length;
+    at = Math.max(0, Math.min(at, s.history.length));
+    s.history.splice(at, 0, id);
+    s.updated = now || s.updated;
+    return s;
+  };
+
   /** Ids with a given choice, in the order they were swiped. */
   CS.idsWith = function (state, choice) {
     return state.history.filter(function (id) {
@@ -7400,6 +7424,161 @@
     }
     while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
     return lines.join("\n");
+  };
+
+  // ---------------------------------------------------------------- cycle 93: places, counts and lists
+
+  /**
+   * Cycle 93: the deck's next step, from a count shaped like the page's deckTotals() ({total, picks, cuts, basics}).
+   * Returns {over, label, action}; `over` is total - 100 (negative under 100). Over 100: "Cut N" and "cut". Under
+   * 100: "Add N" and "add". At 100: "Done" once anything changed (picks, cuts or a build's basic lands), "At 100" for
+   * a pasted list left as it is; both copy the whole deck ("copy").
+   */
+  CS.deckStep = function (t) {
+    var total = t && typeof t.total === "number" && isFinite(t.total) ? Math.round(t.total) : 0;
+    var over = total - 100;
+    if (over > 0) return { over: over, label: "Cut " + over, action: "cut" };
+    if (over < 0) return { over: over, label: "Add " + (100 - total), action: "add" };
+    var changed = !!t && ((t.picks || 0) > 0 || (t.cuts || 0) > 0 || (t.basics || 0) > 0);
+    return { over: 0, label: changed ? "Done" : "At 100", action: "copy" };
+  };
+
+  /**
+   * Cycle 93: the Cut Cards title. `over`: cards over 100 (CS.deckStep's `over`). Cut Cards only cuts back to
+   * 100, so at or under 100 it says so: "At 100", or "N under 100", then "nothing to cut".
+   */
+  CS.cutTitle = function (over) {
+    var n = typeof over === "number" && isFinite(over) ? Math.round(over) : 0;
+    if (n > 0) return "Cut to 100" + CS.DOT + n + " to go";
+    return (n === 0 ? "At 100" : -n + " under 100") + CS.DOT + "nothing to cut";
+  };
+
+  /** Cycle 93: the group heads of CS.listGroups, in order. */
+  CS.LIST_GROUP_HEADS = ["Best for Your Deck", "By Job", "By Type", "Closers and Combo Pieces", "Themes"];
+
+  /**
+   * Cycle 93: every list, grouped the same way for the phone's list sheet and the computer's list column.
+   * `piles`: the page's piles ([{key, group}], or bare keys); `bestKey`: the key the Best tile opens ("fit", or
+   * "build" in a build), or a function that returns it. Order: Best for Your Deck (that key, Filled for You, the
+   * other of fit / build, Best for This Commander, Good in Any Deck); By Job (the role piles in CS.ROLES order); By
+   * Type (the EDHREC type piles, then Other); Closers and Combo Pieces; Themes (the theme piles as listed, then Power
+   * Up). A missing pile is left out and so is an empty group. Every pile appears exactly once: one no group names
+   * joins By Job (a role pile), Themes (a theme pile) or By Type. Returns [{head, keys}].
+   */
+  CS.listGroups = function (piles, bestKey) {
+    var best = typeof bestKey === "function" ? bestKey() : bestKey;
+    var have = {};
+    var order = [];
+    (piles || []).forEach(function (p) {
+      var k = p && typeof p === "object" ? p.key : p;
+      if (typeof k !== "string" || !k || have[k]) return;
+      have[k] = p && typeof p === "object" ? p : { key: k };
+      order.push(k);
+    });
+    var placed = {};
+    var take = function (keys) {
+      var out = [];
+      keys.forEach(function (k) {
+        if (have[k] && !placed[k]) {
+          placed[k] = true;
+          out.push(k);
+        }
+      });
+      return out;
+    };
+    var heads = CS.LIST_GROUP_HEADS;
+    var groups = [
+      { head: heads[0], keys: take([best || "fit", "fills", "fit", "build", "best", "any"]) },
+      {
+        head: heads[1],
+        keys: take(
+          CS.ROLES.map(function (r) {
+            return "role:" + r.key;
+          }),
+        ),
+      },
+      { head: heads[2], keys: take(["creatures", "spells", "artifacts", "enchantments", "lands", "other"]) },
+      { head: heads[3], keys: take(["closers", "combos"]) },
+      {
+        head: heads[4],
+        keys: take(
+          order
+            .filter(function (k) {
+              return k.indexOf("theme:") === 0;
+            })
+            .concat(["power"]),
+        ),
+      },
+    ];
+    order.forEach(function (k) {
+      if (placed[k]) return;
+      placed[k] = true;
+      var g = have[k].group;
+      groups[g === "role" || k.indexOf("role:") === 0 ? 1 : g === "theme" ? 4 : 2].keys.push(k);
+    });
+    return groups.filter(function (g) {
+      return g.keys.length > 0;
+    });
+  };
+
+  /**
+   * Cycle 93: the number on the Filters button: the card types picked, plus one for Hide Game Changers outside a
+   * build (in a build the bracket decides that, so it isn't a filter there). `settings`: the cs:settings shape.
+   */
+  CS.filterCount = function (settings, isBuild) {
+    var s = settings || {};
+    var n = Array.isArray(s.types) ? s.types.length : 0;
+    return n + (s.hideGameChangers && !isBuild ? 1 : 0);
+  };
+
+  /**
+   * Cycle 93: the deck's names as it stands, for what the page shows (live combos): a copy of the pasted list's name
+   * set (`deckNames`: CS.deckNameSet or CS.matchedNameSet, {name key: true}) less every export line whose copies
+   * are all cut, plus each pick still to add. `exportNames`: the export's lines ([{name, qty, side, alt}], as
+   * CS.parseExport gives them; a bare name is one copy; `alt` is the other spelling of the same card, Scryfall's
+   * name for a flavor-name printing, dropped with it). Sideboard lines are skipped. `cuts`: {name: copies} as
+   * saved; a cut under either spelling, full name or front face, counts. `pendingNames`: the picks' names. Nothing
+   * passed in is changed. Returns {name key: true}.
+   */
+  CS.liveNameSet = function (deckNames, exportNames, cuts, pendingNames) {
+    var out = {};
+    Object.keys(deckNames || {}).forEach(function (k) {
+      if (deckNames[k] === true) out[k] = true;
+    });
+    var cutN = {};
+    Object.keys(cuts || {}).forEach(function (n) {
+      var c = cuts[n];
+      if (typeof c !== "number" || !(c > 0)) return;
+      var k = CS.nameKey(n);
+      cutN[k] = (cutN[k] || 0) + c;
+    });
+    var copies = {};
+    var also = {};
+    (exportNames || []).forEach(function (l) {
+      var line = typeof l === "string" ? { name: l } : l;
+      if (!line || typeof line.name !== "string" || !line.name.trim() || line.side) return;
+      var k = CS.nameKey(line.name);
+      copies[k] = (copies[k] || 0) + (typeof line.qty === "number" && line.qty > 0 ? line.qty : 1);
+      if (typeof line.alt === "string" && line.alt.trim()) {
+        var a = CS.nameKey(line.alt);
+        if (a !== k) (also[k] = also[k] || {})[a] = true;
+      }
+    });
+    Object.keys(copies).forEach(function (k) {
+      var alts = Object.keys(also[k] || {});
+      var cut = (cutN[k] || 0) + alts.reduce(function (n, a) {
+        return n + (cutN[a] || 0);
+      }, 0);
+      if (cut < copies[k]) return;
+      delete out[k];
+      alts.forEach(function (a) {
+        delete out[a];
+      });
+    });
+    (pendingNames || []).forEach(function (n) {
+      if (typeof n === "string" && n.trim()) out[CS.nameKey(n)] = true;
+    });
+    return out;
   };
 
   // ---------------------------------------------------------------- storage

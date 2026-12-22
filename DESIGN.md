@@ -2,6 +2,14 @@
 
 The look and layout rules for `index.html`. Written in PM cycle 4 (2026-11-17). There was no design system before this, so these values are **provisional picks**, not a tested brand. Change them here first, then in the `:root` block of `index.html`, so the two stay in step.
 
+## Spell Glow
+
+- Import opens above the collection. Saved decks and draft builds show full commander images. Drafts have their own confirmed discard and restore controls. The collection link leaves an active deck's changes saved.
+- Add Cards and Cut Cards share the card stage. Add keeps the quick lists, filters, and sort. Cut offers a swipe or list view for trimming to 100.
+- Tune Deck pairs a card from the current deck with a recommendation at 100 cards. Keep, Pass, Swap, and Undo use the current deck state and card ranking.
+- Your Deck opens to art, the live count and copy action, recent changes, role cards, and type groups. Changes retains the existing decision lists. Analysis brings together the existing game plan, bracket, role counts, and combos.
+- The phone uses four bottom tabs. Desktop shows lists at left, the card stage in the middle, and Your Deck at right. Artwork uses the full card frame and has no stamps or color filters. Commander colors are used for light around the card. Reduced motion follows the device setting.
+
 ## Principles
 
 1. **The card is the page.** On any screen, the card and the Skip / Maybe / Add buttons fit without scrolling. Everything else (piles, lists, filters) can scroll.

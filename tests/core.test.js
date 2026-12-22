@@ -7566,3 +7566,178 @@ test("cycle 91 deck read: an opponent's life loss after another clause is drain;
   assert.ok(tiny.gives.drain);
   assert.ok(!c91T("Sign in Blood", "Sorcery", "Target player draws two cards and loses 2 life.", 2).gives.drain, "usually your own draw");
 });
+
+// ------------------------------------------------------------------ cycle 93: places, counts and lists
+
+test("cycle 93: CS.deckStep gives the deck's next step from its count", () => {
+  assert.deepEqual(CS.deckStep({ total: 103, picks: 3, cuts: 0, basics: 0 }), { over: 3, label: "Cut 3", action: "cut" });
+  assert.deepEqual(CS.deckStep({ total: 98, picks: 0, cuts: 2, basics: 0 }), { over: -2, label: "Add 2", action: "add" });
+  assert.deepEqual(CS.deckStep({ total: 100, picks: 2, cuts: 2, basics: 0 }), { over: 0, label: "Done", action: "copy" });
+  assert.equal(CS.deckStep({ total: 100, picks: 0, cuts: 0, basics: 3 }).label, "Done", "a build's basic lands are a change");
+  assert.deepEqual(
+    CS.deckStep({ total: 100, picks: 0, cuts: 0, basics: 0 }),
+    { over: 0, label: "At 100", action: "copy" },
+    "a pasted 100 left as it is copies too",
+  );
+  assert.deepEqual(CS.deckStep({ total: 99 }), { over: -1, label: "Add 1", action: "add" });
+  assert.equal(CS.deckStep(null).action, "add");
+});
+
+test("cycle 93: CS.cutTitle: Cut Cards only cuts back to 100", () => {
+  assert.equal(CS.cutTitle(3), "Cut to 100" + CS.DOT + "3 to go");
+  assert.equal(CS.cutTitle(0), "At 100" + CS.DOT + "nothing to cut");
+  assert.equal(CS.cutTitle(-2), "2 under 100" + CS.DOT + "nothing to cut");
+  assert.equal(CS.cutTitle(CS.deckStep({ total: 101, picks: 1 }).over), "Cut to 100" + CS.DOT + "1 to go");
+  [CS.cutTitle(3), CS.cutTitle(0), CS.cutTitle(-2)].forEach((t) => assert.ok(!/\.$/.test(t), "short tags, no closing period: " + t));
+});
+
+test("cycle 93: CS.listGroups puts every list in one group, in one order", () => {
+  const P = (key, group) => ({ key, group });
+  const roles = CS.ROLES.map((r) => P("role:" + r.key, "role"));
+  // the page's order: Best for your deck, EDHREC's piles, Closers, Combos, Good in any deck, the roles, themes, Power up
+  const main = ["fit", "best", "creatures", "spells", "artifacts", "enchantments", "lands", "other", "closers", "combos", "any"].map((k) => P(k, "main"));
+  const piles = main.concat(roles, [P("theme:tokens", "theme"), P("theme:aristocrats", "theme"), P("power", "theme")]);
+  const flat = (gs) => gs.flatMap((x) => x.keys);
+  const g = CS.listGroups(piles, "fit");
+  assert.deepEqual(
+    g.map((x) => x.head),
+    ["Best for Your Deck", "By Job", "By Type", "Closers and Combo Pieces", "Themes"],
+  );
+  assert.deepEqual(g.map((x) => x.head), CS.LIST_GROUP_HEADS);
+  assert.deepEqual(g[0].keys, ["fit", "best", "any"]);
+  assert.deepEqual(g[1].keys, CS.ROLES.map((r) => "role:" + r.key), "the roles in CS.ROLES order");
+  assert.deepEqual(g[2].keys, ["creatures", "spells", "artifacts", "enchantments", "lands", "other"]);
+  assert.deepEqual(g[3].keys, ["closers", "combos"]);
+  assert.deepEqual(g[4].keys, ["theme:tokens", "theme:aristocrats", "power"], "themes as listed, then Power up");
+  assert.deepEqual(flat(g).slice().sort(), piles.map((p) => p.key).sort(), "every list exactly once");
+  // the input order of the fixed groups doesn't matter
+  assert.deepEqual(flat(CS.listGroups(main.slice().reverse().concat(roles.slice().reverse()), "fit")), flat(CS.listGroups(main.concat(roles), "fit")));
+  // a build: For your build leads, then Filled for you, then Best for your deck
+  const build = [P("fills", "main"), P("build", "main")].concat(piles);
+  const gb = CS.listGroups(build, () => "build");
+  assert.deepEqual(gb[0].keys, ["build", "fills", "fit", "best", "any"]);
+  assert.equal(new Set(flat(gb)).size, build.length);
+  assert.equal(flat(gb).length, build.length);
+  // no Closers or Combos list: left out, and so is the empty group
+  const none = CS.listGroups(piles.filter((p) => p.key !== "closers" && p.key !== "combos"), "fit");
+  assert.ok(!none.some((x) => x.head === "Closers and Combo Pieces"));
+  assert.ok(!flat(none).includes("closers") && !flat(none).includes("combos"));
+  // only Combos: the group stays with one list
+  assert.deepEqual(CS.listGroups([P("fit", "main"), P("combos", "main")], "fit")[1], { head: "Closers and Combo Pieces", keys: ["combos"] });
+  // no EDHREC page: Best for your deck, Good in any deck and the roles
+  assert.deepEqual(CS.listGroups([P("fit", "main"), P("any", "main")].concat(roles), "fit").map((x) => x.head), ["Best for Your Deck", "By Job"]);
+  // a list no group names still shows once, by its group; a repeated key counts once
+  const odd = CS.listGroups([P("fit", "main"), P("role:new", "role"), P("theme:x", "theme"), P("mystery", "main"), "fit"], "fit");
+  assert.deepEqual(
+    odd.map((x) => x.head + ": " + x.keys.join(",")),
+    ["Best for Your Deck: fit", "By Job: role:new", "By Type: mystery", "Themes: theme:x"],
+  );
+  assert.deepEqual(CS.listGroups(null, "fit"), []);
+});
+
+test("cycle 93: CS.filterCount counts card types and Hide Game Changers, not Game Changers in a build", () => {
+  const set = (types, gc) => ({ v: 1, hideGameChangers: gc, maxPrice: null, types });
+  assert.equal(CS.filterCount(set([], false), false), 0);
+  assert.equal(CS.filterCount(set([], true), false), 1);
+  assert.equal(CS.filterCount(set([CS.TYPES[1], CS.TYPES[2]], true), false), 3);
+  assert.equal(CS.filterCount(set([CS.TYPES[1]], true), true), 1, "in a build the bracket decides Game Changers");
+  assert.equal(CS.filterCount(set([CS.TYPES[1]], false), true), 1);
+  assert.equal(CS.filterCount(null, false), 0);
+  assert.equal(CS.filterCount({ hideGameChangers: true }, false), 1);
+});
+
+test("cycle 93: CS.liveNameSet reads the deck as it stands: cut lines out, picks in", () => {
+  const lines = CS.parseExport("1 Sol Ring\n2 Rat Colony\n1 Fire // Ice\n1 Ya viene el coco\nSIDEBOARD:\n1 Side Card").cards;
+  lines[3].alt = "Tibalt's Trickery"; // the flavor name's card, as Scryfall names it
+  const deck = Object.assign(CS.deckNameSet(lines), { [CS.nameKey("Tibalt's Trickery")]: true });
+  const before = JSON.stringify(deck);
+  const linesBefore = JSON.stringify(lines);
+  let live = CS.liveNameSet(deck, lines, { "Sol Ring": 1, "Rat Colony": 1 }, ["Bitter Triumph"]);
+  assert.equal(live[CS.nameKey("Sol Ring")], undefined, "a line with every copy cut drops out");
+  assert.equal(live[CS.nameKey("Rat Colony")], true, "a line with copies left stays");
+  assert.equal(live[CS.nameKey("Bitter Triumph")], true, "picks are added");
+  assert.equal(JSON.stringify(deck), before, "the pasted set isn't changed");
+  assert.equal(JSON.stringify(lines), linesBefore);
+  assert.equal(CS.liveNameSet(deck, lines, { "Rat Colony": 2 }, [])[CS.nameKey("Rat Colony")], undefined);
+  // a split card cut under its full name or its front face drops either way; a pick in full is found by its front
+  assert.equal(CS.liveNameSet(deck, lines, { "Fire // Ice": 1 }, [])[CS.nameKey("Fire")], undefined);
+  assert.equal(CS.liveNameSet(deck, lines, { Fire: 1 }, [])[CS.nameKey("Fire // Ice")], undefined);
+  assert.equal(CS.liveNameSet(deck, lines, {}, ["Wear // Tear"])[CS.nameKey("Wear")], true);
+  // a flavor-name printing cut under either spelling: both names leave
+  [{ "Ya viene el coco": 1 }, { "Tibalt's Trickery": 1 }].forEach((cut) => {
+    const l = CS.liveNameSet(deck, lines, cut, []);
+    assert.ok(!l[CS.nameKey("Ya viene el coco")] && !l[CS.nameKey("Tibalt's Trickery")], JSON.stringify(cut));
+  });
+  // a sideboard line is never part of the count
+  assert.equal(CS.liveNameSet(deck, lines, { "Side Card": 1 }, [])[CS.nameKey("Side Card")], true);
+  // nothing cut and nothing picked: the same names
+  assert.deepEqual(CS.liveNameSet(deck, lines, {}, []), deck);
+  assert.deepEqual(CS.liveNameSet(deckNames, parsed.cards, {}, []), deckNames);
+  assert.deepEqual(CS.liveNameSet(null, null, null, null), {});
+});
+
+test("cycle 93: CS.restoreDecision puts a Maybe or a Skip back after a list's Add is undone", () => {
+  const where = (pile, pos) => ({ pile, pos, shown: pos, sort: "rec" });
+  let s = CS.newDeckState("Zurgo Stormrender", 1, []);
+  s = CS.decide(s, "a", "add", 2, where("fit", 1));
+  s = CS.decide(s, "b", "maybe", 3, where("role:removal", 4));
+  s = CS.decide(s, "c", "skip", 4, where("fit", 2));
+  s = CS.decide(s, "d", "add", 5, where("fit", 3));
+  const start = JSON.stringify(s);
+  ["b", "c"].forEach((id) => {
+    const saved = { choice: s.decisions[id], ctx: s.ctx[id] || null, index: s.history.indexOf(id) };
+    // the list's Add (no place given: the card keeps its ctx) moves it to the end of history; Undo drops it
+    const moved = CS.decide(s, id, "add", 6);
+    assert.equal(moved.history[moved.history.length - 1], id);
+    const u = CS.undo(moved, 7);
+    assert.equal(u.id, id);
+    assert.equal(u.state.ctx[id], undefined, "CS.undo drops the ctx");
+    const uBefore = JSON.stringify(u.state);
+    const r = CS.restoreDecision(u.state, id, saved, 8);
+    assert.equal(JSON.stringify(u.state), uBefore, "the old state is unchanged");
+    assert.equal(r.decisions[id], saved.choice);
+    assert.deepEqual(r.ctx[id], saved.ctx);
+    assert.deepEqual(r.history, s.history, "back in its place in history");
+    assert.equal(r.updated, 8);
+    // the next Undo takes the card swiped last before the Add, not the restored one
+    const u2 = CS.undo(r, 9);
+    assert.equal(u2.id, "d");
+    assert.equal(u2.state.decisions[id], saved.choice);
+    // still a valid save
+    const back = CS.migrateDeckState(JSON.parse(JSON.stringify(r)));
+    assert.deepEqual(back.history, r.history);
+    assert.deepEqual(back.ctx[id], saved.ctx);
+    // called with the card still in history (no Undo first): that copy is taken out
+    assert.deepEqual(CS.restoreDecision(moved, id, saved, 8).history, s.history);
+  });
+  assert.equal(JSON.stringify(s), start);
+  // the place is clamped; no ctx clears it; an unknown choice changes nothing
+  const u = CS.undo(CS.decide(s, "b", "add", 6), 7).state;
+  assert.equal(CS.restoreDecision(u, "b", { choice: "maybe", ctx: null, index: 99 }, 8).history.slice(-1)[0], "b");
+  const first = CS.restoreDecision(u, "b", { choice: "maybe", ctx: null, index: -3 }, 8);
+  assert.equal(first.history[0], "b");
+  assert.equal(first.ctx.b, undefined);
+  assert.deepEqual(CS.restoreDecision(u, "b", { choice: "nope", ctx: null, index: 1 }, 8), CS.restoreDecision(u, "b", null, 8));
+  assert.equal(CS.restoreDecision(u, "b", { choice: "nope" }, 8).decisions.b, undefined);
+});
+
+test("cycle 93: over 100 with one pick waiting, the slot's prompt and the first Cut List row name the same card", () => {
+  const prof = CS.deckProfile(deckSlims, "Zurgo Stormrender");
+  const syn = CS.deckSynergy(prof, deckSlims);
+  const cands = CS.cutCandidates(prof, syn, deckSlims, { deckCards: parsed.cards });
+  const opts = { slims: deckSlims };
+  const withIdeas = Object.assign({ ideas: [{ name: "Idea", id: "idea", reasons: ["weak fit here"] }] }, opts);
+  const picks = recSlims.filter((s) => !deckNames[CS.nameKey(s.name)]).slice(0, 12);
+  let n = 0;
+  picks.forEach((pick) => {
+    const prompt = CS.swapSuggestions(pick, cands, prof, parsed.cards, {}, opts);
+    if (!prompt.length) return;
+    n++;
+    [opts, withIdeas].forEach((o) => {
+      const row = CS.cutsForPicks([pick], cands, prof, parsed.cards, {}, 1, o)[0];
+      assert.equal(row.name, prompt[0].name, pick.name);
+      assert.equal(row.forId, pick.id);
+    });
+  });
+  assert.ok(n >= 5, "enough picks had a prompt: " + n);
+});
