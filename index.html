@@ -4168,6 +4168,16 @@
         #deckStrip.deck-ready, #app .glow-card { animation: none; }
       }
 
+      body.tab-cut.whyroom #app { --chrome: 362px; }
+      @media (min-width: 900px) {
+        body.whyroom #app { --chrome: 360px; }
+        body.tab-cut.whyroom #app { --chrome: 414px; }
+        .meta > details.why > .whybody { max-height: 168px; overflow-y: auto; }
+      }
+      .meta .action-reason { font-size: .91rem; font-weight: 650; color: var(--gold); white-space: normal; line-height: 1.24; }
+      .swap-more-info { max-width: 492px; margin: 8px auto 12px; }
+      .swap-more-info summary { color: var(--gold); cursor: pointer; }
+      .swap-more-info ul { text-align: left; margin: 6px 0; padding-left: 1.3em; }
     </style>
   </head>
   <body>
@@ -9242,39 +9252,52 @@
             ]);
           stage.appendChild(el("div", { class: "cardbox" }, under ? [under, card] : [card]));
           var notes = [
-            el("h3", { text: "Why Cut It" }),
+            el("h3", { text: d.deep ? "Why it's here" : "Why cut it" }),
             el(
               "ul",
               null,
               d.reasons.slice(0, 3).map(function (r) {
-                return el("li", { text: r });
+                return el("li", { text: cutLead(r, false) });
               }),
             ),
           ];
-          if (d.stays.length)
+          var stays = d.stays.slice();
+          var remaining = giveUp(info, S.profile);
+          var effect = tradeoff(info);
+          if (remaining) notes.push(el("div", { class: "small", text: "After this cut" + CS.DOT + remaining }));
+          if (effect) stays.unshift(effect);
+          if (stays.length)
             notes.push(
               el("h3", { text: "Why It Might Stay" }),
               el(
                 "ul",
                 null,
-                d.stays.map(function (r) {
+                stays.map(function (r) {
                   return el("li", { text: r });
                 }),
               ),
             );
+          var cutWhy = el("details", { class: "why cut-reason" }, [
+            el("summary", null, [
+              el("span", { class: "action-reason", text: cutLead(d.reasons[0], d.deep) }),
+              icon("chev", "whychev"),
+            ]),
+            el("div", { class: "whybody cutnotes" }, notes),
+          ]);
+          cutWhy.addEventListener("toggle", whyRoom);
           var bits = [
             el("div", { class: "namerow" }, [
               el("div", { class: "cardname", text: info.name }),
               el("span", {
                 class: "badge" + (d.kind === "idea" ? " idea" : ""),
-                text: d.kind === "idea" ? "Cut idea" : "Weaker card",
+                text: d.deep ? "Review only" : d.kind === "idea" ? "Cut idea" : "Possible cut",
               }),
             ]),
             el("div", {
               class: "stats",
               text: cutFresh().length + (cutFresh().length === 1 ? " card" : " cards") + " left to look at \u00b7 deck " + deckTotals().total,
             }),
-            el("div", { class: "cutnotes" }, notes),
+            cutWhy,
           ];
           if (S.keepAsk) bits.push(keepWhyRow(S.keepAsk));
           stage.appendChild(el("div", { class: "meta" }, bits));
@@ -10073,7 +10096,7 @@
          * phone's Swipe tab the open Fit reasons take their height from the card (--x-why), so the buttons stay put.
          */
         function whyRoom() {
-          var b = isNarrow() && (curTab === "add" || curTab === "cut") ? document.querySelector("#stage .meta > details.why[open] > .whybody") : null;
+          var b = (curTab === "add" || curTab === "cut") ? document.querySelector("#stage .meta > details.why[open] > .whybody") : null;
           var h = b ? b.offsetHeight + 4 : 0;
           document.body.classList.toggle("whyroom", h > 0);
           document.body.style.setProperty("--x-why", h + "px");
@@ -10627,7 +10650,7 @@
             ),
           ];
           if (f) {
-            var fd = fitDetails(f, rec.onEdhrec, line.join(" \u00b7 "), statsTitle);
+            var fd = fitDetails(f, rec.onEdhrec, line.join(" \u00b7 "), statsTitle, info);
             // Show only explicit matches. Shared vocabulary can affect order, never this explanation.
             var evidenceLink = CS.contextEvidence(info, CS.deckContext(slimsNow(), teamNames())).links[0];
             if (evidenceLink && evidenceLink.strength >= 0.22) {
@@ -10848,11 +10871,121 @@
           );
         }
 
-        /**
-         * The line under the card: a fit badge ("Strong fit"), what the card does as tags, a chevron; the whole line opens
-         * to the reasons (cycle 82, round 4 pick; was "Strong fit - first reason").
-         */
-        function fitDetails(f, edh, jobs, jobsTitle) {
+        // Read-only explanations. Role deltas use the same counting rules as Your Deck.
+        // A text interaction is an example of play, never a claim about the ranker's weights.
+        function explainPick(card, fit, profile, live, out) {
+          var text = card.oracle || "";
+          var have = (profile && profile.liveRoles) || {};
+          var gain = CS.liveRoles(null, null, [card]);
+          var loss = out ? CS.liveRoles(null, null, [out]) : {};
+          var notes = [], changes = [], lead = "", gap = 0;
+          var stack = /^Counter target (?:noncreature )?spell\.$/i.test(text);
+          CS.SYN_ROLES.forEach(function (r) {
+            var key = r.key, delta = (gain[key] || 0) - (loss[key] || 0);
+            var n = have[key] || 0, target = CS.roleTarget(profile, key);
+            if (!profile || !profile.liveRoles || !delta || n + delta < 0) return;
+            if (out) changes.push(r.label + " " + n + " to " + (n + delta));
+            // Only describe a shortage the fit reader recognizes, never a land's incidental job.
+            if (delta <= 0 || !fit || (fit.roles || []).indexOf(key) < 0 ||
+                /\bLand\b/.test(card.frontType) || (target - n) / target <= gap) return;
+            gap = (target - n) / target;
+            lead = r.label + CS.DOT + (out ? n + " to " + (n + delta) : n + " now, ~" + target + " typical");
+          });
+          var elf = /^Elves you control have "Whenever this creature becomes tapped during your turn, untap it and put a \+1\/\+1 counter on it\. This ability triggers only once each turn\."$/.test(text);
+          var untap = /^Put a \+1\/\+1 counter, a reach counter, and a deathtouch counter on target creature\. Untap it\.$/.test(text);
+          if (elf || untap || /^Untap target creature\.$/.test(text)) {
+            var source = live.find(function (s) {
+              return (!out || CS.nameKey(s.name) !== CS.nameKey(out.name)) && CS.nameKey(s.name) !== CS.nameKey(card.name) &&
+                /\bCreature\b/.test(s.frontType) && (!elf || /\bElf\b/.test(s.frontType)) &&
+                /^\{T\}: Add \{[WUBRGC]\}\.$/.test(s.oracle);
+            });
+            if (elf) {
+              lead = source ? "Tap a mana Elf twice on your turn" : "Untap Elves on your turn";
+              notes.push("The first time each Elf you control taps on your turn, it untaps and gets a +1/+1 counter.");
+            } else if (untap) {
+              lead = source ? "Reuse a mana creature" : "Untap a creature and boost it";
+              notes.push("The target keeps the +1/+1, reach and deathtouch counters after the turn.");
+            }
+            if (source) {
+              if (!lead) lead = "Reuse a mana creature";
+              notes.push("Tap " + source.name + " for mana, " + (elf ? "let the trigger resolve" : "untap it with this spell") + ", then tap it again.");
+              var limit = live.find(function (s) {
+                return (!out || CS.nameKey(s.name) !== CS.nameKey(out.name)) &&
+                  /^Each creature you control has "Whenever a mana ability of this creature resolves, put a number of \+1\/\+1 counters on it equal to the amount of mana this creature produced\. This ability triggers only once each turn\."$/m.test(s.oracle);
+              });
+              if (limit) notes.push("With " + limit.name + " in play, the second tap gives more mana but no second counter from that ability this turn.");
+            }
+          }
+          if (stack) {
+            lead = text.slice(0, -1).replace("target", "a");
+            notes.push((gain.protection ? "This counts as protection. " : "") + "It can stop a spell on the stack, but not an activated or triggered ability.");
+          }
+          if (/^Destroy target permanent\. Its controller creates a /.test(text)) notes.push(text);
+          if (/^As an additional cost to cast this spell, pay X life\.\nAll creatures get -X\/-X until end of turn\.$/.test(text))
+            notes.push("You pay X life as you cast it. Your creatures also get -X/-X this turn.");
+          var shock = /^\(\{T\}: Add \{([WUBRG])\} or \{([WUBRG])\}\.\)\nAs this land enters, you may pay 2 life\. If you don't, it enters tapped\.$/.exec(text);
+          if (shock) {
+            var colors = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
+            lead = "Taps for " + colors[shock[1]] + " or " + colors[shock[2]];
+            notes.push("Pay 2 life as it enters or it enters tapped.");
+          }
+          if (fit && fit.plan === -1 && fit.reasons && fit.reasons.length) {
+            if (lead) notes.unshift(lead);
+            lead = fit.reasons[0];
+          }
+          if (changes.length) notes.push(changes.join(CS.DOT));
+          return { lead: lead, notes: notes, stack: stack };
+        }
+
+        function cutLead(why, deep) {
+          if (deep) return "Extra option to get back to 100";
+          return /^(ties in to little here|weak fit here)$/i.test(why) ? "Few links to your deck's plan" : why;
+        }
+
+        function giveUp(card, profile) {
+          var loss = CS.liveRoles(null, null, [card]);
+          var have = (profile && profile.liveRoles) || {};
+          var lines = [];
+          CS.SYN_ROLES.forEach(function (r) {
+            var n = have[r.key];
+            if (loss[r.key] && n) lines.push(r.label + " " + n + " to " + (n - 1));
+          });
+          return lines.join(CS.DOT);
+        }
+
+        // A complete, short rules line keeps its costs, targets and restrictions.
+        function tradeoff(card) {
+          var lines = (card.oracle || "").split("\n");
+          var line = lines.find(function (s) { return /^Enchanted creature gets /.test(s); });
+          if (!line && lines.length === 1) line = lines[0];
+          return line && line.length <= 105 ? line : "";
+        }
+
+        function swapExplanation(pair, fit, profile, live) {
+          var x = explainPick(pair.add, fit, profile, live, pair.out);
+          var reason = cutLead(pair.why || "", false);
+          var lead = x.lead || (fit && fit.reasons || []).find(function (r) {
+            return !/^Top ~|most played|deck has /i.test(r);
+          });
+          var comparison = /^(same job|same plan job)/i.test(reason);
+          if (comparison && x.lead) x.notes.unshift(x.lead);
+          if (comparison || !lead) {
+            lead = reason.replace(/ties in less here$/, function () { return pair.out.name + " has fewer links"; });
+          } else if (reason) x.notes.unshift(pair.out.name + CS.DOT + reason);
+          x.notes = x.notes.filter(function (line) { return line !== (lead || "").replace(CS.DOT, " "); });
+          var added = tradeoff(pair.add);
+          if (!x.lead && added && !x.notes.includes(added)) x.notes.push(pair.add.name + CS.DOT + added);
+          var lose = tradeoff(pair.out);
+          if (lose) x.notes.push("You give up " + pair.out.name + CS.DOT + lose);
+          return { lead: lead, notes: x.notes };
+        }
+
+        function fitDetails(f, edh, jobs, jobsTitle, info) {
+          var pick = explainPick(info, f, S.profile, slimsNow());
+          var reasons = pick.notes.concat(f.reasons.filter(function (r) {
+            return r !== pick.lead && !(pick.stack && /^Protects your creatures/i.test(r)) &&
+              !(pick.lead && pick.lead === r.replace("deck has ", "").replace(", ~", " now, ~"));
+          }));
           var tie = f.tieIn != null ? f.tieIn : f.score;
           // cycle 31: a strong card with few ties says so, so "Little fit" doesn't read as "bad card"
           var sw = tie < CS.FIT_TIERS.strong ? CS.strengthWord(f.strength) : null;
@@ -10868,7 +11001,10 @@
               tags.push(el("span", { class: "tag", text: CS.titleCase(j) })); // cycle 85 (round 5 mock note on this row): title case like the badge
             });
           var d = el("details", { class: "why" }, [
-            el("summary", { title: f.reasons.join("\n") }, [
+            el("summary", { title: reasons.join("\n") }, pick.lead ? [
+              el("span", { class: "action-reason", text: pick.lead }),
+              icon("chev", "whychev"),
+            ] : [
               badge,
               sw ? el("span", { class: "vh", text: " \u00b7 " }) : null,
               sw ? el("span", { class: "tag strongcard", title: "Few ties to your deck, but " + sw, text: "Strong Card" }) : null,
@@ -10877,10 +11013,11 @@
               icon("chev", "whychev"),
             ]),
            el("div", { class: "whybody" }, [ // cycle 71: one body, so a phone can cap it and give it the card's room
+            pick.lead && !pick.stack && jobs && jobs !== "no clear job here" ? el("div", { class: "small", title: jobsTitle || "", text: jobs }) : null,
             el(
               "ul",
               null,
-              (f.reasons.length ? f.reasons : ["No tie-ins found in its text"]).map(function (r) {
+              (reasons.length ? reasons : pick.lead ? f.reasons : ["No tie-ins found in its text"]).map(function (r) {
                 return el("li", { text: r });
               }),
             ),
@@ -11470,7 +11607,7 @@
                     x.name,
                     fnRow(x), // cycle 78: what it does, before why it could go
                     // cycle 83: the first reason in the open, the rest with the card's (i) (was a fold)
-                    el("span", { class: "why" }, [x.reasons[0] || "", rest ? el("span", { class: "more-only", text: "; " + rest }) : null]),
+                    el("span", { class: "why" }, [cutLead(x.reasons[0] || "", x.deep), rest ? el("span", { class: "more-only", text: "; " + rest }) : null]),
                   ]),
                   el("button", {
                     type: "button",
@@ -12980,7 +13117,7 @@
               view.appendChild(el("p", { text: "No clear cuts. Review these other cards to get back to 100." }));
               ideas = eligible;
             }
-            renderCutIdeas(view, ideas.map(function (d) { return Object.assign({}, d.x, { reasons: d.reasons }); }));
+            renderCutIdeas(view, ideas.map(function (d) { return Object.assign({}, d.x, { reasons: d.reasons, deep: d.deep }); }));
           } else if (cutListOpen) {
             view.appendChild(el("p", { text: "No cuts needed." }));
             view.appendChild(glowButton(t.total < 100 ? "Add Cards" : "Tune Deck",
@@ -13125,7 +13262,13 @@
             });
             grid.addEventListener("click", function (e) { if (swiped) e.stopPropagation(); }, true);
             box.appendChild(grid);
-            if (pair.why) box.appendChild(el("p", { class: "muted", text: pair.why }));
+            var swapInfo = swapExplanation(pair, fitFor(pair.add.id), S.profile, slimsNow());
+            if (swapInfo.notes.length) {
+              box.appendChild(el("details", { class: "swap-more-info" }, [
+                el("summary", { text: swapInfo.lead || "Why this swap?" }),
+                el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })),
+              ]));
+            } else if (swapInfo.lead) box.appendChild(el("p", { class: "muted", text: swapInfo.lead }));
             box.appendChild(el("div", { class: "tune-actions" }, [
               glowButton("Keep Current", function () { tuneAct("skip"); }, "tune-keep"),
               glowButton("Pass", function () { tuneAct("maybe"); }, "tune-pass"),
