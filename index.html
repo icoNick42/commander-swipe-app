@@ -4579,6 +4579,106 @@
         #setup .import-deck p { margin-block: 8px; }
         #app { --chrome: calc(354px + env(safe-area-inset-bottom, 0px)); }
       }
+      /* Local card connections. Only edges with supporting rules get a line. */
+      #app #openMap {
+        color: var(--gold); border: 1px solid #746246; background: #302b38;
+        display: inline-flex; align-items: center; gap: 5px; justify-content: center;
+        font-size: .86rem; font-weight: 600; min-height: 44px; padding: 7px; align-self: center;
+      }
+      body:not([data-deck-view="deck"]) #app #openMap { display: none; }
+      #deckNext:not([hidden]) ~ #openMap { grid-column: 1 / -1; }
+      #synergyMap {
+        --map-bg: #171927;
+        width: min(630px, 100%); max-width: 100%; max-height: 96dvh;
+        inset: 0; margin: auto; padding: 0 16px max(16px,env(safe-area-inset-bottom));
+        background: var(--map-bg); color: #f7f5ff; overflow-y: auto;
+        overscroll-behavior: contain; border: 1px solid #4b4558; border-radius: 18px;
+        font-size: 1rem; line-height: 1.38;
+      }
+      #synergyMap, #synergyMap :is(button,select,summary) {
+        font-family: "Figtree", -apple-system, "Segoe UI", Arial, sans-serif;
+      }
+      #synergyMap::backdrop { background: #070611d9; }
+      #synergyMap .sheethead { background: var(--map-bg); z-index: 3; padding: 6px 0; }
+      #synergyMap h2 { font-size: 1.28rem; }
+      #synergyMap :is(button,select,summary) { min-height: 44px; cursor: pointer; }
+      #synergyMap :is(button,select) { min-width: 0; padding: 6px 10px; font-size: .92rem; }
+      #synergyMap select { width: 100%; text-overflow: ellipsis; font-size: 1rem; }
+      #synergyMap button:focus-visible, #synergyMap summary:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+      #synergyMap :disabled { cursor: default; opacity: .6; }
+      #synergyMap p { margin: 0; }
+      #mapCoverage, #mapScope { color: #c8c8df; font-size: .92rem; }
+      #synergyMap #mapScope { margin-top: 12px; }
+      .map-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 34%); gap: 6px; margin: 10px 0 4px; }
+      .map-actions, #mapPages { display: flex; align-items: center; gap: 6px; }
+      #synergyMap .map-actions button { border: none; background: transparent; color: var(--gold); padding: 5px 8px; }
+      #mapList { margin-left: auto; transition: none; }
+      #synergyMap .map-actions #mapList { background: #29293e; border: 1px solid #514d66; padding: 6px 12px; }
+      #synergyMap .map-actions #mapList[aria-pressed="true"] { color: #241809; background: var(--gold); border-color: var(--gold); }
+      #synergyMap :is(button,summary,select) { scroll-margin-block-start: 68px; }
+      #synergyMap select { color: #f7f5ff; background-color: #24263c; border-color: #585872; }
+      #mapPages { justify-content: space-between; margin-top: 4px; font-size: .92rem; }
+      #mapLinks {
+        position: relative; isolation: isolate; border-radius: 14px; margin: 3px auto 0;
+        border: 1px solid #444057;
+        background: radial-gradient(ellipse, #46437066, transparent 72%), radial-gradient(#7775a022 1px, transparent 1.2px) center / 18px 18px, #0e101d;
+      }
+      #mapLinks:not(.as-list) { height: 18rem; }
+      #mapLinks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      .map-wire { stroke: #9398c4; stroke-width: 1.6; vector-effect: non-scaling-stroke; pointer-events: none; }
+      .map-wire.chosen { stroke: #f9d482; stroke-width: 3; filter: drop-shadow(0 0 4px #ffd38480); }
+      #mapLinks svg circle { fill: #171927; stroke-width: 2; stroke: #9398c4; pointer-events: none; }
+      #mapLinks .chosen + circle { fill: #fff3ce; stroke: #f9d482; }
+      .map-hit { stroke: transparent; stroke-width: 36; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
+      #mapCenter { text-align: center; color: #fff3ce; font-size: 1rem; font-weight: 600; line-height: 1.2; }
+      #mapLinks:not(.as-list) #mapCenter {
+        position: absolute; left: 50%; top: 50%; width: 67%; max-width: 245px;
+        transform: translate(-50%,-50%); border-radius: 24px; padding: 9px 10px;
+        border: 1px solid #cfa968; background: linear-gradient(135deg,#493b31,#302839);
+        box-shadow: 0 0 0 4px #f9d48214,0 0 34px #d0984c38;
+      }
+      #mapLinks button {
+        --kind: #94ddc2;
+        display: grid; justify-items: start; align-content: center; text-align: left;
+        background: #212339; border: 1px solid #535671; border-radius: 12px;
+        white-space: normal; color: #f9f8ff; padding: 6px 9px; min-height: 56px; line-height: 1.18;
+      }
+      #mapLinks button[data-kind="engine"] { --kind: #9bcdfa; }
+      #mapLinks button[data-kind="payoff"] { --kind: #d4bafb; }
+      #mapLinks button[data-kind="damage"] { --kind: #ffb194; }
+      #mapLinks button[aria-pressed="true"] {
+        background: #35334b; border-color: #fad282;
+        box-shadow: 0 0 0 1px #fad282, 0 0 16px #fcd18b23;
+      }
+      #mapLinks small { color: var(--kind); font-size: .875rem; margin-bottom: 2px; font-weight: 600; }
+      #mapLinks:not(.as-list) button { position: absolute; width: 46%; min-height: 4.3rem; }
+      #mapLinks:not(.as-list) [data-slot="0"] { top: 3%; left: 2.5%; }
+      #mapLinks:not(.as-list) [data-slot="1"] { top: 3%; right: 2.5%; }
+      #mapLinks:not(.as-list) [data-slot="2"] { bottom: 3%; left: 2.5%; }
+      #mapLinks:not(.as-list) [data-slot="3"] { bottom: 3%; right: 2.5%; }
+      #mapLinks:not(.as-list) .map-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+      #mapLinks.as-list { display: grid; gap: 6px; padding: 8px; }
+      #mapLinks.as-list #mapCenter { padding: 6px 0; }
+      #mapLinks.as-list .map-name { white-space: normal; overflow-wrap: anywhere; }
+      #mapEvidence { margin-top: 9px; scroll-margin: 60px; overflow-wrap: anywhere; }
+      #mapEvidence h3 { color: var(--gold); font-size: 1rem; line-height: 1.3; margin: 0 0 7px; }
+      #mapEvidence p + p { margin-top: 5px; font-size: .92rem; color: #d1d3eb; }
+      #mapEvidence summary { color: var(--gold); padding: 11px 2px; list-style: none; }
+      #mapEvidence summary::-webkit-details-marker { display: none; }
+      #mapEvidence summary::before {
+        content: ""; display: inline-block; width: 8px; height: 8px; border: solid currentColor;
+        border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(-45deg); margin-right: 10px;
+      }
+      #mapEvidence details[open] summary::before { transform: translateY(-3px) rotate(45deg); }
+      #mapEvidence blockquote { white-space: pre-line; margin: 0 0 12px; padding-left: 10px; border-left: 2px solid #71678e; font-size: .92rem; }
+      #mapEvidence button { white-space: normal; width: 100%; color: var(--gold); }
+      @media (max-width: 600px) {
+        #synergyMap { margin: auto auto 0; border-radius: 18px 18px 0 0; padding-inline: 11px; }
+        #mapLinks:not(.as-list) { height: 16.5rem; }
+        #mapLinks button { font-size: .875rem; padding: 5px 6px; }
+        #mapCenter { font-size: .92rem; }
+        #synergyMap select { padding-inline: 6px; }
+      }
     </style>
   </head>
   <body>
@@ -4948,6 +5048,12 @@
                 <h2 id="totalHead"><span class="vh">Deck total: </span><span id="deckTotal">0</span><span class="of" aria-hidden="true">/100</span></h2>
                 <p class="small" id="totalNote"></p>
               </div>
+              <button type="button" id="openMap" aria-haspopup="dialog" aria-controls="synergyMap">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M6 6l5 5m3-1 4-4m-6 8v5"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="20" r="2"/>
+                </svg>
+                Synergy Map
+              </button>
               <button type="button" id="copyDeckBtn" class="bigcopy"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Whole Deck</button>
               <p class="muted small copyhint">Keeps your imported printings</p>
               <p class="small" id="overHead" hidden></p>
@@ -4982,6 +5088,32 @@
           <button type="button" id="discardBuildNo">Keep Draft</button>
           <button type="button" id="discardBuildYes" class="danger">Discard Draft</button>
         </div>
+      </dialog>
+      <dialog id="synergyMap" aria-labelledby="mapTitle" aria-describedby="mapCoverage" class="sheet">
+        <div class="sheethead">
+          <h2 id="mapTitle">Synergy Map</h2>
+          <button type="button" id="mapClose" autofocus>Close</button>
+        </div>
+        <p id="mapCoverage"></p>
+        <section id="mapBrowser" aria-label="Explore interactions">
+          <div class="map-controls">
+            <select id="mapFocus" aria-label="Focus card"></select>
+            <select id="mapGroup" aria-label="Connection type"></select>
+          </div>
+          <div class="map-actions">
+            <button type="button" id="mapBack">Back</button>
+            <button type="button" id="mapReset">Reset</button>
+            <button type="button" id="mapList" aria-pressed="false">List view</button>
+          </div>
+          <div id="mapLinks" role="group" aria-label="Select a connection"></div>
+          <div id="mapPages">
+            <button id="mapPrev" type="button" aria-label="Previous connections">Previous</button>
+            <span id="mapCount" aria-live="polite"></span>
+            <button id="mapNext" type="button" aria-label="Next connections">Next</button>
+          </div>
+          <section id="mapEvidence" aria-live="polite" tabindex="-1" aria-label="How these cards work together"></section>
+        </section>
+        <p id="mapScope">Counts include resolved cards only. Each pair shows one supported interaction. Unlinked cards may still work together. Damage alone does not guarantee a win.</p>
       </dialog>
       <dialog id="cardView" aria-labelledby="cardViewName">
         <img id="cardViewImg" alt="" />
@@ -11614,6 +11746,7 @@
         var deckViews = new Map();
         var paneScroll = {};
         function switchDeckView(id) {
+          if ($("synergyMap").open) closeMap();
           if (S.deckId) deckViews.set(S.deckId, {
             home: curTab, side: document.body.dataset.deckView, list: S.listTab, sort: S.sort, pile: S.current
           });
@@ -12563,6 +12696,141 @@
           };
           printedFacts.set(card, f);
           return f;
+        }
+
+        // Only live, single-face cards. Each link cites an exact rule or printed type.
+        // The link explains one conditional play, not a score or a complete combo.
+        function verifiedLinks(cards, leader) {
+          var keys = new Set(), pairs = new Set(), edges = [];
+          var rows = [];
+          cards.forEach(function (s) {
+            if (!s || !s.name || !s.id || s.layout !== "normal" || !s.frontType || /\bToken\b/.test(s.frontType) || s.copies === 0) return;
+            if (/^(?:This ability triggers only|Activate only|Cast this spell only|You can't cast this spell)/m.test(s.oracle || "")) return;
+            var key = CS.nameKey(s.name);
+            if (keys.has(key)) return;
+            keys.add(key);
+            var lines = (s.oracle || "").split("\n");
+            function rule(re) { return lines.find(function (line) { return re.test(line); }); }
+            var f = abilityFacts(s);
+            rows.push({ card: s, key: key, type: "Type: " + s.frontType, f: f, rule: rule,
+              creature: f.creature && !f.land,
+              // Devotion and entry suppression can invalidate apparent creature triggers.
+              enters: !/(?:isn't|is not) a creature|(?:don't|do not) cause abilities to trigger/i.test(f.text),
+              fixedCost: !!s.manaCost && !/\{[XYZ]\}/.test(s.manaCost),
+              flip: rule(/^(?:Morph|Megamorph|Disguise) (?:\{[^}]+\})+(?: \([^()]*\))?$/),
+              combat: rule(/^If this creature hasn't been exerted this turn, you may exert it as it attacks\. When you do, untap all other creatures you control and after this phase, there is an additional combat phase\.(?: \(.*\))?$/) ||
+                rule(/^Untap all creatures that attacked this turn\. After this main phase, there is an additional combat phase followed by an additional main phase\.$/) ||
+                rule(/^After the second main phase this turn, there's an additional combat phase followed by an additional main phase\. At the beginning of that combat, untap all creatures that attacked this turn\.$/),
+              token: lines.find(function (l) {
+                return l === "When this creature enters, create a 2/1 red Klingon Warrior creature token with haste." ||
+                  l === "When " + s.name.split(",")[0] + " enters, create a 2/1 red Klingon Warrior creature token with haste.";
+              })
+            });
+          });
+          function link(a, b, kind, source, target, reason, condition) {
+            if (a === b || a.card.id === b.card.id || !source || !target) return;
+            var key = a.key < b.key ? a.key + "\n" + b.key : b.key + "\n" + a.key;
+            if (pairs.has(key)) return;
+            pairs.add(key);
+            edges.push({from:a.card, to:b.card, kind:kind, reason:reason, condition:condition, source:source, target:target});
+          }
+          rows.forEach(function (b) {
+            var f = b.f;
+            var instant = b.rule(/^Whenever you cast an instant or sorcery spell, you may pay \{U\}\{R\}\. If you do, copy that spell\. You may choose new targets for the copy\.$/);
+            var creature = b.rule(/^Whenever another nontoken creature you control enters, you may pay \{G\}\{U\}\. If you do, create a token that's a copy of that creature\.$/);
+            var historic = b.rule(/^Whenever another historic permanent you control with mana value 3 or greater enters, draw a card\.(?: \(.*\))?$/);
+            var attack = b.rule(/^(?:Battlefront . )?Whenever you attack, exile the top X cards of your library, where X is the number of opponents you attacked this turn\. Until the end of your next turn, you may play those cards\.$/);
+            var warrior = b.rule(/^Whenever another Klingon or Warrior you control enters, this creature deals 1 damage to each opponent\.$/);
+            var lifelink = b.rule(/^Whenever this creature or another Klingon or Warrior you control enters, creatures you control gain lifelink until end of turn\.$/);
+            var damage = b.rule(/^Whenever a creature you control enters, this enchantment deals 1 damage to each opponent\.$/);
+            var tap = b.rule(/^\{T\}: Add \{[WUBRGC]\}\.$/);
+            var cast = b.rule(/^Whenever you cast a creature spell, (?:you may pay \{G\}\. If you do, )?draw a card\.$/);
+            if (f.turnAttack && f.turnDraw) {
+              var attackers = rows.filter(function (x) { return x !== b && x.creature && x.flip; });
+              var tapRule = b.rule(/^\{T\}: Turn target face-down/);
+              rows.forEach(function (a) {
+                var body = attackers.find(function (x) { return x !== a; });
+                if (body && b.creature && a.f.haste && a.f.hit) link(a,b,"setup",a.f.text,f.text,
+                  "Haste lets " + b.card.name + " tap the turn it enters.",
+                  "Attack face down with a card such as " + body.card.name + ". If it hits a player face down, " + a.card.name + " can draw. Turn it up before damage for " + b.card.name + " instead. A single hit cannot satisfy both.");
+                if (body && a.f.small) link(a,b,"setup",a.rule(/^Creatures your opponents control without flying or reach/),f.text,
+                  "A face-down 2/2 can slip past blockers without flying or reach.",
+                  "Attack face down with another card such as " + body.card.name + ". Power must be 2 or less as blockers are declared. Then tap " + b.card.name + " to turn it up before damage. Draw only if it hits a player in combat.");
+                if (body && a.f.facePump) link(b,a,"payoff",tapRule,a.rule(/^Whenever a permanent you control is turned face up, if it's a creature, it gets/),
+                  "Turn an attacker face up before damage to give it +2/+2 this turn.",
+                  "Attack face down with another card such as " + body.card.name + ". You need the payoff in play and " + b.card.name + " able to tap. The attacker must turn up as a creature and survive until the bonus resolves.");
+                if (a.f.burn && a.flip && a.creature) link(b,a,"damage",tapRule,a.rule(/^Whenever this creature or another creature you control is turned face up/),
+                  "Turning up an attacking creature can deal its power to each opponent.",
+                  "Tap " + b.card.name + " to turn this attacker face up, or have it face up as another attacker turns up as a creature. Its damage is separate from combat and cannot earn the combat draw.");
+                var grave = a.rule(/^Whenever a permanent you control is turned face up, you may return this card from your graveyard to the battlefield face up or face down\.$/);
+                if (body && grave) link(b,a,"payoff",tapRule,grave,
+                  "Turning another attacker face up can bring this card back from your graveyard.",
+                  "Have this card already in your graveyard. Tap " + b.card.name + " to turn up another face-down attacker such as " + body.card.name + ". No combat damage is required.");
+              });
+              rows.forEach(function (a) {
+                if (a.creature && a.flip) link(a,b,"setup",a.flip,f.text,
+                  "Cast this as a face-down 2/2, normally for 3 mana. Turn the attacker up without paying its printed turn-up cost.",
+                  "Tap " + b.card.name + " while the face-down creature attacks, even after blockers. Draw only if the turned-up creature deals combat damage to a player this turn." +
+                  (/^Megamorph /.test(a.flip) ? " You did not pay megamorph, so it gets no +1/+1 counter from megamorph." : ""));
+              });
+            }
+            if (historic) rows.forEach(function (a) {
+              if (a === b) return;
+              var second = a.rule(/^(?:Seek out . )?Whenever you draw your second card each turn, (?:you gain \d+ life|discover \d+|create two tapped Treasure tokens|create a 1\/1 red Officer creature token|creatures you control gain flying, double strike, vigilance, and haste until end of turn)\.(?: \(.*\))?$/);
+              if (second) link(b,a,"payoff",historic,second,
+                "Drawing from a historic entry can set off this second-draw ability.",
+                "With both in play, another historic permanent of mana value 3 or more must enter under your control. The draw must be exactly your second that turn.");
+            });
+            if (f.large) rows.forEach(function (a) {
+              if (a.creature && a.enters && a.fixedCost && Number.isFinite(a.card.power) && a.card.power >= 4)
+                link(a,b,"engine",a.type,b.rule(/^Whenever a creature you control with power 4 or greater enters, draw a card\.$/),
+                  "Printed power " + a.card.power + " can meet the draw requirement.",
+                  "Have the draw ability in play first. Actual power must be at least 4 on entry under your control. Turning face up is not an entry.");
+            });
+            if (f.combatDraw) rows.forEach(function (a) {
+              if (a.f.small) link(a,b,"setup",a.rule(/^Creatures your opponents control without flying or reach/),b.rule(/^Whenever a creature you control deals combat damage to a player, draw a card\.$/),
+                "Small attackers can get past blockers without flying or reach to earn draws.",
+                "Power must be at most 2 as blockers are declared. Draw only for creatures you control that deal combat damage to a player.");
+            });
+            if (!(instant || creature || historic || attack || warrior || lifelink || damage || tap || cast)) return;
+            rows.forEach(function (a) {
+              var type = a.card.frontType;
+              if (instant && /\b(?:Instant|Sorcery)\b/.test(type)) link(a,b,"engine",a.type,instant,
+                "When you cast this spell you may pay blue plus red to copy it. You can choose new targets.",
+                "Have the copy ability in play before casting. Keep the spell on the stack until the trigger resolves. The copy is not cast.");
+              if (creature && a.creature && a.enters) link(a,b,"engine",a.type,creature,
+                "When this nontoken creature enters under your control, you may pay green plus blue to make a token copy.",
+                "Have the copy ability in play first. The token is not cast and cannot repeat this trigger." +
+                  (/\bLegendary\b/.test(type) ? " The legend rule normally lets you keep only one of the two." : ""));
+              if (historic && a.fixedCost && !/(?:don't|do not) cause abilities to trigger/i.test(a.f.text) && /\b(?:Legendary|Artifact|Saga)\b/.test(type) && /\b(?:Artifact|Creature|Enchantment|Planeswalker|Land|Battle)\b/.test(type) && a.card.cmc >= 3)
+                link(a,b,"engine",a.type,historic,
+                  "This historic permanent can draw you a card when it enters.",
+                  "Have the draw ability in play first. It must enter under your control as a historic permanent with mana value at least 3.");
+              if (cast && (a.creature || a.flip)) link(a,b,"engine",a.creature ? a.type : a.flip,cast,
+                cast.includes("may pay") ? "When you cast a creature spell, you can pay green as this trigger resolves to draw." : "Casting a creature spell draws a card, even if the spell is countered.",
+                "Have the draw ability in play first. " + (!a.creature ? "Only casting this as a face-down 2/2 counts here. Playing it face up or turning it up does not." :
+                  a.flip ? "Casting it face down as a creature counts. Turning it face up does not." : "Putting it straight onto the battlefield is not casting it."));
+              if (attack && a.combat) link(a,b,"setup",a.combat,attack,
+                "An extra combat lets you trigger this attack ability again.",
+                "Meet the extra combat requirements and declare an attacker again. Count distinct opponents attacked this turn, not the number of combats.");
+              if (a.token && (warrior || damage || lifelink)) link(a,b,lifelink ? "payoff" : "damage",a.token,warrior || damage || lifelink,
+                lifelink ? "The Warrior token entering grants your creatures lifelink for the turn." :
+                  "The token entering triggers 1 damage to each opponent.",
+                "Have the payoff in play before the token enters under your control. A token with both creature types still enters just once.");
+              if (tap && b.creature) {
+                var untap = a.rule(/^(?:Untap target creature\.|Put a \+1\/\+1 counter, a reach counter, and a deathtouch counter on target creature\. Untap it\.)$/);
+                if (untap) link(a,b,"setup",untap,tap,
+                  "Untap the mana creature so it can tap for mana again.",
+                  "It must be a legal target and able to tap. Untapping alone does not remove summoning sickness.");
+              }
+            });
+          });
+          var main = leader && CS.nameKey(leader.name);
+          function priority(e) {
+            if (!main || (CS.nameKey(e.from.name) !== main && CS.nameKey(e.to.name) !== main)) return 2;
+            return abilityFacts(e.from).small && abilityFacts(e.to).turnAttack ? 0 : 1;
+          }
+          return edges.sort(function (a,b) { return priority(a) - priority(b); });
         }
 
         function playerCardText(card) {
@@ -15264,10 +15532,199 @@
           }
         }
 
+        // Ephemeral view of current, resolved cards. No lookups, inferred combo
+        // sequences, storage or score inputs. Only build the index on request.
+        var mapState = null;
+        var mapKinds = { setup: "Setup", engine: "Engine", payoff: "Payoff", damage: "Damage" };
+        function mapSignature(cards) {
+          return JSON.stringify([S.deckId, S.commander && S.commander.id, cards.map(function (s) {
+            return [s.id, s.name, s.copies, s.oracle];
+          })]);
+        }
+        function openMap() {
+          var cards = slimsNow().filter(Boolean);
+          var leader = S.commander && (S.commander.base || S.commander);
+          var edges = verifiedLinks(cards, leader);
+          var index = new Map(), connected = new Map();
+          function include(card, edge) {
+            if (!index.has(card.id)) index.set(card.id, []);
+            index.get(card.id).push(edge);
+            connected.set(card.id, card);
+          }
+          edges.forEach(function (e) { include(e.from, e); include(e.to, e); });
+          var main = leader && CS.nameKey(leader.name);
+          var home = Array.from(connected.values()).find(function (c) { return CS.nameKey(c.name) === main; });
+          var total = new Set(cards.map(function (c) { return CS.nameKey(c.name); })).size;
+          var count = connected.size + " of " + total + " distinct cards linked.";
+          $("mapCoverage").textContent = !edges.length ? "No supported connections among " + total + " distinct resolved cards yet." :
+            count + (home ? " Select a card or line to see why." : " No direct commander link yet.");
+          $("mapBrowser").hidden = !edges.length;
+          if (edges.length) {
+            home = home || edges[0].from;
+            mapState = { index: index, cards: connected, home: home.id, past: [], list: false,
+              view: { id: home.id, kind: "", offset: 0, selected: 0 }, sig: mapSignature(cards) };
+            var sorted = Array.from(connected.values()).sort(function (a,b) {
+              return a.name.localeCompare(b.name);
+            });
+            $("mapFocus").replaceChildren.apply($("mapFocus"), sorted.map(function (card) {
+              return el("option", { value: card.id, text: card.name });
+            }));
+            renderMap();
+          }
+          openDialog($("synergyMap"));
+        }
+        function closeMap() {
+          $("synergyMap").scrollTop = 0;
+          closeDialog($("synergyMap"));
+          mapState = null;
+          ["mapFocus", "mapGroup", "mapLinks", "mapEvidence"].forEach(function (id) { $(id).replaceChildren(); });
+          $("mapBrowser").hidden = true;
+          $("mapCoverage").textContent = "";
+          $("openMap").focus({ preventScroll: true });
+        }
+        function changeMapFocus(id) {
+          if (id !== mapState.view.id) {
+            mapState.past.push(mapState.view);
+            if (mapState.past.length > 40) mapState.past.shift();
+          }
+          mapState.view = { id: id, kind: "", offset: 0, selected: 0 };
+          renderMap();
+          $("synergyMap").scrollTop = 0;
+          $("mapFocus").focus({ preventScroll: true });
+        }
+        function mapProof(edge, other) {
+          function rule(card, line) {
+            if (line === "Type: " + card.frontType) {
+              if (Number.isFinite(card.cmc)) line += CS.DOT + "Mana value " + card.cmc;
+              if (Number.isFinite(card.power)) line += CS.DOT + "Power " + card.power;
+            }
+            return el("blockquote", null, [el("strong", { text: card.name }), "\n" + readableRules(line)]);
+          }
+          var title = edge.from.name + " + " + edge.to.name;
+          $("mapEvidence").replaceChildren(
+            el("h3", { text: title }),
+            el("p", { text: edge.reason }),
+            el("p", { text: edge.condition }),
+            el("details", null, [el("summary", { text: "Card rules" }), rule(edge.from, edge.source), rule(edge.to, edge.target)]),
+            el("button", { id: "mapRefocus", type: "button", text: "Focus on " + other.name,
+              onclick: function () { changeMapFocus(other.id); } })
+          );
+        }
+        function renderMap() {
+          var m = mapState, view = m.view, center = m.cards.get(view.id), all = m.index.get(view.id);
+          var groups = Object.keys(mapKinds).filter(function (k) { return all.some(function (e) { return e.kind === k; }); });
+          var group = $("mapGroup"), list = $("mapLinks");
+          $("mapFocus").value = center.id;
+          group.replaceChildren(el("option", { value: "", text: "All links" }));
+          groups.forEach(function (k) { group.appendChild(el("option", { value: k, text: mapKinds[k] })); });
+          group.value = view.kind;
+          $("mapList").setAttribute("aria-pressed", String(m.list));
+          $("mapBack").disabled = !m.past.length;
+          list.classList.toggle("as-list", m.list);
+          var visible = all.filter(function (e) { return !view.kind || e.kind === view.kind; });
+          var page = visible.slice(view.offset, view.offset + 4);
+          var end = view.offset + page.length;
+          $("mapPages").hidden = visible.length <= 4;
+          $("mapCount").textContent = (view.offset + 1) + "-" + end + " of " + visible.length;
+          $("mapPrev").disabled = view.offset === 0;
+          $("mapNext").disabled = end === visible.length;
+          var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("aria-hidden", "true");
+          if (m.list) list.replaceChildren(); else list.replaceChildren(svg);
+          list.appendChild(el("div", { id: "mapCenter", title: center.name }, [el("div", { class: "map-name", text: center.name })]));
+          var buttons = [], lines = [];
+          function choose(i, tapped) {
+            view.selected = i;
+            buttons.forEach(function (b, j) {
+              b.setAttribute("aria-pressed", String(i === j));
+              lines[j].classList.toggle("chosen", j === i);
+            });
+            var edge = page[i];
+            mapProof(edge, edge.from.id === center.id ? edge.to : edge.from);
+            if (tapped) {
+              var d = $("synergyMap"), proof = $("mapEvidence");
+              var bottom = d.getBoundingClientRect().bottom;
+              var last = proof.querySelector("summary").getBoundingClientRect();
+              var top = proof.getBoundingClientRect().top - $("mapClose").getBoundingClientRect().bottom;
+              if (last.bottom > bottom - 8 && top > 12) d.scrollTop += Math.min(top - 12, last.bottom - bottom + 14);
+            }
+          }
+          page.forEach(function (edge, i) {
+            var other = edge.from.id === center.id ? edge.to : edge.from;
+            function select(event) { choose(i, event.detail > 0); }
+            // Every line and its button open the identical evidence. Keyboard and
+            // list users have the same controls without relying on SVG geometry.
+            var line = document.createElementNS(svg.namespaceURI, "line");
+            line.setAttribute("x1", "50%");
+            line.setAttribute("y1", "50%");
+            line.setAttribute("x2", i % 2 ? "75%" : "25%");
+            line.setAttribute("y2", i < 2 ? "15%" : "85%");
+            var hit = line.cloneNode();
+            line.setAttribute("class", "map-wire");
+            hit.setAttribute("class", "map-hit");
+            hit.addEventListener("click", select);
+            var point = document.createElementNS(svg.namespaceURI, "circle");
+            point.setAttribute("cx", i % 2 ? "62.5%" : "37.5%");
+            point.setAttribute("cy", i < 2 ? "32.5%" : "67.5%");
+            point.setAttribute("r", "4");
+            svg.append(line, point, hit);
+            lines.push(line);
+            // Describe the direction relative to the focus. An input to a draw
+            // engine need not itself be a draw engine.
+            var supports = edge.from.id === other.id;
+            var label = edge.kind === "engine" ? (supports ? "Triggered by" : "Triggers") :
+              edge.kind === "setup" ? (supports ? "Setup from" : "Sets up") :
+              edge.kind === "payoff" ? (supports ? "Enabled by" : "Payoff") : "Damage link";
+            var button = el("button", { type: "button", "data-kind": edge.kind, "data-slot": i,
+              title: other.name, "aria-controls": "mapEvidence", onclick: select }, [
+              el("small", { text: label }), el("span", { class: "map-name", text: other.name })
+            ]);
+            buttons.push(button);
+            list.appendChild(button);
+          });
+          choose(view.selected, false);
+        }
+        $("mapFocus").onchange = function () { changeMapFocus(this.value); };
+        $("mapGroup").onchange = function () {
+          mapState.view.kind = this.value;
+          mapState.view.selected = mapState.view.offset = 0;
+          renderMap();
+        };
+        $("mapList").onclick = function () { mapState.list = !mapState.list; renderMap(); };
+        $("mapReset").onclick = function () {
+          mapState.list = false;
+          changeMapFocus(mapState.home);
+          mapState.past = [];
+          $("mapBack").disabled = true;
+        };
+        $("mapBack").onclick = function () {
+          if (!mapState.past.length) return;
+          mapState.view = mapState.past.pop();
+          renderMap();
+          $("mapFocus").focus();
+        };
+        ["mapPrev", "mapNext"].forEach(function (id, i) {
+          $(id).onclick = function () {
+            mapState.view.offset += i ? 4 : -4;
+            mapState.view.selected = 0;
+            renderMap();
+            $("mapLinks").querySelector("button").focus();
+          };
+        });
+        $("openMap").onclick = openMap;
+        $("mapClose").onclick = closeMap;
+        $("synergyMap").addEventListener("cancel", function (ev) { ev.preventDefault(); closeMap(); });
+        $("synergyMap").addEventListener("click", function (ev) {
+          if (ev.target !== this) return;
+          var r = this.getBoundingClientRect();
+          if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeMap();
+        });
+
         function glowDeckRoles() {
           if (!S.profile || !S.state) return;
           var box = $("deckRoles");
           var cards = slimsNow();
+          if (mapState && mapState.sig !== mapSignature(cards)) closeMap();
           var now = deckNow();
           var rows = STRIP_ROLES.map(function (r) {
             return { role: r, have: now.roles[r.key], want: CS.roleTarget(S.profile, r.key),

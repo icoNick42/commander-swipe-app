@@ -10,6 +10,10 @@
 
 **Set a budget** for the incoming cards in that round, including a sample precon makeover. Estimates use the shown printing's nonfoil USD price from Scryfall. Unpriced cards are excluded under a cap. Prices can change, and shipping, taxes, trade-ins and shopping are outside this estimate. A new round starts a new budget.
 
+**Your Deck > Cards > Synergy Map** highlights interactions among the cards currently in your list. Select a card or a line to see what has to happen, then open **Card rules** for the supporting text. Use **Focus on** to explore that card's other connections. **List view** has the same choices. **Back** restores the previous focus and filter. The map uses already loaded card data, makes no additional requests and changes neither your deck nor its recommendations.
+
+The map covers a limited set of interactions on single-face cards. Examples include creature spells and cast triggers, face-down attacks, second draws, extra combats and Warrior tokens. It shows one interaction per pair. The count uses distinct resolved cards, including commanders. A low count can reflect limited rules coverage. Damage effects are conditional and do not establish a winning sequence.
+
 ## Bring your own deck
 
 1. **Paste your deck.** In Moxfield, open your deck, then More > Export > Copy for Moxfield. Back on this page, paste it into the box (a whole deck replaces whatever is there) or press **Paste from clipboard**, then press **Open Deck**. **Clear** empties the box.
