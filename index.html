@@ -1910,6 +1910,47 @@
         padding-top: 16px;
         border-top: 1px solid var(--line-soft);
       }
+      .discover-buttons, #discoverSheet nav, #discoverActions, #discoverList li {
+        display: flex; gap: 6px; align-items: center;
+      }
+      .discover-buttons { max-width: 440px; }
+      .discover-buttons button, #discoverSheet button {
+        min-height: 44px; padding: 6px 9px; font-weight: 600; font-size: .88rem;
+      }
+      #discoverOpen, #discoverSave, #discoverSheet button[aria-pressed="true"] {
+        color: var(--gold); background: #453720; border: 1px solid #997741;
+      }
+      #discoverSheet {
+        inset: 0; margin: auto; max-width: 436px; max-height: 98vh; max-height: 98dvh;
+        border-radius: 18px; padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px));
+        background: var(--panel); text-align: center; overscroll-behavior: contain;
+      }
+      #discoverSheet::before { display: none; }
+      #discoverSheet nav { position: sticky; top: 0; z-index: 1; background: var(--panel); padding: 8px 0; }
+      #discoverClose { margin-left: auto; }
+      #discoverSheet #discoverChoose { color: #221807; background: #f1ce84; }
+      #discoverSheet p { margin: 6px 0; font-size: .86rem; }
+      #discoverSheet #discoverName { font-size: 1rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+      #discoverFace {
+        width: min(100%, 346px, max(135px, (100vh - 289px) * .7176));
+        width: min(100%, 346px, max(135px, (100dvh - 289px) * .7176));
+        aspect-ratio: 488/680; margin: 4px auto 8px; border-radius: 4.75% / 3.4%;
+        background: var(--panel-2); box-shadow: 0 5px 20px #090814;
+        touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+      }
+      #discoverFace:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      #discoverFace img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: inherit; }
+      #discoverFace .discover-text {
+        height: 100%; overflow: auto; text-align: left; font-size: .9rem; padding: 12px; white-space: pre-line;
+      }
+      #discoverActions button, #discoverList .discover-view { flex: 1; }
+      #discoverActions #discoverSave { flex: 1.5; white-space: nowrap; }
+      #discoverActions #discoverSave[aria-pressed="true"] { background: #234432; border-color: #5cb78b; color: #bcf7d6; }
+      #discoverChoose { width: 100%; margin-top: 6px; font-size: 1rem; }
+      #discoverList { list-style: none; margin: 0; padding: 0; }
+      #discoverList li { margin: 6px 0; }
+      #discoverList .discover-view { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+      #discoverList .discover-remove { color: #ffbdbd; }
       .buildstart input[type="search"] {
         width: min(100%, 440px);
       }
@@ -4470,6 +4511,10 @@
             placeholder="Commander name"
           />
           <ul class="cmdresults" id="cmdResults"></ul>
+          <div class="discover-buttons">
+            <button id="discoverOpen" type="button" aria-haspopup="dialog">Browse commanders</button>
+            <button id="discoverSaved" type="button" aria-haspopup="dialog">Favorites</button>
+          </div>
           <div id="pairBox" hidden>
             <label for="pairSearch" class="muted small" id="pairLabel"
               >Second Commander (optional)</label
@@ -4514,6 +4559,28 @@
           </div>
         </details>
       </section>
+
+      <dialog id="discoverSheet" class="sheet" aria-label="Discover commanders">
+        <nav aria-label="Commander options">
+          <button type="button" id="discoverBrowse">Browse</button>
+          <button type="button" id="discoverFavorites">Favorites</button>
+          <button type="button" id="discoverClose">Close</button>
+        </nav>
+        <div id="discoverCard" hidden>
+          <div id="discoverFace" tabindex="0" role="group" aria-label="Commander card" aria-describedby="discoverHint"></div>
+          <p id="discoverName" role="status"></p>
+          <p id="discoverHint" class="muted">Swipe left to pass, right to favorite.</p>
+          <div id="discoverActions">
+            <button id="discoverBack" type="button">Back</button>
+            <button id="discoverPass" type="button">Pass</button>
+            <button id="discoverSave" type="button">Favorite</button>
+          </div>
+          <button id="discoverChoose" type="button" class="primary">Choose commander</button>
+        </div>
+        <p id="discoverMsg" class="muted" role="status"></p>
+        <button id="discoverRetry" type="button" hidden>Try again</button>
+        <ul id="discoverList" aria-label="Saved commanders"></ul>
+      </dialog>
 
       <!-- Step 2: swipe -->
       <section id="app" hidden>
@@ -7724,6 +7791,244 @@
           timer: null,
           ptimer: null,
         };
+
+        // Browse only on request. A favorite stores a name, never a URL or a deck.
+        (function () {
+          var key = "commanderFavorites", limit = 50, names = [], temporary = false;
+          var sheet = $("discoverSheet"), face = $("discoverFace"), msg = $("discoverMsg");
+          var list = $("discoverList"), save = $("discoverSave"), retry = $("discoverRetry");
+          var page = [], at = 0, current, fromList, gesture, deal, seq = 0;
+          var next = CS.searchUrl("is:commander legal:commander game:paper -t:background") + "&order=edhrec";
+
+          function validName(n) {
+            return typeof n === "string" && n.length <= 180 && n === n.trim() &&
+              !/[\x00-\x1f\x7f]/.test(n) && CS.nameKey(n);
+          }
+
+          function readFavorites(writing) {
+            if (temporary) return;
+            var rec = store.get(key, null);
+            if (rec === null && (!writing || store.keys().indexOf(key) === -1)) {
+              names = [];
+              if (!store.ok) temporary = true;
+            }
+            else if (rec && rec.v === 1 && Array.isArray(rec.names) && rec.names.length <= limit &&
+              rec.names.every(validName) && new Set(rec.names.map(CS.nameKey)).size === rec.names.length)
+              names = rec.names;
+            else temporary = true; // never replace a newer or unreadable record
+          }
+
+          function has(name) {
+            return names.some(function (n) { return CS.nameKey(n) === CS.nameKey(name); });
+          }
+
+          function refresh() {
+            $("discoverSaved").textContent = $("discoverFavorites").textContent = "Favorites (" + names.length + ")";
+            var on = current && has(current.name);
+            save.setAttribute("aria-pressed", String(!!on));
+            save.textContent = on ? "Remove star" : "Favorite";
+            if (!on) save.prepend("\u2606 ");
+          }
+
+          function change(name, add) {
+            readFavorites(true);
+            if (has(name) === add) return true;
+            if (add && names.length >= limit) {
+              refresh();
+              msg.textContent = "All 50 spots are full. Remove a favorite first.";
+              return false;
+            }
+            names = add ? [name].concat(names) : names.filter(function (n) { return CS.nameKey(n) !== CS.nameKey(name); });
+            if (!temporary && !store.set(key, { v: 1, names: names })) temporary = true;
+            refresh();
+            return true;
+          }
+
+          function reset(saved) {
+            seq++;
+            current = gesture = null;
+            fromList = saved;
+            $("discoverBrowse").setAttribute("aria-pressed", String(!saved));
+            $("discoverFavorites").setAttribute("aria-pressed", String(saved));
+            $("discoverCard").hidden = retry.hidden = true;
+            msg.textContent = "";
+            list.textContent = "";
+            sheet.scrollTop = 0;
+            refresh();
+          }
+
+          function present(c) {
+            current = c;
+            gesture = null;
+            msg.textContent = temporary ? "Favorites last only in this tab. Saving is unavailable." : "";
+            retry.hidden = true;
+            $("discoverCard").hidden = false;
+            $("discoverName").textContent = c.front;
+            $("discoverHint").textContent = fromList ? "From your favorites" : "Swipe left to pass, right to favorite.";
+            $("discoverPass").hidden = fromList;
+            $("discoverBack").disabled = !fromList && !at;
+            face.replaceChildren();
+            var fallback = function () {
+              if (current === c) face.replaceChildren(el("div", { class: "discover-text", text: cardAlt(c) }));
+            };
+            if (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image))
+              face.appendChild(el("img", { src: c.image, alt: cardAlt(c), draggable: "false", onerror: fallback }));
+            else fallback();
+            refresh();
+          }
+
+          function failed(again) {
+            msg.textContent = "Could not load this commander from Scryfall. Check your connection or try again.";
+            retry.hidden = false;
+            retry.textContent = "Try again";
+            retry.onclick = again;
+          }
+
+          function candidates(rows) {
+            return CS.commanderCandidates(rows.filter(function (c) {
+              return c && c.id && validName(c.name) && c.legalities && c.legalities.commander === "legal";
+            }).map(function (c) { return { card: c }; }));
+          }
+
+          function browse() {
+            reset(false);
+            if (page[at]) return present(page[at]);
+            if (!next) {
+              msg.textContent = "You have seen these commanders.";
+              retry.hidden = false;
+              retry.textContent = "Browse again";
+              retry.onclick = function () { at = 0; browse(); };
+              return;
+            }
+            var ticket = seq;
+            msg.textContent = "Finding commanders on Scryfall...";
+            if (!deal) deal = scryfall(next).finally(function () { deal = null; });
+            deal.then(function (res) {
+              if (!sheet.open || seq !== ticket) return;
+              var batch = candidates(res.data);
+              if (!batch.length) throw new Error();
+              // Randomize one Scryfall page at a time. No deck scores or saved cards change.
+              for (var i = batch.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var t = batch[j]; batch[j] = batch[i]; batch[i] = t;
+              }
+              next = CS.safeNextPage(res);
+              at = page.length ? 1 : 0;
+              page = page.slice(-1).concat(batch);
+              present(page[at]);
+            }).catch(function () { if (sheet.open && seq === ticket) failed(browse); });
+          }
+
+          function preview(name) {
+            reset(true);
+            var known = page.find(function (c) { return c.name === name; });
+            if (known) return present(known);
+            var ticket = seq;
+            msg.textContent = "Looking up " + name + "...";
+            scryfall("/cards/named?exact=" + encodeURIComponent(name)).then(function (row) {
+              if (!sheet.open || seq !== ticket) return;
+              var c = candidates([row])[0];
+              if (!c || CS.nameKey(c.name) !== CS.nameKey(name)) throw new Error();
+              present(c);
+            }).catch(function () { if (sheet.open && seq === ticket) failed(function () { preview(name); }); });
+          }
+
+          function favorites() {
+            readFavorites();
+            reset(true);
+            msg.textContent = (names.length ? "Choose a name to see the card." : "Swipe right in Browse to save a favorite.") +
+              (temporary ? " Favorites last only in this tab." : " Saved on this device.");
+            names.forEach(function (n, i) {
+              var remove = glowButton("Remove", function () {
+                change(n, false);
+                favorites();
+                (list.querySelectorAll(".discover-view")[Math.min(i, names.length - 1)] || $("discoverBrowse")).focus();
+              }, "discover-remove");
+              remove.setAttribute("aria-label", "Remove " + n + " from favorites");
+              list.appendChild(el("li", null, [glowButton(n, function () {
+                preview(n);
+                $("discoverFavorites").focus();
+              }, "discover-view"), remove]));
+            });
+          }
+
+          function open(saved) {
+            if ($("loadBtn").disabled) return;
+            readFavorites();
+            openDialog(sheet);
+            if (saved) favorites();
+            else browse();
+            $(saved ? "discoverFavorites" : "discoverBrowse").focus();
+          }
+
+          function swipe(right) {
+            if (fromList || !current || (right && !change(current.name, true))) return;
+            at++;
+            if (page[at]) present(page[at]);
+            else browse();
+          }
+
+          $("discoverOpen").onclick = function () { open(false); };
+          $("discoverSaved").onclick = function () { open(true); };
+          $("discoverClose").onclick = function () { closeDialog(sheet); };
+          $("discoverBrowse").onclick = browse;
+          $("discoverFavorites").onclick = favorites;
+          $("discoverPass").onclick = function () { swipe(false); };
+          $("discoverBack").onclick = function () {
+            if (fromList) { favorites(); $("discoverFavorites").focus(); }
+            else if (at > 0) present(page[--at]);
+          };
+          save.onclick = function () {
+            if (!current) return;
+            if (!has(current.name) && !fromList) return swipe(true);
+            if (change(current.name, !has(current.name))) present(current);
+          };
+          face.onpointerdown = function (e) {
+            if (fromList || !e.isPrimary || e.button !== 0) return;
+            gesture = [e.pointerId, e.clientX, e.clientY, $("discoverHint").textContent];
+            face.setPointerCapture(e.pointerId);
+          };
+          face.onpointermove = function (e) {
+            if (!gesture || e.pointerId !== gesture[0]) return;
+            var dx = e.clientX - gesture[1];
+            var ready = Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(e.clientY - gesture[2]);
+            var tip = ready ? (dx > 0 ? "Release to favorite" : "Release to pass") : gesture[3];
+            if ($("discoverHint").textContent !== tip) $("discoverHint").textContent = tip;
+          };
+          face.onpointercancel = function () {
+            if (gesture) $("discoverHint").textContent = gesture[3];
+            gesture = null;
+          };
+          face.onpointerup = function (e) {
+            if (!gesture || gesture[0] !== e.pointerId) return;
+            var dx = e.clientX - gesture[1], dy = e.clientY - gesture[2];
+            face.onpointercancel();
+            if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) swipe(dx > 0);
+          };
+          face.onkeydown = function (e) {
+            if (fromList || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+                (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+            e.preventDefault();
+            swipe(e.key === "ArrowRight");
+          };
+
+          $("discoverChoose").onclick = function () {
+            if (!current) return;
+            // Keep any pending name or partner search from replacing the selection.
+            clearTimeout(cmdPick.timer); clearTimeout(cmdPick.ptimer);
+            cmdPick.seq++; cmdPick.pseq++;
+            var c = current;
+            $("cmdSearch").value = c.name;
+            $("cmdResults").replaceChildren(el("li", null, [glowButton(c.name, function () { pickCmd(c, false); })]));
+            $("buildMsg").textContent = "";
+            pickCmd(c, false);
+            closeDialog(sheet);
+            $("buildBtn").focus({ preventScroll: true });
+            $("buildStartHead").scrollIntoView({ block: "start" });
+          };
+          readFavorites();
+          refresh();
+        })();
 
         function cmdFirstName(name) {
           return CS.frontName(name).split(",")[0];
