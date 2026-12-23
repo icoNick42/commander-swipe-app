@@ -4325,6 +4325,53 @@
         body.tab-deck.inapp { scroll-padding-top: 84px; }
         #app .deckbar #pileTools:has(#clearTypes:not([hidden])) { flex-wrap: wrap; }
       }
+      /* A short round uses the regular Tune comparison. */
+      .round-bar, .round-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+      #app .round-bar h2 { margin: 0; }
+      .round-bar { margin-bottom: 6px; }
+      #tuneView .round-bar button { min-height: 38px; padding: 5px 10px; font-size: .86rem; }
+      .round-panel {
+        max-width: 480px; margin: 14px auto; border-radius: var(--r-md); padding: clamp(12px, 3vw, 24px);
+        text-align: left; background: var(--glass); border: 1px solid #48405c;
+      }
+      .round-panel h2 { color: var(--gold); font-size: 1.3rem; }
+      .round-panel p { line-height: 1.45; margin: 8px 0; }
+      .round-panel button, .round-panel select, .round-panel input { min-height: 44px; }
+      .round-panel select, .round-panel input { width: 100%; min-width: 0; padding: 8px; font-size: 1rem; }
+      .round-panel input { appearance: none; background: var(--panel); color: var(--text); border: 1px solid #706881; border-radius: var(--r-sm); }
+      .round-panel label { display: block; font-size: .9rem; margin: 10px 0 4px; font-weight: 600; }
+      .round-panel .round-controls { justify-content: flex-start; margin-top: 12px; }
+      .round-results { padding: 0; list-style: none; margin: 10px 0; }
+      .round-results li { border-top: 1px solid #464158; padding: 8px 0; overflow-wrap: anywhere; }
+      .round-results span { display: block; color: #ffbcb7; }
+      .round-results b { display: block; color: #9be3b4; }
+      .round-share { margin-block: 12px; }
+      .round-share summary { cursor: pointer; color: var(--gold); padding: 10px 0; font-weight: 700; }
+      .round-share textarea { min-height: 124px; overflow-wrap: anywhere; }
+      .round-share button { padding-inline: 10px; }
+      .round-info { color: var(--gold); font-size: .9rem; }
+      .round-track { display: flex; gap: 5px; max-width: 220px; margin: 6px auto; }
+      .round-track i { background: #585269; height: 4px; flex: 1; border-radius: 4px; }
+      .round-track i.done { background: var(--accent); }
+      #tuneView .round-head { margin-bottom: 3px; }
+      @media (max-width: 359px) {
+        #app .round-bar h2 { font-size: .96rem; }
+        #app #tuneView .round-bar button { font-size: .8rem; }
+      }
+      .sample-offer { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin: 18px 0; }
+      .sample-offer p { flex: 1 1 198px; line-height: 1.4; margin: 0; }
+      .sample-offer p a { color: var(--gold); text-underline-offset: 3px; }
+      #sampleBtn, #sampleExit {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+        padding: 6px 12px; color: var(--gold); background: #332c32; border: 1px solid #967744;
+        border-radius: 12px; font-weight: 700; text-decoration: none;
+      }
+      #sampleBtn:is(:hover,:focus-visible), #sampleExit:is(:hover,:focus-visible) { color: #231806; background: #f1ce84; }
+      #sampleBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+      #sampleLoading { max-width: 520px; margin: 24px auto; }
+      #sampleLoading .row { display: flex; gap: 8px; flex-wrap: wrap; }
+      #sampleExit { font-size: .9rem; white-space: nowrap; padding-inline: 10px; }
+      @media (max-width: 520px) { #sampleBtn { width: 100%; } }
     </style>
   </head>
   <body>
@@ -4336,6 +4383,14 @@
       <noscript><p class="msg error">This page needs JavaScript.</p></noscript>
 
       <!-- Step 1: paste the deck -->
+      <section id="sampleLoading" class="import-deck" aria-labelledby="sampleTitle" hidden>
+        <h2 id="sampleTitle">Deadly Disguise</h2>
+        <p class="muted" id="sampleMessage" role="status">Looking up the sample cards on Scryfall...</p>
+        <div class="row">
+          <button type="button" id="sampleRetry" class="primary" hidden>Try again</button>
+          <button type="button" id="sampleExit">Exit sample</button>
+        </div>
+      </section>
       <section id="setup">
         <div class="backbar" id="backBar" hidden>
           <button id="backBtn" type="button">&larr; Back to swiping</button>
@@ -4363,7 +4418,15 @@
         </section>
         <section class="import-deck" aria-labelledby="importHead">
           <h2 id="importHead"><label for="exportText">Bring a deck to the table.</label></h2>
-          <p id="importHint" class="muted">Paste a card list from Moxfield or any site that exports plain text.</p>
+          <div class="sample-offer">
+            <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="4" width="12" height="17" rx="2" /><path d="M6 5 2 7l4 13 2-1m7-11v9m-4-4.5h8" />
+              </svg>Try a sample deck
+            </a>
+            <p class="muted small">Tune <a href="https://magic.wizards.com/en/news/announcements/murders-at-karlov-manor-commander-decklists" target="_blank" rel="noopener noreferrer">Deadly Disguise</a>. Changes last until you exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
+          </div>
+          <p id="importHint" class="muted">Paste a plain-text export, one card per line. In Moxfield, choose More &rarr; Export &rarr; Copy for Moxfield.</p>
         <textarea
           id="exportText"
           spellcheck="false"
@@ -4756,8 +4819,7 @@
         Recommendations from
         <a href="https://edhrec.com/" rel="noopener">EDHREC</a>; card data
         and images from
-        <a href="https://scryfall.com/" rel="noopener">Scryfall</a>. Your
-        picks are saved only in this browser.
+        <a href="https://scryfall.com/" rel="noopener">Scryfall</a>. <span id="saveNotice">Your picks are saved only in this browser.</span>
       </p>
       <p>
         Commander Swipe is unofficial Fan Content permitted under the
@@ -4785,12 +4847,26 @@
         var GAP_MS = 100; // Scryfall asks for 50-100 ms between requests
         var LAST_MAX = 200000; // don't save a pasted export bigger than this
 
-        var store = CS.makeStore();
+        // The exact fragment selects one fixed public deck. Never accept a deck from a URL.
+        var sampleMode = location.hash === "#sample";
+        var sampleText = "1 Kaust, Eyes of the Glade\n1 Duskana, the Rage Mother\n1 True Identity\n1 Unexplained Absence\n1 Veiled Ascension\n1 Boltbender\n1 Showstopping Surprise\n1 Tesak, Judith's Hellhound\n1 Experiment Twelve\n1 Printlifter Ooze\n1 Panoptic Projektor\n1 Ransom Note\n1 Ugin's Mastery\n1 Austere Command\n1 Dusk // Dawn\n1 Exalted Angel\n1 Fell the Mighty\n1 Hidden Dragonslayer\n1 Master of Pearls\n1 Mastery of the Unseen\n1 Mirror Entity\n1 Welcoming Vampire\n1 Akroma, Angel of Fury\n1 Ashcloud Phoenix\n1 Chaos Warp\n1 Imperial Hellkite\n1 Jeska's Will\n1 Neheb, the Eternal\n1 Scourge of the Throne\n1 Beast Whisperer\n1 Deathmist Raptor\n1 Den Protector\n1 Hooded Hydra\n1 Krosan Cloudscraper\n1 Krosan Colossus\n1 Obscuring Aether\n1 Ohran Frostfang\n1 Return of the Wildspeaker\n1 Root Elemental\n1 Saryth, the Viper's Fang\n1 Seedborn Muse\n1 Temur War Shaman\n1 Thelonite Hermit\n1 Toski, Bearer of Secrets\n1 Trail of Mystery\n1 Whisperwood Elemental\n1 Yedora, Grave Gardener\n1 Decimate\n1 Sidar Kondo of Jamuraa\n1 Lifecrafter's Bestiary\n1 Scroll of Fate\n1 Canopy Vista\n1 Cinder Glade\n1 Exotic Orchard\n1 Fortified Village\n1 Furycalm Snarl\n1 Game Trail\n1 Kessig Wolf Run\n1 Mossfire Valley\n1 Mosswort Bridge\n1 Scattered Groves\n1 Sheltered Thicket\n1 Shrine of the Forsaken Gods\n1 Sungrass Prairie\n1 Temple of Abandon\n1 Temple of Plenty\n1 Temple of Triumph\n1 Path to Exile\n1 Ainok Survivalist\n1 Broodhatch Nantuko\n1 Nervous Gardener\n1 Nantuko Vigilante\n1 Nature's Lore\n1 Sakura-Tribe Elder\n1 Salt Road Ambushers\n1 Three Visits\n1 Wild Growth\n1 Arcane Signet\n1 Sol Ring\n1 Boros Garrison\n1 Command Tower\n1 Branch of Vitu-Ghazi\n1 Gruul Turf\n1 Jungle Shrine\n1 Krosan Verge\n1 Sacred Peaks\n1 Selesnya Sanctuary\n1 Temple of the False God\n1 Zoetic Cavern\n4 Plains\n3 Mountain\n4 Forest";
+        // Both persistence paths are isolated before the first read, including commander-level settings.
+        function sampleStore() {
+          var data = new Map();
+          return CS.makeStore({
+            get length() { return data.size; },
+            key: function (i) { return Array.from(data.keys())[i]; },
+            getItem: function (key) { return data.get(key); },
+            setItem: function (key, value) { data.set(key, value); },
+            removeItem: function (key) { data.delete(key); }
+          });
+        }
+        var store = sampleMode ? sampleStore() : CS.makeStore();
         // The last loaded deck is kept only for this tab (sessionStorage), so a
         // reload keeps your place but closing the tab or browser forgets it.
         // Swipes per deck still live in localStorage and come back when the
         // same deck is pasted again.
-        var tabStore = CS.makeStore(
+        var tabStore = sampleMode ? sampleStore() : CS.makeStore(
           (function () {
             try {
               return window.sessionStorage;
@@ -5077,6 +5153,13 @@
                   err.status = res.status;
                   throw err;
                 }
+                // Scryfall prices are optional display constraints, kept out of scoring inputs.
+                if (Array.isArray(data.data)) data.data.forEach(function (card) {
+                  if (!card || !card.id || !card.prices) return;
+                  var price = cents(card.prices.usd);
+                  if (price != null) quotes.set(card.id, price);
+                  else quotes.delete(card.id);
+                });
                 return data;
               },
               function () {
@@ -5278,6 +5361,7 @@
 
         // Another tab changed this deck's swipes or the filters: pick up its version.
         window.addEventListener("storage", function (e) {
+          if (sampleMode) return;
           if (e.key === null) {
             // Storage was cleared (another tab or app on this address): save what's on screen again.
             persist();
@@ -5337,6 +5421,11 @@
         // ------------------------------------------------------------ loading a deck
 
         function setupError(msg) {
+          if (sampleMode && msg) {
+            $("sampleMessage").textContent = "The full sample deck could not load. Check your connection and try again.";
+            $("sampleRetry").hidden = false;
+            return;
+          }
           $("setupError").textContent = msg || "";
           if (!msg) return;
           S.lastPartner = null; // cycle 52 (review S1): a failed load's second commander isn't kept for the next one
@@ -5350,6 +5439,7 @@
           }
         }
         function setupMsg(msg) {
+          sampleNotice();
           $("setupMsg").textContent = msg || "";
         }
 
@@ -5370,8 +5460,8 @@
         }
 
         function loadDeck(preferCommander, buildId) {
-          askLasting(); // cycle 71
-          var text = $("exportText").value;
+          if (!sampleMode) askLasting(); // cycle 71
+          var text = sampleMode ? sampleText : $("exportText").value;
           setupError("");
           var parsed = CS.parseExport(text);
           if (!parsed.cards.length) {
@@ -5406,6 +5496,11 @@
               if (token !== loadSeq) return;
               var matched = CS.matchCollection(parsed.cards, r.data);
               var candidates = CS.commanderCandidates(matched);
+              if (sampleMode && (CS.importCounts(matched).resolved !== 100 ||
+                  !candidates.some(function (c) { return c.name === preferCommander; }))) {
+                setupError("Sample unavailable");
+                return;
+              }
               if (!candidates.length) {
                 setupError(
                   "No legendary creature found in this list, so there's no commander to pick. Is the commander in the export?",
@@ -5448,6 +5543,13 @@
               setupMsg("");
               S.loadBuildId = buildId || null; // cycle 47: a build from the commander search or the builds list opens its own save
               selectCommander(pick);
+              if (sampleMode) {
+                $("sampleLoading").hidden = true;
+                $("deckBtn").hidden = true;
+                $("deckBtn").before($("sampleExit"));
+                document.querySelector("#totalSec .copyhint").textContent = "Sample only. Copy before exiting or reloading.";
+                if (typeof openQuickTune === "function") openQuickTune();
+              }
             })
             .catch(function (err) {
               if (token !== loadSeq) return;
@@ -5935,6 +6037,8 @@
           var token = ++S.token;
           var base = cmd.base || cmd; // cycle 43: the main commander
           // review M1: changing only the second commander keeps this deck's state as it is on screen
+          quick = null;
+          tune = { id: "", role: "", seen: {}, pair: null };
           var wantId = buildIdFor(base); // cycle 47: a search build keeps its own id
           var keepDeck = !!(partnerOnly && S.state && S.commander && (S.commander.base || S.commander).id === base.id &&
             S.deckId === wantId);
@@ -5979,7 +6083,7 @@
           // review Should 3: a save from a newer version is never asked over or written over
           S.planLocked = !!(rawPlan && typeof rawPlan === "object" && typeof rawPlan.v === "number" && rawPlan.v > 1);
           S.planAnswer = S.planLocked ? null : CS.cleanPlanAnswer(rawPlan);
-          S.planAsk = !S.planAnswer && !S.planLocked;
+          S.planAsk = !sampleMode && !S.planAnswer && !S.planLocked;
           S.planFocused = false;
           S.planDraft = null;
           if (!keepDeck) {
@@ -8859,6 +8963,7 @@
             CS.uncutOne(next, p.out, Date.now());
           S.cutHist = S.cutHist.filter(function (h) { return h.pairId !== p.id; });
           if (tune.id === S.deckId) delete tune.seen[p.id];
+          if (quick) quick.items = quick.items.filter(function (item) { return item.id !== p.id; });
           persist();
           noteChange();
           if (S.build) {
@@ -10626,7 +10731,7 @@
 
         /** Back from the paste screen: focus goes to the deck button (cycle 82: Update list sits in Your decks). */
         function focusDeckBtn() {
-          $("deckBtn").focus();
+          $(sampleMode ? "sampleExit" : "deckBtn").focus();
         }
 
         /** Cycle 82: on wide screens the side column shows Picks or Your deck (phones have the tab bar). Not saved. */
@@ -12576,6 +12681,8 @@
           if (item.restore) addAction("Put Back", item.restore, "restore");
           if (item.remove && !incompleteImport() && deckTotals().total === 100 && cutEntry(name)) {
             addAction("Compare", function () {
+              quick = null;
+              tune.role = "";
               compareName = name;
               goHome("tune");
             });
@@ -12985,7 +13092,8 @@
           var lines = picks ? CS.copyOutText(t.pending.map(function (id) { return S.cardInfo[id].name; })) : text;
           var count = t.pending.length;
           var done = picks ? "Copied " + count + (count === 1 ? " new card" : " new cards") +
-            ". Append these lines in Bulk Edit. Use Copy Whole Deck to include cuts." :
+            (sampleMode ? " from the sample." : ". Append these lines in Bulk Edit. Use Copy Whole Deck to include cuts.") :
+            sampleMode ? "Copied your sample deck (" + t.total + " cards). Your own decks are unchanged." :
             incompleteImport() ? "Copied with unresolved lines. Check your import before saving." :
             t.total !== 100 || reviewLeft().length ? "Copied draft (" + t.total + " cards)." :
             "Copied the whole deck (100 cards). In Moxfield, open Bulk Edit, select all, paste over it, and save.";
@@ -13111,9 +13219,9 @@
           return "That's a link, and the app can't open links. In Moxfield: More, Export, Copy for Moxfield, then paste the list here.";
         }
 
-        /** Empties the box and asks for a paste (when the page can't read the clipboard). */
+        /** Clipboard denial must leave any unsaved draft intact. */
         function askForPaste(msg) {
-          $("exportText").value = "";
+          $("exportText").select();
           setupError("");
           $("exportText").focus();
           setupMsg(msg);
@@ -13145,8 +13253,8 @@
               setupError("");
               setupMsg(
                 looksLikeDeck(text)
-                  ? "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Load Deck when you're ready."
-                  : "Pasted. Press Load Deck when you're ready.",
+                  ? "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Open Deck when you're ready."
+                  : "Pasted. Press Open Deck when you're ready.",
               );
               $("loadBtn").focus();
             },
@@ -13174,7 +13282,7 @@
           this.value = text;
           setupError("");
           setupMsg(
-            "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Load Deck when you're ready.",
+            "Pasted " + CS.deckSize(CS.parseExport(text).cards) + " cards. Press Open Deck when you're ready.",
           );
         });
         $("commanderSelect").addEventListener("change", function () {
@@ -13846,6 +13954,178 @@
           });
         }
 
+        // The round is a view over Tune, never a second deck or a second undo stack.
+        var quick = null;
+        var quotes = new Map();
+        var appLink = "https://iconick42.github.io/commander-swipe-app/";
+        function cents(value) {
+          var s = String(value == null ? "" : value).trim();
+          return /^(?:[0-9]{1,7})(?:\.[0-9]{1,2})?$/.test(s) ? Math.round(+s * 100) : null;
+        }
+        function usd(n) { return "$" + (n / 100).toFixed(2); }
+        function roundSwaps() {
+          var active = activePairs();
+          return quick.items.filter(function (x) {
+            return x.choice === "add" && active.some(function (p) {
+              return p.id === x.id && p.out === x.out && p.name === x.name;
+            });
+          });
+        }
+        function roundSpend() {
+          return roundSwaps().reduce(function (n, x) { return n + x.cost; }, 0);
+        }
+        function roundAllows(id) {
+          return !quick || quick.cap == null || (quotes.has(id) && quotes.get(id) + roundSpend() <= quick.cap);
+        }
+        function openQuickTune() {
+          quick = { deck: S.deckId, stage: "goal", items: [], cap: null };
+          compareName = "";
+          tune = { id: S.deckId, role: "", seen: {}, pair: null };
+          goHome("tune");
+          $("tuneView").focus({ preventScroll: true });
+        }
+        function leaveRound() {
+          quick = null;
+          tune.role = "";
+          tune.seen = {};
+          renderTune();
+          $("tuneView").focus({ preventScroll: true });
+        }
+        function roundStart(box) {
+          if (box.querySelector("#roundGoal")) return;
+          var roles = [{ key: "", label: "Explore any role" }].concat(STRIP_ROLES);
+          var select = el("select", { id: "roundGoal" }, roles.map(function (r) {
+            return el("option", { value: r.key, text: r.label });
+          }));
+          var limit = el("input", { id: "roundBudget", type: "text", inputmode: "decimal", maxlength: "10",
+            placeholder: "No limit", "aria-describedby": "roundHint" });
+          var note = el("p", { role: "alert", class: "error msg" });
+          var start = glowButton("Start five picks", function () {
+            var value = limit.value.trim().replace(",", ".");
+            var cap = cents(value);
+            if (value && cap == null) {
+              note.textContent = "Enter a USD amount like 15 or 12.50.";
+              limit.focus();
+              return;
+            }
+            quick.cap = cap;
+            quick.goal = select.options[select.selectedIndex].textContent;
+            quick.stage = "play";
+            tune.role = select.value;
+            renderTune();
+            $("tuneView").focus({ preventScroll: true });
+          }, "primary round-start");
+          box.replaceChildren(el("section", { class: "round-panel" }, [
+            el("h2", { text: "Five-minute tune" }),
+            el("p", { text: "Review up to five swaps. Finish anytime." }),
+            el("p", { class: "muted", text: sampleMode ? "Try the stock deck. Nothing is saved when you leave."
+              : "Swaps change your deck as you go. You can undo them. The recap lasts for this visit." }),
+            el("label", { for: select.id, text: "What do you want to work on?" }), select,
+            el("label", { for: limit.id, text: sampleMode ? "Precon makeover budget (USD, optional)" : "Total additions budget (USD, optional)" }), limit,
+            el("p", { id: "roundHint", class: "muted small",
+              text: "A budget uses Scryfall nonfoil estimates for the shown printings. Unpriced cards are excluded." }),
+            note, el("div", { class: "round-controls" }, [start, glowButton("Browse swaps", leaveRound)])
+          ]));
+        }
+        function roundProgress(box) {
+          var n = quick.items.length;
+          var finish = glowButton("Finish", function () { quick.stage = "results"; renderTune(); }, "round-finish");
+          box.appendChild(el("div", { class: "round-bar round-head" }, [
+            el("h2", { text: (tune.role ? quick.goal : "Quick tune") + CS.DOT + (n + 1) + " of 5" }), finish
+          ]));
+          box.appendChild(el("div", { class: "round-track", "aria-hidden": "true" },
+            [0,1,2,3,4].map(function (i) { return el("i", { class: i < n ? "done" : "" }); })));
+        }
+        function roundSummary(box) {
+          var swaps = roundSwaps();
+          var stamp = JSON.stringify([quick.items, swaps]);
+          if (box.querySelector("#roundRecap") && quick.displayed === stamp) return;
+          quick.displayed = stamp;
+          var last = swaps[swaps.length - 1];
+          var n = quick.items.length;
+          var count = function (choice) { return quick.items.filter(function (x) { return x.choice === choice; }).length; };
+          var rows = el("ul", { class: "round-results" }, swaps.map(function (x) {
+            return el("li", null, [el("span", { text: "Out  " + x.out }),
+              el("b", { text: "In  " + x.name + (quick.cap == null ? "" : "   " + usd(x.cost)) })]);
+          }));
+          var panel = el("section", { class: "round-panel", id: "roundRecap" }, [
+            el("h2", { text: swaps.length ? "Your swaps" : "Your review" }),
+            el("p", { class: "round-info", text: quick.goal + CS.DOT + n + " reviewed" }),
+            el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " passed" }),
+            quick.cap == null ? null : el("p", { text: usd(roundSpend()) + " of " + usd(quick.cap) + " estimated" }),
+            rows, last ? null : el("p", { class: "muted", text: "No swaps from this round are in your deck." }),
+            last ? glowButton("Undo swap" + CS.DOT + last.name, function () { undoRoundSwap(); }, "undo-pair") : null,
+            last ? shareSwaps(swaps) : null
+          ]);
+          var skipped = quick.items.filter(function (x) { return x.choice !== "add"; });
+          if (skipped.length) panel.appendChild(el("details", { class: "round-share" }, [
+            el("summary", { text: "Kept and passed" }),
+            el("ul", null, skipped.map(function (x) {
+              return el("li", { text: x.choice === "skip" ? "Kept " + x.out : "Passed on " + x.name });
+            }))
+          ]));
+          panel.appendChild(el("div", { class: "round-controls" }, [
+            glowButton("Review deck", function () { goHome(isNarrow() ? "deck" : "add"); setSideTab("deck"); }, "primary"),
+            glowButton("New round", openQuickTune), glowButton("Browse swaps", leaveRound)
+          ]));
+          box.replaceChildren(panel);
+        }
+        function undoRoundSwap() {
+          var last = roundSwaps().pop();
+          var original = last && activePairs().find(function (p) { return p.id === last.id; });
+          if (original) undoPair(original);
+        }
+        function shareSwaps(swaps) {
+          var text = ["My Commander swaps"].concat(swaps.map(function (p) {
+            return "Out: " + p.out + "\nIn: " + p.name;
+          }), [appLink]).join("\n\n");
+          var field = el("textarea", { readonly: "", "aria-label": "Share preview" });
+          field.value = text;
+          var message = el("p", { class: "muted small", role: "status" });
+          function manual() { field.focus(); field.select(); message.textContent = "Select Copy from the text menu."; }
+          var copy = glowButton("Copy text", function () {
+            if (!navigator.clipboard || !navigator.clipboard.writeText) return manual();
+            navigator.clipboard.writeText(text).then(function () { message.textContent = "Copied. Nothing was posted."; }, manual);
+          }, "round-copy");
+          var save = glowButton("Save image", function () {
+            var canvas = document.createElement("canvas");
+            canvas.width = 1080;
+            canvas.height = 358 + swaps.length * 166;
+            var ctx = canvas.getContext("2d");
+            if (!ctx || !canvas.toBlob) { message.textContent = "Use Copy text in this browser."; return; }
+            var fill = ctx.createLinearGradient(0, 0, 1080, canvas.height);
+            fill.addColorStop(0, "#312743"); fill.addColorStop(1, "#12111d");
+            ctx.fillStyle = fill; ctx.fillRect(0, 0, 1080, canvas.height);
+            function line(label, x, y, size, color) {
+              ctx.fillStyle = color;
+              ctx.font = "bold " + size + "px Arial, sans-serif";
+              ctx.fillText(label, x, y, 1010 - x);
+            }
+            line("COMMANDER SWIPE", 62, 82, 32, "#f0c572");
+            line("My Commander swaps", 62, 162, 62, "#fff9e9");
+            swaps.forEach(function (p, i) {
+              var y = 218 + 166 * i;
+              ctx.fillStyle = "#45405a"; ctx.fillRect(62, y, 956, 2);
+              line("OUT", 62, y + 62, 28, "#ffb5b1"); line(p.out, 170, y + 62, 40, "#f9ebf0");
+              line("IN", 62, y + 122, 28, "#a0efbb"); line(p.name, 170, y + 122, 40, "#a0efbb");
+            });
+            line(appLink, 62, canvas.height - 62, 35, "#fbe3a6");
+            canvas.toBlob(function (blob) {
+              if (!blob || !save.isConnected) { message.textContent = "Use Copy text instead."; return; }
+              var url = URL.createObjectURL(blob);
+              var a = el("a", { download: "commander-swaps.png", href: url, text: "Open image" });
+              message.replaceChildren(a);
+              a.click();
+              setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+            }, "image/png");
+          }, "round-image");
+          return el("details", { class: "round-share" }, [
+            el("summary", { text: "Share these swaps" }),
+            el("p", { class: "muted small", text: "Only these names and the app link. Nothing posts automatically." }),
+            field, el("div", { class: "round-controls" }, [copy, save]), message
+          ]);
+        }
+
         var tune = { id: "", role: "", seen: {}, pair: null };
         function renderTune() {
           if (curTab !== "tune" || !S.state || !S.commander || !S.profile) return;
@@ -13853,6 +14133,15 @@
           var box = $("tuneView");
           var total = deckTotals().total;
           tune.pair = null;
+          if (quick && quick.deck !== S.deckId) quick = null;
+          if (quick && quick.stage === "goal" && total === 100 && !incompleteImport()) {
+            roundStart(box);
+            return;
+          }
+          if (quick && quick.stage === "results") {
+            roundSummary(box);
+            return;
+          }
           var head = el("h2", { text: "Tune Deck" });
           box.replaceChildren(head);
           if (incompleteImport()) {
@@ -13868,6 +14157,13 @@
             box.appendChild(glowButton(total < 100 ? "Add Cards" : "Cut Cards", function () { goHome(total < 100 ? "add" : "cut"); }, "primary"));
             return;
           }
+          if (quick) {
+            box.replaceChildren();
+            roundProgress(box);
+          } else {
+            box.replaceChildren(el("div", { class: "round-bar" }, [head,
+              glowButton("Five-minute tune", openQuickTune, "round-launch round-info")]));
+          }
           var bar = el("div", { class: "tune-focus", role: "group", "aria-label": "Focus swaps" });
           [{ key: "", label: "Any Role" }].concat(STRIP_ROLES).forEach(function (role) {
             var button = glowButton(role.label, function () {
@@ -13881,7 +14177,7 @@
             button.setAttribute("aria-pressed", String(role.key === tune.role));
             bar.appendChild(button);
           });
-          box.appendChild(bar);
+          if (!quick) box.appendChild(bar);
           var pile = pileByKey("fit") || pileByKey(bestKey());
           var candidates = cutCands();
           if (compareName) {
@@ -13893,11 +14189,12 @@
           var choices = pile && pile.cards ? CS.nextCards(pile, S.state, filt(), S.cardInfo, Infinity) : [];
           var opts = cutOpts();
           choices.some(function (rec) {
-            if (tune.seen[rec.id]) return false;
+            if (tune.seen[rec.id] || !roundAllows(rec.id)) return false;
             var add = S.cardInfo[rec.id];
             if (!add || S.deckNames[CS.nameKey(add.name)] || (tune.role && !rolesFor(add)[tune.role])) return false;
             var swap = CS.swapSuggestions(add, candidates, S.profile, opts.deckCards, S.state.cuts, opts).find(function (x) {
-              return (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) && infoByName(x.name);
+              return (!quick || !quick.items.some(function (item) { return item.choice === "add" && item.name === x.name; })) &&
+                (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) && infoByName(x.name);
             });
             if (!swap) return false;
             var out = infoByName(swap.name);
@@ -13926,7 +14223,8 @@
             });
             grid.addEventListener("click", function (e) { if (swiped) e.stopPropagation(); }, true);
             box.appendChild(grid);
-            box.appendChild(el("p", { class: "small muted focus-keys", text: "Left keeps, up passes, right swaps. Z undoes a swap." }));
+            if (quick && quick.cap != null) box.appendChild(el("p", { class: "round-info",
+              text: usd(quotes.get(pair.add.id)) + " to add" + CS.DOT + usd(quick.cap - roundSpend()) + " left" }));
             var swapInfo = swapExplanation(pair, fitFor(pair.add.id), S.profile, slimsNow());
             swapInfo.notes = swapInfo.notes.filter(function (r) { return r !== swapInfo.delta; });
             if (swapInfo.changes.length) box.appendChild(el("p", {
@@ -13943,13 +14241,30 @@
               glowButton("Pass", function () { tuneAct("maybe"); }, "tune-pass"),
               glowButton("Make Swap", function () { tuneAct("add"); }, "tune-swap")
             ]));
+            box.appendChild(el("p", { class: "small muted focus-keys", text: "Left keeps, up passes, right swaps. Z undoes a swap." }));
           } else {
+            if (quick) {
+              box.appendChild(el("p", { text: S.detailsLoading ? "Looking for swaps..." :
+                "No more comparisons for these choices." + (quick.cap != null ? " Only quoted cards in budget qualify." : "") }));
+              if (roundSwaps().length) box.appendChild(glowButton("Undo swap", undoRoundSwap, "linkbtn undo-pair"));
+              if (!S.detailsLoading && !quick.items.length) box.appendChild(glowButton("Choose another goal", openQuickTune, "round-restart"));
+              if (quick.items.length) box.appendChild(glowButton("See results", function () {
+                quick.stage = "results";
+                renderTune();
+              }, "primary"));
+              box.appendChild(glowButton("Browse swaps", leaveRound));
+              return;
+            }
             box.appendChild(el("p", { text: S.detailsLoading ? "Looking for swaps..." : "No more swaps for this focus." }));
             if (Object.keys(tune.seen).length) box.appendChild(glowButton("See Passed Cards Again", function () {
               tune.seen = {};
               renderTune();
             }));
             box.appendChild(glowButton("Browse Cards to Add", function () { goHome("add"); }));
+          }
+          if (quick) {
+            if (roundSwaps().length) box.appendChild(glowButton("Undo swap", undoRoundSwap, "linkbtn undo-pair"));
+            return;
           }
           var swaps = activePairs().length;
           if (swaps) {
@@ -13967,6 +14282,8 @@
 
         function tuneAct(choice) {
           if (curTab !== "tune" || tune.id !== S.deckId) return;
+          if (quick && choice === "undo") return undoRoundSwap();
+          if (quick && quick.stage !== "play") return;
           var latest = latestState();
           if (choice === "undo") {
             var last = activePairs().pop();
@@ -13975,9 +14292,15 @@
           }
           var pair = tune.pair;
           if (!pair) return;
+          function reviewed() {
+            if (!quick) return;
+            quick.items.push({ choice: choice, id: pair.add.id, name: pair.add.name, out: pair.out.name,
+              cost: quotes.get(pair.add.id) || 0 });
+            if (quick.items.length >= 5) quick.stage = "results";
+          }
           if (choice === "add") {
             var prior = S.state;
-            if (tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
+            if (!roundAllows(pair.add.id) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
               S.state = latest;
               render();
               status("Your deck changed. Check the new pair before swapping.");
@@ -13990,6 +14313,7 @@
             var next = CS.decide(cut, pair.add.id, "add", Date.now(), swipePlace(pair.rec));
             S.state = next;
             recordPair(pair.add.id, entry, latest);
+            reviewed();
             var id = S.deckId;
             persist();
             noteChange();
@@ -14002,6 +14326,7 @@
               status("Swapped " + pair.out.name + " for " + pair.add.name + ".");
             }
           } else {
+            reviewed();
             tune.seen[pair.add.id] = true;
             if (choice === "skip") {
               compareName = "";
@@ -14043,7 +14368,47 @@
         buildFilters();
 
         // Reloading this tab: open the deck again so swipes pick up where they left off.
-        var last = loadLast();
+        function loadSample() {
+          $("saveNotice").textContent = "Sample changes reset on exit or reload.";
+          $("setup").hidden = true;
+          $("sampleLoading").hidden = false;
+          $("sampleRetry").hidden = true;
+          $("sampleMessage").textContent = "Looking up the sample cards on Scryfall...";
+          loadDeck("Kaust, Eyes of the Glade");
+        }
+
+        // A draft or open deck stays intact in its tab. Never serialize private text to history.
+        function separateSample() {
+          return !!(S.state || $("exportText").value || $("cmdSearch").value || $("pairSearch").value || $("loadBtn").disabled);
+        }
+        function sampleNotice() {
+          $("sampleTabNote").hidden = !separateSample();
+        }
+        $("setup").addEventListener("input", sampleNotice);
+        $("setup").addEventListener("focusin", sampleNotice);
+        $("sampleBtn").addEventListener("click", function (e) {
+          if (separateSample() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          history.replaceState(null, "", "#sample");
+          e.preventDefault();
+          location.reload();
+        });
+        window.addEventListener("hashchange", function () {
+          if (sampleMode || location.hash !== "#sample") return;
+          if (!separateSample()) return location.reload();
+          history.replaceState(null, "", location.href.split("#")[0]);
+          if (!$("setup").hidden) $("sampleBtn").focus();
+        });
+        $("sampleRetry").addEventListener("click", loadSample);
+        $("sampleExit").addEventListener("click", function () {
+          // Bypass automatic reopening once. Keep this tab's original cs:last unchanged.
+          history.replaceState({ fromSample: true }, "", location.href.split("#")[0]);
+          location.reload();
+        });
+        var fromSample = !sampleMode && history.state && history.state.fromSample === true;
+        if (fromSample) history.replaceState(null, "", location.href);
+        var last = sampleMode || fromSample ? null : loadLast();
+        if (sampleMode) loadSample();
+        else if (fromSample) $("sampleBtn").focus({ preventScroll: true });
         if (last && last.text.trim()) {
           $("exportText").value = last.text;
           S.lastPartner = last.partner || null; // cycle 43
