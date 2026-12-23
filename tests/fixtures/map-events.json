@@ -1,0 +1,117 @@
+{
+  "source": "https://api.scryfall.com/cards/collection",
+  "retrieved": "2026-12-23",
+  "reference": "https://api.scryfall.com/cards/{id}",
+  "cards": [
+    {
+      "name": "Mesa Enchantress",
+      "id": "c4f9e9fc-8b89-40ee-9b20-10e4a23e6333",
+      "type_line": "Creature \u2014 Human Druid",
+      "oracle_text": "Whenever you cast an enchantment spell, you may draw a card.",
+      "layout": "normal",
+      "mana_cost": "{1}{W}{W}",
+      "cmc": 3,
+      "power": "0"
+    },
+    {
+      "name": "Setessan Champion",
+      "id": "7680a8e1-cd59-43c5-8f06-426b918692c8",
+      "type_line": "Creature \u2014 Human Warrior",
+      "oracle_text": "Constellation \u2014 Whenever an enchantment you control enters, put a +1/+1 counter on this creature and draw a card.",
+      "layout": "normal",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "power": "1"
+    },
+    {
+      "name": "Young Pyromancer",
+      "id": "c0d74ecd-a595-4012-81b4-083264b40c94",
+      "type_line": "Creature \u2014 Human Shaman",
+      "oracle_text": "Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.",
+      "layout": "normal",
+      "mana_cost": "{1}{R}",
+      "cmc": 2,
+      "power": "2"
+    },
+    {
+      "name": "Archmage Emeritus",
+      "id": "dd547601-d650-4a02-a3a4-890bcef03a7c",
+      "type_line": "Creature \u2014 Human Wizard",
+      "oracle_text": "Magecraft \u2014 Whenever you cast or copy an instant or sorcery spell, draw a card.",
+      "layout": "normal",
+      "mana_cost": "{2}{U}{U}",
+      "cmc": 4,
+      "power": "2"
+    },
+    {
+      "name": "Jhoira, Weatherlight Captain",
+      "id": "776f490a-2f75-4c18-8164-56bd65bb09c6",
+      "type_line": "Legendary Creature \u2014 Human Artificer",
+      "oracle_text": "Whenever you cast a historic spell, draw a card. (Artifacts, legendaries, and Sagas are historic.)",
+      "layout": "normal",
+      "mana_cost": "{2}{U}{R}",
+      "cmc": 4,
+      "power": "3"
+    },
+    {
+      "name": "Foundry Inspector",
+      "id": "16debeb1-fb2b-4172-b6da-726416d4fb38",
+      "type_line": "Artifact Creature \u2014 Construct",
+      "oracle_text": "Artifact spells you cast cost {1} less to cast.",
+      "layout": "normal",
+      "mana_cost": "{3}",
+      "cmc": 3,
+      "power": "3"
+    },
+    {
+      "name": "Lotus Cobra",
+      "id": "9c3f861f-0f46-4360-970e-a5cfc5ef194b",
+      "type_line": "Creature \u2014 Snake",
+      "oracle_text": "Landfall \u2014 Whenever a land you control enters, add one mana of any color.",
+      "layout": "normal",
+      "mana_cost": "{1}{G}",
+      "cmc": 2,
+      "power": "2"
+    },
+    {
+      "name": "Evolving Wilds",
+      "id": "c0318a48-30e4-4ef7-be3d-5e561c5ce428",
+      "type_line": "Land",
+      "oracle_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "layout": "normal",
+      "mana_cost": "",
+      "cmc": 0,
+      "power": null
+    },
+    {
+      "name": "Elvish Mystic",
+      "id": "08b9a296-3b76-4f8f-9d71-7c9af92bb3b4",
+      "type_line": "Creature \u2014 Elf Druid",
+      "oracle_text": "{T}: Add {G}.",
+      "layout": "normal",
+      "mana_cost": "{G}",
+      "cmc": 1,
+      "power": "1"
+    },
+    {
+      "name": "Rhystic Study",
+      "id": "9f37c5b6-a59c-45cd-9a99-e9357fe9ea1b",
+      "type_line": "Enchantment",
+      "oracle_text": "Whenever an opponent casts a spell, you may draw a card unless that player pays {1}.",
+      "layout": "normal",
+      "mana_cost": "{2}{U}",
+      "cmc": 3,
+      "power": null
+    },
+    {
+      "name": "Ornithopter",
+      "id": "305078a5-ac18-4721-bba2-3434eba5b1cf",
+      "type_line": "Artifact Creature \u2014 Thopter",
+      "oracle_text": "Flying",
+      "layout": "normal",
+      "mana_cost": "{0}",
+      "cmc": 0,
+      "power": "0"
+    }
+  ]
+}

@@ -126,7 +126,10 @@ test("extra combat needs declared attackers, a Warrior token enters once",()=>{
   assert.match(one(worf,pick("Gagh Slinger"),"damage").condition,/enters just once/);
   assert.match(one(worf,pick("Warleader's Call"),"damage").reason,/each opponent/);
   assert.match(one(worf,pick("Indelicate Healer"),"payoff").reason,/lifelink/);
-  none({...worf,oracle:worf.oracle.replace("Klingon Warrior","Goblin")},pick("Gagh Slinger"));
+  // Removing the token text leaves Worf's own printed Warrior type intact.
+  const noToken={...worf,oracle:worf.oracle.replace("Klingon Warrior","Goblin")};
+  assert.equal(one(noToken,pick("Gagh Slinger"),"damage").mechanic,"warrior-entry");
+  none({...noToken,frontType:"Legendary Creature"},pick("Gagh Slinger"));
 });
 
 test("untap needs a creature source and an unrestricted legal target",()=>{

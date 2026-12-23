@@ -1,0 +1,127 @@
+{
+  "source": "https://api.scryfall.com/cards/collection",
+  "retrieved": "2026-12-23",
+  "reference": "https://api.scryfall.com/cards/{id}",
+  "cards": [
+    {
+      "name": "Viscera Seer",
+      "id": "f511830b-1c1f-4d30-aa5d-4314726d142e",
+      "type_line": "Creature \u2014 Vampire Wizard",
+      "oracle_text": "Sacrifice a creature: Scry 1. (Look at the top card of your library. You may put that card on the bottom.)",
+      "layout": "normal",
+      "mana_cost": "{B}",
+      "cmc": 1,
+      "power": "1"
+    },
+    {
+      "name": "Carrion Feeder",
+      "id": "0a19da90-880e-4eca-8cf7-6d7baf090d53",
+      "type_line": "Creature \u2014 Zombie",
+      "oracle_text": "This creature can't block.\nSacrifice a creature: Put a +1/+1 counter on this creature.",
+      "layout": "normal",
+      "mana_cost": "{B}",
+      "cmc": 1,
+      "power": "1"
+    },
+    {
+      "name": "Zulaport Cutthroat",
+      "id": "c43609fb-3cee-44e0-98d0-3ecaba1d5767",
+      "type_line": "Creature \u2014 Human Rogue Ally",
+      "oracle_text": "Whenever this creature or another creature you control dies, each opponent loses 1 life and you gain 1 life.",
+      "layout": "normal",
+      "mana_cost": "{1}{B}",
+      "cmc": 2,
+      "power": "1"
+    },
+    {
+      "name": "Blood Artist",
+      "id": "b5275d76-2947-4219-be21-614c7421614a",
+      "type_line": "Creature \u2014 Vampire",
+      "oracle_text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
+      "layout": "normal",
+      "mana_cost": "{1}{B}",
+      "cmc": 2,
+      "power": "0"
+    },
+    {
+      "name": "Soul Warden",
+      "id": "d96266b3-a7cb-40ce-a328-ac13719fe5f0",
+      "type_line": "Creature \u2014 Human Cleric",
+      "oracle_text": "Whenever another creature enters, you gain 1 life.",
+      "layout": "normal",
+      "mana_cost": "{W}",
+      "cmc": 1,
+      "power": "1"
+    },
+    {
+      "name": "Reassembling Skeleton",
+      "id": "4d431445-d7db-4ce1-b422-41494d9be1b4",
+      "type_line": "Creature \u2014 Skeleton Warrior",
+      "oracle_text": "{1}{B}: Return this card from your graveyard to the battlefield tapped.",
+      "layout": "normal",
+      "mana_cost": "{1}{B}",
+      "cmc": 2,
+      "power": "1"
+    },
+    {
+      "name": "Rest in Peace",
+      "id": "d108c2b1-236e-4b8d-8445-d9749ccc4fea",
+      "type_line": "Enchantment",
+      "oracle_text": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+      "layout": "normal",
+      "mana_cost": "{1}{W}",
+      "cmc": 2,
+      "power": null
+    },
+    {
+      "name": "Torpor Orb",
+      "id": "dbf02a38-d10d-463e-ab99-e7fd848a1bd3",
+      "type_line": "Artifact",
+      "oracle_text": "Creatures entering don't cause abilities to trigger.",
+      "layout": "normal",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "power": null
+    },
+    {
+      "name": "Ajani's Pridemate",
+      "id": "222c1a68-e34c-4103-b1be-17d4ceaef6ce",
+      "type_line": "Creature \u2014 Cat Soldier",
+      "oracle_text": "Whenever you gain life, put a +1/+1 counter on this creature.",
+      "layout": "normal",
+      "mana_cost": "{1}{W}",
+      "cmc": 2,
+      "power": "2"
+    },
+    {
+      "name": "Sanguine Bond",
+      "id": "ad4de9f1-7a39-45af-828e-c59234d9e9b9",
+      "type_line": "Enchantment",
+      "oracle_text": "Whenever you gain life, target opponent loses that much life.",
+      "layout": "normal",
+      "mana_cost": "{3}{B}{B}",
+      "cmc": 5,
+      "power": null
+    },
+    {
+      "name": "Solemnity",
+      "id": "0a71fb62-acbd-49f5-842f-0fc9fa48afea",
+      "type_line": "Enchantment",
+      "oracle_text": "Players can't get counters.\nCounters can't be put on artifacts, creatures, enchantments, or lands.",
+      "layout": "normal",
+      "mana_cost": "{2}{W}",
+      "cmc": 3,
+      "power": null
+    },
+    {
+      "name": "Rule of Law",
+      "id": "a1f4e79b-b103-4380-afa0-61a2b1773c9e",
+      "type_line": "Enchantment",
+      "oracle_text": "Each player can't cast more than one spell each turn.",
+      "layout": "normal",
+      "mana_cost": "{2}{W}",
+      "cmc": 3,
+      "power": null
+    }
+  ]
+}

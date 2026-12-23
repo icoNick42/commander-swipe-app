@@ -10,9 +10,11 @@
 
 **Set a budget** for the incoming cards in that round, including a sample precon makeover. Estimates use the shown printing's nonfoil USD price from Scryfall. Unpriced cards are excluded under a cap. Prices can change, and shipping, taxes, trade-ins and shopping are outside this estimate. A new round starts a new budget.
 
-**Your Deck > Cards > Synergy Map** highlights interactions among the cards currently in your list. Select a card or a line to see what has to happen, then open **Card rules** for the supporting text. Use **Focus on** to explore that card's other connections. **List view** has the same choices. **Back** restores the previous focus and filter. The map uses already loaded card data, makes no additional requests and changes neither your deck nor its recommendations.
+**Your Deck > Cards > Synergy Map** shows supported interactions in the current list. Arrows run from the enabling card to the card it helps. Select a card or line, open **Card rules** and check other effects on that pair. Filter by job or interaction, zoom into two cards, explore a neighbor or use **List view**. **Back** restores the previous focus and filter. **Reset** recenters the map.
 
-The map covers a limited set of interactions on single-face cards. Examples include creature spells and cast triggers, face-down attacks, second draws, extra combats and Warrior tokens. It shows one interaction per pair. The count uses distinct resolved cards, including commanders. A low count can reflect limited rules coverage. Damage effects are conditional and do not establish a winning sequence.
+**Routes** groups cards that can work together in a specific sequence. Select a different option for a step, or open a step for evidence, alternate pieces and what a cut might break. **Conflicts** shows restrictions that matter if the effects are active together. Only available sections appear. A possible win still needs the stated timing, costs, board and opponents. No route simulates a game.
+
+Coverage counts distinct resolved cards on supported links or routes. Cards can have multiple effects, and unsupported interactions are common. The map currently checks a limited set of single-face rules. Missing links and high link counts do not rate cards or decks. It uses already loaded data and makes no new requests or saves.
 
 ## Bring your own deck
 
@@ -105,6 +107,8 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 
 ## For developers
 
+- The on-demand map uses the card types, costs and Oracle text returned by Scryfall. The [Comprehensive Rules](https://magic.wizards.com/en/rules) and [November 6, 2026 reference](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt) govern timing and priority (117), targets (115 and 608), combat (508-510), cast and entry triggers (601 and 603), replacements (614), sacrifice (701.21), copies (707), turning face up (708), wins (104) and commander damage (903.10a).
+- The test harness in `tests/map-routes.test.js` extracts `interactionReport(slimCards, leader)` from the page without a browser. It returns one visual edge per unordered pair, directed evidence for separate abilities, conditional paths and conflicts. `interactionDelta(beforeReport, afterReport)` distinguishes a lost route family from a lost option. These are rule checks for independent evaluation. Neither function sets rating weights. IDs in the map fixtures refer to `https://api.scryfall.com/cards/{id}`. Run the map tests with Node and use the separate Playwright scripts for layout, offline and storage checks.
 - The optional local keys `cs:commanderFavorites` (50 names) and `cs:pins:<deckId>` (500 names) use a version 1 object with a `names` array. The app leaves unrecognized versions alone. Portable backups use the `commander-swipe-decks` v1 envelope, limited to 8 MiB and 100 entries. Restore creates only new records and attempts to roll back any partial write on failure.
 - The browser regressions in `tests/*.playwright.js` use disposable profiles, a preview URL and synthetic card feeds. They require a separate Playwright installation for development only. See individual test headers for browser options.
 

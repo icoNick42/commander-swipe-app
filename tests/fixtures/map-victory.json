@@ -1,0 +1,312 @@
+{
+  "source": "https://api.scryfall.com/cards/collection",
+  "retrieved": "2026-12-23",
+  "reference": "https://api.scryfall.com/cards/{id}",
+  "rules": "https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt",
+  "cards": [
+    {
+      "name": "Demonic Consultation",
+      "layout": "normal",
+      "oracle_id": "9a1412db-45ad-46ea-8f12-a85d203113d8",
+      "id": "1d779f19-3068-4976-b96b-8f93d156900b",
+      "type_line": "Instant",
+      "mana_cost": "{B}",
+      "oracle_text": "Choose a card name. Exile the top six cards of your library, then reveal cards from the top of your library until you reveal a card with the chosen name. Put that card into your hand and exile all other cards revealed this way."
+    },
+    {
+      "name": "Laboratory Maniac",
+      "layout": "normal",
+      "oracle_id": "aa286dd5-aa19-446d-9003-684d81eb57ca",
+      "id": "7a5be94c-08b8-4964-a79d-e22ea6e94be8",
+      "type_line": "Creature \u2014 Human Wizard",
+      "mana_cost": "{2}{U}",
+      "oracle_text": "If you would draw a card while your library has no cards in it, you win the game instead.",
+      "toughness": "2"
+    },
+    {
+      "name": "Opt",
+      "layout": "normal",
+      "oracle_id": "713332c1-5bd8-400f-bfff-c1ca0697a043",
+      "id": "bbc99a51-1501-4525-a3cc-f48249b64bed",
+      "type_line": "Instant",
+      "mana_cost": "{U}",
+      "oracle_text": "Scry 1. (Look at the top card of your library. You may put that card on the bottom.)\nDraw a card."
+    },
+    {
+      "name": "Brainstorm",
+      "layout": "normal",
+      "oracle_id": "36cd2364-d113-47d1-b2c4-b088d9eb88dd",
+      "id": "ec7d6864-7b6b-4f74-8474-9b9ec96b1d33",
+      "type_line": "Instant",
+      "mana_cost": "{U}",
+      "oracle_text": "Draw three cards, then put two cards from your hand on top of your library in any order."
+    },
+    {
+      "name": "Thassa's Oracle",
+      "layout": "normal",
+      "oracle_id": "1de1b591-a73f-4974-b507-8c63e07a0868",
+      "id": "726e8b29-13e9-4138-b6a9-d2a0d8188d1c",
+      "type_line": "Creature \u2014 Merfolk Wizard",
+      "mana_cost": "{U}{U}",
+      "oracle_text": "When this creature enters, look at the top X cards of your library, where X is your devotion to blue. Put up to one of them on top of your library and the rest on the bottom of your library in a random order. If X is greater than or equal to the number of cards in your library, you win the game. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)",
+      "toughness": "3"
+    },
+    {
+      "name": "Approach of the Second Sun",
+      "layout": "normal",
+      "oracle_id": "e4125377-34c0-4b54-bdf8-4e88f5d24565",
+      "id": "fdf59a6e-7708-45a1-884d-d12e9f7b9ed9",
+      "type_line": "Sorcery",
+      "mana_cost": "{6}{W}",
+      "oracle_text": "If this spell was cast from your hand and you've cast another spell named Approach of the Second Sun this game, you win the game. Otherwise, put Approach of the Second Sun into its owner's library seventh from the top and you gain 7 life."
+    },
+    {
+      "name": "Remand",
+      "layout": "normal",
+      "oracle_id": "d71cd08e-3e84-41ff-b9db-9e343c0af6b4",
+      "id": "36de9999-8d0a-4174-8e38-549bacdc128b",
+      "type_line": "Instant",
+      "mana_cost": "{1}{U}",
+      "oracle_text": "Counter target spell. If that spell is countered this way, put it into its owner's hand instead of into that player's graveyard.\nDraw a card."
+    },
+    {
+      "name": "Narset's Reversal",
+      "layout": "normal",
+      "oracle_id": "d55f6c70-321f-4fb4-bd33-0850ae1a7c36",
+      "id": "4ede8d68-6870-445c-b140-da98adbc246a",
+      "type_line": "Instant",
+      "mana_cost": "{U}{U}",
+      "oracle_text": "Copy target instant or sorcery spell, then return it to its owner's hand. You may choose new targets for the copy."
+    },
+    {
+      "name": "Walking Ballista",
+      "layout": "normal",
+      "oracle_id": "4b515bb0-f275-4400-8032-3173b799ab40",
+      "id": "5272436e-74f0-44c4-a291-ea8ebc3f1525",
+      "type_line": "Artifact Creature \u2014 Construct",
+      "mana_cost": "{X}{X}",
+      "oracle_text": "This creature enters with X +1/+1 counters on it.\n{4}: Put a +1/+1 counter on this creature.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target.",
+      "toughness": "0"
+    },
+    {
+      "name": "Triskelion",
+      "layout": "normal",
+      "oracle_id": "74f67dcf-5afb-45aa-8d4b-3cdb23f6f2a1",
+      "id": "63349fa3-4462-413c-bd96-bbc1049165a0",
+      "type_line": "Artifact Creature \u2014 Construct",
+      "mana_cost": "{6}",
+      "oracle_text": "This creature enters with three +1/+1 counters on it.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target.",
+      "toughness": "1"
+    },
+    {
+      "name": "Heliod, Sun-Crowned",
+      "layout": "normal",
+      "oracle_id": "63e596a2-9126-4af6-8782-c38687d664ad",
+      "id": "3245ff74-1f9c-4518-a23f-1579f338f232",
+      "type_line": "Legendary Enchantment Creature \u2014 God",
+      "mana_cost": "{2}{W}",
+      "oracle_text": "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature.\nWhenever you gain life, put a +1/+1 counter on target creature or enchantment you control.\n{1}{W}: Another target creature gains lifelink until end of turn.",
+      "toughness": "5"
+    },
+    {
+      "name": "Devoted Druid",
+      "layout": "normal",
+      "oracle_id": "cb814e16-acf7-41d5-a357-1323dcc369f3",
+      "id": "22589a81-3ea8-4e78-98c9-c015e7539cf9",
+      "type_line": "Creature \u2014 Elf Druid",
+      "mana_cost": "{1}{G}",
+      "oracle_text": "{T}: Add {G}.\nPut a -1/-1 counter on this creature: Untap this creature.",
+      "toughness": "2"
+    },
+    {
+      "name": "Vizier of Remedies",
+      "layout": "normal",
+      "oracle_id": "79770e65-740a-44c7-bea2-a24e6a722c22",
+      "id": "36ab760e-93e0-4dbc-aaa1-02316f62ed3f",
+      "type_line": "Creature \u2014 Human Cleric",
+      "mana_cost": "{1}{W}",
+      "oracle_text": "If one or more -1/-1 counters would be put on a creature you control, that many -1/-1 counters minus one are put on it instead.",
+      "toughness": "1"
+    },
+    {
+      "name": "Zealous Conscripts",
+      "layout": "normal",
+      "oracle_id": "1dae6f39-2cbd-485c-b190-017a26401fd4",
+      "id": "b5ca6c08-bfe0-4021-b6ad-e235c8905661",
+      "type_line": "Creature \u2014 Human Warrior",
+      "mana_cost": "{4}{R}",
+      "oracle_text": "Haste\nWhen this creature enters, gain control of target permanent until end of turn. Untap that permanent. It gains haste until end of turn.",
+      "toughness": "3"
+    },
+    {
+      "name": "Village Bell-Ringer",
+      "layout": "normal",
+      "oracle_id": "d7b50175-b473-452a-bb30-19a71c42e649",
+      "id": "b72b39fd-507d-432b-b5b0-5657e5ed0a47",
+      "type_line": "Creature \u2014 Human Scout",
+      "mana_cost": "{2}{W}",
+      "oracle_text": "Flash (You may cast this spell any time you could cast an instant.)\nWhen this creature enters, untap all creatures you control.",
+      "toughness": "4"
+    },
+    {
+      "name": "Pestermite",
+      "layout": "normal",
+      "oracle_id": "83cf4235-eb4e-4c55-839a-f2740d41ed5e",
+      "id": "4c8b4f64-244c-4944-b23f-c383039d9767",
+      "type_line": "Creature \u2014 Faerie Rogue",
+      "mana_cost": "{2}{U}",
+      "oracle_text": "Flash\nFlying\nWhen this creature enters, you may tap or untap target permanent.",
+      "toughness": "1"
+    },
+    {
+      "name": "Impact Tremors",
+      "layout": "normal",
+      "oracle_id": "9242cd3e-1a71-4700-8182-9c1005616033",
+      "id": "d0b7cecf-b51b-4d30-b7e9-cd7976271e07",
+      "type_line": "Enchantment",
+      "mana_cost": "{1}{R}",
+      "oracle_text": "Whenever a creature you control enters, this enchantment deals 1 damage to each opponent."
+    },
+    {
+      "name": "Witty Roastmaster",
+      "layout": "normal",
+      "oracle_id": "34edbf1b-0826-49f1-a04d-15cc8c543b22",
+      "id": "71d13f19-482b-4a2e-9692-b7d7caf2f9f5",
+      "type_line": "Creature \u2014 Devil Citizen",
+      "mana_cost": "{2}{R}",
+      "oracle_text": "Alliance \u2014 Whenever another creature you control enters, this creature deals 1 damage to each opponent.",
+      "toughness": "2"
+    },
+    {
+      "name": "Kiki-Jiki, Mirror Breaker",
+      "layout": "normal",
+      "oracle_id": "a34b7416-cfe3-4a1e-a8c1-a3056b747519",
+      "id": "a2ff0ee3-9600-4c7d-acec-6ec90595384e",
+      "type_line": "Legendary Creature \u2014 Goblin Shaman",
+      "mana_cost": "{2}{R}{R}{R}",
+      "oracle_text": "Haste\n{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step.",
+      "toughness": "2"
+    },
+    {
+      "name": "Exquisite Blood",
+      "layout": "normal",
+      "oracle_id": "8f933fae-6c0c-42d7-a817-14760d8285cd",
+      "id": "0e8ccfa7-4178-476a-a155-0ca1c98556c9",
+      "type_line": "Enchantment",
+      "mana_cost": "{4}{B}",
+      "oracle_text": "Whenever an opponent loses life, you gain that much life."
+    },
+    {
+      "name": "Bloodthirsty Conqueror",
+      "layout": "normal",
+      "oracle_id": "fd505c02-c59e-476d-8e88-35da862ddc23",
+      "id": "ce860ed4-a5bd-4347-9eab-dd716ea84db1",
+      "type_line": "Creature \u2014 Vampire Knight",
+      "mana_cost": "{3}{B}{B}",
+      "oracle_text": "Flying, deathtouch\nWhenever an opponent loses life, you gain that much life. (Damage causes loss of life.)",
+      "toughness": "5"
+    },
+    {
+      "name": "Sanguine Bond",
+      "layout": "normal",
+      "oracle_id": "73089a39-a2f6-4aa2-a058-e6551475153d",
+      "id": "ad4de9f1-7a39-45af-828e-c59234d9e9b9",
+      "type_line": "Enchantment",
+      "mana_cost": "{3}{B}{B}",
+      "oracle_text": "Whenever you gain life, target opponent loses that much life."
+    },
+    {
+      "name": "Vito, Thorn of the Dusk Rose",
+      "layout": "normal",
+      "oracle_id": "7336a541-3ae9-4ab2-acb8-f574c0a5b3a9",
+      "id": "5deb74ff-15df-4894-b074-9a98731bd2c0",
+      "type_line": "Legendary Creature \u2014 Vampire Cleric",
+      "mana_cost": "{2}{B}",
+      "oracle_text": "Whenever you gain life, target opponent loses that much life.\n{3}{B}{B}: Creatures you control gain lifelink until end of turn.",
+      "toughness": "3"
+    },
+    {
+      "name": "Marauding Blight-Priest",
+      "layout": "normal",
+      "oracle_id": "814b87fe-2a75-4ff2-8637-7e69e3fb285b",
+      "id": "5f70dafc-c638-4ec0-ab5b-62998f752720",
+      "type_line": "Creature \u2014 Vampire Cleric",
+      "mana_cost": "{2}{B}",
+      "oracle_text": "Whenever you gain life, each opponent loses 1 life.",
+      "toughness": "2"
+    },
+    {
+      "name": "Gray Merchant of Asphodel",
+      "layout": "normal",
+      "oracle_id": "38f3b157-0df4-409b-89cc-086e1531cd5b",
+      "id": "00d001d0-fd29-4b7c-9d0e-9131b995f910",
+      "type_line": "Creature \u2014 Zombie",
+      "mana_cost": "{3}{B}{B}",
+      "oracle_text": "When this creature enters, each opponent loses X life, where X is your devotion to black. You gain life equal to the life lost this way. (Each {B} in the mana costs of permanents you control counts toward your devotion to black.)",
+      "toughness": "4"
+    },
+    {
+      "name": "Reverberate",
+      "layout": "normal",
+      "oracle_id": "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca",
+      "id": "5996feb4-02ac-45e8-a7f2-966cf74391dc",
+      "type_line": "Instant",
+      "mana_cost": "{R}{R}",
+      "oracle_text": "Copy target instant or sorcery spell. You may choose new targets for the copy."
+    },
+    {
+      "name": "Act of Treason",
+      "layout": "normal",
+      "oracle_id": "9d08af23-9f4a-4097-9abc-3b17475ab744",
+      "id": "a1a9d323-fb40-411b-a0e7-64024bc6ba58",
+      "type_line": "Sorcery",
+      "mana_cost": "{2}{R}",
+      "oracle_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. (It can attack and {T} this turn.)"
+    },
+    {
+      "name": "Ponder",
+      "layout": "normal",
+      "oracle_id": "02090581-61aa-4348-ad57-451be8ee91c2",
+      "id": "dc69f960-68ba-4315-8146-6a7a82047503",
+      "type_line": "Sorcery",
+      "mana_cost": "{U}",
+      "oracle_text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card."
+    },
+    {
+      "name": "Tainted Pact",
+      "layout": "normal",
+      "oracle_id": "1a85ba2b-ae10-4917-954a-7709b75a9740",
+      "id": "c513f51b-a0db-4c08-8acc-1e91060b93b7",
+      "type_line": "Instant",
+      "mana_cost": "{1}{B}",
+      "oracle_text": "Exile the top card of your library. You may put that card into your hand unless it has the same name as another card exiled this way. Repeat this process until you put a card into your hand or you exile two cards with the same name, whichever comes first."
+    },
+    {
+      "name": "Blind Obedience",
+      "layout": "normal",
+      "oracle_id": "5d998c09-7d89-4265-ada4-6d80cbf56dae",
+      "id": "d859e1f9-feb3-497a-af0b-f74fee46861f",
+      "type_line": "Enchantment",
+      "mana_cost": "{1}{W}",
+      "oracle_text": "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)\nArtifacts and creatures your opponents control enter tapped."
+    },
+    {
+      "name": "Tainted Remedy",
+      "layout": "normal",
+      "oracle_id": "51b114cd-c174-4d74-a854-07c68b41fc9d",
+      "id": "cbb8edd0-4573-4b52-a3ea-83ed19dbf58d",
+      "type_line": "Enchantment",
+      "mana_cost": "{2}{B}",
+      "oracle_text": "If an opponent would gain life, that player loses that much life instead."
+    },
+    {
+      "name": "Aetherflux Reservoir",
+      "layout": "normal",
+      "oracle_id": "5f15125e-ae89-471e-b055-226a783bc7c1",
+      "id": "96b6b2e1-c3e6-464c-8a13-b15deb34e862",
+      "type_line": "Artifact",
+      "mana_cost": "{4}",
+      "oracle_text": "Whenever you cast a spell, you gain 1 life for each spell you've cast this turn.\nPay 50 life: This artifact deals 50 damage to any target."
+    }
+  ]
+}

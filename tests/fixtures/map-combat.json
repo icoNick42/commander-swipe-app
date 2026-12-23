@@ -1,0 +1,11 @@
+{
+  "source": "https://api.scryfall.com/cards/da030114-a4ee-46d7-a6fd-6c0d8e779bcf",
+  "retrieved": "2026-12-23",
+  "rules": "https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt",
+  "printed": {
+    "id": "da030114-a4ee-46d7-a6fd-6c0d8e779bcf",
+    "name": "Worf, Defiant Commander",
+    "power": "3",
+    "toughness": "4"
+  }
+}
