@@ -1282,6 +1282,13 @@
       #cardViewName { font-weight: 700; overflow-wrap: anywhere; }
       #cardViewActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; }
       #cardViewActions > button { padding: 6px 10px; }
+      #cardView:has(.pin-note) { background: var(--bg); border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+      #cardView .pin-action { color: var(--gold); border: 1px solid currentColor; }
+      #cardView .pin-note { flex-basis: 100%; padding-inline: 6px; text-align: center; font-size: .85rem; color: var(--text); }
+      #cardView:has(.pin-note) img { width: min(488px, 90vw, max(146px, (100dvh - 215px) * .7176)); }
+      #app .is-pinned img { outline: 2px solid var(--gold); outline-offset: 1px; }
+      #app .pin-badge { font-size: .75rem; color: var(--gold); margin-top: 4px; font-weight: 700; }
+      #deckRoles .pin-badge { display: none; }
       #cardView::backdrop {
         background: rgba(0, 0, 0, 0.75);
       }
@@ -5416,6 +5423,86 @@
 
         var storageAvailable = store.ok; // whether storage worked when the page opened
 
+        // Pins belong to this exact deck. They're independent of Keep, picks and Undo.
+        var deckPins = new Map();
+        var temporaryPins = new Map();
+        function readPins(id, fast) {
+          if (temporaryPins.has(id)) return temporaryPins.get(id);
+          var key = "pins:" + id;
+          var rec = store.get(key, null);
+          var pins = new Map();
+          if (rec === null && (fast || !store.keys().includes(key))) return pins;
+          if (rec && rec.v === 1 && Object.keys(rec).length === 2 && Array.isArray(rec.names) && rec.names.length <= 500 &&
+              rec.names.every(function (name) {
+                if (typeof name !== "string" || name.length > 300 || /[\x00-\x1f]/.test(name)) return false;
+                var k = CS.nameKey(name);
+                if (!k || pins.has(k)) return false;
+                pins.set(k, name);
+                return true;
+              })) return pins;
+          // A corrupt or newer save stays intact.
+          pins.clear();
+          temporaryPins.set(id, pins);
+          return pins;
+        }
+
+        function isPinned(name) {
+          return deckPins.size > 0 && deckPins.has(CS.nameKey(name));
+        }
+
+        function syncPins(opening) {
+          deckPins = readPins(S.deckId);
+          S.dealMemo = null;
+          ["deckGallery", "deckRoles", "changeCards"].forEach(function (id) {
+            delete $(id).dataset.signature;
+          });
+          if (opening || !S.state) return;
+          if (S.deckFit) S.deckFit.analysisSig = null;
+          if (S.cutReview && deckPins.has(S.cutReview)) S.cutReview = null;
+          if (compareName && isPinned(compareName)) compareName = "";
+          if (pending || S.dragging) S.needsRender = true;
+          else render();
+        }
+
+        function changePin(name, pin) {
+          var id = S.deckId;
+          var started = false;
+          function commit() {
+            if (started || S.deckId !== id) return;
+            started = true;
+            var pins = readPins(id);
+            if (pin && pins.size >= 500) {
+              status("Unpin a card first. Each deck can hold 500 pins.");
+              return;
+            }
+            if (pin) pins.set(CS.nameKey(name), name);
+            else pins.delete(CS.nameKey(name));
+            if (!temporaryPins.has(id)) {
+              var key = "pins:" + id;
+              var saved = pins.size ? store.set(key, { v: 1, names: Array.from(pins.values()) }) : store.remove(key);
+              if (!saved) temporaryPins.set(id, pins);
+            }
+            syncPins(false);
+            status((pin ? "Pinned " : "Unpinned ") + name + (temporaryPins.has(id) ? " for this visit only." : "."));
+          }
+          // Serialize read-modify-write across tabs where Web Locks are available.
+          try {
+            if (!sampleMode && navigator.locks) {
+              navigator.locks.request("cs:pins:" + id, commit).catch(commit);
+              return;
+            }
+          } catch (_) { /* An opaque origin can block access to Web Locks. */ }
+          commit();
+        }
+
+        // A cut may already be in flight when another tab changes this deck.
+        function pinStops(name) {
+          if (!isPinned(name) && !readPins(S.deckId, true).has(CS.nameKey(name))) return false;
+          syncPins(false);
+          status("Pins changed. Check the new suggestions.");
+          return true;
+        }
+
         /** Saves this deck's swipes; shows a notice if saving stops working. */
         function persist() {
           if (!S.deckId || !S.state) return;
@@ -5510,6 +5597,13 @@
         // Another tab changed this deck's swipes or the filters: pick up its version.
         window.addEventListener("storage", function (e) {
           if (sampleMode) return;
+          if (S.deckId && (e.key === null || e.key === "cs:pins:" + S.deckId) && !temporaryPins.has(S.deckId)) {
+            var cardName = $("cardViewName").textContent;
+            var wasPinned = isPinned(cardName);
+            syncPins(false);
+            if ($("cardView").open && wasPinned !== isPinned(cardName)) $("cardView").close();
+            if (e.key !== null) return;
+          }
           if (e.key === null) {
             // Storage was cleared (another tab or app on this address): save what's on screen again.
             persist();
@@ -6196,6 +6290,7 @@
             S.deckId === wantId);
           if (!keepDeck) switchDeckView(wantId);
           S.deckId = wantId;
+          syncPins(true);
           if (!keepDeck) {
             S.removedPicks = {};
             clearCopyReceipts();
@@ -9977,6 +10072,8 @@
         function renderNotices() {
           var box = $("notices");
           box.textContent = "";
+          if (temporaryPins.has(S.deckId))
+            box.appendChild(el("div", { class: "notice", text: "Pins can't be saved for this deck. Changes last for this visit only." }));
           if (!storageAvailable || S.saveFailed || S.buildSaveFailed) {
             box.appendChild(
               el("div", {
@@ -10378,6 +10475,7 @@
         /** Cycle 43: saved keeps plus this visit's (keeps made only to get back to 100 aren't saved: review S2). */
         function keptForDeal() {
           var out = {};
+          deckPins.forEach(function (_, k) { out[k] = true; });
           if (S.keep && !S.keep.newer)
             Object.keys(S.keep.kept).forEach(function (k) {
               out[k] = S.keep.kept[k];
@@ -10430,6 +10528,7 @@
 
         function renderDeferredCuts(box) {
           var deferred = S.cutLater.map(function (key) {
+            if (deckPins.has(key)) return null;
             var entry = S.exportNames[key];
             if (entry && cutEntry(entry.name)) return entry;
             return cutDeal().find(function (d) { return CS.nameKey(d.name) === key; });
@@ -10610,11 +10709,13 @@
             row.push(glowButton("Undo cut" + CS.DOT + last.name, cutUndo, "undo-cut"));
           if (t.total === 100) row.push(glowButton("Tune Deck", function () { goHome("tune"); }));
           if (t.total <= 100) row.push(glowButton("Choose a card to replace", function () { openCardEditor(); }));
-          if (t.total > 100 && S.cutLater.length)
+          if (t.total > 100 && deckPins.size) row.push(glowButton("Edit cards", function () { openCardEditor(); }));
+          var laterCount = S.cutLater.filter(function (key) { return !deckPins.has(key); }).length;
+          if (t.total > 100 && laterCount)
             row.push(
               el("button", {
                 type: "button",
-                text: "Look at the " + S.cutLater.length + " not-sure " + (S.cutLater.length === 1 ? "card" : "cards") + " again",
+                text: "Look at the " + laterCount + " not-sure " + (laterCount === 1 ? "card" : "cards") + " again",
                 onclick: function () {
                   S.cutLater = [];
                   render();
@@ -10649,7 +10750,7 @@
           if (deckTotals().total <= 100) return;
           S.popNext = true; // cycle 60
           var d = selected || S.shownCut;
-          if (!d || !S.state) return;
+          if (!d || !S.state || pinStops(d.name)) return;
           var e = cutEntry(d.name);
           if (!e) {
             S.dealMemo = null; // review Note: a card missing from the pasted list springs back
@@ -12868,6 +12969,7 @@
         /** Cycle 62 (UI panel Must 2): cards the player kept (cut mode's Keep, saved or this visit) or put back. */
         function keptKeys() {
           var out = {};
+          deckPins.forEach(function (_, k) { out[k] = true; });
           Object.keys((S.keep && S.keep.kept) || {}).forEach(function (k) {
             out[k] = true;
           });
@@ -12901,7 +13003,8 @@
         }
 
         /** Cuts one copy of a deck card. `forName`: the pick it makes room for, if any. */
-        function doCut(name, forName, forId) {
+        function doCut(name, forName, forId, manual) {
+          if (!manual && pinStops(name)) return;
           S.popNext = true; // cycle 60
           if (!S.state) return;
           var e = cutEntry(name);
@@ -13082,13 +13185,13 @@
             item.qty = exp.qty - item.cut;
             if (item.qty) {
               item.label = item.qty > 1 ? "Cut One" : "Cut";
-              item.remove = function () { doCut(exp.name); };
+              item.remove = function () { doCut(exp.name, null, null, true); };
             }
             if (item.cut) item.restore = function () { undoCut(exp.name); };
           } else if (id && !(S.build && S.build.locked)) {
             if (S.state.decisions[id] === "add" && deckTotals().pending.indexOf(id) >= 0) {
               item.label = S.build ? "Cut" : "Remove";
-              item.remove = function () { if (S.build) doCut(name); else removePick(id); };
+              item.remove = function () { if (S.build) doCut(name, null, null, true); else removePick(id); };
             } else if (S.removedPicks && S.removedPicks[id] && !S.state.decisions[id]) {
               item.qty = 0;
               item.restore = function () { restorePick(id); };
@@ -13138,7 +13241,7 @@
             var action = removed ? "Put Back" : e.label;
             return el("li", { class: removed ? "is-cut" : "" }, [
               thumbFor(e.card),
-              el("span", { text: label }),
+              el("span", { text: label + (isPinned(e.name) ? CS.DOT + "Pinned" : "") }),
               edit ? el("button", {
                 type: "button",
                 class: removed ? "restore" : "cut",
@@ -13417,9 +13520,12 @@
               fn();
             }, cls));
           };
+          var pinned = isPinned(name);
+          var canPin = !item.isCmd && (item.remove || (item.restore && pinned));
+          if (canPin) addAction(pinned ? "Unpin" : "Pin card", function () { changePin(name, !pinned); }, "pin-action");
           if (item.remove) addAction(item.label, item.remove, "cut");
           if (item.restore) addAction("Put Back", item.restore, "restore");
-          if (item.remove && !incompleteImport() && deckTotals().total === 100 && cutEntry(name)) {
+          if (item.remove && !pinned && !incompleteImport() && deckTotals().total === 100 && cutEntry(name)) {
             addAction("Compare", function () {
               quick = null;
               tune.role = "";
@@ -13427,6 +13533,8 @@
               goHome("tune");
             });
           }
+          if (canPin) actions.appendChild(el("span", { class: "pin-note",
+            text: "Pins exclude every copy from cut and swap ideas in this deck." }));
           var choice = S.state.decisions[info.id];
           if (!item.restore && !item.remove && (choice === "skip" || choice === "maybe")) {
             addAction("Add", function () { moveToAdd(info.id); }, "restore");
@@ -13585,7 +13693,7 @@
           $("cutsEmpty").hidden = !!names.length;
           var later = $("laterCuts");
           later.replaceChildren();
-          later.hidden = !S.cutLater.length || t.total <= 100;
+          later.hidden = !S.cutLater.some(function (key) { return !deckPins.has(key); }) || t.total <= 100;
           if (!later.hidden) renderDeferredCuts(later);
           $("cutsCount").textContent = String(t.cuts);
           var ul = $("cutsList");
@@ -13660,7 +13768,7 @@
               S.state.cuts,
               over,
               Object.assign(cutOpts(), { ideas: cutIdeas(over) }),
-            ).filter(function (x) { return !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) &&
+            ).filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) &&
               S.cutLater.indexOf(CS.nameKey(x.name)) === -1; });
             // Match the live prompt even if a previous suggestion was deferred.
             if (S.swap) {
@@ -13721,7 +13829,7 @@
                 4,
                 Object.assign(cutOpts(), { ideas: cutIdeas(over + 4), avgTie: S.deckFit ? S.deckFit.score : null }), // cycle 26
               );
-              alts = alts.filter(function (x) { return !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) &&
+              alts = alts.filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) &&
                 S.cutLater.indexOf(CS.nameKey(x.name)) === -1; });
               if (alts.length) {
                 // cycle 21: folded behind a button, so the phone page doesn't run on
@@ -14503,10 +14611,13 @@
             ? el("img", { src: card.image, alt: name, loading: "lazy", draggable: "false",
                 onerror: function () { this.replaceWith(el("span", { class: "card-fallback", text: name })); } })
             : el("span", { class: "card-fallback", text: name });
+          var pinned = isPinned(name);
+          var title = (label || name) + (pinned ? CS.DOT + "Pinned" : "");
           return el("button", {
-            type: "button", class: "glow-card " + (state || ""), "aria-label": label || name, title: label || name,
-            onclick: action
-          }, [face, state ? el("span", { class: "change-label", text: state }) : null]);
+            type: "button", class: "glow-card " + (state || "") + (pinned ? " is-pinned" : ""),
+            "aria-label": title, title: title, onclick: action
+          }, [face, state ? el("span", { class: "change-label", text: state }) : null,
+            pinned ? el("span", { class: "pin-badge", text: "Pinned" }) : null]);
         }
 
         var collectionArt = Object.create(null);
@@ -15046,7 +15157,7 @@
             if (!add || S.deckNames[CS.nameKey(add.name)] || (tune.role && !rolesFor(add)[tune.role])) return false;
             var swap = CS.swapSuggestions(add, candidates, S.profile, opts.deckCards, S.state.cuts, opts).find(function (x) {
               return (!quick || !quick.items.some(function (item) { return item.choice === "add" && item.name === x.name; })) &&
-                (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) && infoByName(x.name);
+                !isPinned(x.name) && (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) && infoByName(x.name);
             });
             if (!swap) return false;
             var out = infoByName(swap.name);
@@ -15145,7 +15256,7 @@
             return;
           }
           var pair = tune.pair;
-          if (!pair) return;
+          if (!pair || pinStops(pair.name)) return;
           function reviewed() {
             if (!quick) return;
             quick.items.push({ choice: choice, id: pair.add.id, name: pair.add.name, out: pair.out.name,
