@@ -4188,7 +4188,8 @@
       .tune-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; max-width: 492px; margin: 10px auto; touch-action: pan-down; }
       .tune-pair h3 { font-size: .84rem; color: var(--gold); margin: 0 0 5px; }
       .tune-pair .glow-card { width: 100%; }
-      #tuneView:not(:focus) .focus-keys { display: none; }
+      #tuneView:not(:focus) .focus-keys { visibility: hidden; }
+      @media (hover: none) { #tuneView .focus-keys { display: none; } }
       #app :is(.undo-cut, .undo-pair, #copyDeckMsg button, #copyMsg button) { min-height: 44px; }
       #app .undo-pair, #app #undoChange { white-space: normal; min-height: 44px; }
       #app .swap-delta, .review-hint { margin: 4px auto; text-align: center; color: var(--gold); }
@@ -4366,7 +4367,17 @@
         body.tab-deck.inapp { scroll-padding-top: 84px; }
         #app .deckbar #pileTools:has(#clearTypes:not([hidden])) { flex-wrap: wrap; }
       }
-      /* A short round uses the regular Tune comparison. */
+      #filterSheet { scroll-padding-block: 76px; }
+      #browseOptions summary { color: var(--gold); cursor: pointer; padding-block: 10px; font-weight: 600; }
+      #browseOptions label { display: block; font-weight: 600; margin: 10px 0 5px; font-size: .9rem; }
+      #browseOptions :is(input,select,textarea) {
+        display: block; width: 100%; min-height: 44px; background: var(--panel); color: var(--text);
+        font-size: 1rem; border-radius: var(--r-sm); padding: 8px; border: 1px solid #706881;
+      }
+      #filterSheet .sheetfoot { position: sticky; bottom: 0; background: var(--panel-2); border-top: 1px solid var(--line); padding: 8px 0; z-index: 1; }
+      #filterSheet.pop { max-height: min(76dvh, 750px); }
+      #tuneView .browse-link { font-size: .86rem; color: var(--gold); padding: 4px 8px; min-height: 38px; }
+      #app .browse-stats { text-align: center; color: var(--gold); font-size: .86rem; overflow-wrap: anywhere; margin: 4px auto; }
       .round-bar, .round-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
       #app .round-bar h2 { margin: 0; }
       .round-bar { margin-bottom: 6px; }
@@ -4379,9 +4390,16 @@
       .round-panel p { line-height: 1.45; margin: 8px 0; }
       .round-panel button, .round-panel select, .round-panel input { min-height: 44px; }
       .round-panel select, .round-panel input { width: 100%; min-width: 0; padding: 8px; font-size: 1rem; }
+      .round-panel select { background: var(--panel); color: var(--text); border: 1px solid #706881; }
       .round-panel input { appearance: none; background: var(--panel); color: var(--text); border: 1px solid #706881; border-radius: var(--r-sm); }
       .round-panel label { display: block; font-size: .9rem; margin: 10px 0 4px; font-weight: 600; }
       .round-panel .round-controls { justify-content: flex-start; margin-top: 12px; }
+      #roundGoal + label { margin-top: 8px; }
+      #tuneView .round-panel button { min-height: 44px; }
+      @media (max-width: 420px) {
+        #tuneView .round-panel button { padding: 7px 10px; }
+        #tuneView .round-panel .round-controls { margin-top: 6px; }
+      }
       .round-results { padding: 0; list-style: none; margin: 10px 0; }
       .round-results li { border-top: 1px solid #464158; padding: 8px 0; overflow-wrap: anywhere; }
       .round-results span { display: block; color: #ffbcb7; }
@@ -4478,8 +4496,10 @@
             <p class="muted small">Tune <a href="https://magic.wizards.com/en/news/announcements/murders-at-karlov-manor-commander-decklists" target="_blank" rel="noopener noreferrer">Deadly Disguise</a>. Changes last until you exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
           </div>
           <p id="importHint" class="muted">Paste a plain-text export, one card per line. In Moxfield, choose More &rarr; Export &rarr; Copy for Moxfield.</p>
+          <p id="lookupHint" class="muted small">Decks save in this browser. Opening a deck sends card names or printing IDs to Scryfall and looks up your commander on EDHREC.</p>
         <textarea
           id="exportText"
+          aria-describedby="importHint lookupHint"
           spellcheck="false"
           placeholder="1 Zurgo Stormrender (TDM) 233&#10;1 Sol Ring (C21) 263&#10;..."
         ></textarea>
@@ -4543,7 +4563,7 @@
           </div>
           <p class="small muted">
             Last saved copies only. Settings, favorites, protected cards, samples and temporary undo
-            history stay here. No file is uploaded. Close other editing tabs and restore only files you trust.
+            history stay here. No file is uploaded. Deck covers use online commander lookups. Close other editing tabs and restore only files you trust.
           </p>
           <p id="backupMessage" role="status" aria-live="polite"></p>
           <div id="backupPreview" hidden>
@@ -4886,9 +4906,32 @@
           <h2 id="filterSheetHead">Filters</h2>
           <button type="button" id="filterSheetClose">Close</button>
         </div>
+        <label class="fswitch" for="fGems">
+          <span class="rt"><b>Hidden Gems</b><small id="fGemHint">Played in under 10% of at least 50 EDHREC decks for this commander. Only measured cards qualify.</small></span>
+          <input type="checkbox" role="switch" id="fGems" aria-describedby="fGemHint" />
+        </label>
+        <details id="browseOptions">
+          <summary>Budget, collection &amp; playstyle</summary>
+          <label for="fPrice">Maximum per card (USD)</label>
+          <input type="text" id="fPrice" inputmode="decimal" maxlength="10" placeholder="No limit" aria-describedby="fPriceNote" />
+          <p class="sheethint" id="fPriceNote">Scryfall nonfoil estimate for the shown printing. A limit excludes unpriced cards.</p>
+          <label for="fStyle">Playstyle</label>
+          <select id="fStyle">
+            <option value="">Any playstyle</option>
+            <option value="low">Low curve (nonland, mana value 0-3)</option>
+            <option value="big">Big spells (mana value 6+)</option>
+            <option value="flash">Instant spells</option>
+            <option value="army">Creature spells</option>
+          </select>
+          <label for="fOwned">Only cards I own</label>
+          <textarea id="fOwned" rows="3" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="Paste names or an export, one per line" aria-describedby="fOwnedNote"></textarea>
+          <p class="sheethint" id="fOwnedNote">Names only. Quantities and printings are ignored. Leave blank to see all. Your pasted collection stays in this tab.</p>
+        </details>
+        <p id="fSession" class="sheethint">Tap Done to filter Add Cards and Tune for this visit. Fill, search and cuts stay unchanged.</p>
+        <p id="fError" role="alert" class="error msg"></p>
         <h3 class="sheetlab" id="fTypesHead">Card Type</h3>
         <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
-        <p class="sheethint">Changes apply immediately to every list</p>
+        <p class="sheethint">Card types and Game Changers apply immediately</p>
         <label class="fswitch" for="fGameChangers">
           <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Cards on the official list of the strongest cards</small></span>
           <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
@@ -5260,8 +5303,8 @@
                 }
                 // Scryfall prices are optional display constraints, kept out of scoring inputs.
                 if (Array.isArray(data.data)) data.data.forEach(function (card) {
-                  if (!card || !card.id || !card.prices) return;
-                  var price = cents(card.prices.usd);
+                  if (!card || !card.id) return;
+                  var price = cents(card.prices && card.prices.usd);
                   if (price != null) quotes.set(card.id, price);
                   else quotes.delete(card.id);
                 });
@@ -5820,6 +5863,7 @@
 
         function searchPiles(cmd) {
           return [
+            radarPile(cmd),
             // cycle 29 (pick 2A): replaces Everything in your colors
             searchPileShell(
               "any",
@@ -6144,6 +6188,9 @@
           // review M1: changing only the second commander keeps this deck's state as it is on screen
           quick = null;
           tune = { id: "", role: "", seen: {}, pair: null };
+          browse = null;
+          browseForm();
+          fillFilters();
           var wantId = buildIdFor(base); // cycle 47: a search build keeps its own id
           var keepDeck = !!(partnerOnly && S.state && S.commander && (S.commander.base || S.commander).id === base.id &&
             S.deckId === wantId);
@@ -6878,7 +6925,7 @@
           };
           Object.keys(S.edhrecMap).forEach(add);
           S.piles.forEach(function (p) {
-            if (p.kind === "fit" || p.kind === "build" || p.kind === "review" || p.kind === "closer") return; // cycle 89
+            if (p.key === "radar" || p.kind === "fit" || p.kind === "build" || p.kind === "review" || p.kind === "closer") return; // cycle 89
             (p.cards || []).forEach(function (c) {
               add(c.id);
             });
@@ -9098,7 +9145,7 @@
             recs[id] = S.edhrecMap[id];
           });
           S.piles.forEach(function (p) {
-            if (p.kind === "fit" || p.kind === "closer") return; // cycle 89: the Closers pile never adds cards here
+            if (p.key === "radar" || p.kind === "fit" || p.kind === "closer") return; // cycle 89: the Closers pile never adds cards here
             (p.cards || []).forEach(function (c) {
               if (!recs[c.id] || (c.onEdhrec && !recs[c.id].onEdhrec))
                 recs[c.id] = c;
@@ -9278,6 +9325,7 @@
             .then(function (res) {
               if (token !== S.token) return;
               var list = res.data || [];
+              if (pile.accept) list = list.filter(pile.accept);
               list.forEach(function (sc) {
                 if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
               });
@@ -9351,7 +9399,7 @@
             pile.loading ||
             !pile.next ||
             pile.moreError ||
-            pile.autoPages >= 3 ||
+            (browse || pile.key === "radar" ? remaining(pile) > 0 || pile.autoPages >= 1 : pile.autoPages >= 3) ||
             remaining(pile) >= 15
           )
             return;
@@ -9439,7 +9487,7 @@
                 break;
               }
             if (!pos) return null;
-            var left = CS.nextCards(view, S.state, filt(), S.cardInfo, Infinity);
+            var left = browseCards(view, Infinity);
             var shown = 0;
             for (var j = 0; j < left.length; j++)
               if (left[j].id === rec.id) {
@@ -10725,8 +10773,7 @@
 
         function remaining(pile) {
           if (pile.kind === "review") return reviewLeft().length; // cycle 47
-          return CS.nextCards(pile, S.state, filt(), S.cardInfo, Infinity)
-            .length;
+          return browseCards(pile, Infinity).length;
         }
 
         function pileCount(p) {
@@ -10804,7 +10851,7 @@
           var act = document.activeElement;
           var focusKey = act && body.contains(act) ? act.getAttribute("data-pile") : null;
           body.textContent = "";
-          var groups = CS.listGroups(S.piles, bestKey).map(function (group) {
+          var groups = browseGroups().map(function (group) {
             return { head: group.head, list: group.keys.map(pileByKey) };
           });
           groups.forEach(function (g, gi) {
@@ -11216,7 +11263,7 @@
           if (d.id === "deckSheet") {
             renderOtherDecks();
           }
-          if (d.id === "filterSheet") fillFilters();
+          if (d.id === "filterSheet") { browseForm(); fillFilters(); d.scrollTop = 0; }
           var r = from && from.getBoundingClientRect();
           var pop = !isNarrow() && r && r.width;
           d.classList.toggle("pop", !!pop);
@@ -11625,12 +11672,12 @@
               sel.appendChild(el("option", { value: x.key }));
             });
           CS.SORTS.forEach(function (x, i) {
-            var t = CS.titleCase(CS.sortLabel(x.key, sortName())); // cycle 83
+            var t = S.current === "radar" && x.key === "rec" ? "Newest First" : CS.titleCase(CS.sortLabel(x.key, sortName())); // cycle 83
             if (sel.options[i].textContent !== t) sel.options[i].textContent = t;
           });
           sel.value = S.sort;
           sel.classList.toggle("active", S.sort !== "rec");
-          var hint = CS.sortHint(S.sort, sortName());
+          var hint = S.current === "radar" && S.sort === "rec" ? "First printings on Scryfall in the last 90 days" : CS.sortHint(S.sort, sortName());
           if ($("sortHint").textContent !== hint) $("sortHint").textContent = hint;
           sel.title = hint; // cycle 82
         }
@@ -11640,12 +11687,12 @@
           S.sortView = null;
           fillSort();
           var pile = pileByKey(S.current);
-          var hint = CS.sortHint(key, sortName());
+          var hint = $("sortHint").textContent;
           render();
           // cycle 65: the status says the new name and what it does (only after a pick, never on load)
           status(
             (key === "rec" ? "Back to " : "Sorted: ") +
-              CS.sortLabel(key, sortName()) +
+              $("sortSelect").selectedOptions[0].textContent +
               ". " +
               hint +
               (key !== "rec" && pile && pile.next
@@ -11717,7 +11764,7 @@
             );
             return;
           }
-          var next = pile.kind === "review" ? reviewNext(3) : CS.nextCards(sortedPile(pile), S.state, filt(), S.cardInfo, 3); // cycle 47
+          var next = pile.kind === "review" ? reviewNext(3) : browseCards(sortedPile(pile), 3); // cycle 47
           if (!next.length) {
             setButtons(false);
             if (pile.next && pile.loading) {
@@ -11774,7 +11821,7 @@
               })[0];
               stage.appendChild(
                 el("p", { class: "empty" }, [
-                  "Nothing left in this pile with the current filters.",
+                  (browse && browse.gems ? "No qualifying Hidden Gems here. Try another list or turn off Hidden Gems." : pile.key === "radar" ? "No new cards left in your colors with these filters." : "Nothing left in this pile with the current filters."),
                   nextPile
                     ? el("button", {
                         type: "button",
@@ -11793,8 +11840,10 @@
                 ]),
               );
             }
-            if (pile.kind !== "review" && CS.filterCount(settings, !!S.build)) {
+            if (pile.kind !== "review" && (browse || CS.filterCount(settings, !!S.build))) {
               stage.appendChild(glowButton("Clear filters", function () {
+                browse = null;
+                browseForm();
                 saveFilters([], S.build ? settings.hideGameChangers : false);
               }, "more"));
             }
@@ -11904,6 +11953,7 @@
             line = [rec.closer.join(CS.DOT)];
             statTitle = "";
           }
+          var facts = rev ? null : browseStats(info, pile.key === "radar" ? pile : null);
           var badges = [];
           if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
           if (info.gameChanger)
@@ -11939,6 +11989,7 @@
               ),
             ),
           ];
+          if (facts) bits.push(facts);
           if (f) {
             var fd = fitDetails(f, rec.onEdhrec, line.join(" \u00b7 "), statsTitle, info);
             // Show only explicit matches. Shared vocabulary can affect order, never this explanation.
@@ -13798,6 +13849,108 @@
         // cycle 82 (Dec 10: the filters needed work): a sheet with the types as chips (All, or any
         // types; they work with any pile, so Removal + Instant is instant removal) and a Game Changers switch. Same saved
         // settings (cs:settings v1), and the Filters button shows how many types are on.
+        // Temporary, local visibility filters. The recommender and its order are unchanged.
+        var browse = null;
+        function browseForm() {
+          $("fGems").checked = !!(browse && browse.gems);
+          $("fStyle").value = browse ? browse.style : "";
+          $("fPrice").value = browse && browse.price != null ? (browse.price / 100).toFixed(2) : "";
+          $("fOwned").value = browse ? browse.inventory : "";
+          $("browseOptions").open = !!(browse && (browse.style || browse.owned || browse.price != null));
+          $("fError").textContent = "";
+        }
+        function applyBrowse() {
+          function error(msg, id) {
+            $("browseOptions").open = true;
+            $("fError").textContent = msg;
+            $(id).focus();
+            return false;
+          }
+          var raw = $("fPrice").value.trim().replace(",", ".");
+          var price = cents(raw);
+          if (raw && price == null) return error("Enter a price like 2 or 1.50.", "fPrice");
+          var inventory = $("fOwned").value.trim();
+          var style = $("fStyle").value;
+          var gems = $("fGems").checked;
+          var owned = null;
+          if (inventory) {
+            if (/https?:\/\//i.test(inventory)) return error("Paste card names instead of a link.", "fOwned");
+            owned = new Set();
+            var parsed = CS.parseExport(inventory);
+            parsed.cards.forEach(function (c) { if (c.qty > 0) owned.add(CS.nameKey(c.name)); });
+            parsed.unread.forEach(function (c) { if (c.text.trim()) owned.add(CS.nameKey(c.text.trim())); });
+            if (!owned.size) return error("Paste at least one card name, or clear this field.", "fOwned");
+          }
+          var labels = [];
+          if (gems) labels.push("Hidden Gems");
+          if (style) labels.push($("fStyle").selectedOptions[0].textContent.split(" (")[0]);
+          if (price != null) labels.push("Up to " + usd(price));
+          if (owned) labels.push("Owned");
+          browse = labels.length ? { gems: gems, style: style, price: price, owned: owned, inventory: inventory, labels: labels } : null;
+          fillFilters();
+          render();
+          return true;
+        }
+        function browseMatch(info) {
+          if (!browse) return true;
+          if (browse.owned && !browse.owned.has(CS.nameKey(info.name))) return false;
+          if (browse.price != null && (!quotes.has(info.id) || quotes.get(info.id) > browse.price)) return false;
+          if (browse.gems) {
+            var e = S.edhrecMap[info.id];
+            if (!e || !e.onEdhrec || !Number.isInteger(e.potentialDecks) || e.potentialDecks < 50 ||
+                !Number.isInteger(e.numDecks) || e.numDecks < 1 || e.numDecks * 10 >= e.potentialDecks) return false;
+          }
+          var type = info.frontType || "";
+          if (browse.style === "low") return !/\bLand\b/.test(type) && info.cmc != null && info.cmc <= 3;
+          if (browse.style === "big") return !/\bLand\b/.test(type) && info.cmc >= 6;
+          if (browse.style === "flash") return /\bInstant\b/.test(type);
+          if (browse.style === "army") return /\bCreature\b/.test(type);
+          return true;
+        }
+        function browseCards(pile, n) {
+          var list = CS.nextCards(pile, S.state, filt(), S.cardInfo, browse ? Infinity : n);
+          return browse ? list.filter(function (r) { return browseMatch(S.cardInfo[r.id]); }).slice(0, n) : list;
+        }
+        function browseStats(info, radar) {
+          var bits = [];
+          if (radar) bits.push(radar.releases.get(info.id));
+          if (browse && browse.gems) {
+            var e = S.edhrecMap[info.id];
+            if (e) bits.push(e.numDecks.toLocaleString() + " of " + e.potentialDecks.toLocaleString() + " EDHREC decks");
+          }
+          if (browse && browse.price != null && quotes.has(info.id) && !(curTab === "tune" && quick && quick.cap != null)) bits.push(usd(quotes.get(info.id)));
+          return bits.length ? el("p", { class: "browse-stats", text: bits.join(CS.DOT) }) : null;
+        }
+        function browseButton() {
+          return glowButton(browse ? "Filters" + CS.DOT + browse.labels.join(CS.DOT) : "Filters", function () {
+            openDialog($("filterSheet"));
+          }, "browse-link");
+        }
+        function radarPile(cmd) {
+          var day = 86400000;
+          var now = Date.now();
+          var from = new Date(now - 89 * day).toISOString().slice(0, 10);
+          var to = new Date(now).toISOString().slice(0, 10);
+          var colors = cmd.colorIdentity.join("").toLowerCase() || "c";
+          var pile = searchPileShell("radar", "New Set Radar", "main",
+            "id<=" + colors + " legal:commander game:paper -is:reprint date>=" + from + " date<=" + to + " order:released dir:desc");
+          pile.releases = new Map();
+          pile.accept = function (sc) {
+            if (!sc || !sc.id || !sc.set || sc.reprint !== false || !sc.legalities || sc.legalities.commander !== "legal" ||
+                !Array.isArray(sc.games) || !sc.games.includes("paper") || !Array.isArray(sc.color_identity) ||
+                !sc.color_identity.every(function (c) { return cmd.colorIdentity.includes(c); }) ||
+                !(sc.released_at >= from && sc.released_at <= to)) return false;
+            pile.releases.set(sc.id, sc.set.toUpperCase() + " " + sc.released_at);
+            return true;
+          };
+          return pile;
+        }
+        function browseGroups() {
+          var groups = CS.listGroups(S.piles.filter(function (p) { return p.key !== "radar"; }), bestKey);
+          if (groups.length && pileByKey("radar")) groups[0].keys.push("radar");
+          return groups;
+        }
+
         function fillFilters() {
           var gc = $("fGameChangers");
           gc.checked = settings.hideGameChangers;
@@ -13810,8 +13963,8 @@
             var t = b.getAttribute("data-type");
             b.setAttribute("aria-pressed", String(t ? settings.types.indexOf(t) !== -1 : !settings.types.length));
           });
-          var n = CS.filterCount(settings, !!S.build);
-          var filters = settings.types.slice();
+          var n = CS.filterCount(settings, !!S.build) + (browse ? browse.labels.length : 0);
+          var filters = settings.types.concat(browse ? browse.labels : []);
           if (gc.checked && !S.build) filters.push("No Game Changers");
           $("clearTypes").hidden = !settings.types.length;
           $("clearTypes").textContent = settings.types.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }).join(", ") + " " + String.fromCharCode(215);
@@ -13877,10 +14030,12 @@
             $("filtersBtn").focus({ preventScroll: true });
           });
           $("filterReset").addEventListener("click", function () {
+            browse = null;
+            browseForm();
             saveFilters([], S.build ? settings.hideGameChangers : true); // the first visit's filters
           });
           $("filterDone").addEventListener("click", function () {
-            closeDialog($("filterSheet"));
+            if (applyBrowse()) closeDialog($("filterSheet"));
           });
           fillFilters();
         }
@@ -14420,7 +14575,7 @@
           var active = document.activeElement;
           var focus = nav.contains(active) && active.dataset.pile;
           nav.replaceChildren();
-          CS.listGroups(S.piles, bestKey).forEach(function (group) {
+          browseGroups().forEach(function (group) {
             if (group.head !== "Best for Your Deck") nav.appendChild(el("h3", { text: group.head }));
             group.keys.forEach(function (key) {
               var p = pileByKey(key);
@@ -14436,6 +14591,8 @@
           var p = pileByKey(S.current);
           var groupName = !p ? "" : p.group === "role" ? "By Job" : p.group === "theme" ? "Themes" : "";
           var label = p ? (groupName ? groupName + CS.DOT : "") + p.label + (p.loaded ? CS.DOT + remaining(p) + " left" : "") : "";
+          if (p && p.key === "radar") label = "New Set Radar" + CS.DOT + "First printings in your colors, last 90 days";
+          if (browse && p && p.kind !== "review") label += CS.DOT + browse.labels.join(CS.DOT);
           $("lookingAt").textContent = $("lookingAt").dataset.confirmation || label;
           $("quickLists").querySelectorAll("button[data-feature]").forEach(function (btn) {
             var key = btn.dataset.feature === "best" ? bestKey() : btn.dataset.feature;
@@ -14681,7 +14838,11 @@
           $("tuneView").focus({ preventScroll: true });
         }
         function roundStart(box) {
-          if (box.querySelector("#roundGoal")) return;
+          if (box.querySelector("#roundGoal")) {
+            var current = box.querySelector(".browse-link");
+            if (current) current.replaceWith(browseButton());
+            return;
+          }
           var roles = [{ key: "", label: "Explore any role" }].concat(STRIP_ROLES);
           var select = el("select", { id: "roundGoal" }, roles.map(function (r) {
             return el("option", { value: r.key, text: r.label });
@@ -14702,18 +14863,19 @@
             quick.stage = "play";
             tune.role = select.value;
             renderTune();
+            if (isNarrow()) window.scrollTo(0, 0);
             $("tuneView").focus({ preventScroll: true });
           }, "primary round-start");
           box.replaceChildren(el("section", { class: "round-panel" }, [
             el("h2", { text: "Five-minute tune" }),
             el("p", { text: "Review up to five swaps. Finish anytime." }),
-            el("p", { class: "muted", text: sampleMode ? "Try the stock deck. Nothing is saved when you leave."
+            el("p", { class: "muted", text: sampleMode ? "Sample changes reset on exit or reload."
               : "Swaps change your deck as you go. You can undo them. The recap lasts for this visit." }),
             el("label", { for: select.id, text: "What do you want to work on?" }), select,
-            el("label", { for: limit.id, text: sampleMode ? "Precon makeover budget (USD, optional)" : "Total additions budget (USD, optional)" }), limit,
+            el("label", { for: limit.id, text: sampleMode ? "Precon budget (USD, optional)" : "Round budget (USD, optional)" }), limit,
             el("p", { id: "roundHint", class: "muted small",
-              text: "A budget uses Scryfall nonfoil estimates for the shown printings. Unpriced cards are excluded." }),
-            note, el("div", { class: "round-controls" }, [start, glowButton("Browse swaps", leaveRound)])
+              text: "A budget excludes unpriced cards. Estimates use Scryfall nonfoil prices for these printings." }),
+            note, el("div", { class: "round-controls" }, [start, browseButton(), glowButton("Browse swaps", leaveRound)])
           ]));
         }
         function roundProgress(box) {
@@ -14848,10 +15010,11 @@
           }
           if (quick) {
             box.replaceChildren();
+            if (browse) box.appendChild(browseButton());
             roundProgress(box);
           } else {
             box.replaceChildren(el("div", { class: "round-bar" }, [head,
-              glowButton("Five-minute tune", openQuickTune, "round-launch round-info")]));
+              glowButton("Five-minute tune", openQuickTune, "round-launch round-info"), browseButton()]));
           }
           var bar = el("div", { class: "tune-focus", role: "group", "aria-label": "Focus swaps" });
           [{ key: "", label: "Any Role" }].concat(STRIP_ROLES).forEach(function (role) {
@@ -14875,7 +15038,7 @@
               renderTune();
             }));
           }
-          var choices = pile && pile.cards ? CS.nextCards(pile, S.state, filt(), S.cardInfo, Infinity) : [];
+          var choices = pile && pile.cards ? browseCards(pile, Infinity) : [];
           var opts = cutOpts();
           choices.some(function (rec) {
             if (tune.seen[rec.id] || !roundAllows(rec.id)) return false;
@@ -14912,6 +15075,8 @@
             });
             grid.addEventListener("click", function (e) { if (swiped) e.stopPropagation(); }, true);
             box.appendChild(grid);
+            var facts = browseStats(pair.add);
+            if (facts) box.appendChild(facts);
             if (quick && quick.cap != null) box.appendChild(el("p", { class: "round-info",
               text: usd(quotes.get(pair.add.id)) + " to add" + CS.DOT + usd(quick.cap - roundSpend()) + " left" }));
             var swapInfo = swapExplanation(pair, fitFor(pair.add.id), S.profile, slimsNow());
@@ -14989,7 +15154,7 @@
           }
           if (choice === "add") {
             var prior = S.state;
-            if (!roundAllows(pair.add.id) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
+            if (!browseMatch(pair.add) || !roundAllows(pair.add.id) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
               S.state = latest;
               render();
               status("Your deck changed. Check the new pair before swapping.");

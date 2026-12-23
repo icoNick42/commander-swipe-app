@@ -12,6 +12,7 @@ const all = precons.flatMap(d=>d.cards.map(c=>({...c.card,
 })));
 const picks = [...new Map(all.filter(c=>!stock.includes(c.name)&&!c.type_line.includes("Land")&&
   c.color_identity.every(x=>"RGW".includes(x))).map(c=>[c.name,c])).values()].slice(0,60);
+picks[2].prices={usd:null};
 const views = picks.map((c,i)=>({name:c.name,id:c.id,num_decks:i%3?3:30,potential_decks:100,synergy:.1}));
 const url = process.argv[2] || "http://localhost:8000/";
 const apple = process.argv[3] === "webkit";
@@ -27,8 +28,17 @@ async function check(browser,w,h){
     },configurable:true});
   });
   let fail=false;
+  const radar=[];
   await ctx.route("https://api.scryfall.com/**",r=>{
     if(fail)return r.abort();
+    const query=new URL(r.request().url()).searchParams.get("q")||"";
+    if(query.includes("-is:reprint")){
+      radar.push(query);
+      const today=new Date().toISOString().slice(0,10);
+      const data=picks.slice(0,6).map((c,i)=>({...c,set:"abc",released_at:i===1?"2001-01-01":today,reprint:i===2,
+        legalities:{commander:i===3?"banned":"legal"},games:i===4?["arena"]:["paper"],color_identity:i===5?["U"]:[]}));
+      return r.fulfill({json:{data,has_more:false}});
+    }
     const ids=r.request().postDataJSON()?.identifiers;
     const data=ids?ids.map(x=>all.find(c=>c.id===x.id||c.name===x.name||c.name.split(" // ")[0]===x.name)).filter(Boolean):picks;
     return r.fulfill({json:{data,has_more:false}});
@@ -42,6 +52,50 @@ async function check(browser,w,h){
   const mode=name=>click((phone?"#tab":"#mode")+name);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),w+" overflow");
   const total=async n=>assert.equal(Number(await p.textContent("#deckTotal")),n);
+  async function browsing() {
+    const name=()=>p.textContent("#stage .cardname");
+    const first=await name();
+    assert.equal(radar.length,0);
+    await click("#filtersBtn");await click("#fGems");
+    await click("#browseOptions summary");
+    await fit();
+    await p.fill("#fOwned","https://example.com/list");
+    await click("#filterDone");
+    assert.match(await p.textContent("#fError"),/names/);
+    await p.fill("#fOwned",picks.slice(0,4).map((x,i)=>i?"1 "+x.name+" (ABC) 42":x.name).join("\n"));
+    await p.fill("#fPrice","-1");
+    await click("#filterDone");
+    assert.match(await p.textContent("#fError"),/price/);
+    await p.fill("#fPrice","1.25");
+    await p.selectOption("#fStyle","army");
+    await click("#filterDone");await p.waitForSelector("#stage .browse-stats");
+    assert.equal(await name(),picks[1].name);
+    assert.match(await p.textContent("#stage .browse-stats"),/3 of 100 EDHREC decks.*1\.25/);
+    assert.match(await p.textContent("#lookingAt"),/Hidden Gems.*Owned/);
+    assert.ok(!(await storage(p)).includes("(ABC) 42"));
+    await fit();await mode("Tune");await click(".browse-link");
+    await p.fill("#fPrice","1.24");await click("#filterDone");
+    await mode("Add");await p.waitForSelector("#stage .empty");
+    await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
+    await p.waitForSelector("#stage .card");assert.equal(await name(),first);
+    async function pile(key){
+      if(phone)await click("#pileBtn");
+      await click((phone?"#pileSheet":"#glowLists")+" [data-pile='"+key+"']");
+    }
+    await pile("radar");
+    await p.waitForSelector("#stage .browse-stats");
+    assert.equal(radar.length,1);
+    assert.match(radar[0],/id<=[rgw]{3} legal:commander game:paper -is:reprint date>=/);
+    assert.equal(await name(),picks[0].name);
+    assert.match(await p.textContent("#stage .browse-stats"),/ABC \d{4}-\d{2}-\d{2}/);
+    await click("#actions [data-choice='maybe']");
+    await p.waitForSelector("#stage .empty");
+    await click("#undoBtn");await p.waitForSelector("#stage .card");await total(100);
+    assert.equal(await name(),picks[0].name);
+    await pile("fit");await p.waitForSelector("#stage .card");
+    assert.equal(await name(),first);
+    console.log(w,"budget, collection, playstyle, inclusion, list order and set radar passed");
+  }
   try {
     await p.goto(url,{waitUntil:"domcontentloaded"});
     await p.fill("#exportText","1 Unsent draft");
@@ -94,6 +148,7 @@ async function check(browser,w,h){
     await p.waitForSelector("#planSkipBtn,#stage .card");
     if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     await p.waitForSelector("#stage .card");
+    await browsing();
     await mode("Tune");await click(".round-launch");await click(".round-start");
     await click(".tune-swap");await click(".round-finish");await total(100);
     await p.reload({waitUntil:"domcontentloaded"});await p.waitForSelector("#app");
