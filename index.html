@@ -4372,6 +4372,15 @@
       #sampleLoading .row { display: flex; gap: 8px; flex-wrap: wrap; }
       #sampleExit { font-size: .9rem; white-space: nowrap; padding-inline: 10px; }
       @media (max-width: 520px) { #sampleBtn { width: 100%; } }
+      #deckBackup { border-top: 1px solid var(--line); padding-top: 8px; margin-block: 20px; }
+      #deckBackup summary { color: var(--gold); cursor: pointer; padding-block: 12px; font-weight: 600; }
+      #deckBackup button, #allDrafts { min-height: 44px; }
+      #deckBackup fieldset { min-width: 0; margin: 0; padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--line); }
+      #backupRows label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px; overflow-wrap: anywhere; }
+      #backupRows label + label { border-top: 1px solid var(--line); }
+      #backupRows input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+      #backupRows small { display: block; color: var(--muted); }
+      #backupMessage { color: var(--gold); }
     </style>
   </head>
   <body>
@@ -4415,6 +4424,7 @@
         <section class="drafts" id="buildListBox" aria-labelledby="draftHead" hidden>
           <h2 id="draftHead">Builds in Progress</h2>
           <ul class="buildlist" id="buildList"></ul>
+          <button type="button" id="allDrafts" aria-controls="buildList" hidden>Show All Drafts</button>
         </section>
         <section class="import-deck" aria-labelledby="importHead">
           <h2 id="importHead"><label for="exportText">Bring a deck to the table.</label></h2>
@@ -4475,6 +4485,34 @@
             <span id="buildMsg" class="muted" role="status" aria-live="polite"></span>
           </div>
         </section>
+        <details id="deckBackup">
+          <summary>Back up or restore decks</summary>
+          <p class="muted">
+            Move your saved decks and drafts between browsers, including swipes, cuts and swap undo.
+            Keep the file private. It contains the full lists and swipe history in plain text.
+          </p>
+          <div class="row">
+            <button id="backupSave" type="button">Download Backup</button>
+            <button id="backupChoose" type="button">Choose Backup File</button>
+            <input type="file" id="backupFile" accept="application/json,.json" hidden />
+          </div>
+          <p class="small muted">
+            Last saved copies only. Settings, favorites, protected cards, samples and temporary undo
+            history stay here. No file is uploaded. Close other editing tabs and restore only files you trust.
+          </p>
+          <p id="backupMessage" role="status" aria-live="polite"></p>
+          <div id="backupPreview" hidden>
+            <fieldset>
+              <legend>Choose which lists to restore</legend>
+              <div id="backupRows"></div>
+            </fieldset>
+            <p class="small muted">Existing saves stay untouched. Restored lists use Scryfall for cover art.</p>
+            <div class="row">
+              <button id="backupApply" type="button" class="primary">Restore Selected</button>
+              <button id="backupCancel" type="button">Cancel</button>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- Step 2: swipe -->
@@ -7844,11 +7882,352 @@
           loadDeck(b.rec.commander, b.rec.search ? b.id : null);
         }
 
-        /** Cycle 47: the builds to open again, newest first (the eight latest). */
+        // Portable files contain only the listed deck or draft and its own decisions.
+        // Never treat file contents as storage keys, markup, links or app settings.
+        (function () {
+          var MAX_BYTES = 8 * 1024 * 1024;
+          var FORMAT = "commander-swipe-decks";
+          var message = $("backupMessage");
+          var rows = $("backupRows");
+          var apply = $("backupApply");
+          var generation = 0;
+          var selected = [];
+
+          function check(ok) {
+            if (!ok) throw new Error("Invalid backup");
+          }
+          function fields(obj, keys) {
+            check(obj && typeof obj === "object" && !Array.isArray(obj) &&
+              Object.keys(obj).length === keys.split(" ").length && Object.keys(obj).sort().join(" ") === keys);
+          }
+          function cardId(id) {
+            return typeof id === "string" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
+          }
+          function label(s) {
+            return typeof s === "string" && s.trim() && s.length <= 300 &&
+              !/[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]/.test(s) &&
+              !(s in Object.prototype) && !(CS.nameKey(s) in Object.prototype);
+          }
+          function same(a, b) {
+            return JSON.stringify(a) === JSON.stringify(b);
+          }
+          function validate(entry) {
+            fields(entry, "id kind pairs record state");
+            var r = entry.record, st = entry.state, draft = entry.kind === "draft";
+            check(draft || entry.kind === "deck");
+            var clean = draft ? CS.cleanBuild(r) : CS.cleanRecent(r);
+            check(clean && !clean.newer && same(clean, r) && label(r.commander) && label(CS.teamName([r.commander])) && (!r.partner || label(r.partner)));
+            check(r.text.trim() && !/[<>\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(r.text) &&
+              r.text.split("\n").every(function (line) { return line.length <= 1024; }));
+            var cards = CS.parseExport(r.text).cards;
+            check(cards.length && cards.length <= 512 && cards.every(function (c) {
+              return label(c.name) && c.qty > 0 && c.qty <= 999;
+            }));
+            check(draft || !CS.isBuildList(cards));
+            function listed(name) {
+              return cards.some(function (c) { return !c.side && CS.nameKey(c.name) === CS.nameKey(name); });
+            }
+            check(listed(r.commander) && (!r.partner || r.partner === "none" || listed(r.partner)));
+            if (draft) {
+              check(Object.keys(r.basics).every(label) && Number.isSafeInteger(r.created) && r.seen.every(cardId) && r.names.every(label) &&
+                r.filled.every(function (x) { return cardId(x.id) && label(x.job); }));
+            }
+            var id = draft && r.search ? CS.newBuildId(r.commander, r.created) : CS.deckId(r.commander, cards);
+            check(entry.id === id && st && same(st, CS.migrateDeckState(st)) &&
+              st.commander === r.commander && same(st.cards, CS.deckKeys(cards)) &&
+              st.removed.every(label) && same(st.cuts, CS.liveCuts(st.cuts, cards)) &&
+              Object.keys(st.cuts).every(function (n) { return label(n) && CS.nameKey(n) !== CS.nameKey(r.commander); }));
+            var ids = Object.keys(st.decisions);
+            check(ids.length <= 5000 && ids.every(cardId) && st.history.length === ids.length &&
+              new Set(st.history).size === ids.length && Object.values(st.ctx).every(function (ctx) {
+                return label(ctx.pile) && (!ctx.sort || label(ctx.sort));
+              }));
+            var pairs = entry.pairs, covered = new Set(), used = new Set(), spent = new Set();
+            check(Array.isArray(pairs) && pairs.length <= 500 &&
+              cleanPairs({ v: 1, pairs: pairs }).length === pairs.length);
+            pairs.slice().reverse().forEach(function (p) {
+              fields(p, p.pick ? "id name out pick" : "count id name out");
+              check(cardId(p.id) && label(p.name) && label(p.out) && !used.has(p.id) &&
+                (st.decisions[p.id] === "add" || covered.has(p.id)));
+              used.add(p.id);
+              var incoming = CS.nameKey(p.name);
+              check(!st.cards.includes(incoming) && !st.removed.includes(incoming));
+              if (!p.pick) {
+                var slot = JSON.stringify([p.out, p.count]);
+                check(st.cuts[p.out] >= p.count && !spent.has(slot));
+                spent.add(slot);
+                return;
+              }
+              check(!st.cards.includes(CS.nameKey(p.out)));
+              var pick = p.pick;
+              fields(pick, pick.ctx ? "choice ctx id index" : "choice id index");
+              check(draft && cardId(pick.id) && !used.has(pick.id) && !covered.has(pick.id) &&
+                !st.decisions[pick.id] && pick.index >= 0 && pick.index <= 5000);
+              if (pick.ctx) check(label(pick.ctx.pile) && same(pick.ctx,
+                CS.restoreDecision(CS.newDeckState("", 0), pick.id, pick).ctx[pick.id]));
+              covered.add(pick.id);
+            });
+            return entry;
+          }
+
+          function parse(text) {
+            var file = JSON.parse(text, function (k, v) {
+              check(k !== "__proto__" && k !== "constructor" && k !== "prototype");
+              if (typeof v === "number") check(Number.isSafeInteger(v) && v >= 0);
+              return v;
+            });
+            fields(file, "decks format v");
+            check(file.format === FORMAT && file.v === 1 && Array.isArray(file.decks) &&
+              file.decks.length > 0 && file.decks.length <= 100);
+            var ids = new Set();
+            file.decks.forEach(function (e) {
+              validate(e);
+              check(!ids.has(e.id));
+              ids.add(e.id);
+            });
+            return file.decks;
+          }
+
+          function ready() {
+            return !$("setup").hidden && !$("loadBtn").disabled &&
+              !(typeof sampleMode !== "undefined" && sampleMode);
+          }
+
+          // The normal store deliberately treats an unreadable key as absent. This
+          // adapter counts reads and makes each write create-only, even after preview.
+          function snapshot() {
+            check(ready() && storageAvailable);
+            var disk = window.localStorage, n = disk.length, seen = 0;
+            var fresh = CS.makeStore({
+              length: n,
+              key: function (i) {
+                var k = disk.key(i);
+                if (k != null) seen++;
+                return k;
+              },
+              setItem: function (k, v) {
+                check(disk.getItem(k) === null);
+                disk.setItem(k, v);
+              },
+            });
+            var keys = new Set(fresh.keys());
+            check(seen === n && disk.length === n);
+            var room = CS.RECENT_MAX;
+            var local = [];
+            keys.forEach(function (k) {
+              var build = k.startsWith("build:");
+              if (!build && !k.startsWith("recent:")) return;
+              if (!build) room--;
+              var d = build ? CS.cleanBuild(store.get(k, null)) : CS.cleanRecent(store.get(k, null));
+              check(d && !d.newer);
+              if (!build || !d.search) local.push({ id: k.slice(build ? 6 : 7), record: d, draft: build });
+            });
+            return { keys: keys, fresh: fresh, room: Math.max(0, room), local: local };
+          }
+
+          function conflict(snap, e) {
+            var id = e.id, r = e.record;
+            if (S.deckId === id || [CS.buildKey(id), CS.recentKey(id), CS.deckKey(id),
+              CS.oldDeckKey(id), "pins:" + id, "swapUndo:" + id].some(function (k) { return snap.keys.has(k); }))
+              return "Already here or has saved edits";
+            var draft = e.kind === "draft";
+            var source = {
+              keys: function () { return [CS.buildKey(id)]; },
+              get: function (k) { return k === CS.buildKey(id) ? r : k === CS.deckKey(id) ? e.state : null; }
+            };
+            // A near-identical unswiped version is pruned on the next ordinary open.
+            var keys = new Set(e.state.cards);
+            var close = snap.local.some(function (priorDeck) {
+              var d = priorDeck.record;
+              if (!draft && !priorDeck.draft && d.text.trim().replace(/\r/g, "") === r.text.trim().replace(/\r/g, "")) return true;
+              if (CS.nameKey(d.commander) !== CS.nameKey(r.commander)) return false;
+              var prior = CS.deckKeys(CS.parseExport(d.text).cards);
+              var overlap = prior.filter(function (k) { return keys.has(k); }).length / Math.max(prior.length, keys.size);
+              // A newly restored save must not become the automatic carry source for an unswiped local deck.
+              var unsaved = !snap.keys.has(CS.deckKey(priorDeck.id));
+              return (!draft && !priorDeck.draft && overlap >= CS.RECENT_VERSION_MIN) ||
+                (unsaved && (!!CS.findCarrySource([{ key: CS.deckKey(id), state: e.state }], CS.commanderSlug(r.commander), prior) ||
+                  (draft && !!CS.findBuildSource(source, d.commander, prior))));
+            });
+            return close ? "Similar local list" : !draft && !snap.room ? "Your Decks is full" : "";
+          }
+
+          function saveFile() {
+            clear();
+            try {
+              var snap = snapshot();
+              var decks = [];
+              var skipped = 0;
+              snap.keys.forEach(function (k) {
+                if (!/^(recent|build):/.test(k)) return;
+                try {
+                  var draft = k.startsWith("build:");
+                  var id = k.slice(k.indexOf(":") + 1);
+                  if (!draft && snap.keys.has(CS.buildKey(id))) { skipped++; return; }
+                  var raw = store.get(k, null);
+                  var r = draft ? CS.cleanBuild(raw) : CS.cleanRecent(raw);
+                  check(r && !r.newer);
+                  var stateKey = snap.keys.has(CS.deckKey(id)) ? CS.deckKey(id) : CS.oldDeckKey(id);
+                  var cards = CS.deckKeys(CS.parseExport(r.text).cards);
+                  var st = snap.keys.has(stateKey) ? CS.migrateDeckState(store.get(stateKey, null)) :
+                    CS.newDeckState(r.commander, 0, cards);
+                  check(st);
+                  if (!st.cards) st.cards = cards;
+                  var key = "swapUndo:" + id;
+                  var undo = snap.keys.has(key) ? store.get(key, null) : { v: 1, pairs: [] };
+                  check(undo && undo.v === 1);
+                  decks.push(validate({ kind: draft ? "draft" : "deck", id: id, record: r, state: st, pairs: undo.pairs }));
+                } catch (err) { skipped++; }
+              });
+              if (!decks.length && !skipped) {
+                message.textContent = "No saved lists yet. Open a deck or save a build first.";
+                return;
+              }
+              if (!decks.length) throw new Error();
+              var text = JSON.stringify({ format: FORMAT, v: 1, decks: decks });
+              var file = new Blob([text], { type: "application/json" });
+              check(file.size <= MAX_BYTES);
+              parse(text);
+              var url = URL.createObjectURL(file);
+              var link = el("a", { href: url, download: "commander-swipe-" + new Date().toISOString().slice(0, 10) + ".json" });
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+              message.textContent = "Backup prepared for " + decks.length + (decks.length === 1 ? " list." : " lists.") +
+                (skipped ? " Incomplete backup. " + skipped + " unreadable or unsupported. Keep this browser's data." : " Keep the file somewhere safe.");
+            } catch (err) {
+              message.textContent = "Could not make a backup. Check storage access and your saved lists. Keep the originals.";
+            }
+          }
+
+          function restore(entries, snap) {
+            var written = [];
+            function add(key, value) {
+              check(snap.fresh.set(key, value));
+              written.push([key, value]);
+              check(same(store.get(key, null), value));
+            }
+            try {
+              entries.forEach(function (e) {
+                add(CS.deckKey(e.id), e.state);
+                if (e.pairs.length) add("swapUndo:" + e.id, { v: 1, pairs: e.pairs });
+              });
+              entries.forEach(function (e) {
+                add(e.kind === "draft" ? CS.buildKey(e.id) : CS.recentKey(e.id), e.record);
+              });
+              return "Restored " + entries.length + (entries.length === 1 ? " list." : " lists.") + " Open them from your collection.";
+            } catch (err) {
+              var clean = true;
+              written.reverse().forEach(function (item) {
+                if (!same(store.get(item[0], null), item[1]) || !store.remove(item[0])) clean = false;
+              });
+              return clean ? "Restore failed. Nothing was added. Check available storage and try again."
+                : "Restore interrupted. Some items may remain. Check your collection and keep the backup.";
+            }
+          }
+
+          function clear() {
+            generation++;
+            selected = [];
+            rows.replaceChildren();
+            $("backupPreview").hidden = true;
+            message.textContent = "";
+            apply.disabled = true;
+          }
+          function preview(entries) {
+            var snap = snapshot();
+            var room = snap.room;
+            var choices = entries.map(function (e) {
+              var skip = conflict(snap, e);
+              var box = el("input", { type: "checkbox" });
+              var draft = e.kind === "draft";
+              box.disabled = !!skip;
+              box.checked = !skip && (draft || room-- > 0);
+              var when = new Date(draft ? e.record.updated : e.record.opened);
+              var details = (draft ? "Draft" : "Deck") + CS.DOT + when.toLocaleDateString() +
+                CS.DOT + e.state.history.length + " swipes";
+              rows.appendChild(el("label", null, [box, el("span", null, [
+                e.record.commander, el("small", { text: details + (skip ? CS.DOT + skip : "") })
+              ])]));
+              return { box: box, entry: e };
+            });
+            function update() {
+              selected = choices.filter(function (c) { return !c.box.disabled && c.box.checked; })
+                .map(function (c) { return c.entry; });
+              var over = selected.filter(function (e) { return e.kind === "deck"; }).length > snap.room;
+              apply.disabled = !selected.length || over;
+              message.textContent = (over ? "Select fewer decks. " : selected.length + " of " + entries.length + " selected. ") +
+                "Space for " + snap.room + " more in Your Decks. Drafts are separate.";
+            }
+            rows.onchange = update;
+            update();
+            $("backupPreview").hidden = false;
+          }
+          $("deckBackup").ontoggle = function () { if (!this.open) clear(); };
+          $("backupSave").onclick = saveFile;
+          $("backupChoose").onclick = function () {
+            clear();
+            $("backupFile").click();
+          };
+          $("backupFile").onchange = async function () {
+            clear();
+            var file = this.files[0], id = generation;
+            this.value = "";
+            if (!file) return;
+            if (file.size > MAX_BYTES) {
+              message.textContent = "Choose a Commander Swipe backup up to 8 MB.";
+              return;
+            }
+            try {
+              var text = await file.text();
+              if (generation !== id || !ready()) return;
+              var entries = parse(text);
+            } catch (err) {
+              if (generation === id) message.textContent = err.name === "NotReadableError" ?
+                "Could not read the file. Save a copy on this device and try again. Nothing was restored." :
+                "This file is damaged or unsupported. Choose a Commander Swipe backup.";
+              return;
+            }
+            try { preview(entries); }
+            catch (err) {
+              clear();
+              message.textContent = "Cannot safely check your collection. Check storage access and try again.";
+            }
+          };
+          $("backupCancel").onclick = function () {
+            clear();
+            $("backupChoose").focus();
+          };
+          apply.onclick = function () {
+            var entries = selected;
+            if (!entries.length || apply.disabled) return;
+            clear();
+            try {
+              var snap = snapshot();
+              check(entries.every(function (e) { return !conflict(snap, e); }));
+              check(entries.filter(function (e) { return e.kind === "deck"; }).length <= snap.room);
+            } catch (err) {
+              message.textContent = "Collection or storage changed. Choose the file again to review. Nothing was added.";
+              return;
+            }
+            message.textContent = restore(entries, snap);
+            renderRecentList();
+            renderBuildList();
+            $("backupChoose").focus({ preventScroll: true });
+          };
+        })();
+
+        var showDrafts = false;
+        $("allDrafts").onclick = function () { showDrafts = !showDrafts; renderBuildList(); };
         function renderBuildList() {
           var list = $("buildList");
           list.textContent = "";
-          var builds = CS.savedBuilds(store).slice(0, 8);
+          var builds = CS.savedBuilds(store);
+          $("allDrafts").hidden = builds.length <= 8;
+          $("allDrafts").textContent = showDrafts ? "Show Recent Drafts" : "Show All Drafts (" + builds.length + ")";
+          $("allDrafts").setAttribute("aria-expanded", String(showDrafts));
+          if (!showDrafts) builds = builds.slice(0, 8);
           $("buildListBox").hidden = !builds.length;
           builds.forEach(function (b) {
             var name = CS.teamName([b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []));
@@ -7874,7 +8253,7 @@
             return CS.teamName([d.rec.commander].concat(d.rec.partner && d.rec.partner !== "none" ? [d.rec.partner] : []));
           };
           // review S4: rows for the same commander say what sets them apart (the time, and a card only that list has)
-          var byName = {};
+          var byName = Object.create(null);
           decks.forEach(function (d) {
             (byName[nameOf(d)] = byName[nameOf(d)] || []).push(d);
           });
@@ -7906,8 +8285,13 @@
             var name = nameOf(d);
             var detail = detailOf(d);
             var when = d.rec.opened ? new Date(d.rec.opened) : null;
+            var saved = CS.readDeckState(store, d.id);
+            var edits = saved && (saved.history.length || CS.cutCount(saved.cuts)) ?
+              "+" + Object.values(saved.decisions).filter(function (v) { return v === "add"; }).length +
+              " added, " + CS.cutCount(saved.cuts) + " cut" : "";
             var meta = [
               d.rec.size ? d.rec.size + " imported" : "",
+              edits,
               when
                 ? when.toLocaleDateString() +
                   (byName[name].length > 1 ? " " + when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "")
