@@ -218,6 +218,7 @@ async function check(browser,w,h){
     const names=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
     await click(".tune-swap");
     for(const sel of [".tune-pass",".tune-keep",".tune-pass",".tune-pass"]) await click(sel);
+    await p.waitForSelector(".tune-swap");await click(".round-finish");
     await p.waitForSelector("#roundRecap");await fit();
     assert.match(await p.textContent("#roundRecap"),/5 reviewed/);
     assert.equal(await p.evaluate(()=>window.copied),undefined);

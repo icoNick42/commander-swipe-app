@@ -1,0 +1,465 @@
+{
+  "source": "Scryfall public API, GET https://api.scryfall.com/cards/search by exact name, 2026-12-23. Oracle text and rules data copyright Wizards of the Coast. Retrieve a card via https://api.scryfall.com/cards/{id}. Stock power values supplement the Deadly Disguise deck from manafold_precons_c80.json.",
+  "cards": {
+    "Beast Whisperer": {
+      "name": "Beast Whisperer",
+      "oracle_id": "5da7eea8-bb9e-47ce-a554-8a1ee058bd7a",
+      "type_line": "Creature \u2014 Elf Druid",
+      "mana_cost": "{2}{G}{G}",
+      "cmc": 4,
+      "oracle_text": "Whenever you cast a creature spell, draw a card.",
+      "power": "2",
+      "toughness": "3",
+      "keywords": [],
+      "color_identity": [
+        "G"
+      ],
+      "id": "daf4bcd2-3ae4-4803-9ea1-3bcc3de5ca59"
+    },
+    "Boltbender": {
+      "name": "Boltbender",
+      "oracle_id": "055e1799-8188-48f4-854e-d3e28363084f",
+      "type_line": "Creature \u2014 Goblin Wizard",
+      "mana_cost": "{3}{R}",
+      "cmc": 4,
+      "oracle_text": "Disguise {1}{R} (You may cast this card face down for {3} as a 2/2 creature with ward {2}. Turn it face up any time for its disguise cost.)\nWhen this creature is turned face up, you may choose new targets for any number of other spells and/or abilities.",
+      "power": "4",
+      "toughness": "2",
+      "keywords": [
+        "Disguise"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "id": "f0a18bd1-1741-4231-a312-aed1373a96dd"
+    },
+    "Decimate": {
+      "name": "Decimate",
+      "oracle_id": "a4e5693f-12a0-451e-818d-d6efc7b4ed25",
+      "type_line": "Sorcery",
+      "mana_cost": "{2}{R}{G}",
+      "cmc": 4,
+      "oracle_text": "Destroy target artifact, target creature, target enchantment, and target land. (You can't cast this spell unless you have legal choices for all its targets.)",
+      "keywords": [],
+      "color_identity": [
+        "G",
+        "R"
+      ],
+      "id": "cf0e68bc-8de8-4ff8-a39a-8da95f71d843"
+    },
+    "Essence of Antiquity": {
+      "name": "Essence of Antiquity",
+      "oracle_id": "26a7f92d-6914-466d-b7c7-9ac121dd5118",
+      "type_line": "Artifact Creature \u2014 Golem",
+      "mana_cost": "{3}{W}{W}",
+      "cmc": 5,
+      "oracle_text": "Disguise {2}{W} (You may cast this card face down for {3} as a 2/2 creature with ward {2}. Turn it face up any time for its disguise cost.)\nWhen this creature is turned face up, creatures you control gain hexproof until end of turn. Untap them.",
+      "power": "1",
+      "toughness": "10",
+      "keywords": [
+        "Disguise"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "id": "aee2945d-bf6d-4328-a482-df24c2973b56"
+    },
+    "Garruk's Uprising": {
+      "name": "Garruk's Uprising",
+      "oracle_id": "3127ae9b-a7a7-43ec-89d7-688f8445b33d",
+      "type_line": "Enchantment",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "oracle_text": "When this enchantment enters, if you control a creature with power 4 or greater, draw a card.\nCreatures you control have trample. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)\nWhenever a creature you control with power 4 or greater enters, draw a card.",
+      "keywords": [],
+      "color_identity": [
+        "G"
+      ],
+      "id": "b58c4033-f764-42f6-966f-b7202a2babbf"
+    },
+    "Kaust, Eyes of the Glade": {
+      "name": "Kaust, Eyes of the Glade",
+      "oracle_id": "af78c13f-67f8-42bf-b012-482a48af4f31",
+      "type_line": "Legendary Creature \u2014 Dryad Detective",
+      "mana_cost": "{R/W}{G}",
+      "cmc": 2,
+      "oracle_text": "Whenever a creature you control that was turned face up this turn deals combat damage to a player, draw a card.\n{T}: Turn target face-down attacking creature you control face up.",
+      "power": "2",
+      "toughness": "2",
+      "keywords": [],
+      "color_identity": [
+        "G",
+        "R",
+        "W"
+      ],
+      "id": "648c15d1-a2a2-4f59-9b0a-5448be3e990f"
+    },
+    "Lifecrafter's Bestiary": {
+      "name": "Lifecrafter's Bestiary",
+      "oracle_id": "5f2a3797-28aa-4c7a-ba2b-fd243a1747fd",
+      "type_line": "Artifact",
+      "mana_cost": "{3}",
+      "cmc": 3,
+      "oracle_text": "At the beginning of your upkeep, scry 1.\nWhenever you cast a creature spell, you may pay {G}. If you do, draw a card.",
+      "keywords": [
+        "Scry"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "id": "cfb90c0c-50e7-4602-a64b-eeba9ec32e17"
+    },
+    "Pyrotechnic Performer": {
+      "name": "Pyrotechnic Performer",
+      "oracle_id": "78f9ec0f-6015-4024-aca6-9a14cba373fa",
+      "type_line": "Creature \u2014 Lizard Assassin",
+      "mana_cost": "{1}{R}",
+      "cmc": 2,
+      "oracle_text": "Disguise {R} (You may cast this card face down for {3} as a 2/2 creature with ward {2}. Turn it face up any time for its disguise cost.)\nWhenever this creature or another creature you control is turned face up, that creature deals damage equal to its power to each opponent.",
+      "power": "3",
+      "toughness": "2",
+      "keywords": [
+        "Disguise"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "id": "0fa5671b-2651-4944-a50a-c768ec70229e"
+    },
+    "Radagast of Rhosgobel": {
+      "name": "Radagast of Rhosgobel",
+      "oracle_id": "84d648c7-655e-4590-a3e0-366a8a4a4cb3",
+      "type_line": "Legendary Creature \u2014 Avatar Wizard",
+      "mana_cost": "{2}{G}{G}",
+      "cmc": 4,
+      "oracle_text": "The first creature spell you cast each turn costs {2} less to cast and can be cast as though it had flash.",
+      "power": "2",
+      "toughness": "5",
+      "keywords": [],
+      "color_identity": [
+        "G"
+      ],
+      "id": "5741bbad-a6e4-45e0-b827-73f48c9975bf"
+    },
+    "Sacred Peaks": {
+      "name": "Sacred Peaks",
+      "oracle_id": "fb69bc57-f05a-41c2-9b7b-9a9761ef0cd3",
+      "type_line": "Land \u2014 Mountain Plains",
+      "mana_cost": "",
+      "cmc": 0,
+      "oracle_text": "({T}: Add {R} or {W}.)\nThis land enters tapped.",
+      "keywords": [],
+      "color_identity": [
+        "R",
+        "W"
+      ],
+      "id": "ee2d6798-b19d-4628-bb57-05663ab4af68"
+    },
+    "Sidar Kondo of Jamuraa": {
+      "name": "Sidar Kondo of Jamuraa",
+      "oracle_id": "331b6834-6bb4-40fa-b80b-22d67b34734f",
+      "type_line": "Legendary Creature \u2014 Human Knight",
+      "mana_cost": "{2}{G}{W}",
+      "cmc": 4,
+      "oracle_text": "Flanking (Whenever a creature without flanking blocks this creature, the blocking creature gets -1/-1 until end of turn.)\nCreatures your opponents control without flying or reach can't block creatures with power 2 or less.\nPartner (You can have two commanders if both have partner.)",
+      "power": "2",
+      "toughness": "5",
+      "keywords": [
+        "Flanking",
+        "Partner"
+      ],
+      "color_identity": [
+        "G",
+        "W"
+      ],
+      "id": "755cf134-e91e-4aa4-be44-b7a53a7f9e20"
+    },
+    "Unyielding Gatekeeper": {
+      "name": "Unyielding Gatekeeper",
+      "oracle_id": "3c8fa799-7f30-4532-8317-f37a7ab787de",
+      "type_line": "Creature \u2014 Elephant Cleric",
+      "mana_cost": "{1}{W}",
+      "cmc": 2,
+      "oracle_text": "Disguise {1}{W} (You may cast this card face down for {3} as a 2/2 creature with ward {2}. Turn it face up any time for its disguise cost.)\nWhen this creature is turned face up, exile another target nonland permanent. If you controlled it, return it to the battlefield tapped. Otherwise, its controller creates a 2/2 white and blue Detective creature token.",
+      "power": "3",
+      "toughness": "2",
+      "keywords": [
+        "Disguise"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "id": "f3a0d597-d2df-4aaf-8084-c8eeda64ce60"
+    },
+    "War Room": {
+      "name": "War Room",
+      "oracle_id": "71c52bf5-2a5d-488e-8b15-7ef290e4b77d",
+      "type_line": "Land",
+      "mana_cost": "",
+      "cmc": 0,
+      "oracle_text": "{T}: Add {C}.\n{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card.",
+      "keywords": [],
+      "color_identity": [],
+      "id": "0775b4be-881c-4832-8954-d961064315b6"
+    },
+    "Yarus, Roar of the Old Gods": {
+      "name": "Yarus, Roar of the Old Gods",
+      "oracle_id": "30fd6171-3e57-4c05-a86b-e1c0479ba236",
+      "type_line": "Legendary Creature \u2014 Centaur Druid",
+      "mana_cost": "{2}{R}{G}",
+      "cmc": 4,
+      "oracle_text": "Other creatures you control have haste.\nWhenever one or more face-down creatures you control deal combat damage to a player, draw a card.\nWhenever a face-down creature you control dies, return it to the battlefield face down under its owner's control if it's a permanent card, then turn it face up.",
+      "power": "4",
+      "toughness": "4",
+      "keywords": [],
+      "color_identity": [
+        "G",
+        "R"
+      ],
+      "id": "326845a7-7502-4dc3-8f3e-867d6c84e931"
+    },
+    "Assassin's Trophy": {
+      "name": "Assassin's Trophy",
+      "oracle_id": "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5",
+      "type_line": "Instant",
+      "mana_cost": "{B}{G}",
+      "cmc": 2,
+      "oracle_text": "Destroy target permanent an opponent controls. Its controller may search their library for a basic land card, put it onto the battlefield, then shuffle.",
+      "keywords": [],
+      "color_identity": [
+        "B",
+        "G"
+      ],
+      "id": "aaf258fc-3ba4-4b83-bdbf-10a07e0b6c03"
+    },
+    "Elemental Bond": {
+      "name": "Elemental Bond",
+      "oracle_id": "d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd",
+      "type_line": "Enchantment",
+      "mana_cost": "{2}{G}",
+      "cmc": 3,
+      "oracle_text": "Whenever a creature you control with power 3 or greater enters, draw a card.",
+      "keywords": [],
+      "color_identity": [
+        "G"
+      ],
+      "id": "8efbc925-54ac-4dda-82af-9091b1cf2fda"
+    },
+    "Guardian Project": {
+      "name": "Guardian Project",
+      "oracle_id": "4f9e07ae-6341-4b46-9f77-f17ab659d266",
+      "type_line": "Enchantment",
+      "mana_cost": "{3}{G}",
+      "cmc": 4,
+      "oracle_text": "Whenever a nontoken creature you control enters, if it doesn't have the same name as another creature you control or a creature card in your graveyard, draw a card.",
+      "keywords": [],
+      "color_identity": [
+        "G"
+      ],
+      "id": "2c523ef7-d6c4-4887-9a4e-0c2bc6f63676"
+    },
+    "Herald's Horn": {
+      "name": "Herald's Horn",
+      "oracle_id": "c02c5547-b9c9-4b2d-9d12-e87bfba8f2d2",
+      "type_line": "Artifact",
+      "mana_cost": "{3}",
+      "cmc": 3,
+      "oracle_text": "As this artifact enters, choose a creature type.\nCreature spells you cast of the chosen type cost {1} less to cast.\nAt the beginning of your upkeep, look at the top card of your library. If it's a creature card of the chosen type, you may reveal it and put it into your hand.",
+      "keywords": [],
+      "color_identity": [],
+      "id": "4bfa71d4-4125-4404-9c24-979401bae592"
+    },
+    "Sakura-Tribe Elder": {
+      "name": "Sakura-Tribe Elder",
+      "oracle_id": "e3afc704-220f-498f-9eaa-0821b17dc24c",
+      "type_line": "Creature \u2014 Snake Shaman",
+      "mana_cost": "{1}{G}",
+      "cmc": 2,
+      "oracle_text": "Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
+      "power": "1",
+      "toughness": "1",
+      "keywords": [],
+      "color_identity": [
+        "G"
+      ],
+      "id": "7a8b1c49-8594-426d-b585-41140235bb0e"
+    },
+    "Secluded Courtyard": {
+      "name": "Secluded Courtyard",
+      "oracle_id": "79ba18fd-f184-43c1-86df-56ee18ce806c",
+      "type_line": "Land",
+      "mana_cost": "",
+      "cmc": 0,
+      "oracle_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature source of the chosen type.",
+      "keywords": [],
+      "color_identity": [],
+      "id": "98563d19-fa5d-4395-ba6c-2bd724d9c410"
+    },
+    "Shadow Kin": {
+      "name": "Shadow Kin",
+      "oracle_id": "7ecc506e-bed0-4ae2-9d2f-5143ef63f62c",
+      "type_line": "Creature \u2014 Shapeshifter",
+      "mana_cost": "{3}{U}",
+      "cmc": 4,
+      "oracle_text": "Flash\nAt the beginning of your upkeep, each player mills three cards. You may exile a creature card from among the cards milled this way. If you do, this creature becomes a copy of that card, except it has this ability.",
+      "power": "2",
+      "toughness": "2",
+      "keywords": [
+        "Flash",
+        "Mill"
+      ],
+      "color_identity": [
+        "U"
+      ],
+      "id": "00ca621f-c409-4255-828b-c9957e82c06f"
+    },
+    "Subira, Tulzidi Caravanner": {
+      "name": "Subira, Tulzidi Caravanner",
+      "oracle_id": "9e2e3272-d4e1-4329-b1d2-f393b3511b82",
+      "type_line": "Legendary Creature \u2014 Human Shaman",
+      "mana_cost": "{2}{R}",
+      "cmc": 3,
+      "oracle_text": "Haste\n{1}: Another target creature with power 2 or less can't be blocked this turn.\n{1}{R}, {T}, Discard your hand: Until end of turn, whenever a creature you control with power 2 or less deals combat damage to a player, draw a card.",
+      "power": "2",
+      "toughness": "3",
+      "keywords": [
+        "Haste"
+      ],
+      "color_identity": [
+        "R"
+      ],
+      "id": "da62b97e-e4cd-462d-9ab9-2230ca360c32"
+    },
+    "Swiftfoot Boots": {
+      "name": "Swiftfoot Boots",
+      "oracle_id": "c8b143ad-43ec-4e0d-a440-e348daa31391",
+      "type_line": "Artifact \u2014 Equipment",
+      "mana_cost": "{2}",
+      "cmc": 2,
+      "oracle_text": "Equipped creature has hexproof and haste. (It can't be the target of spells or abilities your opponents control. It can attack and {T} no matter when it came under your control.)\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)",
+      "keywords": [
+        "Equip"
+      ],
+      "color_identity": [],
+      "id": "6675632d-d74a-4b1e-8539-ac678d5545a5"
+    },
+    "Temple of Triumph": {
+      "name": "Temple of Triumph",
+      "oracle_id": "6f0d94d9-64bb-4175-83bc-301e8f79f54f",
+      "type_line": "Land",
+      "mana_cost": "",
+      "cmc": 0,
+      "oracle_text": "This land enters tapped.\nWhen this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{T}: Add {R} or {W}.",
+      "keywords": [
+        "Scry"
+      ],
+      "color_identity": [
+        "R",
+        "W"
+      ],
+      "id": "d0e763f7-25b8-444f-8722-614297d0663f"
+    },
+    "Tetsuko Umezawa, Fugitive": {
+      "name": "Tetsuko Umezawa, Fugitive",
+      "oracle_id": "ceeeacbc-01b0-4421-aaca-2ce6cdbe45d7",
+      "type_line": "Legendary Creature \u2014 Human Rogue",
+      "mana_cost": "{1}{U}",
+      "cmc": 2,
+      "oracle_text": "Creatures you control with power or toughness 1 or less can't be blocked.",
+      "power": "1",
+      "toughness": "3",
+      "keywords": [],
+      "color_identity": [
+        "U"
+      ],
+      "id": "3983d71e-3c23-4b36-b331-08e0707d8245"
+    },
+    "Toski, Bearer of Secrets": {
+      "name": "Toski, Bearer of Secrets",
+      "oracle_id": "a8e707ec-ce77-4bc5-8c76-5ea3e81e8c7f",
+      "type_line": "Legendary Creature \u2014 Squirrel",
+      "mana_cost": "{3}{G}",
+      "cmc": 4,
+      "oracle_text": "This spell can't be countered.\nIndestructible\nToski attacks each combat if able.\nWhenever a creature you control deals combat damage to a player, draw a card.",
+      "power": "1",
+      "toughness": "1",
+      "keywords": [
+        "Indestructible"
+      ],
+      "color_identity": [
+        "G"
+      ],
+      "id": "e82e61d1-488d-4627-a54c-d8496a967814"
+    },
+    "Welcoming Vampire": {
+      "name": "Welcoming Vampire",
+      "oracle_id": "605c1ee0-5e8a-4e0a-a99b-42a38873f822",
+      "type_line": "Creature \u2014 Vampire",
+      "mana_cost": "{2}{W}",
+      "cmc": 3,
+      "oracle_text": "Flying\nWhenever one or more other creatures you control with power 2 or less enter, draw a card. This ability triggers only once each turn.",
+      "power": "2",
+      "toughness": "3",
+      "keywords": [
+        "Flying"
+      ],
+      "color_identity": [
+        "W"
+      ],
+      "id": "35a69bb5-b8e6-4558-9563-10c7a3662f93"
+    },
+    "Whispersilk Cloak": {
+      "name": "Whispersilk Cloak",
+      "oracle_id": "9ad4f730-a18e-4a7c-a468-a926c718c741",
+      "type_line": "Artifact \u2014 Equipment",
+      "mana_cost": "{3}",
+      "cmc": 3,
+      "oracle_text": "Equipped creature can't be blocked and has shroud. (It can't be the target of spells or abilities.)\nEquip {2}",
+      "keywords": [
+        "Equip"
+      ],
+      "color_identity": [],
+      "id": "a3f31ac4-09ca-4712-a311-50d28824bfad"
+    }
+  },
+  "power": {
+    "Akroma, Angel of Fury": "6",
+    "Ashcloud Phoenix": "4",
+    "Boltbender": "4",
+    "Duskana, the Rage Mother": "5",
+    "Exalted Angel": "4",
+    "Experiment Twelve": "4",
+    "Hidden Dragonslayer": "2",
+    "Imperial Hellkite": "6",
+    "Kaust, Eyes of the Glade": "2",
+    "Master of Pearls": "2",
+    "Mirror Entity": "1",
+    "Neheb, the Eternal": "4",
+    "Printlifter Ooze": "2",
+    "Scourge of the Throne": "5",
+    "Tesak, Judith's Hellhound": "3",
+    "Welcoming Vampire": "2",
+    "Ainok Survivalist": "2",
+    "Beast Whisperer": "2",
+    "Broodhatch Nantuko": "1",
+    "Deathmist Raptor": "3",
+    "Den Protector": "2",
+    "Hooded Hydra": "0",
+    "Krosan Cloudscraper": "13",
+    "Krosan Colossus": "9",
+    "Nantuko Vigilante": "3",
+    "Nervous Gardener": "2",
+    "Ohran Frostfang": "2",
+    "Root Elemental": "6",
+    "Sakura-Tribe Elder": "1",
+    "Salt Road Ambushers": "3",
+    "Saryth, the Viper's Fang": "3",
+    "Seedborn Muse": "2",
+    "Sidar Kondo of Jamuraa": "2",
+    "Temur War Shaman": "4",
+    "Thelonite Hermit": "1",
+    "Toski, Bearer of Secrets": "1",
+    "Whisperwood Elemental": "4",
+    "Yedora, Grave Gardener": "5"
+  }
+}

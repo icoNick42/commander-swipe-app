@@ -1286,6 +1286,23 @@
       #cardView .pin-action { color: var(--gold); border: 1px solid currentColor; }
       #cardView .pin-note { flex-basis: 100%; padding-inline: 6px; text-align: center; font-size: .85rem; color: var(--text); }
       #cardView:has(.pin-note) img { width: min(488px, 90vw, max(146px, (100dvh - 215px) * .7176)); }
+      .effect-note { white-space: pre-line; overflow-wrap: anywhere; margin: 5px 0; }
+      .cut-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .cut-info .fns summary, .sheetfor summary { cursor: pointer; color: var(--gold); padding: 6px 0; }
+      .cut-info .fns, .sheetfor { white-space: pre-line; }
+      .cut-info .fns strong { display: block; margin-top: 3px; color: var(--text); font-weight: 600; }
+      .effect-details {
+        width: min(488px, 88vw);
+        text-align: left;
+        font-size: .9rem;
+        background: var(--panel);
+        border-radius: 10px;
+        padding: 0 10px;
+      }
+      .effect-details summary { color: var(--gold); line-height: 36px; cursor: pointer; }
+      .effect-details > div { max-height: 33dvh; overflow-y: auto; overscroll-behavior: contain; }
+      #cardView:has(.effect-details) img { width: min(488px, 90vw, max(145px, (100dvh - 205px) * .7176)); }
+      #cardView:has(.effect-details):has(.pin-note) img { width: min(488px, 90vw, max(145px, (100dvh - 258px) * .7176)); }
       #app .is-pinned img { outline: 2px solid var(--gold); outline-offset: 1px; }
       #app .pin-badge { font-size: .75rem; color: var(--gold); margin-top: 4px; font-weight: 700; }
       #deckRoles .pin-badge { display: none; }
@@ -4124,7 +4141,7 @@
       #app button[aria-checked="true"], #app button[aria-pressed="true"], #tabBar button[aria-current="page"] {
         color: var(--gold); border-color: #998b6c; background: #322d3e;
       }
-      #quickLists, .cut-views, .tune-focus, .tune-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+      #quickLists, .cut-views, .tune-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
       #quickLists #pileBtn { position: static; display: flex; align-items: center; gap: 5px; font-size: inherit; }
       #quickLists button { padding-inline: clamp(6px, 2.2vw, 12px); }
       #pileBtn .pilename { max-width: none; }
@@ -4190,16 +4207,45 @@
       .cut-clear, #tuneView { text-align: center; }
       .cut-clear { padding: 34px 14px; }
       #tuneView { padding: 8px; }
-      .tune-focus button, .tune-actions button { min-height: 44px; }
+      .tune-actions button { min-height: 44px; }
       .tune-actions button { font-weight: 600; }
       .tune-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; max-width: 492px; margin: 10px auto; touch-action: pan-down; }
-      .tune-pair h3 { font-size: .84rem; color: var(--gold); margin: 0 0 5px; }
+      .tune-pair h3 { font-size: .84rem; color: var(--gold); margin: 0 0 5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
+      .tune-cost { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+      .mana-token { color: #18202b; background: #d2d2cf; border-radius: 12px; font: 700 .79rem/1.5 Arial, sans-serif; min-width: 1.2rem; text-align: center; padding-inline: 5px; }
+      .mana-token[data-mana="G"] { background: #8fe1a9; }
+      .mana-token[data-mana="R"] { background: #ffa89a; }
+      .mana-token[data-mana="U"] { background: #91d4ff; }
+      .mana-token[data-mana="B"] { background: #413e4f; color: #fff; box-shadow: inset 0 0 0 1px #998eac; }
+      .mana-token[data-mana="W"] { background: #fff6cd; }
+      .trade-lines { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin: 10px auto; max-width: 492px; font-size: .94rem; line-height: 1.35; text-align: left; }
+      .trade-lines dt { color: var(--gold); font-weight: 600; }
+      .trade-lines dt:first-child { color: #8fe1a9; }
+      .trade-lines dd { margin: 0; overflow-wrap: anywhere; }
+      #app .tune-actions { display: grid; grid-template-columns: 1fr 1fr 1.3fr; max-width: 492px; margin-inline: auto; }
+      #app .tune-actions button { padding: 7px 3px; min-height: 44px; }
+      #app .swap-more-info summary { padding: 12px 0; min-height: 44px; line-height: 20px; }
+      #app .swap-more-info li { margin-block: 6px; }
+      #app .swap-more-info p { text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+      @media (max-width: 370px) {
+        #app .tune-pair { gap: 8px; }
+        .trade-lines { margin: 7px auto; font-size: .9rem; gap: 4px 7px; }
+      }
       .tune-pair .glow-card { width: 100%; }
+      .tune-pair > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+      .tune-pair .card-fallback { font-size: .89rem; }
+      #app #tuneView .tune-tools { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; justify-content: center; }
+      #app #tuneView .tune-tools details { margin: 0; min-width: 0; }
+      #app #tuneView .tune-tools summary { list-style: none; font-weight: 500; }
+      .tune-tools summary::-webkit-details-marker { display: none; }
+      .tune-tools summary::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 9px 3px 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+      .tune-tools details[open] summary::before { transform: rotate(45deg); }
+      #app #tuneView .tune-tools .undo-pair { font-size: .9rem; padding: 8px 5px; margin: 0; }
       #tuneView:not(:focus) .focus-keys { visibility: hidden; }
       @media (hover: none) { #tuneView .focus-keys { display: none; } }
       #app :is(.undo-cut, .undo-pair, #copyDeckMsg button, #copyMsg button) { min-height: 44px; }
       #app .undo-pair, #app #undoChange { white-space: normal; min-height: 44px; }
-      #app .swap-delta, .review-hint { margin: 4px auto; text-align: center; color: var(--gold); }
+      .review-hint { margin: 4px auto; text-align: center; color: var(--gold); }
       #app .review-hint button { display: block; margin: auto; }
       #app .meta { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
       #app #stage:focus-visible, #app #tuneView:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -4207,8 +4253,6 @@
       @media (max-width: 899px) {
         #app #tuneView { padding: 2px 0; }
         #app #tuneView h2 { margin: 0 0 5px; font-size: 1.08rem; }
-        #app .tune-focus { gap: 3px; }
-        #app .tune-focus button { padding: 4px 6px; font-size: .8rem; }
         #app .tune-actions button { padding: 6px 9px; font-size: .85rem; min-height: 44px; }
         #app .tune-pair { max-width: clamp(184px, calc((100dvh - 330px) * 1.4), 440px); margin: 6px auto; }
         #app .tune-pair h3 { font-size: .75rem; overflow-wrap: anywhere; }
@@ -4430,10 +4474,31 @@
       .round-share textarea { min-height: 124px; overflow-wrap: anywhere; }
       .round-share button { padding-inline: 10px; }
       .round-info { color: var(--gold); font-size: .9rem; }
-      .round-track { display: flex; gap: 5px; max-width: 220px; margin: 6px auto; }
-      .round-track i { background: #585269; height: 4px; flex: 1; border-radius: 4px; }
-      .round-track i.done { background: var(--accent); }
-      #tuneView .round-head { margin-bottom: 3px; }
+      #tuneView .round-head { margin-bottom: 4px; gap: 6px; }
+      #app #tuneView .round-head h2 { font-size: 1rem; margin: 0; }
+      #tuneView .round-head button, #tuneView .browse-link { min-height: 44px; padding-inline: 8px; }
+      @media (max-width: 359px) {
+        #tuneView .round-head { gap: 4px; }
+        #tuneView .round-head button { padding-inline: 6px; font-size: .84rem; }
+        #app #tuneView .round-head h2 { font-size: .92rem; }
+      }
+      @media (max-height: 620px) and (max-width: 899px) {
+        #app .tune-pair { max-width: min(100%, calc((100dvh - 405px) * 1.45)); min-width: min(190px,100%); }
+      }
+      #tuneView .round-head small { display: block; color: var(--gold); font-size: .84rem; font-weight: 500; }
+      #tuneView .round-panel .round-controls {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+        align-items: stretch; gap: 10px;
+      }
+      #tuneView .round-panel button { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+      #tuneView .round-controls .undo-pair { grid-column: 1 / -1; }
+      @media (max-width: 420px) {
+        #tuneView .round-panel .round-controls > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+      }
+      #tuneView .round-panel .undo-pair { width: 100%; text-align: center; }
+      #tuneView > .undo-pair { margin-block: 6px; min-height: 44px; }
+      #tuneView .round-panel .error:empty { display: none; }
+      #tuneView .round-share ul { padding-left: 18px; overflow-wrap: anywhere; }
       @media (max-width: 359px) {
         #app .round-bar h2 { font-size: .96rem; }
         #app #tuneView .round-bar button { font-size: .8rem; }
@@ -4714,11 +4779,10 @@
                 >Swipe left to cut, right to keep, up if you're not sure.</span
               ><span class="mouse w-rev"
                 >Drag, or focus the card for keys: &rarr; keep, &larr; drop
-                (the next best card for the same job goes in), &uarr; maybe, Z
+                (try another card for that role), &uarr; maybe, Z
                 undo.</span
               ><span class="touch w-rev"
-                >Swipe right to keep, left to drop: the next best card for the
-                same job goes in.</span
+                >Swipe right to keep, left to try another card for that role.</span
               >
             </p>
             <div class="swap" id="swapLine" hidden></div>
@@ -4879,7 +4943,7 @@
           <h2 id="swapSheetHead">Swap Out</h2>
           <button type="button" id="swapSheetClose">Close</button>
         </div>
-        <p class="sheetfor" id="swapSheetFor"></p>
+        <div class="sheetfor" id="swapSheetFor"></div>
         <div id="swapSheetBody"></div>
       </dialog>
       <!-- cycle 57: the phone's pile list, as a sheet from the bottom -->
@@ -4954,7 +5018,7 @@
         <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
         <p class="sheethint">Card types and Game Changers apply immediately</p>
         <label class="fswitch" for="fGameChangers">
-          <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Cards on the official list of the strongest cards</small></span>
+          <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Cards on the Commander Brackets Game Changers list</small></span>
           <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
         </label>
         <div class="sheetfoot">
@@ -7192,7 +7256,7 @@
                   " inside your bracket.";
               if (res.adds.length) {
                 msg +=
-                  " Check them in Filled for you: swipe left on one you don't want, and the next best card for the same job takes its place.";
+                  " Check Filled for you. Swipe left to try another card for that role.";
                 goHome("add");
                 openPile("fills", true);
               }
@@ -7287,7 +7351,7 @@
           }
           var said = (choice === "maybe" ? "To Maybe: " : "Dropped: ") + name + ". ";
           status(
-            said + "Finding the next best card for " + jobWord(entry.job) + "...",
+            said + "Finding another card for " + jobWord(entry.job) + "...",
             choice,
           );
           var token = S.token;
@@ -9195,26 +9259,53 @@
           $("planAskHead").focus({ preventScroll: true });
         }
 
+        // Describe the card, keeping a complete rules line when no specific explanation applies.
+        // Long rules belong in the detail view, never clipped mid-condition in a list.
+        function cardEffect(info) {
+          if (!info) return "";
+          return (info.oracle && playerCardText(info)) || readableRules(info.oracle || "");
+        }
+
+        function cutContext(x, info) {
+          var role = CS.SYN_ROLES.find(function (r) { return r.key === x.surplusRole; });
+          var have = S.profile && S.profile.liveRoles;
+          if (role && have && have[role.key] > CS.roleTarget(S.profile, role.key))
+            return have[role.key] + " cards tagged for " + role.label.toLowerCase() +
+              ". The guide suggests " + CS.roleTarget(S.profile, role.key) + ".";
+          if (x.offPlan) return "This supports a plan you passed on.";
+          if (x.land && info && /^~ enters (?:the battlefield )?tapped\.$/m.test(CS.synText(info))) return "This land enters tapped.";
+          if (info && x.cmc >= 6 && (x.reasons || []).some(function (r) { return /^Costs \d+/.test(r); }))
+            return "Mana value " + x.cmc + " can be hard to reach early.";
+          return "";
+        }
+
+        function cutLines(d) {
+          var x = d.x || d;
+          var info = S.cardInfo[x.id] || infoByName(x.name);
+          var effect = cardEffect(info);
+          var note = d.forName ? "To make room for " + d.forName : cutContext(x, info);
+          return el("div", { class: "cut-info" }, [
+            el("strong", { text: x.name }),
+            note ? el("span", { class: "why", text: note }) : null,
+            effect.length > 165 ? el("details", { class: "fold fns" }, [
+              el("summary", { text: "What you lose" }), effect,
+            ]) : el("span", { class: "fns" }, effect ? [
+              el("strong", { text: "What you lose" }), effect,
+            ] : ["Rules text unavailable."]),
+          ]);
+        }
+
+        function effectDetails(info, more) {
+          var lines = [cardEffect(info)].concat(info.oracle ? cardContextNotes(info) : [], more || []);
+          return lines.filter(function (line, i) { return line && lines.indexOf(line) === i; })
+            .map(function (line) { return el("div", { class: "effect-note", text: line }); });
+        }
+
         /**
          * Fit for a card, worked out once per commander. Cycle 15: the shown
          * Fit blends tie-in (CS.fitScore) with strength (CS.strength);
          * `.tieIn` and `.strength` keep the parts.
          */
-        /**
-         * Cycle 78: what a card does in this deck, as tags ("removal \u00b7 card draw"), from CS.cardFunctions; "" for none.
-         * First word capitalized, as a reason line starts.
-         */
-        function cardFnLine(info, n) {
-          if (!info || !S.profile) return "";
-          var t = CS.functionLine(CS.cardFunctions(info, S.profile, S.deckFit && S.deckFit.plan), n || 3);
-          return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
-        }
-
-        /** Cycle 78: a list row's "what it does" line, from the idea's own tags or the card. */
-        function fnRow(x) {
-          var t = x.fns ? x.fns.charAt(0).toUpperCase() + x.fns.slice(1) : cardFnLine(S.cardInfo[x.id] || infoByName(x.name), 2);
-          return el("span", { class: "fns", text: t ? "Does: " + t : "No clear job here" });
-        }
 
         function fitFor(id) {
           if (!S.profile || !S.cardInfo[id]) return null;
@@ -9252,7 +9343,14 @@
           };
         }
 
+        function tuneSourceKey() {
+          return S.piles.filter(function (p) {
+            return p.key !== "radar" && p.kind !== "fit" && p.kind !== "closer";
+          }).map(function (p) { return p.key + "/" + (p.cards || []).length; }).join("|");
+        }
+
         function rebuildFitPile(pile) {
+          pile.tuneSourceKey = tuneSourceKey();
           var recs = {};
           Object.keys(S.edhrecMap).forEach(function (id) {
             recs[id] = S.edhrecMap[id];
@@ -9812,8 +9910,10 @@
           S.state = p.pick ? CS.restoreDecision(next, p.pick.id, p.pick, Date.now()) :
             CS.uncutOne(next, p.out, Date.now());
           S.cutHist = S.cutHist.filter(function (h) { return h.pairId !== p.id; });
-          if (tune.id === S.deckId) delete tune.seen[p.id];
-          if (quick) quick.items = quick.items.filter(function (item) { return item.id !== p.id; });
+          if (tune.id === S.deckId) delete tune.seen["card:" + CS.nameKey(p.name)];
+          if (quick) quick.items = quick.items.filter(function (item) {
+            return item.choice !== "add" || item.id !== p.id || item.out !== p.out;
+          });
           persist();
           noteChange();
           if (S.build) {
@@ -10493,6 +10593,7 @@
         /** Cycle 43: saved keeps plus this visit's (keeps made only to get back to 100 aren't saved: review S2). */
         function keptForDeal() {
           var out = {};
+          protectPlan(out);
           deckPins.forEach(function (_, k) { out[k] = true; });
           if (S.keep && !S.keep.newer)
             Object.keys(S.keep.kept).forEach(function (k) {
@@ -10608,8 +10709,8 @@
             ? el("img", { src: info.image, alt: cardAlt(info), draggable: "false" })
             : el("div", { class: "textface" }, [
                 el("div", { class: "name", text: info.name }),
-                el("div", { class: "muted", text: [info.manaCost, info.typeLine].filter(Boolean).join("  ") }),
-                el("div", { class: "oracle", text: info.oracle || "" }),
+                el("div", { class: "muted", text: [info.manaCost && readableCost(info.manaCost), info.typeLine].filter(Boolean).join("  ") }),
+                el("div", { class: "oracle", text: readableRules(info.oracle || "") }),
               ]);
           var card = el("div", { class: "card" }, [
             face,
@@ -10627,35 +10728,20 @@
               el("img", { src: nInfo.image, alt: "", draggable: "false" }),
             ]);
           stage.appendChild(el("div", { class: "cardbox" }, under ? [under, card] : [card]));
-          var notes = [
-            el("h3", { text: d.deep ? "Why it's here" : "Why cut it" }),
-            el(
-              "ul",
-              null,
-              d.reasons.slice(0, 3).map(function (r) {
-                return el("li", { text: cutLead(r, false) });
-              }),
-            ),
-          ];
-          var stays = d.stays.slice();
-          var remaining = giveUp(info, S.profile);
-          var effect = tradeoff(info);
-          if (remaining) notes.push(el("div", { class: "small", text: "After this cut" + CS.DOT + remaining }));
-          if (effect) stays.unshift(effect);
-          if (stays.length)
-            notes.push(
-              el("h3", { text: "Why It Might Stay" }),
-              el(
-                "ul",
-                null,
-                stays.map(function (r) {
-                  return el("li", { text: r });
-                }),
-              ),
-            );
+          var incoming = d.forId && S.cardInfo[d.forId];
+          var notes = [el("h3", { text: "What you lose" })].concat(effectDetails(info));
+          if (notes.length === 1) notes.push(el("div", { text: "Check the card before cutting. No rules text is available." }));
+          var context = cutContext(d.x || d, info);
+          var summary = context || (d.deep ? "Review before cutting" : "What would you lose?");
+          if (incoming) {
+            var lead = swapExplanation({ add: incoming, out: info }, null, S.profile, slimsNow()).lead;
+            summary = lead && lead.length <= 72 ? lead : "Make room for " + incoming.name + "?";
+            notes.push(el("h3", { text: "Added " + incoming.name }));
+            notes = notes.concat(effectDetails(incoming));
+          }
           var cutWhy = el("details", { class: "why cut-reason" }, [
             el("summary", null, [
-              el("span", { class: "action-reason", text: cutLead(d.reasons[0], d.deep && !d.forId) }),
+              el("span", { class: "action-reason", text: summary }),
               icon("chev", "whychev"),
             ]),
             el("div", { class: "whybody cutnotes" }, notes),
@@ -10671,8 +10757,7 @@
             ]),
             el("div", {
               class: "stats",
-              text: deal.length + (deal.length === 1 ? " candidate" : " candidates") + CS.DOT + "Deck " + deckTotals().total +
-                (remaining ? CS.DOT + remaining : ""),
+              text: deal.length + (deal.length === 1 ? " candidate" : " candidates") + CS.DOT + "Deck " + deckTotals().total,
             }),
             cutWhy,
           ];
@@ -11197,7 +11282,7 @@
             ul.appendChild(
               el("li", { class: have < want ? "short" : "" }, [el("button", {
                 type: "button", onclick: function () { glowRole(r.key); },
-                "aria-label": "Find " + r.label + " Cards (" + have + " of " + want + ")"
+                "aria-label": "Find " + r.label + " Cards. " + have + " tagged. The guide suggests " + want + "."
               }, [
                 el("span", { class: "lbl", text: r.label }),
                 el("span", { class: "row" }, [
@@ -11248,7 +11333,7 @@
           var bits = [];
           STRIP_ROLES.forEach(function (r) {
             var d = now.roles[r.key] - prev.roles[r.key];
-            if (d) bits.push((d > 0 ? "+" : "-") + Math.abs(d) + " " + r.label.toLowerCase() + " " + now.roles[r.key] + "/" + CS.roleTarget(S.profile, r.key));
+            if (d) bits.push(now.roles[r.key] + " tagged for " + r.label.toLowerCase() + " (" + (d > 0 ? "+" : "") + d + ")");
           });
           if (now.total === prev.total && !bits.length) return;
           if (now.total > 100) bits.push("over 100" + CS.DOT + "cut " + (now.total - 100));
@@ -11664,7 +11749,7 @@
         }
 
         function cardAlt(info) {
-          return [info.name, info.manaCost, info.typeLine, info.oracle]
+          return [info.name, info.manaCost && readableCost(info.manaCost), info.typeLine, readableRules(info.oracle || "")]
             .filter(Boolean)
             .join(". ");
         }
@@ -12000,11 +12085,11 @@
                 el("div", { class: "name", text: info.name }),
                 el("div", {
                   class: "muted",
-                  text: [info.manaCost, info.typeLine]
+                  text: [info.manaCost && readableCost(info.manaCost), info.typeLine]
                     .filter(Boolean)
                     .join("  "),
                 }),
-                el("div", { class: "oracle", text: info.oracle }),
+                el("div", { class: "oracle", text: readableRules(info.oracle || "") }),
               ]);
           var card = el("div", { class: "card" }, [
             face,
@@ -12038,40 +12123,6 @@
             el("div", { class: "cardbox" }, under ? [under, card] : [card]),
           );
 
-          var line = []; // cycle 29: no price (price never counts)
-          // cycle 31 (the EDHREC numbers looked broken on Good in any deck; review: "+70% synergy"
-          // is jargon): the commander's share against other decks, and for a card off the commander's
-          // page, how widely it's played overall (EDHREC rank, from Scryfall) instead of a bare badge
-          var statTitle = "";
-          // cycle 78 (Dec 10: name what a card does, not percentages; the tags give the
-          // function(s) the card serves): the line says what the card does here; EDHREC's numbers stay in its title
-          var fnWords = cardFnLine(info, 2); // two tags fit a 375 px phone; the rest are in the title
-          if (fnWords.length > 48) fnWords = cardFnLine(info, 1); // a long "Works with ..." tag goes alone (PC: Teysa, Isshin ran past 360 px)
-          line.push(fnWords || "no clear job here");
-          var fnAll = cardFnLine(info, 6);
-          if (rec.onEdhrec) {
-            var others = Math.max(0, rec.inclusion - rec.synergy);
-            statTitle =
-              "EDHREC: " + pct(rec.inclusion) + " of the " + rec.potentialDecks.toLocaleString() + " " + cmdShort() +
-              " decks play it, against " + pct(others) + " of other decks that could (synergy " +
-              (rec.synergy >= 0 ? "+" : "") + pct(rec.synergy) + ").";
-          } else {
-            var noEdh = !S.edhrecMap || !Object.keys(S.edhrecMap).length;
-            statTitle = (noEdh ? "EDHREC didn't answer, so there are no numbers for this commander. " :
-              "Decks with this commander rarely or never play it, so it isn't on the commander's EDHREC page. ") +
-              (info.edhrecRank ? "Across all Commander decks it's #" + info.edhrecRank.toLocaleString() + " by how many decks play it (EDHREC rank)." : "");
-          }
-          if (rec.section === "power") {
-            // cycle 80: what the card does, then what it adds to the deck's strength (short tags)
-            line = [CS.powerReason(info, S.profile, S.deckFit && S.deckFit.plan)];
-            statTitle = "Stronger " + cmdShort() + " builds run it more often than the rest (EDHREC decks, Aug 2025)";
-          }
-          if (rec.section === "closer" && rec.closer && rec.closer.length) {
-            // cycle 89: how the card ends a game (its closer type and what it does), never how many decks run it
-            // (Dec 11: popularity is not a reason to show)
-            line = [rec.closer.join(CS.DOT)];
-            statTitle = "";
-          }
           var facts = rev ? null : browseStats(info, pile.key === "radar" ? pile : null);
           var badges = [];
           if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
@@ -12087,9 +12138,7 @@
           // cycle 57: the name isn't repeated under the card (the image and its alt text have it); it stays for
           // screen readers and shows when the image fails. The badges share the stats line, so a line goes.
           var f = fitFor(rec.id);
-          var statsTitle = (fnAll ? "Does: " + fnAll + "\n" : "") + statTitle;
-          // cycle 82 (round 4 pick): with a Fit, the jobs ride on the fit line as tags and the name row keeps only
-          // the badges (Game Changer, combos); without one, the line stays on its own
+          // Leave the name and badges visible if the deck is still loading.
           var bits = [
             el(
               "div",
@@ -12101,8 +12150,7 @@
                   : [
                       el("div", {
                         class: "stats",
-                        title: statsTitle,
-                        text: line.join(" \u00b7 ") || "\u00a0", // keeps the line's height
+                        text: info.typeLine || "",
                       }),
                     ],
               ),
@@ -12110,23 +12158,7 @@
           ];
           if (facts) bits.push(facts);
           if (f) {
-            var fd = fitDetails(f, rec.onEdhrec, line.join(" \u00b7 "), statsTitle, info);
-            // Show only explicit matches. Shared vocabulary can affect order, never this explanation.
-            var evidenceLink = CS.contextEvidence(info, CS.deckContext(slimsNow(), teamNames())).links[0];
-            if (evidenceLink && evidenceLink.strength >= 0.22) {
-              var phrase = evidenceLink.key === "hit"
-                ? (evidenceLink.feeds ? "Possible hit for " : "Could find ") + evidenceLink.other
-                : (evidenceLink.feeds ? "Can fuel " : "Works with ") + evidenceLink.other + CS.DOT + evidenceLink.kind;
-              (fd.querySelector(".whybody") || fd).appendChild(el("div", { class: "small axistags context-link", text: phrase }));
-            }
-            // cycle 55 (stage 1): what the card does in a fight, as tags, inside the open Fit line after its reasons
-            // (a line of its own under the card pushed the swipe hint off a 375x667 phone)
-            var ixTags = CS.interactionTags(CS.cardAxes(info.name), S.profile && S.profile.route);
-            if (ixTags.length) {
-              (fd.querySelector(".whybody") || fd).appendChild(el("div", { class: "small axistags", text: "Interaction: " + ixTags.join(CS.DOT) })); // after the numbers line
-              var fdSum = fd.querySelector("summary");
-              if (fdSum) fdSum.title = "Interaction: " + ixTags.join(CS.DOT) + (fdSum.title ? "\n" + fdSum.title : "");
-            }
+            var fd = fitDetails(info);
             fd.querySelector(".whybody").appendChild(feedbackButton("Add Cards", info.name));
             bits.push(fd);
           }
@@ -12165,12 +12197,12 @@
         /** One combo as a line: its other pieces, what it does, its bracket and a link. */
         function comboLine(c, withOthers) {
           // cycle 33 (UI review): what it makes first, in plain words, then the pieces and the table it suits
-          var what = CS.comboWords(c.produces) || "A combo (see Spellbook for what it does)";
+          var what = readableRules(CS.comboWords(c.produces)) || "A combo (see Spellbook for what it does)";
           var pieces = [];
           if (withOthers) {
             pieces = c.others.slice();
             c.needs.forEach(function (n) {
-              pieces.push(CS.comboNeedWords(n));
+              pieces.push(readableRules(CS.comboNeedWords(n)));
             });
           }
           return el("li", null, [
@@ -12187,7 +12219,7 @@
               text: "How it works",
             }),
             c.note
-              ? el("div", { class: "muted small", text: "Setup: " + c.note })
+              ? el("div", { class: "muted small", text: "Setup: " + readableRules(c.note) })
               : null,
             c.examples && c.examples.length
               ? el("div", { class: "small", text: "Possible fit in your deck: " + c.examples.join(", ") })
@@ -12327,7 +12359,7 @@
           if (!t) return null;
           return el(
             "span",
-            { class: "fit meter tier-" + t.key, role: "img", "aria-label": t.word, title: t.word + " with your deck" },
+            { class: "fit meter tier-" + t.key, role: "img", "aria-label": "Estimated fit. " + t.word, title: "Estimated fit with your deck. " + t.word },
             [el("b", { text: "Fit" }), el("i"), el("i"), el("i")], // cycle 82: signal bars with their word
           );
         }
@@ -12414,92 +12446,279 @@
           return lines.join(CS.DOT);
         }
 
-        // A complete, short rules line keeps its costs, targets and restrictions.
-        function tradeoff(card) {
-          var lines = (card.oracle || "").split("\n");
-          var line = lines.find(function (s) { return /^Enchanted creature gets /.test(s); });
-          if (!line && lines.length === 1) line = lines[0];
-          return line && line.length <= 105 ? line : "";
+        // Display costs in words in prose, including adjacent, hybrid and Phyrexian symbols.
+        var manaWords = { W: "white", U: "blue", B: "black", R: "red", G: "green", C: "colorless",
+          T: "tap", Q: "untap", E: "energy", S: "snow", P: "2 life" };
+        function readableCost(cost) {
+          if (!cost) return "";
+          if (cost.includes("//")) return cost.split(/\s*\/\/\s*/).map(readableCost).join(" // ");
+          var symbols = cost.match(/\{[^}]+\}/g);
+          if (!symbols) return cost;
+          return symbols.map(function (s) {
+            var parts = s.slice(1, -1).split("/");
+            var words = parts.map(function (p) {
+              if (/^\d+$/.test(p)) return p + (symbols.length === 1 && parts.length === 1 ? " mana" : " generic");
+              return manaWords[p] || p;
+            }).join(" or ");
+            return parts.length > 1 && symbols.length > 1 ? "(" + words + ")" : words;
+          }).join(" + ");
+        }
+        function readableRules(text) {
+          return (text || "").replace(/(?:\{[^}]+\})+/g, readableCost);
         }
 
-        function swapExplanation(pair, fit, profile, live) {
-          var x = explainPick(pair.add, fit, profile, live, pair.out);
-          var reason = cutLead(pair.why || "", false);
-          var lead = x.lead || (fit && fit.reasons || []).find(function (r) {
-            return !/^Top ~|most played|deck has /i.test(r);
+        // These are rule patterns, independent of names, tags, play rates and scores.
+        // Keep every condition. A related ability or an unfamiliar restriction is not a match.
+        var printedFacts = new WeakMap();
+        function abilityFacts(card) {
+          if (!card) return {};
+          var t = card.oracle || "", prev = printedFacts.get(card);
+          if (prev && prev.text === t) return prev;
+          var lines = t.split("\n");
+          function has(rule) { return lines.indexOf(rule) !== -1; }
+          var f = {
+            text: t,
+            land: /\bLand\b/.test(card.frontType),
+            creature: /\bCreature\b/.test(card.frontType),
+            faceDown: /^(?:Disguise|Morph|Megamorph) \{/m.test(t),
+            turnAttack: has("{T}: Turn target face-down attacking creature you control face up."),
+            turnDraw: has("Whenever a creature you control that was turned face up this turn deals combat damage to a player, draw a card."),
+            small: has("Creatures your opponents control without flying or reach can't block creatures with power 2 or less."),
+            combatDraw: has("Whenever a creature you control deals combat damage to a player, draw a card."),
+            faceLand: has("Whenever a face-down creature you control enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."),
+            facePump: has("Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2 until end of turn."),
+            cast: has("Whenever you cast a creature spell, draw a card."),
+            paid: has("Whenever you cast a creature spell, you may pay {G}. If you do, draw a card."),
+            upkeep: has("At the beginning of your upkeep, scry 1."),
+            large: has("Whenever a creature you control with power 4 or greater enters, draw a card."),
+            initial: has("When this enchantment enters, if you control a creature with power 4 or greater, draw a card."),
+            trample: /^Creatures you control have trample\.(?: \(.*\))?$/m.test(t),
+            hit: has("Whenever one or more face-down creatures you control deal combat damage to a player, draw a card."),
+            haste: has("Other creatures you control have haste."),
+            back: has("Whenever a face-down creature you control dies, return it to the battlefield face down under its owner's control if it's a permanent card, then turn it face up."),
+            flash: has("The first creature spell you cast each turn costs {2} less to cast and can be cast as though it had flash."),
+            burn: has("Whenever this creature or another creature you control is turned face up, that creature deals damage equal to its power to each opponent."),
+            redirect: has("When this creature is turned face up, you may choose new targets for any number of other spells and/or abilities."),
+            exile: has("When this creature is turned face up, exile another target nonland permanent. If you controlled it, return it to the battlefield tapped. Otherwise, its controller creates a 2/2 white and blue Detective creature token."),
+            shield: has("When this creature is turned face up, creatures you control gain hexproof until end of turn. Untap them."),
+            four: /^Destroy target artifact, target creature, target enchantment, and target land\.(?: \(.*\))?$/m.test(t),
+            life: has("{T}: Add {C}.") && has("{3}, {T}, Pay life equal to the number of colors in your commanders' color identity: Draw a card."),
+            dual: /^\(\{T\}: Add \{([WUBRG])\} or \{([WUBRG])\}\.\)\nThis land enters tapped\.$/.exec(t)
+          };
+          printedFacts.set(card, f);
+          return f;
+        }
+
+        function playerCardText(card) {
+          if (!card) return "";
+          var f = abilityFacts(card);
+          if (f.small) return "Your attackers with power 2 or less get past blockers without flying or reach.";
+          if (f.flash) return "Cast your first creature each turn as though it had flash, for up to 2 generic less.";
+          if (f.burn) return "When your creature turns face up, it deals its power to each opponent.";
+          if (f.paid) return (f.upkeep ? "Scry 1 at upkeep. " : "") + "When you cast a creature, you may pay green to draw.";
+          if (f.hit) return (f.haste ? "Your other creatures have haste. " : "") + "Draw once per player your face-down creatures hit in combat.";
+          if (f.faceLand) return "When your face-down creature enters, you may search for a basic land to put in hand.";
+          if (f.cast) return "Draw on every creature spell you cast, even face down.";
+          if (f.large) return (f.trample ? "Your team gains trample. " : "") + "Draw when a creature with power 4+ enters under your control.";
+          if (f.turnDraw) return "Draw when one of your creatures turned face up this turn hits a player in combat.";
+          if (f.redirect) return "Turn face up to change targets of any number of other spells or abilities.";
+          if (f.exile) return "Turn face up to exile another nonland permanent. Yours returns tapped. Opponents get a 2/2 instead.";
+          if (f.shield) return "Turn face up to untap your creatures and give them hexproof for the turn.";
+          if (f.four) return "Destroy an artifact, creature, enchantment and land. All four targets are required.";
+          if (f.life) return "Makes colorless mana. Pay 3 mana, tap and pay life equal to your commander colors to draw.";
+          if (f.dual) return "Enters tapped. Makes " + manaWords[f.dual[1]] + " or " + manaWords[f.dual[2]] + ".";
+          var t = f.text;
+          if (/^Choose two .\n. Destroy all artifacts\.\n. Destroy all enchantments\.\n. Destroy all creatures with mana value 3 or less\.\n. Destroy all creatures with mana value 4 or greater\.$/.test(t))
+            return "Destroy two groups: artifacts, enchantments, creatures with mana value 3 or less, or those with 4+.";
+          if (/^Choose one\. If you control a commander as you cast this spell, you may choose both instead\.\n. Add \{R\} for each card in target opponent's hand\.\n. Exile the top three cards of your library\. You may play them this turn\.$/.test(t))
+            return "Red mana per card in an opponent's hand or play your top three this turn. Control a commander to choose both.";
+          if (t === "As an additional cost to cast this spell, sacrifice a creature.\nDraw two cards.")
+            return "Sacrifice a creature as a casting cost to draw two cards.";
+          if (t === "Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.")
+            return "Sacrifice it to put a basic land from your library into play tapped, then shuffle.";
+          if (t === "Destroy target permanent an opponent controls. Its controller may search their library for a basic land card, put it onto the battlefield, then shuffle.")
+            return "Destroy an opponent's permanent. They may put a basic land from their library into play.";
+          if (/^Whenever one or more other creatures you control with power 2 or less enter, draw a card\. This ability triggers only once each turn\.$/m.test(t))
+            return "Draw once each turn when one or more of your other creatures with power 2 or less enter.";
+          if (/^Whenever a nontoken creature you control enters, if it doesn't have the same name as another creature you control or a creature card in your graveyard, draw a card\.$/m.test(t))
+            return "Draw on nontoken creature entry if no other creature you control or in your graveyard shares its name.";
+          if (f.combatDraw)
+            return "Draw for each creature you control that deals combat damage to a player.";
+          if (f.land && !t && /^Basic Land\b/.test(card.frontType) && Object.keys(CS.landInfo(card).colors).length)
+            return "Makes " + Object.keys(CS.landInfo(card).colors).map(function (k) { return manaWords[k]; }).join(" or ") + " mana.";
+          // Don't strip the preceding additional cost, a mode, or the next line's restriction.
+          if (t.includes("\n")) return "";
+          var line = readableRules(t.replace(/\. \([^()]*\)$/, "."));
+          return line.length <= 108 && /[.?!]$/.test(line) ? line : "";
+        }
+
+        function currentLeader() {
+          return typeof S !== "undefined" && S.commander ? S.commander : null;
+        }
+        // Keep a live count of *printed* attributes. These are not predictions of draws.
+        function playContext(live, commander, out) {
+          var cmd = commander && (commander.base || commander);
+          var c = { colors: commander && commander.colorIdentity, creatures: 0, large: 0, unknown: 0,
+            faceDown: 0, largeDown: 0, turns: false, turnDraw: false };
+          [cmd, commander && commander.partner].forEach(function (s) {
+            var f = abilityFacts(s);
+            if (f.turnAttack) c.turns = true;
+            if (f.turnDraw) c.turnDraw = true;
           });
-          var comparison = /^(same job|same plan job)/i.test(reason);
-          if (comparison && x.lead) x.notes.unshift(x.lead);
-          if (comparison || !lead) {
-            lead = reason.replace(/ties in less here$/, function () { return pair.out.name + " has fewer links"; });
-          } else if (reason) x.notes.unshift(pair.out.name + CS.DOT + reason);
-          x.notes = x.notes.filter(function (line) { return line !== (lead || "").replace(CS.DOT, " "); });
-          var added = tradeoff(pair.add);
-          if (!x.lead && added && !x.notes.includes(added)) x.notes.push(pair.add.name + CS.DOT + added);
-          var lose = tradeoff(pair.out);
-          if (lose) x.notes.push("You give up " + pair.out.name + CS.DOT + lose);
-          var delta = x.changes.join(CS.DOT);
-          if (/\bLand\b/.test(pair.out.frontType) && /\bLand\b/.test(pair.add.frontType)) {
-            var source = CS.landInfo(pair.out), target = CS.landInfo(pair.add);
-            var colors = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
-            Object.keys(colors).forEach(function (k) {
-              if (source.colors[k] && !target.any && !target.colors[k]) x.changes.push("Lose a " + colors[k] + " source");
-              if (target.colors[k] && !source.any && !source.colors[k]) x.changes.push("Gain a " + colors[k] + " source");
-            });
-          }
-          return { lead: lead, notes: x.notes, changes: x.changes, delta: delta };
+          (live || []).forEach(function (s) {
+            var f = abilityFacts(s);
+            var n = (s.copies || 1) - (out && CS.nameKey(s.name) === CS.nameKey(out.name) ? 1 : 0);
+            if (n < 1) return;
+            if (f.faceDown) c.faceDown += n;
+            if (!f.creature) return;
+            c.creatures += n;
+            if (s.power == null || !Number.isFinite(s.power)) c.unknown += n;
+            else if (s.power >= 4) {
+              c.large += n;
+              if (f.faceDown) c.largeDown += n;
+            }
+          });
+          c.facePlan = !!(c.faceDown && (c.turns || c.turnDraw));
+          return c;
         }
 
-        function fitDetails(f, edh, jobs, jobsTitle, info) {
-          var pick = explainPick(info, f, S.profile, slimsNow());
-          var reasons = pick.notes.concat(f.reasons.filter(function (r) {
-            return r !== pick.lead && !(pick.stack && /^Protects your creatures/i.test(r)) &&
-              !(pick.lead && pick.lead === r.replace("deck has ", "").replace(", ~", " now, ~"));
-          }));
-          var tie = f.tieIn != null ? f.tieIn : f.score;
-          // cycle 31: a strong card with few ties says so, so "Little fit" doesn't read as "bad card"
-          var sw = tie < CS.FIT_TIERS.strong ? CS.strengthWord(f.strength) : null;
-          var badge = fitWordEl(f, "fit fitbadge");
-          if (badge) badge.insertBefore(el("i", { "aria-hidden": "true" }), badge.firstChild);
-          var tags = [];
-          String(jobs || "")
-            .split(" \u00b7 ")
-            .forEach(function (j) {
-              j = j.trim();
-              if (!j) return;
-              if (tags.length) tags.push(el("span", { class: "vh", text: " \u00b7 " })); // heard as a list
-              tags.push(el("span", { class: "tag", text: CS.titleCase(j) })); // cycle 85 (round 5 mock note on this row): title case like the badge
+        function cardContextNotes(card, ctx) {
+          var f = abilityFacts(card), c = ctx || playContext(slimsNow(), currentLeader()), notes = [];
+          if (f.small && c.facePlan)
+            notes.push("An ordinary face-down 2/2 can get past blockers without flying or reach." +
+              (c.turns && c.turnDraw ? " After blocks, turn it face up before damage to draw if it connects with a player." : ""));
+          if (f.facePump) notes.push("Your creatures get +2/+2 for the turn when turned face up. After blocks that can increase combat damage.");
+          if (f.combatDraw && c.turnDraw) notes.push("A creature turned face up this turn can trigger both draws if it deals combat damage to a player.");
+          if (f.flash) notes.push("This discounts generic costs on just the first creature spell each turn, including a creature cast face down. It produces no mana.");
+          if (f.burn) notes.push("No combat damage is needed. This payoff does not help attackers get through.");
+          if (f.hit) {
+            notes.push("One draw per player per combat damage step, even if several face-down creatures hit that player.");
+            if (c.turnDraw) notes.push("An attacker turned face up before damage can earn your commander's draw. It must still be face down at damage to earn this one.");
+            if (f.back) notes.push("When your face-down creature dies, a permanent card comes back face down under its owner's control, then turns face up.");
+          }
+          if ((f.cast || f.paid) && c.faceDown) notes.push("Casting a spell face down as a creature counts. Turning it face up or putting it directly into play does not.");
+          if (f.large) {
+            if (f.initial) notes.push("When the enchantment enters, you also draw if you already control a creature with power 4 or more.");
+            notes.push("Turning a creature face up is not an entry. A face-down 2/2 normally misses this trigger.");
+            if (f.trample) notes.push("Trample lets excess combat damage get past blockers.");
+          }
+          if ((f.large || f.cast || f.paid) && c.creatures) {
+            notes.push("Current list: " + c.creatures + " creature cards" + (f.large && c.unknown < c.creatures ?
+              ", " + c.large + " with printed power 4+" + (c.largeDown ? " (" + c.largeDown + " can be cast face down)" : "") +
+              (c.unknown ? ", " + c.unknown + " with power unknown" : "") : "") + ". These counts do not predict draws.");
+          }
+          if (f.four) notes.push("You need legal choices for all four targets to cast it. One permanent may fill more than one role. You may need to target your own cards.");
+          if (f.shield) notes.push("Hexproof stops opposing targeting. It won't stop a board wipe that doesn't target.");
+          if (f.exile) notes.push("The exiled permanent returns tapped only if you controlled it. Otherwise its controller gets a 2/2 white and blue Detective.");
+          if (f.life && c.colors) notes.push("Here the draw costs 3 mana, tapping the land and " + new Set(c.colors).size + " life.");
+          if (f.dual) notes.push("Land types matter for searches. Check which types the replacement keeps.");
+          return notes;
+        }
+
+        // Guard specific losses before presenting an automatic suggestion. No score or
+        // persisted keep changes. Manual edits remain available in Your Deck.
+        function preservePlan(card, c) {
+          var f = abilityFacts(card);
+          return c.facePlan && (f.small || (f.faceLand && f.facePump));
+        }
+        function protectPlan(keys) {
+          var live = slimsNow(), c = playContext(live, currentLeader());
+          if (c.facePlan) live.forEach(function (s) {
+            if (preservePlan(s, c)) keys[CS.nameKey(s.name)] = true;
+          });
+        }
+        function lostSources(out, add, c) {
+          if (!abilityFacts(out).land) return [];
+          var from = CS.landInfo(out), to = abilityFacts(add).land && CS.landInfo(add);
+          // The broad "any" flag also includes restricted mana and fetches.
+          var any = /^\{T\}: Add one mana of any color(?: in your commander's color identity)?\.$/m;
+          var all = to && any.test(add.oracle);
+          return (c.colors || []).filter(function (k) {
+            return (from.colors[k] || any.test(out.oracle)) && !(all || (to && to.colors[k]));
+          });
+        }
+        function comparisonAllowed(add, out, c, profile) {
+          if (!out || !add) return false;
+          c = c || playContext(slimsNow(), currentLeader());
+          var from = abilityFacts(out), to = abilityFacts(add);
+          if (preservePlan(out, c) || lostSources(out, add, c).length) return false;
+          if (c.facePlan && (from.cast || from.combatDraw) && to.large && !to.cast && !to.combatDraw) return false;
+          if (profile && profile.liveRoles && (profile.liveRoles.removal || 0) <= CS.roleTarget(profile, "removal") &&
+              (to.shield || matchesTuneGoal(add, "protection")) && !matchesTuneGoal(add, "removal") &&
+              (from.four || matchesTuneGoal(out, "removal"))) return false;
+          return true;
+        }
+        function offeredCut(x, c) {
+          var out = infoByName(x.name);
+          if (!out || preservePlan(out, c)) return false;
+          return !x.forId || comparisonAllowed(S.cardInfo[x.forId], out, c, S.profile);
+        }
+        function matchesTuneGoal(add, role) {
+          return !role || !!CS.liveRoles(null, null, [add])[role];
+        }
+
+        function swapExplanation(pair, fit, profile, live, commander) {
+          var add = pair.add, out = pair.out, to = abilityFacts(add), from = abilityFacts(out);
+          var c = playContext(live, commander || currentLeader());
+          var notes = [], gain = playerCardText(add), loss = playerCardText(out);
+          if (to.burn && c.turns && c.turnDraw) notes.push("Turning up an attacker can deal damage even if it is blocked. Your commander still needs combat damage to a player for its draw.");
+          if (to.hit && from.paid) notes.push("The new draw needs combat damage. The old one costs green but works even if the creature spell is countered.");
+          if (to.large && from.cast) notes.push("Casting and entering are different. A big token can trigger the new draw without being cast, but a small creature spell helps only the old one.");
+          if (from.small && !to.small && c.facePlan) notes.push("You would lose a way to get face-down attackers through blockers.");
+          if (to.shield && c.turns) notes.push("Your commander can turn this attacker face up in response to a spell that targets your creatures.");
+          if (from.four && to.shield) notes.push("You gain a response to targeted effects but give up a way to destroy opposing permanents.");
+          if (from.redirect && to.exile) notes.push("You can save a nonland permanent you control by exiling it, but you lose the option to redirect several spells at once.");
+          var lost = lostSources(out, add, c);
+          if (lost.length) notes.push("You lose a source of " + lost.map(function (k) { return manaWords[k]; }).join(" and ") + ".");
+          if (from.dual) notes.push(out.name + " has the land types " + out.frontType.split(/\s+[^\w\s]+\s+/).pop() + ".");
+          [add, out].forEach(function (card) {
+            cardContextNotes(card, c).forEach(function (note) {
+              if (!notes.includes(note)) notes.push(note);
             });
+          });
+          var x = explainPick(add, null, profile, live, out);
+          x.notes.forEach(function (line) {
+            if (line !== x.changes.join(CS.DOT) && !notes.includes(line)) notes.push(readableRules(line));
+          });
+          if (x.changes.length) notes.push("Deck counts after this swap: " + x.changes.join(", ") + ".");
+          var lead = gain && loss ? "Gain: " + gain + " Give up: " + loss : "Review both cards before deciding.";
+          return { lead: lead, gain: gain, loss: loss, notes: notes, changes: x.changes };
+        }
+
+        function costBadge(cost) {
+          var tokens = cost && cost.match(/\{[^}]+\}/g);
+          if (!tokens) return null;
+          if (cost.includes("//")) return el("span", { class: "tune-cost", text: readableCost(cost) });
+          return el("span", { class: "tune-cost", role: "img", "aria-label": readableCost(cost), title: readableCost(cost) },
+            tokens.map(function (t, i) {
+              var raw = t.slice(1, -1);
+              if (manaWords[raw] && i && tokens[i - 1] === t) return null;
+              var n = 1;
+              while (manaWords[raw] && tokens[i + n] === t) n++;
+              return el("span", { class: "mana-token", "data-mana": raw, "aria-hidden": "true",
+                text: (n > 1 ? n + " " : "") + (manaWords[raw] || raw) });
+            }));
+        }
+
+        function fitDetails(info) {
+          // Only keep explicit, rules-based examples. Fit inputs can describe popularity
+          // or a keyword match, neither of which explains how a play works.
+          var pick = explainPick(info, null, S.profile, slimsNow());
+          var notes = effectDetails(info, pick.notes.map(function (line) { return readableRules(line); }));
+          var short = notes.length ? notes[0].textContent : "";
+          var lead = pick.lead || (short && short.length <= 80 ? short : "");
+          if (lead && notes.length && notes[0].textContent === lead) {
+            notes.shift();
+            if (!notes.length) notes.push(el("div", { class: "effect-note",
+              text: [info.manaCost && readableCost(info.manaCost), info.typeLine].filter(Boolean).join(CS.DOT) }));
+          }
+          if (!notes.length) notes.push(el("div", { text: "No rules text is available for this card." }));
           var d = el("details", { class: "why" }, [
-            el("summary", { title: reasons.join("\n") }, pick.lead ? [
-              el("span", { class: "action-reason", text: pick.lead }),
-              icon("chev", "whychev"),
-            ] : [
-              badge,
-              sw ? el("span", { class: "vh", text: " \u00b7 " }) : null,
-              sw ? el("span", { class: "tag strongcard", title: "Few ties to your deck, but " + sw, text: "Strong Card" }) : null,
-              tags.length ? el("span", { class: "vh", text: " \u00b7 " }) : null,
-              tags.length ? el("span", { class: "stats", title: jobsTitle || "" }, tags) : null,
+            el("summary", null, [
+              el("span", { class: "action-reason", text: lead || "How this card works" }),
               icon("chev", "whychev"),
             ]),
-           el("div", { class: "whybody" }, [ // cycle 71: one body, so a phone can cap it and give it the card's room
-            pick.lead && !pick.stack && jobs && jobs !== "no clear job here" ? el("div", { class: "small", title: jobsTitle || "", text: jobs }) : null,
-            el(
-              "ul",
-              null,
-              (reasons.length ? reasons : pick.lead ? f.reasons : ["No tie-ins found in its text"]).map(function (r) {
-                return el("li", { text: r });
-              }),
-            ),
-            el("div", {
-              class: "small",
-              // cycle 26 (explanations were too wordy): the numbers, one line
-              // cycle 31 (the numbers were unclear): each number named, out of 100
-              text:
-                "Ties into your deck " + tie + "/100 (" + CS.FIT_TIERS.strong + "+ is strong) \u00b7 card strength " +
-                  (f.strength != null ? f.strength : "?") + "/100 \u00b7 Fit " + f.score + "/100.",
-            }),
-           ]),
+            el("div", { class: "whybody" }, notes),
           ]);
           d.open = S.whyOpen;
           d.addEventListener("toggle", function () {
@@ -12658,13 +12877,13 @@
           var pw = dp ? CS.deckPowerLine(dp) : null;
           var total = t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : []);
           var glance = dkCard(body, "glance", "", "", [
-            el("p", null, ["Deck Score" + CS.DOT + "how well the cards tie into each other and how strong they are" + CS.DOT + "well-liked decks: " + b.low + "-" + b.high]),
-            pw ? el("p", null, ["Strength" + CS.DOT + pw.why]) : null,
+            el("p", null, ["Deck Score estimates how your cards work together and factors in how widely they are played. The middle half of " + b.n + " reference decks scored " + b.low + " to " + b.high + "."]),
+            pw ? el("p", null, ["Strength uses the playmanafold.com method to estimate power from cards such as fast mana and tutors. Average mana value " + dp.avgMv + "." + (dp.gcCards.length ? " Game Changers include " + dp.gcCards.slice(0, 6).map(CS.frontName).join(", ") + "." : "")]) : null,
             el("p", null, ["Bracket" + CS.DOT + "Wizards' Commander Brackets (Dec 14 2026) read from the cards" + CS.DOT + "Game Changers, fast mana, two-card combos, land denial, extra turns" + CS.DOT + "brackets 1 and 2 share card limits" + CS.DOT + "the deck's intent and your table decide the rest"]), // cycle 92
           ]);
           glance.appendChild(
             el("div", { class: "dk-stats", id: "deckFitSummary" }, [
-              dkStat(fitNow > b.high ? "good" : fitNow >= b.low ? "" : "warn", fitNow, "/100", "Deck Score", fitNow > b.high ? "above most popular decks" : fitNow >= b.low ? "about the same as most popular decks" : "below most popular decks", "stScore"),
+              dkStat(fitNow > b.high ? "good" : fitNow >= b.low ? "" : "warn", fitNow, "/100", "Deck Score", fitNow > b.high ? "above the reference range" : fitNow >= b.low ? "in the reference range" : "below the reference range", "stScore"),
               dp ? dkStat("", dp.ten, "/10", "Strength", pw.text.split(CS.DOT).slice(1).join(CS.DOT), "stPower") : null,
               dkStat(total === 100 ? "good" : "warn", total, "/100", "Cards", total === 100 ? "deck done" : total > 100 ? total - 100 + " over 100" : 100 - total + " under 100", "stCards"),
             ]),
@@ -12737,8 +12956,8 @@
             body,
             "roles",
             "Roles",
-            tgts ? "vs. This Commander's Decks" : "vs. Most Decks",
-            "Jobs every deck needs, whatever its plan. The mark on each bar is the usual count " + (tgts ? "in this commander's decks" : "in most decks") + ", a rule of thumb, not a law; one card can do two jobs. Add opens that job's cards to swipe.",
+            tgts ? "Commander guide" : "General guide",
+            "Each bar counts cards tagged for that role. The mark is a guide " + (tgts ? "based on decks with this commander when available." : "based on a general rule of thumb.") + " One card can fill several roles. Add shows cards to consider.",
           );
           var rlist = el("ul", { class: "dk-list", id: "roleRows" });
           CS.SYN_ROLES.forEach(function (r) {
@@ -12779,7 +12998,7 @@
               el("p", {
                 class: "more-only dkdetail",
                 // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
-                text: d.staples.length + " basic-job cards" + CS.DOT + "left out of the deck score" + CS.DOT + CS.listWords(d.staples.map(shortName)),
+                text: "The deck score excludes these staples. " + CS.listWords(d.staples.map(shortName)),
               }),
             );
 
@@ -12852,7 +13071,7 @@
                     CS.listWords(offCards.slice(0, 3).map(function (x) {
                       return shortName(x.name);
                     })) + (offCards.length > 3 ? " and others" : "") + "). " +
-                    (!kept ? "They're in the cut ideas." : kept === offCards.length ? "They tie in well with the rest of the deck, so they aren't cut ideas." : "The ones that tie in well with the rest of the deck aren't cut ideas."),
+                    (!kept ? "They appear in Cut Ideas." : kept === offCards.length ? "None appear in Cut Ideas." : "Some appear in Cut Ideas."),
                 }),
               );
             }
@@ -12898,7 +13117,7 @@
 
           // ---- Cut Ideas, Combos, then All Cards
           renderCutIdeas(
-            dkCard(body, "cuts", "Cut Ideas", String(Math.min(ideas.length, 6)), "The cards doing the least for this deck, each with the reason. Nothing is cut until you press Cut, and the Cuts list can put a card back."),
+            dkCard(body, "cuts", "Cut Ideas", String(Math.min(ideas.length, 6)), "Review what you would lose before removing a card. Nothing is cut until you press Cut, and the Cuts list can put a card back."),
             ideas,
           );
           renderDeckCombos(dkCard(body, "combos", "Combos", "", "Commander Spellbook lists possible outcomes. A match can make resources without winning. How it works shows the steps."));
@@ -12948,6 +13167,7 @@
         function cutOpts() {
           liveSync();
           var protect = {};
+          protectPlan(protect);
           if (S.combos && S.combos.deck)
             S.combos.deck.inDeck
               .concat(S.combos.deck.needsPiece)
@@ -12988,6 +13208,7 @@
         /** Cycle 62 (UI panel Must 2): cards the player kept (cut mode's Keep, saved or this visit) or put back. */
         function keptKeys() {
           var out = {};
+          protectPlan(out);
           deckPins.forEach(function (_, k) { out[k] = true; });
           Object.keys((S.keep && S.keep.kept) || {}).forEach(function (k) {
             out[k] = true;
@@ -13116,7 +13337,7 @@
             body.appendChild(
               el("p", {
                 class: "muted small",
-                text: "No clear cuts: every card ties in, fills a role the deck is short on, or is a staple.",
+                text: "No clear cut stands out. You can review individual cards in Your Deck.",
               }),
             );
             return;
@@ -13126,15 +13347,9 @@
               "ul",
               { class: "list cutideas" },
               ideas.map(function (x) {
-                var rest = x.reasons.slice(1).join("; "); // cycle 51: tags, so "; " between reasons
                 return el("li", null, [
                   thumbFor(S.cardInfo[x.id]),
-                  el("span", null, [
-                    x.name,
-                    fnRow(x), // cycle 78: what it does, before why it could go
-                    // cycle 83: the first reason in the open, the rest with the card's (i) (was a fold)
-                    el("span", { class: "why" }, [cutLead(x.reasons[0] || "", x.deep), rest ? el("span", { class: "more-only", text: "; " + rest }) : null]),
-                  ]),
+                  cutLines(x),
                   el("button", {
                     type: "button",
                     class: "cut",
@@ -13336,10 +13551,11 @@
           );
           // Undo Add restores paired imported cuts. Build picks use Cut or Tune,
           // whose undo paths also restore the outgoing decision.
-          var kept = keptKeys();
+          var kept = keptKeys(), context = playContext(slimsNow(), currentLeader());
           ideas = ideas.filter(function (x) {
             var key = CS.nameKey(x.name);
             return x.id !== id && !!S.exportNames[key] && !!cutEntry(x.name) &&
+              comparisonAllowed(info, infoByName(x.name), context, S.profile) &&
               !kept[key] && S.cutLater.indexOf(key) === -1;
           });
           var wasMore = again && S.swap ? S.swap.more : false;
@@ -13410,7 +13626,7 @@
             el("button", {
               type: "button",
               class: "cutname",
-              title: first.name + ": " + first.why,
+              title: "Make room for " + sw.forName + " by cutting " + first.name,
               "aria-label": "Cut " + first.name + " for " + sw.forName,
               text: "Cut " + first.name,
               onclick: function () {
@@ -13465,8 +13681,7 @@
               sw.ideas.map(function (x) {
                 return el("li", null, [
                   thumbFor(infoByName(x.name)),
-                  el("span", null, [el("strong", { text: x.name }), fnRow(x), x.why,
-                    el("span", { class: "fns", text: giveUp(infoByName(x.name) || {}, S.profile) })]),
+                  cutLines(x),
                   el("button", {
                     type: "button",
                     class: "cut",
@@ -13480,8 +13695,13 @@
               }),
             );
             var forInfo = S.cardInfo[sw.forId];
-            var forFns = forInfo && S.profile ? CS.functionLine(CS.cardFunctions(forInfo, S.profile, S.deckFit && S.deckFit.plan), 2) : "";
-            $("swapSheetFor").textContent = "Added " + sw.forName + (forFns ? CS.DOT + forFns : "");
+            var added = $("swapSheetFor");
+            var effect = cardEffect(forInfo);
+            added.textContent = "Added " + sw.forName;
+            if (effect.length > 165) added.appendChild(el("details", { class: "fold" }, [
+              el("summary", { text: "What you gain" }), effect,
+            ]));
+            else if (effect) added.appendChild(el("div", { text: effect }));
             $("swapSheetBody").appendChild(list);
             swapSheetShow();
           } else swapSheetHide();
@@ -13546,8 +13766,7 @@
           if (item.restore) addAction("Put Back", item.restore, "restore");
           if (item.remove && !pinned && !incompleteImport() && deckTotals().total === 100 && cutEntry(name)) {
             addAction("Compare", function () {
-              quick = null;
-              tune.role = "";
+              if (quick) quick.stage = "play";
               compareName = name;
               goHome("tune");
             });
@@ -13559,6 +13778,18 @@
             addAction("Add", function () { moveToAdd(info.id); }, "restore");
             addAction(choice === "skip" ? "Put Back" : "Remove", function () { removePick(info.id); });
           }
+          var details = effectDetails(info);
+          if (details.length) {
+            var fold = el("details", { class: "fold effect-details" }, [
+              el("summary", { text: "How this card works" }),
+              el("div", null, details),
+            ]);
+            fold.addEventListener("toggle", function () {
+              if (dlg.open && fold.open) dlg.scrollTop = dlg.scrollHeight;
+            });
+            actions.appendChild(fold);
+          }
+          dlg.scrollTop = 0;
           dlg.showModal();
           dlg.addEventListener("close", function () {
             if (deck === S.deckId && active && active.isConnected && document.activeElement === document.body)
@@ -13779,6 +14010,7 @@
                 return S.cardInfo[id];
               })
               .filter(Boolean);
+            var context = playContext(slimsNow(), currentLeader());
             var need = S.swap && over === 1 ? [] : CS.cutsForPicks(
               pickSlims,
               cutCands(),
@@ -13787,7 +14019,7 @@
               S.state.cuts,
               over,
               Object.assign(cutOpts(), { ideas: cutIdeas(over) }),
-            ).filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) &&
+            ).filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) && offeredCut(x, context) &&
               S.cutLater.indexOf(CS.nameKey(x.name)) === -1; });
             // Match the live prompt even if a previous suggestion was deferred.
             if (S.swap) {
@@ -13809,16 +14041,12 @@
                 };
               });
             $("overHead").textContent = need.length
-              ? "To get back to 100, cut " + over + (over === 1 ? " card" : " cards") + ". Best ideas first:"
+              ? "To get back to 100, cut " + over + (over === 1 ? " card" : " cards") + ". Review what each cut would cost."
               : "Cut " + over + " to get back to 100. Choose a card in Cards.";
             var cutRow = function (x) {
               return el("li", null, [
                 thumbFor(S.cardInfo[x.id]),
-                el("span", null, [
-                  x.name,
-                  fnRow(x), // cycle 78
-                  el("span", { class: "why", text: x.reasons.join(". ") }),
-                ]),
+                cutLines(x),
                 el("button", {
                   type: "button",
                   class: "cut",
@@ -13848,7 +14076,7 @@
                 4,
                 Object.assign(cutOpts(), { ideas: cutIdeas(over + 4), avgTie: S.deckFit ? S.deckFit.score : null }), // cycle 26
               );
-              alts = alts.filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) &&
+              alts = alts.filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) && offeredCut(x, context) &&
                 S.cutLater.indexOf(CS.nameKey(x.name)) === -1; });
               if (alts.length) {
                 // cycle 21: folded behind a button, so the phone page doesn't run on
@@ -14085,7 +14313,7 @@
           gc.disabled = !!S.build;
           $("fGcNote").textContent = S.build
             ? "In a build, your bracket decides (Your Build, Bracket)"
-            : "Cards on the official list of the strongest cards";
+            : "Cards on the Commander Brackets Game Changers list";
           Array.prototype.forEach.call(document.querySelectorAll("#fTypes button"), function (b) {
             var t = b.getAttribute("data-type");
             b.setAttribute("aria-pressed", String(t ? settings.types.indexOf(t) !== -1 : !settings.types.length));
@@ -14911,12 +15139,9 @@
               var info = infoByName(d.name);
               var review = !d.forId && (d.x.locked || d.x.staple || d.x.land);
               var action = review ? "Review" : "Cut";
-              var reason = cutLead(d.reasons[0] || "", d.deep && !d.forId);
-              var loss = info && giveUp(info, S.profile);
               return el("li", null, [
                 thumbFor(info),
-                el("span", null, [d.name, fnRow(d.x),
-                  el("span", { class: "why", text: [reason, loss].filter(Boolean).join(CS.DOT) })]),
+                cutLines(d),
                 el("button", {
                   type: "button", class: review ? "rowbtn" : "cut",
                   "aria-label": action + " " + d.name, text: action,
@@ -14947,7 +15172,8 @@
           }));
           if (box.dataset.signature === signature) return;
           box.dataset.signature = signature;
-          box.replaceChildren(el("h3", { class: "gallery-group", text: "Roles" }));
+          box.replaceChildren(el("h3", { class: "gallery-group", text: "Roles" }),
+            el("p", { class: "small muted", text: "Counts show cards tagged for each role. The second number is a guide. A card can fill more than one role." }));
           rows.forEach(function (r) {
             var slots = el("div", { class: "role-slots" });
             r.team.forEach(function (card) {
@@ -15027,17 +15253,25 @@
         function openQuickTune() {
           quick = { deck: S.deckId, stage: "goal", items: [], cap: null };
           compareName = "";
-          tune = { id: S.deckId, role: "", seen: {}, pair: null };
+          // A new goal gets a new recap, but the same deck keeps its reviewed cards.
+          tune = { id: S.deckId, role: "", seen: tune.id === S.deckId ? tune.seen : {}, pair: null };
           goHome("tune");
           $("tuneView").focus({ preventScroll: true });
         }
-        function leaveRound() {
-          quick = null;
+        function browseRound() {
           tune.role = "";
-          tune.seen = {};
+          quick.goal = "Explore any role";
+          resumeRound();
+        }
+        function roundStage(stage) {
+          quick.stage = stage;
           renderTune();
+          if (isNarrow()) window.scrollTo(0, 0);
           $("tuneView").focus({ preventScroll: true });
         }
+        function changeGoal() { roundStage("goal"); }
+        function seeRecap() { roundStage("results"); }
+        function resumeRound() { roundStage("play"); }
         function roundStart(box) {
           if (box.querySelector("#roundGoal")) {
             var current = box.querySelector(".browse-link");
@@ -15051,7 +15285,10 @@
           var limit = el("input", { id: "roundBudget", type: "text", inputmode: "decimal", maxlength: "10",
             placeholder: "No limit", "aria-describedby": "roundHint" });
           var note = el("p", { role: "alert", class: "error msg" });
-          var start = glowButton("Start five picks", function () {
+          var editing = quick.goal != null;
+          select.value = tune.role;
+          if (quick.cap != null) limit.value = (quick.cap / 100).toFixed(2);
+          var start = glowButton(editing ? "Apply" : "Start tuning", function () {
             var value = limit.value.trim().replace(",", ".");
             var cap = cents(value);
             if (value && cap == null) {
@@ -15059,34 +15296,41 @@
               limit.focus();
               return;
             }
+            if (cap != null && roundSwaps().some(function (x) { return x.cost == null; })) {
+              note.textContent = "A swap has no price. Leave this blank or start a new round with a budget.";
+              limit.focus();
+              return;
+            }
+            if (cap != null && cap < roundSpend()) {
+              note.textContent = "Your swaps already total " + usd(roundSpend()) + ". Raise the budget or undo a swap.";
+              limit.focus();
+              return;
+            }
             quick.cap = cap;
             quick.goal = select.options[select.selectedIndex].textContent;
-            quick.stage = "play";
             tune.role = select.value;
-            renderTune();
-            if (isNarrow()) window.scrollTo(0, 0);
-            $("tuneView").focus({ preventScroll: true });
+            resumeRound();
           }, "primary round-start");
           box.replaceChildren(el("section", { class: "round-panel" }, [
-            el("h2", { text: "Five-minute tune" }),
-            el("p", { text: "Review up to five swaps. Finish anytime." }),
+            el("h2", { text: editing ? "Change goal or budget" : "Tune with a goal" }),
+            el("p", { text: editing ? "Keep your swaps and review history." : "Review as many swaps as you like. Open your recap anytime." }),
             el("p", { class: "muted", text: sampleMode ? "Sample changes reset on exit or reload."
-              : "Swaps change your deck as you go. You can undo them. The recap lasts for this visit." }),
+              : "Swaps change your deck as you go. You can undo them. Your recap lasts for this visit." }),
             el("label", { for: select.id, text: "What do you want to work on?" }), select,
             el("label", { for: limit.id, text: sampleMode ? "Precon budget (USD, optional)" : "Round budget (USD, optional)" }), limit,
             el("p", { id: "roundHint", class: "muted small",
               text: "A budget excludes unpriced cards. Estimates use Scryfall nonfoil prices for these printings." }),
-            note, el("div", { class: "round-controls" }, [start, browseButton(), glowButton("Browse swaps", leaveRound)])
+            note, el("div", { class: "round-controls" }, [start,
+              editing ? glowButton("Cancel", resumeRound) : glowButton("Browse swaps", browseRound), browseButton()])
           ]));
         }
         function roundProgress(box) {
-          var n = quick.items.length;
-          var finish = glowButton("Finish", function () { quick.stage = "results"; renderTune(); }, "round-finish");
           box.appendChild(el("div", { class: "round-bar round-head" }, [
-            el("h2", { text: (tune.role ? quick.goal : "Quick tune") + CS.DOT + (n + 1) + " of 5" }), finish
+            el("h2", null, [el("span", { text: tune.role ? quick.goal : "Tune Deck" }),
+              el("small", { text: quick.items.length + " reviewed" })]),
+            glowButton("Goal & budget", changeGoal, "round-launch round-restart"),
+            glowButton("Recap", seeRecap, "round-finish")
           ]));
-          box.appendChild(el("div", { class: "round-track", "aria-hidden": "true" },
-            [0,1,2,3,4].map(function (i) { return el("i", { class: i < n ? "done" : "" }); })));
         }
         function roundSummary(box) {
           var swaps = roundSwaps();
@@ -15102,7 +15346,11 @@
           }));
           var panel = el("section", { class: "round-panel", id: "roundRecap" }, [
             el("h2", { text: swaps.length ? "Your swaps" : "Your review" }),
-            el("p", { class: "round-info", text: quick.goal + CS.DOT + n + " reviewed" }),
+            el("p", { class: "round-info", text: n + " reviewed" + CS.DOT + "Current goal: " + quick.goal }),
+            el("div", { class: "round-controls" }, [
+              glowButton("Continue tuning", resumeRound, "primary round-resume"),
+              glowButton("Change goal", changeGoal, "round-restart")
+            ]),
             el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " passed" }),
             quick.cap == null ? null : el("p", { text: usd(roundSpend()) + " of " + usd(quick.cap) + " estimated" }),
             rows, last ? null : el("p", { class: "muted", text: "No swaps from this round are in your deck." }),
@@ -15117,8 +15365,8 @@
             }))
           ]));
           panel.appendChild(el("div", { class: "round-controls" }, [
-            glowButton("Review deck", function () { goHome(isNarrow() ? "deck" : "add"); setSideTab("deck"); }, "primary"),
-            glowButton("New round", openQuickTune), glowButton("Browse swaps", leaveRound)
+            glowButton("Review deck", function () { goHome(isNarrow() ? "deck" : "add"); setSideTab("deck"); }),
+            glowButton("New round", openQuickTune)
           ]));
           box.replaceChildren(panel);
         }
@@ -15139,10 +15387,21 @@
             if (!navigator.clipboard || !navigator.clipboard.writeText) return manual();
             navigator.clipboard.writeText(text).then(function () { message.textContent = "Copied. Nothing was posted."; }, manual);
           }, "round-copy");
+          // Bound canvas memory on phones; the text preview always contains every swap.
+          var pages = swaps.length > 15 ? el("select", { "aria-label": "Image page" }) : null;
+          if (pages) {
+            for (var i = 0; i < swaps.length; i += 15) {
+              pages.appendChild(el("option", { value: String(i), text: "Image: swaps " + (i + 1) + " to " +
+                Math.min(i + 15, swaps.length) + " of " + swaps.length }));
+            }
+          }
           var save = glowButton("Save image", function () {
+            var offset = pages ? +pages.value : 0;
+            var page = swaps.slice(offset, offset + 15);
+            var part = pages ? "-" + (offset / 15 + 1) : "";
             var canvas = document.createElement("canvas");
             canvas.width = 1080;
-            canvas.height = 358 + swaps.length * 166;
+            canvas.height = 358 + page.length * 166;
             var ctx = canvas.getContext("2d");
             if (!ctx || !canvas.toBlob) { message.textContent = "Use Copy text in this browser."; return; }
             var fill = ctx.createLinearGradient(0, 0, 1080, canvas.height);
@@ -15155,7 +15414,8 @@
             }
             line("COMMANDER SWIPE", 62, 82, 32, "#f0c572");
             line("My Commander swaps", 62, 162, 62, "#fff9e9");
-            swaps.forEach(function (p, i) {
+            if (pages) line(pages.options[pages.selectedIndex].textContent, 610, 82, 28, "#f0c572");
+            page.forEach(function (p, i) {
               var y = 218 + 166 * i;
               ctx.fillStyle = "#45405a"; ctx.fillRect(62, y, 956, 2);
               line("OUT", 62, y + 62, 28, "#ffb5b1"); line(p.out, 170, y + 62, 40, "#f9ebf0");
@@ -15165,7 +15425,7 @@
             canvas.toBlob(function (blob) {
               if (!blob || !save.isConnected) { message.textContent = "Use Copy text instead."; return; }
               var url = URL.createObjectURL(blob);
-              var a = el("a", { download: "commander-swaps.png", href: url, text: "Open image" });
+              var a = el("a", { download: "commander-swaps" + part + ".png", href: url, text: "Open image" });
               message.replaceChildren(a);
               a.click();
               setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
@@ -15174,11 +15434,71 @@
           return el("details", { class: "round-share" }, [
             el("summary", { text: "Share these swaps" }),
             el("p", { class: "muted small", text: "Only these names and the app link. Nothing posts automatically." }),
-            field, el("div", { class: "round-controls" }, [copy, save]), message
+            field, pages, el("div", { class: "round-controls" }, [copy, save]), message
           ]);
         }
 
+        // Per deck visit, independent of goals, recaps and the persistent decision stack.
         var tune = { id: "", role: "", seen: {}, pair: null };
+
+        function tuneEmpty(box, pile, tried, seen, budget, passed) {
+          var any = pileByKey("any");
+          var waiting = S.detailsLoading || (any && any.loading);
+          var error = !waiting && any && any.error && !any.loaded;
+          var goal = tune.role ? STRIP_ROLES.find(function (r) { return r.key === tune.role; }).label : "";
+          var title = goal ? "No more " + goal + " swaps" : "No more swaps here";
+          var message, actions = [];
+          if (waiting) {
+            title = "Looking for swaps...";
+            message = "Waiting for card details.";
+          } else if (error) {
+            title = "Some cards could not load";
+            message = "Scryfall did not return the full list. Retry the lookup or change your choices.";
+            actions.push(glowButton("Retry card lookup", function () {
+              loadAnyForRanking();
+              renderTune();
+            }, "primary round-retry"));
+          } else if (tried) {
+            message = compareName ? "No available match for " + compareName + ". Clear the comparison to try other cards."
+              : "No supported swap for the remaining cards. Kept, pinned and newly swapped cards stay in your deck.";
+          } else if (budget) {
+            message = "No more quoted cards in budget. You have " + usd(quick.cap - roundSpend()) + " left.";
+          } else if (seen) {
+            message = "You reviewed the remaining matches this visit. Change your choices to see other cards.";
+          } else if (browse) {
+            message = "No unreviewed cards match this focus and your filters. Check Filters to broaden the search.";
+          } else {
+            message = !pile || !pile.cards.length ? "No eligible cards loaded for this deck."
+              : goal ? "No other available cards in the loaded list match this goal." : "No more available cards in the loaded list.";
+          }
+          if (quick) {
+            if (!waiting && tune.role) actions.push(glowButton("Browse all roles", browseRound, "primary round-browse"));
+            actions.push(glowButton("Change goal or budget", changeGoal, "round-launch round-restart"));
+            if (quick.items.length) actions.push(glowButton("See results", seeRecap, "round-finish"));
+            if (browse) actions.push(browseButton());
+          }
+          if (!waiting && passed.length) actions.push(glowButton("Review passes", function () {
+            passed.forEach(function (id) { delete tune.seen[id]; });
+            renderTune();
+          }, "round-revisit"));
+          if (!waiting) actions.push(glowButton("Go to Add Cards", function () { goHome("add"); }));
+          if (quick) {
+            var current = roundSwaps().pop();
+            var prior = activePairs().pop();
+            if (current) actions.push(glowButton("Undo swap" + CS.DOT + current.name + " to " + current.out, undoRoundSwap, "undo-pair"));
+            else if (prior) actions.push(glowButton("Undo prior swap" + CS.DOT + prior.name + " to " + prior.out, function () {
+              undoPair(prior);
+            }, "undo-pair"));
+          }
+          box.appendChild(el("section", { class: "round-panel round-empty" }, [
+            el("h2", { text: title }),
+            quick ? el("p", { class: "round-info", text: quick.items.length + " reviewed" }) : null,
+            el("p", { role: "status", text: message }),
+            !waiting && !error && S.edhrecNote ? el("p", { class: "muted small", text: "EDHREC suggestions are unavailable this visit." }) : null,
+            el("div", { class: "round-controls" }, actions)
+          ]));
+        }
+
         function renderTune() {
           if (curTab !== "tune" || !S.state || !S.commander || !S.profile) return;
           if (tune.id !== S.deckId) tune = { id: S.deckId, role: "", seen: {}, pair: null };
@@ -15190,7 +15510,7 @@
             roundStart(box);
             return;
           }
-          if (quick && quick.stage === "results") {
+          if (quick && quick.stage === "results" && total === 100 && !incompleteImport()) {
             roundSummary(box);
             return;
           }
@@ -15209,45 +15529,46 @@
             box.appendChild(glowButton(total < 100 ? "Add Cards" : "Cut Cards", function () { goHome(total < 100 ? "add" : "cut"); }, "primary"));
             return;
           }
-          if (quick) {
-            box.replaceChildren();
-            if (browse) box.appendChild(browseButton());
-            roundProgress(box);
-          } else {
-            box.replaceChildren(el("div", { class: "round-bar" }, [head,
-              glowButton("Five-minute tune", openQuickTune, "round-launch round-info"), browseButton()]));
-          }
-          var bar = el("div", { class: "tune-focus", role: "group", "aria-label": "Focus swaps" });
-          [{ key: "", label: "Any Role" }].concat(STRIP_ROLES).forEach(function (role) {
-            var button = glowButton(role.label, function () {
-              tune.role = role.key;
-              renderTune();
-              Array.from($("tuneView").querySelectorAll(".tune-focus button")).find(function (b) {
-                return b.dataset.role === role.key;
-              })?.focus();
-            });
-            button.dataset.role = role.key;
-            button.setAttribute("aria-pressed", String(role.key === tune.role));
-            bar.appendChild(button);
-          });
-          if (!quick) box.appendChild(bar);
+          // One continuous review for ordinary Tune, the sample, and Compare.
+          // Only an explicit New round clears its recap and spending limit.
+          if (!quick) quick = { deck: S.deckId, stage: "play", goal: "Explore any role", items: [], cap: null };
+          box.replaceChildren();
           var pile = pileByKey("fit") || pileByKey(bestKey());
-          var candidates = cutCands();
+          // Loading a fallback or role pile while Add Cards has a different pile
+          // selected must still make those cards available to Tune.
+          if (pile && pile.kind === "fit" && !S.detailsLoading && pile.tuneSourceKey !== tuneSourceKey()) {
+            rebuildFitPile(pile);
+          }
+          var swapped = new Set(activePairs().map(function (p) { return CS.nameKey(p.name); }));
+          var candidates = cutCands().filter(function (x) { return !swapped.has(CS.nameKey(x.name)); });
           if (compareName) {
             box.appendChild(glowButton("Comparing " + compareName + CS.DOT + "Clear", function () {
               compareName = "";
               renderTune();
             }));
           }
+          var comparison = playContext(slimsNow(), currentLeader());
           var choices = pile && pile.cards ? browseCards(pile, Infinity) : [];
           var opts = cutOpts();
+          var tried = false, seen = false, budget = false, passed = [];
           choices.some(function (rec) {
-            if (tune.seen[rec.id] || !roundAllows(rec.id)) return false;
             var add = S.cardInfo[rec.id];
-            if (!add || S.deckNames[CS.nameKey(add.name)] || (tune.role && !rolesFor(add)[tune.role])) return false;
+            if (!add || S.deckNames[CS.nameKey(add.name)] || !matchesTuneGoal(add, tune.role)) return false;
+            var viewed = "card:" + CS.nameKey(add.name);
+            if (tune.seen[viewed]) {
+              seen = true;
+              if (tune.seen[viewed] === "maybe" && roundAllows(rec.id)) passed.push(viewed);
+              return false;
+            }
+            if (!roundAllows(rec.id)) {
+              budget = true;
+              return false;
+            }
+            tried = true;
             var swap = CS.swapSuggestions(add, candidates, S.profile, opts.deckCards, S.state.cuts, opts).find(function (x) {
-              return (!quick || !quick.items.some(function (item) { return item.choice === "add" && item.name === x.name; })) &&
-                !isPinned(x.name) && (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) && infoByName(x.name);
+              return !opts.kept[CS.nameKey(x.name)] && !swapped.has(CS.nameKey(x.name)) &&
+                !isPinned(x.name) && (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) &&
+                comparisonAllowed(add, infoByName(x.name), comparison, S.profile);
             });
             if (!swap) return false;
             var out = infoByName(swap.name);
@@ -15256,10 +15577,12 @@
             return true;
           });
           if (tune.pair) {
+            roundProgress(box);
+            if (browse) box.appendChild(browseButton());
             var pair = tune.pair;
             var grid = el("div", { class: "tune-pair" });
-            [{ label: "Take Out", card: pair.out }, { label: "Put In", card: pair.add }].forEach(function (x) {
-              grid.appendChild(el("div", null, [el("h3", { text: x.label + (x.card.manaCost ? CS.DOT + x.card.manaCost : "") }),
+            [{ label: "Out", card: pair.out }, { label: "In", card: pair.add }].forEach(function (x) {
+              grid.appendChild(el("div", null, [el("h3", null, [x.label, costBadge(x.card.manaCost)]),
                 glowCard(x.card, function () { showCard(x.card); }, x.card.name)]));
             });
             var start;
@@ -15276,58 +15599,41 @@
             });
             grid.addEventListener("click", function (e) { if (swiped) e.stopPropagation(); }, true);
             box.appendChild(grid);
-            var facts = browseStats(pair.add);
-            if (facts) box.appendChild(facts);
             if (quick && quick.cap != null) box.appendChild(el("p", { class: "round-info",
               text: usd(quotes.get(pair.add.id)) + " to add" + CS.DOT + usd(quick.cap - roundSpend()) + " left" }));
-            var swapInfo = swapExplanation(pair, fitFor(pair.add.id), S.profile, slimsNow());
-            swapInfo.notes = swapInfo.notes.filter(function (r) { return r !== swapInfo.delta; });
-            if (swapInfo.changes.length) box.appendChild(el("p", {
-              class: "swap-delta small", text: swapInfo.changes.join(CS.DOT)
-            }));
-            box.appendChild(el("details", { class: "swap-more-info" }, [
-              el("summary", { text: swapInfo.lead || "Why this swap?" }),
-              swapInfo.notes.length ? el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })) : null,
-              feedbackButton("Tune Deck", pair.add.name)
+            var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
+            box.appendChild(el("dl", { class: "trade-lines" }, [
+              el("dt", { text: "Gain" }), el("dd", { text: swapInfo.gain || "Review " + pair.add.name + " below." }),
+              el("dt", { text: "Lose" }), el("dd", { text: swapInfo.loss || "Review " + pair.out.name + " below." })
             ]));
             box.appendChild(el("div", { class: "tune-actions" }, [
-              glowButton("Keep Current", function () { tuneAct("skip"); }, "tune-keep"),
+              glowButton("Keep", function () { tuneAct("skip"); }, "tune-keep"),
               glowButton("Pass", function () { tuneAct("maybe"); }, "tune-pass"),
-              glowButton("Make Swap", function () { tuneAct("add"); }, "tune-swap")
+              glowButton("Swap", function () { tuneAct("add"); }, "tune-swap")
             ]));
+            var details = el("details", { class: "swap-more-info" }, [
+              el("summary", { text: "Rules & trade-offs" }),
+              swapInfo.notes.length ? el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })) : null
+            ]);
+            [pair.add, pair.out].forEach(function (s) {
+              details.appendChild(el("p", null, [el("strong", { text: s.name }), "\n" + (readableRules(s.oracle) || "Check printed rules before swapping.")]));
+            });
+            var facts = browseStats(pair.add);
+            if (facts) details.appendChild(facts);
+            details.appendChild(feedbackButton("Tune Deck", pair.add.name));
+            var last = activePairs().pop();
+            var undo = last ? glowButton("Undo swap", function () { undoPair(last); }, "linkbtn undo-pair") : null;
+            if (undo) {
+              undo.title = "Restore " + last.out + " and remove " + last.name;
+              undo.setAttribute("aria-label", "Undo swap. " + undo.title);
+            }
+            box.appendChild(el("div", { class: "tune-tools" }, [details, undo]));
             box.appendChild(el("p", { class: "small muted focus-keys", text: "Left keeps, up passes, right swaps. Z undoes a swap." }));
           } else {
-            if (quick) {
-              box.appendChild(el("p", { text: S.detailsLoading ? "Looking for swaps..." :
-                "No more comparisons for these choices." + (quick.cap != null ? " Only quoted cards in budget qualify." : "") }));
-              if (roundSwaps().length) box.appendChild(glowButton("Undo swap", undoRoundSwap, "linkbtn undo-pair"));
-              if (!S.detailsLoading && !quick.items.length) box.appendChild(glowButton("Choose another goal", openQuickTune, "round-restart"));
-              if (quick.items.length) box.appendChild(glowButton("See results", function () {
-                quick.stage = "results";
-                renderTune();
-              }, "primary"));
-              box.appendChild(glowButton("Browse swaps", leaveRound));
-              return;
-            }
-            box.appendChild(el("p", { text: S.detailsLoading ? "Looking for swaps..." : "No more swaps for this focus." }));
-            if (Object.keys(tune.seen).length) box.appendChild(glowButton("See Passed Cards Again", function () {
-              tune.seen = {};
-              renderTune();
-            }));
-            box.appendChild(glowButton("Browse Cards to Add", function () { goHome("add"); }));
-          }
-          if (quick) {
-            if (roundSwaps().length) box.appendChild(glowButton("Undo swap", undoRoundSwap, "linkbtn undo-pair"));
+            tuneEmpty(box, pile, tried, seen, budget, passed);
             return;
           }
-          var swaps = activePairs().length;
-          if (swaps) {
-            var last = activePairs().pop();
-            box.appendChild(glowButton(swaps + (swaps === 1 ? " active swap" : " active swaps") +
-              CS.DOT + "Undo swap" + CS.DOT + last.name + " to " + last.out, function () {
-                undoPair(last);
-              }, "linkbtn undo-pair"));
-          }
+
         }
 
         function tuneState(state) {
@@ -15336,7 +15642,7 @@
 
         function tuneAct(choice) {
           if (curTab !== "tune" || tune.id !== S.deckId) return;
-          if (quick && choice === "undo") return undoRoundSwap();
+          if (quick && quick.stage === "results" && choice === "undo") return undoRoundSwap();
           if (quick && quick.stage !== "play") return;
           var latest = latestState();
           if (choice === "undo") {
@@ -15345,16 +15651,21 @@
             return;
           }
           var pair = tune.pair;
-          if (!pair || pinStops(pair.name)) return;
+          if (!pair || pinStops(pair.name) || keptKeys()[CS.nameKey(pair.name)]) return;
+          if (activePairs().some(function (p) { return CS.nameKey(p.name) === CS.nameKey(pair.name); })) {
+            renderTune();
+            return;
+          }
           function reviewed() {
             if (!quick) return;
             quick.items.push({ choice: choice, id: pair.add.id, name: pair.add.name, out: pair.out.name,
-              cost: quotes.get(pair.add.id) || 0 });
-            if (quick.items.length >= 5) quick.stage = "results";
+              cost: quotes.has(pair.add.id) ? quotes.get(pair.add.id) : null });
           }
+          if (isNarrow()) window.scrollTo(0, 0);
           if (choice === "add") {
             var prior = S.state;
-            if (!browseMatch(pair.add) || !roundAllows(pair.add.id) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
+            if (!browseMatch(pair.add) || !roundAllows(pair.add.id) || !matchesTuneGoal(pair.add, tune.role) ||
+                !comparisonAllowed(pair.add, pair.out, null, S.profile) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
               S.state = latest;
               render();
               status("Your deck changed. Check the new pair before swapping.");
@@ -15372,7 +15683,7 @@
             persist();
             noteChange();
             compareName = "";
-            tune.seen[pair.add.id] = true;
+            tune.seen["card:" + CS.nameKey(pair.add.name)] = true;
             if (S.deckId === id) {
               S.popNext = true;
               if (S.build) rebuildProfile();
@@ -15381,7 +15692,7 @@
             }
           } else {
             reviewed();
-            tune.seen[pair.add.id] = true;
+            tune.seen["card:" + CS.nameKey(pair.add.name)] = choice;
             if (choice === "skip") {
               compareName = "";
               var keep = CS.nameKey(pair.out.name);

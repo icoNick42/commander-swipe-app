@@ -1,0 +1,100 @@
+// Public sample, stock cards and real card rules. Limit the recommendation feed, never the swap engine.
+"use strict";
+const {chromium,webkit,devices}=require("playwright");
+const assert=require("node:assert/strict");
+const oracle=require("./fixtures/tune-oracle.json");
+const stock=require("./fixtures/manafold_precons_c80.json").decks.find(d=>d.name==="Deadly Disguise").cards;
+const names=["Yarus, Roar of the Old Gods","Radagast of Rhosgobel","Pyrotechnic Performer","Garruk's Uprising","War Room","Unyielding Gatekeeper","Essence of Antiquity"];
+const stockCards=stock.map(({card})=>({...card,power:oracle.power[card.name]}));
+const all=stockCards.concat(names.map(n=>oracle.cards[n])).map(c=>({...c,prices:{usd:"1.25"}}));
+const url=process.argv[2]||"http://localhost:8524/", apple=process.argv[3]==="webkit";
+const errors=[];
+async function run(browser,w,h,options,goal=""){
+  const mobile=w<900;
+  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width:w,height:h},
+    colorScheme:w===320?"light":"dark",deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
+  const picks=options.map(i=>all.find(x=>x.name===names[i]));
+  const feed=picks.map((c,i)=>({id:c.id,name:c.name,num_decks:30-i,potential_decks:100,synergy:.1}));
+  await ctx.route("https://json.edhrec.com/**",r=>r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews:feed}]}}}}));
+  await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));
+  await ctx.route("https://api.scryfall.com/**",r=>{
+    const ids=r.request().postDataJSON()?.identifiers;
+    const data=ids?ids.map(x=>all.find(c=>x.id===c.id||x.name===c.name||x.name===c.name.split(" // ")[0])).filter(Boolean):picks;
+    return r.fulfill({json:{data,has_more:false}});
+  });
+  const p=await ctx.newPage();
+  p.on("pageerror",e=>errors.push(e.message));
+  p.setDefaultTimeout(15000);
+  const click=s=>mobile?p.tap(s):p.click(s);
+  try {
+    await p.goto(url);
+    const reviewed=new Set();
+    await click("#sampleBtn");
+    await p.waitForSelector("#roundGoal");
+    if(goal)await p.selectOption("#roundGoal",goal);
+    await click(".round-start");
+    for(let i=0;i<=options.length;i++){
+      await p.waitForSelector(".tune-swap,.round-empty:not(:has(.round-retry))");
+      const [out,inc]=await p.locator(".tune-pair button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
+      if(!inc){
+        const body=await p.innerText("#tuneView");
+        assert.doesNotMatch(body,/No more comparisons|[0-9]+ of 5/);
+        assert.ok(reviewed.size>0,body);
+        if(goal)assert.equal(await p.locator(".round-browse").count(),1);
+        break;
+      }
+      const text=await p.innerText("#tuneView");
+      const fit=await p.evaluate(()=>{
+        const swap=document.querySelector(".tune-swap").getBoundingClientRect();
+        return [Math.round(swap.bottom),document.querySelector("#tabBar").getBoundingClientRect().top||innerHeight,document.documentElement.scrollWidth<=innerWidth+1];
+      });
+      assert.ok(fit[2],"horizontal overflow");
+      assert.ok(fit[0]<=fit[1],out+" vs "+inc+" hides Swap "+fit);
+      assert.doesNotMatch(text,/same job|stronger|fewer links|\{[^}]+\}|[0-9]+ of 5/i);
+      assert.ok(!reviewed.has(inc));
+      reviewed.add(inc);
+      assert.notEqual(out,"Sidar Kondo of Jamuraa");
+      assert.notEqual(out,"Trail of Mystery");
+      if(inc===names[0]){
+        assert.match(text,/haste.*face-down/);
+        assert.equal(await p.locator(".tune-cost").last().getAttribute("aria-label"),"2 generic + red + green");
+        await click(".swap-more-info summary");
+        assert.match(await p.innerText(".swap-more-info"),/still be face down/);
+        await click(".swap-more-info summary");
+      }
+      if(inc===names[1])assert.match(text,/first creature.*flash.*2 generic less/);
+      if(inc===names[2])assert.match(text,/face up.*power to each opponent/);
+      if(inc===names[3]){
+        assert.notEqual(out,"Beast Whisperer");
+        assert.match(text,/trample/);
+        await click(".swap-more-info summary");
+        assert.match(await p.innerText(".swap-more-info"),/Turning a creature face up is not an entry/);
+        await click(".swap-more-info summary");
+      }
+      if(inc===names[4]){
+        assert.notEqual(goal,"draw");
+        assert.notEqual(out,"Sacred Peaks");
+      }
+      if(inc===names[5]&&out==="Boltbender")assert.match(text,/exile another nonland.*\nLose\nTurn face up to change targets/);
+      if(inc===names[6])assert.match(text,/untap.*hexproof/);
+      if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+w+"-"+options[0]+"-"+i+".png"});
+      if(inc===names[0]||inc===names[5])await click(".tune-swap");
+      else await click(".tune-pass");
+      assert.equal(Number(await p.textContent("#deckTotal")),100);
+    }
+    if(options[0]===0)assert.ok(reviewed.has(names[0]));
+    if(options[0]===5)assert.ok(reviewed.has(names[5]));
+    console.log(w,goal||"all","verified",Array.from(reviewed).join(" / "));
+  } finally {await ctx.close();}
+}
+(async()=>{
+  const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
+  try {
+    for(const [w,h] of (apple?[[320,568],[390,844]]:[[1363,936],[320,568]])){
+      await run(browser,w,h,[0,1,2,3,4]);
+      await run(browser,w,h,[3,4],"draw");
+      await run(browser,w,h,[5,6]);
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

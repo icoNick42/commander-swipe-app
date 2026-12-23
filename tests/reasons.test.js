@@ -39,7 +39,8 @@ test("current counts and commander targets, no gain on like-for-like swaps", () 
   assert.match(giveUp(removal, profile), /1 to 0/);
   const pair = { out: second, add: removal, why: "same job: removal" };
   const result = swapExplanation(pair, fit, profile, []);
-  assert.equal(result.lead, pair.why);
+  assert.match(result.lead, /Destroy target creature.*Exile target creature/);
+  assert.doesNotMatch(result.lead, /same job/);
   assert.doesNotMatch(result.notes.join(" "), /1 to 2/);
   assert.equal(JSON.stringify(profile), before);
   assert.equal(explainPick(removal, fit, { liveRoles: { removal: 9 } }, []).lead, "");
@@ -50,9 +51,10 @@ test("separate outgoing job and incoming shortage, keep reversed plan signal", (
   const profile = { liveRoles: { draw: 2 } };
   const pair = { add: removal, out: slim("Read the Notes", "Draw two cards."), why: "ties in to little here" };
   const x = swapExplanation(pair, fit, profile, []);
-  assert.match(x.lead, /Removal .*0 to 1/);
+  assert.match(x.notes.join(" "), /Removal 0 to 1/);
   assert.match(x.notes.join(" "), /Card draw 2 to 1/);
-  assert.match(x.notes.join(" "), /Read the Notes .*Few links/);
+  assert.match(x.lead, /Destroy target creature.*Draw two cards/);
+  assert.doesNotMatch(x.notes.join(" "), /Few links/);
   assert.match(cutLead("weak fit here", true), /back to 100/);
   const offPlan = { roles: ["removal"], reasons: ["Mostly another plan"], plan: -1 };
   assert.equal(explainPick(removal, offPlan, profile, []).lead, offPlan.reasons[0]);
