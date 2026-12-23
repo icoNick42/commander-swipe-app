@@ -25,6 +25,10 @@ test("a single commander clearing 21 needs the same player and two unblocked com
   assert.match(p.outcome,/5 power deal 10.*7 add 14.*24.*21/);
   assert.match(p.risk,/no blocks.*prevention/);
   assert.match(p.steps[3].action,/same player/);
+  const five={...worf,power:5};
+  const [early]=route([five,targ,heritage,world],five);
+  assert.match(early.outcome,/14.*next hit at 9.*23.*No fourth hit/);
+  assert.doesNotMatch(early.outcome,/32/);
   for(const spell of [own,world]){
     const found=route([spell,worf,targ,heritage],{base:worf});
     assert.equal(found.length,1);

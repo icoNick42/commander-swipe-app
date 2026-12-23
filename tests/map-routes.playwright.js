@@ -8,10 +8,11 @@ const wins=require("./fixtures/map-victory.json").cards;
 const wilhelt=require("./fixtures/scryfall_2026-11-23_decks.json").wilhelt[0];
 const list=d=>d.cards.map(c=>c.qty+" "+c.card.name).join("\n");
 const sidar="Sidar Kondo of Jamuraa",oracle="Thassa's Oracle",consult="Demonic Consultation";
-const winList=["1 "+wilhelt.name,"1 "+oracle,"1 "+consult,"49 Island","48 Swamp"].join("\n");
+const life=["Exquisite Blood","Sanguine Bond","Gray Merchant of Asphodel"];
+const winList=["1 "+wilhelt.name,"1 "+oracle,"1 "+consult,...life.map(s=>"1 "+s),"49 Island","45 Swamp"].join("\n");
 const cards=decks.flatMap(d=>d.cards.map(c=>c.card)).concat(
   {...wilhelt,layout:"normal"},
-  ...[[oracle,"U",2],[consult,"B",1]].map(([name,color,cmc])=>({
+  ...[[oracle,"U",2],[consult,"B",1],...life.map(n=>[n,"B",5])].map(([name,color,cmc])=>({
     ...wins.find(c=>c.name===name),color_identity:[color],cmc,keywords:[]
   }))
 ).map(c=>({...c,oracle_id:c.oracle_id||c.id,legalities:{commander:"legal"}}));
@@ -185,6 +186,9 @@ async function journey(browser,width,height,colorScheme){
       assert.match(await p.innerText(".path-risk"),/forced draw/i);
       assert.match(await steps.first().locator("blockquote").innerText(),/devotion to blue/i);
       await shot("victory");
+      await route("gain-drain",/devotion to black/i);
+      assert.match(await steps.first().locator(".path-loss").innerText(),/leaves the cycle intact/);
+      assert.match(await steps.nth(1).locator(".path-loss").innerText(),/breaks this supported route/);
     });
     await tap("#deckBtn");await p.locator("#otherDecks button").filter({hasText:"Kaust"}).first().click();
     await p.waitForFunction(()=>document.getElementById("cmdFull").textContent.includes("Kaust"));

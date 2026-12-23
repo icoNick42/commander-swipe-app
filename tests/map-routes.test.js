@@ -73,7 +73,9 @@ test("entry and life payoff in opposite directions count as one pair",()=>{
 });
 test("cast versus entry, timing, explicit type limits and minimum targets",()=>{
   const spell=of("Opt","Archmage Emeritus","Riku of Two Reflections");
-  assert.ok(paths(spell).includes("copy-draw"));
+  assert.match(read(spell,null).paths.find(p=>p.id==="copy-draw").risk,/still allows the copy and second draw/);
+  const riku=stocks.find(d=>d[0].name==="Riku of Two Reflections");
+  assert.match(read(riku,riku[0]).paths.find(p=>p.id==="copy-lands").risk,/trigger can still copy/);
   assert.ok(!paths([{...spell[0],frontType:"Land"},...spell.slice(1)]).includes("copy-draw"));
   assert.ok(has(of("Ornithopter","Jhoira, Weatherlight Captain"),"historic-cast"));
   assert.ok(!has(of("Elvish Mystic","Jhoira, Weatherlight Captain"),"historic-cast"));
@@ -87,6 +89,15 @@ test("cast versus entry, timing, explicit type limits and minimum targets",()=>{
   const engine=of("Opt","Young Pyromancer","Soul Warden","Sanguine Bond");
   assert.ok(paths(engine).includes("token-loss"));
   assert.ok(!paths(engine.slice(0,-1)).includes("token-loss"));
+});
+test("a particular starter can be lost without losing the life cycle",()=>{
+  const cards=of("Exquisite Blood","Sanguine Bond","Gray Merchant of Asphodel","Torpor Orb");
+  const before=read(cards,null), after=read(cards.filter((_,i)=>i!==2),null);
+  const cycle=before.paths.find(p=>p.id==="gain-drain");
+  assert.equal(cycle.steps[0].optional,true);
+  assert.match(cycle.gates[0].reason,/starter.*another life event/);
+  assert.ok(!delta(before,after).lost.includes("route|gain-drain"));
+  assert.equal(after.paths.find(p=>p.id==="gain-drain").gates.length,0);
 });
 test("restrictions flag affected winning sequences only while active",()=>{
   const deck=of("Thassa's Oracle","Demonic Consultation","Rule of Law","Torpor Orb","Solemnity");

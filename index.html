@@ -12902,7 +12902,7 @@
               var type = a.card.frontType;
               if (instant && /\b(?:Instant|Sorcery)\b/.test(type)) base("spell-copy",a,b,"engine",a.type,instant,
                 "When you cast this spell you may pay blue plus red to copy it. You can choose new targets.",
-                "Have the copy ability in play before casting. Keep the spell on the stack until the trigger resolves. The copy is not cast.");
+                "Have the copy ability in play before casting. Even if the spell was countered, the trigger can copy it as it last existed on the stack. The copy is not cast.");
               if (creature && a.creature && a.enters) base("creature-copy",a,b,"engine",a.type,creature,
                 "When this nontoken creature enters under your control, you may pay green plus blue to make a token copy.",
                 "Have the copy ability in play first. The token is not cast and cannot repeat this trigger." +
@@ -13082,11 +13082,11 @@
           var basics = rows.filter(function (x) { return /^Basic (?:Snow )?Land\b/.test(x.card.frontType); });
           if (basics.length) route("copy-lands","Copy a search for landfall",[
             slot(withRule(ramp).filter(function (x) { return /\b(?:Instant|Sorcery)\b/.test(x.card.frontType); }),"Spell","Cast the search while the copy and landfall abilities are in play.",ramp),
-            slot(withRule(copy),"Engine","Pay blue plus red when the trigger resolves. Resolve the copy first, then the original.",copy),
+            slot(withRule(copy),"Engine","Pay blue plus red when the trigger resolves. Resolve the copy first, then the original if still on the stack.",copy),
             slot(withRule(land),"Payoff","Put basics onto the battlefield. Each actual land entry triggers a separate bonus.",land)],
             "Pay for the original plus the copy trigger. Leave enough basics in the library for both searches. Resolve before combat damage.",
             "Each entry gives +4/+4 and trample until end of turn. Cards put into your hand do not count.",
-            "The copy is not cast. The original must still be on the stack to copy it. Later searches can run out of basics.");
+            "Countering the original loses that search. The trigger can still copy it. The copy is not cast. Later searches can run out of basics.");
           var historic = /^Whenever another historic permanent you control with mana value 3 or greater enters, draw a card\.(?: \(.*\))?$/;
           var second = /^(?:Seek out . )?Whenever you draw your second card each turn, (?:you gain \d+ life|discover \d+|create two tapped Treasure tokens|create a 1\/1 red Officer creature token|creatures you control gain flying, double strike, vigilance, and haste until end of turn)\.(?: \(.*\))?$/;
           var targets = withRule(second), drawers = withRule(historic);
@@ -13296,9 +13296,9 @@
           series("copy-draw","Draw from both cast and copy",[fast,
             pool(having(copy),"Engine","Pay blue plus red as the copy trigger resolves.",copy),
             pool(having(draw),"Payoff","Resolve a draw trigger for the original cast and another for the copy.",draw)],
-            "Control both abilities before casting. Keep the original spell on the stack and the draw ability active through the copy.",
+            "Control both abilities before casting. Keep the draw ability active through the copy.",
             "Draw twice if both triggers resolve normally. The copy keeps the original choices except where new targets are allowed.",
-            "A cast-only payoff will not trigger on a copy. If the original spell leaves the stack too soon, the second draw is lost.");
+            "Countering the original spell still allows the copy and second draw. Countering the copy trigger prevents both. A cast-only payoff ignores copies.");
           var token = pool(having(make),"Engine","Resolve the cast trigger to create the creature token.",make);
           var gain = pool(having(life),"Life gain","Gain 1 for the other creature entering. Choose to gain life if optional.",life);
           var need = "Control the triggered abilities before casting the spell. Let the token enter under your control.";
@@ -13341,7 +13341,7 @@
               (s.manaCost === "{3}{R}{R}" && s.oracle === "After the second main phase this turn, there's an additional combat phase followed by an additional main phase. At the beginning of that combat, untap all creatures that attacked this turn.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)");
           }).map(function (r) { return {card:r.card, proof:r.card.oracle}; });
           if (!spells.length) return;
-          var first = 2 * (p + 2), next = 2 * (p + 4);
+          var first = 2 * (p + 2), third = first + p + 4, next = 2 * (p + 4);
           path({id:"double-combat", kind:"win", title:"Two combats for commander damage",
             steps:[
               {card:c, proof:row.type, role:"Commander", action:"Start at " + p + " power. Attack the last opponent with your commander."},
@@ -13350,7 +13350,10 @@
               {card:spells[0].card, proof:spells[0].proof, options:spells, role:"Extra combat", action:"Cast in your second main phase. Untap the commander by the extra combat and attack the same player again."}
             ],
             need:"Control all three permanents. Have the extra combat spell in hand and three generic plus two red after attacking one opponent.",
-            outcome:"Two hits at " + (p+2) + " power deal " + first + ". Two at " + (p+4) + " add " + next + ". All " + (first+next) + " from the same commander can clear the 21 combat damage threshold.",
+            outcome:"Two hits at " + (p+2) + " power deal " + first +
+              (third >= 21 ? ". The next hit at " + (p+4) + " brings that to " + third + ". No fourth hit is needed." :
+                ". Two at " + (p+4) + " add " + next + ". That brings the total to " + (first+next) + ".") +
+              " Starting from zero, this clears 21 combat damage from the same commander.",
             risk:"Both attacks must be legal. This assumes no blocks, prevention, other power changes or disruption, a legal target and a player who can lose."});
         }
 
@@ -13518,7 +13521,7 @@
                 step(r, "Return", copy ?
                   "Pay two blue and target your spell. The original returns to hand. The copy was never cast." :
                   "Pay one generic plus blue and target your spell. It must be countered this way to return to hand. You also draw.")
-              ], "Start with both cards in hand and nine mana this turn. " + (copy ? "Let the copy resolve." : "Have a card left to draw."),
+              ], "Start with both cards in hand. Spend 9 mana to cast and return, then 7 more to recast (16 total if done this turn). " + (copy ? "Let the copy resolve." : "Have a card left to draw."),
               "Cast the original from hand again for six generic plus white, now or in a later main phase. The first cast counts even though it never resolved.",
               "Rule of Law can prevent the response. The return must work and the second cast must resolve with wins allowed.");
             });
@@ -13580,10 +13583,14 @@
                 step(d, "Drain", one ? "Each gain makes a target opponent lose that much life. Choose a legal target for each trigger." :
                   "Each gain makes every opponent lose 1 life. Each opponent losing life feeds another gain.")
               ];
-              if (starter) steps.unshift(step(starter, "Start", "After both pieces are active, cast for three generic plus two black. Resolve its entry trigger with positive black devotion."));
+              if (starter) {
+                var example = step(starter, "Optional start", "With both pieces active, cast for three generic plus two black. Resolve its entry trigger with positive black devotion.");
+                example.optional = true;
+                steps.unshift(example);
+              }
               route("gain-drain", "Chain life loss and gain", steps,
-                "Control the gain and drain permanents." + (starter ? " Use the starter from hand with entry triggers allowed." :
-                  " They need an outside event to start, such as an opponent losing life."),
+                "Control the gain and drain permanents. Start with an outside event such as gaining life or an opponent losing life." +
+                  (starter ? " The example below needs the card in hand and entry triggers allowed." : ""),
                 "Each loss can start another cycle until " + (one ? "every targetable opponent is out." : "all opponents are out."),
                 "Life gain or loss restrictions can break the cycle. An unstoppable mandatory loop with no winner can draw the game.");
             });
@@ -16451,11 +16458,14 @@
               var id = current.card.id;
               var shared = m.routes.filter(function (g) {
                 return g[0].id !== p.id && g.every(function (other) {
-                  return other.steps.some(function (t) { return pathCards(t).length === 1 && t.card.id === id; });
+                  return other.steps.some(function (t) { return !t.optional && pathCards(t).length === 1 && t.card.id === id; });
                 });
               });
-              var required = group.every(function (line) { return usesCard(line,id); }) && opts.length === 1;
-              var loss = opts.length > 1 ? "Another listed card can fill this step. Check its own costs." :
+              var required = group.every(function (line) {
+                return line.steps.some(function (t) { return !t.optional && pathCards(t).length === 1 && t.card.id === id; });
+              });
+              var loss = s.optional ? "Cutting this starter leaves the cycle intact. Start it with another life gain or an opponent losing life." :
+                opts.length > 1 ? "Another listed card can fill this step. Check its own costs." :
                 required ? "Removing this card breaks this supported route." : "An alternate set of pieces can replace this card.";
               if (shared.length) loss += " Also required for " + shared.map(function (g) { return g[0].title; }).join(", ") + ".";
               info.replaceChildren(el("p",{class:"path-loss",text:loss}),mapQuote(current.card,current.proof));

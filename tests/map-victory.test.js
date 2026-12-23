@@ -51,6 +51,7 @@ test("Approach must return to hand and be cast from it again",()=>{
   const p=line("return-recast",approach,reversal);
   assert.match(p.steps[1].action,/copy was never cast/);
   assert.match(p.outcome,/from hand again/);
+  assert.match(p.need,/9 mana.*7 more.*16 total/);
   assert.match(line("return-recast",approach,"Remand").steps[1].action,/must be countered/);
   no(approach,"Reverberate");
   assert.deepEqual(routes([changes(approach,{name:"Different spell"}),card(reversal)]),[]);

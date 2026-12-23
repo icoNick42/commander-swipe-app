@@ -95,10 +95,11 @@ test("casting face down, entering, and turning face up have different consequenc
   none({...morph,power:6},control("Elemental Bond"));
 });
 
-test("copy requires the spell on the stack or a nontoken creature entering, with correct payments",()=>{
+// CR 115.1d, 608.2h and 707.10. The spell-copy trigger has no target.
+test("copy uses the last known spell or a nontoken creature entering, with correct payments",()=>{
   const storm=one(pick("Hunting Pack"),riku,"engine");
   assert.match(storm.reason,/blue plus red/);
-  assert.match(storm.condition,/stack.*not cast/);
+  assert.match(storm.condition,/countered.*last existed on the stack.*not cast/);
   const legend=one(pick("Animar, Soul of Elements"),riku,"engine");
   assert.match(legend.reason,/nontoken.*green plus blue/);
   assert.match(legend.condition,/legend rule/);
