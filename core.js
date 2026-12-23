@@ -10990,16 +10990,59 @@
 
 
   // Hypergeometric draws without replacement. Here n <= 100 and draws <= 10.
+  function openingChoose(n, k) {
+    if (k < 0 || k > n) return 0;
+    var count = 1;
+    for (var i = 1; i <= k; i++) count = (count * (n - i + 1)) / i;
+    return count;
+  }
+
   function openingChance(size, hits, draws, min, max) {
-    function choose(n, k) {
-      if (k < 0 || k > n) return 0;
-      var count = 1;
-      for (var i = 1; i <= k; i++) count = (count * (n - i + 1)) / i;
-      return count;
-    }
     var ways = 0;
-    for (var h = min; h <= max; h++) ways += choose(hits, h) * choose(size - hits, draws - h);
-    return ways / choose(size, draws);
+    for (var h = min; h <= max; h++) ways += openingChoose(hits, h) * openingChoose(size - hits, draws - h);
+    return ways / openingChoose(size, draws);
+  }
+
+  // First ten cards: three or more lands, including a distinct direct source for
+  // each fixed symbol. Count hands, not the ways to assign a flexible land.
+  function openingCoverage(library, lands, sources, commander) {
+    var cost = commander.manaCost || "";
+    if (!/^(?:\{\d+\})?(?:\{[WUBRGC]\}){1,3}$/.test(cost)) return null;
+    var pips = cost.match(/[WUBRGC]/g);
+    var full = (1 << pips.length) - 1;
+    // A state is a set of reachable subsets of the cost (at most eight bits).
+    // Start with just the empty subset. Extend only the OLD subsets for this land.
+    function extend(state, mask) {
+      var next = state;
+      for (var subset = 0; subset < full; subset++) {
+        if (!(state & (1 << subset))) continue;
+        for (var bit = 1; bit <= full; bit *= 2)
+          if ((bit & mask) && !(bit & subset)) next |= 1 << (subset | bit);
+      }
+      return next;
+    }
+    var ways = Array.from({ length: 11 }, function () { return new Map(); });
+    ways[0].set(1, 1);
+    sources.forEach(function (source) {
+      var mask = 0;
+      pips.forEach(function (color, i) { if (source.colors[color]) mask |= 1 << i; });
+      for (var copy = 0; copy < source.count; copy++) {
+        for (var k = 10; k > 0; k--) {
+          ways[k - 1].forEach(function (n, state) {
+            var next = extend(state, mask);
+            ways[k].set(next, (ways[k].get(next) || 0) + n);
+          });
+        }
+      }
+    });
+    var hits = 0;
+    for (var k = 3; k <= 10; k++) {
+      var rest = openingChoose(library - lands, 10 - k);
+      ways[k].forEach(function (n, state) {
+        if (state & (1 << full)) hits += n * rest;
+      });
+    }
+    return { name: commander.name, pips: pips, chance: hits / openingChoose(library, 10) };
   }
 
   // Direct printed mana only. A land can enter tapped and still count as a source drawn.
@@ -11010,9 +11053,18 @@
     subtypes.forEach(function (name) { direct[BASIC_COLOR[name]] = true; });
     if (CS.isBasicLand(card.name)) direct[basicColor(card.name)] = true;
     var oracle = card.oracle != null ? card.oracle : card.text || "";
+    // A land/land modal card can be played on either face. The slim text contains
+    // both faces. Transform backs and spell fronts are not additional land drops.
+    if (card.layout === "modal_dfc" && /\/\/[^/]*\bland\b/i.test(card.typeLine || "") && card.text)
+      oracle = card.text;
     String(oracle).split("\n").forEach(function (line) {
       var match = /^\{T\}: Add ([^.]+)\.(.*)$/i.exec(line.trim());
       if (!match || /\b(activate only|spend|can be used only|can't be spent)\b/i.test(match[2])) return;
+      // An "instead" clause can change the color, not just the amount.
+      var replacement = /\badd ((?:\{[WUBRGC]\})+) instead\b/i.exec(match[2]);
+      if (replacement && (match[1].match(/\{[WUBRGC]\}/g) || []).some(function (symbol) {
+        return replacement[1].indexOf(symbol) < 0;
+      })) return;
       if (/^one mana of any color( in your commander's color identity)?$/i.test(match[1])) {
         colors.forEach(function (color) { if (color !== "C") direct[color] = true; });
       } else if (/^(?:\{[WUBRGC]\}|,| |or)+$/.test(match[1])) {
@@ -11038,6 +11090,7 @@
       return unavailable("Choose the commander or pair first.");
     var basics = opts.basics || {};
     var library = 0, lands = 0, modal = 0;
+    var leaders = [], sources = [];
     var seen = Object.create(null);
     var direct = [];
     var identity = [];
@@ -11059,6 +11112,7 @@
       if (zone.indexOf(key) !== -1) {
         if (count !== 1 || seen[key]) return unavailable("Check the command zone for duplicates.");
         seen[key] = true;
+        leaders.push(card);
         identity = identity.concat(card.colorIdentity || []);
         continue;
       }
@@ -11080,6 +11134,7 @@
     var counts = {};
     direct.forEach(function (entry) {
       var found = openingSources(entry.card, entry.front, colors);
+      sources.push({ colors: found, count: entry.count });
       var known = false;
       colors.forEach(function (color) {
         if (found[color]) {
@@ -11091,6 +11146,9 @@
     });
     return {
       ok: true, library: library, lands: lands, modalLands: modal, otherLands: other,
+      coverage: leaders.map(function (leader) {
+        return openingCoverage(library, lands, sources, leader);
+      }).filter(Boolean),
       opening: openingChance(library, lands, 7, 2, 4),
       turnThree: openingChance(library, lands, 10, 3, 10),
       openingWithModal: openingChance(library, lands + modal, 7, 2, 4),

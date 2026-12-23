@@ -4609,7 +4609,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=95"></script>
+    <script src="core.js?v=98"></script>
     <script>
       (function () {
         "use strict";
@@ -11239,15 +11239,23 @@
               if (draw.modalLands) odds.appendChild(el("p", {text:"Counting " + draw.modalLands +
                 (draw.modalLands === 1 ? " spell with a land back" : " spells with land backs") + " as lands raises the land count to " +
                 (draw.lands + draw.modalLands) + CS.DOT + pct(draw.openingWithModal) + " in seven" + CS.DOT + pct(draw.turnThreeWithModal) + " in ten"}));
-              var sources = el("details", {id:"drawSources"}, [el("summary", {text:"Odds by color on turn three"})]);
+              var sources = el("details", {id:"drawSources"}, [el("summary", {text:"Color sources in the first ten"})]);
               var labels = {W:"White",U:"Blue",B:"Black",R:"Red",G:"Green",C:"Colorless"};
+              (draw.coverage || []).forEach(function (row) {
+                var colors = row.pips.map(function (color) { return labels[color].toLowerCase(); }).join(" + ");
+                var who = Array.isArray(teamNames()) ? CS.frontName(row.name) + CS.DOT : "";
+                odds.appendChild(el("p", {class:"pip-odds",
+                  text:who + pct(row.chance) + " for 3+ lands with " + colors + " in the first ten"}));
+              });
+              if (draw.coverage && draw.coverage.length)
+                sources.appendChild(el("p", {text:"The combined odds use your commander's printed cost. Each symbol shown needs a different land. A dual can cover either color. This ignores generic costs and when lands untap."}));
               draw.sources.forEach(function (row) {
                 sources.appendChild(el("div", {class:"draw-source"}, [
                   el("span", {text:labels[row.color] + CS.DOT + row.count + (row.count === 1 ? " land" : " lands")}),
                   el("b", {text:pct(row.byTurnThree)})
                 ]));
               });
-              sources.appendChild(el("p", {text:"Each row counts the chance of drawing a direct source, even if it enters tapped. Fetches, filters and conditional mana are excluded. " +
+              sources.appendChild(el("p", {text:"Each row counts direct sources, including tapped lands and either face of a Pathway. Fetches, filters and conditional mana are excluded. " +
                 (draw.otherLands ? draw.otherLands + " lands have no counted source here. " : "") + "Actual mana available depends on how you play."}));
               odds.appendChild(sources);
             } else odds.appendChild(el("p", {text:draw.reason}));
