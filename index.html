@@ -4341,6 +4341,20 @@
         .meta > details.why > .whybody { max-height: 168px; overflow-y: auto; }
       }
       .meta .action-reason { font-size: .91rem; font-weight: 650; color: var(--gold); white-space: normal; line-height: 1.24; }
+      .feedback-trigger { min-height: 44px; padding-inline: 6px; font-size: .9rem; }
+      #feedbackSheet { max-width: 470px; margin-inline: auto; line-height: 1.4; overscroll-behavior: contain; }
+      #feedbackSheet label { display: block; margin: 8px 0 4px; font-size: .91rem; font-weight: 600; }
+      #feedbackSheet select, #feedbackSheet textarea { display: block; width: 100%; font-size: 1rem; }
+      #feedbackSheet select, #feedbackSheet button { min-height: 44px; }
+      #feedbackSheet .opt-in { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; overflow-wrap: anywhere; }
+      #feedbackSheet input { flex: none; width: 19px; height: 19px; accent-color: var(--gold); }
+      #feedbackSheet p { margin: 6px 0; }
+      #feedbackSheet .feedback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+      #feedbackSheet .feedback-actions button { flex: auto; }
+      #feedbackSheet textarea[readonly] { border-color: var(--line); }
+      @media (min-width: 640px) {
+        #feedbackSheet { inset: 0; margin: auto; border-radius: var(--r-md); }
+      }
       .swap-more-info { max-width: 492px; margin: 8px auto 12px; }
       .swap-more-info summary { color: var(--gold); cursor: pointer; }
       .swap-more-info ul { text-align: left; margin: 6px 0; padding-left: 1.3em; }
@@ -12109,6 +12123,7 @@
               var fdSum = fd.querySelector("summary");
               if (fdSum) fdSum.title = "Interaction: " + ixTags.join(CS.DOT) + (fdSum.title ? "\n" + fdSum.title : "");
             }
+            fd.querySelector(".whybody").appendChild(feedbackButton("Add Cards", info.name));
             bits.push(fd);
           }
           if (comboBox) bits.push(comboBox);
@@ -14601,6 +14616,77 @@
           else if (S.mode === "cut" ? S.shownCut : S.shown) decide(action);
         });
 
+        // Optional feedback lives only in this open sheet. Build the external URL on explicit request.
+        function feedbackButton(where, card) {
+          var title = "Not right for my deck";
+          var trigger = glowButton(title, function () {
+            var d = el("dialog", { id: "feedbackSheet", class: "sheet", "aria-labelledby": "feedbackTitle" });
+            var reasons = ["Choose a reason", "Different game plan", "Outside my budget", "Already covered",
+              "Wrong power level", "Poor swap", "Confusing explanation", "Something broke", "Other"];
+            var reason = el("select", { id: "feedbackReason" }, reasons.map(function (label, i) {
+              return el("option", { text: label, value: i ? label : "" });
+            }));
+            var note = el("textarea", { id: "feedbackNote", rows: "2", maxlength: "160", spellcheck: "false",
+              autocomplete: "off", placeholder: "Leave out private details and lists." });
+            var include = el("input", { type: "checkbox", id: "feedbackInclude" });
+            var preview = el("textarea", { id: "feedbackPreview", readonly: "", rows: "3", spellcheck: "false" });
+            var msg = el("p", { role: "status", class: "muted" });
+            function update() {
+              var lines = [where];
+              if (include.checked) lines.push("Card: " + card);
+              if (reason.value) lines.push("Reason: " + reason.value);
+              if (note.value.trim()) lines.push(note.value.trim());
+              preview.value = title + "\n\n" + lines.join("\n");
+              preview.style.height = "auto";
+              preview.style.height = Math.min(340, preview.scrollHeight + 2) + "px";
+              msg.textContent = "";
+            }
+            function manual() {
+              if (!d.open) return;
+              preview.focus();
+              preview.select();
+              msg.textContent = "Use Copy in the text menu.";
+            }
+            var copy = glowButton("Copy feedback", function () {
+              var text = preview.value;
+              if (!navigator.clipboard || !navigator.clipboard.writeText) return manual();
+              navigator.clipboard.writeText(text).then(function () {
+                if (text === preview.value) msg.textContent = "Copied. Nothing was posted.";
+              }, manual);
+            }, "primary");
+            var draft = glowButton("Open GitHub draft", function () {
+              var url = new URL("https://github.com/icoNick42/commander-swipe-app/issues/new");
+              url.searchParams.set("title", title);
+              url.searchParams.set("body", preview.value.slice(title.length + 2));
+              window.open(url.href, "_blank", "noopener,noreferrer");
+            });
+            d.append(
+              el("div", { class: "sheethead" }, [
+                el("h2", { id: "feedbackTitle", text: "Card feedback" }),
+                glowButton("Close", function () { closeDialog(d); })
+              ]),
+              el("p", { class: "muted", text: "Nothing posts automatically. Your deck stays unchanged." }),
+              el("label", { for: reason.id, text: "Reason (optional)" }), reason,
+              el("label", { for: note.id, text: "Note (optional, 160 characters)" }), note,
+              el("label", { class: "opt-in" }, [include, "Include " + card]),
+              el("label", { for: preview.id, text: "Feedback preview" }), preview,
+              el("p", { class: "muted", text: "Opening a draft sends this text to GitHub in the URL. Sign in and submit to post it publicly under your username." }),
+              el("div", { class: "feedback-actions" }, [copy, draft]), msg
+            );
+            d.addEventListener("input", update);
+            d.addEventListener("change", update);
+            d.addEventListener("close", function () {
+              d.remove();
+              if (trigger.isConnected) trigger.focus({ preventScroll: true });
+            });
+            document.body.appendChild(d);
+            openDialog(d);
+            update();
+          }, "linkbtn feedback-trigger");
+          trigger.setAttribute("aria-haspopup", "dialog");
+          return trigger;
+        }
+
         function glowButton(label, action, cls) {
           return el("button", { type: "button", class: cls || "", text: label, onclick: action });
         }
@@ -15195,12 +15281,11 @@
             if (swapInfo.changes.length) box.appendChild(el("p", {
               class: "swap-delta small", text: swapInfo.changes.join(CS.DOT)
             }));
-            if (swapInfo.notes.length) {
-              box.appendChild(el("details", { class: "swap-more-info" }, [
-                el("summary", { text: swapInfo.lead || "Why this swap?" }),
-                el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })),
-              ]));
-            } else if (swapInfo.lead) box.appendChild(el("p", { class: "muted", text: swapInfo.lead }));
+            box.appendChild(el("details", { class: "swap-more-info" }, [
+              el("summary", { text: swapInfo.lead || "Why this swap?" }),
+              swapInfo.notes.length ? el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })) : null,
+              feedbackButton("Tune Deck", pair.add.name)
+            ]));
             box.appendChild(el("div", { class: "tune-actions" }, [
               glowButton("Keep Current", function () { tuneAct("skip"); }, "tune-keep"),
               glowButton("Pass", function () { tuneAct("maybe"); }, "tune-pass"),

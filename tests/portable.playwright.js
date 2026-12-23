@@ -83,7 +83,15 @@ async function verify(browser,w,h){
    ["cs:"+CS.buildKey(bid)]:JSON.stringify(draft)
  };
  const a=await start(browser,w,h,seed);
+ const imports=[];
+ a.on("request",r=>{if(r.method()==="POST")imports.push(r);});
  await load(a);
+ const identifiers=CS.deckIdentifiers(CS.parseExport(deck).cards);
+ assert.ok(identifiers.some(x=>x.set==="trc"&&x.collector_number==="485"));
+ CS.chunk(identifiers,75).forEach((batch,i)=>{
+   assert.equal(imports[i].url(),"https://api.scryfall.com/cards/collection");
+   assert.deepEqual(imports[i].postDataJSON(),{identifiers:batch});
+ });
  await a.click('#actions [data-choice="maybe"]');
  await mode(a,"Tune");
  await a.waitForSelector(".tune-swap");
@@ -113,6 +121,9 @@ async function verify(browser,w,h){
  await openPanel(p);
  await p.evaluate(()=>sessionStorage.setItem("cs:last",JSON.stringify({v:1,text:"private"})));
  const via=await p.evaluate(()=>sessionStorage.getItem("cs:last"));
+ const restoreLog=[];
+ const observe=r=>{if(/^https?:/.test(r.url()))restoreLog.push([r.method(),r.url()]);};
+ p.context().on("request",observe);
  const baseline=await snapshot(p);
  await attach(p,file);
  assert.equal(await p.locator("#backupRows :checked").count(),2);
@@ -130,6 +141,10 @@ async function verify(browser,w,h){
  }
  assert.equal(await p.locator(".recentopen").count(),1);
  assert.equal(await p.locator(".draft-open").count(),1);
+ // Only the restored commander's cover may be looked up before a player opens a list.
+ p.context().off("request",observe);
+ for(const r of restoreLog)assert.deepEqual(r,["GET","https://api.scryfall.com/cards/named?exact="+encodeURIComponent(solo)]);
+ console.log(engine,w,"audited restore", {coverLookups:restoreLog.length,uploads:0,importIdentifiers:identifiers.length});
  await p.click(".recentopen");
  await afterOpen(p);
  assert.equal(await total(p),100);

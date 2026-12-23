@@ -1,8 +1,16 @@
 # Commander Swipe
 
-Swipe through card ideas for a Magic: The Gathering Commander deck.
+[Open Commander Swipe](https://iconick42.github.io/commander-swipe-app/) to try a [stock Deadly Disguise deck](https://magic.wizards.com/en/news/announcements/murders-at-karlov-manor-commander-decklists), paste your own list or start with a commander.
 
-1. **Paste your deck.** In Moxfield, open your deck, then More > Export > Copy for Moxfield. Back on this page, paste it into the box (a whole deck replaces whatever is there) or press **Paste from clipboard**, then press **Load deck**. **Clear** empties the box.
+**Try a sample deck** opens Kaust in memory. Your own lists and settings are separate. If a deck or paste draft is already open, the sample opens in a new tab. Copy the sample before exiting or reloading if you want to keep your changes.
+
+**Five-minute tune** is in Tune Deck for complete 100-card lists. Choose a goal and review up to five comparisons. Keep the current card, pass on the suggestion or swap the pair. Swaps update the deck immediately. Finish early or undo a swap. The summary lasts for this visit. Open **Share these swaps** to preview the names and app link, copy text or save a local PNG. Nothing posts automatically.
+
+**Set a budget** for the incoming cards in that round, including a sample precon makeover. Estimates use the shown printing's nonfoil USD price from Scryfall. Unpriced cards are excluded under a cap. Prices can change, and shipping, taxes, trade-ins and shopping are outside this estimate. A new round starts a new budget.
+
+## Bring your own deck
+
+1. **Paste your deck.** In Moxfield, open your deck, then More > Export > Copy for Moxfield. Back on this page, paste it into the box (a whole deck replaces whatever is there) or press **Paste from clipboard**, then press **Open Deck**. **Clear** empties the box.
 2. **Swipe.** Right adds a card, left skips it, up puts it on a "maybe" list. The next card waits underneath, and the line under the buttons says what happened (green for an add). On a computer, the arrow keys do the same, and Z undoes. Tap a card's picture in any list to see it whole. Skipped cards aren't lost: open **Skipped** to put one back in its pile or add it.
 3. **Copy back.** **Copy picks** copies your picks as `1 Card Name` lines, ready for Moxfield's bulk edit. If you also cut cards, **Copy whole deck** copies the full list with your cuts taken out and your picks added (your printings kept): in Moxfield's Bulk Edit, select all and paste over it.
 
@@ -41,7 +49,13 @@ The Scryfall piles still work if EDHREC is down or has no page for your commande
 
 **On your phone's home screen.** The page can be installed: in Safari, Share > Add to Home Screen; in Chrome, the menu > Add to Home screen (or Install app). It then opens full screen with its own icon, and opens even with no connection (cards still need one). On an iPhone the installed app keeps its own saved decks, separate from Safari's, and they aren't cleared after a week away the way a Safari tab's can be.
 
-Game Changers are hidden by default. You can change that, or pick card types under Filters. Prices aren't shown or used anywhere: proxies are fine.
+Game Changers are hidden by default outside a build. Use **Filters** to change this or choose card types. The following browsing choices last until you reload or switch decks. Press **Done** to apply them to Add Cards and Tune. They do not change the ranking model, Fill, manual search or cut suggestions.
+
+- **Hidden Gems** keeps cards with at least one reported inclusion and under 10% play in a sample of at least 50 eligible EDHREC decks for this commander. The app shows the counts. Missing or too-small samples are excluded. The cutoff is a browsing choice, not evidence of strength.
+- **Budget, collection & playstyle** can cap the USD estimate per card, limit choices to card names pasted into the collection field, or focus on low mana values, big spells, creatures or instants. The collection field matches names locally, ignores printings and quantities and is never saved by the app. Reset clears these filters.
+- **New Set Radar** in All Lists requests the last 90 calendar days of Commander-legal paper first printings in your colors from Scryfall when opened. It shows set codes and release dates. These are browsing results, not a claim that a new card improves a deck.
+- **Pin card** in Your Deck protects every copy of that name in this exact list from suggested cuts and swaps. You can still remove it manually. Pins survive Start Over and are separate from Keep. Unpin on the same card. A revised list with a different ID has its own pins.
+- **Browse commanders** on the start screen shuffles one page of Commander-legal paper candidates at a time. Pass or favorite by swiping or using the buttons. Choose a commander to go to the regular build controls. Starting a draft is a separate action.
 
 **Sort.** The Sort menu next to the deck line reorders the pile you're swiping: Best overall (the pile's own order: strong picks for this commander and your list), Fits your list (ties into your plan and themes, popularity ignored), Popular with Zurgo (what most decks for your commander run, on EDHREC), Signature cards (far more common in your commander's decks than elsewhere), or Lowest mana cost. The names use your commander's short name, or "this commander" when it's long. Small text beside Sort says what the open order does (on a phone, the status line says it after a pick). It only changes the order, so your swipes and the pile's count stay the same, and it goes back to Best overall when you reload. In piles that load more as you swipe, it sorts the cards loaded so far. Cards without the number (not on EDHREC, say) come last. Best overall stays the default because testing found it surfaces the cards strong decks actually run best; the others are for browsing (say, the lowest mana cost first).
 
@@ -73,11 +87,17 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 
 ## Good to know
 
-- No account, no server and no cost. Everything runs in your browser.
-- Your swipes are saved in this browser only. Clearing site data erases them, and they don't move to another device. Copying your picks into Moxfield is the real save.
+- Free to use without an account. Lists and decisions save in your browser when storage works. Clearing site data erases those saves. Saved lists do not sync automatically. Check your exported list before replacing a deck elsewhere.
+- Opening a list sends card names or set and collector identifiers to Scryfall for matching. Card searches, recommendation lookups and images use online services, including Scryfall, EDHREC and the public commander data files. The installed shell can open offline. Fetching card data requires a connection.
+- Use **Download Backup** on the start screen to move listed recents and saved drafts, including saved decisions, cuts and swap undo. The JSON file is readable. Keep it private. Settings, pins, commander favorites, temporary undo history and sample changes are excluded. Close other editing tabs, choose a trusted backup, preview and restore selected lists. Restore skips conflicts and respects the ten-deck limit. Reading the file is local. Displaying restored covers can look up the commander on Scryfall.
+- **Not right for my deck** in a suggestion's explanation opens an optional feedback preview. Copy it without an account or explicitly open a GitHub draft. Opening a draft sends the preview to GitHub in a URL. Signing in and submitting an issue makes your text and GitHub username public. Omit private details.
 - Two commanders work: a commander with a Background, Partners of any kind (Partner, Partner with, Friends forever and the other Partner variants) and a Doctor with a companion. A **with** menu next to the commander picks the second one (the one under your export's Commander heading, or listed first). The deck is read in both colors, from the pair's own EDHREC page, and both commanders count in the game plan. A pair that only works by house rules reads as its first commander.
 
 ## For developers
+
+- The optional local keys `cs:commanderFavorites` (50 names) and `cs:pins:<deckId>` (500 names) use a version 1 object with a `names` array. The app leaves unrecognized versions alone. Portable backups use the `commander-swipe-decks` v1 envelope, limited to 8 MiB and 100 entries. Restore creates only new records and attempts to roll back any partial write on failure.
+- The browser regressions in `tests/*.playwright.js` use disposable profiles, a preview URL and synthetic card feeds. They require a separate Playwright installation for development only. See individual test headers for browser options.
+
 
 - Plain HTML, CSS and JavaScript, with no build step and no libraries. `index.html` holds the page; `core.js` holds the logic that doesn't touch the page.
 - Run it locally: from this folder, `python -m http.server 8000`, then open http://localhost:8000.

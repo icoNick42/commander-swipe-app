@@ -27,6 +27,37 @@ async function check(browser,w,h){
       writeText:async text=>{window.copied=text;},readText:async()=>{throw Error("Denied");}
     },configurable:true});
   });
+  // Observe the actual browser requests, including those fulfilled by the fixtures.
+  const requests=[];
+  ctx.on("request",r=>{ if(/^https?:/.test(r.url()))requests.push(r); });
+  const parsed=CS.parseExport(stock).cards;
+  const deckId=CS.deckId("Kaust, Eyes of the Glade",parsed);
+  const lookupNames=CS.deckIdentifiers(parsed).map(x=>x.name).sort();
+  function resolved(start){
+    const batches=requests.slice(start).filter(r=>r.method()==="POST").map(r=>r.postDataJSON().identifiers);
+    assert.deepEqual(batches.flat().filter(x=>x.name).map(x=>x.name).sort(),lookupNames);
+    return batches.length;
+  }
+  function audit(r){
+    const u=new URL(r.url()), app=new URL(".",url);
+    const raw=decodeURIComponent(u.href.replace(/\+/g," "))+" "+(r.postData()||"");
+    assert.ok(!raw.includes(deckId)&&!/cs:|Unsent draft|Different job|ABC\) 42|\\n/.test(raw));
+    if(r.method()==="POST"){
+      assert.equal(u.href,"https://api.scryfall.com/cards/collection");
+      const body=r.postDataJSON();
+      assert.deepEqual(Object.keys(body),["identifiers"]);
+      assert.ok(body.identifiers.length>0&&body.identifiers.length<=75);
+      for(const x of body.identifiers){
+        assert.equal(Object.keys(x).length,1);
+        assert.ok(lookupNames.includes(x.name)||/^[0-9a-f-]{36}$/i.test(x.id));
+      }
+      return;
+    }
+    assert.equal(r.method(),"GET");
+    if(u.href.startsWith(app.href))
+      assert.match(u.href.slice(app.href.length),/^(?:(?:index\.html|core\.js|manifest\.webmanifest|(?:icons|fonts|data|combos)\/[\w.-]+)(?:\?v=\d+)?)?$/);
+    else assert.match(u.href,/^https:\/\/(?:api\.scryfall\.com\/cards\/(?:search\?q=|named\?exact=)[^&]+|json\.edhrec\.com\/pages\/commanders\/[\w-]+\.json|iconick42\.github\.io\/commander-swipe-data\/t\/[\w-]+\.json)$/);
+  }
   let fail=false;
   const radar=[];
   await ctx.route("https://api.scryfall.com/**",r=>{
@@ -52,6 +83,62 @@ async function check(browser,w,h){
   const mode=name=>click((phone?"#tab":"#mode")+name);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),w+" overflow");
   const total=async n=>assert.equal(Number(await p.textContent("#deckTotal")),n);
+  async function feedback(tune) {
+    const area=tune?"#tuneView .swap-more-info":"#stage .meta .why";
+    const card=tune?await p.locator("#tuneView .tune-pair .glow-card").last().getAttribute("aria-label"):
+      await p.textContent("#stage .meta .cardname");
+    const title="Not right for my deck", where=tune?"Tune Deck":"Add Cards";
+    const button=area+" .feedback-trigger", dialog="#feedbackSheet";
+    const first=title+"\n\n"+where;
+    const before=await storage(p);
+    const note="Different job & role? #2\n+a note <safe>.";
+    await p.evaluate(()=>{
+      window.drafts=[];
+      window.open=(...args)=>window.drafts.push(args);
+      window.copied=undefined;
+    });
+    await click(area+" > summary");
+    await click(button);
+    await p.waitForSelector(dialog+"[open]");
+    assert.equal(await p.inputValue("#feedbackPreview"),first);
+    assert.equal(await p.isChecked("#feedbackInclude"),false);
+    assert.ok(await p.locator(dialog).evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth+1));
+    await p.selectOption("#feedbackReason","Different game plan");
+    await p.fill("#feedbackNote",note);
+    await p.keyboard.press("ArrowRight");
+    assert.equal(await p.inputValue("#feedbackPreview"),first+"\nReason: Different game plan\n"+note);
+    await click("#feedbackInclude");
+    const expected=first+"\nCard: "+card+"\nReason: Different game plan\n"+note;
+    assert.equal(await p.inputValue("#feedbackPreview"),expected);
+    assert.ok(await p.locator("#feedbackPreview").evaluate(t=>t.scrollHeight<=t.clientHeight+1));
+    assert.equal(await p.evaluate(()=>window.copied),undefined);
+    assert.deepEqual(await p.evaluate(()=>window.drafts),[]);
+    if(tune)await p.evaluate(()=>navigator.clipboard.writeText=async()=>{throw Error("Denied");});
+    await click(dialog+" .feedback-actions .primary");
+    if(tune){
+      await p.waitForFunction(()=>document.querySelector("#feedbackSheet [role=status]").textContent.includes("text menu"));
+      assert.equal(await p.locator("#feedbackPreview").evaluate(t=>t.selectionEnd-t.selectionStart),expected.length);
+    }else assert.equal(await p.evaluate(()=>window.copied),expected);
+    assert.deepEqual(await p.evaluate(()=>window.drafts),[]);
+    await click(dialog+" .feedback-actions button:last-child");
+    const drafts=await p.evaluate(()=>window.drafts);
+    assert.equal(drafts.length,1);
+    const dest=new URL(drafts[0][0]);
+    assert.equal(dest.origin+dest.pathname,"https://github.com/icoNick42/commander-swipe-app/issues/new");
+    assert.deepEqual([...dest.searchParams],[["title",title],["body",expected.slice(title.length+2)]]);
+    assert.deepEqual(drafts[0].slice(1),["_blank","noopener,noreferrer"]);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector(dialog,{state:"detached"});
+    assert.equal(await p.evaluate(()=>document.activeElement.classList.contains("feedback-trigger")),true);
+    await click(button);
+    assert.equal(await p.inputValue("#feedbackPreview"),first);
+    await click(dialog+" .sheethead button");
+    await p.waitForSelector(dialog,{state:"detached"});
+    assert.equal(await storage(p),before);
+    await total(100);
+    await click(area+" > summary");
+    if(tune)await p.evaluate(()=>navigator.clipboard.writeText=async text=>{window.copied=text;});
+  }
   async function browsing() {
     const name=()=>p.textContent("#stage .cardname");
     const first=await name();
@@ -108,6 +195,7 @@ async function check(browser,w,h){
     await click("#sampleBtn");
     await p.waitForSelector("#sampleRetry");
     fail=false;
+    const sampleAt=requests.length;
     await click("#sampleRetry");
     await p.waitForSelector("#roundGoal");
     await total(100);await fit();
@@ -133,6 +221,7 @@ async function check(browser,w,h){
     await p.waitForSelector("#roundRecap");await fit();
     assert.match(await p.textContent("#roundRecap"),/5 reviewed/);
     assert.equal(await p.evaluate(()=>window.copied),undefined);
+    const samplePosts=resolved(sampleAt), shareAt=requests.length;
     await click(".round-share summary");await click(".round-copy");
     assert.equal(await p.evaluate(()=>window.copied),"My Commander swaps\n\nOut: "+names[0]+"\nIn: "+names[1]+"\n\nhttps://iconick42.github.io/commander-swipe-app/");
     const dl=p.waitForEvent("download");
@@ -140,16 +229,23 @@ async function check(browser,w,h){
     const file=await dl;
     assert.equal(file.suggestedFilename(),"commander-swaps.png");
     assert.equal(require("node:fs").readFileSync(await file.path()).subarray(1,4).toString(),"PNG");
+    assert.equal(requests.length-shareAt,0,"Sharing must not make network requests");
     await mode("Add");await click("#undoBtn");await total(100);
     await mode("Tune");assert.equal(await p.locator(".round-copy").count(),0);
     await click("#sampleExit");await p.waitForSelector("#setup:visible");
     assert.equal(await storage(p),saved);
+    const importAt=requests.length;
     await p.fill("#exportText",stock);await click("#loadBtn");
     await p.waitForSelector("#planSkipBtn,#stage .card");
     if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     await p.waitForSelector("#stage .card");
+    const importPosts=resolved(importAt);
     await browsing();
+    await ctx.route("https://github.com/**",r=>{errors.push("Unexpected GitHub request");return r.abort();});
+    await feedback(false);
     await mode("Tune");await click(".round-launch");await click(".round-start");
+    await p.waitForSelector(".tune-swap");
+    await feedback(true);
     await click(".tune-swap");await click(".round-finish");await total(100);
     await p.reload({waitUntil:"domcontentloaded"});await p.waitForSelector("#app");
     await mode("Tune");await click(".undo-pair");await total(100);
@@ -157,7 +253,9 @@ async function check(browser,w,h){
     await click("#copyDeckBtn");
     await p.waitForFunction(()=>!!window.copied);
     assert.equal((await p.evaluate(()=>window.copied)).trim(),stock.trim());
-    console.log(w,"trial, retry, budget, five picks, sharing, undo, persistence and deck export passed");
+    requests.forEach(audit);
+    console.log(w,"audited requests",requests.length,{samplePosts,importPosts,cardNames:lookupNames.length,shareRequests:0});
+    console.log(w,"trial, retry, budget, five picks, sharing, voluntary feedback, undo, persistence and deck export passed");
   }catch(e){
     console.error(w,p.url(),(await p.innerText("body")).slice(0,890));
     throw e;
