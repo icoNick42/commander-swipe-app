@@ -4122,6 +4122,7 @@
         body.inapp:not(.tab-swipe) #app .deckbar { display: flex; }
         body.inapp #app .side { display: none; }
         body.inapp.tab-deck #app .side { display: block; }
+        body.inapp.tab-deck #app .side > #buildSec:not([hidden]) { display: block; }
         body[data-deck-view="picks"].inapp.tab-deck #app .side > .listsec:not([hidden]),
         body[data-deck-view="picks"].inapp.tab-deck #app .side > #listSeg { display: flex; flex-wrap: wrap; }
         body.inapp.tab-tune #app .swipecol { display: block; }
@@ -4279,6 +4280,7 @@
           </button>
         </div>
         <div id="notices"></div>
+        <div id="importIssues" role="status" hidden></div>
 
         <div class="layout">
           <aside id="listRail" aria-label="Recommendation lists">
@@ -4597,7 +4599,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=94"></script>
+    <script src="core.js?v=95"></script>
     <script>
       (function () {
         "use strict";
@@ -4720,6 +4722,11 @@
           })
           .then(function (data) {
             if (!CS.setCardTags(data)) return;
+            S.traitRoles = {};
+            S.haveMemo = S.dealMemo = S.sortView = null;
+            if (S.roleTargets) S.roleTargets = CS.edhrecRoleTargets(S.edhrecMap, S.cardInfo, {
+              lands: S.pageInfo && typeof S.pageInfo.land === "number" ? S.pageInfo.land : null,
+            });
             if (!S.commander || !S.deckSlimList || !S.deckSlimList.length) return;
             if (S.planAsk) S.planDraft = S.planDraft && S.planDraft.touched ? S.planDraft : null; // an untouched check follows the new read
             rebuildProfile();
@@ -4736,6 +4743,7 @@
           })
           .then(function (data) {
             if (!CS.setCardAxes(data) || !S.state) return;
+            S.dealMemo = null;
             render();
             renderDeckFit();
           })
@@ -5063,7 +5071,7 @@
                   commander: base.name,
                   partner: S.commander.partner ? S.commander.partner.name : pick === "none" ? "none" : "",
                   text: S.text,
-                  size: CS.deckSize(S.parsed.cards),
+                  size: S.importCounts.resolved,
                 },
                 Date.now(),
               ),
@@ -5225,6 +5233,7 @@
               S.parsed = parsed;
               S.text = text;
               S.matched = matched;
+              S.importCounts = CS.importCounts(matched);
               S.candidates = candidates;
               // export names plus Scryfall's (a flavor-name printing like
               // "Ya viene el coco" is Tibalt's Trickery to EDHREC)
@@ -5278,13 +5287,33 @@
           var notFound = S.matched.filter(function (m) {
             return !m.card;
           });
+          var issue = $("importIssues");
+          var counts = S.importCounts;
+          issue.hidden = !notFound.length && !S.parsed.unread.length;
+          issue.replaceChildren();
+          if (!issue.hidden) {
+            var lines = notFound.map(function (m) {
+              return (m.line.side ? "Sideboard " : "") + (m.line.qty || 1) + " " + m.line.name;
+            }).concat(S.parsed.unread.map(function (u) { return "Line " + u.lineNo + " " + u.text; }));
+            var detail = el("details", null, [
+              el("summary", { text: "Review " + lines.length + (lines.length === 1 ? " line" : " lines") }),
+              el("ul", null, lines.map(function (n) { return el("li", { text: n }); })),
+            ]);
+            issue.append(
+              el("p", { text: counts.resolved + " cards recognized in your list. " +
+                (counts.unresolved ? counts.unresolved + " not counted. " : "") +
+                "Check " + lines[0] + (lines.length > 1 ? " and " + (lines.length - 1) + " more." : ".") }),
+              detail,
+              glowButton("Update List", function () { $("changeDeckBtn").click(); }),
+            );
+          }
           // Short when all is well; problems and the carry-over are named.
           var parts = [
             S.build // cycle 47
               ? S.build.rec.search
                 ? "New build"
-                : "Build from a " + CS.deckSize(S.parsed.cards) + "-card list"
-              : "Deck: " + CS.deckSize(S.parsed.cards) + " cards",
+                : "Build from a " + S.importCounts.resolved + "-card list"
+              : "Deck: " + S.importCounts.resolved + " cards",
           ];
           if (S.parsed.unread.length)
             parts.push(S.parsed.unread.length + " lines not understood");
@@ -5508,8 +5537,9 @@
           var slug = CS.commanderSlug(cmd.name);
           S.carried = null;
           S.exportNames = {};
-          S.parsed.cards.forEach(function (c) {
-            if (c.side) return; // sideboard and the like can't be cut
+          S.matched.forEach(function (m) {
+            var c = m.line;
+            if (c.side || !m.card) return; // Only resolved main-deck cards can be cut.
             var k = CS.nameKey(c.name);
             if (S.exportNames[k]) S.exportNames[k].qty += c.qty || 1;
             else S.exportNames[k] = { name: c.name, qty: c.qty || 1 };
@@ -5895,7 +5925,10 @@
             })
             .then(function (own) {
               return poolP.then(function (pool) {
-                if (token === S.token) S.comboSource = { own: own, pool: pool };
+                if (token === S.token) {
+                  S.comboSource = { own: own, pool: pool };
+                  S.dealMemo = null;
+                }
                 return CS.withPooledCombos(own, pool, S.deckNames, cmd.colorIdentity);
               });
             })
@@ -5912,6 +5945,8 @@
                 byKey[g.key] = g;
               });
               S.combos = { file: file, deck: d, byKey: byKey };
+              S.dealMemo = null;
+              if (S.mode === "cut" || curTab === "tune") render();
               renderDeckFit();
               // a prompt shown before the list arrived may name a combo piece
               if (S.swap) showSwapFor(S.swap.forId, true);
@@ -6163,9 +6198,11 @@
         /** Cycle 47: what the build holds now (CS.buildCounts), the picks since the last read counted too. */
         function buildHave() {
           var t = deckTotals();
+          liveSync();
           var h = S.state.history;
           var sig = [
             S.deckId,
+            S.deckFit && S.deckFit.liveSig,
             h.length,
             h[h.length - 1] || "",
             t.pending.length,
@@ -6175,7 +6212,7 @@
             S.deckFit ? 1 : 0,
           ].join("|");
           if (S.haveMemo && S.haveMemo.sig === sig) return S.haveMemo.val;
-          var slims = readList();
+          var slims = slimsNow();
           var c = CS.buildCounts(
             slims,
             S.profile,
@@ -6195,6 +6232,7 @@
             var f = fitFor(s.id);
             if (f && f.tieIn >= CS.FIT_TIERS.some) c.plan++;
           });
+          if (S.profile.liveRoles) c.roles = Object.assign({}, S.profile.liveRoles);
           S.haveMemo = { sig: sig, val: c };
           return c;
         }
@@ -6394,7 +6432,7 @@
 
         /** Cycle 47: what Fill the rest and its refills work from (CS.fillBuild's argument). */
         function fillArgs() {
-          var read = readList();
+          var read = slimsNow();
           var inDeck = {};
           read.forEach(function (s) {
             inDeck[CS.nameKey(s.name)] = true;
@@ -6493,8 +6531,17 @@
          * CS.fillBuild on the build as it stands; the cards go in as picks and open in Filled for you. `only` "lands": the
          * mana base alone.
          */
+        function incompleteImport() {
+          return S.importCounts.unresolved > 0 || S.parsed.unread.length > 0;
+        }
+
         function fillRest(only) {
           if (!S.build || S.build.locked || S.fillBusy || !S.state) return;
+          if (incompleteImport()) {
+            status("Update your list to resolve the missing cards before filling.");
+            $("importIssues").scrollIntoView({ block: "nearest" });
+            return;
+          }
           if (S.detailsLoading) {
             status("Still loading " + cmdShort() + "'s cards. Try again in a moment.");
             return;
@@ -6520,6 +6567,10 @@
               var res = CS.fillBuild(a);
               var now = Date.now();
               var st = latestState();
+              var target = deckTotals().total - buildBasicsCount() + res.adds.length +
+                Object.values(res.basics).reduce(function (sum, n) { return sum + n; }, 0);
+              if (target > CS.BUILD_SIZE || tuneState(st) !== tuneState(S.state))
+                throw new Error("The deck changed or the fill would go over 100. Reload before filling.");
               res.adds.forEach(function (x) {
                 st = CS.decide(st, x.id, "add", now);
               });
@@ -6770,9 +6821,22 @@
           ((S.profile && S.profile.cards) || []).forEach(function (c) {
             if (c.commander) cmd[c.id] = true;
           });
-          return CS.interactionCounts(slims, S.profile && S.profile.route, function (s) {
+          var route = S.profile && S.profile.route;
+          var ix = CS.interactionCounts(slims, route, function (s) {
             return !!cmd[s.id];
           });
+          // A counter used to defend a combo still interacts on the stack.
+          if (ix && CS.countersProtect(route)) {
+            ix.defensiveCounters = slims.reduce(function (n, s) {
+              var ax = CS.cardAxes(s.name);
+              return n + (!cmd[s.id] && CS.interactionRows(ax, null).answers === "stack" ? s.copies || 1 : 0);
+            }, 0);
+          }
+          return ix;
+        }
+
+        function stackNote(ix) {
+          return ix.defensiveCounters ? " (" + ix.defensiveCounters + " on the stack)" : "";
         }
 
         /** Cycle 55: the rows' usual counts: this commander's EDHREC decks when known, else the rules of thumb. */
@@ -7073,9 +7137,9 @@
               openPile(pileByKey("lands") ? "lands" : "any");
             }),
           );
-          var ix = interactionNow(readList());
+          var ix = interactionNow(slimsNow());
           CS.SYN_ROLES.forEach(function (r) {
-            if (ix && (r.key === "removal" || r.key === "wipes" || r.key === "protection")) return; // cycle 55: the rows below
+            if (ix && (r.key === "removal" || r.key === "wipes")) return; // cycle 55: the rows below
             rows.appendChild(
               row(
                 r.label,
@@ -7095,7 +7159,7 @@
               }),
             );
             rows.appendChild(
-              row("Protection", ix.protection, it.protection, function () {
+              row("Plan protection" + stackNote(ix), ix.protection, it.protection, function () {
                 openPile("role:protection");
               }),
             );
@@ -9072,6 +9136,7 @@
             over,
             JSON.stringify(S.state.cuts),
             S.keep ? S.keep.updated + ":" + keepCount() : "",
+            deckTotals().pending.join("|"),
             S.cutLater.join("|"),
             Object.keys(S.keepSession || {}).join("|"),
             Object.keys(S.edhrecMap || {}).length,
@@ -9080,20 +9145,20 @@
           // review S4: the deal and the deck read it came from
           if (S.dealMemo && S.dealMemo.sig === sig && S.dealMemo.fit === S.deckFit) return S.dealMemo.deal;
           var opts = cutOpts();
-          var ideas = CS.cutSuggestions(S.profile, S.deckFit, S.deckSlimList, opts);
+          var ideas = CS.cutSuggestions(S.profile, S.deckFit, opts.slims, opts);
           var noCuts = {};
           Object.keys(opts).forEach(function (k) {
             noCuts[k] = opts[k];
           });
           noCuts.cuts = {}; // review Should 4: the extras don't change as cards are cut
-          var pool = CS.cutCandidates(S.profile, S.deckFit, S.deckSlimList, noCuts);
+          var pool = CS.cutCandidates(S.profile, S.deckFit, opts.slims, noCuts);
           var deal = CS.cutDeal(ideas, pool, {
             cuts: S.state.cuts,
             kept: keptForDeal(),
             later: S.cutLater,
             over: over,
           }).filter(function (d) {
-            return !!S.exportNames[CS.nameKey(d.name)]; // only cards in the pasted list can be cut
+            return !!cutEntry(d.name);
           });
           S.dealMemo = { sig: sig, deal: deal, fit: S.deckFit };
           return deal;
@@ -9292,12 +9357,12 @@
           return el("div", { class: "cutend" }, kids);
         }
 
-        function cutDecide(choice, fromDrag) {
+        function cutDecide(choice, fromDrag, selected) {
           if (deckTotals().total <= 100) return;
           S.popNext = true; // cycle 60
-          var d = S.shownCut;
+          var d = selected || S.shownCut;
           if (!d || !S.state) return;
-          var e = S.exportNames[CS.nameKey(d.name)];
+          var e = cutEntry(d.name);
           if (!e) {
             S.dealMemo = null; // review Note: a card missing from the pasted list springs back
             render();
@@ -9306,7 +9371,15 @@
           var before = { cuts: S.state.cuts[e.name] || 0, kept: S.keep && S.keep.kept[CS.nameKey(d.name)] || null };
           S.keepAsk = null;
           if (choice === "skip") {
-            S.state = CS.cutOne(latestState(), e.name, e.qty, Date.now());
+            var latest = latestState();
+            if (tuneState(latest) !== tuneState(S.state)) {
+              S.state = latest;
+              rebuildProfile();
+              status("Your deck changed. Check the next cut.");
+              return;
+            }
+            if (e.pick) before.pick = { id: e.pick, choice: "add", ctx: latest.ctx[e.pick], index: latest.history.indexOf(e.pick) };
+            S.state = applyCut(latest, e);
             persist();
             noteChange();
             S.cutCounts.cut++;
@@ -9335,6 +9408,10 @@
             choice,
           );
           feedback(choice, !!fromDrag);
+          if (before.pick) {
+            rebuildProfile();
+            return;
+          }
           var card = document.querySelector("#stage .card");
           renderLists();
           renderDeckFit();
@@ -9362,7 +9439,18 @@
           }
           S.keepAsk = null;
           if (h.choice === "skip") {
-            if ((S.state.cuts[h.exportName] || 0) > h.before.cuts) {
+            if (h.before.pick) {
+              var pick = h.before.pick;
+              var latest = latestState();
+              if (latest.decisions[pick.id] || tuneState(latest) !== tuneState(S.state)) {
+                status("Your deck changed since this cut.");
+                return;
+              }
+              S.state = CS.restoreDecision(latest, pick.id, pick, Date.now());
+              persist();
+              noteChange();
+              rebuildProfile();
+            } else if ((S.state.cuts[h.exportName] || 0) > h.before.cuts) {
               S.state = CS.uncutOne(latestState(), h.exportName, Date.now());
               persist();
               noteChange();
@@ -9633,7 +9721,7 @@
             return !!S.cardInfo[id];
           });
           var readIds = S.readIds || {};
-          var sig = [have.join(","), JSON.stringify(S.state.cuts || {}), Object.keys(readIds).join(",")].join("|");
+          var sig = [have.join(","), t.basics, JSON.stringify(S.state.cuts || {}), Object.keys(readIds).join(",")].join("|");
           if (S.deckFit.liveSig === sig && S.profile.liveRoles) return false;
           S.deckFit.liveSig = sig; // a new sig: the deck changed (All cards too), so the Deck tab redraws
           var pend = {};
@@ -10934,6 +11022,8 @@
           var body = $("deckFitBody");
           body.textContent = "";
           if (!d) return;
+          // Cut eligibility can sync the model before the Analysis pane gets its turn.
+          d.analysisSig = d.liveSig;
           var fitNow = S.liveFor === d && S.liveScore != null ? S.liveScore : d.blend != null ? d.blend : d.score; // cycle 61: as it stands
           var rc = (S.profile && S.profile.liveRoles) || d.roleCount; // cycle 61: the strip's count
           if (d.game) {
@@ -11110,12 +11200,12 @@
                 el("li", { class: "grow", id: "interactionLine", "data-key": "interaction" }, [
                   el("span", { class: "gk", text: "Interaction" }),
                   el("span", { class: "gv" }, [
-                    "Answers " + ixd.answers + CS.DOT + "board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "protection " + ixd.protection + CS.DOT + "recursion " + ixd.recursion,
+                    "Answers " + ixd.answers + CS.DOT + "board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "plan protection " + ixd.protection + stackNote(ixd) + CS.DOT + "recursion " + ixd.recursion,
                     el("small", {
                       text: [
-                        "Usual: answers ~" + ixt.answers + ", protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
+                        "Usual: answers ~" + ixt.answers + ", plan protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
                         ixNames("Answers", ixd.names.answers),
-                        ixNames("Protection", ixd.names.protection),
+                        ixNames("Plan protection", ixd.names.protection),
                         ixNames("Recursion", ixd.names.recursion),
                       ]
                         .filter(Boolean)
@@ -11208,7 +11298,37 @@
          * Options for the cut functions: combo pieces the deck has are kept;
          * EDHREC's numbers for the deck's own cards (by name), once loaded.
          */
+        // Imported copies live in cuts. A build pick lives in decisions and must
+        // be removed there, otherwise it still appears in the exported deck.
+        function countableCards() {
+          var cards = S.matched.filter(function (m) { return m.card && !m.line.side; }).map(function (m) { return m.line; });
+          if (S.build) {
+            deckTotals().pending.forEach(function (id) {
+              if (S.cardInfo[id]) cards.push({ name: S.cardInfo[id].name, qty: 1 });
+            });
+            var basics = S.build.rec.basics || {};
+            Object.keys(basics).forEach(function (name) { cards.push({ name: name, qty: basics[name] }); });
+          }
+          return cards;
+        }
+
+        function cutEntry(name) {
+          var key = CS.nameKey(name);
+          var e = S.exportNames[key];
+          if (e) return (S.state.cuts[e.name] || 0) < e.qty ? e : null;
+          if (!S.build || S.build.locked) return null;
+          var id = deckTotals().pending.find(function (id) {
+            return S.cardInfo[id] && CS.nameKey(S.cardInfo[id].name) === key;
+          });
+          return id ? { pick: id, name: S.cardInfo[id].name, qty: 1 } : null;
+        }
+
+        function applyCut(st, e) {
+          return e.pick ? CS.clearDecision(st, e.pick, Date.now()) : CS.cutOne(st, e.name, e.qty, Date.now());
+        }
+
         function cutOpts() {
+          liveSync();
           var protect = {};
           if (S.combos && S.combos.deck)
             S.combos.deck.inDeck
@@ -11218,6 +11338,10 @@
                   protect[CS.nameKey(n)] = true;
                 });
               });
+          var current = comboView();
+          if (current) current.inDeck.concat(current.needsPiece).forEach(function (combo) {
+            combo.cards.forEach(function (name) { protect[CS.nameKey(name)] = true; });
+          });
           var ids = Object.keys(S.edhrecMap || {});
           if (S.edhrecByNameFrom !== S.edhrecMap) {
             S.edhrecByNameFrom = S.edhrecMap;
@@ -11231,8 +11355,8 @@
             protect: protect,
             cuts: S.state.cuts,
             edhrec: ids.length ? S.edhrecByName : null,
-            deckCards: S.parsed.cards,
-            slims: S.deckSlimList,
+            deckCards: countableCards(),
+            slims: readList(),
             kept: keptKeys(), // cycle 62: kept in cut mode or put back: not offered as a cut again
             axisTargets: CS.hasCardAxes() ? interactionTargets() : null, // cycle 70: the meter's targets, for spare answers
             table: S.table || null, // cycle 84: the commander's table, for the cut order (today's order without it)
@@ -11262,24 +11386,33 @@
         function cutIdeas(need) {
           if (!S.profile || !S.deckFit || !S.state) return [];
           var opts = cutOpts();
-          var ideas = CS.cutSuggestions(S.profile, S.deckFit, S.deckSlimList, opts);
+          var ideas = CS.cutSuggestions(S.profile, S.deckFit, opts.slims, opts);
           // cycle 14: over 100 by `need`? enough ideas to get back to 100
           return need
-            ? CS.fillCuts(ideas, S.profile, S.deckFit, S.deckSlimList, opts, need)
+            ? CS.fillCuts(ideas, S.profile, S.deckFit, opts.slims, opts, need)
             : ideas;
         }
 
         /** Every deck card as a possible cut, for pairing with a pick (cycle 15). */
         function cutCands() {
           if (!S.profile || !S.deckFit || !S.state) return [];
-          return CS.cutCandidates(S.profile, S.deckFit, S.deckSlimList, cutOpts());
+          var opts = cutOpts();
+          return CS.cutCandidates(S.profile, S.deckFit, opts.slims, opts).filter(function (c) {
+            return !!cutEntry(c.name);
+          });
         }
 
         /** Cuts one copy of a deck card. `forName`: the pick it makes room for, if any. */
         function doCut(name, forName, forId) {
           S.popNext = true; // cycle 60
-          var e = S.exportNames[CS.nameKey(name)];
-          if (!e || !S.state) return;
+          if (!S.state) return;
+          var e = cutEntry(name);
+          if (!e) return;
+          if (e.pick) {
+            var choice = cutDeal().find(function (d) { return d.id === e.pick; });
+            if (choice) cutDecide("skip", false, choice);
+            return;
+          }
           var before = CS.cutCount(S.state.cuts);
           S.state = CS.cutOne(latestState(), e.name, e.qty, Date.now());
           // cycle 61 (UI panel Must 4): a cut made for a pick goes when Undo takes that pick back
@@ -11345,7 +11478,10 @@
                     "aria-label": "Cut " + x.name,
                     text: "Cut",
                     onclick: function () {
-                      doCut(x.name);
+                      if (body === $("cutListView")) {
+                        var d = cutDeal().find(function (c) { return c.id === x.id && !c.x.locked && !c.x.staple && !c.x.land; });
+                        if (d) cutDecide("skip", false, d);
+                      } else doCut(x.name);
                     },
                   }),
                 ]);
@@ -11508,8 +11644,12 @@
             S.deckNames,
             S.state.removed,
           );
-          var size = CS.deckSize(S.parsed.cards);
+          var size = S.importCounts.resolved;
           var cuts = CS.cutCount(S.state.cuts);
+          if (S.importCounts.unresolved && cuts)
+            cuts = CS.cutCount(CS.liveCuts(S.state.cuts, S.matched.filter(function (m) {
+              return !!m.card;
+            }).map(function (m) { return m.line; })));
           var basics = buildBasicsCount(); // cycle 47: a build's basic lands from Fill
           return {
             size: size,
@@ -11538,10 +11678,15 @@
             info,
             cutCands(),
             S.profile,
-            S.parsed.cards,
+            countableCards(),
             S.state.cuts,
             cutOpts(),
           );
+          // Undo Add restores paired imported cuts. Build picks use Cut or Tune,
+          // whose undo paths also restore the outgoing decision.
+          ideas = ideas.filter(function (x) {
+            return x.id !== id && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name);
+          });
           var wasMore = again && S.swap ? S.swap.more : false;
           S.swap = ideas.length
             ? { forName: info.name, forId: id, ideas: ideas, more: wasMore }
@@ -11743,7 +11888,9 @@
           var m = (S.matched || []).filter(function (x) {
             return x.card && CS.nameKey(x.line.name) === key;
           })[0];
-          return m ? S.cardInfo[m.card.id] || null : null;
+          if (m) return S.cardInfo[m.card.id] || null;
+          var entry = S.state && cutEntry(name);
+          return entry && entry.pick ? S.cardInfo[entry.pick] : null;
         }
 
         /** Cycle 14: Add from the Maybe or Skipped list (Undo takes it back). */
@@ -11823,7 +11970,8 @@
 
         function renderLists() {
           if (!S.state) return;
-          if (liveSync()) renderDeckFit(); // cycle 61: the Deck tab follows every add, cut and undo
+          liveSync();
+          if (S.deckFit && S.deckFit.analysisSig !== S.deckFit.liveSig) renderDeckFit();
           renderStrip(); // cycle 60
           var t = deckTotals();
           renderList("add", "addedList", "addedCount", t.pending);
@@ -11908,9 +12056,10 @@
           var note = $("totalNote");
           note.textContent = "";
           note.title = sum + " = " + t.total;
-          note.classList.toggle("done", t.total === 100);
+          note.classList.toggle("done", !incompleteImport() && t.total === 100);
           var tagsT = [];
-          if (t.total === 100) tagsT.push("Deck done");
+          if (incompleteImport()) tagsT.push("Check your import");
+          else if (t.total === 100) tagsT.push("Deck done");
           else if (t.total > 100) tagsT.push(t.total - 100 + " over 100");
           else tagsT.push(100 - t.total + " under 100");
           if (t.picks) tagsT.push("+" + t.picks + " added");
@@ -11940,11 +12089,12 @@
               pickSlims,
               cutCands(),
               S.profile,
-              S.parsed.cards,
+              countableCards(),
               S.state.cuts,
               over,
               Object.assign(cutOpts(), { ideas: cutIdeas(over) }),
             )
+              .filter(function (x) { return !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name); })
               .slice(0, over)
               .map(function (x) {
                 return {
@@ -11988,7 +12138,7 @@
                 pickSlims,
                 cutCands(),
                 S.profile,
-                S.parsed.cards,
+                countableCards(),
                 S.state.cuts,
                 need.map(function (x) {
                   return x.name;
@@ -11996,6 +12146,7 @@
                 4,
                 Object.assign(cutOpts(), { ideas: cutIdeas(over + 4), avgTie: S.deckFit ? S.deckFit.score : null }), // cycle 26
               );
+              alts = alts.filter(function (x) { return !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name); });
               if (alts.length) {
                 // cycle 21: folded behind a button, so the phone page doesn't run on
                 var ah = $("altHead");
@@ -12073,6 +12224,7 @@
             text,
             $("copyDeckBox"),
             $("copyDeckMsg"),
+            incompleteImport() ? "Copied with unresolved lines. Check your import before saving." :
             "Copied the whole deck (" +
               t.total +
               " cards). In Moxfield, open Bulk Edit, select all, paste over it, and save.",
@@ -12767,7 +12919,8 @@
           $("deckTotal").classList.toggle("ready", !step.over);
           $("cutHeading").textContent = step.over > 0 ? "Cut to 100" + CS.DOT + step.over + " to go"
             : step.over < 0 ? "Your deck has " + t.total + " cards" : "Your deck is at 100 cards";
-          var justFull = S.glowCount && S.glowCount.id === S.deckId && S.glowCount.total !== 100 && t.total === 100;
+          if (incompleteImport()) $("deckTotal").classList.remove("ready");
+          var justFull = !incompleteImport() && S.glowCount && S.glowCount.id === S.deckId && S.glowCount.total !== 100 && t.total === 100;
           S.glowCount = { id: S.deckId, total: t.total };
           if (justFull) {
             $("deckStrip").classList.remove("deck-ready");
@@ -12821,7 +12974,13 @@
           document.body.classList.toggle("cut-as-list", cutListOpen);
           view.replaceChildren();
           if (cutListOpen && t.total > 100) {
-            renderCutIdeas(view, cutIdeas(Math.max(6, t.total - 100)));
+            var eligible = cutDeal().filter(function (d) { return !d.x.locked && !d.x.staple && !d.x.land; });
+            var ideas = eligible.filter(function (d) { return !d.deep; });
+            if (!ideas.length && eligible.length) {
+              view.appendChild(el("p", { text: "No clear cuts. Review these other cards to get back to 100." }));
+              ideas = eligible;
+            }
+            renderCutIdeas(view, ideas.map(function (d) { return Object.assign({}, d.x, { reasons: d.reasons }); }));
           } else if (cutListOpen) {
             view.appendChild(el("p", { text: "No cuts needed." }));
             view.appendChild(glowButton(t.total < 100 ? "Add Cards" : "Tune Deck",
@@ -12904,6 +13063,10 @@
           tune.pair = null;
           var head = el("h2", { text: "Tune Deck" });
           box.replaceChildren(head);
+          if (incompleteImport()) {
+            box.appendChild(el("p", { text: "Update your list to resolve the missing cards before swapping." }));
+            return;
+          }
           if (total !== 100) {
             box.appendChild(el("p", { text: total < 100 ? "Add " + (100 - total) + " to reach 100 before swapping cards."
               : "Cut " + (total - 100) + " to get back to 100 before swapping cards." }));
@@ -12932,10 +13095,12 @@
             if (tune.seen[rec.id]) return false;
             var add = S.cardInfo[rec.id];
             if (!add || S.deckNames[CS.nameKey(add.name)] || (tune.role && !rolesFor(add)[tune.role])) return false;
-            var swap = CS.swapSuggestions(add, candidates, S.profile, S.parsed.cards, S.state.cuts, opts)[0];
+            var swap = CS.swapSuggestions(add, candidates, S.profile, opts.deckCards, S.state.cuts, opts).find(function (x) {
+              return cutEntry(x.name) && infoByName(x.name);
+            });
             if (!swap) return false;
             var out = infoByName(swap.name);
-            if (!out || !S.exportNames[CS.nameKey(out.name)]) return false;
+            if (!out) return false;
             tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why };
             return true;
           });
@@ -12999,7 +13164,8 @@
             delete tune.seen[last.id];
             persist();
             noteChange();
-            render();
+            if (S.build) rebuildProfile();
+            else render();
             status("Swap undone.");
             return;
           }
@@ -13013,10 +13179,10 @@
               status("Your deck changed. Check the new pair before swapping.");
               return;
             }
-            var entry = S.exportNames[CS.nameKey(pair.name)];
+            var entry = cutEntry(pair.name);
             if (!entry || latest.decisions[pair.add.id] || !CS.nextCards({ cards: [pair.rec] }, latest, filt(), S.cardInfo, 1).length) return;
-            var cut = CS.cutOne(latest, entry.name, entry.qty, Date.now());
-            if (CS.cutCount(cut.cuts) !== CS.cutCount(latest.cuts) + 1) return;
+            var cut = applyCut(latest, entry);
+            if (!entry.pick && CS.cutCount(cut.cuts) !== CS.cutCount(latest.cuts) + 1) return;
             var next = CS.decide(cut, pair.add.id, "add", Date.now(), swipePlace(pair.rec));
             S.state = next;
             var id = S.deckId;
@@ -13026,7 +13192,8 @@
             tune.seen[pair.add.id] = true;
             if (S.deckId === id) {
               S.popNext = true;
-              render();
+              if (S.build) rebuildProfile();
+              else render();
               status("Swapped " + pair.out.name + " for " + pair.add.name + ".");
             }
           } else {

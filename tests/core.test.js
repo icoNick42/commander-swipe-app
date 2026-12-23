@@ -8071,3 +8071,45 @@ test("Scoring a card once does not share commander hooks or mutate the candidate
     assert.deepEqual(CS.rankFit(s,p),CS.blendFit(CS.fitScore(s,p),CS.strength(s)));
   }
 });
+
+test("Import resolves smart punctuation, preserving the original export, ID and saved keeps", () => {
+  const name = "Kodama\u2019s Reach", plain = "Kodama's Reach";
+  const cards = [{ name, qty: 1 }, { name: "Missing", qty: 2 }, { name: "Side", side: true }];
+  assert.equal(CS.deckId("F", cards.slice(0,1)), "f-559dd739");
+  assert.equal(CS.deckIdentifiers(cards)[0].name, plain);
+  assert.equal(CS.retryIdentifiers([{ name, set: "chk", number: "1" }], [])[0].name, plain);
+  const m = CS.matchCollection(cards, [{ name: plain, id: "p" }]);
+  assert.deepEqual(CS.importCounts(m), { resolved: 1, unresolved: 2 });
+  assert.equal(m[0].line.name, name);
+  const kept = CS.cleanKeep({ v: 1, kept: { [name.toLowerCase()]: { name, at: 3 }, [plain.toLowerCase()]: { name: plain, at: 1 } } });
+  assert.equal(kept.kept[CS.nameKey(plain)].at, 3);
+  const st = CS.newDeckState("F", 1, [name.toLowerCase()]);
+  st.removed = [name.toLowerCase()];
+  const migrated = CS.migrateDeckState(st);
+  assert.deepEqual(migrated.removed, [CS.nameKey(plain)]);
+  assert.deepEqual(migrated.cards, [CS.nameKey(plain)]);
+});
+test("Art cards cannot displace game cards, exact printings survive and Oracle copies combine", () => {
+  const name = "Forest", line = { name, qty: 3 };
+  const card = { name, set: "a", collector_number: "1", oracle_id: "forest", id: "a" };
+  const other = { ...card, set: "b", id: "b" };
+  const art = { ...card, layout: "art_series", id: "art", oracle_id: "art" };
+  for (const rows of [[card,art],[art,card]]) {
+    assert.equal(CS.matchCollection([line], rows)[0].card.id, "a");
+  }
+  const m = CS.matchCollection([{ ...line, set:"b", number:"1" }, { ...line, set:"a", number:"1" }], [art,card,other]);
+  assert.deepEqual(m.map(x=>x.card.id), ["b","a"]);
+  assert.deepEqual(CS.deckSlimsFrom(m).map(c=>[c.oracleId,c.id,c.copies]), [["forest","b",6]]);
+  assert.equal(CS.matchCollection([line], [card,{ ...other, oracle_id:"ambiguous" }])[0].card, null);
+});
+test("Full fill respects existing land copies and lands-only respects existing spells", () => {
+  const cmd = { id:"capt", name:"Captain", typeLine:"Legendary Creature - Wizard", frontType:"Legendary Creature", cmc:3, text:"" };
+  const forest = { id:"f", name:"Forest", frontType:"Basic Land - Forest", typeLine:"Basic Land - Forest", copies:45, text:"" };
+  const spell = { id:"s", name:"Spell", typeLine:"Sorcery", frontType:"Sorcery", cmc:2, text:"Draw a card." };
+  const pool = Array.from({length:84}, (_,i)=>({ id:"s"+i, slim:{...spell, name:"Card "+i, id:"s"+i} }));
+  for (const [lands,spells,only] of [[45,4,null],[15,83,"lands"],[45,54,null]]) {
+    const deck = [cmd, { ...forest,copies:lands }, { ...spell,copies:spells }];
+    const r = CS.fillBuild({deck, commander:cmd.name, colors:["G"], page:{land:35}, pool, only});
+    assert.equal(1+lands+spells+r.adds.length+Object.values(r.basics).reduce((a,b)=>a+b,0),100);
+  }
+});

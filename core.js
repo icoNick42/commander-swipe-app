@@ -33,7 +33,14 @@
   }
 
   /** Key for comparing names: front face, no accents, lowercase, single spaces. */
+  // Keep legacy deck identifiers stable even for exports with smart quotes.
+  function lookupName(name) {
+    return CS.frontName(name).replace(/[\u2018\u2019\u02bc\uff07]/g, "'").replace(/[\u2010\u2011]/g, "-");
+  }
   CS.nameKey = function (name) {
+    return storageKey(lookupName(name));
+  };
+  function storageKey(name) {
     return stripAccents(CS.frontName(name))
       .toLowerCase()
       .replace(/\s+/g, " ")
@@ -133,7 +140,7 @@
     return cards.map(function (c) {
       return c.set && c.number
         ? { set: c.set, collector_number: c.number }
-        : { name: CS.frontName(c.name) };
+        : { name: lookupName(c.name) };
     });
   };
 
@@ -143,13 +150,18 @@
    * Matches by set + number first, then by name (whole or front face).
    */
   CS.matchCollection = function (cards, scryCards) {
-    var bySetNum = {};
-    var byName = {};
+    var bySetNum = Object.create(null);
+    var byName = Object.create(null);
     (scryCards || []).forEach(function (sc) {
+      if (!sc || sc.layout === "art_series") return;
       if (sc.set && sc.collector_number) {
         bySetNum[sc.set.toLowerCase() + "|" + sc.collector_number] = sc;
       }
-      byName[CS.nameKey(sc.name)] = byName[CS.nameKey(sc.name)] || sc;
+      var k = CS.nameKey(sc.name);
+      var other = byName[k];
+      // Two different game cards need an exact printing. Never guess by arrival order.
+      if (other && other.oracle_id && sc.oracle_id && other.oracle_id !== sc.oracle_id) byName[k] = null;
+      else if (other === undefined) byName[k] = sc;
     });
     return cards.map(function (line) {
       var card = null;
@@ -170,16 +182,35 @@
    * than one (29 Rat Colony). `matched`: CS.matchCollection's output.
    */
   CS.deckSlimsFrom = function (matched) {
-    return (matched || [])
+    var byOracle = Object.create(null);
+    var cards = [];
+    (matched || [])
       .filter(function (m) {
         return m && m.card && !(m.line && m.line.side); // cycle 43: a sideboard or companion card isn't part of the deck
       })
-      .map(function (m) {
-        var s = CS.slimCard(m.card);
+      .forEach(function (m) {
+        var oid = m.card.oracle_id;
         var q = m.line && typeof m.line.qty === "number" ? m.line.qty : 1;
+        if (oid && byOracle[oid]) {
+          var first = byOracle[oid];
+          first.copies = (first.copies || 1) + q;
+          return;
+        }
+        var s = CS.slimCard(m.card);
         if (q > 1) s.copies = q;
-        return s;
+        if (oid) byOracle[oid] = s;
+        cards.push(s);
       });
+    return cards;
+  };
+
+  // Keep every pasted line for editing and export. Only known main-deck copies can be analyzed.
+  CS.importCounts = function (matched) {
+    var out = { resolved: 0, unresolved: 0 };
+    (matched || []).forEach(function (m) {
+      if (!m.line.side) out[m.card ? "resolved" : "unresolved"] += m.line.qty || 1;
+    });
+    return out;
   };
 
   /**
@@ -201,6 +232,7 @@
     return {
       layout: sc.layout || "",
       id: sc.id,
+      oracleId: sc.oracle_id || null,
       name: sc.name,
       front: CS.frontName(sc.name),
       typeLine: sc.type_line || f.type_line || "",
@@ -603,14 +635,14 @@
   CS.retryIdentifiers = function (cards, scryCards) {
     var found = {};
     (scryCards || []).forEach(function (sc) {
-      if (sc && sc.set && sc.collector_number)
+      if (sc && sc.layout !== "art_series" && sc.set && sc.collector_number)
         found[sc.set.toLowerCase() + "|" + sc.collector_number] = true;
     });
     var seen = {};
     var out = [];
     (cards || []).forEach(function (c) {
       if (!c.set || !c.number || found[c.set + "|" + c.number]) return;
-      var n = CS.frontName(c.name);
+      var n = lookupName(c.name);
       if (seen[n.toLowerCase()]) return;
       seen[n.toLowerCase()] = true;
       out.push({ name: n });
@@ -7068,7 +7100,7 @@
    * same deck again picks up where you left off.
    */
   CS.deckId = function (commanderName, cards) {
-    var names = Object.keys(CS.deckNameSet(cards)).sort();
+    var names = Array.from(new Set(cards.map(function (c) { return storageKey(c.name); }))).sort();
     return CS.commanderSlug(commanderName) + "-" + CS.hash(names.join("\n"));
   };
 
@@ -7191,13 +7223,13 @@
       saved.v >= 2 && Array.isArray(saved.cards)
         ? saved.cards.filter(function (k) {
             return typeof k === "string";
-          })
+          }).map(CS.nameKey)
         : null;
     var removed =
       saved.v >= 2 && Array.isArray(saved.removed)
         ? saved.removed.filter(function (k) {
             return typeof k === "string";
-          })
+          }).map(CS.nameKey)
         : [];
     return {
       v: CS.DECK_V,
@@ -7839,8 +7871,10 @@
     Object.keys(saved.kept).forEach(function (k) {
       var e = saved.kept[k];
       if (!e || typeof e !== "object" || typeof e.name !== "string" || !e.name) return;
-      if (CS.nameKey(e.name) !== k) return;
-      out.kept[k] = {
+      var key = CS.nameKey(e.name);
+      if (key !== k && storageKey(e.name) !== k) return;
+      if (out.kept[key] && out.kept[key].at > (e.at || 0)) return;
+      out.kept[key] = {
         name: e.name,
         why: CS.KEEP_WHYS.indexOf(e.why) !== -1 ? e.why : null,
         idea: e.idea === true,
@@ -9274,7 +9308,8 @@
       return over;
     };
     var landTarget = function () {
-      return CS.buildLandTarget(deck.concat(added), profile, page.land);
+      // Existing lands already occupy slots, even when the curve calls for fewer.
+      return Math.max(have ? have.lands : 0, CS.buildLandTarget(deck.concat(added), profile, page.land));
     };
     var capsFor = function (lt) {
       return CS.curveTargets(
@@ -9416,7 +9451,7 @@
       // the land count is worked out on the finished spells: a plan card makes room when it wants one more land
       if (o.only !== "lands") for (var t = 0; t < 4 && landTarget() > size - have.nonland && untakePlan(); t++);
       var lt = o.only === "lands" ? landTarget() : size - have.nonland;
-      var need = Math.max(0, lt - have.lands);
+      var need = Math.max(0, Math.min(lt, size - have.nonland) - have.lands);
       var nb =
         page.nonbasic >= 0 && page.nonbasic <= 40
           ? Math.round(page.nonbasic)
