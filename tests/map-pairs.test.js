@@ -52,7 +52,12 @@ check("Gnarling Targ",gagh,null);
 check(control("Creature \u2014 Human","Other Warriors you control get +1/+1."),healer,null);
 check(control("Kindred Instant \u2014 Warrior"),gagh,null);
 check(control("Creature \u2014 Warrior","As long as your devotion to red is less than five, this isn't a creature."),gagh,null);
-check(control("Creature \u2014 Warrior","Whenever you attack, target opponent creates a 2/1 red Klingon Warrior creature token with haste."),"Warleader's Call",null);
+// The Warrior itself enters under your control. Only the opponent creates the token.
+const rival="Whenever you attack, target opponent creates a 2/1 red Klingon Warrior creature token with haste.";
+const ownBody=control("Creature \u2014 Warrior",rival);
+assert.equal(check(ownBody,"Warleader's Call","event-enter").source,"Type: "+ownBody.frontType);
+check(control("Enchantment",rival),"Warleader's Call",null);
+assert.ok(!report([ownBody,lookup("Warleader's Call")],null).evidence.some(e=>e.source===rival));
 check(control("Sorcery","Target player creates a 2/1 red Klingon Warrior creature token with haste."),gagh,null);
 check(control("Creature \u2014 Half-Warrior"),gagh,null);
 check("U.S.S. Defiant, Tough Little Ship","Animar, Soul of Elements",null);
@@ -114,7 +119,11 @@ check(bridge,arch,null);
 check("Hunting Pack",arch,null);
 check("Mind Stone",pyro,null);
 check(control("Sorcery","",""),pyro,null);
-check(control("Sorcery","Create a Treasure token."),fire,null);
+// An artifact token enters without casting an artifact spell.
+const treasure=control("Sorcery","Create a Treasure token.");
+assert.equal(check(treasure,fire,"event-enter").source,treasure.oracle);
+check(treasure,arch,null);
+check(control("Sorcery","Create a 1/1 white Human creature token."),fire,null);
 check("Negate",control(creature,"Whenever you cast an instant or sorcery spell, draw a card. This ability triggers only once each turn."),null);
 check("Negate",control(creature,"Whenever you cast or copy an instant or sorcery spell, draw a card."),"spell-copy-draw");
 check("Negate",control(creature,"Whenever you copy an instant or sorcery spell, draw a card."),null);

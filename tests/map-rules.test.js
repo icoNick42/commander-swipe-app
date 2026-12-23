@@ -112,10 +112,17 @@ test("copy uses the last known spell or a nontoken creature entering, with corre
 test("other historic entries require mana value 3+, second draw is an additional requirement",()=>{
   const artifact=pick("Commander's Sphere");
   assert.match(one(artifact,picard,"engine").condition,/mana value at least 3/);
-  none({...artifact,cmc:2},picard);
-  none({...artifact,cmc:null},picard);
-  none({...artifact,manaCost:"{X}{3}"},picard);
-  none({...artifact,frontType:"Legendary Sorcery"},picard);
+  // The Sphere also draws via sacrifice. That draw can be the second
+  // draw even when there is no historic-entry trigger.
+  const low={...artifact,cmc:2};
+  const second=one(low,picard,"payoff");
+  assert.equal(second.mechanic,"event-draw");
+  assert.match(second.source,/Sacrifice/);
+  assert.match(second.condition,/second/);
+  for(const altered of [low,{...artifact,cmc:null},{...artifact,manaCost:"{X}{3}"},{...artifact,frontType:"Legendary Sorcery"}]) {
+    assert.ok(!verify([altered,picard],picard).flatMap(e=>[e,...(e.also||[])]).some(e=>e.mechanic==="historic-entry"));
+    none({...altered,oracle:""},picard);
+  }
   none({...artifact,frontType:"Enchantment"},picard);
   assert.match(one(picard,pick("Dr. Pulaski, Cynical Clinician"),"payoff").condition,/exactly your second/);
 });

@@ -12817,7 +12817,7 @@
           function base(mechanic, a, b, kind, source, target, reason, condition) {
             link(a, b, kind, source, target, reason, condition, mechanic);
           }
-          function link(a, b, kind, source, target, reason, condition, mechanic) {
+          function link(a, b, kind, source, target, reason, condition, mechanic, flow) {
             if (a === b || a.card.id === b.card.id || !source || !target) return;
             var key = a.key < b.key ? a.key + "\n" + b.key : b.key + "\n" + a.key;
             var tension = kind === "conflict", seen = tension ? alerts : pairs;
@@ -12825,12 +12825,13 @@
             if ((source !== a.type && !a.f.text.includes(source)) || (target !== b.type && !b.f.text.includes(target))) return;
             var fact = { from:a.card, to:b.card, kind:kind, mechanic:mechanic,
               reason:reason, condition:condition, source:source, target:target };
+            if (flow) fact.flow = flow;
             if (tension) { alerts.add(key); conflicts.push(fact); return; }
             // Count one pair, preserve independent evidence in both directions.
             var group = pairs.get(key);
             if (!group) { group = []; pairs.set(key,group); edges.push(fact); }
             if (group.some(function (f) {
-              return f.from.id === a.card.id && ((f.source === source && f.target === target) || f.mechanic === mechanic);
+              return f.from.id === a.card.id && ((f.source === source && f.target === target) || (!flow && f.mechanic === mechanic));
             })) return;
             if (group.length) {
               if (!group[0].also) group[0].also = [];
@@ -12956,9 +12957,11 @@
           }
           extendedPairs(rows, link);
           supportedRoutes(rows, link, path);
+          persistRoutes(rows, path);
           eventEvidence(rows, link, path);
           victoryPaths(rows, path);
           combatFinish(rows, leader, path);
+          composeInteractions(rows, link);
           // These are contextual blockers only while active. Merely owning one
           // does not turn off a conditional route in the deck.
           paths.forEach(function (p) {
@@ -12996,6 +12999,14 @@
               gate(p.id === "lifelink-counter" ? 1 : 0,/^Activated abilities of creatures can't be activated\.$/,"A creature cannot use the required activated ability.");
             if (["empty-draw","return-recast"].includes(p.id))
               gate(1,/^Each player can't cast more than one noncreature spell each turn\.$/,"You cannot cast both noncreature spells in the same turn.");
+            if (p.id === "persist-scry" || p.id === "persist-drain") {
+              gate(2,/^Creatures entering don't cause abilities to trigger\.$/,"Only the entry life gain stops. Persist, scry and any death drain still work.");
+              gate(2,/^Creatures entering or dying don't cause abilities to trigger\.$/,"Death triggers stop. Scry once without a return.");
+              gate(2,/^If a card or token would be put into a graveyard from anywhere, exile it instead\.$/,"Exile replaces the death. Scry once without a death trigger or return.");
+              gate(2,/^Creature cards in graveyards and libraries can't enter the battlefield\.$/,"The creature dies but cannot return. You can still scry once.");
+              gate(2,/^Players can't gain life\.$/,"Life gain stops. Opponents can still lose life.");
+              gate(1,/^Activated abilities of creatures can't be activated\.$/,"You cannot activate this sacrifice outlet.");
+            }
             p.gates = gates;
           });
           edges.sort(function (a,b) { return priority(a) - priority(b); });
@@ -13200,15 +13211,15 @@
           });
           // Co-presence is a warning, never proof that a replacement is active in play.
           var exile = /^If a card or token would be put into a graveyard from anywhere, exile it instead\.$/;
-          each(withRule(exile),drains.concat(revivers),function (a,b) {
-            add(a,b,"conflict",a.rule(exile),b.rule(dies) || b.rule(returnTapped),
+          each(withRule(exile),drains.concat(revivers,withRule(eachDeath)),function (a,b) {
+            add(a,b,"conflict",a.rule(exile),b.rule(dies) || b.rule(returnTapped) || b.rule(eachDeath),
               "Exiling instead can break a graveyard plan.",
               "While this replacement applies, a sacrificed creature never reaches the graveyard. It does not die or become available there to return.","graveyard-exile");
           });
           var stop = /^Creatures entering(?: or dying)? don't cause abilities to trigger\.$/;
           each(withRule(stop),rows,function (a,b) {
             var r = a.rule(stop), rule = b.rule(gainEntry) || b.token || b.rule(/^Whenever another nontoken creature you control enters, you may pay/) ||
-              b.rule(/^Whenever a creature you control (?:with power 4 or greater )?enters, /) || (r.includes("dying") && b.rule(dies));
+              b.rule(/^Whenever a creature you control (?:with power 4 or greater )?enters, /) || (r.includes("dying") && (b.rule(dies) || b.rule(eachDeath)));
             if (rule) add(a,b,"conflict",r,rule,
               "This trigger can be shut off while both are in play.",
               "An affected creature event cannot trigger this ability. Cast triggers and noncreature entries are separate.","suppress-trigger");
@@ -13224,6 +13235,495 @@
         // Recognize complete, controller-specific triggers. Reuse the event
         // distinction for sources, payoffs and full routes. Reject unknown
         // qualifiers, delayed triggers, type mentions and non-cast land plays.
+        // Only immediate returns of an actual creature card. CR 111.8, 400.7, 603.6a.
+        function zoneEvents(rows, emit) {
+          var targets = rows.filter(function (r) {
+            if (!r.creature || !r.enters || /\b(?:Token|Land)\b/.test(r.card.frontType)) return false;
+            if (/\b(?:would enter|enters as a copy|can't enter|loses all abilities)\b/i.test(r.f.text)) return false;
+            var name = r.card.name;
+            return r.f.text.split("\n").some(function (line) {
+              var i = line.indexOf(" enters, ");
+              return i > 5 && line.startsWith("When ") &&
+                ["this creature",name,name.split(",")[0]].includes(line.slice(5,i)) &&
+                !/\b(?:if|cast|unless|instead)\b/i.test(line.slice(i));
+            });
+          });
+          if (!targets.length) return;
+          var colors = {W:"white",U:"blue",B:"black",R:"red",G:"green",C:"colorless"};
+          rows.forEach(function (r) {
+            var spell = /^(?:Instant|Sorcery)$/.test(r.card.frontType);
+            var pay = r.card.manaCost;
+            if (spell && (!/^(?:\{(?:[WUBRGC]|\d+)\})+$/.test(pay) ||
+                r.f.text.split("\n").slice(1).some(function (s) { return !/^(?:Rebound|Cycling \{\d+\})(?: \([^()]*\))?$/.test(s); }))) return;
+            if (!spell && (!r.enters || !(r.creature || /\b(?:Artifact|Enchantment)\b/.test(r.card.frontType)))) return;
+            var dash = String.fromCharCode(8212);
+            r.f.text.split("\n").forEach(function (proof, i) {
+              var text = proof, start;
+              if (spell) {
+                if (i) return;
+                start = "Cast at normal timing for " + pay.slice(1,-1).split("}{").map(function (n) {
+                  return colors[n] || n + " generic";
+                }).join(" + ") + ". ";
+              } else {
+                var pos = text.indexOf(" " + dash + " ");
+                if (pos > 0 && /^[A-Za-z '-]+$/.test(text.slice(0,pos))) text = text.slice(pos+3);
+                var trigger = /^(Whenever you cast a noncreature spell|At the beginning of your end step|When this creature enters), (?:you may )?/.exec(text);
+                if (!trigger || (trigger[1].startsWith("When this") && !r.creature)) return;
+                start = trigger[1].startsWith("When this") ? "Let this creature enter under your control. " :
+                  trigger[1].startsWith("At ") ? "At the start of your end step, use this trigger. " :
+                  "With this in play, cast a noncreature spell. ";
+                text = text.slice(trigger[0].length);
+                text = text.charAt(0).toUpperCase() + text.slice(1);
+              }
+              var blink = /^Exile (?:(?:up to one|up to one other|another) )?target (?:creature|nonland permanent) you control, then return (?:it|that card) to the battlefield under (?:your|its owner's) control\.$/.test(text);
+              var back = /^Return target creature card(?: with mana value (\d+) or less)? from your graveyard to the battlefield( tapped)?\.$/.exec(text);
+              var life = text === "Put target creature card from a graveyard onto the battlefield under your control. You lose life equal to that card's mana value.";
+              if (!blink && !back && !life) return;
+              targets.forEach(function (t) {
+                if (t === r || t.card.id === r.card.id) return;
+                if (blink && /\b(?:shroud|protection|can't be (?:the )?target(?:ed)?)\b/i.test(t.f.text)) return;
+                var limit = back && back[1];
+                if (limit && !(Number.isFinite(t.card.cmc) && t.card.cmc <= +limit)) return;
+                var timing = start + (blink ?
+                  "Target a nontoken creature you own and control. If still legal, exile it and return it immediately. It loses old counters. It neither dies nor gets cast." :
+                  "Target this creature card in your graveyard" + (limit ? " (mana value " + limit + " or less)" : "") +
+                  ". If still legal, return it" + (back && back[2] ? " tapped" : "") + " without casting it." +
+                  (life ? " You must survive losing life equal to its mana value before the entry trigger resolves." : ""));
+                emit(r, {event:"enterSelf", proof:proof, subject:t, controller:"you", timing:timing,
+                  origin:blink ? "blink" : "reanimate", zone:blink ? "exile" : "graveyard"});
+              });
+            });
+          });
+        }
+
+        // Compile a narrow vocabulary of printed events and triggers. A composition
+        // carries both Oracle witnesses. No board state, demand or score is inferred.
+        // CR 109, 111, 115, 118, 121, 400.7, 508, 601-603, 608, 614 and 700.4.
+        // One legal ordering for an owned, nontoken creature. Death triggers resolve
+        // above the paid activation. CR 118.11, 603.3b, 603.10a, 614.6, 702.79a.
+        function persistOnce(s) {
+          var events = [], minus = null;
+          function push(event, amount) { events.push({event:event, amount:amount}); }
+          function gain(n) { if (!s.noLife) push("gain",n); }
+          if (s.noActivate) return {events:events, repeat:false, minus:s.minus};
+          push("sacrifice");
+          if (s.exile) push("exile");
+          else {
+            push("death");
+            if (!s.noDeath) {
+              if (s.minus === 0) {
+                push("persist");
+                if (!s.noReturn) {
+                  // The counter is part of entering. Prohibiting it does not
+                  // prohibit the return. CR 101.2, 122.6, 609.3.
+                  minus = s.lock ? 0 : 1;
+                  push("enter",minus);
+                  if (!s.noEntry) gain(s.life);
+                }
+              }
+              if (s.drain) { push("eachOpponentLoses",1); gain(1); }
+            }
+          }
+          push("scry",1);
+          return {events:events, repeat:minus === 0, minus:minus};
+        }
+        function persistRoutes(rows,path) {
+          function find(re) { return rows.filter(function (r) { return re.test(r.f.text); }); }
+          function step(r,role,action) { return {card:r.card,proof:r.f.text,role:role,action:action}; }
+          var locks = find(/^Players can't get counters\.\nCounters can't be put on artifacts, creatures, enchantments, or lands\.$/);
+          var outlets = find(/^Sacrifice a creature: Scry 1\.(?: \(Look at the top card of your library\. You may put that card on the bottom\.\))?$/);
+          var loss = find(/^Whenever (?:this creature or another creature|a creature) you control dies, each opponent loses 1 life and you gain 1 life\.$/);
+          var persist = /^Persist(?: \(When this creature dies, if it had no -1\/-1 counters on it, return it to the battlefield under its owner's control with a -1\/-1 counter on it\.\))?$/;
+          var heal = /^When this creature enters, you gain ([1-9]\d*) life\.$/;
+          if (!locks.length || !outlets.length) return;
+          rows.forEach(function (f) {
+            var entry = f.rule(heal);
+            if (!f.creature || !f.enters || !(f.card.toughness > 0) || !entry || !f.rule(persist) || f.f.text.split("\n").length !== 2) return;
+            var life = +entry.match(heal)[1];
+            for (var lock of locks) for (var outlet of outlets) for (var drain of [null].concat(loss)) {
+              if (lock.card.frontType !== "Enchantment" || !outlet.creature || (drain && !drain.creature)) continue;
+              var run = persistOnce({life:life,lock:true,drain:!!drain,minus:0});
+              if (!run.repeat) continue;
+              var steps = [
+                step(lock,"Setup","Keep this in play before every return. It stops new counters but removes none."),
+                step(outlet,"Outlet","Sacrifice the persist creature. Let the triggers resolve before you scry 1."),
+                step(f,"Return","Resolve persist first. Return without a -1/-1 counter and gain " + life + " life from entry.")
+              ];
+              if (drain) steps.push(step(drain,"Death","Stack this death trigger below persist. Each opponent loses 1 life without targeting. You gain 1 life."));
+              path({id:drain ? "persist-drain" : "persist-scry",kind:drain ? "win" : "play",steps:steps,
+                title:drain ? "Repeat deaths for life loss" : "Reuse a creature for life and scry",
+                need:"Control these permanents. Own the nontoken persist creature with no -1/-1 counter. It must die and remain in your graveyard until it returns.",
+                outcome:drain ? "Each death costs every opponent 1 life. Repeating can win if opponents can lose life and the game." :
+                  "Repeat for " + life + " life and scry 1 each time. Neither wins by itself.",
+                risk:"A -1/-1 counter at death stops persist. Without the counter restriction, the first return adds one. Exile or a blocked return ends the cycle."});
+            }
+          });
+        }
+
+        function composeInteractions(rows, add) {
+          var hooks = new Map(), inputs = [], shapes = new Map();
+          var labels = { cast:"Cast", copy:"Spell copy", enter:"Entry", enterSelf:"Return to play",
+            attack:"Declare attacker", sacrifice:"Sacrifice", die:"Death", gain:"Life gain",
+            draw:"Draw", discard:"Discard", token:"Create tokens", mana:"Land mana",
+            counter:"Add counters", untap:"Untap", dieSelf:"Death trigger" };
+          var types = /^(?:artifact|battle|creature|enchantment|instant|land|planeswalker|sorcery)$/;
+          var colors = { white:"W", blue:"U", black:"B", red:"R", green:"G" };
+          var names = {W:"white",U:"blue",B:"black",R:"red",G:"green",C:"colorless",T:"tap",S:"snow"};
+          function words(s) {
+            return s.replace(/(?:\{[\dWUBRGCTS]+\})+/g,function (cost) {
+              return cost.slice(1,-1).split("}{").map(function (v) {
+                return names[v] || v + (cost.includes("}{") ? " generic" : " mana");
+              }).join(" + ");
+            });
+          }
+          function cap(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
+          function cardShape(r) {
+            var c = r.card, pieces = c.frontType.split(" "+String.fromCharCode(8212)+" ");
+            var type = pieces[0].toLowerCase().split(" "), sub = (pieces[1] || "").split(" ");
+            var ink = c.manaCost || "";
+            var plain = /^(?:\{[\dWUBRGCX/PS]+\})+$/.test(ink) &&
+              !/^(?:Devoid\b|.* is (?:all colors|colorless|white|blue|black|red|green)\b)/mi.test(c.oracle || "");
+            return { type:type, sub:sub, token:false, color:plain ? ink : "",
+              changeling:/^Changeling\b/m.test(c.oracle || ""), defender:/^(?:[\w ]+, )*defender\b/im.test(c.oracle || ""),
+              permanent:type.some(function (v) { return types.test(v) && v !== "instant" && v !== "sorcery"; }) };
+          }
+          function member(o, term) {
+            if (term === "permanent") return o.permanent;
+            if (types.test(term) || term === "legendary") return o.type.includes(term);
+            if (term === "historic") return member(o,"legendary") || member(o,"artifact") || o.sub.includes("Saga");
+            if (term === "noncreature") return !member(o,"creature");
+            if (term === "nonland") return !member(o,"land");
+            if (term === "defender") return o.defender;
+            if (term === "colorless") return !!o.color && !/[WUBRG]/.test(o.color);
+            if (Object.hasOwn(colors,term)) return !!o.color && o.color.includes(colors[term]);
+            if (term === "token") return o.token;
+            if (term === "nontoken") return !o.token;
+            if (/^non-[A-Z][a-z]+$/.test(term))
+              return member(o,"creature") && !o.changeling && !o.sub.includes(term.slice(4));
+            return /^[A-Z][A-Za-z'-]+$/.test(term) && o.sub.includes(term);
+          }
+          // Each alternative is a conjunction. Unknown words cannot act as wildcards.
+          function alternatives(filter) { return filter.replace(/, or |, /g," or ").split(" or "); }
+          function accepts(o, filter) {
+            if (!filter) return true;
+            return !!o && alternatives(filter).some(function (choice) {
+              return choice.split(" ").every(function (t) { return member(o,t); });
+            });
+          }
+          function count(s) {
+            return {a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7}[s] || 0;
+          }
+          function compact(s) {
+            // Remove only parenthesized reminder text at the end of a complete ability.
+            return s.replace(/ \([^()]*\)$/,"").replace(/^[\w' -]+ \u2014 (?=When|At the beginning)/,"");
+          }
+          function isSelf(r, text) {
+            return text === r.card.name || (r.card.frontType.startsWith("Legendary ") && text === r.card.name.split(",")[0]) ||
+              text === "this permanent" || text === "this Aura" && member(shapes.get(r),"Aura") || /^this (?:creature|artifact|land|enchantment|planeswalker)$/.test(text) && member(shapes.get(r),text.slice(5));
+          }
+          function listen(r, event, proof, match, result, extra) {
+            if (!result || /^(?:choose|if|unless|when|or|and|for as long as)\b/i.test(result) ||
+                /(?:activate|trigger[s]?) only|only (?:once|during)|\bintervening\b/i.test(result)) return;
+            if (/^(?:you lose \d+ life\.|exile (?:that|the) card|sacrifice (?:this|a|an) |you sacrifice |you discard |discard (?!.*draw)|return this .*owner's hand)/i.test(result)) return;
+            // A listener requiring a spell on the stack needs the timing of
+            // another spell. An ordinary blink or reanimation is not sufficient.
+            if (/\btarget\b[^.]*\bspell\b/i.test(result) && !/\bspell card\b/i.test(result)) return;
+            if (!hooks.has(event)) hooks.set(event,[]);
+            hooks.get(event).push(Object.assign({row:r,event:event,proof:proof,match:match,
+              controller:"you",result:result,optional:/\bmay\b/.test(result)},extra));
+          }
+          function triggers(r, proof, line) {
+            var m, what;
+            if ((m = /^When (.+?) (enters|dies), (.+)$/.exec(line)) && isSelf(r,m[1])) {
+              if (m[2] === "enters" && !r.enters) return;
+              listen(r,m[2] === "enters" ? "enterSelf" : "dieSelf",proof,"",m[3]);
+              return;
+            }
+            if (!line.startsWith("Whenever ")) return;
+            if ((m = /^Whenever you (cast or copy|cast) (?:a |an )?([A-Za-z, '-]+?) spell, (.+)$/.exec(line))) {
+              if (!m[2] || /\bfrom\b|\bwith\b/.test(m[2])) return;
+              listen(r,"cast",proof,m[2],m[3]);
+              if (m[1] === "cast or copy" && m[2] === "instant or sorcery") listen(r,"copy",proof,m[2],m[3]);
+              return;
+            }
+            if ((m = /^Whenever (a|an|another|one or more|one or more other|this creature or another|this artifact or another|this enchantment or another) ([A-Za-z'-]+(?: [A-Za-z'-]+){0,3}?)( you control| an opponent controls)?( with defender)? (enters?|dies?|attacks?), (.+)$/.exec(line))) {
+              what = m[2] + (m[4] ? " defender" : "");
+              // No implicit conversion between planes, objects, actions or zones.
+              if (/\b(?:card|cards|spell|equipped|enchanted|attacking|tapped|modified|face-down|or|and)\b/.test(what)) return;
+              var many = m[1].startsWith("one or more");
+              if (many) what = what.replace(/(creature|artifact|token|enchantment|land|permanent)s\b/g,"$1");
+              if (m[5].startsWith("attack") && !m[3]) return;
+              if (what.includes(" with ") || /\b(?:face|base|equipped|modified|other|another)\b/.test(what)) return;
+              listen(r, m[5].startsWith("die") ? "die" : m[5].startsWith("attack") ? "attack" : "enter",proof,what,m[6],{
+                controller:m[3] === " an opponent controls" ? "opponent" : m[3] ? "you" : "either",
+                other:/other/.test(m[1]), batch:many
+              });
+              return;
+            }
+            if ((m = /^Whenever (you sacrifice|a player sacrifices) (?:a|an|another) ([A-Za-z -]+), (.+)$/.exec(line)))
+              return listen(r,"sacrifice",proof,m[2],m[3],{other:line.includes("sacrifice another")});
+            if ((m = /^Whenever you (create|create or sacrifice) (a|one or more) (creature |artifact )?tokens?, (.+)$/.exec(line))) {
+              var filter = (m[3] || "")+"token";
+              listen(r,"token",proof,filter,m[4],{batch:m[2] !== "a"});
+              if (m[1] === "create or sacrifice") listen(r,"sacrifice",proof,filter,m[4]);
+              return;
+            }
+            if ((m = /^Whenever you (draw a card|discard a card|gain life|draw your second card each turn), (.+)$/.exec(line))) {
+              var action = m[1].split(" ")[0];
+              return listen(r,action,proof,"",m[2],{second:m[1].includes("second")});
+            }
+            if ((m = /^Whenever you tap (?:a|an) (Swamp|Island|Forest|Mountain|Plains|land) for mana, (add .+)$/.exec(line)))
+              return listen(r,"mana",proof,m[1],m[2]);
+            if ((m = /^Whenever (?:you put|one or more \+1\/\+1 counters are put) (one or more \+1\/\+1 counters )?on (?:a|another) creature you control, (.+)$/.exec(line)) &&
+                (m[1] || !line.includes("you put")))
+              listen(r,"counter",proof,"creature",m[2],{batch:true,other:line.includes("another")});
+          }
+          function emit(r, e) {
+            if (!e.proof || !e.timing) return;
+            inputs.push(Object.assign({row:r, controller:"you", count:1, origin:"resolve"},e));
+          }
+          function produce(r) {
+            var o = shapes.get(r), card = r.card, isSpell = member(o,"instant") || member(o,"sorcery");
+            var additional = r.rule(/^As an additional cost to cast this spell, [^.\n]+\.$/);
+            if (card.manaCost && !member(o,"land") && (isSpell || o.permanent) &&
+                (!/^As an additional cost/m.test(r.f.text) || (additional && !/[{}]/.test(words(additional)))))
+              emit(r,{event:"cast",origin:"cast",object:o,proof:r.type,zone:"stack",cost:additional || "",
+                timing:"Cast this spell face up with all costs paid and targets legal. Putting it into play or copying it is different."});
+            if (o.permanent && r.enters) {
+              emit(r,{event:"enter",object:o,proof:r.type,zone:"battlefield",
+                timing:"Have the printed permanent enter face up under your control. It must qualify on entry."});
+              if (r.creature && !o.defender && !/can't attack|can't be declared as an attacker/i.test(r.f.text))
+                emit(r,{event:"attack",object:o,origin:"declare",proof:r.type,zone:"battlefield",
+                  timing:"Declare this creature as an attacker when legal. Entering already attacking does not count."});
+            }
+            if (member(o,"land")) {
+              var basic = o.sub.some(function (s) { return /^(Plains|Island|Swamp|Mountain|Forest)$/.test(s); });
+              var tap = r.rule(/^\{T\}: Add (?:\{[WUBRGC]\}(?: or \{[WUBRGC]\})?|(?:\{[WUBRGC]\}){2}|one mana of any color)\.$/);
+              if (basic || tap) emit(r,{event:"mana",object:o,proof:basic ? r.type : tap,origin:"activate",
+                timing:"Tap this land for mana while it has the required land type."});
+            }
+            var lines = r.f.text.split("\n");
+            lines.forEach(function (proof) {
+              var line = compact(proof), m, effect = "", timing = "", cost = "", origin = "resolve";
+              if (o.permanent) triggers(r,proof,line);
+              if ((m = /^As an additional cost to cast this spell, (sacrifice .+|discard a card)\.$/i.exec(line)) && card.manaCost && !member(o,"land")) {
+                cost = cap(m[1]);
+                timing = "Cast the spell. "+cost+" as an additional cost.";
+              } else if ((m = /^((?:(?:\{(?:\d+|[WUBRGCT])\})+|Pay \d+ life|Sacrifice [a-z ]+|Discard a card|Return a Forest you control to its owner's hand)(?:, (?:\{T\}|Pay \d+ life|Sacrifice [a-z ]+|Discard a card))*): (.+)$/.exec(line)) && o.permanent) {
+                if (/\b(?:activate only|only if|once each)\b/i.test(m[2]) && !m[2].endsWith(". Activate only once each turn.")) return;
+                cost=m[1];
+                effect=m[2].replace(" Activate only once each turn.","");
+                origin="activate";
+                var payment=cost.split(", ").map(function (part) {
+                  if (part==="{T}") return "tap "+card.name;
+                  if (part.startsWith("{")) return "pay "+words(part);
+                  return part.charAt(0).toLowerCase()+part.slice(1);
+                });
+                timing=cap(payment.join(", "))+" to activate."+(m[2] !== effect ? " Only once each turn." : "");
+                if (r.creature && cost.includes("{T}")) timing+=" It needs haste or continuous control since your turn began.";
+              } else if (isSpell && card.manaCost && !/^(?:Choose |If |As an additional cost .* (?:may|rather than)|.* [Ii]nstead\b)/m.test(r.f.text)) {
+                timing="Resolve this spell"+(/\btarget\b/.test(r.f.text) ? " with all targets legal." : ".");
+                effect=line;
+              } else if (o.permanent && r.enters && (m = /^When (.+?) enters, (.+)$/.exec(line)) && isSelf(r,m[1])) {
+                effect=cap(m[2]);
+                origin="entry";
+                timing="Let this permanent enter under your control and resolve its entry trigger.";
+              } else if (o.permanent && (m = /^Whenever (you attack|you cast (?:an? [a-z ]+) spell|another creature(?: you control)? enters|a land you control enters|you cast or copy an instant or sorcery spell), (.+)$/.exec(line))) {
+                effect=cap(m[2]);
+                origin="trigger";
+                timing="Have both abilities in play. Resolve the first trigger when "+m[1]+".";
+              } else if (r.creature && r.enters && (m = /^Whenever (.+?) enters or attacks, (.+)$/.exec(line)) && isSelf(r,m[1])) {
+                effect=cap(m[2]);
+                origin="trigger";
+                timing="Resolve this creature's trigger when it enters under your control or you declare it as an attacker.";
+              } else if (o.permanent && (m = /^At the beginning of (your upkeep|your end step|each upkeep|each end step), (.+)$/.exec(line))) {
+                effect=cap(m[2]);
+                origin="trigger";
+                timing="Resolve the trigger at the beginning of "+m[1]+".";
+              } else return;
+              function give(event, extra) {
+                emit(r,Object.assign({event:event, proof:proof, timing:timing, cost:cost, origin:origin},extra));
+              }
+              if (cost) {
+                var paid={origin:"cost",timing:timing+(/\btarget\b/.test(effect) ? " Choose any required legal targets first." : "")};
+                if (/(?:^|, )Discard a card(?:, |$)/.test(cost)) give("discard",paid);
+                var sacrifice = /(?:^|, )Sacrifice (this|another|a|an) (creature|land|artifact|enchantment|permanent|artifact or creature|creature or artifact|creature token|token)$/.exec(cost);
+                if (sacrifice) {
+                  var self=sacrifice[1]==="this", restriction=sacrifice[2];
+                  if (self && !accepts(o,restriction)) return;
+                  var paidObject = self ? o : {type:restriction.split(" or "),sub:[],token:/token$/.test(restriction),permanent:true};
+                  if (restriction==="creature token") paidObject.type=["creature"];
+                  if (paidObject.type.includes("permanent") && !self) paidObject.type=[];
+                  // A choice of costs is not a single object with both card types.
+                  if (restriction.includes(" or ")) {
+                    paidObject.type.forEach(function (type) {
+                      give("sacrifice",Object.assign({},paid,{object:{type:[type],sub:[],token:false,permanent:true},flexible:true,
+                        timing:paid.timing+" Choose the "+type+" option."}));
+                    });
+                  } else give("sacrifice",Object.assign({},paid,{object:paidObject, flexible:!self}));
+                  if ((member(paidObject,"creature") || (!self && restriction==="permanent")) && (!self || !/exile it instead|can\x27t be sacrificed/i.test(r.f.text))) {
+                    give("die",Object.assign({},paid,{object:self ? o : {type:["creature"],sub:[],token:paidObject.token}, flexible:!self}));
+                    if (!self && !paidObject.token) give("dieSelf",paid);
+                  }
+                }
+              }
+              if (origin==="resolve") {
+                var extraCost=r.rule(/^As an additional cost to cast this spell, (?:discard a card|sacrifice (?:a creature|an artifact or creature))\.$/);
+                if (extraCost) {
+                  cost=extraCost.split(", ")[1].slice(0,-1);
+                  timing=cap(cost)+" to cast it. "+timing;
+                } else if (/^As an additional cost/m.test(r.f.text)) return;
+              }
+              if (!effect || /^(?:If |Unless |You may pay |Choose |When )/.test(effect)) return;
+              if ((m = /^(?:You )?[Gg]ain ([1-9]\d*) life(?: and draw a card)?\.$/.exec(effect)))
+                give("gain",{amount:Number(m[1])});
+              if ((m = /^(?:(?:You )?[Dd]raw|You gain \d+ life and draw) (a|two|three|four|five|six|seven) cards?(?:[,.] then discard (?:a|two|three) cards?| and create a Treasure token|, then put two cards from your hand on top of your library in any order| and you lose \d+ life|\. You lose \d+ life)?\.$/.exec(effect)))
+                give("draw",{count:count(m[1]),timing:timing+
+                  (/, then discard [^.]+\.$/.test(effect) ? " "+effect+" Finish discarding before draw triggers resolve." : "")});
+              if ((m = /^(?:(?:You )?[Dd]raw (?:a|two|three) cards?, then discard|Discard) (a|two|three) cards?(?:, then draw (?:a|two|three) cards?)?\.$/.exec(effect)))
+                give("discard",{count:count(m[1]), timing:timing+" Have cards in hand to discard."});
+              if (/^Copy target instant or sorcery spell\. You may choose new targets for the copy\.$/.test(effect))
+                give("copy",{object:{type:["instant","sorcery"],sub:[]},timing:timing+" Copy a legal instant or sorcery spell still on the stack. A copy is not cast."});
+              if ((m = /^Put (a|one|two|three) \+1\/\+1 counters? on (this creature|target creature(?: you control)?|each creature you control)\.$/.exec(effect)))
+                give("counter",{count:count(m[1]),subject:m[2]==="this creature" ? r : null,object:{type:["creature"],sub:[]},timing:timing+" Put the "+(count(m[1])===1?"counter":"counters")+" on "+
+                  (m[2].startsWith("target") ? "a legal target creature you control" : m[2])+". The counters must actually be placed."});
+              if (effect === "Return this card from your graveyard to the battlefield tapped." && r.creature && r.enters && origin === "activate" && /^(?:\{[WUBRGC0-9]+\})+$/.test(cost))
+                give("enter",{origin:"return",zone:"graveyard",object:o,timing:"From your graveyard, pay "+words(cost)+" to return this card tapped. It enters without being cast."});
+              if (/^Untap (?:target creature(?: you control)?|target permanent|all (?:creatures|nonland permanents) you control)\.$/.test(effect))
+                give("untap",{targeted:effect.includes("target"), filter:effect.includes("creature")?"creature":effect.includes("nonland")?"nonland":"permanent"});
+              // Token characteristics describe the created object, not the source.
+              var opponent = /^Destroy target (?:permanent|nonland permanent|creature)\. Its controller creates (a .+ creature token(?: with (?:flying|trample))?\.)$/.exec(effect);
+              if (opponent) effect="Create "+opponent[1];
+              var token = /^(?:(?:Draw two cards and |For each opponent, )?[Cc]reate) (a|an|one|two|three|four|five|six) (?:(\d+\/\d+) )?((?:(?:white|blue|black|red|green|colorless|and) )*)((?:[A-Z][a-z]+ )*)(artifact creature |creature |artifact )?tokens?(?: with (?:flying|haste|lifelink|vigilance|prowess|trample)| that's tapped and attacking(?: that player or a planeswalker they control)?)?\.$/.exec(effect);
+              if (token) {
+                var sub=token[4].trim(), typesMade=(token[5] || "").trim();
+                if (!typesMade && /^(?:Treasure|Food|Clue|Blood|Map)$/.test(sub)) typesMade="artifact";
+                if (!typesMade || (typesMade.includes("creature") && !token[2])) return;
+                var object={type:typesMade.split(" "),sub:sub.split(" "),token:true,permanent:true,
+                  color:token[3].trim().split(" ").map(function (word) { return colors[word] || (word==="colorless"?"C":""); }).join("")};
+                var perOpponent=/^For each opponent/.test(effect);
+                var made={object:object,count:perOpponent ? null : count(token[1]), perOpponent:perOpponent, origin:"create",timing:timing+
+                  (perOpponent?" Create one per opponent.":"")+
+                  (effect.includes("attacking")?" The token enters attacking without being declared.":"")};
+                if (opponent) {
+                  made.controller="opponent";
+                  made.timing="Target an opponent's permanent of the required type. That opponent must still control the legal target on resolution to get the token.";
+                } else give("token",made);
+                give("enter",made);
+              }
+            });
+          }
+          rows.forEach(function (r) { shapes.set(r,cardShape(r)); });
+          rows.forEach(produce);
+          zoneEvents(rows,emit);
+          // An untap effect can restore a tap resource. Do not infer a mana
+          // surplus. Limited uses, sacrifices and untap restrictions stay out.
+          rows.forEach(function (r) {
+            var o=shapes.get(r);
+            if ((!r.creature && !member(o,"artifact")) || !r.enters || /doesn't untap|can't untap/.test(r.f.text)) return;
+            var proof=r.rule(/^\{T\}: Add (?:one mana of any color|(?:\{[WUBRGC]\})+)\.$/);
+            if (proof) listen(r,"untap",proof,"",proof.slice(5),{object:o});
+          });
+          function explain(e,h) {
+            var b=h.row, a=e.row;
+            if (a===b || (e.event==="enterSelf" && b!==e.subject) || (h.controller!=="either" && e.controller!==h.controller)) return;
+            if (!accepts(e.object,h.match)) return;
+            if (h.event==="die" && e.flexible && !["creature","creature token","nontoken creature"].includes(h.match)) return;
+            if (h.event==="enter" && /(?:don't|do not) cause abilities to trigger/i.test(b.f.text)) return;
+            if (h.event==="untap" && (!accepts(h.object,e.filter) ||
+              (e.targeted && /\b(?:shroud|protection from)\b/i.test(b.f.text)))) return;
+            if (h.event==="dieSelf" && (!b.creature || !b.enters || /can't be sacrificed|exile it instead/i.test(b.f.text))) return;
+            if (h.event==="enterSelf" && /\b(?:if|cast|unless|instead)\b/i.test(h.result)) return;
+            if (h.event==="counter" && h.other && e.subject===b) return;
+            if (h.event==="die" && e.flexible && e.object.token && h.match.includes("nontoken")) return;
+            if (h.event==="dieSelf" && /^(?:As an additional cost|.*Sacrifice)/.test(e.proof) && /(?:exile|shuffle).*instead/i.test(b.f.text)) return;
+            var text=h.result;
+            // The effect belongs to the listener. Show its actual result, not
+            // a predicted value. Unmodeled targets, limits and payments abstain.
+            if (/^(?:you may pay|pay |put [^,]+ on target creature\.$)|\b(?:this ability triggers|only once|only if|unless|instead)\b/i.test(text)) return;
+            var result=words(cap(text));
+            if (/[{}]/.test(result)) return;
+            var note=e.timing, event=e.event, single=e.count===1 || e.perOpponent, label=labels[event];
+            if (event==="enterSelf") label=e.origin==="blink" ? "Blink" : "Reanimate";
+            if (event==="untap") {
+              note+=" Tap the source for mana first, then untap it and tap again when legal."+
+                (b.creature ? " Summoning sickness still applies." : "");
+              result="Use the mana ability again. "+result;
+            } else if (event==="die" || event==="dieSelf") {
+              note+=(event==="dieSelf" ? " Sacrifice "+b.card.name+" itself." :
+                e.flexible ? " Choose "+(h.match.includes("nontoken")?"a nontoken ":e.object.token?"a token ":"a ")+"creature you control other than the payoff." : "");
+              note+=" It must reach the graveyard. Exile instead prevents death.";
+            } else if (event==="sacrifice") note+=" The sacrifice counts even if the permanent goes to exile instead.";
+            else if (h.second) note+=" One draw must be your second this turn.";
+            else if (!single && !h.batch) {
+              if (event==="draw" || event==="discard")
+                note+=" Each card counts separately, for "+e.count+" "+(event==="draw"?"draws":"discards")+" if all happen.";
+              if (event==="enter" || event==="token")
+                note+=" Each of the "+e.count+" matching tokens can trigger this separately.";
+            } else if (h.batch) note+=event==="counter" ? " Count once per qualifying creature, even if it gets several counters at once." : " Simultaneous matches trigger this only once.";
+            if (event==="gain") note+=" Gaining "+e.amount+" life at once counts once.";
+            if (e.origin==="create" && event==="enter") label="Token entry";
+            var title=b.card.name.split(",")[0];
+            var filter=h.match && e.object && alternatives(h.match).find(function (word) { return accepts(e.object,word); });
+            if (e.origin==="cast")
+              note="Cast "+a.card.name+" face up as "+(/^[aeiou]/i.test(filter) ? "an " : "a ")+filter+" spell."+
+                (e.cost ? " "+words(e.cost) : " Pay its costs.")+
+                (/\btarget\b/.test(a.f.text) ? " Choose legal targets for the spell." : "");
+            if (e.origin==="resolve" && event==="enter" && e.proof===a.type) {
+              note="Have "+a.card.name+" enter under your control";
+              note+=(filter==="creature defender" ? " as a creature with defender" :
+                filter ? " as "+(/^[aeiou]/i.test(filter) ? "an " : "a ")+filter : "")+".";
+              if (h.batch) note+=" Simultaneous entries count once.";
+            }
+            if (event==="attack") {
+              note="Declare "+a.card.name+" as an attacker. It must be "+(/^[aeiou]/i.test(filter) ? "an " : "a ")+filter+".";
+              if (/\bfor each other attacking creature that shares a creature type with it\.$/.test(text)) {
+                // Provide a second plausible attacker before crediting a bonus.
+                // An Equipment or Vehicle subtype alone is not a creature type.
+                var partner=inputs.find(function (x) {
+                  return x.event==="attack" && x.row!==a && x.object.sub.some(function (type) {
+                    return type && !/^(?:Equipment|Vehicle|Fortification|Food|Clue|Treasure|Blood|Map|Aura|Saga|Class|Room|Role)$/.test(type)
+                      && e.object.sub.includes(type);
+                  });
+                });
+                if (!partner) return;
+                note+=" You need another attacking creature of a shared creature type, such as "+partner.row.card.name+
+                  ". A matching token already attacking when the trigger resolves also counts, even if it was never declared.";
+              } else note+=" Entering attacking does not count as declaring an attacker.";
+            }
+            if (e.perOpponent && !h.batch) note+=" Each token counts separately.";
+            if (event==="mana" && filter!=="land") note="Tap the land for mana while it is a "+filter+". The color it produces can differ.";
+            if (event==="mana" && filter==="land") note="Tap this land to produce mana while the ability is active.";
+            if (event==="enter" && e.controller==="opponent") {
+              note+=" It enters under that opponent's control.";
+              if (b.rule(/^Creatures your opponents control enter tapped\.$/)) note+=" A separate ability makes it enter tapped.";
+            }
+            if (event==="copy" && e.origin==="resolve") note+=" Casting this copy spell and copying its target are separate events.";
+            if (event!=="enterSelf" && event!=="dieSelf" && event!=="untap" && !note.includes("both abilities") && !note.includes("while the ability is active"))
+              note="With "+title+" in play, "+note.charAt(0).toLowerCase()+note.slice(1);
+            if (/\btarget\b/.test(text)) note+=" Choose legal targets for the trigger.";
+            if (text.startsWith("double the number of each kind of counter on target "))
+              note+=" Pick a remaining target with counters. Doubling zero adds none.";
+            if (result.length>175) {
+              var first=result.match(/^.{5,118}?\.(?: |$)/);
+              if (!first) return;
+              result=first[0].trim()+" See Card rules for the remaining instructions.";
+            }
+            var kind=event==="untap" || event==="enterSelf" ? "setup" : /deals? .*damage/.test(text) ? "damage" :
+              /draw|mana|create/.test(text) ? "engine" : "payoff";
+            add(a,b,kind,e.proof,h.proof,result,note,"event-"+event,{
+              event:event, label:label, origin:e.origin, zone:e.zone || null, controller:e.controller,
+              trigger:h.proof, match:h.match, cost:e.cost || "", subject:e.subject ? e.subject.card.id : null,
+              count:e.count, perOpponent:!!e.perOpponent, batch:!!h.batch, optional:!!h.optional, result:text,
+              other:!!h.other, amount:e.amount || null, object:e.object || null, targeted:!!e.targeted || /\btarget\b/.test(text)
+            });
+          }
+          inputs.forEach(function (e) {
+            var list=hooks.get(e.event);
+            if (list) list.forEach(function (h) { explain(e,h); });
+          });
+        }
+
         function eventEvidence(rows, add, path) {
           function type(r, word) { return r.card.frontType.split(String.fromCharCode(8212))[0].split(" ").includes(word); }
           var copy = /^Whenever you cast an instant or sorcery spell, you may pay \{U\}\{R\}\. If you do, copy that spell\. You may choose new targets for the copy\.$/;
@@ -16423,11 +16923,25 @@
           );
         }
         function pathCards(s) { return s.options || [s]; }
-        function usesCard(p, id) {
-          return p.steps.some(function (s) { return pathCards(s).some(function (o) { return o.card.id === id; }); });
+        function routeChoiceKey(p,v,i) { return p.id + "|" + v + "|" + i; }
+        // Alternatives within one step cannot supply two pieces of the same play.
+        function routeForPair(groups, edge) {
+          function locate(p,id) {
+            for (var i = 0; i < p.steps.length; i++) {
+              var n = pathCards(p.steps[i]).findIndex(function (o) { return o.card.id === id; });
+              if (n >= 0) return { step:i, option:n };
+            }
+          }
+          for (var group of groups) {
+            for (var v = 0; v < group.length; v++) {
+              var p = group[v], from = locate(p,edge.from.id), to = locate(p,edge.to.id);
+              if (from && to && from.step !== to.step) return { path:p, variant:v, picks:[from,to] };
+            }
+          }
         }
         function drawRoute(group) {
-          var m = mapState, p = group[m.variant[group[0].id] || 0], box = $("pathProof");
+          var m = mapState, variant = m.variant[group[0].id] || 0, p = group[variant];
+          var box = $("pathProof"), selected = [];
           var win = p.kind === "win";
           var heading = el("h3",{text:p.title});
           box.replaceChildren(heading);
@@ -16436,7 +16950,7 @@
             group.forEach(function (v,i) {
               variants.appendChild(el("option",{value:i,text:v.steps.map(function (s) { return s.card.name; }).join(" + ")}));
             });
-            variants.selectedIndex = m.variant[p.id] || 0;
+            variants.selectedIndex = variant;
             variants.onchange = function () {
               m.variant[p.id] = variants.selectedIndex;
               drawRoute(group);
@@ -16450,7 +16964,7 @@
           box.append(el("p",{class:"path-need"},[el("b",{text:"Before you start "}), p.need]));
           var steps = el("ol",{id:"pathSteps","aria-label":"Route in order"});
           p.steps.forEach(function (s,i) {
-            var key = p.id + "|" + (m.variant[p.id] || 0) + "|" + i;
+            var key = routeChoiceKey(p,variant,i);
             var opts = pathCards(s);
             var current = opts[m.choices[key] || 0];
             var card = el("b",{text:current.card.name}), action = el("p",{text:s.action});
@@ -16458,6 +16972,7 @@
             var info = el("div",{class:"step-info"});
             var detail = el("details",null,[summary,info]);
             function fill() {
+              selected[i] = current;
               card.textContent = current.card.name;
               var id = current.card.id;
               var shared = m.routes.filter(function (g) {
@@ -16487,6 +17002,7 @@
                 m.choices[key] = choices.selectedIndex;
                 current = opts[choices.selectedIndex];
                 fill();
+                refreshWarnings();
                 detail.open = true;
               };
               row.append(el("label",{class:"route-options"},[opts.length + " options",choices]));
@@ -16494,21 +17010,41 @@
             steps.append(row);
           });
           box.append(steps,el("div",{class:"path-risk"},[el("b",{text:"What can stop it"}),el("p",{text:p.risk})]));
-          var seen = new Set();
-          (p.gates || []).concat(m.conflicts).forEach(function (e) {
-            if (!usesCard(p,e.to.id) || seen.has(e.from.id) || (e.mechanic === "route-block" && !p.gates.includes(e))) return;
-            seen.add(e.from.id);
-            box.append(el("details",{class:"route-warning"},[
-              el("summary",{text:e.from.name + CS.DOT + e.reason}),
-              el("p",{text:e.condition}), mapQuote(e.from,e.source), mapQuote(e.to,e.target)
-            ]));
-          });
+          var warnings = el("div"), shown = new Map();
+          function refreshWarnings() {
+            var next = new Map();
+            function add(e, card, proof) {
+              var id = e.from.id;
+              if (next.has(id)) return;
+              var notice = el("details",{class:"route-warning"},[
+                el("summary",{text:e.from.name + CS.DOT + e.reason}),
+                el("p",{text:e.condition}), mapQuote(e.from,e.source), mapQuote(card,proof)
+              ]);
+              if (shown.has(id) && shown.get(id).open) notice.open = true;
+              next.set(id,notice);
+            }
+            // Route gates identify a step by its default card. Cite the chosen
+            // option instead. Ordinary conflicts apply only to the named card.
+            (p.gates || []).forEach(function (e) {
+              var i = p.steps.findIndex(function (s) { return s.card.id === e.to.id; });
+              if (i >= 0) add(e,selected[i].card,selected[i].proof);
+            });
+            m.conflicts.forEach(function (e) {
+              if (e.mechanic !== "route-block" && selected.some(function (o) { return o.card.id === e.to.id; }))
+                add(e,e.to,e.target);
+            });
+            warnings.replaceChildren(...next.values());
+            shown = next;
+          }
+          refreshWarnings();
+          box.append(warnings);
           box.append(el("p",{class:"path-note",text:"Choose a step for card text and cut consequences. Each route assumes its stated conditions and no other interference."}));
         }
         ["mapPairs","mapRoutes","mapConflicts"].forEach(function (id) {
           $(id).onclick = function () { showMapMode(id); };
         });
         function eventLabel(e) {
+          if (e.flow) return e.flow.label;
           var labels = {
             "spell-copy":"Spell copy", "creature-copy":"Creature copy", "historic-entry":"Historic entry",
             "creature-cast":"Creature cast", "low-power-evasion":"Evasion", "turn-up-pump":"Turn-up bonus",
@@ -16546,17 +17082,13 @@
               el("p",{text:f.reason}),el("p",{text:f.condition}),mapQuote(f.from,f.source),mapQuote(f.to,f.target)
             ]));
           });
-          var group = mapState.routes.find(function (g) {
-            return g.some(function (p) { return usesCard(p,edge.from.id) && usesCard(p,edge.to.id); });
-          });
-          if (group) $("mapEvidence").appendChild(el("button",{type:"button",class:"map-more",text:"See route" + CS.DOT + group[0].title,
+          var match = routeForPair(mapState.routes,edge);
+          if (match) $("mapEvidence").appendChild(el("button",{type:"button",class:"map-more",text:"See route" + CS.DOT + match.path.title,
             onclick:function () {
-              var p = group.find(function (r) { return usesCard(r,edge.from.id) && usesCard(r,edge.to.id); });
-              var m = mapState, v = group.indexOf(p);
-              m.variant[p.id] = v;
-              p.steps.forEach(function (s,i) {
-                var n = pathCards(s).findIndex(function (o) { return [edge.from.id,edge.to.id].includes(o.card.id); });
-                if (n >= 0) m.choices[p.id + "|" + v + "|" + i] = n;
+              var p = match.path, v = match.variant;
+              mapState.variant[p.id] = v;
+              match.picks.forEach(function (pick) {
+                mapState.choices[routeChoiceKey(p,v,pick.step)] = pick.option;
               });
               showMapMode("mapRoutes",p.id);
             }}));
