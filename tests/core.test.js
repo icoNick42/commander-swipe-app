@@ -7741,3 +7741,333 @@ test("cycle 93: over 100 with one pick waiting, the slot's prompt and the first 
   });
   assert.ok(n >= 5, "enough picks had a prompt: " + n);
 });
+
+
+test("Opening estimates use a 99-card library and ten cards by multiplayer turn three", () => {
+  const slims = [
+    { name: "Captain", colorIdentity: ["U"], typeLine: "Legendary Creature" },
+    { name: "Island", typeLine: "Basic Land - Island", copies: 33 },
+    { name: "Nonland", typeLine: "Instant", copies: 63 },
+  ];
+  const before = JSON.stringify(slims);
+  const e = CS.openingEstimate(slims, { total: 100, commanders: "Captain", basics: { "Snow-Covered Island": 3 } });
+  assert.equal(e.ok, true);
+  assert.equal(e.library, 99);
+  assert.equal(e.lands, 36);
+  // Independent ratios of integer combinations, summed over 2..4 of seven and 3..10 of ten.
+  assert.ok(Math.abs(e.opening - 0.7402683424447777) < 1e-12);
+  assert.ok(Math.abs(e.turnThree - 0.7804926579185809) < 1e-12);
+  assert.equal(e.sources[0].count, 36);
+  assert.ok(Math.abs(e.sources[0].byTurnThree - 0.9917964413491656) < 1e-12);
+  assert.equal(JSON.stringify(slims), before);
+});
+
+test("Opening estimates separate playable modal backs from transform backs and partners", () => {
+  const twoFaces = (layout) => CS.slimCard({
+    name: layout + " // Back",
+    layout, type_line: "Creature // Land",
+    card_faces: [{ type_line: "Creature" }, { type_line: "Land", oracle_text: "{T}: Add {G}." }]
+  });
+  const slims = [
+    { name: "First // Back", typeLine: "Legendary Creature", colorIdentity: ["G"] },
+    { name: "Second", typeLine: "Legendary Enchantment", colorIdentity: ["W"] },
+    { name: "Forest", typeLine: "Basic Land", copies: 35 },
+    { name: "Other", typeLine: "Artifact", copies: 61 },
+    twoFaces("modal_dfc"), twoFaces("transform")
+  ];
+  const e = CS.openingEstimate(slims, { commanders: ["First", "Second"] });
+  assert.equal(e.library, 98);
+  assert.equal(e.modalLands, 1);
+  assert.equal(e.lands, 35);
+  assert.ok(Math.abs(e.turnThree - 0.7671971389611507) < 1e-12);
+  assert.ok(Math.abs(e.turnThreeWithModal - 0.7880900973228266) < 1e-12);
+  assert.ok(Math.abs(e.openingWithModal - 0.7436189411845606) < 1e-12);
+  assert.deepEqual(e.sources.map((x) => [x.color, x.count]), [["W", 0], ["G", 35]]);
+});
+
+test("Opening sources count direct printed colors once, not conditional, filtered or fetch mana", () => {
+  const land = (name, oracle) => ({ name, typeLine: "Land", oracle });
+  const slims = [
+    { name: "Captain", typeLine: "Legendary Creature", colorIdentity: ["U", "G"] },
+    { name: "Dual", typeLine: "Land - Forest Island", oracle: "{T}: Add {G} or {U}." },
+    land("Tapped", "This land enters tapped.\n{T}: Add {U}."),
+    land("Command", "{T}: Add one mana of any color in your commander's color identity."),
+    land("Opponent", "{T}: Add one mana of any color that a land an opponent controls could produce."),
+    land("Conditional", "{T}: Add {G}. Activate only if you control five or more lands."),
+    land("Filter", "{1}, {T}: Add {G}{U}."),
+    land("Restricted", "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell."),
+    land("Fetch", "{T}, Sacrifice this land: Search your library for a basic land card."),
+    { name: "Other", typeLine: "Artifact", copies: 91 },
+  ];
+  const e = CS.openingEstimate(slims, { commanders: "Captain" });
+  assert.equal(e.lands, 8);
+  assert.equal(e.otherLands, 5);
+  assert.deepEqual(e.sources.map((s) => [s.color, s.count]), [["U", 3], ["G", 2]]);
+});
+
+test("Opening estimates suppress missing, unresolved and malformed lists, allow Wastes and extremes", () => {
+  const cmd = { name: "Captain", typeLine: "Legendary Creature" };
+  const wastes = { name: "Wastes", typeLine: "Basic Land", copies: 99 };
+  const opts = { commanders: "Captain", total: 100 };
+  const e = CS.openingEstimate([cmd, wastes], opts);
+  assert.equal(e.opening, 0);
+  assert.equal(e.turnThree, 1);
+  assert.deepEqual(e.sources, [{ color: "C", count: 99, byTurnThree: 1 }]);
+  assert.equal(CS.openingEstimate([cmd, { name: "Other", typeLine: "Sorcery", copies: 99 }], opts).turnThree, 0);
+  for (const bad of [[cmd], [cmd, cmd, wastes], [wastes], [cmd, { name: "Unknown", copies: 99 }], [cmd, null]]) {
+    assert.equal(CS.openingEstimate(bad, opts).ok, false);
+  }
+  for (const total of [99, 101]) {
+    assert.equal(CS.openingEstimate([cmd, wastes], { ...opts, total }).ok, false);
+  }
+  assert.equal(CS.openingEstimate([cmd, wastes], { ...opts, basics: { Island: -1 } }).ok, false);
+  assert.equal(CS.openingEstimate([cmd, wastes], { ...opts, basics: { Placeholder: 1 } }).ok, false);
+});
+
+
+function evidenceCard(name, typeLine, text, cmc) {
+  return {id:name, name, typeLine, text, cmc:cmc || 3};
+}
+
+test("Draw sources, rewards, and other players are different jobs", () => {
+  for (const text of [
+    "Whenever you draw a card, you gain 2 life.",
+    "Each opponent draws two cards.",
+    "Exile target nonland permanent. Its controller draws a card.",
+    "If you would draw a card, you may skip that draw instead."
+  ]) {
+    const s=evidenceCard("Observer","Enchantment",text);
+    const t=CS.cardTraits(s);
+    assert.ok(!t.roles.draw && !t.gives.drawing);
+    assert.ok(!CS.effectRecord(s).events.includes("event:draw"));
+  }
+  for (const text of [
+    "Whenever you draw a card, draw a card.",
+    "At the beginning of each player's draw step, that player draws an additional card.",
+    "Each player draws two cards.",
+    "If an opponent would draw a card, instead you draw a card."
+  ]) assert.ok(CS.cardTraits(evidenceCard("Supplier","Enchantment",text)).roles.draw, text);
+});
+
+test("Casting, entering, and nontoken entry are separate events", () => {
+  const rock = evidenceCard("Totem","Artifact","{T}: Add {C}.");
+  const loot = evidenceCard("Cache","Sorcery","Create two Treasure tokens.");
+  const hooks = [
+    ["Whenever you cast an artifact spell, draw a card.", "cast:artifact", false],
+    ["Whenever a nontoken artifact enters under your control, draw a card.", "card:artifact", false],
+    ["Whenever an artifact enters under your control, draw a card.", "enter:artifact", true]
+  ];
+  for (const [text,key,accepts] of hooks) {
+    const cmd = evidenceCard("Chief","Legendary Creature",text);
+    const ctx = CS.deckContext([cmd],"Chief");
+    const linked=s=>CS.contextEvidence(s,ctx).links.some(x=>x.key===key && x.commander && x.feeds);
+    assert.equal(linked(loot),accepts);
+    assert.ok(linked(rock));
+  }
+  const capped=evidenceCard("Thrifty","Creature","Whenever you cast an artifact spell with mana value 2 or less, draw a card.");
+  assert.ok(!CS.effectRecord(capped).rewards.includes("cast:artifact"));
+  const gift=evidenceCard("Gift","Instant","Its controller creates a Treasure token.");
+  assert.ok(!CS.effectRecord(gift).events.includes("enter:artifact"));
+});
+
+test("Targets have to pass the printed type and mana restrictions", () => {
+  const probe=evidenceCard("Probe","Creature","",7);
+  function rule(text){return CS.effectRecord(evidenceCard("Look","Sorcery",text)).library;}
+  const search="Look at the top six cards of your library. You may put ";
+  const end=" from among them onto the battlefield.";
+  const cap=rule(search+"a permanent card with mana value 4 or less"+end);
+  assert.equal(CS.libraryTarget(cap,probe),false);
+  assert.equal(CS.libraryTarget(cap,{...probe,cmc:4}),true);
+  assert.equal(CS.libraryTarget(cap,{...probe,cmc:2,typeLine:"Instant"}),false);
+  assert.equal(CS.libraryTarget(rule(search+"a permanent card with mana value X or less"+end),probe),null);
+  const type=rule(search+"an Aura or Equipment card"+end);
+  assert.equal(CS.libraryTarget(type,probe),false);
+  assert.equal(CS.libraryTarget(type,{...probe,typeLine:"Artifact - Equipment"}),true);
+  assert.equal(CS.libraryTarget(rule(search+"a land card"+end),probe),false);
+  assert.equal(rule("Cascade"),null);
+});
+
+test("Context goes both directions, never uses prices or the card itself, and keeps table scores separate", () => {
+  const source=evidenceCard("Spring","Artifact","{T}: You gain 1 life.");
+  const reward=evidenceCard("Listener","Creature","Whenever you gain life, draw a card.");
+  const ctx=CS.deckContext([source],"Spring");
+  const evidence=CS.contextEvidence(reward,ctx);
+  assert.ok(evidence.links.some(x=>!x.feeds && x.other==="Spring"));
+  assert.ok(CS.contextEvidence(source,CS.deckContext([reward],"Listener")).links.some(x=>x.feeds));
+  assert.deepEqual(CS.contextEvidence({...reward,price:5000,prices:{usd:"5000"}},ctx),evidence);
+  assert.deepEqual(CS.contextOrder([source],"Spring",[reward],true),[0]);
+  assert.equal(CS.contextEvidence(source,ctx).bonus,0);
+  assert.deepEqual(CS.contextEvidence(reward,CS.deckContext([source,reward],"Spring"),true),evidence);
+  assert.equal(CS.contextEvidence(reward,CS.deckContext([reward],"Other"),true).bonus,0);
+  assert.equal(CS.contextEvidence(reward,CS.deckContext([],"Other")).bonus,0);
+});
+
+test("A cast from exile is not a library hit and a qualified enter trigger abstains", () => {
+  assert.ok(CS.effectRecord(evidenceCard("Impulse","Sorcery","Exile the top card of your library. You may play it this turn.")).events.includes("event:exile"));
+  const c=evidenceCard("Tracker","Creature","When this creature enters the battlefield, if you cast it, draw a card.");
+  assert.ok(!CS.effectRecord(c).events.includes("trigger:entry"));
+});
+
+test("A current list preserves the calibrated table-free order and all locked or staple cuts", () => {
+  const pool = CS.cutCandidates(zurgoProfile, zurgoSyn, zurgoSlims, {deckNow:zurgoSlims});
+  assert.ok(pool.length > 0);
+  assert.ok(pool.every(x=>x.order===x.cut));
+  const ideas = CS.cutSuggestions(zurgoProfile, zurgoSyn, zurgoSlims, {deckNow:zurgoSlims});
+  assert.ok(ideas.every(x=>!x.locked && !x.staple));
+  assert.deepEqual(ideas.map(x=>x.id), CS.cutSuggestions(zurgoProfile, zurgoSyn, zurgoSlims, {}).map(x=>x.id));
+  assert.ok(pool.filter(x=>x.land||x.locked||x.staple).every(x=>x.order===x.cut));
+});
+
+test("Token payoffs in both Oracle word orders respect nontoken and control requirements", () => {
+  const s=evidenceCard("Maker","Instant","Create two 1/1 green Elf creature tokens.");
+  const read=text=>CS.contextEvidence(s,CS.deckContext([evidenceCard("Reward","Creature",text)],"Reward")).links;
+  assert.ok(read("Whenever another creature you control enters, draw a card.").length);
+  assert.ok(read("Whenever a creature enters under your control, draw a card.").length);
+  assert.equal(read("Whenever another nontoken creature you control enters, draw a card.").length,0);
+  assert.equal(read("Whenever a creature an opponent controls enters, draw a card.").length,0);
+  assert.equal(read("Whenever another nontoken creature you control dies, draw a card.").length,0);
+});
+
+test("V1 model features stay frozen while draw payoffs lose the draw job", () => {
+  const s=evidenceCard("Reward","Enchantment","Whenever you draw a card, you gain 1 life.");
+  const v1=CS.blendV1Card(s);
+  assert.ok(CS.cardTraits(v1).roles.draw);
+  assert.ok(!CS.cardTraits(s).roles.draw);
+  assert.equal(s._blendSchema, undefined);
+  assert.ok(CS.effectRecord(s).rewards.includes("event:draw"));
+  assert.ok(!CS.effectRecord(s).events.includes("event:draw"));
+  assert.equal(CS.deckProfile([s],s.name).roleCount.draw, undefined);
+  assert.equal(CS.deckProfile([v1],s.name).roleCount.draw,1);
+});
+
+test("Combo evidence checks named pieces after picks and cuts and keeps setup distinct from victory", () => {
+  const pool = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "combos", "_pool.json"), "utf8"));
+  const black = ["B"];
+  const slims = names => names.map(name => ({ name }));
+  const parts = slims(["Gravecrawler", "Phyrexian Altar"]);
+  const d = CS.comboEvidence(null, pool, parts, "A", black);
+  assert.equal(d.inDeck.length, 1);
+  assert.equal(d.inDeck[0].id, "2577-4050");
+  assert.match(d.inDeck[0].note, /additional Zombie/i);
+  assert.deepEqual(d.inDeck[0].examples, []);
+  assert.equal(d.finishes.inDeck.length, 0);
+  const more = CS.comboEvidence(null, pool, parts.concat({ name: "Other", frontType: "Creature - Zombie" }), "A", black);
+  assert.deepEqual(more.inDeck[0].examples, ["Other"]);
+  assert.equal(CS.comboEvidence(null, pool, parts.slice(1), "A", black).inDeck.length, 0);
+  const win = slims(["Demonic Consultation", "Thassa's Oracle"]);
+  assert.equal(CS.comboEvidence(null, pool, win, "A", black).inDeck.length, 0);
+  assert.equal(CS.comboEvidence(null, pool, win, "A", ["U", "B"]).finishes.inDeck.length, 1);
+});
+
+test("Combo evidence never assumes a template is satisfied or a resource loop wins", () => {
+  const row = { id: "628-2034--5", cards: ["Mikaeus, the Unhallowed", "Ashnod's Altar"], identity: "B",
+    needs: ["Persist Creature"], produces: ["Infinite colorless mana"] };
+  const file = { v: 1, combos: [row, row] };
+  const pieces = row.cards.map(name => ({ name }));
+  const extra = [{name: "Printed", frontType: "Creature", oracle: "Persist (When this creature dies...)"},
+    {name: "Grants", frontType: "Creature", oracle: "Other creatures have persist."}];
+  const d = CS.comboEvidence(file, file, pieces.concat(extra), "A", ["B"]);
+  assert.equal(d.inDeck.length, 0);
+  assert.equal(d.needsPiece.length, 1);
+  assert.deepEqual(d.needsPiece[0].examples, ["Printed"]);
+  assert.equal(d.finishes.inDeck.length, 0);
+  assert.equal(row.examples, undefined);
+  const one = CS.comboEvidence(file, file, pieces.slice(1), "A", ["B"]);
+  assert.equal(one.oneAway.length, 1);
+  assert.equal(one.finishes.oneAway.length, 0);
+});
+
+test("Combo evidence checks commander-only cards, rejects single-opponent wins and preserves the bracket API", () => {
+  const row = { id: "a", cards: ["Captain", "Spell"], commanderOnly: ["Captain"], produces: ["Each opponent loses the game"] };
+  const file = { v: 1, combos: [row] };
+  const slims = row.cards.map(name => ({ name }));
+  const read = cmd => CS.comboEvidence(file, null, slims, cmd, ["B"]);
+  assert.equal(read("Other").inDeck.length, 0);
+  assert.equal(read(["Other", "Captain"]).finishes.inDeck.length, 1);
+  row.produces = ["Target opponent loses the game"];
+  assert.equal(read("Captain").finishes.inDeck.length, 0);
+  row.produces = ["Infinite damage"];
+  row.note = "You control another creature.";
+  assert.equal(read("Captain").finishes.inDeck.length, 0);
+  assert.equal(read("Captain").inDeck.length, 1);
+  assert.equal(CS.isTwoCardCombo(row), false);
+});
+
+test("Page targets keep draw payoffs out of the meter while preserving trained inputs", () => {
+  const page = {}, info = {};
+  for (let i = 0; i < 45; i++) {
+    const c = { id: String(i), name: "Observer " + i, typeLine: "Enchantment",
+      text: "Whenever you draw a card, you gain 1 life.", cmc: 3 };
+    page[c.id] = {onEdhrec: true, inclusion: 0.5};
+    info[c.id] = c;
+  }
+  const current = CS.edhrecRoleTargets(page, info, {lands: 37});
+  const frozen = CS.edhrecRoleTargets(page, info, {lands: 37, blendV1: true});
+  assert.equal(current.draw, 1);
+  assert.ok(frozen.draw > current.draw);
+  assert.equal(CS.edhrecRoleTargets(page, info).draw, 1);
+});
+
+test("Cut context distinguishes keeping lands in hand from drawing extra cards and gifting cards", () => {
+  const read = (text, commander, extra) => {
+    const list = [commander, text].concat(extra || []).map((s,i) => ({
+      id: String(i), name: "Reference " + i, typeLine: i ? "Enchantment" : "Legendary Creature - Wizard",
+      text: s, oracle: s, cmc: 3, colorIdentity: ["G"]
+    }));
+    const p = CS.deckProfile(list, list[0].name);
+    const x = CS.cutCandidates(p, CS.deckSynergy(p, list), list, {}).find(v => v.id === "1");
+    return x;
+  };
+  const select = "If you would draw a card, you may instead choose land or nonland and reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and put all other cards revealed this way on the bottom of your library in any order.";
+  const want = "Discard a land card: You gain 1 life.";
+  assert.equal(read(select, want).job, "land selection");
+  assert.equal(read(select, want).roles.includes("draw"), false);
+  assert.notEqual(read(select, "Flying").job, "land selection");
+  const gift = "At the beginning of your upkeep, each opponent draws a card.";
+  const tax = "Whenever an opponent draws a card, that player loses 1 life.";
+  const flagged = x => x.reasons.some(r => r.includes("free cards"));
+  assert.ok(flagged(read(gift, "Flying")));
+  assert.ok(!flagged(read(gift, tax)));
+  assert.ok(!flagged(read(gift, "Flying", [tax])));
+  assert.ok(!flagged(read(gift.replace("each opponent", "each player"), "Flying")));
+  assert.ok(!flagged(read(gift.replace("each opponent draws", "each opponent may draw"), "Flying")));
+});
+
+test("Typed events keep opponents' resources separate and allow plural sacrifices", () => {
+  const read = text => CS.effectRecord({name:"Sample", typeLine:"Artifact", text});
+  assert.ok(!read("Your opponents each create a Food token.").events.includes("event:token"));
+  assert.ok(!read("Each other player creates a Treasure token.").events.includes("event:token"));
+  assert.ok(read("Each player creates a Food token.").events.includes("event:token"));
+  assert.ok(read("Each player draws a card.").events.includes("event:draw"));
+  assert.ok(!read("Each other player draws a card.").events.includes("event:draw"));
+  assert.ok(!read("Whenever a player draws a card, you gain 1 life.").events.includes("event:draw"));
+  const multi = read("{T}, Sacrifice two creatures: Draw a card.");
+  assert.ok(multi.events.includes("event:sacrifice"));
+  assert.ok(!multi.rewards.includes("token:creature"));
+  assert.ok(!read("Each opponent sacrifices two creatures.").events.includes("event:sacrifice"));
+});
+
+test("Page role versions are isolated by page read and preserve the independently computed snapshot", () => {
+  const info = {}, page = {};
+  for (let i=0; i<50; i++) {
+    info[i]={name:"Observer "+i, id:String(i), text:"Whenever you draw a card, you gain 1 life.",typeLine:"Enchantment",cmc:2};
+    page[i]={inclusion:0.5,onEdhrec:true};
+  }
+  const a = CS.edhrecRoleTargets(page,info,{lands:34});
+  const v = CS.edhrecRoleTargets(page,info,{lands:34,blendV1:true});
+  assert.deepEqual(CS.trainedTargets(a),v);
+  assert.notDeepEqual(a,v);
+  for (const s of Object.values(info)) s.text="Flying";
+  const b=CS.edhrecRoleTargets(page,info,{lands:41});
+  assert.deepEqual(CS.trainedTargets(b),CS.edhrecRoleTargets(page,info,{lands:41,blendV1:true}));
+  assert.deepEqual(CS.trainedTargets(a),v);
+  assert.equal(CS.trainedTargets({...a}),undefined);
+});
+test("Scoring a card once does not share commander hooks or mutate the candidate", () => {
+  const a={id:"c",name:"Captain",typeLine:"Legendary Creature - Wizard",text:"Whenever you cast a noncreature spell with mana value 3 or greater, draw a card.",cmc:2};
+  const s=Object.freeze({id:"s",name:"Sample",typeLine:"Instant",cmc:4,text:"Draw two cards."});
+  for (const t of [a,{...a,text:"Flying"},a]) {
+    const p=CS.deckProfile([t],a.name);
+    assert.deepEqual(CS.rankFit(s,p),CS.blendFit(CS.fitScore(s,p),CS.strength(s)));
+  }
+});

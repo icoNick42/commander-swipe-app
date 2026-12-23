@@ -747,6 +747,11 @@
         max-width: 420px;
         margin: 4px auto 0;
       }
+      .combolist summary, .dk-combos summary {
+        cursor: pointer;
+        padding-block: .65rem;
+        font-weight: 700;
+      }
       .combolist ul,
       .deckfit .combos {
         margin: 4px 0;
@@ -3592,6 +3597,10 @@
         font-size: 0.74rem;
         line-height: 1.25;
       }
+      .dk-opening .dk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+      .dk-opening p, .dk-opening details { color: var(--muted); font-size: 0.84rem; line-height: 1.45; margin: 9px 0 0; }
+      .dk-opening summary { color: var(--text); font-weight: 700; cursor: pointer; }
+      .draw-source { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-variant-numeric: tabular-nums; }
       .dk-plan {
         display: flex;
         align-items: center;
@@ -4588,7 +4597,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=93"></script>
+    <script src="core.js?v=94"></script>
     <script>
       (function () {
         "use strict";
@@ -5729,6 +5738,7 @@
           S.roleTargets = null; // cycle 44: from the commander's EDHREC page, once its cards are known
           S.edhrecNote = "";
           S.combos = null;
+          S.comboSource = null;
           S.comboNote = "";
           var slims = deckSlims();
           S.deckSlimList = slims;
@@ -5747,6 +5757,7 @@
           }
           var readNow = readList(); // cycle 47: a build's picks are part of the deck it's becoming
           S.profile = CS.deckProfile(readNow, teamNames(), S.planAnswer); // cycle 43: both commanders
+          S.modelList = readNow;
           S.fitCache = {};
           S.deckFit = CS.deckSynergy(S.profile, readNow);
           markRead();
@@ -5884,6 +5895,7 @@
             })
             .then(function (own) {
               return poolP.then(function (pool) {
+                if (token === S.token) S.comboSource = { own: own, pool: pool };
                 return CS.withPooledCombos(own, pool, S.deckNames, cmd.colorIdentity);
               });
             })
@@ -6783,19 +6795,22 @@
          * the deck as the game plan reads it (the same read as Wins with), worked out once per read and again when the
          * combo list or data/closers.json lands. Null when there is no read yet (the panels work without it).
          */
-        function closeCheck() {
+        function closeCheck(display) {
           var d = S.deckFit;
           if (!S.profile || !d || !d.game) return null;
           var on = CS.hasClosers();
-          var m = S.closeMemo;
-          if (m && m.fit === d && m.profile === S.profile && m.combos === S.combos && m.on === on) return m.check;
+          var view = display ? comboView() : null;
+          var source = display ? view : S.combos;
+          var memo = display ? "closeDisplayMemo" : "closeMemo";
+          var m = S[memo];
+          if (m && m.fit === d && m.profile === S.profile && m.combos === source && m.on === on) return m.check;
           var check = null;
           try {
-            check = CS.closingCheck(S.profile, readList(), { game: d.game, combos: S.combos && S.combos.deck ? S.combos.deck : null });
+            check = CS.closingCheck(S.profile, readList(), { game: d.game, combos: display ? view && view.finishes : S.combos && S.combos.deck });
           } catch (e) {
             check = null;
           }
-          S.closeMemo = { fit: d, profile: S.profile, combos: S.combos, on: on, check: check };
+          S[memo] = { fit: d, profile: S.profile, combos: source, on: on, check: check };
           return check;
         }
 
@@ -6924,7 +6939,7 @@
          * soft buttons), else Your Build (plain lines and link buttons).
          */
         function closeMore(it, deckTab) {
-          var check = closeCheck();
+          var check = closeCheck(true);
           var top = closerTop(4);
           var away = check ? check.combosAway.length : 0;
           var tagName = deckTab ? "small" : "div";
@@ -6950,7 +6965,7 @@
                 class: deckTab ? "dkgo" : "linkbtn",
                 "data-go": "combos",
                 text: "Win Combo Pieces (" + away + ")",
-                title: away + (away === 1 ? " card finishes" : " cards finish") + " a win combo: open Combos",
+                title: "Open Combos to check the setup for these cards",
                 onclick: function () {
                   goPile("combos");
                 },
@@ -7004,7 +7019,7 @@
           // wins come first; each line opens to the cards behind it
           var g = S.deckFit && S.deckFit.game;
           if (g) {
-            var comboN = S.combos && S.combos.deck ? S.combos.deck.inDeck.length : 0;
+            var comboN = comboWinsNow();
             var winsHave = planWins(g);
             if (!g.route || !g.route.kind)
               // a build with no plan read yet says so, with the way to give it one
@@ -7014,7 +7029,7 @@
                   el("button", { type: "button", class: "linkbtn", text: "Tell It the Plan", onclick: openPlanAsk }),
                 ]),
               );
-            var ck = closeCheck();
+            var ck = closeCheck(true);
             CS.gamePlanItems(g, comboN, ck) // cycle 89: how it closes, after Wins with
               .filter(function (x) {
                 return x.key === "plan" || x.key === "engine" || x.key === "wins" || x.key === "close";
@@ -7653,6 +7668,7 @@
           clearTimeout(rereadTimer); // cycle 47 (review note 7): this read is the one scheduled
           var readNow = readList(); // cycle 47: a build's picks too
           S.profile = CS.deckProfile(readNow, teamNames(), S.planAnswer); // cycle 43
+          S.modelList = readNow;
           S.profile.roleTargets = S.roleTargets || null; // cycle 44
           S.fitCache = {};
           S.sortView = null;
@@ -7937,7 +7953,7 @@
           if (!S.profile || !S.cardInfo[id]) return null;
           if (!S.fitCache[id]) {
             var info = S.cardInfo[id];
-            S.fitCache[id] = CS.blendFit(CS.fitScore(info, S.profile), CS.strength(info));
+            S.fitCache[id] = CS.rankFit(info, S.profile);
           }
           return S.fitCache[id];
         }
@@ -8002,11 +8018,42 @@
          * Best for your deck's order for any cards that have their details (cycle 82: shared with the job piles, see
          * bestPile). Returns [{rec, fit, score, today}], best first; `rec` is the card as given.
          */
-        function rankBest(cards) {
+        // One model profile per deck read. Copy only the slims that could have
+        // changed definitions. The display cache always uses the current rules.
+        function modelRead() {
+          var memo = S.modelRead;
+          if (!memo || memo.source !== S.profile || memo.targets !== S.profile.roleTargets) {
+            var p = CS.deckProfile(S.modelList.map(CS.blendV1Card), teamNames(), S.planAnswer);
+            var targets = S.profile.roleTargets;
+            if (targets && S.modelTargetSource !== targets) {
+              S.modelTargets = CS.trainedTargets(targets) || CS.edhrecRoleTargets(S.edhrecMap, S.cardInfo, {
+                lands: S.pageInfo && S.pageInfo.land, blendV1: true,
+              });
+              S.modelTargetSource = targets;
+            }
+            p.roleTargets = targets ? S.modelTargets : null;
+            memo = S.modelRead = {source:S.profile, targets:targets, profile:p, fits:{}};
+          }
+          var live = S.modelLive;
+          if (live && live.source === S.profile && memo.live !== live) {
+            var roles = CS.liveRoles(memo.profile, live.cuts, live.extra.map(CS.blendV1Card), live.drop);
+            if (JSON.stringify(roles) !== JSON.stringify(memo.profile.liveRoles || memo.profile.roleCount)) memo.fits = {};
+            memo.profile.liveRoles = roles;
+            memo.live = live;
+          }
+          return memo;
+        }
+
+        function rankBest(cards, fallback) {
+          var model = !fallback && blendModel && blendModel.v === 1 && S.table && cards.length ? modelRead() : null;
           var list = cards.map(function (rec) {
             var id = rec.id;
             var info = S.cardInfo[id];
-            var f = fitFor(id);
+            var f;
+            if (model) {
+              var feature = CS.blendV1Card(info);
+              f = model.fits[id] || (model.fits[id] = CS.rankFit(feature, model.profile));
+            } else f = fitFor(id);
             var e = S.edhrecMap[id];
             var today = CS.recScore(f.tieIn, e && e.onEdhrec ? e : null, info, f.strength, f.plan);
             return {
@@ -8020,7 +8067,7 @@
           // cycle 75: with the commander's table and the blend, the order learns from decks like this one; lands keep
           // today's places, and without either file today's order stands
           var bs = null;
-          if (blendModel && S.table && list.length) {
+          if (!fallback && blendModel && S.table && list.length) {
             try {
               bs = CS.blendScores(
                 list.map(function (x) {
@@ -8038,10 +8085,22 @@
               bs = null;
             }
           }
+          if (model && !bs) return rankBest(cards, true);
           if (bs)
             list.forEach(function (x, i) {
               x.score = bs[i];
             });
+          else if (list.length) {
+            // Only unlisted cards can use these bonuses. A complete page
+            // does not need a second pass over the deck or its candidates.
+            var missing = list.filter(function (x) { return !x.item.on; });
+            if (missing.length) {
+              var bonuses = CS.contextOrder(slimsNow(), teamNames(), missing.map(function (x) {
+                return S.cardInfo[x.rec.id];
+              }), false);
+              missing.forEach(function (x, i) { x.score += bonuses[i]; });
+            }
+          }
           list.sort(function (a, b) {
             return (
               b.score - a.score ||
@@ -9590,6 +9649,7 @@
             if (!pend[id]) drop[id] = true;
           });
           var roles = CS.liveRoles(S.profile, S.state.cuts, extra, drop);
+          S.modelLive = {source:S.profile, cuts:S.state.cuts, extra:extra, drop:drop};
           var changed = JSON.stringify(roles) !== JSON.stringify(S.profile.liveRoles || null);
           if (changed) {
             S.profile.liveRoles = roles;
@@ -10124,7 +10184,7 @@
          */
         function bestPile(pile) {
           if (!S.profile || S.detailsLoading || !pile.cards.length) return pile;
-          var key = [pile.key, pile.cards.length, Object.keys(S.cardInfo).length, S.table ? 1 : 0, blendModel ? 1 : 0].join("|");
+          var key = [pile.key, pile.cards.length, Object.keys(S.cardInfo).length, S.table ? 1 : 0, blendModel ? 1 : 0, S.deckFit && S.deckFit.liveSig].join("|");
           if (!S.bestView || S.bestView.key !== key || S.bestView.profile !== S.profile) {
             var have = pile.cards.filter(function (c) {
               return !!S.cardInfo[c.id];
@@ -10147,7 +10207,7 @@
 
         function sortedPile(pile) {
           if (!pile) return pile;
-          if (S.sort === "rec") return pile.group === "role" ? bestPile(pile) : gapPile(pile); // cycle 62 (cycle 82: jobs by Best)
+          if (S.sort === "rec") return pile.group === "role" || (pile.key === "any" && S.edhrecNote) ? bestPile(pile) : gapPile(pile); // cycle 62 (cycle 82: jobs by Best)
           var key = [
             pile.key,
             S.sort,
@@ -10156,7 +10216,9 @@
             S.profile ? 1 : 0,
             S.detailsLoading ? 1 : 0,
           ].join("|");
+          if (S.sort === "fit" && S.deckFit) key += "|" + S.deckFit.liveSig;
           if (!S.sortView || S.sortView.key !== key) {
+            var context = S.sort === "fit" ? CS.deckContext(slimsNow(), teamNames()) : null;
             S.sortView = {
               key: key,
               cards: CS.sortCards(pile.cards, S.sort, function (c) {
@@ -10165,7 +10227,7 @@
                 return {
                   rec: e && e.onEdhrec ? e : c,
                   info: S.cardInfo[c.id],
-                  fit: f ? (f.tieIn != null ? f.tieIn : f.score) + f.score / 1000 : null, // cycle 21: by tie-in (the words), then Fit
+                  fit: f ? CS.contextFit(f, S.cardInfo[c.id], context) : null,
                 };
               }),
             };
@@ -10447,7 +10509,8 @@
             badges.push(
               el("span", { class: "badge gc", text: "Game Changer" }),
             );
-          var combo = S.combos && S.combos.byKey[CS.nameKey(info.name)];
+          var evidence = comboView();
+          var combo = evidence && evidence.byKey[CS.nameKey(info.name)];
           var comboBox = combo ? comboList(combo) : null;
           if (combo) badges.push(comboButton(combo, comboBox));
           // Badges share the name's line, so they don't push the buttons down.
@@ -10477,6 +10540,14 @@
           ];
           if (f) {
             var fd = fitDetails(f, rec.onEdhrec, line.join(" \u00b7 "), statsTitle);
+            // Show only explicit matches. Shared vocabulary can affect order, never this explanation.
+            var evidenceLink = CS.contextEvidence(info, CS.deckContext(slimsNow(), teamNames())).links[0];
+            if (evidenceLink && evidenceLink.strength >= 0.22) {
+              var phrase = evidenceLink.key === "hit"
+                ? (evidenceLink.feeds ? "Possible hit for " : "Could find ") + evidenceLink.other
+                : (evidenceLink.feeds ? "Can fuel " : "Works with ") + evidenceLink.other + CS.DOT + evidenceLink.kind;
+              (fd.querySelector(".whybody") || fd).appendChild(el("div", { class: "small axistags context-link", text: phrase }));
+            }
             // cycle 55 (stage 1): what the card does in a fight, as tags, inside the open Fit line after its reasons
             // (a line of its own under the card pushed the swipe hint off a 375x667 phone)
             var ixTags = CS.interactionTags(CS.cardAxes(info.name), S.profile && S.profile.route);
@@ -10501,6 +10572,24 @@
           });
         }
 
+        // Reuse loaded Spellbook snapshots. Only the evidence view follows unsaved picks and cuts.
+        function comboView() {
+          var src = S.comboSource;
+          if (!src || !S.commander || !S.state || !S.parsed) return null;
+          var slims = slimsNow();
+          var sig = JSON.stringify(slims.map(function (s) { return [s.id, s.name]; }));
+          if (src.sig !== sig) {
+            src.view = CS.comboEvidence(src.own, src.pool, slims, teamNames(), S.commander.colorIdentity);
+            src.sig = sig;
+          }
+          return src.view;
+        }
+
+        function comboWinsNow() {
+          var v = comboView();
+          return v ? v.finishes.inDeck.length : 0;
+        }
+
         /** One combo as a line: its other pieces, what it does, its bracket and a link. */
         function comboLine(c, withOthers) {
           // cycle 33 (UI review): what it makes first, in plain words, then the pieces and the table it suits
@@ -10513,11 +10602,11 @@
             });
           }
           return el("li", null, [
-            el("strong", { text: what + (pieces.length ? ": " : ". ") }),
+            el("strong", { text: (c.finish ? "Win line" + CS.DOT : "") + what + (pieces.length ? ": " : ". ") }),
             pieces.length ? "with " + pieces.join(" + ") + ". " : null,
             el("span", {
               class: "muted",
-              text: CS.comboBracketWords(c.bracketN).replace(/^./, function (m) { return m.toUpperCase(); }) + ". ",
+              text: "Estimated bracket " + c.bracketN + ". ",
             }),
             el("a", {
               href: CS.comboLink(c.id),
@@ -10526,37 +10615,47 @@
               text: "How it works",
             }),
             c.note
-              ? el("div", { class: "muted small", text: "Needs: " + c.note })
+              ? el("div", { class: "muted small", text: "Setup: " + c.note })
+              : null,
+            c.examples && c.examples.length
+              ? el("div", { class: "small", text: "Possible fit in your deck: " + c.examples.join(", ") })
+              : null,
+            c.commanderOnly && c.commanderOnly.length
+              ? el("div", { class: "muted small", text: "Must be your commander: " + c.commanderOnly.join(", ") })
               : null,
           ]);
         }
 
-        /** The combos a card would complete: a list under the card, hidden until its badge is pressed. */
+        // Only create long lists on demand. A link for every variant keeps the right setup with its result.
+        function comboRows(items, limit) {
+          function lines(rows) {
+            return el("ul", { class: "combos" }, rows.map(function (c) { return comboLine(c, true); }));
+          }
+          var box = el("div", null, [lines(items.slice(0, limit))]);
+          if (items.length > limit) {
+            var more = el("details", null, [
+              el("summary", { text: "More matches (" + (items.length - limit) + ")" }),
+            ]);
+            more.addEventListener("toggle", function () {
+              if (more.open && !more.querySelector("ul")) more.appendChild(lines(items.slice(limit)));
+            });
+            box.appendChild(more);
+          }
+          return box;
+        }
+
+        /** The combos linked to this card: a list under the card, hidden until its badge is pressed. */
         function comboList(g) {
-          var n = g.combos.length;
-          var shown = g.combos.slice(0, 5);
           return el("div", { class: "combolist", id: "comboList", hidden: "" }, [
-            el(
-              "ul",
-              null,
-              shown.map(function (c) {
-                return comboLine(c, true);
-              }),
-            ),
-            n > shown.length
-              ? el("div", {
-                  class: "muted small",
-                  text: "and " + (n - shown.length) + " more.",
-                })
-              : null,
+            comboRows(g.combos, 5),
             el("div", {
               class: "muted small",
-              text: "From Commander Spellbook. The bracket is Spellbook's estimate for the combo, and 4 at least for a two-card combo (Wizards' brackets keep those out of 1-3); check it fits your table before adding it.",
+              text: "Check the setup on Spellbook before counting on this combo. The bracket is Spellbook's estimate for the combo, and 4 at least for a two-card combo (Wizards' brackets keep those out of 1-3); check it fits your table before adding it.",
             }),
           ]);
         }
 
-        /** "Combo: completes 3": a badge that shows or hides the combo list. */
+        /** A badge that shows or hides the combo list. */
         function comboButton(g, box) {
           var n = g.combos.length;
           var b = el("button", {
@@ -10566,8 +10665,7 @@
             "aria-controls": "comboList",
             title: "Combos from Commander Spellbook",
             text:
-              "Combo: completes " +
-              n +
+              n + (n === 1 ? " combo match" : " combo matches") +
               (g.best >= 3 ? " (bracket " + g.best + "+)" : ""),
           });
           b.addEventListener("click", function () {
@@ -10579,37 +10677,30 @@
 
         /** The combo part of the Your deck panel. */
         function renderDeckCombos(body) {
-          if (!S.combos) {
+          var d = comboView();
+          if (!d || (!S.comboSource.own && !d.inDeck.length && !d.needsPiece.length)) {
             body.appendChild(
               el("div", {
                 class: "muted small",
                 text:
-                  S.comboNote === "none"
-                    ? "No combo list for this commander yet, and no combo from the other commanders' lists is whole in this deck. Combo lists come from Commander Spellbook and are made ahead of time, one commander at a time."
+                  d || S.comboNote === "none"
+                    ? "No match in the saved Spellbook lists. Coverage varies by commander."
                     : S.comboNote || "Loading the combo list...",
               }),
             );
             return;
           }
-          var d = S.combos.deck;
-          var list = function (items, withOthers) {
-            return el(
-              "ul",
-              { class: "combos" },
-              items.slice(0, 8).map(function (c) {
-                return comboLine(c, withOthers);
-              }),
-            );
-          };
           // cycle 83: the two numbers big, then a button to the pieces' pile (was "(in the Combos pile)")
           body.appendChild(
             el("p", { class: "cline", id: "comboLine" }, [
               el("b", { text: String(d.inDeck.length) }),
-              " in the deck" + CS.DOT,
+              (d.inDeck.length === 1 ? " named match" : " named matches") + CS.DOT,
               el("b", { text: String(d.oneAway.length) }),
-              d.oneAway.length === 1 ? " card would finish one" : " cards would finish one",
+              d.oneAway.length === 1 ? " possible addition" : " possible additions",
             ]),
           );
+          body.appendChild(el("p", { class: "muted small", text:
+            "Matched by card name. Check mana, timing and other setup on Commander Spellbook." }));
           if (d.oneAway.length && pileByKey("combos"))
             body.appendChild(
               el("button", {
@@ -10623,65 +10714,20 @@
                 },
               }),
             );
-          if (d.inDeck.length) {
-            body.appendChild(
-              list(
-                d.inDeck.map(function (c) {
-                  return Object.assign({}, c, { others: c.cards });
-                }),
-                true,
-              ),
-            );
-          }
+          if (d.inDeck.length) body.appendChild(comboRows(d.inDeck, 5));
           if (d.needsPiece.length) {
-            // cycle 16: combos that differ in one card (any sacrifice outlet) on one line
-            var groups = CS.groupCombos(
-              d.needsPiece.map(function (c) {
-                return Object.assign({}, c, { others: c.cards });
-              }),
-            );
-            body.appendChild(
-              el("div", {
-                class: "small",
-                text:
-                  "Close: " +
-                  d.needsPiece.length +
-                  (d.needsPiece.length === 1 ? " more combo needs" : " more combos need") +
-                  " one kind of card the deck doesn't run yet:",
-              }),
-            );
-            body.appendChild(
-              el(
-                "ul",
-                { class: "combos" },
-                groups.slice(0, 6).map(function (g, gi) {
-                  var pieces = g.common.slice();
-                  if (g.oneOf.length) pieces.push("any one of " + g.oneOf.join(", "));
-                  g.needs.forEach(function (n) {
-                    pieces.push(CS.comboNeedWords(n));
-                  });
-                  // cycle 33 (UI review: jargon first, outcome last): what it makes, then the pieces, then the table it suits
-                  // cycle 37: the outcome is the line (cycle 83: the pieces and the table under it, in the open; three shown,
-                  // the rest with the card's (i))
-                  return el("li", gi >= 3 ? { class: "more-only" } : null, [
-                    el("strong", { text: CS.comboWords(g.produces) || "A combo (see Spellbook for what it does)" }),
-                    el("span", { class: "cpieces" }, [
-                      pieces.join(" + ") + ". ",
-                      (g.ids.length > 1 ? g.ids.length + " versions, " : "") + CS.comboBracketWords(g.bracketN) + ". ",
-                      el("a", { href: CS.comboLink(g.ids[0]), target: "_blank", rel: "noopener", text: "How it works" }),
-                    ]),
-                  ]);
-                }),
-              ),
-            );
+            body.appendChild(el("p", { class: "small", text:
+              d.needsPiece.length + (d.needsPiece.length === 1 ? " match needs" : " matches need") + " another kind of card" }));
+            body.appendChild(comboRows(d.needsPiece, 3));
           }
+          var source = S.comboSource.own || S.comboSource.pool || {};
           body.appendChild(
             el("div", {
               class: "muted small more-only",
               text:
                 "From Commander Spellbook" +
-                (S.combos.file.pooled ? " (found with other commanders' lists)" : "") +
-                (S.combos.file.made ? ", list made " + S.combos.file.made : "") +
+                (S.comboSource.own ? " (commander list" : " (shared list") +
+                (source.made ? " from " + source.made : "") + ")" +
                 ". Brackets are Spellbook's estimates, and 4 at least for a two-card combo (Wizards' brackets keep those out of 1-3).",
             }),
           );
@@ -10898,8 +10944,8 @@
           var shortName = function (n) {
             return n.split(",")[0];
           };
-          var comboN = S.combos && S.combos.deck ? S.combos.deck.inDeck.length : 0;
-          var planItems = d.game ? CS.gamePlanItems(d.game, comboN, closeCheck()) : []; // cycle 37: short heads, the longer lines behind (i); cycle 89: how it closes
+          var comboN = comboWinsNow();
+          var planItems = d.game ? CS.gamePlanItems(d.game, comboN, closeCheck(true)) : []; // cycle 37: short heads, the longer lines behind (i); cycle 89: how it closes
           var ideas = cutIdeas();
           var t = S.state && S.parsed ? deckTotals() : null;
 
@@ -10948,6 +10994,37 @@
           );
           var brRow = bracketRow(); // cycle 92
           if (brRow) glance.appendChild(brRow);
+
+          if (t && S.commander) {
+            var draw = CS.openingEstimate(slimsNow(), {
+              commanders:teamNames(), total:t.total, basics:S.build && S.build.rec.basics,
+              colors:S.commander.colorIdentity
+            });
+            var odds = dkCard(body, "opening", "Opening Hand", draw.ok ? draw.lands + " lands" : "",
+              "Exact odds for seven cards and three multiplayer draws. Commanders stay out of the library. No mulligans, extra draws or ramp.");
+            if (draw.ok) {
+              var pct = function (x) { return (100*x).toFixed(1) + "%"; };
+              odds.appendChild(el("div", {class:"dk-stats", id:"drawOdds"}, [
+                dkStat("", pct(draw.opening), "", "2 to 4 lands", "Opening seven"),
+                dkStat("", pct(draw.turnThree), "", "3 or more lands", "First ten cards")
+              ]));
+              odds.appendChild(el("p", {text:draw.library + " cards in the library" + CS.DOT + "before mulligans"}));
+              if (draw.modalLands) odds.appendChild(el("p", {text:"Counting " + draw.modalLands +
+                (draw.modalLands === 1 ? " spell with a land back" : " spells with land backs") + " as lands raises the land count to " +
+                (draw.lands + draw.modalLands) + CS.DOT + pct(draw.openingWithModal) + " in seven" + CS.DOT + pct(draw.turnThreeWithModal) + " in ten"}));
+              var sources = el("details", {id:"drawSources"}, [el("summary", {text:"Odds by color on turn three"})]);
+              var labels = {W:"White",U:"Blue",B:"Black",R:"Red",G:"Green",C:"Colorless"};
+              draw.sources.forEach(function (row) {
+                sources.appendChild(el("div", {class:"draw-source"}, [
+                  el("span", {text:labels[row.color] + CS.DOT + row.count + (row.count === 1 ? " land" : " lands")}),
+                  el("b", {text:pct(row.byTurnThree)})
+                ]));
+              });
+              sources.appendChild(el("p", {text:"Each row counts the chance of drawing a direct source, even if it enters tapped. Fetches, filters and conditional mana are excluded. " +
+                (draw.otherLands ? draw.otherLands + " lands have no counted source here. " : "") + "Actual mana available depends on how you play."}));
+              odds.appendChild(sources);
+            } else odds.appendChild(el("p", {text:draw.reason}));
+          }
 
           // ---- Roles: one row each (have, of the usual, a bar with the usual marked, and a word); short ones open their pile
           var tgts = !!(S.profile && S.profile.roleTargets);
@@ -11119,7 +11196,7 @@
             dkCard(body, "cuts", "Cut Ideas", String(Math.min(ideas.length, 6)), "The cards doing the least for this deck, each with the reason. Nothing is cut until you press Cut, and the Cuts list can put a card back."),
             ideas,
           );
-          renderDeckCombos(dkCard(body, "combos", "Combos", "", "Two or three cards that together win or make something endless, from Commander Spellbook. How it works shows the steps."));
+          renderDeckCombos(dkCard(body, "combos", "Combos", "", "Commander Spellbook lists possible outcomes. A match can make resources without winning. How it works shows the steps."));
           renderAllCards(body);
           glowDeckGallery();
           glowDeckRoles();

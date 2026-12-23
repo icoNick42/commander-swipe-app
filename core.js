@@ -199,6 +199,7 @@
       null;
     // cycle 29: no price (cards are proxied; price never counts, AGENTS.md)
     return {
+      layout: sc.layout || "",
       id: sc.id,
       name: sc.name,
       front: CS.frontName(sc.name),
@@ -1142,6 +1143,64 @@
     return out;
   };
 
+
+  // Analysis is a read of the cards left after edits. It never changes a pile, bracket or cut score.
+  // A match verifies printed pieces, not zones, mana, timing or the rest of the game state.
+  CS.comboEvidence = function (own, pool, slims, commanders, identity) {
+    var names = Object.create(null), cmd = Object.create(null), seen = Object.create(null);
+    var eligible = [];
+    [].concat(commanders || []).forEach(function (name) { cmd[CS.nameKey(name)] = true; });
+    (slims || []).forEach(function (s) { if (s && s.name) names[CS.nameKey(s.name)] = true; });
+
+    function collect(file, pooled) {
+      if (!file || file.v !== 1 || !Array.isArray(file.combos)) return;
+      file.combos.forEach(function (c) {
+        if (!c || !c.id || seen[c.id] || !Array.isArray(c.cards) || !c.cards.length) return;
+        if (pooled && !c.cards.every(function (n) { return n && names[CS.nameKey(n)]; })) return;
+        if (!CS.identityFits(c.identity, identity)) return;
+        if ((c.commanderOnly || []).some(function (n) { return !cmd[CS.nameKey(n)]; })) return;
+        seen[c.id] = true;
+        eligible.push(Object.assign({ needs: [], produces: [], note: "", popularity: 0 }, c, { pooled: pooled }));
+      });
+    }
+    collect(own, false);
+    collect(pool, true);
+    var d = CS.deckCombos({ v: 1, combos: eligible }, names, identity);
+    // Conservative printed matches. Never infer a free cast, an unblocked attack or a permanent in play.
+    function possible(s, need) {
+      var type = String(s.frontType || s.typeLine || "").split("//")[0];
+      if (!/\bCreature\b/i.test(type)) return false;
+      var oracle = String(s.oracle != null ? s.oracle : s.text || "");
+      if (/^persist creature$/i.test(need)) return /^Persist\b/im.test(oracle);
+      if (/^(?:undying creature|creature with undying)$/i.test(need)) return /^Undying\b/im.test(oracle);
+      if (/^creature with persist or undying$/i.test(need)) return /^(?:Persist|Undying)\b/im.test(oracle);
+      var kind = /^(zombie|dragon|merfolk|hero) creature$/i.exec(need);
+      return !!(kind && (type.toLowerCase().split(/\s+/).indexOf(kind[1].toLowerCase()) >= 0 || /^Changeling\b/im.test(oracle)));
+    }
+    function explain(c) {
+      var need = c.needs.length === 1 ? c.needs[0] : "";
+      if (!need && /\b(?:additional|another) zombie\b/i.test(c.note)) need = "Zombie Creature";
+      var parts = c.cards.map(CS.nameKey);
+      c.examples = need ? (slims || []).filter(function (s) {
+        return s && s.name && parts.indexOf(CS.nameKey(s.name)) < 0 && possible(s, need);
+      }).map(function (s) { return s.name; }).slice(0, 3) : [];
+      // Printed results are truncated in the archive. Do not infer a win from a resource loop,
+      // a single opponent losing or an extra prerequisite. Pooled 3+ card records omit setup notes.
+      c.finish = !(c.pooled && c.cards.length > 2) && !c.note && !c.needs.length &&
+        c.produces.some(function (r) { return /^(win the game|each opponent loses the game|infinite (?:damage|lifeloss|mill))$/i.test(r); });
+      return c.finish;
+    }
+    d.byKey = Object.create(null);
+    d.finishes = { inDeck: d.inDeck.filter(explain), oneAway: [] };
+    d.needsPiece.forEach(explain);
+    d.oneAway.forEach(function (g) {
+      d.byKey[g.key] = g;
+      var wins = g.combos.filter(explain);
+      if (wins.length) d.finishes.oneAway.push({ name: g.name, combos: wins });
+    });
+    return d;
+  };
+
   /**
    * The Combos pile: one card per oneAway entry, in that order, from the
    * Scryfall cards looked up by name. A card EDHREC also recommends keeps
@@ -1744,30 +1803,51 @@
    */
   CS.edhrecRoleTargets = function (edhrecMap, cardInfo, o) {
     var opts = o || {};
-    var sums = {};
+    var sums = {}, frozen = {};
+    function add(row, t, share) {
+      Object.keys(t.roles).forEach(function (r) {
+        if (r === "removal" && t.roles.wipes) return;
+        row[r] = (row[r] || 0) + share;
+      });
+    }
     var total = 0;
     var n = 0;
     Object.keys(edhrecMap || {}).forEach(function (id) {
       var e = edhrecMap[id];
       var s = cardInfo && cardInfo[id];
       if (!e || !s || e.onEdhrec === false || !(e.inclusion > 0)) return;
-      var t = CS.cardTraits(s);
+      // The trained model also consumes page role counts. Keep those features
+      // on its original definitions while the deck meter uses current rules.
+      var t = CS.cardTraits(opts.blendV1 ? CS.blendV1Card(s) : s);
       if (t.land) return;
       n++;
       total += e.inclusion;
-      Object.keys(t.roles).forEach(function (r) {
-        if (r === "removal" && t.roles.wipes) return; // cycle 45: counted once, as a wipe (as the deck's own count does)
-        sums[r] = (sums[r] || 0) + e.inclusion;
-      });
+      add(sums, t, e.inclusion);
+      if (!opts.blendV1) {
+        var feature = CS.blendV1Card(s);
+        add(frozen, feature === s ? t : CS.cardTraits(feature), e.inclusion);
+      }
     });
     if (n < 40 || total < 20) return null;
     var lands = typeof opts.lands === "number" && opts.lands >= 25 && opts.lands <= 45 ? opts.lands : 37;
     var scale = Math.min(2, Math.max(1, (99 - lands) / total));
-    var out = {};
-    CS.SYN_ROLES.forEach(function (r) {
-      out[r.key] = Math.max(1, Math.round((sums[r.key] || 0) * scale));
-    });
-    return out;
+    function targets(row) {
+      var out = {};
+      CS.SYN_ROLES.forEach(function (r) {
+        out[r.key] = Math.max(1, Math.round((row[r.key] || 0) * scale));
+      });
+      return out;
+    }
+    var current = targets(sums);
+    if (!opts.blendV1) trainedPageTargets.set(current, targets(frozen));
+    return current;
+  };
+
+  // A new page read has a new target object. No deck, mutable traits or card
+  // details survive here after the corresponding targets leave the profile.
+  var trainedPageTargets = new WeakMap();
+  CS.trainedTargets = function (current) {
+    return current && trainedPageTargets.get(current);
   };
 
   /** Cycle 44: the usual count for a role, from the commander's own decks when known, else the fixed rule of thumb. */
@@ -2791,10 +2871,11 @@
     var roleBare = bare.replace(/\bwhenever (an|each) opponent draws (a|their)[^.]*\.?/g, function (m) { return /\byou (may )?draw\b/.test(m) ? m : ""; }); // cycle 44: Smothering Tithe isn't your card draw
     if (!isLand && slim && slim.oracle != null && slim.text != null && slim.oracle !== slim.text && /\/\/[^\/]*\bland\b/i.test(String(slim.typeLine || "")))
       roleBare = CS.synText({ name: slim.name, typeLine: slim.typeLine, text: slim.oracle }).replace(/\([^)]*\)/g, "").replace(/\bwhenever (an|each) opponent draws (a|their)[^.]*\.?/g, function (m) { return /\byou (may )?draw\b/.test(m) ? m : ""; });
+    var drawText = slim._blendSchema === 1 ? roleBare : ownDrawText(roleBare);
     var allRoles = {};
     if (!isLand)
       CS.SYN_ROLES.forEach(function (r) {
-        if (r.re.test(r.key === "ramp" ? CS.rampText(roleBare) : roleBare)) allRoles[r.key] = true;
+        if (r.re.test(r.key === "ramp" ? CS.rampText(roleBare) : r.key === "draw" ? drawText : roleBare)) allRoles[r.key] = true;
       });
     // cycle 19 (Kozilek, Butcher of Truth in Zimone; Leap and Arcane Denial): a role that comes only
     // from a rider is a side job. "Draw a card." on a pump spell or a counterspell is a cantrip. A big
@@ -3018,6 +3099,12 @@
       if (!preTag.wstax) delete wants.stax;
     }
     if (tagCodes && !preTag.wattacks && DOUBLER_NONCOMBAT.test(bare)) delete wants.attacks;
+    if (roles.draw && drawText !== roleBare && !CS.SYN_ROLES.some(function (r) {
+      return r.key === "draw" && r.re.test(drawText);
+    })) {
+      delete roles.draw;
+      delete gives.drawing;
+    }
     // cycle 43 (cycle 37's goad fix: Nelly read as pillow fort because the deter label matches goad text)
     if ((gives.forced || wants.forced) && (gives.deter || wants.deter)) {
       var notGoad = bare.replace(/\bgoad(s|ed)?\b[^.]*|\battacks? each combat if able\b|\battacks? a player other than you\b|\bwhenever (an opponent|a player) attacks (another one of your opponents|one of your opponents|a player other than you)\b/g, "");
@@ -3254,8 +3341,8 @@
    * {score (0-100), raw, reasons: [string], links: {label: count}}.
    * `skipId` leaves one deck card out (for scoring the deck's own cards).
    */
-  CS.fitScore = function (slim, profile, skipId) {
-    var me = CS.cardTraits(slim);
+  CS.fitScore = function (slim, profile, skipId, traits) {
+    var me = traits || CS.cardTraits(slim);
     if (!profile.commander || slim.id !== profile.commander.id) applyHooks(me, slim, profile.hooks);
     var links = {};
     var cmdHits = [];
@@ -3643,6 +3730,13 @@
     if (n.length <= 14 || /^the /i.test(n)) return n;
     return n.split(/\s+/)[0];
   };
+  // Read strength before commander hooks mutate this one-use trait object.
+  CS.rankFit = function (slim, profile) {
+    var traits = CS.cardTraits(slim);
+    var strength = CS.strength(slim, traits);
+    return CS.blendFit(CS.fitScore(slim, profile, null, traits), strength);
+  };
+
   CS.blendFit = function (fit, str) {
     var out = {};
     Object.keys(fit || {}).forEach(function (k) {
@@ -5854,6 +5948,15 @@
     })[0] || null;
   };
 
+  // Selection replaces a draw. It can feed a land-in-hand commander without
+  // being an additional card. A compulsory gift has the opposite direction.
+  function landSelection(text) {
+    return /\b(?:you may (?:instead )?)?choose (?:land or nonland|nonland or land)\b[^.\n]*\byour library\b(?:[^.\n]*\. )?(?:[^.\n]*)\bput (?:it|that card|the chosen card) into your hand\b/.test(text);
+  }
+  function freeOpponentDraw(text) {
+    return /(?:^|\n)at the beginning of your upkeep, each (?:opponent|other player) draws? (?:a card|two cards|three cards)\.(?:$|\n)/.test(text);
+  }
+
   CS.cutCandidates = function (profile, syn, slims, opts) {
     var W = CS.CUT_WEIGHTS;
     var o = opts || {};
@@ -5939,6 +6042,9 @@
     // cycle 84: the commander's table (CS.tableRead), when the page has it: the share of this commander's decks that
     // run each card, down to 0.2%
     var tab = o.table && o.table.share ? o.table : null;
+    var rewardsDraw = (profile.cards || []).some(function (card) {
+      return !cutKeys[CS.nameKey(card.name)] && card.wants && card.wants.oppdraw;
+    });
     var out = [];
     var listed = {};
     profile.cards.forEach(function (c) {
@@ -5978,6 +6084,10 @@
       // Measured on the PC, Dec 9 (73 labeled decks): a job that always keeps cost 14 off-plan and 6 weak-role plants
       // in the top 10; this form loses none and keeps all 11 ledger rows.
       var jobKeeps = !!job && (onRoute || job === "graveyard hate");
+      if (!c.land && cmd && cmd.wants.landhand && landSelection(c.text || "")) {
+        job = job || "land selection";
+        jobKeeps = true;
+      }
       var cmc = typeof slim.cmc === "number" ? slim.cmc : null;
       var payload = CS.isCheatPayload(c, profile);
       // cycle 44 (tester run: Viscera Seer and the Altars offered as cuts in Muldrotha): for a commander that plays
@@ -6167,6 +6277,9 @@
           "Surplus " + roleInfo[surplusRole].label.toLowerCase() + CS.DOT + roleCount[surplusRole] + " vs ~" + CS.roleTarget(profile, surplusRole) +
             (profile.roleTargets ? " for this commander" : " typical"),
         );
+      if (!c.land && !rewardsDraw && !planJob && !inPlan && !roles.length &&
+          routeKs.indexOf("group-hug") < 0 && routeKs.indexOf("wheels") < 0 && freeOpponentDraw(c.text || ""))
+        reasons.push("Gives opponents free cards on your upkeep");
       if (offCurve) reasons.push("Costs " + cmc + CS.DOT + "off-plan");
       // cycle 92: a reason when its cut alone takes the deck to Clash or lower; otherwise a note (CS.CUT_NOTE_RE), never
       // a cut's reason on its own. An engine piece or finisher that alone holds the deck there gets no tag (cycle 45,
@@ -9838,6 +9951,15 @@
    * null; `fit` (tie-in), `strength`, `plan` as CS.recScore takes them; `today`: its CS.recScore; `need`: fitScore's
    * need match (an object or its 0-1 score), cycle 76.
    */
+  // The shipped v1 network was trained before draw sources and payoffs were separated.
+  // Use its frozen feature definitions only at inference, never for display, list fit or cuts.
+  CS.blendV1Card = function (s) {
+    if (!s || !/draw/i.test(s.text || s.oracle || "")) return s;
+    var v = Object.assign({}, s, { _blendSchema:1 });
+    if (s.faces) v.faces = s.faces.map(CS.blendV1Card);
+    return v;
+  };
+
   CS.blendItem = function (slim, rec, fit, strength, plan, today, need) {
     var on = !!(rec && rec.onEdhrec);
     return {
@@ -10830,6 +10952,437 @@
   };
 
   // ---------------------------------------------------------------- export
+
+
+  // Hypergeometric draws without replacement. Here n <= 100 and draws <= 10.
+  function openingChance(size, hits, draws, min, max) {
+    function choose(n, k) {
+      if (k < 0 || k > n) return 0;
+      var count = 1;
+      for (var i = 1; i <= k; i++) count = (count * (n - i + 1)) / i;
+      return count;
+    }
+    var ways = 0;
+    for (var h = min; h <= max; h++) ways += choose(hits, h) * choose(size - hits, draws - h);
+    return ways / choose(size, draws);
+  }
+
+  // Direct printed mana only. A land can enter tapped and still count as a source drawn.
+  // Gate conditional text per ability so a restricted second ability cannot erase the first.
+  function openingSources(card, front, colors) {
+    var direct = {};
+    var subtypes = front.toLowerCase().match(/\b(plains|island|swamp|mountain|forest)\b/g) || [];
+    subtypes.forEach(function (name) { direct[BASIC_COLOR[name]] = true; });
+    if (CS.isBasicLand(card.name)) direct[basicColor(card.name)] = true;
+    var oracle = card.oracle != null ? card.oracle : card.text || "";
+    String(oracle).split("\n").forEach(function (line) {
+      var match = /^\{T\}: Add ([^.]+)\.(.*)$/i.exec(line.trim());
+      if (!match || /\b(activate only|spend|can be used only|can't be spent)\b/i.test(match[2])) return;
+      if (/^one mana of any color( in your commander's color identity)?$/i.test(match[1])) {
+        colors.forEach(function (color) { if (color !== "C") direct[color] = true; });
+      } else if (/^(?:\{[WUBRGC]\}|,| |or)+$/.test(match[1])) {
+        (match[1].match(/\{[WUBRGC]\}/g) || []).forEach(function (symbol) { direct[symbol[1]] = true; });
+      }
+    });
+    return direct;
+  }
+
+  /**
+   * Estimates for a resolved 100-card deck including commanders. Pass the live slim cards,
+   * commander name(s), deck total, and Fill's extra basics outside the slim list.
+   * Seven opening cards and three multiplayer draws, without mulligans, ramp or filtering.
+   * Probabilities describe cards drawn, not the ability to cast spells on curve.
+   */
+  CS.openingEstimate = function (slims, options) {
+    var opts = options || {};
+    function unavailable(reason) { return { ok: false, reason: reason }; }
+    if (opts.total != null && opts.total !== 100) return unavailable("Available at 100 cards.");
+    var names = Array.isArray(opts.commanders) ? opts.commanders : [opts.commanders];
+    var zone = names.map(CS.nameKey);
+    if (!zone.length || zone.length > 2 || !zone[0] || (zone.length === 2 && (!zone[1] || zone[0] === zone[1])))
+      return unavailable("Choose the commander or pair first.");
+    var basics = opts.basics || {};
+    var library = 0, lands = 0, modal = 0;
+    var seen = Object.create(null);
+    var direct = [];
+    var identity = [];
+    var cards = (slims || []).slice();
+    var extra = Object.keys(basics);
+    for (var i = 0; i < extra.length; i++) {
+      var name = extra[i];
+      if (!CS.isBasicLand(name) || !Number.isInteger(basics[name]) || basics[name] < 0)
+        return unavailable("Check the basic land counts.");
+      if (basics[name]) cards.push({ name: name, typeLine: "Basic Land", copies: basics[name] });
+    }
+    for (var j = 0; j < cards.length; j++) {
+      var card = cards[j];
+      if (!card || !card.name) return unavailable("Waiting for all card details.");
+      var count = card.copies == null ? 1 : card.copies;
+      var front = String(card.frontType || card.typeLine || "").split("//")[0].trim();
+      if (!front || !Number.isInteger(count) || count < 1) return unavailable("Check card details and quantities.");
+      var key = CS.nameKey(card.name);
+      if (zone.indexOf(key) !== -1) {
+        if (count !== 1 || seen[key]) return unavailable("Check the command zone for duplicates.");
+        seen[key] = true;
+        identity = identity.concat(card.colorIdentity || []);
+        continue;
+      }
+      library += count;
+      if (/\bland\b/i.test(front)) {
+        lands += count;
+        direct.push({ card: card, front: front, count: count });
+      } else if (card.layout === "modal_dfc" && /\/\/[^/]*\bland\b/i.test(card.typeLine || "")) {
+        modal += count;
+      }
+    }
+    if (zone.some(function (key) { return !seen[key]; })) return unavailable("Check the command zone.");
+    if (library + zone.length !== 100) return unavailable("Resolve all 100 cards for this estimate.");
+    var colors = ["W", "U", "B", "R", "G"].filter(function (color) {
+      return (opts.colors || identity).indexOf(color) !== -1;
+    });
+    if (!colors.length) colors.push("C");
+    var other = 0;
+    var counts = {};
+    direct.forEach(function (entry) {
+      var found = openingSources(entry.card, entry.front, colors);
+      var known = false;
+      colors.forEach(function (color) {
+        if (found[color]) {
+          known = true;
+          counts[color] = (counts[color] || 0) + entry.count;
+        }
+      });
+      if (!known) other += entry.count;
+    });
+    return {
+      ok: true, library: library, lands: lands, modalLands: modal, otherLands: other,
+      opening: openingChance(library, lands, 7, 2, 4),
+      turnThree: openingChance(library, lands, 10, 3, 10),
+      openingWithModal: openingChance(library, lands + modal, 7, 2, 4),
+      turnThreeWithModal: openingChance(library, lands + modal, 10, 3, 10),
+      sources: colors.map(function (color) {
+        var count = counts[color] || 0;
+        return { color: color, count: count, byTurnThree: openingChance(library, count, 10, 1, 10) };
+      })
+    };
+  };
+
+  // Card facts describe a possible event, never a guarantee that it resolves.
+  // Match the front face only. A token can enter, but was never cast.
+  var factCache = new WeakMap(); // Slim cards are immutable for one load.
+  var factTypes = /^(artifact|creature|enchantment|planeswalker|battle|instant|sorcery|land)$/;
+  var factTokens = /^(treasure|clue|food|blood|map|powerstone|gold|incubator)$/;
+  function singularFact(w) {
+    if (/^(elves|dwarves|wolves)$/.test(w)) return w.slice(0, -3) + "f";
+    if (/^(allies|faeries|zombies)$/.test(w)) return w === "allies" ? "ally" : w.slice(0, -1);
+    if (/^(witches|foxes|sphinxes)$/.test(w)) return w.slice(0, -2);
+    return w.replace(/([^siu])s$/, "$1");
+  }
+
+  CS.effectRecord = function (s) {
+    var cached = factCache.get(s);
+    if (cached) return cached;
+    var type = (s.frontType || s.typeLine || "").split("//")[0].toLowerCase();
+    var t = CS.synText({name:s.name, typeLine:type, text:s.oracle != null ? s.oracle : s.text, loyalty:s.loyalty})
+      .replace(/\([^)]*\)/g, "").replace(/\bthis (creature|artifact|enchantment|permanent|spell|vehicle|land)\b/g, "~");
+    var events = Object.create(null), rewards = Object.create(null);
+    var types = (type.match(/[a-z-]+/g) || []).filter(function (v) { return !/^(legendary|snow|basic|world|kindred|-)$/.test(v); });
+    var land = types.indexOf("land") >= 0;
+    var body = types.indexOf("creature") >= 0;
+    var permanent = !/\b(instant|sorcery)\b/.test(type);
+    var terms = Object.create(null);
+    function give(key) { events[key] = true; }
+    function want(key) { rewards[key] = true; }
+    types.forEach(function (v) {
+      if (!land) give("cast:" + v);
+      if (permanent) { give("enter:" + v); give("card:" + v); }
+      if (!factTypes.test(v)) terms[v] = true;
+    });
+    if (!land && !body) give("cast:noncreature");
+    if (/\b(instant|sorcery)\b/.test(type)) give("cast:spellpair");
+    if (/\blegendary\b/.test(type) && !land) give("cast:legendary");
+    if (body && /\bwhen ~ enters,/.test(t)) give("trigger:entry");
+    if (body && /\bwhen ~ dies\b/.test(t)) give("trigger:death");
+    if (body && /\bwhen(ever)? ~ attacks\b/.test(t)) give("trigger:attack");
+    var own = t.replace(/\b(its controller|its owner|that player|that opponent|target opponent|each opponent|an opponent|(?:your )?opponents each|each other player|they) (may )?(creates?|investigates?|gains?|draws?|sacrifices?|discards?|mills?)\b[^.\n]*/g, "");
+    // A condition can reward an event without producing it. Keep the effect after the comma.
+    var action = own.replace(/\b(?:whenever|when|if|each time) you (?:would )?(?:gain life|discard (?:a card|one or more cards)|sacrifice [^,\n.]+|create [^,\n.]+|cast a spell from exile|play a card from exile|put [^,\n.]+ counters? on [^,\n.]+)(?=,| |$)/g, "");
+    function makesToken(v) {
+      give("enter:" + v);
+      give("token:" + v);
+      give("event:token");
+      if (factTokens.test(v)) { give("enter:artifact"); give("token:artifact"); }
+    }
+    if (/\binvestigate\b/.test(action)) makesToken("clue");
+    if (/\bincubate \d/.test(action)) makesToken("incubator");
+    if (/\b(?:amass (?:[a-z]+ )?|fabricate )\d/.test(action)) makesToken("creature");
+    action.replace(/\bcreate(?:s)? ([^.,\n;]{0,140}?)\btokens?\b/g, function (_, spec) {
+      give("event:token");
+      if (/\b(role|shard)\b/.test(spec)) makesToken("enchantment");
+      var v = spec.split(/\b(?:white|blue|black|red|green|colorless|and)\b/).pop();
+      (v.match(/[a-z-]+/g) || []).forEach(function (w) {
+        if (factTokens.test(w) || factTypes.test(w) || (/\bcreature\b/.test(v) && !/^(a|an|one|two|three|that|many|x|legendary|for|each|of|tapped|attacking|snow)$/.test(w))) makesToken(w);
+      });
+      return _;
+    });
+    if (/(?:^|you (?:may )?|, |: |\. )gain (?:\d+|x|that much) life\b/m.test(action) || /(?:^|, )lifelink(?:, |$)/m.test(action)) give("event:life");
+    // An instruction to each player includes you. A trigger observing a draw
+    // and an instruction to each other player do not supply a card.
+    if (/(?:^|[,:.] |you (?:may )?|then )draw (?:a|two|three|four|x|that many) cards?\b|\bdraw cards equal to\b|(?:^|[,:.] )each player draws (?:a|two|three|four|x|that many) cards?\b/m.test(ownDrawText(t))) give("event:draw");
+    if (/\bdiscard (?:a card|two cards|one or more cards|your hand)\b/.test(action)) give("event:discard");
+    if (/(?:\byou |^|, |: )(?:mill (?:\d+|x|that many)|surveil \d+)\b/m.test(action)) give("event:mill");
+    if (/\bput [^.\n]*?\+1\/\+1 counters? on (?!target creature an opponent controls)/.test(action) || /\benters with [^.\n]*?\+1\/\+1 counters?/.test(action)) give("event:growth");
+    if (/\bproliferate\b/.test(action)) want("event:growth");
+    if (/\b(?:create|put) [^.\n]*?energy counters?|\bget \{e\}/.test(action)) give("event:energy");
+    if (/\bpay \{e\}/.test(action)) want("event:energy");
+    // A multi-permanent activation can supply a sacrifice event. No claim
+    // that a single token pays the cost or the activation is affordable.
+    if (/(?:\byou may |^|, |: )sacrifice (?:(?:another |an? )?(?:creature|artifact|permanent|~|token|land|food)\b|(?:two|three|four|five) (?:creatures|artifacts|permanents|tokens|lands|foods):)/m.test(action)) give("event:sacrifice");
+    if (/(?:^|: |, |\. |\byou (?:may )?)sacrifice (?:another |an? )?(creature|artifact|food|treasure|clue|token)\b/im.test(action)) {
+      action.replace(/\bsacrifice (?:another |an? )?(creature|artifact|food|treasure|clue|token)\b/g, function (_, v) {
+        want(v === "token" ? "event:token" : "token:" + v);
+        if (v === "creature" && /sacrifice (another |a )?creature:/.test(action)) want("trigger:death");
+        return _;
+      });
+    }
+    if (/\bexile (?:another |up to one )?target [^.\n]*?creature [^.\n]*?you control[^.\n]*(?:\. |, )?(?:then )?return (?:it|that card|them) to the battlefield/.test(action)) want("trigger:entry");
+    if (/\b(?:an additional combat|additional combat phase)\b/.test(action)) want("trigger:attack");
+    if (/\byou (?:may|can) (?:play|cast) [^.\n]*?(?:exiled|from exile)|\b(?:cascade|discover \d|foretell|suspend \d|impulse draw)\b/.test(action) ||
+        /\bexile [^.\n]*?top [^.\n]*?your library[^.\n]*\. [^.\n]*?you may (?:play|cast)/.test(action)) give("event:exile");
+    if (/\b(?:whenever|when) you (?:play a card|cast a spell) from exile\b/.test(own)) want("event:exile");
+    if (/\bwhenever you gain life\b/.test(own)) want("event:life");
+    if (/\bwhenever you (?:draw a card|draw your second card)\b/.test(own)) want("event:draw");
+    if (/\bwhenever you discard (?:a card|one or more cards)\b/.test(own)) want("event:discard");
+    if (/\b(?:return|put) target creature card from your graveyard (?:to|onto) the battlefield|\b(?:flashback|escape|delve|dredge|unearth|threshold|delirium)\b/.test(own)) want("event:mill");
+    // Creature tokens can die. A nontoken-only or exile trigger cannot use their deaths.
+    if (/\bwhenever (?:another |one or more |a )?creatures? you control (?:die|dies),/.test(own)) want("token:creature");
+    if (/\bwhenever you sacrifice (?:an? permanent|one or more permanents)\b/.test(own)) want("event:sacrifice");
+    if (/\b(?:whenever|if) (?:one or more |a )?\+1\/\+1 counters? (?:are|is|would be) put on/.test(own)) want("event:growth");
+    if (/\b(?:if|whenever) (?:you (?:would )?create (?:a token|one or more tokens)|one or more tokens enter)/.test(own)) want("event:token");
+    if (/\bcreature tokens you control (?:get|have)/.test(own)) want("token:creature");
+    else if (/(?:^|, |\. )tokens you control (?:get|have)/m.test(own)) want("event:token");
+    // Stop at a boundary. "from your graveyard", "with mana value ...",
+    // "other than the first" and similar qualifications are not unconditional hooks.
+    own.replace(/\bwhenever you cast (?:an? )?(instant or sorcery|[a-z-]+)(?: spells?)?,/g, function (_, v) {
+      if (v !== "spell" && v !== "your") want("cast:" + (v === "instant or sorcery" ? "spellpair" : v));
+      return _;
+    });
+    own.replace(/\bwhenever (?:another |one or more |an? )?(nontoken |token )?([a-z-]+)(?: creatures?)? (?:enters?|enter the battlefield|enters the battlefield) under your control,/g, function (_, token, v) {
+      if (v === "token" || v === "tokens") want("event:token");
+      else want((token === "nontoken " ? "card:" : token ? "token:" : "enter:") + singularFact(v));
+      return _;
+    });
+    // Both word orders occur in Oracle. The payoff may specify physical cards or tokens.
+    own.replace(/\bwhenever (?:another |one or more |an? )?(nontoken |token )?([a-z-]+)(?: creatures?)? you control (?:enter|enters),/g, function (_, token, v) {
+      want((token === "nontoken " ? "card:" : token ? "token:" : "enter:") + singularFact(v));
+      return _;
+    });
+    if (/\blandfall\b/.test(own)) want("enter:land");
+    own.replace(/\b([a-z-]+)(?: creatures?)? you control (?:get \+|have |gain )/g, function (_, v) {
+      v = singularFact(v);
+      if (!/^(permanent|other|another|creature|token|commander|all|tapped|attacking|equipped|enchanted|modified|legendary|nonland|nontoken|colorless|white|blue|black|red|green)$/.test(v)) want("enter:" + v);
+      return _;
+    });
+    // Text affinity is weak evidence only. No cost, price, set, art or deck-list labels.
+    (t.replace(/\{e\}/g, " energy ").replace(/\+1\/\+1 counter/g, " pluscounter").replace(/\{[^}]*\}/g, "").match(/[a-z]{3,}/g) || []).forEach(function (v) {
+      terms[singularFact(v)] = true;
+    });
+    (s.keywords || []).forEach(function (v) { terms["k:" + v] = true; });
+    var facts = { name:s.name, library:/onto the battlefield/i.test(s.oracle || s.text || '') ? libraryRule(s) : null, land:land, events:Object.keys(events), rewards:Object.keys(rewards), terms:Object.keys(terms) };
+    factCache.set(s, facts);
+    return facts;
+  };
+
+  // Presence per 10,000 distinct paper Commander nonlands, Oracle 2026-12-22.
+  // Rates are label-free. The default covers rare and newly released mechanics.
+  var termRates = {"abilitie":109,"ability":210,"able":89,"activate":352,"activated":52,"add":371,"addition":106,"additional":221,"advisor":62,"affinity":27,"after":36,"alien":16,"all":534,"ally":78,"alone":24,"also":19,"amass":22,"among":306,"amount":57,"and":2149,"angel":105,"another":522,"any":704,"anywhere":42,"ape":14,"arcane":51,"archer":37,"are":271,"aren":11,"artifact":749,"artificer":99,"assassin":56,"assign":21,"attach":75,"attached":65,"attack":773,"attacked":51,"attacker":16,"attacking":245,"attraction":15,"aura":443,"avatar":54,"back":12,"banding":10,"barbarian":14,"bard":25,"base":77,"basic":156,"bat":22,"battle":19,"battlefield":872,"bear":25,"beast":192,"become":394,"been":22,"before":17,"beginning":791,"berserker":54,"bestow":14,"bird":163,"black":244,"block":266,"blocked":272,"blocking":69,"blood":15,"blue":157,"boar":22,"book":16,"borg":16,"both":38,"bottom":187,"bushido":12,"but":12,"can":649,"card":3162,"cascade":17,"cast":1146,"cat":117,"cause":20,"centaur":28,"chandra":10,"change":14,"changeling":23,"channel":11,"charge":43,"choice":187,"choose":666,"chosen":126,"citizen":49,"clash":10,"class":11,"cleric":217,"clue":23,"coin":23,"color":251,"colorless":161,"combat":576,"combination":12,"command":16,"commander":62,"connive":16,"constellation":11,"construct":90,"control":3033,"controlled":27,"controller":297,"convoke":37,"copie":24,"copy":224,"cost":505,"could":12,"counter":633,"countered":48,"crab":16,"create":1085,"created":10,"creature":5260,"crew":67,"crocodile":12,"cumulative":21,"curse":15,"cycle":29,"cycling":84,"cyclops":11,"damage":1467,"daybound":11,"deal":1266,"dealt":238,"deathtouch":179,"deck":11,"declare":10,"declared":12,"defender":117,"defending":73,"delirium":24,"demon":82,"desert":10,"destroy":537,"destroyed":20,"detective":32,"devil":22,"devoid":43,"devotion":20,"didn":41,"die":447,"died":38,"different":35,"dinosaur":84,"discard":529,"discarded":28,"disguise":14,"distribute":13,"divided":25,"djinn":22,"doctor":19,"doe":22,"doesn":96,"dog":53,"domain":18,"don":148,"double":141,"down":59,"dragon":179,"drake":35,"draw":1154,"drawn":13,"dread":10,"drone":24,"druid":128,"dryad":19,"dungeon":17,"during":254,"dwarf":58,"each":1710,"earthbend":11,"echo":16,"effect":18,"eight":26,"elder":21,"eldrazi":70,"elemental":236,"elephant":32,"elf":232,"elk":14,"emblem":18,"empower":11,"enchant":396,"enchanted":423,"enchantment":270,"end":1973,"energy":46,"engine":13,"enter":2082,"entered":33,"entwine":10,"equal":510,"equip":208,"equipment":271,"equipped":226,"escape":12,"evoke":12,"exactly":14,"exalted":13,"except":88,"excess":11,"exchange":15,"exert":11,"exhaust":12,"exile":850,"exiled":186,"explore":15,"extra":16,"face":99,"faerie":63,"fear":24,"fewer":16,"fight":46,"finality":14,"firebending":10,"first":331,"fish":24,"five":101,"flash":227,"flashback":78,"flip":28,"flying":1393,"food":64,"for":1029,"forest":49,"forestwalk":14,"foretell":19,"four":186,"fox":18,"fractal":11,"frog":31,"from":1494,"fungus":23,"gain":1388,"gained":30,"game":63,"gargoyle":12,"gate":10,"get":1644,"giant":83,"gnome":12,"goad":19,"goaded":11,"goblin":193,"god":35,"golem":59,"gorgon":11,"graveyard":1148,"greater":156,"greatest":55,"green":284,"griffin":18,"ha":642,"had":53,"half":26,"halfling":19,"hand":1168,"hasn":12,"haste":438,"have":502,"her":11,"hero":111,"heroic":15,"hexproof":105,"him":16,"historic":18,"homunculus":11,"horror":115,"horse":18,"human":1507,"hydra":21,"iii":72,"illusion":43,"imp":14,"incubate":10,"indestructible":159,"infect":17,"insect":100,"instant":239,"instead":302,"intimidate":12,"into":538,"investigate":41,"island":39,"islandwalk":16,"isn":55,"it":935,"jace":19,"k:affinity":25,"k:amass":23,"k:basic landcycling":13,"k:bestow":14,"k:bushido":12,"k:cascade":12,"k:changeling":20,"k:channel":10,"k:choose a background":10,"k:connive":16,"k:constellation":11,"k:convoke":34,"k:crew":59,"k:cumulative upkeep":19,"k:cycling":113,"k:daybound":11,"k:deathtouch":109,"k:defender":96,"k:delirium":24,"k:devoid":43,"k:disguise":14,"k:domain":18,"k:double strike":40,"k:double":44,"k:earthbend":11,"k:echo":15,"k:empower jace":11,"k:enchant":391,"k:entwine":10,"k:equip":198,"k:escape":10,"k:evoke":11,"k:exalted":11,"k:exert":11,"k:exhaust":12,"k:explore":18,"k:fear":12,"k:fight":47,"k:first strike":117,"k:flash":202,"k:flashback":70,"k:flying":1016,"k:food":49,"k:foretell":17,"k:goad":28,"k:haste":209,"k:heal":10,"k:heroic":14,"k:hexproof":30,"k:incubate":11,"k:indestructible":33,"k:infect":13,"k:investigate":43,"k:islandwalk":11,"k:kicker":75,"k:landcycling":31,"k:landfall":67,"k:landwalk":39,"k:lifelink":121,"k:madness":20,"k:manifest":19,"k:max speed":10,"k:megamorph":10,"k:menace":130,"k:metalcraft":10,"k:mill":187,"k:monstrosity":12,"k:morph":50,"k:mutate":11,"k:nightbound":11,"k:ninjutsu":11,"k:partner with":17,"k:partner":42,"k:plot":13,"k:power-up":12,"k:prepared":23,"k:proliferate":31,"k:protection":58,"k:prowess":31,"k:raid":15,"k:reach":140,"k:rebound":11,"k:regenerate":79,"k:role token":12,"k:scry":130,"k:shroud":11,"k:start your engines!":12,"k:station":20,"k:storm":10,"k:surveil":79,"k:suspend":23,"k:swampwalk":13,"k:threshold":31,"k:toxic":12,"k:trample":324,"k:transform":138,"k:treasure":115,"k:typecycling":32,"k:unearth":18,"k:venture into the dungeon":12,"k:vigilance":242,"k:ward":65,"k:warp":10,"kavu":20,"kicked":86,"kicker":76,"kind":16,"kithkin":31,"klingon":18,"knight":172,"kor":30,"kraken":13,"land":668,"landcycling":13,"landfall":67,"last":24,"least":32,"leave":126,"left":22,"legendary":95,"less":456,"lesser":11,"lesson":33,"level":20,"leviathan":11,"library":865,"life":960,"lifelink":218,"lizard":60,"long":345,"look":197,"lord":12,"lose":456,"lost":30,"loyalty":30,"madness":21,"main":43,"mana":775,"manifest":19,"many":128,"max":11,"maximum":18,"may":1494,"megamorph":10,"menace":199,"mercenary":37,"merfolk":114,"metalcraft":10,"mill":174,"milled":20,"minion":14,"minotaur":36,"mode":11,"modified":15,"monarch":21,"monk":50,"monstrosity":12,"more":595,"morph":51,"most":10,"mount":20,"mountain":30,"mouse":10,"move":10,"much":73,"multicolored":21,"must":18,"mutant":77,"mutate":12,"myr":18,"myriad":11,"name":80,"named":112,"new":69,"next":341,"nightmare":33,"ninja":42,"ninjutsu":12,"noble":76,"non":62,"nonartifact":16,"nonbasic":20,"nonblack":26,"noncombat":13,"noncreature":128,"nonland":256,"nonlegendary":14,"nontoken":107,"not":32,"number":611,"octopus":19,"officer":25,"ogre":44,"oil":15,"once":119,"one":943,"only":418,"onto":324,"ooze":22,"opponent":1135,"orc":47,"order":153,"other":577,"otherwise":46,"otter":10,"out":23,"own":82,"owner":474,"paid":26,"party":14,"pay":412,"paying":113,"peasant":18,"performer":11,"permanent":654,"persist":10,"phase":85,"phoenix":11,"phyrexian":153,"pile":12,"pilot":23,"pirate":62,"plain":34,"planeswalker":258,"plant":36,"play":148,"player":1252,"plot":11,"plus":63,"pluscounter":848,"poison":20,"power":579,"powerstone":11,"prepared":23,"prevent":143,"prevented":21,"process":12,"proliferate":31,"protection":109,"prowess":35,"put":1770,"putting":17,"quest":12,"rabbit":14,"raid":15,"random":152,"ranger":22,"rat":46,"rather":60,"reach":181,"rebel":29,"rebound":12,"red":215,"regenerate":78,"regenerated":43,"remain":47,"remove":169,"removed":18,"repeat":12,"rest":176,"result":15,"return":783,"reveal":395,"revealed":72,"rhino":24,"ring":19,"robot":58,"rogue":207,"role":11,"roll":37,"room":17,"rounded":23,"sacrifice":945,"sacrificed":58,"saddle":14,"saddled":11,"saga":79,"same":67,"samurai":29,"saproling":28,"satyr":13,"scarecrow":17,"scientist":29,"scout":100,"scry":132,"search":290,"second":77,"serpent":20,"seven":88,"shade":11,"shadow":13,"shaman":158,"shapeshifter":56,"share":38,"shield":10,"shroud":33,"shuffle":360,"siege":12,"single":20,"six":44,"size":18,"skeleton":30,"skip":16,"sliver":36,"snake":62,"snow":21,"soldier":387,"sorcerer":22,"sorcery":378,"source":74,"spacecraft":30,"spawn":13,"speed":13,"spell":1001,"spellshaper":18,"spend":61,"spent":77,"sphinx":30,"spider":53,"spirit":274,"squirrel":21,"start":19,"starting":26,"station":21,"step":464,"sticker":13,"stickers":16,"still":31,"storm":12,"strike":329,"stun":32,"surveil":73,"suspend":28,"swamp":32,"swampwalk":16,"take":23,"tap":315,"tapped":387,"target":3792,"tempt":18,"ten":16,"than":264,"that":1844,"the":2978,"their":506,"them":316,"then":861,"there":148,"they":252,"third":14,"this":1403,"thopter":23,"those":233,"though":79,"three":415,"threshold":32,"tied":15,"time":168,"token":1125,"top":514,"total":75,"toughness":210,"toxic":19,"trample":503,"transform":67,"transformed":25,"treasure":121,"treefolk":41,"trigger":60,"triggered":27,"troll":20,"turn":2681,"turned":42,"turtle":33,"twice":46,"two":832,"type":274,"tyranid":12,"under":215,"unearth":20,"unicorn":11,"unless":188,"unlock":13,"untap":311,"untapped":117,"until":1781,"upkeep":365,"value":373,"vampire":156,"vedalken":24,"vehicle":102,"venture":12,"vigilance":357,"villain":72,"vote":12,"wa":247,"wall":73,"ward":78,"warlock":69,"warp":12,"warrior":451,"wasn":13,"way":332,"were":54,"werewolf":33,"when":1961,"whenever":2240,"where":365,"while":36,"white":307,"who":51,"win":40,"with":1479,"wither":12,"without":144,"wizard":404,"wolf":50,"would":305,"wurm":38,"you":4782,"your":2516,"zombie":252,"zone":16};
+  function factWeight(k) {
+    if (/^(enter|card):creature$|^event:draw$/.test(k)) return 0.22;
+    if (/^(enter|card):land$/.test(k)) return 0.12;
+    if (/^(enter|card|token):artifact$|^cast:noncreature$|^event:token$/.test(k)) return 0.65;
+    return 1;
+  }
+  function factLabel(k) {
+    var v = k.split(":")[1], kind = k.split(":")[0];
+    if (kind === "event" || kind === "trigger") return {
+      life:"life gain", growth:"+1/+1 counters", draw:"card draw", discard:"discard",
+      sacrifice:"sacrificing permanents", token:"token creation", energy:"energy",
+      mill:"stocking the graveyard", exile:"playing from exile", entry:"enters trigger", death:"dies trigger", attack:"attack trigger"
+    }[v] || v;
+    if (kind === "cast") return v === "spellpair" ? "instant or sorcery cast" : v + " spell cast";
+    if (kind === "card") return "nontoken " + v + " enters";
+    if (kind === "token") return v + " token";
+    return v + " enters";
+  }
+  // Compile once per pile, index both directions and exclude self from each lookup.
+  CS.deckContext = function (slims, names) {
+    var zone = [].concat(names || []).map(CS.nameKey);
+    var supply = Object.create(null), demand = Object.create(null), terms = Object.create(null);
+    var known = Object.create(null), n = 0, sources = [], targets = [];
+    (slims || []).forEach(function (s) {
+      if (!s || !s.name || CS.isBasicLand(s.name)) return;
+      var key = CS.nameKey(s.name);
+      if (known[key]) return;
+      known[key] = true;
+      var f = CS.effectRecord(s);
+      var cmd = zone.indexOf(key) !== -1;
+      if (f.library && !f.library.loyalty && f.library.limit !== "x") sources.push({ name:s.name, rule:f.library, commander:cmd });
+      if ((s.cmc >= 6 || f.events.indexOf("trigger:entry") !== -1) && !cmd && !f.land) targets.push(s);
+      function index(map, field) {
+        f[field].forEach(function (v) {
+          var row = map[v] || (map[v] = {count:0, sample:s.name});
+          if (row.count === 1) row.second = s.name;
+          row.count++;
+          if (cmd) row.commander = s.name;
+        });
+      }
+      index(supply, "events");
+      index(demand, "rewards");
+      if (!f.land || cmd) {
+        index(terms, "terms");
+        n++;
+      }
+    });
+    return {sources:sources, targets:targets, terms:terms, supply:supply, demand:demand, n:n, known:known};
+  };
+
+  CS.contextEvidence = function (s, ctx, inList) {
+    var out = {bonus:0, affinity:0, interaction:0, links:[]};
+    if (!s || !ctx || !ctx.n || (!inList && ctx.known[CS.nameKey(s.name)])) return out;
+    var f = CS.effectRecord(s);
+    if (f.land) return out;
+    // A cut compares one card with the remaining list. Remove its own votes.
+    var exclude = inList && ctx.known[CS.nameKey(s.name)] ? 1 : 0;
+    function remaining(row, field, v) {
+      if (!exclude || !row || f[field].indexOf(v) < 0) return row;
+      if (row.count < 2) return null;
+      return {count:row.count - 1, commander:row.commander === s.name ? null : row.commander,
+        sample:row.sample === s.name ? row.second : row.sample};
+    }
+    var signals = [];
+    f.terms.forEach(function (v) {
+      var hit = remaining(ctx.terms[v], 'terms', v);
+      if (!hit || (!hit.commander && hit.count < 2)) return;
+      var rate = (termRates[v] || 7) / 10000;
+      if (rate >= 0.14) return;
+      var expected = (ctx.n - exclude) * rate;
+      // Two observations are weak unless the commander also names the mechanic.
+      var extra = hit.count - expected + (hit.commander ? 1.8 : 0);
+      if (extra <= 0) return;
+      var strength = Math.log(1 + extra / (1.8 + expected)) * Math.min(1, extra / 3);
+      if (strength > 0) signals.push(strength);
+    });
+    signals.sort(function (a,b) { return b-a; });
+    // Take only the strongest few. Repeating a keyword or having a long text box isn't a payoff.
+    var sum = (signals[0] || 0) + 0.45*(signals[1] || 0) + 0.2*(signals[2] || 0);
+    out.affinity = 1 - Math.exp(-sum);
+    function match(keys, map, feeds) {
+      keys.forEach(function (key) {
+        var r = remaining(map[key], feeds ? 'rewards' : 'events', key);
+        if (!r) return;
+        var strength = factWeight(key) * (1 - Math.exp(-(r.count + (r.commander ? 5 : 0)) / (feeds ? 3 : 6)));
+        out.links.push({ key:key, kind:factLabel(key), other:r.commander || r.sample,
+          commander:!!r.commander, feeds:feeds, count:r.count, strength:strength });
+      });
+    }
+    match(f.events, ctx.demand, true);
+    match(f.rewards, ctx.supply, false);
+    // Library hits are possibilities, weighted below deterministic events.
+    function possible(other, feeds, cmd, count) {
+      out.links.push({key:"hit", kind:"possible library hit", other:other, commander:cmd,
+        feeds:feeds, count:count, strength:cmd ? 0.46 : Math.min(0.33, 0.11*count)});
+    }
+    if (s.cmc >= 6 || f.events.indexOf("trigger:entry") !== -1) {
+      ctx.sources.forEach(function (src) {
+        if (src.name !== s.name && CS.libraryTarget(src.rule, s)) possible(src.name, true, src.commander, 1);
+      });
+    }
+    if (f.library) {
+      var hits = ctx.targets.filter(function (card) { return card.name !== s.name && CS.libraryTarget(f.library, card); });
+      if (hits.length) possible(hits[0].name, false, false, hits.length);
+    }
+    out.links.sort(function (a,b) { return b.strength-a.strength; });
+    if (out.links.length) out.interaction = out.links[0].strength;
+    out.bonus = 0.095 * out.affinity + 0.055 * out.interaction;
+    return out;
+  };
+
+  // Never add a raw fit delta to a neural logit. The independent list sort
+  // remains available whether or not the trained model is present.
+  CS.contextOrder = function (slims, names, cards, trained) {
+    if (trained) return cards.map(function () { return 0; });
+    var ctx = CS.deckContext(slims, names);
+    return cards.map(function (s) { return CS.contextEvidence(s, ctx).bonus; });
+  };
+  CS.contextFit = function (fit, card, ctx) {
+    var tie = fit.tieIn != null ? fit.tieIn : fit.score;
+    return tie + 500 * CS.contextEvidence(card, ctx).bonus;
+  };
+
+  // Remove the event, not its consequence. A trigger that also draws still supplies cards.
+  // "That player" can be you in group draw, and a double draw still gives an extra card.
+  function ownDrawText(t) {
+    return t.split("\n").map(function (line) {
+      if (/\b(?:the first time |if )you would draw a card[^.]*instead look at\b|\bif a player would draw a card[^.]*discards? a card instead/.test(line)) return "";
+      if (/\b(?:an opponent|target opponent|opponent controls|opponent's graveyard)\b/.test(line))
+        line = line.replace(/\bthat player (?:shuffles, then )?draws\b/g, "");
+      if (/\btarget (?:nonland permanent|noncreature spell|creature you don't control|spell|artifact|creature or planeswalker)\b/.test(line))
+        line = line.replace(/\bits controller draws\b/g, "");
+      // A trigger granted to an opponent or driven by any player's spell can draw for you.
+      if (/\b(?:whenever a player casts|gains? "when|has "when)\b/.test(line)) return line;
+      return line
+        .replace(/\b(?:whenever|when|each time) (?:you|an opponent|each opponent|a player) draws?\b/g, "")
+        .replace(/\b(?:you|a player|an opponent) would draw\b/g, "")
+        .replace(/\b(?:an opponent|each opponent|target opponent|opponents each|each other player|that opponent|target opponent may) draws?\b/g, "")
+        .replace(/\bthat player reveals [^.\n]*?, then draws\b/g, "");
+    }).join("\n");
+  }
+
+  // Only a literal library-to-battlefield instruction. A cascade or suspend cast
+  // is not an enter-without-casting event. Unrecognized and qualified forms abstain.
+  function libraryRule(s) {
+    var t = CS.synText({name:s.name, text:s.oracle != null ? s.oracle : s.text, typeLine:s.frontType || s.typeLine})
+      .replace(/\([^)]*\)/g, "");
+    var rule = null;
+    t.split("\n").some(function (line) {
+      if (!/\b(?:your library|their library|(?:you )?mill that many cards|as you cascade)\b/.test(line)) return false;
+      if (/\b(?:opponent|from (?:a|your) graveyard|power or less|toughness or less)\b/.test(line.split("onto the battlefield")[0])) return false;
+      var hit = /\bput (?:up to one |any number of |one |a |an |all )?(nonland )?(aura or equipment|artifact|creature|permanent|land|gate|planeswalker|enchantment) cards?(?: with (?:total )?mana value (\d+|x) or less)? from among them onto the battlefield\b/.exec(line);
+      var reveal = /\buntil you (?:exile|reveal) (?:a |an )(nonland )?(creature or planeswalker|artifact|permanent|creature|land) card\. (?:you may )?put that card onto the battlefield/.exec(line);
+      if (/\bas you cascade, you may put a land card from among the exiled cards onto the battlefield/.test(line)) {
+        rule = {types:["land"]};
+      } else if (hit || reveal) {
+        var m = hit || reveal;
+        rule = { types:m[2].split(" or "), nonland:!!m[1], limit:m[3] || null };
+      } else if (/\bif it's a land card, (?:you may )?put it onto the battlefield/.test(line)) {
+        rule = {types:["land"]};
+      } else if (/\bput a saga card and\/or a land card from among them onto the battlefield/.test(line)) {
+        rule = {types:["saga","land"]};
+      } else if (/\bputs all artifact, creature, and land cards revealed this way onto the battlefield, then does the same for enchantment cards/.test(line)) {
+        rule = {types:["artifact","creature","land","enchantment"]};
+      }
+      if (rule && /^-\d+:/.test(line)) rule.loyalty = true;
+      return !!rule;
+    });
+    return rule;
+  }
+
+  // Does one card satisfy the printed type / mana value filter? Never guesses X,
+  // the revealed set, the total cost of other picks or availability of an ultimate.
+  CS.libraryTarget = function (rule, s) {
+    if (!rule || !s) return null;
+    var type = String(s.frontType || s.typeLine || "").split("//")[0].toLowerCase().split(/\s+/);
+    if (!type[0]) return null;
+    var ok = rule.types.some(function (v) {
+      return v === "permanent" ? type.some(function (w) { return /^(creature|artifact|land|planeswalker|battle|enchantment)$/.test(w); }) : type.indexOf(v) >= 0;
+    });
+    if (!ok || (rule.nonland && type.indexOf("land") !== -1)) return false;
+    if (rule.limit === "x") return null;
+    if (rule.limit && typeof s.cmc !== "number") return null;
+    if (rule.limit && s.cmc > Number(rule.limit)) return false;
+    if (rule.loyalty) return null;
+    return true;
+  };
 
   if (typeof module !== "undefined" && module.exports) module.exports = CS;
   else root.CS = CS;
