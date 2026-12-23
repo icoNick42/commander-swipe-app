@@ -126,3 +126,23 @@ test("the same words are used in explanations, accessible costs and rules",()=>{
   assert.equal(readableCost("{1}{R} // {3}{U}"),"1 generic + red // 3 generic + blue");
   assert.equal(readableRules("{T}: Add {G} or {W}."),"tap: Add green or white.");
 });
+
+test("long rules retain required costs and attack timing",()=>{
+  const turn=stock.find(c=>c.name==="Showstopping Surprise");
+  const pump=stock.find(c=>c.name==="Duskana, the Rage Mother");
+  const shield=get("The Needs of the Many");
+  assert.match(playerCardText(turn),/each other creature/);
+  assert.match(playerCardText(shield),/Sacrifice a creature to cast/);
+  assert.match(trade(turn,shield),/outside combat.*also hits your other creatures/);
+  assert.match(playerCardText(pump),/base 2\/2/);
+  assert.match(cardContextNotes(pump,context).join(" "),/before blocks/);
+  assert.equal(preservePlan(pump,context),true);
+  assert.equal(preservePlan(pump,playContext([pump,kaust],kaust)),false);
+  assert.equal(preservePlan({...pump,oracle:pump.oracle.split("\n")[0]},context),false);
+  assert.match(playerCardText(get("Hit It!")),/tapped/);
+  assert.match(playerCardText(get("Planet Killer")),/Must attack/);
+  assert.match(playerCardText(get("Kozilek, the Broken Reality")),/On cast.*two players.*manifest/);
+  assert.match(cardContextNotes(get("Panoptic Projektor"),context).join(" "),/combat damage trigger is separate/);
+  assert.equal(preservePlan(stock.find(c=>c.name==="Trail of Mystery"),context),true);
+  assert.equal(comparisonAllowed(uprising,get("Toski, Bearer of Secrets"),context),false);
+});

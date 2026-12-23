@@ -4483,7 +4483,7 @@
         #app #tuneView .round-head h2 { font-size: .92rem; }
       }
       @media (max-height: 620px) and (max-width: 899px) {
-        #app .tune-pair { max-width: min(100%, calc((100dvh - 405px) * 1.45)); min-width: min(190px,100%); }
+        #app .tune-pair { max-width: min(100%, calc((100dvh - 415px) * 1.45)); min-width: min(190px,100%); }
       }
       #tuneView .round-head small { display: block; color: var(--gold); font-size: .84rem; font-weight: 500; }
       #tuneView .round-panel .round-controls {
@@ -12532,6 +12532,14 @@
             turnAttack: has("{T}: Turn target face-down attacking creature you control face up."),
             turnDraw: has("Whenever a creature you control that was turned face up this turn deals combat damage to a player, draw a card."),
             small: has("Creatures your opponents control without flying or reach can't block creatures with power 2 or less."),
+            flipSweep: has("Choose target creature you control. Turn it face up if it's face down. Then it deals damage equal to its power to each other creature."),
+            baseDraw: has("When " + (card.name || "").split(",")[0] + " enters, draw a card for each creature you control with base power and toughness 2/2."),
+            baseAttack: has("Whenever a creature you control with base power and toughness 2/2 attacks, it gets +3/+3 until end of turn."),
+            manifestCast: /^When you cast this spell, up to two target players each manifest two cards from their hands\. For each card manifested this way, you draw a card\.(?: \(.*\))?$/m.test(t),
+            pumpColorless: has("Other colorless creatures you control get +3/+2."),
+            castShield: /^As an additional cost to cast this spell, sacrifice a creature\.\nCreatures you control gain hexproof and indestructible until end of turn\. You gain hexproof until end of turn\. Prevent all damage that would be dealt to you this turn\. Exile [^\n.]+\.$/.test(t),
+            tapDiscount: has("{T}: The next face-down creature spell you cast this turn costs {3} less to cast."),
+            doubleFlip: has("If turning a face-down permanent face up causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."),
             combatDraw: has("Whenever a creature you control deals combat damage to a player, draw a card."),
             faceLand: has("Whenever a face-down creature you control enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."),
             facePump: has("Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2 until end of turn."),
@@ -12564,7 +12572,7 @@
           if (f.flash) return "Cast your first creature each turn as though it had flash, for up to 2 generic less.";
           if (f.burn) return "When your creature turns face up, it deals its power to each opponent.";
           if (f.paid) return (f.upkeep ? "Scry 1 at upkeep. " : "") + "When you cast a creature, you may pay green to draw.";
-          if (f.hit) return (f.haste ? "Your other creatures have haste. " : "") + "Draw once per player your face-down creatures hit in combat.";
+          if (f.hit) return (f.haste ? "Your other creatures have haste. " : "") + "Draw once per player hit by your face-down creatures in combat.";
           if (f.faceLand) return "When your face-down creature enters, you may search for a basic land to put in hand.";
           if (f.cast) return "Draw on every creature spell you cast, even face down.";
           if (f.large) return (f.trample ? "Your team gains trample. " : "") + "Draw when a creature with power 4+ enters under your control.";
@@ -12576,6 +12584,23 @@
           if (f.life) return "Makes colorless mana. Pay 3 mana, tap and pay life equal to your commander colors to draw.";
           if (f.dual) return "Enters tapped. Makes " + manaWords[f.dual[1]] + " or " + manaWords[f.dual[2]] + ".";
           var t = f.text;
+          if (f.flipSweep) return "Turn your target creature face up if needed. It deals its power to each other creature.";
+          if (f.baseDraw && f.baseAttack) return "On entry, draw per base 2/2 you control. Your base 2/2s get +3/+3 for the turn when they attack.";
+          if (f.manifestCast) return "On cast, up to two players each manifest two cards from hand. Draw per card they manifest.";
+          if (f.castShield) return "Sacrifice a creature to cast. Your creatures gain hexproof and indestructible for the turn.";
+          if (f.tapDiscount && f.doubleFlip) return "Tap to discount your next face-down creature spell this turn by up to 3 generic. Repeats your turn-up triggers.";
+          if (t === "Creatures you control have haste.\nWhen this enchantment enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.")
+            return "Team haste. On entry, put a land from your top five into play tapped and the rest in your graveyard.";
+          if (t === "Flying, indestructible\nThis creature attacks each combat if able.\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it for each land that player controls.")
+            return "Indestructible flier. Must attack if able. Gains counters based on lands a player it hits controls.";
+          if (/^For each player, exile up to one target nonland permanent that player controls\. For each permanent exiled this way, its controller cloaks the top card of their library\.(?: \(.*\))?$/.test(t))
+            return "Exile up to one nonland permanent per player. Each affected controller cloaks their top card.";
+          if (/^At the beginning of each of your postcombat main phases, add \{R\} for each 1 life your opponents have lost this turn\.$/m.test(t))
+            return "Each postcombat main phase of yours adds one red per life opponents lost this turn.";
+          if (/^Whenever this creature or another creature you control is turned face up, put \+1\/\+1 counters on that creature equal to its power\.$/m.test(t))
+            return "When your creature turns face up, put a +1/+1 counter on it for each point of its power.";
+          if (/^Whenever this creature or another creature you control is turned face up, create a 0\/0 green Ooze creature token with trample\. The token enters with X \+1\/\+1 counters on it, where X is the number of other creatures you control\.$/m.test(t))
+            return "Turn a creature of yours face up to make a trampling Ooze sized to your other creatures.";
           if (/^Choose two .\n. Destroy all artifacts\.\n. Destroy all enchantments\.\n. Destroy all creatures with mana value 3 or less\.\n. Destroy all creatures with mana value 4 or greater\.$/.test(t))
             return "Destroy two groups: artifacts, enchantments, creatures with mana value 3 or less, or those with 4+.";
           if (/^Choose one\. If you control a commander as you cast this spell, you may choose both instead\.\n. Add \{R\} for each card in target opponent's hand\.\n. Exile the top three cards of your library\. You may play them this turn\.$/.test(t))
@@ -12635,6 +12660,14 @@
           if (f.small && c.facePlan)
             notes.push("An ordinary face-down 2/2 can get past blockers without flying or reach." +
               (c.turns && c.turnDraw ? " After blocks, turn it face up before damage to draw if it connects with a player." : ""));
+          if (f.flipSweep) notes.push("This damage also hits your other creatures. It cannot count as combat damage to a player.");
+          if (f.baseDraw && f.baseAttack && c.facePlan) notes.push("Face-down creatures normally have base power and toughness 2/2. The attack bonus applies before blocks, so attackers can grow out of power-based evasion.");
+          if (f.manifestCast) {
+            notes.push("Count only cards actually manifested. Targeting opponents can give them 2/2 blockers. Countering the creature spell alone does not stop its cast trigger.");
+            if (f.pumpColorless && c.facePlan) notes.push("Your other colorless creatures get +3/+2. An ordinary face-down 2/2 becomes 5/4 and can now be blocked despite a power-2 restriction.");
+          }
+          if (f.castShield) notes.push("You also gain hexproof and prevent damage to yourself this turn. The sacrifice is a casting cost, paid even if the spell is countered.");
+          if (f.doubleFlip) notes.push("Only triggered abilities of permanents you control get the extra trigger. A later combat damage trigger is separate.");
           if (f.facePump) notes.push("Your creatures get +2/+2 for the turn when turned face up. After blocks that can increase combat damage.");
           if (f.combatDraw && c.turnDraw) notes.push("A creature turned face up this turn can trigger both draws if it deals combat damage to a player.");
           if (f.flash) notes.push("This discounts generic costs on just the first creature spell each turn, including a creature cast face down. It produces no mana.");
@@ -12667,7 +12700,9 @@
         // persisted keep changes. Manual edits remain available in Your Deck.
         function preservePlan(card, c) {
           var f = abilityFacts(card);
-          return c.facePlan && (f.small || (f.faceLand && f.facePump));
+          // Default face-down bodies are base 2/2s. Preserve both their route
+          // through blocks and engines with two separate uses for that plan.
+          return c.facePlan && (f.small || (f.faceLand && f.facePump) || (f.baseDraw && f.baseAttack));
         }
         function protectPlan(keys) {
           var live = slimsNow(), c = playContext(live, currentLeader());
@@ -12701,14 +12736,25 @@
           if (!out || preservePlan(out, c)) return false;
           return !x.forId || comparisonAllowed(S.cardInfo[x.forId], out, c, S.profile);
         }
+        var goalRoleCache = new WeakMap();
         function matchesTuneGoal(add, role) {
-          return !role || !!CS.liveRoles(null, null, [add])[role];
+          if (!role) return true;
+          // S.traitRoles is replaced when tags arrive. Don't reuse an earlier text-only read.
+          var epoch = typeof S !== "undefined" ? S.traitRoles : null;
+          var cached = goalRoleCache.get(add);
+          if (!cached || cached.epoch !== epoch) {
+            cached = { epoch: epoch, roles: CS.liveRoles(null, null, [add]) };
+            goalRoleCache.set(add, cached);
+          }
+          return !!cached.roles[role];
         }
 
         function swapExplanation(pair, fit, profile, live, commander) {
           var add = pair.add, out = pair.out, to = abilityFacts(add), from = abilityFacts(out);
           var c = playContext(live, commander || currentLeader());
           var notes = [], gain = playerCardText(add), loss = playerCardText(out);
+          if (from.flipSweep && !to.flipSweep && c.facePlan)
+            notes.push("You give up a way to turn a creature face up outside combat and potentially clear blockers.");
           if (to.burn && c.turns && c.turnDraw) notes.push("Turning up an attacker can deal damage even if it is blocked. Your commander still needs combat damage to a player for its draw.");
           if (to.hit && from.paid) notes.push("The new draw needs combat damage. The old one costs green but works even if the creature spell is countered.");
           if (to.large && from.cast) notes.push("Casting and entering are different. A big token can trigger the new draw without being cast, but a small creature spell helps only the old one.");
@@ -12731,6 +12777,15 @@
           if (x.changes.length) notes.push("Deck counts after this swap: " + x.changes.join(", ") + ".");
           var lead = gain && loss ? "Gain: " + gain + " Give up: " + loss : "Review both cards before deciding.";
           return { lead: lead, gain: gain, loss: loss, notes: notes, changes: x.changes };
+        }
+
+        // Only facts about the printed card when the effect needs its full text.
+        function printedPreview(card) {
+          var type = (card.frontType || "").split(/\s+[^\w\s]+\s+/)[0].toLowerCase();
+          var stats = card.power != null && card.toughness != null ? card.power + "/" + card.toughness + " " : "";
+          var line = stats + type;
+          if (!line) return "Check the full card rules.";
+          return line.charAt(0).toUpperCase() + line.slice(1) + ". Check the full rules.";
         }
 
         function costBadge(cost) {
@@ -15654,8 +15709,8 @@
               text: usd(quotes.get(pair.add.id)) + " to add" + CS.DOT + usd(quick.cap - roundSpend()) + " left" }));
             var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
             box.appendChild(el("dl", { class: "trade-lines" }, [
-              el("dt", { text: "Gain" }), el("dd", { text: swapInfo.gain || "Review " + pair.add.name + " below." }),
-              el("dt", { text: "Lose" }), el("dd", { text: swapInfo.loss || "Review " + pair.out.name + " below." })
+              el("dt", { text: "Gain" }), el("dd", { text: swapInfo.gain || printedPreview(pair.add) }),
+              el("dt", { text: "Lose" }), el("dd", { text: swapInfo.loss || printedPreview(pair.out) })
             ]));
             box.appendChild(el("div", { class: "tune-actions" }, [
               glowButton("Keep", function () { tuneAct("skip"); }, "tune-keep"),
@@ -15664,6 +15719,7 @@
             ]));
             var details = el("details", { class: "swap-more-info" }, [
               el("summary", { text: "Rules & trade-offs" }),
+              el("p", { class: "small muted", text: "Keep protects " + pair.out.name + " from future cut ideas. Pass skips " + pair.add.name + " for now." }),
               swapInfo.notes.length ? el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })) : null
             ]);
             [pair.add, pair.out].forEach(function (s) {
@@ -15756,6 +15812,11 @@
               status("Keeping " + pair.out.name + ".");
             }
             renderTune();
+            if (choice === "maybe") {
+              var again = tune.pair && tune.pair.out.name === pair.out.name && !compareName;
+              status(again ? "Want to keep " + pair.out.name + "? Choose Keep to stop seeing it as a cut."
+                : "Passed on " + pair.add.name + ".");
+            }
           }
         }
 

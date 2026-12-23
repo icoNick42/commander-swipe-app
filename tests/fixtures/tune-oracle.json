@@ -420,6 +420,81 @@
       ],
       "color_identity": [],
       "id": "a3f31ac4-09ca-4712-a311-50d28824bfad"
+    },
+    "The Needs of the Many": {
+      "name": "The Needs of the Many",
+      "id": "c779279f-681b-4107-b62c-5202c544d3e8",
+      "type_line": "Instant",
+      "oracle_text": "As an additional cost to cast this spell, sacrifice a creature.\nCreatures you control gain hexproof and indestructible until end of turn. You gain hexproof until end of turn. Prevent all damage that would be dealt to you this turn. Exile The Needs of the Many.",
+      "mana_cost": "{1}{W}",
+      "power": null,
+      "toughness": null,
+      "keywords": [],
+      "color_identity": [
+        "W"
+      ],
+      "cmc": 2,
+      "oracle_id": "984e0426-10ba-4c17-b26e-ce21100ec398"
+    },
+    "Hit It!": {
+      "name": "Hit It!",
+      "id": "6266506f-fabf-4b53-8f93-6e2115a3e5a4",
+      "type_line": "Enchantment",
+      "oracle_text": "Creatures you control have haste.\nWhen this enchantment enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
+      "mana_cost": "{1}{R}{G}",
+      "power": null,
+      "toughness": null,
+      "keywords": [],
+      "color_identity": [
+        "G",
+        "R"
+      ],
+      "cmc": 3,
+      "oracle_id": "62361438-3da4-4ce9-95b8-fc361b824f58"
+    },
+    "Planet Killer": {
+      "name": "Planet Killer",
+      "id": "3e488b00-6488-4342-b71e-edd9137b8a01",
+      "type_line": "Artifact Creature - Construct",
+      "oracle_text": "Flying, indestructible\nThis creature attacks each combat if able.\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it for each land that player controls.",
+      "mana_cost": "{8}",
+      "power": "9",
+      "toughness": "9",
+      "keywords": [
+        "Flying",
+        "Indestructible"
+      ],
+      "color_identity": [],
+      "cmc": 8,
+      "oracle_id": "4c2c8cc6-bb90-468a-867b-db56f4eb7e59"
+    },
+    "Kozilek, the Broken Reality": {
+      "name": "Kozilek, the Broken Reality",
+      "id": "04066abb-44d2-4730-9cc3-2584bc4c7d8c",
+      "type_line": "Legendary Creature - Eldrazi",
+      "oracle_text": "When you cast this spell, up to two target players each manifest two cards from their hands. For each card manifested this way, you draw a card. (To manifest a card, put it onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)\nOther colorless creatures you control get +3/+2.",
+      "mana_cost": "{9}",
+      "power": "9",
+      "toughness": "9",
+      "keywords": [
+        "Manifest"
+      ],
+      "color_identity": [],
+      "cmc": 9,
+      "oracle_id": "39f4bf0e-47d5-4ae8-a504-71acda849850"
+    },
+    "Panoptic Projektor": {
+      "name": "Panoptic Projektor",
+      "id": "b0912773-42ae-4149-aaa5-194856a1055a",
+      "type_line": "Artifact",
+      "oracle_text": "{T}: The next face-down creature spell you cast this turn costs {3} less to cast.\nIf turning a face-down permanent face up causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.",
+      "mana_cost": "{4}",
+      "power": null,
+      "toughness": null,
+      "keywords": [],
+      "color_identity": [],
+      "cmc": 4,
+      "oracle_id": "1e1a787a-2294-472d-908d-d4d72821a7cc"
     }
   },
   "power": {
