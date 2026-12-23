@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Commander Swipe</title>
     <!-- cycle 71: an installable app (Add to Home Screen): icon, manifest, and the bar colors when installed -->
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0f1016" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -14,7 +15,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Commander Swipe" />
     <style>
-      /* cycle 83 (Dec 10: a nicer-looking font): one font, Figtree, for text and headings, kept in
+      /* cycle 83 (Dec 10: a nicer-looking font): Figtree for headings, kept in
          fonts/ (SIL Open Font License, fonts/OFL-Figtree.txt), cut down to Latin letters, weights 300-900 in one file;
          nothing is fetched from another site. Was Nunito Sans with Fraunces headings (cycle 36). */
       @font-face {
@@ -68,13 +69,7 @@
         flex-direction: column;
         background: var(--bg);
         color: var(--text);
-        font:
-          16px/1.45 "Figtree",
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
+        font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Figtree", sans-serif;
       }
       header {
         display: flex;
@@ -128,6 +123,11 @@
       textarea {
         font: inherit;
         color: inherit;
+        -webkit-text-fill-color: currentColor;
+      }
+      button, input[type="search"], textarea {
+        -webkit-appearance: none;
+        appearance: none;
       }
       button {
         background: var(--panel);
@@ -143,7 +143,7 @@
         border-color: var(--accent);
       }
       button:disabled {
-        opacity: 0.5;
+        opacity: 0.72;
         cursor: default;
       }
       button:focus-visible,
@@ -161,15 +161,29 @@
         background: var(--accent-hover);
       }
       select,
+      option,
+      optgroup,
       input[type="number"],
+      input[type="search"],
       textarea {
+        color: var(--text);
         background: var(--panel);
+      }
+      select,
+      input[type="number"],
+      input[type="search"],
+      textarea {
         border: 1px solid var(--line);
         border-radius: 8px;
         padding: 6px 8px;
       }
       textarea {
         width: 100%;
+      }
+      input::placeholder, textarea::placeholder {
+        color: var(--muted);
+        -webkit-text-fill-color: currentColor;
+        opacity: 1;
       }
       .muted {
         color: var(--muted);
@@ -225,8 +239,7 @@
       }
       #setup textarea {
         min-height: 220px;
-        font-family: ui-monospace, Consolas, monospace;
-        font-size: 0.85rem;
+        font-size: 1rem;
       }
       #setup .row {
         margin-top: 10px;
@@ -289,8 +302,8 @@
         transform: translateY(-50%);
         width: max-content;
         max-width: 12rem;
-        font-size: 0.72rem;
-        line-height: 1.15;
+        font-size: 0.78rem;
+        line-height: 1.3;
         text-align: right;
         color: var(--muted);
         pointer-events: none;
@@ -1170,8 +1183,7 @@
       #copyBox {
         margin-top: 8px;
         min-height: 120px;
-        font-family: ui-monospace, Consolas, monospace;
-        font-size: 0.85rem;
+        font-size: 1rem;
       }
       .sr-only {
         position: absolute;
@@ -1248,11 +1260,9 @@
       }
       #cardTools { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
       #deckSearch {
-        flex: 1; width: 0; min-width: 0; height: 42px; border: 1px solid var(--line);
-        border-radius: var(--r-sm); padding: 0 8px; background: var(--panel); font-size: 1rem;
+        flex: 1; width: 0; min-width: 0; padding-inline: 10px;
       }
-      #deckSearch::placeholder { color: var(--muted); }
-      #cardTools button { min-height: 42px; padding: 6px 9px; }
+      #cardTools button { min-height: 44px; padding: 6px 9px; }
       body:not([data-deck-view="deck"]) #app :is(#cardTools, #deckEditor),
       #app #deckEditor:not([hidden]) ~ :is(#changeCards, #changesHead, #deckRoles, #deckGallery),
       body[data-deck-view="picks"] #app .side > #buildSec { display: none !important; }
@@ -1883,14 +1893,16 @@
       }
       .bracketpick button,
       .cmdresults button {
+        min-height: 40px;
         padding: 4px 12px;
         font-size: 0.85rem;
         border-radius: 999px;
       }
       .bracketpick button[aria-pressed="true"],
       .cmdresults button[aria-pressed="true"] {
-        background: var(--accent-bg);
-        border-color: var(--accent-line);
+        background: #453720;
+        color: var(--gold);
+        border-color: var(--accent);
       }
       /* setup: start a build from a commander */
       .buildstart {
@@ -2191,7 +2203,7 @@
           border-radius: 9px;
           background: var(--add);
           color: #0d2414;
-          font-size: 0.7rem;
+          font-size: 0.75rem;
           font-weight: 700;
           line-height: 18px;
           text-align: center;
@@ -2546,7 +2558,7 @@
         border-radius: 9px;
         background: var(--accent);
         color: #1a1405;
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         font-weight: 800;
       }
       /* the job tiles: Best, then Removal, Ramp, Draw and Wipes with have/usual and a bar, then More */
@@ -2623,7 +2635,7 @@
         margin: 0;
         padding: 0;
         list-style: none;
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         line-height: 1.15;
       }
       .stripmeters li {
@@ -2950,9 +2962,6 @@
         font-size: 1rem;
         font-weight: 600;
       }
-      #totalSec:has(#totalNote.done) #deckTotal {
-        color: var(--add);
-      }
       #totalNote {
         margin: 0;
         color: var(--muted);
@@ -2962,7 +2971,7 @@
         color: var(--text);
       }
       #totalNote.done b {
-        color: var(--add);
+        color: #9be3b4;
       }
       .bigcopy {
         display: flex;
@@ -3078,15 +3087,17 @@
         height: 15px;
         color: var(--muted);
       }
+      .cmdpick { min-width: 0; max-width: 100%; }
       .cmdpick label {
         color: var(--muted);
       }
       .cmdpick select {
+        flex: 1;
         min-width: 0;
         max-width: 13rem;
         padding: 4px 2px;
         border: 0;
-        background-color: transparent;
+        background-color: var(--soft);
         color: var(--text);
         font-weight: 700;
       }
@@ -3196,6 +3207,7 @@
       }
       .fswitch input:checked::before {
         left: 21px;
+        background: #0b2416;
       }
       .fswitch input:disabled {
         opacity: 0.5;
@@ -3555,8 +3567,8 @@
         border-radius: var(--r-sm);
         background: var(--soft);
         color: var(--muted);
-        font-size: 0.82rem;
-        line-height: 1.35;
+        font-size: 0.875rem;
+        line-height: 1.45;
       }
       .dktip p + p {
         margin-top: 4px;
@@ -3621,8 +3633,8 @@
       }
       .dk-stats .stnote {
         color: var(--muted);
-        font-size: 0.74rem;
-        line-height: 1.25;
+        font-size: 0.8rem;
+        line-height: 1.35;
       }
       .dk-opening .dk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
       .dk-opening p, .dk-opening details { color: var(--muted); font-size: 0.84rem; line-height: 1.45; margin: 9px 0 0; }
@@ -4004,11 +4016,19 @@
         border: 1px solid #49405b;
         border-radius: 24px;
       }
-      #artCredit { color: #d6d0e1; font-size: .7rem; margin: 0 0 0 auto; }
+      #artCredit { color: #d6d0e1; font-size: .75rem; margin: 0 0 0 auto; }
       #importHead { font-size: clamp(1.8rem, 5vw, 3.45rem); line-height: 1.05; margin: 0 0 10px; letter-spacing: -.045em; }
+      input[type="search"], textarea {
+        border: 1px solid #706881;
+        border-radius: var(--r-sm);
+        min-height: 44px;
+        font-size: 1rem;
+      }
       #exportText { background: #100e1b; border-radius: 14px; min-height: 136px; }
       #setup .primary, #app button.primary { background: #f1ce84; border-color: #f1ce84; color: #221807; }
-      #setup .primary:disabled { opacity: .55; }
+      #setup .primary:disabled, #app button.primary:disabled, #app .actions button:disabled, #copyBtn:disabled {
+        background: var(--panel-2); border-color: var(--line); color: var(--muted); opacity: 1;
+      }
       #setup .recentbox, .drafts, #setup .buildstart { margin: 28px 0; padding: 0; border: 0; background: none; }
       .recentlist, #buildList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; padding: 0; }
       .recentlist > li, #buildList > li {
@@ -4044,17 +4064,17 @@
       #app .cardbox.advancing .undercard { opacity: 1; transform: none; }
       #app .actions { display: flex; justify-content: center; gap: 6px; margin: 9px 0; }
       #app .actions button { min-height: 44px; padding: 5px clamp(8px, 2.7vw, 25px); border-radius: 999px; }
-      #app .actions .add, .tune-swap { background: linear-gradient(#62d587, #38a35f); color: #0b2416; border-color: #6bd68d; }
+      #app .actions .add, #app .tune-swap { background: #62d587 linear-gradient(#62d587, #38a35f); color: #0b2416; border-color: #6bd68d; }
       #app .actions .skip { background: #47242e; color: #ffe6e5; border-color: #74404b; }
       #app.cutmode .actions .skip { background: #a82e38; }
-      #app .actions .maybe, .tune-pass { background: #453720; color: #ffe1a3; border-color: #71603b; }
+      #app .actions .maybe, #app .tune-pass { background: #453720; color: #ffe1a3; border-color: #71603b; }
       #app .actions #undoBtn { font-size: .82rem; padding-inline: 9px; }
       #app #lookingAt { text-align: center; min-height: 1.3em; margin: 5px 0 9px; }
       #app .swipecol > #roleRow, #app .swipecol > .piles, #peekBtn { display: none !important; }
       #app .modeswitch { justify-content: center; margin: 0 auto 9px; width: fit-content; max-width: 100%; }
       #app .modeswitch button, #quickLists button, #sideTabs button, .cut-views button { min-height: 40px; border-radius: 14px; }
       #app button[aria-checked="true"], #app button[aria-pressed="true"], #tabBar button[aria-current="page"] {
-        color: #fffaf0; border-color: #998b6c; background: #322d3e;
+        color: var(--gold); border-color: #998b6c; background: #322d3e;
       }
       #quickLists, .cut-views, .tune-focus, .tune-actions { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
       #quickLists #pileBtn { position: static; display: flex; align-items: center; gap: 5px; font-size: inherit; }
@@ -4077,6 +4097,8 @@
       @media (min-width: 900px) {
         #swapSheet { inset: 0; margin: auto; max-width: 560px; border-radius: var(--r-md); }
       }
+      /* Keep the card glow behind the captions. */
+      #app #lookingAt, #app #stage .meta { position: relative; z-index: 1; }
       #app #stage .meta { max-width: min(100%, 360px); }
       body.tab-add #app:has(#swapLine:not([hidden])) { --chrome: 410px; }
       body.tab-cut #app { --chrome: 420px; }
@@ -4089,6 +4111,14 @@
         body.tab-cut #app { --chrome: calc(380px + var(--notice-room, 0px)); }
         body.tab-cut #app:has(#cutScope:not([hidden])) { --chrome: calc(422px + var(--notice-room, 0px)); }
         body.tab-cut #app .actions button { white-space: nowrap; padding-inline: 6px; }
+      }
+      @media (max-width: 359px) {
+        body.tab-cut #app .actions .maybe { flex-grow: 1.45; }
+        .cmdpick { width: 100%; border-radius: var(--r-sm); flex-wrap: wrap; padding: 6px 10px; }
+        .cmdpick select { flex-basis: 100%; max-width: 100%; }
+        .dk-glance .dk-stats .st { padding-inline: 5px; overflow-wrap: anywhere; }
+        .dk-glance .dk-stats .st b { font-size: 1.25rem; }
+        .stripmeters { gap: 5px; }
       }
       @media (max-width: 899px) and (max-height: 680px) {
         body.tab-swipe #app .card { --card-min: 120px; }
@@ -4112,7 +4142,8 @@
       .cut-clear, #tuneView { text-align: center; }
       .cut-clear { padding: 34px 14px; }
       #tuneView { padding: 8px; }
-      .tune-focus button, .tune-actions button { min-height: 42px; }
+      .tune-focus button, .tune-actions button { min-height: 44px; }
+      .tune-actions button { font-weight: 600; }
       .tune-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; max-width: 492px; margin: 10px auto; touch-action: pan-down; }
       .tune-pair h3 { font-size: .84rem; color: var(--gold); margin: 0 0 5px; }
       .tune-pair .glow-card { width: 100%; }
@@ -4133,7 +4164,7 @@
         #app .tune-pair { max-width: clamp(184px, calc((100dvh - 330px) * 1.4), 440px); margin: 6px auto; }
         #app .tune-pair h3 { font-size: .75rem; overflow-wrap: anywhere; }
         #app #tuneView p, #app #tuneView details { margin-block: 5px; font-size: .86rem; }
-        #app #actions #undoBtn[aria-label="Undo swap"] { font-size: .72rem; padding-inline: 6px; white-space: normal; }
+        #app #actions #undoBtn[aria-label="Undo swap"] { font-size: .75rem; padding-inline: 6px; white-space: normal; }
         #app #undoBtn[aria-label="Undo swap"] svg { display: none; }
         #app.revmode { --chrome: 402px; }
       }
@@ -4142,14 +4173,13 @@
       #stripMeters button { width: 100%; min-height: 40px; padding: 0; border: 0; background: transparent; text-align: start; }
       #deckStrip.deck-ready { animation: deck-ready 1.6s ease-out; }
       @keyframes deck-ready { 35% { box-shadow: 0 0 28px #e7bb63; } }
-      #deckTotal.ready { color: var(--gold); }
       #deckPopSr, #status { scroll-margin: 12px; }
 
       #app .side { min-width: 0; }
       .deck-side-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
       .deck-side-head h2 { margin: 0; font-size: 1.05rem; }
       #sideTabs { display: flex; gap: 2px; padding: 0; margin: 0; }
-      #sideTabs button { padding: 5px 10px; font-size: .78rem; }
+      #sideTabs button { padding: 5px 8px; font-size: .84rem; font-weight: 600; }
       #app .side > #totalSec {
         display: grid; grid-template-columns: clamp(54px, 20%, 96px) minmax(0, 1fr) auto;
         gap: 8px; align-items: start; margin: 10px 0 16px; padding: 0;
@@ -4161,8 +4191,8 @@
       #copyDeckMsg:empty { display: none; }
       #totalSec .copyhint { margin: 0; }
       #app #deckTotal.ready { color: var(--gold); }
-      #app #copyDeckBtn { background: linear-gradient(#4b3c32, #2b2327); color: var(--gold); min-height: 43px; border: 1px solid #6c5745; border-radius: 24px; }
-      #app #totalSec:has(#deckTotal.ready) #copyDeckBtn { background: linear-gradient(#f8d888, #d9a647); color: #211603; }
+      #app #copyDeckBtn { background: #2b2327 linear-gradient(#4b3c32, #2b2327); color: var(--gold); min-height: 43px; border: 1px solid #6c5745; border-radius: 24px; }
+      #app #totalSec:has(#deckTotal.ready) #copyDeckBtn { background: #f1ce84 linear-gradient(#f8d888, #d9a647); color: #211603; }
       #app #deckPortrait .glow-card { width: 100%; box-shadow: 0 0 22px var(--glow-1); }
       #deckNext { min-height: 40px; color: var(--gold); }
       #app #overHead, #app #overCuts, #app #altHead, #app #altCuts { grid-column: 1 / -1; }
@@ -4184,7 +4214,7 @@
         background: none; min-width: 0; text-align: center; border-radius: 5px; height: fit-content;
       }
       .glow-card img { display: block; width: 100%; aspect-ratio: 488 / 680; object-fit: contain; border-radius: 5px; }
-      .glow-card .change-label { margin-top: 4px; font-size: .72rem; }
+      .glow-card .change-label { margin-top: 4px; font-size: .75rem; }
       .glow-card.Added { color: #a0efbb; }
       .glow-card.Cut { color: #ffaaa6; }
       .glow-card.Maybe { color: #ffdb8d; }
@@ -4215,7 +4245,10 @@
         #app .stripdone { display: none; }
         #tabBar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: #11101b; }
         body:not(.inapp) #tabBar { display: none; }
-        #tabBar button { min-height: 51px; font-size: clamp(.68rem, 2.9vw, .85rem); padding-inline: 2px; }
+        #tabBar button { min-height: 52px; font-size: clamp(.75rem, 3.3vw, .85rem); font-weight: 600; padding-inline: 2px; }
+        #tabBar button:focus-visible { outline-offset: -3px; }
+        #tabBar button[aria-current="page"] { box-shadow: inset 0 2px var(--accent); }
+        .cmdpick select, .planask .chips select, .deckbar .sortbox select { font-size: 1rem; }
         #tabBar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7px; }
         #tabBar .tabbadge { background: #eac06b; color: #20160b; }
         #app .keys { margin: 2px 0; }
