@@ -4526,6 +4526,59 @@
       #backupRows input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
       #backupRows small { display: block; color: var(--muted); }
       #backupMessage { color: var(--gold); }
+
+      /* Keep the collection shortcuts and return path within reach on long lists. */
+      #setupNav {
+        position: sticky; z-index: 4; top: 0; display: flex; gap: 4px; margin-bottom: 12px;
+        padding: 4px; border-radius: 16px; background: #171521;
+      }
+      #setupNav button {
+        flex: 1; font-size: .9rem; font-weight: 600; padding: 4px 8px; background: transparent;
+      }
+      #setupNav :is(#backBtn, button:hover, button:focus-visible) { color: var(--gold); background: var(--soft); }
+      #setupNav #backBtn { min-width: 0; flex: 1.6; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+      #setup :is(button, summary, input, textarea, [tabindex="-1"]) { scroll-margin-block: 64px 12px; }
+      #setup.updating :is(#setupNav button:not(#backBtn), .sample-offer, #recentBox, #recentMsg, #buildListBox, .buildstart, #deckBackup),
+      #setupMsg:empty, #recentMsg:empty { display: none; }
+      #backBtn:not([hidden]) + #savedJump,
+      #setup:not(:has(#recentBox:not([hidden]), #buildListBox:not([hidden]))) #savedJump { display: none; }
+      #setup #importHead { font-size: clamp(1.6rem, 5vw, 2.25rem); }
+      #setup :is(#recentHead, #draftHead, #buildStartHead) { font-size: 1.24rem; }
+      #setup .backbar { gap: 8px; }
+      #setup .backbar > button { flex: 1; font-size: .88rem; padding: 6px; }
+      #setup #exportText { min-height: 7em; }
+      #setup.updating #exportText { min-height: 10em; }
+      #setup .import-deck .row { gap: 6px; }
+      #setup .import-deck .row button { padding-inline: 10px; font-size: .94rem; }
+      #setup .import-deck .row .primary { flex: 1; }
+      #setupMsg:not(:empty) { flex-basis: 100%; }
+      #setup button, #deckSheet :is(button,select), #app .modeswitch button,
+      #app #sideTabs button, #app #listSeg button, #app .cutend button, #app #copyDeckBtn,
+      #app #quickLists button, #app .cut-views button, #stripMeters button { min-height: 44px; }
+      #deckSheet #deckSummary { padding-block: 12px; min-height: 44px; }
+      #deckSheet #newDeckSheetBtn { background: var(--gold); color: #221807; }
+      #app #cutScope, #app .cut-clear button, #app #planChangeBtn { min-height: 44px; }
+      #app .cut-clear button { display: block; width: min(100%, 17rem); margin: 8px auto; }
+      #app .cutend .row { display: flex; gap: 8px; }
+      @media (max-width: 899px) {
+        #app .deck-side-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        #sideTabs { width: 100%; }
+        #sideTabs button { flex: 1; }
+        #app .actions #undoBtn { min-width: 44px; }
+        #app #deckStrip { margin-top: 4px; }
+        #app #keysLine { margin-block: 0; }
+      }
+      @media (max-width: 400px) {
+        #setupNav button { padding-inline: 4px; font-size: .84rem; }
+        #setup .sample-offer { margin: 12px 0; }
+      }
+      @media (max-width: 899px) and (max-height: 680px) {
+        #setup { margin-top: 0; }
+        #setup #exportText { min-height: 6em; }
+        #setup.updating #exportText { min-height: 8em; }
+        #setup .import-deck p { margin-block: 8px; }
+        #app { --chrome: calc(354px + env(safe-area-inset-bottom, 0px)); }
+      }
     </style>
   </head>
   <body>
@@ -4546,15 +4599,16 @@
         </div>
       </section>
       <section id="setup">
+        <nav id="setupNav" aria-label="Deck collection">
+          <button id="backBtn" type="button" hidden>Back to deck</button>
+          <button id="savedJump" type="button" aria-controls="recentHead draftHead">Saved</button>
+          <button type="button" aria-controls="importHead">Import</button>
+          <button type="button" aria-controls="buildStartHead">Build</button>
+          <button type="button" aria-controls="deckBackup">Backups</button>
+        </nav>
         <div class="backbar" id="backBar" hidden>
-          <button id="backBtn" type="button">&larr; Back to swiping</button>
-          <button id="newDeckBtn" type="button">Start a Different Deck</button>
-          <button id="startOverBtn" type="button">Start Over on This Deck</button>
-          <span class="muted">
-            Pasting an updated version of this deck (picks added, cards cut)
-            keeps your swipes and cuts. Working on another deck? Start a
-            different deck; this one's swipes stay saved.
-          </span>
+          <button id="newDeckBtn" type="button">Deck collection</button>
+          <button id="startOverBtn" type="button">Reset swipes</button>
           <div id="startOverAsk" class="startover" role="group" aria-labelledby="startOverText" hidden>
             <p id="startOverText"></p>
             <button id="startOverYes" type="button" class="danger">Clear and Start Over</button>
@@ -4562,17 +4616,17 @@
           </div>
         </div>
         <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
-          <h2 id="recentHead">Your Decks</h2>
+          <h2 id="recentHead" tabindex="-1">Your Decks</h2>
           <ul class="recentlist" id="recentList"></ul>
         </section>
         <p id="recentMsg" class="muted small" role="status" aria-live="polite"></p>
         <section class="drafts" id="buildListBox" aria-labelledby="draftHead" hidden>
-          <h2 id="draftHead">Builds in Progress</h2>
+          <h2 id="draftHead" tabindex="-1">Builds in Progress</h2>
           <ul class="buildlist" id="buildList"></ul>
           <button type="button" id="allDrafts" aria-controls="buildList" hidden>Show All Drafts</button>
         </section>
         <section class="import-deck" aria-labelledby="importHead">
-          <h2 id="importHead"><label for="exportText">Bring a deck to the table.</label></h2>
+          <h2 id="importHead" tabindex="-1"><label for="exportText">Import a deck</label></h2>
           <div class="sample-offer">
             <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">
               <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2">
@@ -4581,8 +4635,8 @@
             </a>
             <p class="muted small">Tune <a href="https://magic.wizards.com/en/news/announcements/murders-at-karlov-manor-commander-decklists" target="_blank" rel="noopener noreferrer">Deadly Disguise</a>. Changes last until you exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
           </div>
-          <p id="importHint" class="muted">Paste a plain-text export, one card per line. In Moxfield, choose More &rarr; Export &rarr; Copy for Moxfield.</p>
-          <p id="lookupHint" class="muted small">Decks save in this browser. Opening a deck sends card names or printing IDs to Scryfall and looks up your commander on EDHREC.</p>
+          <p id="importHint" class="muted">Paste one card per line. In Moxfield use More &rarr; Export &rarr; Copy for Moxfield.</p>
+          <p id="lookupHint" class="muted small">Decks save in this browser. Scryfall looks up card names or printing IDs. EDHREC looks up your commander.</p>
         <textarea
           id="exportText"
           aria-describedby="importHint lookupHint"
@@ -4591,7 +4645,7 @@
         ></textarea>
         <div class="row">
           <button id="loadBtn" class="primary" type="button">Open Deck</button>
-          <button id="pasteBtn" type="button">Paste from Clipboard</button>
+          <button id="pasteBtn" type="button" aria-label="Paste from clipboard">Paste</button>
           <button id="clearBtn" type="button">Clear</button>
           <span
             id="setupMsg"
@@ -4603,7 +4657,7 @@
         <div id="setupError" class="msg error" role="alert"></div>
         </section>
         <section class="buildstart" aria-labelledby="buildStartHead">
-          <h2 id="buildStartHead">
+          <h2 id="buildStartHead" tabindex="-1">
             <label for="cmdSearch">Build Around a Commander</label>
           </h2>
           <p class="muted">
@@ -4974,10 +5028,10 @@
             <span class="cmdpick" id="partnerPick"><label for="partnerSelect" id="partnerLabel" hidden>Second Commander</label><select id="partnerSelect" hidden></select></span>
           </div>
         </div>
+        <button type="button" class="newdeck" id="newDeckSheetBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"></path></svg>Deck collection</button>
+        <p class="sheethint">Import, build or back up your decks</p>
         <h3 class="sheetlab" id="otherDecksHead" hidden>Other Decks</h3>
         <ul class="sheetlist otherdecks" id="otherDecks" aria-labelledby="otherDecksHead"></ul>
-        <button type="button" class="newdeck" id="newDeckSheetBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>Back to Deck Collection</button>
-        <p class="sheethint">Paste a Moxfield export, or build from a commander</p>
         <div class="menulog" id="logBox" hidden>
           <button type="button" class="linkbtn" id="copyLogBtn">Copy Swipe Log</button>
           <div id="copyLogMsg" class="muted small" role="status" aria-live="polite"></div>
@@ -10534,14 +10588,6 @@
           } else refreshSwap();
           S.dealMemo = null;
           render();
-          var n = deckTotals().total > 100 ? cutQueue().length : 0;
-          status(
-            m === "cut"
-              ? n
-                ? "Cut mode. Left cuts, right keeps, up saves a card for Later."
-                : "Cut mode: no cards to deal right now."
-              : "Back to adding cards.",
-          );
         }
 
         function renderMode() {
@@ -11465,6 +11511,7 @@
           if (d.open) return;
           closeSheet();
           if (d.id === "deckSheet") {
+            d.scrollTop = 0;
             renderOtherDecks();
           }
           if (d.id === "filterSheet") { browseForm(); fillFilters(); d.scrollTop = 0; }
@@ -11503,7 +11550,7 @@
             var name = CS.teamName([b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []));
             list.appendChild(el("li", null, [el("button", { type: "button", class: "deckrow", onclick: function () {
               closeDialog($("deckSheet"));
-              showSetup(false);
+              showSetup(true);
               openDraft(b);
             } }, [el("span", { class: "rt" }, [el("b", { text: name }), el("small", { text: "Resume Build" + CS.DOT + "Bracket " + b.rec.bracket })]), icon("chev")])]));
           });
@@ -11522,7 +11569,7 @@
                     class: "deckrow",
                     onclick: function () {
                       closeDialog($("deckSheet"));
-                      showSetup(false);
+                      showSetup(true);
                       openRecent(d);
                     },
                   },
@@ -11542,22 +11589,24 @@
           hideSwap();
           $("app").hidden = true;
           $("setup").hidden = false;
-          $("backBar").hidden = !S.state;
+          $("setup").classList.toggle("updating", !fresh);
+          $("backBar").hidden = fresh;
+          $("backBtn").hidden = !S.state;
+          $("backBtn").textContent = String.fromCharCode(8592) + " " + cmdShort();
+          $("backBtn").setAttribute("aria-label", "Back to " + $("cmdFull").textContent);
+          $("startOverAsk").hidden = true;
+          document.querySelector("#importHead label").textContent = fresh ? "Import a deck" : "Update your list";
           $("loadBtn").disabled = false;
           clearCopyReceipts();
           renderBuildList(); // cycle 47
           renderRecentList(); // cycle 52
-          if (fresh) {
-            $("newDeckBtn").click();
-            $("backBtn").focus({ preventScroll: true });
-            window.scrollTo(0, 0);
-          } else {
-            $("exportText").value = S.text;
-            $("importHint").textContent = "Original import. Paste an updated list here to carry over your swipes.";
-            $("exportText").focus();
-            $("exportText").select();
-            $("importHead").scrollIntoView({ block: "start" });
-          }
+          $("exportText").value = fresh ? "" : S.text;
+          $("importHint").textContent = fresh ? importHelp :
+            "This is the original list. Paste an updated export to carry over your swipes.";
+          setupError("");
+          setupMsg("");
+          $("backBtn").focus({ preventScroll: true });
+          window.scrollTo(0, 0);
         }
 
         // ------------------------------------------- cycle 58: phone tabs (not saved; a reload opens Swipe)
@@ -11625,6 +11674,7 @@
         }
 
         function paintHome(home) {
+          if (curTab !== home) status("");
           if (home !== "tune") compareName = "";
           curTab = home;
           ["add", "cut", "tune", "deck"].forEach(function (key) {
@@ -11649,8 +11699,6 @@
           paintHome(home);
           if (home !== "deck") {
             setMode(home === "cut" ? "cut" : "add", true);
-          } else {
-            setSideTab("deck");
           }
           renderGlowCutList();
           renderTune();
@@ -13382,7 +13430,7 @@
 
         function openCardEditor(name) {
           if (isNarrow()) goHome("deck");
-          else setSideTab("deck");
+          setSideTab("deck");
           side.scrollTop = 0;
           $("deckSearch").value = name || "";
           setCardList(true);
@@ -14511,20 +14559,21 @@
           showSetup(true);
           tabStore.remove("last");
         });
-        // Start a different deck (cycle 12): empty the box for
-        // another deck's export. Nothing is deleted: this deck's swipes stay
-        // saved under its own key, and Back still returns to it.
+        var importHelp = $("importHint").textContent;
         $("newDeckBtn").addEventListener("click", function () {
-          $("importHint").textContent = "Paste a card list from Moxfield or any site that exports plain text.";
-          $("exportText").value = "";
-          setupError("");
-          setupMsg(
-            (S.commander ? "Your swipes for " + CS.frontName(S.commander.name).split(",")[0] + " stay saved. " : "") +
-              ($("recentBox").hidden
-                ? "Paste the other deck's export, then press Open Deck."
-                : "Pick the other deck from Your Decks, or paste its export and press Open Deck."), // cycle 52
-          );
-          $("exportText").focus();
+          if (!$("loadBtn").disabled) showSetup(true);
+        });
+        $("setupNav").addEventListener("click", function (event) {
+          var id = event.target.getAttribute("aria-controls");
+          if (!id) return;
+          if (event.target.id === "savedJump") id = $("recentBox").hidden ? "draftHead" : "recentHead";
+          var target = $(id);
+          if (target === $("deckBackup")) {
+            target.open = true;
+            target = target.querySelector("summary");
+          }
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ block: "start" });
         });
         $("startOverBtn").addEventListener("click", function () {
           homeStartOverAsk(); // cycle 43
@@ -14701,6 +14750,8 @@
           var host = narrow ? bar : $("listRail");
           host.insertBefore(tools, narrow ? bar.children[1] : $("glowLists"));
           $("quickLists").appendChild($("pileBtn"));
+          // On wide screens the deck is beside the working tab, not a replacement for it.
+          if (!narrow && curTab === "deck" && !$("app").hidden) goHome(S.mode);
         }
         $("lookingAt").before(document.querySelector(".modeswitch"));
         document.querySelector("#app .deckbar").appendChild($("artCredit"));

@@ -1,0 +1,153 @@
+// Usage: node tests/navigation.playwright.js URL [chromium|webkit]. Fresh profiles and fixture card feeds.
+"use strict";
+const {chromium,webkit,devices}=require("playwright");
+const assert=require("node:assert/strict");
+const decks=require("./fixtures/manafold_precons_c80.json").decks;
+const stock=decks.find(d=>d.name==="Deadly Disguise");
+const other=decks.find(d=>d.name==="Mirror Mastery");
+const list=d=>d.cards.map(c=>c.qty+" "+c.card.name).join("\n");
+const all=decks.flatMap(d=>d.cards.map(c=>({...c.card,oracle_id:c.card.id,legalities:{commander:"legal"},prices:{usd:"1.25"},
+  image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.card.id+".jpg"}})));
+const picks=[...new Map(all.filter(c=>!list(stock).includes(c.name)&&!c.type_line.includes("Land")&&
+  c.color_identity.every(x=>"RGW".includes(x))).map(c=>[c.name,c])).values()].slice(0,60);
+const cardviews=picks.map((c,i)=>({name:c.name,id:c.id,num_decks:i%3?3:30,potential_decks:100,synergy:.1}));
+const url=process.argv[2]||"http://127.0.0.1:8622/";
+const apple=process.argv[3]==="webkit";
+async function check(browser,width,height,colorScheme,restore){
+  const mobile=width<900;
+  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},deviceScaleFactor:1,
+    colorScheme,reducedMotion:"reduce",hasTouch:mobile,isMobile:mobile,serviceWorkers:"block"});
+  await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
+  await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#394052"/></svg>'}));
+  await ctx.route("https://api.scryfall.com/**",r=>{
+    const u=new URL(r.request().url());
+    if(u.pathname==="/cards/named")return r.fulfill({json:all.find(c=>c.name===u.searchParams.get("exact"))||all[0]});
+    const ids=r.request().postDataJSON()?.identifiers;
+    const data=ids?ids.map(x=>all.find(c=>c.id===x.id||c.name===x.name||c.name.split(" // ")[0]===x.name)).filter(Boolean):
+      u.searchParams.get("q")?.includes("-t:background")?all.filter(c=>c.name===stock.cards[0].card.name||c.name===other.cards[0].card.name):picks;
+    return r.fulfill({json:{data,has_more:false}});
+  });
+  await ctx.route("https://json.edhrec.com/**",r=>r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews}]}}}}));
+  await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));
+  const p=await ctx.newPage(),errors=[];
+  p.on("pageerror",e=>{errors.push(e.message);console.log(e.message)});
+  p.setDefaultTimeout(url.startsWith("https:")?25000:8000);
+  const click=sel=>mobile?p.tap(sel):p.click(sel);
+  async function mode(name){
+    const selector=(mobile?"#tab":"#mode")+name;
+    await click(selector);
+    const attr=mobile?"aria-current":"aria-checked";
+    assert.equal(await p.getAttribute(selector,attr),mobile?"page":"true");
+    assert.equal(await p.locator((mobile?"#tabBar":".modeswitch")+" ["+attr+"='"+(mobile?"page":"true")+"']").count(),1);
+    assert.doesNotMatch(await p.textContent("#status"),/Back to adding cards|Cut mode/);
+    await fit();
+  }
+  const total=async n=>assert.equal(Number(await p.textContent("#deckTotal")),n);
+  async function open(d){
+    await p.fill("#exportText",list(d));
+    await click("#loadBtn");
+    await p.waitForSelector("#app");
+    if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
+    await total(100);
+  }
+  async function fit(selector){
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow");
+    if(selector)assert.ok(await p.locator(selector).evaluateAll(nodes=>nodes.length&&nodes.every(el=>{
+      const r=el.getBoundingClientRect();
+      return r.height>=43&&r.width>=43&&r.left>=-1&&r.right<=innerWidth+1;
+    })),selector+" targets");
+  }
+  const jump=id=>click('#setupNav [aria-controls="'+id+'"]');
+  const visible=async sel=>assert.ok(await p.locator(sel).evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.top>=-1&&r.bottom<=innerHeight+1&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(el.tagName)===el;
+  }),sel+" in view");
+  const snapshot=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+  const entry=async()=>{await click("#deckBtn");await click("#newDeckSheetBtn");await p.waitForSelector("#setup");};
+  const exportDeck=async()=>{
+    await p.evaluate(()=>window.copied=null);
+    await click("#copyDeckBtn");
+    await p.waitForFunction(()=>!!window.copied);
+    return p.evaluate(()=>window.copied.trim());
+  };
+  const openDeck=async()=>{if(mobile)await mode("Deck");await click("#sideTabDeck");};
+  const selected=async id=>assert.equal(await p.getAttribute(id,"aria-pressed"),"true");
+  try{
+    await p.goto(url,{waitUntil:"domcontentloaded"});
+    await p.evaluate(()=>document.fonts.ready);
+    await fit("#setupNav button:visible");
+    if(restore){
+      await jump("deckBackup");
+      const chooser=p.waitForEvent("filechooser");
+      await click("#backupChoose");
+      await (await chooser).setFiles({name:"backup.json",mimeType:"application/json",buffer:restore});
+      await p.waitForSelector("#backupRows input:checked");
+      assert.equal(await p.locator("#backupRows input:checked").count(),2);
+      await click("#backupApply");
+      await p.waitForFunction(()=>document.getElementById("backupMessage").textContent.includes("Restored 2"));
+      await click("#savedJump");
+      await visible("#recentHead");
+      await p.locator(".recentopen").filter({hasText:"Kaust"}).first().click();
+      await p.waitForSelector("#app");await openDeck();
+      assert.equal(await exportDeck(),list(stock));
+      await total(100);assert.deepEqual(errors,[]);
+      return;
+    }
+    await visible("#loadBtn");
+    await jump("buildStartHead");await visible("#buildStartHead");
+    await click("#discoverOpen");await p.waitForSelector("#discoverCard");
+    await click("#discoverSave");await click("#discoverFavorites");await click("#discoverClose");
+    await jump("importHead");await visible("#importHead");
+    const saved=await snapshot();
+    await click("#sampleBtn");await p.waitForSelector("#roundGoal");
+    await click(".round-start");await p.waitForSelector(".tune-swap");
+    await mode("Cut");await mode("Tune");
+    await click(".tune-swap");await click(".round-finish");await p.waitForSelector("#roundRecap");
+    await click("#tuneView .undo-pair");await total(100);
+    await click("#sampleExit");await p.waitForSelector("#setup");
+    assert.equal(await snapshot(),saved);
+    await open(stock);await p.waitForSelector("#stage .card");
+    await click("#filtersBtn");await click("#fGems");await click("#filterDone");
+    await p.waitForSelector("#stage .browse-stats");
+    await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
+    await p.waitForSelector("#stage .card");await fit(mobile?"#tabBar button":".modeswitch button");
+    await click("#actions [data-choice=add]");await total(101);
+    await mode("Cut");await mode("Add");await click("#undoBtn");await total(100);
+    await mode("Cut");await openDeck();await fit("#sideTabs button");
+    await p.fill("#deckSearch","Lifecrafter's Bestiary");
+    await click("#deckEditor .cut");await total(99);await click("#deckEditor .restore");await total(100);
+    assert.equal(await exportDeck(),list(stock));
+    await click("#sideTabPicks");await click("[data-list=maybe]");
+    await mode("Tune");if(mobile)await mode("Deck");
+    await selected("#sideTabPicks");await selected("[data-list=maybe]");
+    await click("[data-side=analysis]");await click("#deckBtn");await click("#changeDeckBtn");
+    await visible("#backBtn");await visible("#loadBtn");assert.equal(await p.isVisible("#sampleBtn"),false);
+    await click("#backBtn");await selected("[data-side=analysis]");
+    await entry();await visible("#backBtn");await fit("#setupNav button:visible");
+    assert.equal(await p.isVisible("#startOverBtn"),false);
+    await jump("importHead");await open(other);await selected("#sideTabDeck");
+    assert.equal(await p.inputValue("#deckSearch"),"");
+    await click("#deckBtn");await p.locator("#otherDecks button").filter({hasText:"Kaust"}).first().click();
+    await p.waitForFunction(()=>document.getElementById("cmdFull").textContent.includes("Kaust"));
+    await selected("[data-side=analysis]");
+    await entry();await jump("deckBackup");await visible("#backBtn");
+    const result=p.waitForEvent("download");
+    await click("#backupSave");
+    const backup=await require("node:fs/promises").readFile(await (await result).path());
+    await click("#backBtn");await openDeck();assert.equal(await exportDeck(),list(stock));
+    assert.deepEqual(errors,[]);
+    return backup;
+  }finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
+  try{
+    for(const [w,h] of (apple?[[320,568],[390,844]]:[[1363,936]])){
+      for(const scheme of ["light","dark"]){
+        const backup=await check(browser,w,h,scheme);
+        await check(browser,w,h,scheme,backup);
+        console.log(w,scheme,"sample, navigation, edit/undo, deck switching, export and fresh restore passed");
+      }
+    }
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
