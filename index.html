@@ -7564,7 +7564,11 @@
                 if (!S.cardInfo[sc.id]) S.cardInfo[sc.id] = CS.slimCard(sc);
               });
               S.closerGot++;
-              render();
+              // Finisher art and metadata affect the list and analysis only. Keep a live comparison interactive.
+              if (curTab === "tune" && tune.pair) {
+                syncCloserPile();
+                renderPiles();
+              } else render();
               renderDeckFit();
             })
             .catch(function () {}); // the pile keeps the EDHREC page's closers
