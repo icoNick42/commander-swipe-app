@@ -13189,10 +13189,14 @@
             "Preventing life gain or counter placement stops the payoff. Another use needs another trip to the graveyard.");
           var eachDeath = /^Whenever (?:another creature you control|a creature you control|a nontoken creature you control) dies, draw a card\.$/;
           each(outlets.concat(withRule(self)),withRule(eachDeath),function (a,b) {
-            var rule = b.rule(eachDeath);
-            add(a,b,"engine",a.rule(self) || a.rule(outlet),rule,
+            var rule = b.rule(eachDeath), fixed = a.rule(self);
+            var limit = rule.includes("nontoken") ? "It must be a nontoken creature." :
+              rule.includes("another creature") ? "A token counts, but the creature with the draw trigger cannot count its own death." :
+              "A creature token counts too.";
+            add(a,b,"engine",fixed || a.rule(outlet),rule,
               "Sacrificing a creature can draw a card.",
-              "Keep the draw ability in play. Sacrifice another nontoken creature you control and let it reach the graveyard. Pay all costs and choose any required target.","sacrifice-draw");
+              (fixed ? "Sacrifice this creature itself." : "Sacrifice a creature you control. Pay the cost and choose any required target.") +
+              " " + limit + " Have the draw ability active when it dies. Exile instead stops the draw.","sacrifice-draw");
           });
           // Co-presence is a warning, never proof that a replacement is active in play.
           var exile = /^If a card or token would be put into a graveyard from anywhere, exile it instead\.$/;

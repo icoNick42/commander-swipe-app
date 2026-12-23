@@ -105,3 +105,23 @@ test("restrictions flag affected winning sequences only while active",()=>{
   assert.deepEqual(w.gates.map(e=>e.from.name).sort(),["Rule of Law","Torpor Orb"]);
   assert.ok(!paths(deck.slice(1)).includes("empty-devotion"));
 });
+
+// CR 111.7, 700.4, 701.21 and 603.10a. A creature token can die even
+// though it subsequently ceases to exist. The exact trigger sets the limit.
+test("death draws respect self sacrifice, token permission and another",()=>{
+  const cards=require("./fixtures/scryfall_2026-11-23_decks.json").wilhelt;
+  const from=name=>CS.slimCard({...cards.find(c=>c.name===name),layout:"normal"});
+  const liliana=from("Liliana, Dreadhorde General"), feeder=from("Carrion Feeder");
+  const elder=get("Sakura-Tribe Elder");
+  function draw(source,target){
+    return read([source,target],null).evidence.find(e=>e.mechanic==="sacrifice-draw");
+  }
+  assert.match(draw(elder,liliana).condition,/this creature itself.*token counts too/);
+  assert.match(draw(feeder,liliana).condition,/creature you control.*token counts too/);
+  const only={...liliana,oracle:"Whenever a nontoken creature you control dies, draw a card."};
+  assert.match(draw(feeder,only).condition,/must be a nontoken/);
+  assert.doesNotMatch(draw(feeder,only).condition,/token counts too/);
+  const other={...liliana,oracle:"Whenever another creature you control dies, draw a card.",frontType:"Creature"};
+  assert.match(draw(feeder,other).condition,/token counts.*cannot count its own death/);
+  assert.equal(draw(feeder,{...only,oracle:"Whenever a creature an opponent controls dies, draw a card."}),undefined);
+});
