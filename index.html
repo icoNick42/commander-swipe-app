@@ -4860,6 +4860,7 @@
       #synergyMap [data-kind="damage"] { --tone: var(--coral); }
       #synergyMap .map-tools, #synergyMap #mapTools { width: min(100%,700px); margin: 0 auto; padding: 6px; justify-content: center; }
       #synergyMap .map-tools :is(input,select) { flex: 1; padding-inline: 6px; }
+      #synergyMap .map-tools #mapGroup:has(option:checked:not([value=""])) { flex-grow: 2.25; }
       #mapLookup, #mapStage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
       #mapLookup, #mapStage.as-list { padding: 6px 12px 16px; overflow-y: auto; width: min(100%, 700px); margin: auto; }
       #synergyMap #mapStage:not(.as-list) {
@@ -4903,6 +4904,11 @@
       #mapEvidence p + p { margin-top: 6px; font-size: .93rem; color: #d1d3eb; }
       #mapEvidence blockquote { white-space: pre-line; margin: 0 0 12px; padding-left: 10px; border-left: 2px solid #71678e; font-size: .92rem; }
       #synergyMap #mapEvidence button { white-space: normal; width: 100%; color: var(--gold); }
+      #mapEvidence .map-facts { color: var(--map-ink); margin-bottom: 8px; }
+      #mapEvidence .map-facts strong { color: var(--teal); }
+      #mapEvidence .map-print { display: block; margin: 0 auto; width: auto; max-width: 100%; max-height: 54dvh; object-fit: contain; }
+      #synergyMap .map-route-list { min-width: 0; padding-inline: 10px; border: 1px solid var(--map-rule); border-radius: 13px; }
+      #synergyMap .map-route-list .map-row { width: 100%; margin-bottom: 8px; text-align: left; }
       #synergyMap #mapEvidence .map-more { margin-top: 8px; background: #34324c; color: #faf5ff; }
       @media (min-width: 720px) {
         #mapShade { align-items: center; }
@@ -5381,9 +5387,9 @@
               <p class="muted small emptyhint" id="cutsEmpty">No cuts yet. Cut Cards helps trim the deck.</p>
             </section>
             <section aria-labelledby="skipHead" id="skipSec" class="listsec skipped" hidden>
-              <h2 id="skipHead">Skipped (<span id="skipCount">0</span>)</h2>
+              <h2 id="skipHead">Skipped in Add Cards (<span id="skipCount">0</span>)</h2>
               <p class="muted small">
-                Nothing you skip is lost: put it back or add it from here.
+                These are skips from Add Cards. Temporary Tune skips appear in that round's Recap.
               </p>
               <ul class="list" id="skipList"></ul>
             </section>
@@ -18203,8 +18209,18 @@
           if (m.routes.length>1 || m.conflicts.length) {
             var more = el("div",{class:"map-deck-grid"});
             if (m.routes.length>1) {
-              var next=m.routes.find(function (g) {return g !== group;})[0];
-              more.append(mapRow("All " + m.routes.length + " routes",next.title,function () {showMapMode("mapRoutes",next.id);},"setup"));
+              var choices=el("details",{class:"map-route-list"},[
+                el("summary",{text:"All " + m.routes.length + " routes"})
+              ]);
+              if (!m.routes.some(function (g) {return g[0].kind==="win";}))
+                choices.append(el("p",{text:"These plays build an advantage. No finishing sequence was recognized."}));
+              m.routes.forEach(function (g) {
+                var path=g[0];
+                choices.append(mapRow(path.title,path.kind==="win" ? "Conditional win" : path.outcome,function () {
+                  showMapMode("mapRoutes",path.id);
+                },"setup"));
+              });
+              more.append(choices);
             }
             if (m.conflicts.length) more.append(mapRow(m.conflicts.length + (m.conflicts.length===1 ? " possible conflict" : " possible conflicts"),
               m.conflicts[0].from.name + " + " + m.conflicts[0].to.name,function () {showMapMode("mapConflicts","0");},"damage"));
@@ -18448,7 +18464,10 @@
           box.append(el("p",{class:"path-note",text:"Choose a step for card text and cut consequences. Each route assumes its stated conditions and no other interference."}));
         }
         ["mapPairs","mapRoutes","mapConflicts"].forEach(function (id) {
-          $(id).onclick = function () { showMapMode(id); };
+          $(id).onclick = function () {
+            if (id==="mapPairs" && mapState.mode===id) mapState.view.list=false;
+            showMapMode(id);
+          };
         });
         function eventLabel(e) {
           if (e.flow) return e.flow.label;
@@ -18527,15 +18546,37 @@
           var panel=$("mapEvidence");
           panel.replaceChildren(el("h3",{text:c.name}));
           if (note) panel.append(el("p",{text:note}));
-          if (c.frontType || c.typeLine) panel.append(el("p",{text:c.frontType||c.typeLine}));
-          if (c.oracle) panel.append(el("blockquote",{text:readableRules(c.oracle)}));
+          var stats=Number.isFinite(c.power) && Number.isFinite(c.toughness) ? c.power + "/" + c.toughness : "";
+          var facts=el("div",{class:"map-facts"});
+          if (stats) facts.append(el("strong",{text:stats + " ", "aria-label":"Power " + c.power + ", toughness " + c.toughness}));
+          if (c.frontType || c.typeLine) facts.append(document.createTextNode(c.frontType||c.typeLine));
+          if (c.manaCost) facts.append(el("div",{text:"Mana cost" + CS.DOT + readableCost(c.manaCost)}));
+          if (facts.childNodes.length) panel.append(facts);
+          if (c.oracle) panel.append(el("blockquote",{text:printedRules(c)}));
           else if (c.id) panel.append(el("p",{text:"Full rules unavailable."}));
+          // Do not request a single image until the player asks to see that printing.
+          if (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image)) {
+            var art=el("details",{class:"map-printing"},[el("summary",{text:"View card image"})]);
+            art.addEventListener("toggle",function () {
+              if (!art.open || !art.isConnected) return;
+              if (art.childElementCount===1) {
+                var img=el("img",{class:"map-print",alt:c.name,src:c.image,onerror:function () {
+                  this.replaceWith(el("p",{text:"The card image couldn't load."}));
+                }});
+                img.onload=function () {if (art.open && art.isConnected) panel.scrollTop=panel.scrollHeight;};
+                art.append(img);
+              }
+              panel.scrollTop=panel.scrollHeight;
+            });
+            panel.append(art);
+          }
           openMapDetail(source);
         }
         function mapLookup() {
           var m=mapState, q=$("mapFocus").value.trim().toLowerCase();
           var search=!!q || !m.home;
           $("mapLookup").hidden = !search;
+          $("mapBack").disabled = !m.past.length && !(m.home && q);
           $("mapStage").hidden = $("mapTools").hidden = search;
           $("mapGroup").hidden = $("mapList").hidden = search;
           if (!search) return;
@@ -18616,7 +18657,7 @@
           m.effectsShown=lines.flatMap(function (line) {return line.filter(accepts);});
           $("mapFocus").value="";
           mapLookup();
-          $("mapList").textContent=view.list ? "Map" : "List";
+          $("mapFocus").placeholder=view.kind ? "Find" : "Find a card";
           $("mapList").setAttribute("aria-pressed",String(view.list));
           $("mapStage").classList.toggle("as-list",view.list);
           $("mapStage").scrollTop=0;
@@ -18808,7 +18849,11 @@
         $("mapList").onclick=function () {mapState.view.list=!mapState.view.list;renderMap();};
         $("mapReset").onclick=function () {changeMapFocus(mapState.home);};
         $("mapBack").onclick=function () {
-          var m=mapState, prev=m.past.pop();
+          var m=mapState;
+          if (m.mode==="mapPairs" && $("mapFocus").value.trim()) {
+            $("mapFocus").value="";mapLookup();return;
+          }
+          var prev=m.past.pop();
           if (!prev) return;
           m.view=prev.view;
           $("mapFilter").value=prev.filter;
@@ -19010,7 +19055,7 @@
         function roundProgress(box) {
           box.appendChild(el("div", { class: "round-bar round-head" }, [
             el("h2", null, [el("span", { text: tune.role ? quick.goal : "Tune Deck" }),
-              el("small", { text: quick.items.length + " reviewed" })]),
+              el("small", { text: quick.items.length ? quick.items.length + " reviewed" : "New round" })]),
             glowButton("Goal & budget", changeGoal, "round-launch round-restart"),
             glowButton("Recap", seeRecap, "round-finish")
           ]));
@@ -19029,7 +19074,7 @@
           }));
           var panel = el("section", { class: "round-panel", id: "roundRecap" }, [
             el("h2", { text: swaps.length ? "Your swaps" : "Your review" }),
-            el("p", { class: "round-info", text: n + " reviewed" + CS.DOT + "Current goal: " + quick.goal }),
+            el("p", { class: "round-info", text: (n ? n + " reviewed this round" : "New round") + CS.DOT + "Current goal: " + quick.goal }),
             el("div", { class: "round-controls" }, [
               glowButton("Continue tuning", resumeRound, "primary round-resume"),
               glowButton("Change goal", changeGoal, "round-restart")
@@ -19189,7 +19234,7 @@
           }
           box.appendChild(el("section", { class: "round-panel round-empty" }, [
             el("h2", { text: title }),
-            quick ? el("p", { class: "round-info", text: quick.items.length + " reviewed" }) : null,
+            quick && quick.items.length ? el("p", { class: "round-info", text: quick.items.length + " reviewed this round" }) : null,
             el("p", { role: "status", text: message }),
             !waiting && !error && S.edhrecNote ? el("p", { class: "muted small", text: "EDHREC suggestions are unavailable this visit." }) : null,
             el("div", { class: "round-controls" }, actions)

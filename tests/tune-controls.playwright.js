@@ -127,7 +127,10 @@ async function run(browser,width,height,scheme){
     await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");
     await full();assert.deepEqual(await kept(),[protectedPair.out]);
     assert.equal(await exported(),applied);
+    await click("#sideTabPicks");await click('[data-list="skip"]');
+    assert.match(await p.innerText("#skipSec"),/Add Cards.*Tune skips.*Recap/s);
     await mode("Tune");const resumed=await pair();
+    assert.doesNotMatch(await p.innerText("#tuneView"),/\b0 reviewed/);
     assert.notEqual(resumed.out,protectedPair.out);
     assert.equal(resumed.inc,skipped.inc,"a skipped card can return on a new visit");
     await act("#tuneView .undo-pair","z",swap.out,swap.inc);

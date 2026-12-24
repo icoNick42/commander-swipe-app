@@ -6,7 +6,8 @@ const {chromium,webkit,devices}=require("playwright");
 const stock=require("./fixtures/manafold_precons_c80.json").decks.find(d=>d.name==="Deadly Disguise");
 const {cards,power}=require("./fixtures/tune-oracle.json");
 const picks=[cards["Yarus, Roar of the Old Gods"],cards["Pyrotechnic Performer"]].map(c=>({...c,layout:"normal",prices:{usd:"1.25"}}));
-const all=stock.cards.map(({card})=>({...card,power:power[card.name]})).concat(picks);
+const all=stock.cards.map(({card})=>({...card,power:power[card.name],
+  toughness:card.name==="Krosan Cloudscraper"?"13":cards[card.name]?.toughness})).concat(picks);
 const sidar="Sidar Kondo of Jamuraa", leader=stock.cards[0].card.name;
 const cardviews=picks.map(c=>({id:c.id,name:c.name,num_decks:30,potential_decks:100,synergy:0.1}));
 const url=process.argv[2]||"http://127.0.0.1:8572/", base=new URL(".",url).href, apple=process.argv[3]==="webkit";
@@ -150,6 +151,11 @@ async function check(browser,width,height,colorScheme){
     await shot("map");
     assert.match(await p.innerText("#mapCenter"),/Kaust/);
     assert.ok(await has(sidar));
+    await search("Krosan Cloudscraper");await click("#mapCenter");
+    assert.match(await p.innerText("#mapEvidence .map-facts"),/13\/13[\s\S]*Mana cost.*7 generic \+ green \+ green \+ green/);
+    assert.equal(await p.locator("#mapEvidence img").count(),0);
+    assert.equal(await p.isVisible(".map-printing"),colorScheme==="dark");
+    await shot("printed");await click("#mapProofClose");await click("#mapBack");
     // The same pair can have a different effect in each direction.
     const raptor="Deathmist Raptor", arrow=" "+String.fromCharCode(8594)+" ";
     assert.match(await p.innerText("#mapCount"),/25 cards\s*26 effects/);
@@ -204,10 +210,19 @@ async function check(browser,width,height,colorScheme){
     assert.match(await support.innerText(),/No supported link/);
     await support.click();await shot("support");
     assert.match(await p.innerText("#mapEvidence"),/any color/i);
-    await click("#mapProofClose");await p.fill("#mapFocus","");
+    await click("#mapProofClose");await click("#mapBack");
+    assert.equal(await p.inputValue("#mapFocus"),"");assert.match(await p.innerText("#mapCenter"),/Kaust/);
     await click("#mapHome");await shot("overview");
     assert.match(await p.innerText("#mapLeader"),/25 cards linked to your commander/);
     assert.match(await p.innerText("#mapOverview"),/Boltbender[\s\S]*options[\s\S]*Sidar Kondo/);
+    await click(".map-route-list summary");
+    const routeRows=p.locator(".map-route-list .map-row");
+    assert.equal(await routeRows.count(),3);
+    assert.match(await p.innerText(".map-route-list"),/No finishing sequence/);
+    const routeTitle=await routeRows.nth(1).locator("b").innerText();
+    if(mobile)await routeRows.nth(1).tap();else await routeRows.nth(1).press("Enter");
+    assert.equal(await p.innerText("#pathPick option:checked"),routeTitle);
+    await click("#mapBack");await click(".map-route-list summary");
     const effects=p.locator(".map-effect");
     assert.ok(await effects.count()>4);
     await click("#mapCoverage");assert.ok((await p.innerText("#mapUnlinked")).length>24);
@@ -291,6 +306,8 @@ async function check(browser,width,height,colorScheme){
     await click("#mapList");await click("#mapList");await fit();
     assert.equal(await p.getAttribute("#mapList","aria-pressed"),"true");
     await shot("list");
+    assert.equal(await p.innerText("#mapList"),"List");await click("#mapPairs");
+    assert.equal(await p.getAttribute("#mapList","aria-pressed"),"false");await click("#mapList");
     const aria=await p.locator("#mapLinks").ariaSnapshot();
     assert.match(aria,/Card connections[\s\S]*Kaust[\s\S]*Sidar Kondo of Jamuraa/);
     const link=p.locator("#mapLinks .map-row").filter({hasText:"Sidar"}).first();
@@ -314,7 +331,14 @@ async function check(browser,width,height,colorScheme){
     assert.deepEqual(external.slice(start),[]);
     assert.deepEqual(await p.evaluate(()=>window.mapWrites),[]);
     await edit(false);await shot("cut");await open();assert.ok(!await has(sidar));await close();
-    await edit(true);await open();assert.ok(await has(sidar));await close();
+    await edit(true);await open();assert.ok(await has(sidar));
+    if(colorScheme==="dark"){
+      await click("#mapCenter");await click(".map-printing summary");
+      await p.waitForSelector(".map-print");
+      assert.equal(await p.getAttribute(".map-print","alt"),leader);
+      await fit();await click("#mapProofClose");
+    }
+    await close();
     await total(100);assert.equal(await saved(),state);
     const times=await p.evaluate(()=>window.mapTimes);
     if(mobile)await click("#tabTune");
