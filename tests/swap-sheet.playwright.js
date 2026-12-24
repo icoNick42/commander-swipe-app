@@ -1,5 +1,5 @@
 // node tests/swap-sheet.playwright.js URL webkit|chromium
-// Only the upstream feeds are controlled. Exercise the actual sample and deck UI.
+// Stock Kaust sample and controlled feeds exercise the actual deck UI.
 "use strict";
 const {chromium,webkit}=require("playwright");
 const assert=require("node:assert/strict");
@@ -60,6 +60,7 @@ async function check(browser,w,h,two){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
+    await require("./kaust-sample")(p);
     await click("#sampleBtn");
     await p.waitForSelector("#roundGoal");
     await mode("Add");await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");

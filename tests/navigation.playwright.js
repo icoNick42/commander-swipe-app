@@ -106,9 +106,13 @@ async function check(browser,width,height,colorScheme,restore){
     assert.deepEqual([manifest.name,manifest.short_name,manifest.start_url,manifest.scope],[brand,brand,"./","./"]);
     await jump("buildStartHead");await visible("#buildStartHead");
     await click("#discoverOpen");await p.waitForSelector("#discoverCard");
-    await click("#discoverSave");await click("#discoverFavorites");await click("#discoverClose");
+    const initialCommander=await p.innerText("#discoverName");
+    await click("#discoverPass");assert.notEqual(await p.innerText("#discoverName"),initialCommander);
+    await click("#discoverBack");assert.equal(await p.innerText("#discoverName"),initialCommander);
+    await click("#discoverClose");
     await jump("importHead");await visible("#importHead");
     const saved=await snapshot();
+    await require("./kaust-sample")(p);
     await click("#sampleBtn");await p.waitForSelector("#roundGoal");
     assert.equal(await p.innerText("#sampleDeckName"),stock.cards[0].card.name);
     assert.doesNotMatch(await p.innerText("#tuneView"),/Browse swaps/);

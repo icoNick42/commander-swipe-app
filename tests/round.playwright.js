@@ -85,6 +85,7 @@ async function run(browser,w,h,scenario="round") {
       console.log(w,"kept basic lands excluded from generated swaps",[...kept]);
       return;
     }
+    await require("./kaust-sample")(p);
     await click("#sampleBtn");
     await p.waitForSelector("#roundGoal");
     await fit();

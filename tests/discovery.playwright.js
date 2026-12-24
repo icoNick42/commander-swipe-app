@@ -4,7 +4,8 @@
 const {chromium,webkit,devices}=require("playwright");
 const assert=require("node:assert/strict");
 const base=process.argv[2] || "http://127.0.0.1:8719/";
-const engine=process.env.WEBKIT_BIN?"webkit":"chromium";
+const CS=require("../core.js");
+const engine=process.argv[3]||(process.env.WEBKIT_BIN?"webkit":"chromium");
 const key="cs:commanderFavorites";
 const example="Marrow-Gnawer", partner="Tymna the Weaver", other="Thrasios, Triton Hero";
 const names=[example,partner,other,"Asmoranomardicadaistinaculdacar"];
@@ -13,7 +14,53 @@ function card(name,i){
     oracle_text:[partner,other].includes(name)?"Partner":"Draw a card. ".repeat(25),
     color_identity:["B"],legalities:{commander:"legal"},keywords:[],image_uris:{normal:"https://cards.scryfall.io/normal/front/"+i+".jpg"}};
 }
-const all=names.map(card);
+// Check the selection and draft boundary, with minimal identity fixtures.
+const featured=[
+  ["Doctor Doom, King of Latveria","UBR","","drain"],
+  ["Aesi, Tyrant of Gyre Strait","GU","lands",""],
+  ["Giada, Font of Hope","W","kindred",""],
+  ['Henzie "Toolbox" Torre',"BRG","","big"]
+];
+async function starters(browser,w,h){
+  for(const [i,[n,colors,theme,win]] of featured.entries()){
+    const {p}=await start(browser,w,h);
+    const original=CS.newBuild({commander:n,text:"1 "+n,bracket:2,search:true},900);
+    const id="cs:build:build-previous-"+i;
+    await p.evaluate(([id,data])=>localStorage.setItem(id,JSON.stringify(data)),[id,original]);
+    await p.reload({waitUntil:"domcontentloaded"});
+    const storage=()=>p.evaluate(()=>Object.entries(localStorage).sort());
+    const before=await storage();
+    const choice=p.locator("#starterGrid button").nth(i);
+    assert.equal(await choice.locator("strong").textContent(),n);
+    const activate=async b=>w<900?b.tap():b.click();
+    await activate(choice);
+    await p.waitForSelector('#starterGrid button[aria-pressed="true"]');
+    assert.equal(await p.inputValue("#cmdSearch"),n);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const box=await choice.boundingBox();assert.ok(box.height>=44&&box.width>=44);
+    await activate(p.locator("#bracketPick button").nth(2));
+    assert.match(await p.innerText("#bracketNote"),/3 Game Changers, none from Permanent Fast Mana/);
+    assert.deepEqual(await storage(),before);
+    await activate(p.locator("#buildBtn"));await p.waitForSelector("#planSkipBtn");
+    assert.equal(await p.textContent("#deckTotal"),"1");
+    assert.equal(await p.textContent("#cmdFull"),n);
+    assert.equal(await p.inputValue("#planTheme"),theme);
+    assert.equal(await p.inputValue("#planFinish"),win);
+    await p.selectOption("#planTheme","lands");
+    await activate(p.locator("#planSkipBtn"));
+    const saved=(await storage()).filter(([key])=>key.startsWith("cs:build:"));
+    assert.equal(saved.length,2);
+    assert.equal(saved.find(([key])=>key===id)[1],JSON.stringify(original));
+    const rec=JSON.parse(saved.find(([key])=>key!==id)[1]);
+    assert.equal(rec.text,"1 "+n);assert.equal(rec.bracket,3);
+    await p.reload({waitUntil:"domcontentloaded"});await p.waitForSelector("#app");
+    assert.equal(await p.textContent("#cmdFull"),n);
+    assert.equal(await p.textContent("#deckTotal"),"1");
+    await p.context().close();
+  }
+  console.log(engine,w,"four new separate drafts, editable plan, table, reload and previous builds preserved");
+}
+const all=names.map(card).concat(featured.map(([n,colors],i)=>({...card(n,i+4),color_identity:[...colors],oracle_text:""})));
 const errors=[];
 async function start(b,w,h,options={}){
   const ctx=await b.newContext({...(engine==="webkit"?devices["iPhone 13"]:{}),isMobile:w<900,hasTouch:w<900,
@@ -91,51 +138,48 @@ async function run(b,w,h){
   },example);
   const text="1 Sol Ring";
   await p.fill("#exportText",text);
-  await press("Saved");
+  const legacy={v:1,names:[example,partner]};
+  await p.evaluate(([k,data])=>localStorage.setItem(k,JSON.stringify(data)),[key,legacy]);
+  assert.equal(await p.locator("#discoverSaved,#discoverFavorites,#discoverSave").count(),0);
   assert.equal(requests.length,0);
-  await press("Browse");
+  await press("Open");
   await expectCard(p);
   await fit(p,"browse");
   const first=await name(p);
   assert.ok(names.slice(0,3).includes(first));
-  await swipe(p,1);
-  assert.deepEqual(await read(p),{v:1,names:[first]});
+  await swipe(p,-1);
   const second=await name(p);
   assert.notEqual(first,second);
   await press("Back");
   assert.equal(await name(p),first);
-  assert.equal(await p.getAttribute("#discoverSave","aria-pressed"),"true");
-  await press("Save");
-  assert.deepEqual((await read(p)).names,[]);
-  await p.focus("#discoverFace");await p.keyboard.press("ArrowRight");
+  await p.focus("#discoverFace");await p.keyboard.press("ArrowLeft");
   assert.equal(await name(p),second);
-  assert.deepEqual((await read(p)).names,[first]);
-  await swipe(p,-1);
+  await press("Pass");
   const third=await name(p);assert.ok(![first,second].includes(third));
   await press("Back");assert.equal(await name(p),second);
-  await press("Save");assert.equal(await name(p),third);
-  await press("Favorites");
-  await fit(p,"favorites");
-  await p.locator(".discover-view").last().click();
-  await expectCard(p);assert.equal(await name(p),first);
-  await press("Back");await p.locator(".discover-remove").first().click();
-  assert.deepEqual((await read(p)).names,[first]);
+  assert.deepEqual(await read(p),legacy);
   await p.keyboard.press("Escape");
   await p.waitForSelector("#discoverSheet",{state:"hidden"});
   assert.equal(await p.inputValue("#exportText"),text);
   const after=await p.evaluate(k=>{const x={...localStorage};delete x[k];return x},key);
   assert.deepEqual(after,saved);
-  await p.evaluate(([k,n,p])=>localStorage.setItem(k,JSON.stringify({v:1,names:[n,p]})),[key,example,partner]);
   await p.reload({waitUntil:"domcontentloaded"});
-  await press("Saved");await p.locator(".discover-view").last().click();
-  await expectCard(p);assert.equal(await name(p),partner);
+  assert.deepEqual(await read(p),legacy);
+  // Discover randomizes its three legal fixture cards. Rewind before choosing.
+  async function findCard(target){
+    await press("Open");await expectCard(p);
+    for(let i=0;i<2&&!await p.isDisabled("#discoverBack");i++)await press("Back");
+    for(let i=0;i<2&&await name(p)!==target;i++)await press("Pass");
+    assert.equal(await name(p),target);
+  }
+  await findCard(partner);
   await press("Choose");
   assert.equal(await p.inputValue("#cmdSearch"),partner);
   assert.equal(await p.isVisible("#pairBox"),true);
   await p.fill("#pairSearch","Thra");await p.getByRole("button",{name:other,exact:true}).click();
   assert.ok((await p.innerText("#buildBtn")).includes("Thrasios"));
   await p.fill("#exportText",text);
-  await press("Saved");await p.locator(".discover-view").first().click();await expectCard(p);
+  await findCard(example);
   await press("Choose");
   assert.equal(await p.inputValue("#cmdSearch"),example);
   assert.equal(await p.isVisible("#pairBox"),false);
@@ -150,7 +194,8 @@ async function run(b,w,h){
   assert.equal(builds.find(([k])=>k.endsWith("-old"))[1],saved["cs:build:build-marrow-gnawer-old"]);
   const fresh=JSON.parse(builds.find(([k])=>!k.endsWith("-old"))[1]);
   assert.equal(fresh.commander,example);assert.equal(fresh.bracket,1);assert.equal(fresh.partner,"");
-  console.log(engine,w,"saved, restored, removed, partner selection, bracket and distinct draft passed");
+  assert.deepEqual(await read(p),legacy);
+  console.log(engine,w,"browse, legacy storage, partner selection, bracket and distinct draft passed");
   await p.context().close();
 }
 
@@ -163,14 +208,12 @@ async function edgeCases(b){
     if(options.offline)await p.evaluate(([k,n])=>localStorage.setItem(k,JSON.stringify({v:1,names:[n]})),[key,example]);
     await press("Open");
     if(options.wait){
-      await press("Favorites");await p.waitForTimeout(650);
+      await press("Close");await p.waitForTimeout(650);
       assert.equal(await p.isVisible("#discoverCard"),false);
+      await press("Open");await expectCard(p);
     } else if(options.offline||options.broken){
       await p.waitForSelector("#discoverRetry");
-      if(options.offline){
-        await press("Favorites");await p.locator(".discover-view").first().click();await p.waitForSelector("#discoverRetry");
-        assert.deepEqual((await read(p)).names,[example]);
-      }
+      if(options.offline)assert.deepEqual((await read(p)).names,[example]);
       options.offline=options.broken=false;
       await press("Retry");await expectCard(p);
     } else if(options.imageError||options.badImage){
@@ -182,26 +225,22 @@ async function edgeCases(b){
     } else {
       await expectCard(p);
       const first=await name(p);
-      await press("Save");
-      if(options.cap){
-        assert.equal((await read(p)).names.length,50);
-        assert.equal(await name(p),first);
-        assert.match(await p.innerText("#discoverMsg"),/full/);
-      }else{
-        assert.match(await p.innerText("#discoverMsg"),/this tab/);
-        await press("Close");await press("Saved");
-        assert.equal(await p.innerText(".discover-view"),first);
-        if(options.newer)assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),old);
-      }
+      await press("Pass");assert.notEqual(await name(p),first);
+      await press("Back");assert.equal(await name(p),first);
+      await press("Close");await press("Open");await expectCard(p);
+      assert.equal(await name(p),first);
+      if(options.cap)assert.equal((await read(p)).names.length,50);
+      if(options.newer)assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),old);
     }
     console.log(engine,"edge case",Object.keys(options).join(","));
     await p.context().close();
   }
 }
 (async()=>{
-  const b=await (engine==="webkit"?webkit:chromium).launch({executablePath:process.env.WEBKIT_BIN||process.env.CHROME_BIN});
+  const b=await (engine==="webkit"?webkit:chromium).launch({executablePath:engine==="webkit"?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
     for(const size of (engine==="webkit"?[[320,568],[390,844]]:[[1363,936],[320,568],[390,844]])) await run(b,...size);
+    await starters(b,engine==="webkit"?390:1363,engine==="webkit"?844:936);
     if(!process.env.QUICK)await edgeCases(b);
     assert.deepEqual(errors,[]);
   } finally {await b.close()}

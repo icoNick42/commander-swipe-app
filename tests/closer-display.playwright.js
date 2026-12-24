@@ -78,6 +78,7 @@ async function check(browser,width,height,partners=false) {
       await click("#loadBtn");await p.waitForSelector("#planSkipBtn,#app");
       if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     }else{
+      await require("./kaust-sample")(p);
       await click("#sampleBtn");await p.waitForSelector("#roundGoal");
     }
     await p.waitForSelector("#app");await p.waitForLoadState("networkidle");

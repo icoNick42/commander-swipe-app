@@ -137,6 +137,7 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
+    await require("./kaust-sample")(p);
     await p.tap("#sampleBtn");await p.waitForSelector("#roundGoal");
     await p.tap("#tabAdd");await p.waitForSelector("#stage .card");
     await inspect("add",100);

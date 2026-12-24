@@ -8,8 +8,8 @@ const root=path.resolve(__dirname,"..");
 process.chdir(root);
 const [mode,folder,...requested]=process.argv.slice(2);
 const groups={
-  core:["navigation","touch"],
-  decks:["deck-start","deck-reset"],
+  core:["navigation","touch","hakbal"],
+  decks:["deck-start","deck-reset","discovery"],
   tune:["tune-controls","swap-sheet"],
   analysis:["assessment"],
   combos:["combos","combo-cuts"],

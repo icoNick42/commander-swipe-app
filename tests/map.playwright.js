@@ -56,6 +56,7 @@ async function check(browser,width,height,colorScheme){
   const ready=async()=>{
     await p.goto(url,{waitUntil:"domcontentloaded"});
     await p.evaluate(()=>document.fonts.ready);
+    await require("./kaust-sample")(p);
     await click("#sampleBtn");await p.waitForSelector("#roundGoal");await deck();await total(100);
     await p.waitForLoadState("networkidle");
   };

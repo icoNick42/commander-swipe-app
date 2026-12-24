@@ -1845,14 +1845,14 @@
         padding-top: 16px;
         border-top: 1px solid var(--line-soft);
       }
-      .discover-buttons, #discoverSheet nav, #discoverActions, #discoverList li {
+      .discover-buttons, #discoverSheet nav, #discoverActions {
         display: flex; gap: 6px; align-items: center;
       }
       .discover-buttons { max-width: 440px; }
       .discover-buttons button, #discoverSheet button {
         min-height: 44px; padding: 6px 9px; font-weight: 600; font-size: .88rem;
       }
-      #discoverOpen, #discoverSave, #discoverSheet button[aria-pressed="true"] {
+      #discoverOpen {
         color: var(--gold); background: #453720; border: 1px solid #997741;
       }
       #discoverSheet {
@@ -1878,14 +1878,8 @@
       #discoverFace .discover-text {
         height: 100%; overflow: auto; text-align: left; font-size: .9rem; padding: 12px; white-space: pre-line;
       }
-      #discoverActions button, #discoverList .discover-view { flex: 1; }
-      #discoverActions #discoverSave { flex: 1.5; white-space: nowrap; }
-      #discoverActions #discoverSave[aria-pressed="true"] { background: #234432; border-color: #5cb78b; color: #bcf7d6; }
+      #discoverActions button { flex: 1; }
       #discoverChoose { width: 100%; margin-top: 6px; font-size: 1rem; }
-      #discoverList { list-style: none; margin: 0; padding: 0; }
-      #discoverList li { margin: 6px 0; }
-      #discoverList .discover-view { min-width: 0; overflow-wrap: anywhere; text-align: left; }
-      #discoverList .discover-remove { color: #ffbdbd; }
       .buildstart input[type="search"] {
         width: min(100%, 440px);
       }
@@ -5117,6 +5111,28 @@
       #app #basicJump { width: 100%; margin-top: 6px; font-size: .9rem; }
       @media (min-width: 900px) { #app #basicJump { display: none; } }
       @media (max-width: 899px) { #app #quickLists .sortbox { overflow: hidden; } }
+      #setup .sample-offer { margin: 0 0 20px; padding: 12px 0 16px; border-bottom: 1px solid var(--line); }
+      #setup #importHead, #setup #buildStartHead { font-size: clamp(1.22rem, 4vw, 1.42rem); }
+      #setup #lookupHint, #setup #importHint { margin: 6px 0; line-height: 1.4; }
+      #setup #bracketLabel { font-size: 1rem; font-weight: 700; color: var(--text); margin: 18px 0 6px; }
+      #setup .idea-head, #starterGrid button { display: flex; gap: 10px; align-items: center; }
+      #setup .idea-head { justify-content: space-between; flex-wrap: wrap; margin-top: 12px; }
+      #setup .idea-head h3 { font-size: 1rem; margin: 0; }
+      #setup .idea-head a, #bracketSource { color: var(--gold); text-underline-offset: 3px; }
+      #starterGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 10px 0; }
+      #starterGrid button { min-width: 0; text-align: left; white-space: normal; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
+      #starterGrid button:is(:hover,:focus-visible,[aria-pressed="true"]) { border-color: var(--gold); background: var(--soft); }
+      #starterGrid button img { width: 64px; height: auto; aspect-ratio: 146/204; border-radius: 5%; flex-shrink: 0; }
+      #starterGrid button strong, #starterGrid button span span { display: block; line-height: 1.28; overflow-wrap: anywhere; font-size: .94rem; }
+      #starterGrid button span span { margin-top: 5px; color: var(--muted); font-size: .86rem; font-weight: 450; }
+      #setup #ideaNote { color: var(--gold); }
+      #setup #ideaNote:empty { display: none; }
+      #setup #deckBackup details summary { font-size: .9rem; }
+      @media (max-width: 565px) {
+        #starterGrid button { flex-direction: column; align-items: flex-start; gap: 6px; }
+        #starterGrid button img { width: 77px; align-self: center; }
+        #setup #sampleBtn { width: 100%; }
+      }
     </style>
   </head>
   <body>
@@ -5129,7 +5145,7 @@
 
       <!-- Step 1: paste the deck -->
       <section id="sampleLoading" class="import-deck" aria-labelledby="sampleTitle" hidden>
-        <h2 id="sampleTitle">Deadly Disguise</h2>
+        <h2 id="sampleTitle">Explorers of the Deep</h2>
         <p class="muted" id="sampleMessage" role="status">Looking up the sample cards on Scryfall...</p>
         <div class="row">
           <button type="button" id="sampleRetry" class="primary" hidden>Try again</button>
@@ -5159,22 +5175,17 @@
           <button type="button" id="allDrafts" aria-controls="buildList" hidden>Show All Drafts</button>
         </section>
         <section class="import-deck" aria-labelledby="importHead">
-          <h2 id="importHead" tabindex="-1"><label for="exportText">Import a deck</label></h2>
           <div class="sample-offer">
-            <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2">
-                <rect x="9" y="4" width="12" height="17" rx="2" /><path d="M6 5 2 7l4 13 2-1m7-11v9m-4-4.5h8" />
-              </svg>Try a sample deck
-            </a>
-            <p class="muted small">Tune <a href="https://magic.wizards.com/en/news/announcements/murders-at-karlov-manor-commander-decklists" target="_blank" rel="noopener noreferrer">Deadly Disguise</a>. Changes last until you exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
+            <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">Tune a ready-made deck</a>
+            <p class="muted small"><a href="https://magic.wizards.com/en/news/announcements/the-lost-caverns-of-ixalan-commander-decklists" target="_blank" rel="noopener noreferrer">Explorers of the Deep</a> &middot; Hakbal of the Surging Soul<br />Explore with Merfolk and grow your team. Changes reset on exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
           </div>
-          <p id="importHint" class="muted">Paste one card per line. In Moxfield use More &rarr; Export &rarr; Copy for Moxfield.</p>
-          <p id="lookupHint" class="muted small">Decks save in this browser. Scryfall looks up card names or printing IDs. EDHREC looks up your commander.</p>
+          <h2 id="importHead" tabindex="-1"><label for="exportText">Import your deck</label></h2>
+          <p id="importHint" class="muted small">Moxfield &rarr; More &rarr; Export &rarr; Copy for Moxfield</p>
         <textarea
           id="exportText"
           aria-describedby="importHint lookupHint"
           spellcheck="false"
-          placeholder="1 Zurgo Stormrender (TDM) 233&#10;1 Sol Ring (C21) 263&#10;..."
+          placeholder="One card per line&#10;1 Sol Ring&#10;10 Forest"
         ></textarea>
         <div class="row">
           <button id="loadBtn" class="primary" type="button">Open Deck</button>
@@ -5188,26 +5199,29 @@
           ></span>
         </div>
         <div id="setupError" class="msg error" role="alert"></div>
+        <p id="lookupHint" class="muted small">Decks save in this browser. Scryfall receives card names or printing IDs. EDHREC receives the commander name.</p>
         </section>
         <section class="buildstart" aria-labelledby="buildStartHead">
           <h2 id="buildStartHead" tabindex="-1">
-            <label for="cmdSearch">Build Around a Commander</label>
+            <label for="cmdSearch">Build around a commander</label>
           </h2>
-          <p class="muted">
-            Choose a commander and start with a few cards you want to play.
-          </p>
           <input
             id="cmdSearch"
             type="search"
             autocomplete="off"
             spellcheck="false"
-            placeholder="Commander name"
+            placeholder="Search for any commander"
           />
           <ul class="cmdresults" id="cmdResults"></ul>
-          <div class="discover-buttons">
-            <button id="discoverOpen" type="button" aria-haspopup="dialog">Browse commanders</button>
-            <button id="discoverSaved" type="button" aria-haspopup="dialog">Favorites</button>
+          <div id="starterIdeas">
+            <div class="idea-head">
+              <h3>Explore commanders</h3>
+              <button id="discoverOpen" type="button" aria-haspopup="dialog">Browse more</button>
+            </div>
+            <div id="starterGrid"></div>
+            <p class="muted small" id="starterSource">Curated ideas &middot; <a href="https://edhrec.com/commanders/week" target="_blank" rel="noopener noreferrer">EDHREC deck activity</a> &middot; Dec 24, 2026</p>
           </div>
+          <p id="ideaNote" class="small" role="status"></p>
           <div id="pairBox" hidden>
             <label for="pairSearch" class="muted small" id="pairLabel"
               >Second Commander (optional)</label
@@ -5215,9 +5229,11 @@
             <input id="pairSearch" type="search" autocomplete="off" spellcheck="false" />
             <ul class="cmdresults" id="pairResults"></ul>
           </div>
-          <p class="muted small" id="bracketLabel">Bracket</p>
+          <div id="tableOptions" hidden>
+          <p class="muted small" id="bracketLabel">Choose a table</p>
           <div id="bracketPick"></div>
-          <p class="muted small" id="bracketNote"></p>
+          <p class="muted small"><span id="bracketNote"></span> <a id="bracketSource" href="https://magic.wizards.com/en/formats/commander" target="_blank" rel="noopener noreferrer">Bracket guide</a></p>
+          </div>
           <div class="row">
             <button id="buildBtn" class="primary" type="button" disabled>Start Building</button>
             <span id="buildMsg" class="muted" role="status" aria-live="polite"></span>
@@ -5225,19 +5241,17 @@
         </section>
         <details id="deckBackup">
           <summary>Back up or restore decks</summary>
-          <p class="muted">
-            Move your saved decks and drafts between browsers, including swipes, cuts and swap undo.
-            Keep the file private. It contains the full lists and swipe history in plain text.
-          </p>
+          <p class="muted">Save a copy of your decks and drafts, or choose which ones to bring back.</p>
           <div class="row">
-            <button id="backupSave" type="button">Download Backup</button>
-            <button id="backupChoose" type="button">Choose Backup File</button>
+            <button id="backupSave" type="button">Download backup</button>
+            <button id="backupChoose" type="button">Restore from backup</button>
             <input type="file" id="backupFile" accept="application/json,.json" hidden />
           </div>
-          <p class="small muted">
-            Last saved copies only. Settings, favorites, protected cards, samples and temporary undo
-            history stay here. No file is uploaded. Deck covers use online commander lookups. Close other editing tabs and restore only files you trust.
-          </p>
+          <p class="small muted">Keep your copy private. Only open backups you trust. You'll review them first.</p>
+          <details>
+            <summary>What's included?</summary>
+            <p class="small muted">Last saved lists, choices and swap undo are readable in the file. Settings, pins, samples and temporary undo stay out. Close other editing tabs before restoring. Your backup stays local. Scryfall supplies cover art.</p>
+          </details>
           <p id="backupMessage" role="status" aria-live="polite"></p>
           <div id="backupPreview" hidden>
             <fieldset>
@@ -5255,24 +5269,21 @@
 
       <dialog id="discoverSheet" class="sheet" aria-label="Discover commanders">
         <nav aria-label="Commander options">
-          <button type="button" id="discoverBrowse">Browse</button>
-          <button type="button" id="discoverFavorites">Favorites</button>
+          <strong>Explore commanders</strong>
           <button type="button" id="discoverClose">Close</button>
         </nav>
         <div id="discoverCard" hidden>
           <div id="discoverFace" tabindex="0" role="group" aria-label="Commander card" aria-describedby="discoverHint"></div>
           <p id="discoverName" role="status"></p>
-          <p id="discoverHint" class="muted">Swipe left to pass, right to favorite.</p>
+          <p id="discoverHint" class="muted">Swipe left to pass.</p>
           <div id="discoverActions">
             <button id="discoverBack" type="button">Back</button>
             <button id="discoverPass" type="button">Pass</button>
-            <button id="discoverSave" type="button">Favorite</button>
           </div>
           <button id="discoverChoose" type="button" class="primary">Choose commander</button>
         </div>
         <p id="discoverMsg" class="muted" role="status"></p>
         <button id="discoverRetry" type="button" hidden>Try again</button>
-        <ul id="discoverList" aria-label="Saved commanders"></ul>
       </dialog>
 
       <!-- Step 2: swipe -->
@@ -5776,7 +5787,7 @@
 
         // The exact fragment selects one fixed public deck. Never accept a deck from a URL.
         var sampleMode = location.hash === "#sample";
-        var sampleText = "1 Kaust, Eyes of the Glade\n1 Duskana, the Rage Mother\n1 True Identity\n1 Unexplained Absence\n1 Veiled Ascension\n1 Boltbender\n1 Showstopping Surprise\n1 Tesak, Judith's Hellhound\n1 Experiment Twelve\n1 Printlifter Ooze\n1 Panoptic Projektor\n1 Ransom Note\n1 Ugin's Mastery\n1 Austere Command\n1 Dusk // Dawn\n1 Exalted Angel\n1 Fell the Mighty\n1 Hidden Dragonslayer\n1 Master of Pearls\n1 Mastery of the Unseen\n1 Mirror Entity\n1 Welcoming Vampire\n1 Akroma, Angel of Fury\n1 Ashcloud Phoenix\n1 Chaos Warp\n1 Imperial Hellkite\n1 Jeska's Will\n1 Neheb, the Eternal\n1 Scourge of the Throne\n1 Beast Whisperer\n1 Deathmist Raptor\n1 Den Protector\n1 Hooded Hydra\n1 Krosan Cloudscraper\n1 Krosan Colossus\n1 Obscuring Aether\n1 Ohran Frostfang\n1 Return of the Wildspeaker\n1 Root Elemental\n1 Saryth, the Viper's Fang\n1 Seedborn Muse\n1 Temur War Shaman\n1 Thelonite Hermit\n1 Toski, Bearer of Secrets\n1 Trail of Mystery\n1 Whisperwood Elemental\n1 Yedora, Grave Gardener\n1 Decimate\n1 Sidar Kondo of Jamuraa\n1 Lifecrafter's Bestiary\n1 Scroll of Fate\n1 Canopy Vista\n1 Cinder Glade\n1 Exotic Orchard\n1 Fortified Village\n1 Furycalm Snarl\n1 Game Trail\n1 Kessig Wolf Run\n1 Mossfire Valley\n1 Mosswort Bridge\n1 Scattered Groves\n1 Sheltered Thicket\n1 Shrine of the Forsaken Gods\n1 Sungrass Prairie\n1 Temple of Abandon\n1 Temple of Plenty\n1 Temple of Triumph\n1 Path to Exile\n1 Ainok Survivalist\n1 Broodhatch Nantuko\n1 Nervous Gardener\n1 Nantuko Vigilante\n1 Nature's Lore\n1 Sakura-Tribe Elder\n1 Salt Road Ambushers\n1 Three Visits\n1 Wild Growth\n1 Arcane Signet\n1 Sol Ring\n1 Boros Garrison\n1 Command Tower\n1 Branch of Vitu-Ghazi\n1 Gruul Turf\n1 Jungle Shrine\n1 Krosan Verge\n1 Sacred Peaks\n1 Selesnya Sanctuary\n1 Temple of the False God\n1 Zoetic Cavern\n4 Plains\n3 Mountain\n4 Forest";
+        var sampleText = "1 Hakbal of the Surging Soul\n1 Xolatoyac, the Smiling Flood\n1 Mist Dancer\n1 Ripples of Potential\n1 Wave Goodbye\n1 Bygone Marvels\n1 Deeproot Historian\n1 Topography Tracker\n1 Tributary Instructor\n1 Singer of Swift Rivers\n1 Benthic Biomancer\n1 Commit // Memory\n1 Coralhelm Commander\n1 Curse of the Swine\n1 Emperor Mihail II\n1 Herald of Secret Streams\n1 Kindred Discovery\n1 Kopala, Warden of Waves\n1 Master of the Pearl Trident\n1 Merfolk Sovereign\n1 Reflections of Littjara\n1 Seafloor Oracle\n1 Surgespanner\n1 Svyelun of Sea and Sky\n1 Thassa, God of the Sea\n1 Thieving Skydiver\n1 Branching Evolution\n1 Deeproot Elite\n1 Hardened Scales\n1 Realmwalker\n1 Ruinous Intrusion\n1 Cold-Eyed Selkie\n1 Kumena, Tyrant of Orazca\n1 Prime Speaker Zegana\n1 Quandrix Command\n1 Simic Ascendancy\n1 Tishana, Voice of Thunder\n1 Vorel of the Hull Clade\n1 Zegana, Utopian Speaker\n1 Metallic Mimic\n1 Alchemist's Refuge\n1 Hinterland Harbor\n1 Karn's Bastion\n1 Mosswort Bridge\n1 Temple of Mystery\n1 Vineglimmer Snarl\n1 Merfolk Cave-Diver\n1 Aetherize\n1 Deeproot Waters\n1 Merrow Reejerey\n1 Rapid Hybridization\n1 Ravenform\n1 Sage of Fables\n1 Stonybrook Banneret\n1 Beast Within\n1 Nicanzil, Current Conductor\n1 Evolution Sage\n1 Explore\n1 Inspiring Call\n1 Kodama's Reach\n1 Growth Spiral\n1 Kiora's Follower\n1 Merfolk Mistbinder\n1 Merfolk Skydiver\n1 Tatyova, Benthic Druid\n1 Arcane Signet\n1 Commander's Sphere\n1 Simic Signet\n1 Sol Ring\n1 Swiftfoot Boots\n1 Command Tower\n1 Llanowar Reborn\n1 Myriad Landscape\n1 Path of Ancestry\n1 Reliquary Tower\n1 Rogue's Passage\n1 Secluded Courtyard\n1 Simic Growth Chamber\n1 Temple of the False God\n1 Unclaimed Territory\n7 Forest\n13 Island";
         // Both persistence paths are isolated before the first read, including commander-level settings.
         function sampleStore() {
           var data = new Map();
@@ -6509,7 +6520,7 @@
           clearTimeout(cmdPick.timer);
           clearTimeout(cmdPick.ptimer);
           cmdPick.seq++; cmdPick.pseq++;
-          cmdPick.main = cmdPick.partner = null;
+          cmdPick.main = cmdPick.partner = cmdPick.idea = null;
           cmdPick.bracket = CS.BUILD_BRACKET;
           $("cmdSearch").value = $("pairSearch").value = "";
           $("cmdResults").replaceChildren();
@@ -6644,6 +6655,7 @@
             return;
           }
           var token = ++loadSeq;
+          cmdPick.seq++; cmdPick.pseq++; // ignore any outstanding homepage selection
           $("loadBtn").disabled = true;
           setupMsg(
             "Looking up " + parsed.cards.length + " cards on Scryfall...",
@@ -8269,12 +8281,16 @@
 
         // cycle 92: Wizards' Dec 14 2026 bracket update (names, Game Changers, fast mana, two-card combos at any turn)
         var BRACKET_WORDS = {
-          1: "About 9 setup turns and a theme. No Game Changers or mass land denial. No plans for two-card combos or multiple extra turns.",
-          2: "About 8 setup turns. No Game Changers or mass land denial. No plans for two-card combos or multiple extra turns.",
-          3: "About 7 setup turns. Up to 3 Game Changers, none from Permanent Fast Mana. No mass land denial or plans for two-card combos or multiple extra turns.",
-          4: "About 5 turns of setup. Up to 6 Game Changers, 3 of them fast mana at most; two-card combos and extra turns are fine; no mass land denial.",
-          5: "Anything legal goes, up to competitive tables.",
+          1: "Theme first. Expect about 9 turns to set up.",
+          2: "Build toward big plays with little early pressure. About 8 turns to set up.",
+          3: "Consistent plays and more disruption. About 7 turns to set up.",
+          4: "Explosive plays, combos and extra turns. About 5 turns to set up. Up to 6 Game Changers, including up to 3 Permanent Fast Mana cards. No mass land denial.",
+          5: "Any legal Commander deck, including cEDH. No extra bracket limits.",
         };
+        [1,2,3].forEach(function (n) {
+          BRACKET_WORDS[n] += (n === 3 ? " Up to 3 Game Changers, none from Permanent Fast Mana." : " No Game Changers.") +
+            " No mass land denial, intentional two-card combos or plans for multiple extra turns.";
+        });
 
         /** Cycle 47: the build's bracket changed: saved, and the piles follow it. */
         function setBracket(n) {
@@ -8918,7 +8934,7 @@
           var br = CS.bracketRules(S.build.rec.bracket);
           var gcLine = br.gc >= 99 ? "" : br.gc ? " Game Changers " + h.gc + " of " + br.gc + "." : h.gc ? " Game Changers " + h.gc + ", none allowed." : " No Game Changers.";
           // cycle 92: fast-mana Game Changers have their own limit (none up to Clash, 3 in High-Power)
-          if (br.gc > 0 && br.fast < 99) gcLine += br.fast ? " Fast mana " + (h.fast || 0) + " of " + br.fast + "." : h.fast ? " Fast mana " + h.fast + ", none allowed." : "";
+          if (br.gc > 0 && br.fast < 99) gcLine += br.fast ? " Permanent Fast Mana Game Changers " + (h.fast || 0) + " of " + br.fast + "." : h.fast ? " Permanent Fast Mana Game Changers " + h.fast + ", none allowed." : "";
           body.appendChild(
             el("p", { class: "small" }, [
               "Bracket " + br.n + " (" + br.name + ")." + gcLine + " ",
@@ -8941,7 +8957,7 @@
                 class: "small muted",
                 text:
                   BRACKET_WORDS[br.n] +
-                  (br.combo2 ? "" : " Fill leaves out a card that would complete a two-card combo."),
+                  (br.combo2 ? "" : " Fill skips known two-card combos."),
               }),
             );
           }
@@ -9011,12 +9027,11 @@
           ptimer: null,
         };
 
-        // Browse only on request. A favorite stores a name, never a URL or a deck.
+        // Browse only on request. Legacy favorites stay untouched on this device.
         (function () {
-          var key = "commanderFavorites", limit = 50, names = [], temporary = false;
           var sheet = $("discoverSheet"), face = $("discoverFace"), msg = $("discoverMsg");
-          var list = $("discoverList"), save = $("discoverSave"), retry = $("discoverRetry");
-          var page = [], at = 0, current, fromList, gesture, deal, seq = 0;
+          var retry = $("discoverRetry");
+          var page = [], at = 0, current, gesture, deal, seq = 0;
           var next = CS.searchUrl("is:commander legal:commander game:paper -t:background") + "&order=edhrec";
 
           function validName(n) {
@@ -9024,68 +9039,15 @@
               !/[\x00-\x1f\x7f]/.test(n) && CS.nameKey(n);
           }
 
-          function readFavorites(writing) {
-            if (temporary) return;
-            var rec = store.get(key, null);
-            if (rec === null && (!writing || store.keys().indexOf(key) === -1)) {
-              names = [];
-              if (!store.ok) temporary = true;
-            }
-            else if (rec && rec.v === 1 && Array.isArray(rec.names) && rec.names.length <= limit &&
-              rec.names.every(validName) && new Set(rec.names.map(CS.nameKey)).size === rec.names.length)
-              names = rec.names;
-            else temporary = true; // never replace a newer or unreadable record
-          }
-
-          function has(name) {
-            return names.some(function (n) { return CS.nameKey(n) === CS.nameKey(name); });
-          }
-
-          function refresh() {
-            $("discoverSaved").textContent = $("discoverFavorites").textContent = "Favorites (" + names.length + ")";
-            var on = current && has(current.name);
-            save.setAttribute("aria-pressed", String(!!on));
-            save.textContent = on ? "Remove star" : "Favorite";
-            if (!on) save.prepend("\u2606 ");
-          }
-
-          function change(name, add) {
-            readFavorites(true);
-            if (has(name) === add) return true;
-            if (add && names.length >= limit) {
-              refresh();
-              msg.textContent = "All 50 spots are full. Remove a favorite first.";
-              return false;
-            }
-            names = add ? [name].concat(names) : names.filter(function (n) { return CS.nameKey(n) !== CS.nameKey(name); });
-            if (!temporary && !store.set(key, { v: 1, names: names })) temporary = true;
-            refresh();
-            return true;
-          }
-
-          function reset(saved) {
-            seq++;
-            current = gesture = null;
-            fromList = saved;
-            $("discoverBrowse").setAttribute("aria-pressed", String(!saved));
-            $("discoverFavorites").setAttribute("aria-pressed", String(saved));
-            $("discoverCard").hidden = retry.hidden = true;
-            msg.textContent = "";
-            list.textContent = "";
-            sheet.scrollTop = 0;
-            refresh();
-          }
-
           function present(c) {
             current = c;
             gesture = null;
-            msg.textContent = temporary ? "Favorites last only in this tab. Saving is unavailable." : "";
+            msg.textContent = "";
             retry.hidden = true;
             $("discoverCard").hidden = false;
             $("discoverName").textContent = c.front;
-            $("discoverHint").textContent = fromList ? "From your favorites" : "Swipe left to pass, right to favorite.";
-            $("discoverPass").hidden = fromList;
-            $("discoverBack").disabled = !fromList && !at;
+            $("discoverHint").textContent = at ? "Swipe left to pass or right to go back." : "Swipe left to pass.";
+            $("discoverBack").disabled = !at;
             face.replaceChildren();
             var fallback = function () {
               if (current === c) face.replaceChildren(el("div", { class: "discover-text", text: cardAlt(c) }));
@@ -9093,7 +9055,6 @@
             if (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image))
               face.appendChild(el("img", { src: c.image, alt: cardAlt(c), draggable: "false", onerror: fallback }));
             else fallback();
-            refresh();
           }
 
           function failed(again) {
@@ -9110,7 +9071,11 @@
           }
 
           function browse() {
-            reset(false);
+            seq++;
+            current = gesture = null;
+            $("discoverCard").hidden = retry.hidden = true;
+            msg.textContent = "";
+            sheet.scrollTop = 0;
             if (page[at]) return present(page[at]);
             if (!next) {
               msg.textContent = "You have seen these commanders.";
@@ -9138,72 +9103,28 @@
             }).catch(function () { if (sheet.open && seq === ticket) failed(browse); });
           }
 
-          function preview(name) {
-            reset(true);
-            var known = page.find(function (c) { return c.name === name; });
-            if (known) return present(known);
-            var ticket = seq;
-            msg.textContent = "Looking up " + name + "...";
-            scryfall("/cards/named?exact=" + encodeURIComponent(name)).then(function (row) {
-              if (!sheet.open || seq !== ticket) return;
-              var c = candidates([row])[0];
-              if (!c || CS.nameKey(c.name) !== CS.nameKey(name)) throw new Error();
-              present(c);
-            }).catch(function () { if (sheet.open && seq === ticket) failed(function () { preview(name); }); });
-          }
-
-          function favorites() {
-            readFavorites();
-            reset(true);
-            msg.textContent = (names.length ? "Choose a name to see the card." : "Swipe right in Browse to save a favorite.") +
-              (temporary ? " Favorites last only in this tab." : " Saved on this device.");
-            names.forEach(function (n, i) {
-              var remove = glowButton("Remove", function () {
-                change(n, false);
-                favorites();
-                (list.querySelectorAll(".discover-view")[Math.min(i, names.length - 1)] || $("discoverBrowse")).focus();
-              }, "discover-remove");
-              remove.setAttribute("aria-label", "Remove " + n + " from favorites");
-              list.appendChild(el("li", null, [glowButton(n, function () {
-                preview(n);
-                $("discoverFavorites").focus();
-              }, "discover-view"), remove]));
-            });
-          }
-
-          function open(saved) {
-            if ($("loadBtn").disabled) return;
-            readFavorites();
-            openDialog(sheet);
-            if (saved) favorites();
-            else browse();
-            $(saved ? "discoverFavorites" : "discoverBrowse").focus();
-          }
-
           function swipe(right) {
-            if (fromList || !current || (right && !change(current.name, true))) return;
+            if (!current) return;
+            if (right) {
+              if (at > 0) present(page[--at]);
+              return;
+            }
             at++;
             if (page[at]) present(page[at]);
             else browse();
           }
 
-          $("discoverOpen").onclick = function () { open(false); };
-          $("discoverSaved").onclick = function () { open(true); };
+          $("discoverOpen").onclick = function () {
+            if ($("loadBtn").disabled) return;
+            openDialog(sheet);
+            browse();
+            $("discoverClose").focus();
+          };
           $("discoverClose").onclick = function () { closeDialog(sheet); };
-          $("discoverBrowse").onclick = browse;
-          $("discoverFavorites").onclick = favorites;
           $("discoverPass").onclick = function () { swipe(false); };
-          $("discoverBack").onclick = function () {
-            if (fromList) { favorites(); $("discoverFavorites").focus(); }
-            else if (at > 0) present(page[--at]);
-          };
-          save.onclick = function () {
-            if (!current) return;
-            if (!has(current.name) && !fromList) return swipe(true);
-            if (change(current.name, !has(current.name))) present(current);
-          };
+          $("discoverBack").onclick = function () { swipe(true); };
           face.onpointerdown = function (e) {
-            if (fromList || !e.isPrimary || e.button !== 0) return;
+            if (!e.isPrimary || e.button !== 0) return;
             gesture = [e.pointerId, e.clientX, e.clientY, $("discoverHint").textContent];
             face.setPointerCapture(e.pointerId);
           };
@@ -9211,7 +9132,7 @@
             if (!gesture || e.pointerId !== gesture[0]) return;
             var dx = e.clientX - gesture[1];
             var ready = Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(e.clientY - gesture[2]);
-            var tip = ready ? (dx > 0 ? "Release to favorite" : "Release to pass") : gesture[3];
+            var tip = ready ? (dx > 0 ? "Release to go back" : "Release to pass") : gesture[3];
             if ($("discoverHint").textContent !== tip) $("discoverHint").textContent = tip;
           };
           face.onpointercancel = function () {
@@ -9225,7 +9146,7 @@
             if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) swipe(dx > 0);
           };
           face.onkeydown = function (e) {
-            if (fromList || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+            if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
                 (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
             e.preventDefault();
             swipe(e.key === "ArrowRight");
@@ -9233,21 +9154,65 @@
 
           $("discoverChoose").onclick = function () {
             if (!current) return;
-            // Keep any pending name or partner search from replacing the selection.
-            clearTimeout(cmdPick.timer); clearTimeout(cmdPick.ptimer);
-            cmdPick.seq++; cmdPick.pseq++;
-            var c = current;
-            $("cmdSearch").value = c.name;
-            $("cmdResults").replaceChildren(el("li", null, [glowButton(c.name, function () { pickCmd(c, false); })]));
-            $("buildMsg").textContent = "";
-            pickCmd(c, false);
             closeDialog(sheet);
-            $("buildBtn").focus({ preventScroll: true });
-            $("buildStartHead").scrollIntoView({ block: "start" });
+            chooseCommander(current);
           };
-          readFavorites();
-          refresh();
         })();
+
+        function chooseCommander(c, idea) {
+          clearTimeout(cmdPick.timer); clearTimeout(cmdPick.ptimer);
+          cmdPick.seq++; cmdPick.pseq++;
+          $("cmdSearch").value = c.name;
+          $("cmdResults").replaceChildren(el("li", null, [glowButton(c.name, function () { pickCmd(c, false, idea); })]));
+          $("buildMsg").textContent = "";
+          pickCmd(c, false, idea);
+          sampleNotice();
+          $("bracketPick").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+          $("bracketLabel").scrollIntoView({ block: "center" });
+        }
+
+        // Only prefill the editable first-run form. No scoring input until a player confirms.
+        var featured = [
+          ["Doctor Doom, King of Latveria","https://cards.scryfall.io/small/front/9/1/91a7f124-79af-45c2-a43d-7004bbda3045.jpg?1797456290","Jorge Molina","Discard lands to drain the table","","drain"],
+          ["Aesi, Tyrant of Gyre Strait","https://cards.scryfall.io/small/front/6/7/673c21f8-02b6-4ac4-b2fc-df065b4ac662.jpg?1783909597","Viktor Titov","Play extra lands and draw cards","lands"],
+          ["Giada, Font of Hope","https://cards.scryfall.io/small/front/8/a/8ae6fc26-cfad-4da8-98d9-49c27c24d293.jpg?1783909085","Kai Carpenter","Grow an army of Angels","kindred"],
+          ["Henzie \"Toolbox\" Torre","https://cards.scryfall.io/small/front/e/e/ee228dcc-3170-4c24-80bc-28bcee07cb43.jpg?1783923381","Johannes Voss","Blitz big creatures","","big"]
+        ];
+        featured.forEach(function (row) {
+          var name = row[0];
+          var art = el("img", { src: row[1], loading: "lazy", alt: "", width: "73", height: "102",
+            title: "Art by " + row[2], onerror: function () { art.hidden = true; } });
+          var btn = el("button", { type: "button", onclick: function () {
+            if ($("loadBtn").disabled) return;
+            clearBuilderSelection();
+            var seq = cmdPick.seq;
+            $("cmdSearch").value = name;
+            $("ideaNote").textContent = "Checking " + name + "...";
+            sampleNotice();
+            scryfall("/cards/named?exact=" + encodeURIComponent(name)).then(function (sc) {
+              if (seq !== cmdPick.seq) return;
+              var c = sc && sc.name === name && sc.id && sc.legalities && sc.legalities.commander === "legal" &&
+                CS.commanderCandidates([{ card: sc }])[0];
+              if (!c) throw new Error();
+              chooseCommander(c, row);
+            }).catch(function () {
+              if (seq !== cmdPick.seq) return;
+              $("ideaNote").textContent = "Couldn't check " + name + " on Scryfall. Try again or search by name.";
+              $("ideaNote").scrollIntoView({block:"nearest"});
+            });
+          } }, [art, el("span", null, [el("strong", { text: name }), el("span", { text: row[3] })])]);
+          $("starterGrid").appendChild(btn);
+        });
+
+        function clearBuilderSelection() {
+          clearTimeout(cmdPick.timer); clearTimeout(cmdPick.ptimer);
+          cmdPick.seq++; cmdPick.pseq++;
+          cmdPick.main = cmdPick.partner = cmdPick.idea = null;
+          $("pairSearch").value = $("buildMsg").textContent = "";
+          $("cmdResults").replaceChildren();
+          $("pairResults").replaceChildren();
+          renderBuildStart();
+        }
 
         function cmdFirstName(name) {
           return CS.frontName(name).split(",")[0];
@@ -9312,10 +9277,11 @@
             );
         }
 
-        function pickCmd(s, isPartner) {
+        function pickCmd(s, isPartner, idea) {
           if (isPartner)
             cmdPick.partner = cmdPick.partner && cmdPick.partner.id === s.id ? null : s;
           else {
+            cmdPick.idea = idea || null;
             cmdPick.main = s;
             cmdPick.partner = null;
             $("pairSearch").value = "";
@@ -9327,6 +9293,11 @@
         /** Cycle 47: the build start's state on screen: the picks marked, the pair search when it can pair, the button. */
         function renderBuildStart() {
           var m = cmdPick.main;
+          var suggested = m && cmdPick.idea;
+          $("ideaNote").textContent = suggested ? "Starting idea for " + m.name + " \u00b7 " + suggested[3] + ". You can change the plan in Your Deck." : "";
+          Array.from($("starterGrid").children).forEach(function (b,i) {
+            b.setAttribute("aria-pressed", String(!!m && featured[i][0] === m.name));
+          });
           [
             ["cmdResults", m],
             ["pairResults", cmdPick.partner],
@@ -9358,7 +9329,10 @@
             }),
           );
           $("bracketNote").textContent = BRACKET_WORDS[cmdPick.bracket];
+          $("tableOptions").hidden = $("buildBtn").hidden = !m;
           $("buildBtn").disabled = !m;
+          var search = $("cmdSearch").value.trim();
+          $("starterGrid").hidden = $("starterSource").hidden = !!search && !suggested && !!(m || $("cmdResults").children.length);
           $("buildBtn").textContent = m
             ? "Start building " +
               CS.teamName(
@@ -9389,6 +9363,9 @@
             },
             now,
           );
+          // The starter is only a suggestion in this draft's editable first-run form.
+          // A stored commander plan always takes precedence.
+          cmdPick.pending = cmdPick.idea ? { id: id, idea: cmdPick.idea } : null;
           // Keep the draft provisional until its lookup succeeds for this request.
           $("exportText").value = text;
           S.fromLoad = true;
@@ -10077,13 +10054,18 @@
               return /^(?:(?:\{[\w/]+\},? *)+: Create |When(?:ever)? [^.,]+, (?:[^.,]+, then |you may pay (?:\{[\w/]+\})+\. If you do, )?create )[^.]+ creature tokens?\b[^.]*\.(?: It gains haste until end of turn\.)?$/.test(line) &&
                 !/\bunder .* control\b/.test(line);
             });
+          var starter = !planContext && cmdPick.pending && cmdPick.pending.id === S.deckId && cmdPick.pending.idea;
+          if (starter && !dr.touched && !dr.custom && !dr.runs.length && !dr.wins) {
+            dr.runs = starter[4] ? [starter[4]] : [];
+            dr.wins = starter[5] || null;
+          }
           var idea = tokenRule && !dr.custom && !dr.runs.length && !dr.wins;
           box.classList.add("starter-plan");
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1",
             text: idea ? "Go wide with " + name + "?" : "How do you want to play " + name + "?" }));
           if (idea) box.appendChild(el("p", { text: readableRules(tokenRule).replace(/^tap: Create /, "Tap to create ") }));
           box.appendChild(el("p", { class: "muted", text: idea ?
-            "Your plan guides picks for this commander. Change it in Your Deck." : "Pick a plan or decide later." }));
+            "Your plan guides picks for this commander. Change it in Your Deck." : starter ? "You could " + starter[3].slice(0,1).toLowerCase() + starter[3].slice(1) + ". Change it or skip for now." : "Pick a plan or decide later." }));
           var use = el("button", { type: "button", id: "planUseBtn", class: "primary",
             text: idea ? "Go wide with tokens" : "Use this plan",
             onclick: function () {
@@ -19712,6 +19694,13 @@
         ["cmdSearch", "pairSearch"].forEach(function (id) {
           var partner = id === "pairSearch";
           $(id).addEventListener("input", function () {
+            if (!partner) clearBuilderSelection();
+            else {
+              cmdPick.pseq++;
+              cmdPick.partner = null;
+              $("pairResults").replaceChildren();
+              renderBuildStart();
+            }
             var key = partner ? "ptimer" : "timer";
             clearTimeout(cmdPick[key]);
             cmdPick[key] = setTimeout(function () {
@@ -19739,7 +19728,7 @@
           $("sampleLoading").hidden = false;
           $("sampleRetry").hidden = true;
           $("sampleMessage").textContent = "Looking up the sample cards on Scryfall...";
-          loadDeck("Kaust, Eyes of the Glade");
+          loadDeck("Hakbal of the Surging Soul");
         }
 
         // A draft or open deck stays intact in its tab. Never serialize private text to history.

@@ -56,8 +56,9 @@ async function check(browser,w,h){
     assert.equal(r.method(),"GET");
     if(u.href.startsWith(app.href))
       assert.match(u.href.slice(app.href.length),/^(?:(?:index\.html|core\.js|manifest\.webmanifest|(?:icons|fonts|data|combos)\/[\w.-]+)(?:\?v=\d+)?)?$/);
-    else assert.match(u.href,/^https:\/\/(?:api\.scryfall\.com\/cards\/(?:search\?q=|named\?exact=)[^&]+|json\.edhrec\.com\/pages\/commanders\/[\w-]+\.json|iconick42\.github\.io\/commander-swipe-data\/t\/[\w-]+\.json)$/);
+    else assert.match(u.href,/^https:\/\/(?:cards\.scryfall\.io\/small\/front\/[a-f\d]\/[a-f\d]\/[a-f\d-]{36}\.jpg\?\d+|api\.scryfall\.com\/cards\/(?:search\?q=|named\?exact=)[^&]+|json\.edhrec\.com\/pages\/commanders\/[\w-]+\.json|iconick42\.github\.io\/commander-swipe-data\/t\/[\w-]+\.json)$/);
   }
+  await ctx.route("https://cards.scryfall.io/small/front/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
   let fail=false;
   const radar=[];
   await ctx.route("https://api.scryfall.com/**",r=>{
@@ -192,6 +193,7 @@ async function check(browser,w,h){
     await click("#clearBtn");
     const saved=await storage(p);
     fail=true;
+    await require("./kaust-sample")(p);
     await click("#sampleBtn");
     await p.waitForSelector("#sampleRetry");
     fail=false;

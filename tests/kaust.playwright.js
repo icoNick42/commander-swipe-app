@@ -1,4 +1,4 @@
-// Public sample, stock cards and real card rules. Limit the recommendation feed, never the swap engine.
+// Stock Kaust fixture and real card rules. Limit the recommendation feed, never the swap engine.
 "use strict";
 const {chromium,webkit,devices}=require("playwright");
 const assert=require("node:assert/strict");
@@ -29,6 +29,7 @@ async function run(browser,w,h,options,goal=""){
   try {
     await p.goto(url);
     const reviewed=new Set();
+    await require("./kaust-sample")(p);
     await click("#sampleBtn");
     await p.waitForSelector("#roundGoal");
     if(goal)await p.selectOption("#roundGoal",goal);
