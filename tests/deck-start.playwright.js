@@ -90,6 +90,7 @@ async function check(browser,width,height){
   async function choose(route){
     await target("#newDeckQuick");await click("#newDeckQuick");
     await p.waitForSelector("#newDeckDialog[open]");
+    if(!route&&process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-new.png"});
     await target("#quickImport");await target("#quickBuild");
     if(!route){
       await p.keyboard.press("Escape");await p.waitForSelector("#newDeckDialog",{state:"hidden"});
@@ -170,6 +171,7 @@ async function check(browser,width,height){
       assert.deepEqual(await saved(),state,tab+" mutated saves");
     }
     await click("#deckBtn");await p.waitForSelector("#currentDeckLabel");
+    if(process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-decks-"+name+".png"});
     assert.match(await p.innerText("#currentDeckLabel"),/current|active|open now/i);
     assert.match(await p.innerText("#curDeckName"),new RegExp(name));
     assert.equal(await p.locator("#otherDecks button").filter({hasText:name}).count(),0);

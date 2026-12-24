@@ -98,11 +98,11 @@ async function check(browser,width,height){
         const [target]=await hit(last);
         assert.ok(target.y+target.height/2<bar.top,info);
         // After a long scroll, the card/analysis tabs must not disappear under the deck header.
-        const commands=await p.locator("#sideTabs button:visible").evaluateAll(items=>items.map(node=>{
+        const commands=await p.locator("#sideTabs button:visible,#openMap:visible").evaluateAll(items=>items.map(node=>{
           const {x,y,width,height}=node.getBoundingClientRect();
           return {name:node.innerText,x,y,width,height,clear:node.contains(document.elementFromPoint(x+width/2,y+height/2))};
         }));
-        assert.ok(commands.length>=3&&commands.every(b=>b.width>=44&&b.height>=44&&b.clear),JSON.stringify(commands));
+        assert.ok(commands.length===4&&commands.every(b=>b.width>=44&&b.height>=44&&b.clear),JSON.stringify(commands));
         if(process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+process.argv[3]+"-"+w+"x"+h+"-"+bottom+(large?"-large":"")+"-foot.png"});
         await p.touchscreen.tap(target.x,target.y);
         await p.waitForSelector("#deckGallery .gallery-group:last-child details[open]",{timeout:3000});

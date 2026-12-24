@@ -150,9 +150,13 @@ async function check(browser,width,height,build,isolation=false){
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     };
     const button=async sel=>{
-      await p.waitForSelector(sel);
-      const box=await p.locator(sel).boundingBox();
-      assert.ok(box.width>=44&&box.height>=44&&box.x>=-1&&box.x+box.width<=width+1,sel+JSON.stringify(box));
+      // The notice may be re-rendered as card data arrives. Read it in one browser frame.
+      await p.waitForFunction(s=>{
+        const node=document.querySelector(s);
+        if(!node)return false;
+        const box=node.getBoundingClientRect();
+        return box.width>=44&&box.height>=44&&box.x>=-1&&box.x+box.width<=innerWidth+1;
+      },sel);
     };
     const edited=async yes=>{
       for(const id of ["segMaybe","segSkip"])assert.equal(await p.textContent("#"+id),yes?"1":"0",id);
@@ -165,6 +169,7 @@ async function check(browser,width,height,build,isolation=false){
         await click("#resetQuick");
       }
       await p.waitForSelector("#resetDialog[open]");
+      if(menu&&process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-reset-"+(build?"draft":"list")+".png"});
       assert.ok(await p.locator("#resetDialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await button("#resetConfirm");await button("#resetCancel");
       assert.equal(await p.isChecked("#resetList"),!build);

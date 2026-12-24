@@ -33,6 +33,11 @@ async function check(browser,width,height,colorScheme,restore){
   p.on("pageerror",e=>{errors.push(e.message);console.log(e.message)});
   p.setDefaultTimeout(url.startsWith("https:")?25000:8000);
   const click=sel=>mobile?p.tap(sel):p.click(sel);
+  async function view(label){
+    if(!process.env.UX_VIEWS)return;
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"overflow on "+label);
+    await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-"+colorScheme+"-"+label+".png"});
+  }
   async function mode(name){
     const selector=(mobile?"#tab":"#mode")+name;
     await click(selector);
@@ -93,7 +98,7 @@ async function check(browser,width,height,colorScheme,restore){
       await total(100);assert.deepEqual(errors,[]);
       return;
     }
-    await visible("#loadBtn");
+    await visible("#loadBtn");await view("home");
     await jump("buildStartHead");await visible("#buildStartHead");
     await click("#discoverOpen");await p.waitForSelector("#discoverCard");
     await click("#discoverSave");await click("#discoverFavorites");await click("#discoverClose");
@@ -101,7 +106,7 @@ async function check(browser,width,height,colorScheme,restore){
     const saved=await snapshot();
     await click("#sampleBtn");await p.waitForSelector("#roundGoal");
     assert.doesNotMatch(await p.innerText("#tuneView"),/Browse swaps/);
-    await click(".round-start");await p.waitForSelector(".tune-swap");
+    await click(".round-start");await p.waitForSelector(".tune-swap");await view("tune");
     if(!mobile){
       assert.match(await p.innerText("#listSwitch"),/switch to Add/);
       assert.equal(await p.locator('#glowLists [aria-pressed=true]').count(),0);
@@ -111,7 +116,7 @@ async function check(browser,width,height,colorScheme,restore){
     await click("#tuneView .undo-pair");await total(100);
     await click("#sampleExit");await p.waitForSelector("#setup");
     assert.equal(await snapshot(),saved);
-    await open(stock);await p.waitForSelector("#stage .card");
+    await open(stock);await p.waitForSelector("#stage .card");await view("add");
     // Nothing commits on Close, or if a later field fails to validate.
     assert.equal(await p.isVisible("#filtersBadge"),false);
     const type='#fTypes [data-type=creature]';
@@ -130,8 +135,8 @@ async function check(browser,width,height,colorScheme,restore){
     await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
     await p.waitForSelector("#stage .card");await fit(mobile?"#tabBar button":".modeswitch button");
     await click("#actions [data-choice=add]");await total(101);
-    await mode("Cut");await mode("Add");await click("#undoBtn");await total(100);
-    await mode("Cut");await openDeck();await fit("#sideTabs button");
+    await mode("Cut");await view("cut");await mode("Add");await click("#undoBtn");await total(100);
+    await mode("Cut");await openDeck();await fit("#sideTabs button,#openMap");await view("cards");
     assert.match(await p.innerText("#deckGallery"),/Includes commander/);
     await click("#deckRoles > summary");await p.waitForSelector("#deckRoles .deck-role");
     assert.equal(await p.locator("#deckRoles .deck-role").count(),4);
@@ -148,8 +153,9 @@ async function check(browser,width,height,colorScheme,restore){
     await click("#sideTabPicks");await click("[data-list=maybe]");
     await mode("Tune");if(mobile)await mode("Deck");
     await selected("#sideTabPicks");await selected("[data-list=maybe]");
-    await click("[data-side=analysis]");await visible("#openMap");
-    await click("#openMap");await p.waitForSelector("#synergyMap[open]");
+    await click("[data-side=analysis]");await visible("#openMap");await view("analysis");
+    await click("#openMap");await p.waitForSelector("#synergyMap[open]");await view("overview");
+    await click("#mapPairs");await p.waitForSelector("#mapCenter");await view("neighborhood");
     await p.keyboard.press("Escape");await p.waitForSelector("#synergyMap",{state:"hidden"});
     await selected("[data-side=analysis]");
     await click("#planChangeBtn");await p.waitForSelector("#planAsk");
