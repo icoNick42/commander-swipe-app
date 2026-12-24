@@ -5460,6 +5460,7 @@
                 hidden
                 aria-label="Cards to paste into Moxfield"
               ></textarea>
+              <p class="small" id="addedBasics" hidden></p>
               <button id="undoChange" type="button" class="linkbtn" hidden></button>
               <ul class="list" id="addedList"></ul>
               <p class="muted small emptyhint" id="addedEmpty">
@@ -7714,6 +7715,12 @@
           }, 0);
         }
 
+        function addedBasicNames() {
+          var b = (S.build && S.build.rec.basics) || {};
+          return Object.keys(b).filter(function (n) { return b[n] > 0; })
+            .map(function (n) { return b[n] + " " + n; }).join(", ");
+        }
+
         /** Cycle 47: the filters piles use: the saved ones, with a build's bracket on top (CS.buildFilters). */
         function filt() {
           var identity=S.commander && S.commander.colorIdentity;
@@ -8684,6 +8691,7 @@
           }
           changeBuild(function (rec) { rec.basics = next; });
           if (b.locked) return renderBuild();
+          status("");
           b.basicUndo = receipt;
           b.offer = null;
           b.fillError = "";
@@ -16858,7 +16866,7 @@
               el("li", { class: "more" }, [
                 el("button", {
                   type: "button",
-                  text: all ? "Show fewer" : "Show all " + rows.length,
+                  text: all ? "Show fewer" : "Show all " + rows.length + (choice === "add" && buildBasicsCount() ? " picks" : ""),
                   onclick: function () {
                     S.listAll[listId] = !all;
                     renderLists();
@@ -16886,7 +16894,14 @@
             var b = document.querySelector('#listSeg [data-list="' + x[0] + '"]');
             b.setAttribute("aria-pressed", String(x[0] === tab));
           });
-          $("segAdd").textContent = String(t.pending.length);
+          // Build basics have quantities, not individual pick IDs. Copy Picks still copies only picks.
+          $("segAdd").textContent = $("addedCount").textContent = String(t.picks + t.basics);
+          var extra = $("addedBasics");
+          extra.hidden = !t.basics;
+          extra.textContent = t.basics ?
+            (t.picks ? t.picks + (t.picks === 1 ? " pick and " : " picks and ") : "") +
+            t.basics + (t.basics === 1 ? " basic land" : " basic lands") + " (" + addedBasicNames() + ")." +
+            (t.picks ? " Copy Picks leaves out these lands." : "") : "";
           $("segCuts").textContent = String(t.cuts);
           $("segSkip").textContent = String(skipped.length);
           $("segMaybe").textContent = String(CS.idsWith(S.state, "maybe").length);
@@ -16907,7 +16922,7 @@
           }
           $("copyBtn").disabled = !t.pending.length;
           $("copyBtn").hidden = !t.pending.length; // cycle 17: nothing to copy yet
-          $("addedEmpty").hidden = !!t.pending.length;
+          $("addedEmpty").hidden = !!(t.picks || t.basics);
           $("maybeEmpty").hidden = !!CS.idsWith(S.state, "maybe").length;
           var note = $("inDeckNote");
           var said = [];
@@ -19160,7 +19175,8 @@
         function glowDeckGallery() {
           var box = $("deckGallery");
           var cards = slimsNow();
-          var signature = JSON.stringify([S.deckId, cards.map(function (c) { return [c.id, c.name, c.image, c.copies]; })]);
+          var basics = addedBasicNames();
+          var signature = JSON.stringify([S.deckId, basics, cards.map(function (c) { return [c.id, c.name, c.image, c.copies]; })]);
           if (box.dataset.signature === signature) return;
           box.dataset.signature = signature;
           var details = box.dataset.deck === S.deckId ?
@@ -19170,6 +19186,11 @@
           var groups = CS.groupDeckRows(cards.map(function (c) {
             return { name: c.name, typeLine: c.frontType || c.typeLine || "", qty: c.copies || 1, card: c };
           }));
+          if (basics) {
+            var lands = groups.find(function (g) { return g.group === "Lands"; });
+            if (!lands) groups.push(lands = { group: "Lands", count: 0, rows: [] });
+            lands.count += buildBasicsCount();
+          }
           groups.forEach(function (g) {
             var row = el("div", { class: "deck-gallery-row" });
             g.rows.slice(0, 4).forEach(function (item) {
@@ -19179,6 +19200,8 @@
             var leaders = g.rows.filter(function (item) { return commanders.includes(CS.nameKey(item.name)); });
             var section = el("section", { class: "gallery-group" }, [el("h3", { text: g.group + " (" + g.count + ")" +
               (leaders.length ? CS.DOT + (leaders.length > 1 ? "Includes commanders" : "Includes commander") : "") }), row]);
+            if (g.group === "Lands" && basics)
+              section.appendChild(el("p", { class: "small", text: "Added basics · " + basics }));
             if (g.rows.length > 4) {
               var rest = el("details", { "data-group": g.group }, [el("summary", { text: "See All " + g.group })]);
               rest.open = details.indexOf(g.group) >= 0;

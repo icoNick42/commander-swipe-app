@@ -262,10 +262,24 @@ async function check(browser,width,height,fill=false){
       const preview=await p.innerText("#basicOffer");
       for(const entry of expected)assert.ok(preview.includes(entry),entry+" absent from "+preview);
       await click("#addBasics");await total(56+goal);
+      async function checkChanges(n, batch) {
+        await click("#sideTabPicks");
+        await click('[data-list="add"]');
+        for (const sel of ["#segAdd","#addedCount"]) assert.equal(+(await p.textContent(sel)),n);
+        assert.equal(await p.isVisible("#addedEmpty"),n===0);
+        assert.equal(await p.isVisible("#addedBasics"),!!batch.length);
+        for(const line of batch)assert.ok((await p.innerText("#addedBasics")).includes(line));
+        if(n&&batch.length)assert.equal(await p.isVisible("#copyBtn"),n>batch.reduce((s,l)=>s+parseInt(l),0));
+        await click("#sideTabDeck");
+      }
       const withBasics=await whole();
+      await checkChanges(goal,expected);
+      assert.match(await p.innerText("#deckGallery"),new RegExp("Lands \\("+goal+"\\)"));
       assert.ok(withBasics.startsWith(base+"\n"));
       assert.deepEqual(withBasics.slice(base.length+1).split("\n").sort(),expected);
       await click("#undoBasics");await total(56);
+      await checkChanges(0,[]);
+      assert.doesNotMatch(await p.innerText("#deckGallery"),/Added basics/);
       assert.equal(await whole(),base);
       console.log(width,"draft basics",mix,"exact export and undo");
       await add(57);
@@ -285,11 +299,13 @@ async function check(browser,width,height,fill=false){
       assert.ok(!added.includes("1 "+foreign.name),"out-of-color card in fill");
       const basic=added.filter(x=>/^\d+ (Forest|Plains|Mountain|Island|Swamp)$/.test(x));
       assert.ok(quantity(basic)>0&&quantity(basic)<43,"expected spells and basics");
+      await checkChanges(44,basic);
       for(const line of basic)assert.ok(chief.color_identity.includes(({Forest:"G",Plains:"W",Mountain:"R",Island:"U",Swamp:"B"})[line.split(" ")[1]]));
       assert.equal(await start.isVisible(),false);
       const undo=p.getByRole("button",{name:"Undo Fill",exact:true});
       await undo.waitFor();await target("#undoFill");await undo.click();
       await total(57);assert.equal(await whole(),prior);
+      await checkChanges(1,[]);
       await p.reload({waitUntil:"domcontentloaded"});await ready(chief.name,57);
       assert.equal(await whole(),prior);assert.deepEqual(errors,[]);
       console.log(width,"56 + manual pick + 43 filled including",quantity(basic),"basics, undo and reload passed");
