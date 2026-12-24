@@ -198,6 +198,7 @@ async function check(browser,width,height,build,isolation=false){
       await p.locator("#deckEditor li .thumb").first().click();
       await click("#cardViewActions .pin-action");
       if(await p.isVisible("#cardViewClose"))await click("#cardViewClose");
+      await p.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith("cs:pins:")));
       assert.ok(Object.keys(await entries("pins:")).length);
       assert.ok(Object.keys(await entries("keep:")).length);
     }

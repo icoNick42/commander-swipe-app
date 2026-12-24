@@ -5102,6 +5102,21 @@
         :is(#synergyMap,#app,#filterSheet,#deckSheet) select { appearance: auto !important; }
         #app :is([aria-pressed="true"],[aria-checked="true"]) { outline: 2px solid Highlight; }
       }
+      #app #basicOffer { grid-column: 1 / -1; min-width: 0; text-align: left; border-block-start: 1px solid #776854; padding-top: 9px; font-size: .9rem; color: var(--text); line-height: 1.45; }
+      #app #basicOffer [hidden], #app #basicOffer[hidden], #app #basicJump[hidden], body:not(.tab-add) #app #basicJump { display: none !important; }
+      #app #basicOffer summary { min-height: 44px; padding: 11px 0; cursor: pointer; color: var(--gold); }
+      #app #basicOffer summary { list-style: none; }
+      #app #basicOffer summary::-webkit-details-marker { display: none; }
+      #app #basicOffer summary::before { display: inline-block; content: ""; border: solid currentColor; border-width: 0 1.5px 1.5px 0; width: 7px; height: 7px; transform: rotate(-45deg); margin: 0 9px 2px 2px; }
+      #app #basicOffer details[open] summary::before { transform: rotate(45deg); }
+      #app #basicOffer input { width: 76px; font-size: 16px; min-height: 44px; padding: 6px; }
+      #app #basicSplit, #app #basicMethod { margin: 5px 0; }
+      #app #basicLast, #app .basicActions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+      #app #basicLast { margin-bottom: 6px; }
+      #app #basicOffer button, #app #basicJump { background: var(--craft-wash); color: var(--gold); min-height: 44px; border: 1px solid #786249; border-radius: 12px; padding: 6px 12px; }
+      #app #basicJump { width: 100%; margin-top: 6px; font-size: .9rem; }
+      @media (min-width: 900px) { #app #basicJump { display: none; } }
+      @media (max-width: 899px) { #app #quickLists .sortbox { overflow: hidden; } }
     </style>
   </head>
   <body>
@@ -5371,6 +5386,7 @@
               <span class="stripdone" id="stripDone" hidden><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Done</span>
               <button type="button" class="stripcopy" id="doneCopyBtn" hidden><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Deck</button>
             </div>
+            <button type="button" id="basicJump" hidden></button>
             <div class="deckpop" id="deckPop" aria-hidden="true"></div>
             <span class="vh" id="deckPopSr" role="status" aria-live="polite"></span>
             <div
@@ -5478,6 +5494,26 @@
               <div id="fillFeedback" class="small" hidden>
                 <span id="fillMessage" role="status"></span>
                 <button type="button" id="undoFill" hidden>Undo Fill</button>
+              </div>
+              <div id="basicOffer" tabindex="-1" hidden>
+                <div id="basicLast" hidden>
+                  <span id="basicReceipt" role="status"></span>
+                  <button type="button" id="undoBasics">Undo basics</button>
+                </div>
+                <div id="basicChoice" hidden>
+                  <strong id="basicTarget"></strong>
+                  <div id="basicSplit" aria-live="polite"></div>
+                  <div class="basicActions">
+                    <button type="button" id="addBasics" aria-describedby="basicSplit basicTotal"></button>
+                    <span id="basicTotal"></span>
+                  </div>
+                  <details id="basicDetails">
+                    <summary>Choose how many</summary>
+                    <label>Basics <input type="number" inputmode="numeric" id="basicAmount" min="1" step="1" aria-describedby="basicLimit"></label>
+                    <span id="basicLimit"></span>
+                    <p id="basicMethod"></p>
+                  </details>
+                </div>
               </div>
               <button type="button" id="copyDeckBtn" class="bigcopy"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Whole Deck</button>
               <p class="muted small copyhint">Keeps your imported printings</p>
@@ -6358,6 +6394,11 @@
           if (S.build && e.key === "cs:" + CS.buildKey(S.build.id)) {
             // cycle 47 (review M2): another tab changed this build's record (a fill, the bracket, basics)
             var other = CS.cleanBuild(store.get(CS.buildKey(S.build.id), null));
+            if (!other || other.newer || !sameSource(other.text, S.text) ||
+                JSON.stringify(other.basics) !== JSON.stringify(S.build.rec.basics)) {
+              S.fillUndo = S.build.basicUndo = S.build.offer = null;
+              S.build.fillError = "The draft changed in another tab. Reload for the latest list.";
+            }
             if (other && other.newer) S.build.locked = true;
             else if (other) {
               S.build.rec = other;
@@ -6544,6 +6585,11 @@
               return fail("A saved " + commander.name.split(",")[0] + " list uses these card names. Open it in Decks and choose Update List to change quantities or printings. Nothing was replaced.");
             }
             if (oldBuild) {
+              // Re-importing a whole draft can include the same generated lands as a second line.
+              // Do not count them twice, or guess at partially edited quantities.
+              var rest = CS.remainingBasics(record.text, parsed.cards, record.basics);
+              if (!rest) return fail("The basic land counts changed. Paste the original counts or include the full batch from Copy Whole Deck. Nothing was replaced.");
+              record.basics = rest;
               record.text=text;
               record.updated=Date.now();
               if (!store.set(build,record)) return fail("Couldn't save the updated draft. Nothing was replaced.");
@@ -7678,13 +7724,15 @@
           return active;
         }
 
-        /** Cycle 47: how many lands the build wants (CS.buildLandTarget on the deck as read). */
+        // Include cards chosen since the last profile read, without changing ranking or the saved profile.
         function landGoal() {
-          return CS.buildLandTarget(
-            readList(),
-            S.profile,
-            S.pageInfo ? S.pageInfo.land : null,
-          );
+          var deck = slimsNow(), cards = (S.profile.cards || []).slice();
+          var known = new Set(cards.map(function (c) { return c.id; }));
+          deck.forEach(function (s) {
+            if (!known.has(s.id)) cards.push({ id:s.id, name:s.name, roles:rolesFor(s),
+              land:/\bland\b/i.test((s.frontType || s.typeLine || "").split("//")[0]) });
+          });
+          return CS.buildLandTarget(deck, {cards:cards}, S.pageInfo ? S.pageInfo.land : null);
         }
 
         /**
@@ -7888,6 +7936,7 @@
           });
           (S.landPool || []).forEach(add);
           return {
+            basics: S.build.rec.basics,
             deck: read,
             commander: teamNames(),
             answer: S.planAnswer,
@@ -7999,7 +8048,7 @@
               var st = latestState();
               var target = deckTotals().total - buildBasicsCount() + res.adds.length +
                 Object.values(res.basics).reduce(function (sum, n) { return sum + n; }, 0);
-              if (target > CS.BUILD_SIZE || (!only && target !== CS.BUILD_SIZE) || tuneState(st) !== tuneState(S.state))
+              if (target > CS.BUILD_SIZE || (!only && target !== CS.BUILD_SIZE) || !currentBasicsMatch() || tuneState(st) !== tuneState(S.state))
                 throw new Error("The count changed. Reload the draft before filling.");
               res.adds.forEach(function (x) {
                 st = CS.decide(st, x.id, "add", now);
@@ -8012,11 +8061,13 @@
                 rec.filled = rec.filled.concat(res.adds).slice(-CS.BUILD_LIST_MAX);
               });
               S.fillUndo = {
+                basicUndo: S.build.basicUndo,
                 ids: res.adds.map(function (x) {
                   return x.id;
                 }),
                 basics: before,
               };
+              S.build.basicUndo = null;
               persist();
               noteChange();
               S.revHist.forEach(function (e) { e.cancelled = true; });
@@ -8024,15 +8075,15 @@
               S.reviewLast = false;
               rebuildProfile();
               var nb = Object.keys(res.basics).reduce(function (x, n) {
-                return x + res.basics[n];
+                return x + res.basics[n] - (before[n] || 0);
               }, 0);
               var msg =
                 (res.adds.length
                   ? "Added " +
                     res.adds.length +
                     (res.adds.length === 1 ? " card" : " cards")
-                  : "Nothing to add") +
-                (nb ? (res.adds.length ? " and " : ", ") + nb + " basic lands" : "") +
+                  : nb ? "Added " : "Nothing to add") +
+                (nb ? (res.adds.length ? " and " : "") + nb + (nb === 1 ? " basic land" : " basic lands") : "") +
                 ". The build has " +
                 deckTotals().total +
                 ".";
@@ -8064,10 +8115,15 @@
         function undoFill() {
           if (S.fillBusy) return;
           var u = S.fillUndo;
-          if (!u || !S.build) return;
+          if (!u || !S.build || S.build.locked) return;
+          if (!currentBasicsMatch()) {
+            S.build.fillError = "The draft changed in another tab. Reload before undoing.";
+            return renderBuild();
+          }
           S.revHist.forEach(function (e) { e.cancelled = true; });
           flushPending();
           S.fillUndo = null;
+          S.build.basicUndo = u.basicUndo;
           S.build.fillError = "";
           var st = latestState();
           var now = Date.now();
@@ -8527,8 +8583,122 @@
           ]);
         }
 
+        // A draft may already contain printed lands and one or more batches of basics.
+        // Preview and apply the same mix. Never replace a land the player already chose.
+        function basicPlan(t, h, goal) {
+          var colors = S.commander && S.commander.colorIdentity;
+          if (!S.build || S.build.locked || S.build.id !== S.deckId || S.fillBusy || !S.profile ||
+              S.detailsLoading || incompleteImport() || !Array.isArray(colors) ||
+              colors.some(function (c) { return !/^[WUBRG]$/.test(c); }) ||
+              t.pending.some(function (id) { return !S.cardInfo[id]; })) return null;
+          var max = Math.min(goal - h.lands, CS.BUILD_SIZE - t.total);
+          if (max <= 0 || S.fillUndo) return null;
+          return { max: max, cards: slimsNow(), colors: colors, basics: S.build.rec.basics || {},
+            goal: goal, lands: h.lands, total: t.total };
+        }
+
+        function basicMix(plan, n) {
+          if (!plan || !Number.isInteger(n) || n < 1 || n > plan.max) return null;
+          var mix = CS.basicsFor(plan.cards, plan.colors, n, plan.basics);
+          return Object.values(mix).reduce(function (a,b) { return a+b; }, 0) === n ? mix : null;
+        }
+
+        function previewBasics() {
+          var plan = S.build && S.build.offer;
+          if (!plan) return;
+          var n = $("basicAmount").valueAsNumber;
+          var mix = basicMix(plan, n);
+          var button = $("addBasics");
+          button.disabled = !mix;
+          button.textContent = mix ? "Add " + n + (n === 1 ? " basic" : " basics") : "Add basics";
+          $("basicSplit").textContent = mix ? Object.keys(mix).map(function (name) {
+            return mix[name] + " " + name;
+          }).join(CS.DOT) : "Choose 1 to " + plan.max + ".";
+          $("basicTotal").textContent = mix ? plan.total + " to " + (plan.total + n) + " cards" : "";
+          plan.preview = JSON.stringify(mix);
+        }
+
+        function showBasicOffer(t, h, goal) {
+          var plan = basicPlan(t, h, goal);
+          var undo = S.build.basicUndo;
+          var prior = S.build.offer;
+          S.build.offer = plan;
+          if (!plan && !undo) return;
+          $("basicOffer").hidden = false;
+          $("basicChoice").hidden = !plan;
+          $("basicLast").hidden = !undo;
+          if (undo) $("basicReceipt").textContent = "Added " + undo.label + ". Undo before switching or reloading.";
+          if (!plan) return;
+          $("basicJump").hidden = false;
+          $("basicJump").textContent = h.lands + " lands" + CS.DOT + "See suggested basics";
+          $("basicTarget").textContent = h.lands + " lands" + CS.DOT + "About " + goal + " suggested";
+          var amount = $("basicAmount");
+          if (!prior || prior.max !== plan.max || prior.total !== plan.total) amount.value = plan.max;
+          amount.max = plan.max;
+          $("basicLimit").textContent = plan.max + " available";
+          var early = plan.cards.filter(function (s) { return !/\bland\b/i.test((s.frontType || s.typeLine || "").split("//")[0]); }).length < 21;
+          $("basicMethod").textContent = (early && S.pageInfo && S.pageInfo.land >= 30 && S.pageInfo.land <= 42 ?
+            "Starting estimate from EDHREC decks with this commander." :
+            "Estimated from your mana curve and cheap ramp and draw.") +
+            " The mix uses mana symbols and land sources in your colors. Check tapped lands, restrictions and fetch targets. Leave space for any nonbasics you want.";
+          previewBasics();
+        }
+
+        function currentBasicsMatch() {
+          if (!storageAvailable || S.saveFailed || S.buildSaveFailed) return true;
+          var rec = CS.cleanBuild(store.get(CS.buildKey(S.build.id), null));
+          if (!rec) return !S.build.saved;
+          return !rec.newer && sameSource(rec.text, S.text) && JSON.stringify(rec.basics || {}) === JSON.stringify(S.build.rec.basics || {});
+        }
+
+        function changeBasics(undo) {
+          if (!S.build || S.build.locked || !S.state || S.build.id !== S.deckId || S.fillBusy) return;
+          flushPending();
+          var b = S.build, old = b.rec.basics || {}, next, receipt = null;
+          if (tuneState(latestState()) !== tuneState(S.state) || !currentBasicsMatch()) {
+            b.fillError = "This draft changed in another tab. Reload before editing its lands.";
+            renderBuild();
+            return;
+          }
+          if (undo) {
+            if (!b.basicUndo || JSON.stringify(old) !== b.basicUndo.after) return;
+            next = b.basicUndo.before;
+          } else {
+            var n = $("basicAmount").valueAsNumber;
+            var p = basicPlan(deckTotals(), buildHave(), landGoal()), mix = basicMix(p, n);
+            if (!mix || !b.offer || b.offer.total !== p.total || b.offer.preview !== JSON.stringify(mix)) {
+              renderBuild();
+              return;
+            }
+            next = Object.assign({}, old);
+            Object.keys(mix).forEach(function (k) { next[k] = (next[k] || 0) + mix[k]; });
+            receipt = { before: old, after: JSON.stringify(next), label: $("basicSplit").textContent };
+          }
+          changeBuild(function (rec) { rec.basics = next; });
+          if (b.locked) return renderBuild();
+          b.basicUndo = receipt;
+          b.offer = null;
+          b.fillError = "";
+          $("basicDetails").open = false;
+          clearCopyReceipts();
+          render();
+          var control = $(undo ? "addBasics" : "undoBasics");
+          if (control.offsetWidth) control.focus({ preventScroll: true });
+        }
+
+        $("basicAmount").addEventListener("input", previewBasics);
+        $("addBasics").addEventListener("click", function (e) { if (e.detail < 2) changeBasics(false); });
+        $("undoBasics").addEventListener("click", function () { changeBasics(true); });
+        $("basicJump").addEventListener("click", function () {
+          goHome("deck");
+          setSideTab("deck");
+          $("basicOffer").focus({ preventScroll: true });
+          $("basicOffer").scrollIntoView({ block: "center" });
+        });
+
         /** Cycle 47: the Your build section: what the build has against what decks with this commander run, and the fill buttons. */
         function renderBuild() {
+          $("basicJump").hidden = $("basicOffer").hidden = true;
           var next = $("deckNext"), feedback = $("fillFeedback");
           var draft = S.build && S.state && !S.build.locked;
           var canFill = draft && deckTotals().total < CS.BUILD_SIZE && !incompleteImport();
@@ -8622,6 +8792,7 @@
             ]);
           };
           var lt = landGoal();
+          showBasicOffer(t, h, lt);
           rows.appendChild(
             row("Lands", h.lands, lt, function () {
               openPile(pileByKey("lands") ? "lands" : "any");
@@ -8722,7 +8893,7 @@
           // share of the spells' colored symbols
           var cols = (S.commander && S.commander.colorIdentity) || [];
           if (cols.length >= 2 && h.lands) {
-            var cs = CS.colorSources(readList(), S.build.rec.basics, cols);
+            var cs = CS.colorSources(slimsNow(), S.build.rec.basics, cols);
             body.appendChild(
               el("p", {
                 class: "small muted",
@@ -8807,6 +8978,12 @@
                   class: "linkbtn",
                   text: "Clear Basics",
                   onclick: function () {
+                    if (!currentBasicsMatch()) {
+                      S.build.fillError = "The draft changed in another tab. Reload before clearing basics.";
+                      return renderBuild();
+                    }
+                    S.fillUndo = S.build.basicUndo = null;
+                    clearCopyReceipts();
                     changeBuild(function (rec) {
                       rec.basics = {};
                     });
@@ -11374,6 +11551,8 @@
             S.build.saved=true;
             S.build.namesSig=null;
             S.haveMemo=null;
+            S.build.basicUndo=null;
+            S.build.offer=null;
             S.fillUndo=null;
             S.build.fillError="";
             S.revHist.forEach(function (r) { r.cancelled=true; });
@@ -16368,7 +16547,7 @@
           var basics = S.build && S.build.rec.basics;
           Object.keys(basics || {}).forEach(function (name) {
             if (basics[name] && CS.nameKey(name).includes(query))
-              rows.push({ name: name + " (Fill)", qty: basics[name], typeLine: "Basic Land" });
+              rows.push({ name: name + " (added)", qty: basics[name], typeLine: "Basic Land" });
           });
           var groups = CS.groupDeckRows(rows);
           if (commanders.length) groups.unshift({ group: commanders.length > 1 ? "Commanders" : "Commander", count: commanders.length, rows: commanders });
@@ -16994,18 +17173,18 @@
           $("fGcNote").textContent = S.build
             ? "In a build, your bracket decides (Your Build, Bracket)"
             : "On by default for imported decks. Uses the Commander Brackets list.";
-          var n = CS.filterCount(settings, !!S.build) + (browse ? browse.labels.length : 0);
+          var n = settings.types.length + (browse ? browse.labels.length : 0);
           var filters = settings.types.concat(browse ? browse.labels : []);
           if (settings.hideGameChangers && !S.build) filters.push("No Game Changers");
           $("clearTypes").hidden = !settings.types.length;
           $("clearTypes").textContent = settings.types.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }).join(", ") + " " + String.fromCharCode(215);
           $("clearTypes").setAttribute("aria-label", "Clear card types " + settings.types.join(", "));
-          var defaults = !S.build && settings.hideGameChangers && n === 1;
+          var defaults = !S.build && settings.hideGameChangers && n === 0;
           $("filtersBadge").textContent = n && !defaults ? String(n) : "";
           $("filtersBadge").hidden = !n || defaults;
           $("filtersBtn").classList.toggle("on", !!n && !defaults);
           $("filtersBtn").title = defaults ? "Game Changers hidden by default" : filters.join(", ");
-          $("filtersSr").textContent = n ? ": " + filters.join(", ") : "";
+          $("filtersSr").textContent = filters.length ? ": " + filters.join(", ") : "";
         }
 
         /** Saves the filters (types in CS.TYPES order, every type the same as none) and deals again. */

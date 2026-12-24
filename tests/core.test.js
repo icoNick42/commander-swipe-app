@@ -4491,6 +4491,8 @@ test("cycle 47: land values for a mana base and basics by the spells' symbols", 
     JSON.stringify(b),
   );
   assert.deepEqual(CS.basicsFor(spells, [], 3), { Wastes: 3 });
+  assert.deepEqual(CS.basicsFor([], [], 2, { Wastes: 5 }), { Wastes: 2 });
+  assert.deepEqual(CS.basicsFor([slimOf({ name: "d", manaCost: "{G}{G}" })], ["G"], 4, { Forest: 9 }), { Forest: 4 });
   assert.deepEqual(CS.basicsFor(spells, mardu, 0), {});
 });
 
@@ -4682,6 +4684,10 @@ test("cycle 47: fundamentals: basics go to the colors the other lands make least
   // eight lands that make white already: basics go to black first
   const whites = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => land("White land " + i, "{T}: Add {W}."));
   const b = CS.basicsFor(spells.concat(whites), ["W", "B"], 10);
+  // Imported sources and basics already added to the draft have identical effects.
+  const existing = Object.freeze({ Plains: 8 });
+  assert.deepEqual(CS.basicsFor(spells, ["W", "B"], 10, existing), { Plains: 1, Swamp: 9 });
+  assert.deepEqual(CS.basicsFor(spells.concat(whites.slice(0, 4)), ["W", "B"], 10, { Plains: 4 }), b);
   assert.ok(b.Swamp > (b.Plains || 0), JSON.stringify(b));
   assert.equal(Object.values(b).reduce((x, y) => x + y, 0), 10);
   const cs = CS.colorSources(spells.concat(whites, [land("Godless Shrine", "({T}: Add {W} or {B}.)", "Land \u2014 Plains Swamp")]), { Swamp: 3 }, ["W", "B"]);
@@ -8099,11 +8105,25 @@ test("Art cards cannot displace game cards, exact printings survive and Oracle c
   assert.deepEqual(CS.deckSlimsFrom(m).map(c=>[c.oracleId,c.id,c.copies]), [["forest","b",6]]);
   assert.equal(CS.matchCollection([line], [card,{ ...other, oracle_id:"ambiguous" }])[0].card, null);
 });
+test("Updating draft quantities absorbs generated copies once and rejects ambiguous increments", () => {
+  const start = "1 Forest\n1 Island";
+  const b = Object.freeze({Forest:2, Island:3});
+  const update = text => CS.remainingBasics(start, CS.parseExport(text).cards, b);
+  assert.deepEqual(update(start+"\n2 Forest\n3 Island"), {});
+  assert.deepEqual(update("3 Forest\n1 Island"), {Island:3});
+  assert.deepEqual(update("1 Forest (M21) 272\n1 Island"), b);
+  assert.equal(update("2 Forest\n4 Island"),null);
+});
+
 test("Full fill respects existing land copies and lands-only respects existing spells", () => {
   const cmd = { id:"capt", name:"Captain", typeLine:"Legendary Creature - Wizard", frontType:"Legendary Creature", cmc:3, text:"" };
   const forest = { id:"f", name:"Forest", frontType:"Basic Land - Forest", typeLine:"Basic Land - Forest", copies:45, text:"" };
   const spell = { id:"s", name:"Spell", typeLine:"Sorcery", frontType:"Sorcery", cmc:2, text:"Draw a card." };
   const pool = Array.from({length:84}, (_,i)=>({ id:"s"+i, slim:{...spell, name:"Card "+i, id:"s"+i} }));
+  const basics=Object.freeze({Forest:41, Island:4});
+  const held=CS.fillBuild({deck:[cmd], commander:cmd.name, colors:["G","U"], basics, page:{land:35}, pool});
+  assert.deepEqual(held.basics, basics);
+  assert.equal(held.adds.length,54);
   for (const [lands,spells,only] of [[45,4,null],[15,83,"lands"],[45,54,null]]) {
     const deck = [cmd, { ...forest,copies:lands }, { ...spell,copies:spells }];
     const r = CS.fillBuild({deck, commander:cmd.name, colors:["G"], page:{land:35}, pool, only});

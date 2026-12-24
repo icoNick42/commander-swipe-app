@@ -3,6 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {webkit,chromium}=require("playwright");
+const CS=require("../core.js");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const cardsOf=d=>d.cards.map(x=>x.qty+" "+x.card.name).join("\n");
 const kaust=cardsOf(decks.find(d=>d.name==="Deadly Disguise"));
@@ -248,6 +249,25 @@ async function check(browser,width,height,fill=false){
         c.color_identity.every(k=>chief.color_identity.includes(k))&&!picks.some(x=>x.name===c.name));
       const base=[chief,...[...new Map(options.map(x=>[x.name,x])).values()].slice(0,55)].map(c=>"1 "+c.name).join("\n");
       await p.fill("#exportText",base);await click("#loadBtn");await ready(chief.name,56);
+      // Verify the proposal from the actual imported cards, before making any picks.
+      assert.equal(await whole(),base);
+      const spells=base.split("\n").map(line=>CS.slimCard(cards.find(c=>c.name===line.slice(2))));
+      const goal=CS.buildLandTarget(spells,CS.deckProfile(spells,chief.name));
+      const mix=CS.basicsFor(spells,chief.color_identity,goal);
+      assert.deepEqual(Object.keys(mix).sort(),["Forest","Mountain","Plains"]);
+      const expected=Object.entries(mix).map(([name,n])=>n+" "+name).sort();
+      await p.waitForSelector("#basicOffer");
+      if(!await p.isVisible("#basicAmount"))await click("#basicDetails > summary");
+      assert.equal(Number(await p.inputValue("#basicAmount")),goal);
+      const preview=await p.innerText("#basicOffer");
+      for(const entry of expected)assert.ok(preview.includes(entry),entry+" absent from "+preview);
+      await click("#addBasics");await total(56+goal);
+      const withBasics=await whole();
+      assert.ok(withBasics.startsWith(base+"\n"));
+      assert.deepEqual(withBasics.slice(base.length+1).split("\n").sort(),expected);
+      await click("#undoBasics");await total(56);
+      assert.equal(await whole(),base);
+      console.log(width,"draft basics",mix,"exact export and undo");
       await add(57);
       const prior=await whole();assert.ok(prior.startsWith(base+"\n1 "));
       const start=p.getByRole("button",{name:"Fill to 100",exact:true});
@@ -257,6 +277,7 @@ async function check(browser,width,height,fill=false){
       await p.waitForSelector("#stage .review-hint");
       await total(100);
       const complete=await whole();
+      assert.equal(await p.isVisible("#addBasics"),false,"basic suggestion at 100");
       assert.ok(complete.startsWith(prior+"\n"));
       const added=complete.slice(prior.length+1).split("\n");
       const quantity=lines=>lines.reduce((sum,line)=>sum+parseInt(line,10),0);
@@ -272,10 +293,24 @@ async function check(browser,width,height,fill=false){
       await p.reload({waitUntil:"domcontentloaded"});await ready(chief.name,57);
       assert.equal(await whole(),prior);assert.deepEqual(errors,[]);
       console.log(width,"56 + manual pick + 43 filled including",quantity(basic),"basics, undo and reload passed");
+      // A new draft can have all the same basic names as the suggested batch.
+      // The exported copies must be absorbed exactly once by Update List.
+      await choose("Import");
+      const seed="1 "+chief.name+"\n1 Forest\n1 Plains\n1 Mountain";
+      await p.fill("#exportText",seed);await click("#loadBtn");await ready(chief.name,4);
+      if(mobile)await click("#basicJump");
+      await click("#basicDetails summary");await p.fill("#basicAmount","8");
+      await click("#addBasics");await total(12);
+      const copied=await whole();assert.equal(quantity(copied.split("\n")),12);
+      await click("#deckBtn");await click("#changeDeckBtn");
+      await p.fill("#exportText",copied);await click("#loadBtn");await ready(chief.name,12);
+      assert.equal(await whole(),copied);assert.deepEqual(errors,[]);
+      console.log(width,"updated draft retains the exact 12 cards including repeated basics");
       return;
     }
     await open(kaust,"Kaust");await header();await add(101);
     const first=await whole();
+    assert.equal(await p.isVisible("#addBasics"),false,"basic suggestion at 101");
     assert.ok(first.startsWith(kaust+"\n1 "));
     await cancelEach("Kaust",101);
     assert.equal(await whole(),first);

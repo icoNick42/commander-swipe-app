@@ -9252,11 +9252,28 @@
     R: "Mountain",
     G: "Forest",
   };
+  // For an explicit quantity update with the same card names, accept an unchanged
+  // base quantity or one that fully absorbs the generated copies. Other deltas are ambiguous.
+  CS.remainingBasics = function (oldText, cards, basics) {
+    var old = CS.parseExport(oldText).cards, remaining = {};
+    function count(list, name) {
+      return list.reduce(function (n, c) {
+        return !c.side && CS.nameKey(c.name) === CS.nameKey(name) ? n + c.qty : n;
+      }, 0);
+    }
+    var valid = Object.keys(basics || {}).every(function (name) {
+      var change = count(cards, name) - count(old, name);
+      if (!change) remaining[name] = basics[name];
+      return change === 0 || change === basics[name];
+    });
+    return valid ? remaining : null;
+  };
+
   /**
    * Cycle 47: `n` basic lands for a build, split by the colored mana symbols on its spells, with at least one of
    * each color the spells use when there's room. A colorless deck gets Wastes. Returns {name: n}.
    */
-  CS.basicsFor = function (slims, colors, n) {
+  CS.basicsFor = function (slims, colors, n, basics) {
     var out = {};
     if (!(n > 0)) return out;
     var cols = (colors || []).filter(function (c) {
@@ -9269,7 +9286,7 @@
     var pips = deckPips(slims);
     // cycle 47 (fundamentals: Frank Karsten's colored sources): when the build already has lands, basics go to the
     // colors those lands make least of for what the spells ask, one at a time, so duals aren't counted twice
-    var src = CS.colorSources(slims, null, cols);
+    var src = CS.colorSources(slims, basics, cols);
     if (src.lands > 0) {
       var total = cols.reduce(function (a, c) {
         return a + (pips[c] || 0);
@@ -9467,7 +9484,7 @@
       var h = {
         roles: {},
         nonland: 0,
-        lands: 0,
+        lands: Object.values(o.basics || {}).reduce(function (n, v) { return n + v; }, 0),
         nonbasic: 0,
         curve: [0, 0, 0, 0, 0, 0],
       };
@@ -9758,7 +9775,11 @@
         need--;
         room--;
       }
-      basics = CS.basicsFor(deck.concat(added), colors, need); // sources the other lands give count (cycle 47)
+      // Keep basics the player chose earlier, including when the remaining slots are all spells.
+      basics = CS.basicsFor(deck.concat(added), colors, need, o.basics);
+      Object.keys(o.basics || {}).forEach(function (name) {
+        basics[name] = (basics[name] || 0) + o.basics[name];
+      });
       F.lt = lt;
     };
     F.one = function (job) {
@@ -9811,7 +9832,7 @@
    *   roleTargets: {key: n} or null, pool: [{id, slim, rec}] cards that could go in (`rec`: EDHREC numbers or null),
    *   colors: the commanders' identity, bracket: 1-5, combos: [{cards: [names], needs}] (two-card ones count below 4),
    *   page: {land, nonbasic, curve} from the EDHREC page (any may be missing), only: "lands" for the mana base
-   *   alone, rolesOf: function (slim) (optional, cached)}.
+   *   alone, basics: existing generated basics (outside deck), rolesOf: function (slim) (optional, cached)}.
    * Returns {adds: [{id, job}], basics: {name: n} (the build's whole basic count), landTarget, short: [jobs nothing
    * was left for], reads: n}.
    */
