@@ -8101,9 +8101,9 @@
                 ".";
               if (res.short.length)
                 msg +=
-                  " Nothing was left for " +
+                  " No other picks passed the checks for " +
                   CS.listWords(res.short.map(jobWord)) +
-                  " inside your bracket.";
+                  ".";
               if (res.adds.length) {
                 msg +=
                   " Check Filled for you. Swipe left to try another card for that role.";
@@ -8240,9 +8240,9 @@
             } else
               status(
                 said +
-                  "Nothing else for " +
+                  "No other picks passed the checks for " +
                   jobWord(entry.job) +
-                  " inside your bracket.",
+                  ".",
                 choice,
               );
             if (S.busy || S.dragging) S.needsRender = true;
@@ -8957,7 +8957,7 @@
                 class: "small muted",
                 text:
                   BRACKET_WORDS[br.n] +
-                  (br.combo2 ? "" : " Fill skips known two-card combos."),
+                  (br.combo2 ? "" : " Fill can miss two-card combos. Review the finished deck with your table."),
               }),
             );
           }
@@ -8968,7 +8968,7 @@
           var landBtn = el("button", {
             type: "button",
             text: "Fill Lands",
-            title: "The best lands for your colors, then basics split by your spells' mana symbols",
+            title: "Look for lands in your colors, then divide basics using your spells\u2019 mana symbols",
             onclick: function () {
               fillRest(true);
             },
@@ -19409,7 +19409,7 @@
             title="No early access improvement found";
             var snapshot=readAssessment();
             message=(!snapshot.ok ? snapshot.reason : !snapshot.comboReady ? "Combo checks are unavailable. Try another goal." :
-              tried ? "No checked pair improves both estimates within your filters and bracket. Try another goal." : message)+" "+bracketHelp;
+              tried ? "No pair passed the current filters and bracket checks while improving both estimates. Try another goal." : message)+" "+bracketHelp;
           }
           if (quick) {
             if (!waiting && tune.role) actions.push(glowButton("Browse all roles", browseRound, "primary round-browse"));
