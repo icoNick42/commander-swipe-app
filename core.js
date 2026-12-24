@@ -11290,6 +11290,215 @@
     };
   };
 
+  // A narrow, auditable signal while overall power is uncalibrated. For
+  // each job count ten-card hands with >=3 front lands AND >=1 low-MV card
+  // for that job. The two events are dependent. Subtract hands missing the
+  // job at each land count. Never multiply the marginal probabilities.
+  function earlyStrength(draw, groups) {
+    var n=draw.library, lands=draw.lands, total=openingChoose(n,10), sum=0;
+    var rows=Object.keys(groups).map(function (k) {
+      var g=groups[k], hits=0;
+      for (var i=3;i<=9;i++) {
+        hits+=openingChoose(lands,i)*(openingChoose(n-lands,10-i)-openingChoose(n-lands-g.count,10-i));
+      }
+      var chance=hits/total;
+      sum+=chance;
+      return {key:k,label:g.label,count:g.count,names:g.names,chance:chance};
+    });
+    return {ten:Math.round(100*sum/rows.length)/10,rows:rows};
+  }
+
+  // Do not count impossible fixed costs (two different lands are required
+  // for two pips even if one land can produce either color). This is only
+  // a list eligibility check; the strength units describe draws, not casts.
+  function fixedSources(s, sources) {
+    var cost=s.manaCost || "";
+    if (!/^(?:\{\d+\})?(?:\{[WUBRGC]\}){0,3}$/.test(cost) || !cost) return false;
+    var pips=cost.match(/[WUBRGC]/g) || [], full=(1<<pips.length)-1;
+    var reachable=1;
+    for (var i=0;i<sources.length && !(reachable&(1<<full));i++) {
+      var prev=reachable;
+      for (var subset=0;subset<full;subset++) {
+        if (!(prev&(1<<subset))) continue;
+        for (var bit=0;bit<pips.length;bit++)
+          if (sources[i].colors[pips[bit]]) reachable |= 1<<(subset|(1<<bit));
+      }
+    }
+    return !!(reachable&(1<<full));
+  }
+
+  // Full-list assessment for Analysis and Tune. The checklist measures
+  // explicit targets. It is independent of Fit, rank, card prices and history.
+  // Bracket limits never set a floor or ceiling on the draw-based signal.
+  CS.assessDeck = function (slims, opts) {
+    opts = opts || {};
+    function unavailable() { return { ok:false, reason:"Resolve all 100 cards and choose your commander to compare scores." }; }
+    if (opts.incomplete || !Array.isArray(slims) || !opts.commanders ||
+        (opts.total != null && opts.total !== 100)) return unavailable();
+    var commanders = [].concat(opts.commanders), zone = Object.create(null);
+    commanders.forEach(function (name) { zone[CS.nameKey(name)] = true; });
+    var cards = slims.slice(), basics = opts.basics || {};
+    Object.keys(basics).forEach(function (name) {
+      if (basics[name] === 0) return;
+      if (!CS.isBasicLand(name)) { cards.push(null); return; }
+      cards.push({name:name, id:"basic-" + name, copies:basics[name], cmc:0, frontType:"Basic Land", typeLine:"Basic Land",
+        manaCost:"", oracle:"", text:"", colorIdentity:[basicColor(name)]});
+    });
+    if (cards.some(function (s) { return !s || !s.name || !(s.frontType || s.typeLine) ||
+        (!isLandSlim(s) && (!s.id || !Number.isFinite(s.cmc))); })) return unavailable();
+    cards.sort(function (a,b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
+    var draw = CS.openingEstimate(cards, {commanders:commanders, colors:opts.colors, total:100});
+    if (!draw.ok) return unavailable();
+    var colors = opts.colors || cards.reduce(function (all,s) {
+      return zone[CS.nameKey(s.name)] ? all.concat(s.colorIdentity || []) : all;
+    }, []);
+    var plan = CS.cleanPlanAnswer(opts.plan), selected = plan && !plan.skipped ? plan.runs : [];
+    var source = opts.source || {}, combos = CS.comboEvidence(source.own,source.pool,cards,commanders,colors);
+    var two = combos.inDeck.filter(CS.isTwoCardCombo);
+    var profile = CS.deckProfile(cards, commanders, plan), route = profile.route || {};
+    var byId = new Map(cards.map(function (s) { return [s.id,s]; }));
+    var counts = {ramp:0, draw:0, removal:0, wipes:0, protection:0};
+    var sources=[];
+    cards.forEach(function (s) {
+      if (!isLandSlim(s) || zone[CS.nameKey(s.name)]) return;
+      var colorsHere=CS.directLandColors(s,colors);
+      for (var i=0;i<(s.copies || 1);i++) sources.push({colors:colorsHere,count:1});
+    });
+    var groups={
+      ramp:{label:"Ramp",count:0,names:[]},
+      draw:{label:"Draw",count:0,names:[]},
+      interaction:{label:"Removal or protection",count:0,names:[]}
+    };
+    function early(k,c) {
+      groups[k].count+=c.copies || 1;
+      groups[k].names.push(c.name);
+    }
+    var lists = Object.create(null);
+    selected.forEach(function (k) { counts["plan-"+k] = 0; });
+    function count(k, c) {
+      counts[k] += c.copies || 1;
+      (lists[k] || (lists[k]=[])).push(c.name);
+    }
+    profile.cards.forEach(function (c) {
+      if (c.land || c.commander) return;
+      var slim = byId.get(c.id), roles = c.roles;
+      ["ramp","draw","removal","wipes","protection"].forEach(function (k) {
+        if (!roles[k] || (k === "removal" && roles.wipes)) return;
+        if (k === "ramp" && /\bsearch your library\b[^.]*\bland card\b[^.]*\b(?:your hand|into hand)\b/i.test(slim.oracle) &&
+            !/\b(?:battlefield|add|additional land)\b/i.test(slim.oracle)) return;
+        count(k,c);
+      });
+      if (slim.cmc>=1 && slim.cmc<=3 && fixedSources(slim,sources)) {
+        if (roles.draw) early("draw",c);
+        if (roles.removal || roles.wipes || roles.protection) early("interaction",c);
+        if (roles.ramp && lists.ramp && lists.ramp.includes(c.name) &&
+            (!/^(Instant|Sorcery)$/.test(slim.frontType || "") || /\bbattlefield\b/i.test(slim.oracle)) &&
+            (colors.length || !(CS.simpleMana(slim) || {}).identity)) early("ramp",c);
+      }
+      selected.forEach(function (k) {
+        if (servesPlan(k,c,slim,route.topTypes || route.topType)) count("plan-"+k,c);
+      });
+    });
+
+    var parts = [], quality = 0;
+    function part(key,label,have,target,max) {
+      var points = Math.min(max, Math.floor(max * have / target + 1e-8));
+      parts.push({key:key,label:label,have:have,target:target,points:points,max:max,names:lists[key] || []});
+      quality += points;
+    }
+    // Both opening targets can be met together. They concern draws only.
+    part("opening","2–4 lands in seven",100*draw.opening,68,10);
+    part("third","3+ lands in ten",100*draw.turnThree,80,10);
+    part("ramp","Ramp",counts.ramp,10,20);
+    part("draw","Draw",counts.draw,10,20);
+    part("removal","Spot removal",counts.removal,8,16);
+    part("wipes","Board wipes",counts.wipes,2,4);
+    if (selected.length) selected.forEach(function (k) {
+      part("plan-"+k,CS.planWord(k,route),counts["plan-"+k],10,20/selected.length);
+    });
+    else part("protection","Protection",counts.protection,5,20);
+    return {
+      ok:true,quality:quality,parts:parts,counts:counts,draw:draw,selected:selected.slice(),
+      power:earlyStrength(draw,groups),sources:sources,bracket:CS.deckBracket(cards,two,zone),
+      comboReady:!!(source.pool && source.pool.v===1 && Array.isArray(source.pool.combos)),
+      combos:combos.inDeck.map(function (c) { return c.id; }),cards:cards,profile:profile
+    };
+  };
+
+  CS.swapImpact = function (before,after) {
+    if (!before || !before.ok || !after || !after.ok) return null;
+    var changes = after.parts.map(function (x,i) {
+      var old = before.parts[i];
+      return old && old.key===x.key ? {key:x.key,label:x.label,delta:x.points-old.points,from:old.have,to:x.have} : null;
+    });
+    if (before.parts.length!==changes.length || changes.some(function (x) { return !x; })) return null;
+    return {quality:after.quality-before.quality,power:Math.round((after.power.ten-before.power.ten)*10)/10,
+      bracket:after.bracket.n-before.bracket.n,changes:changes};
+  };
+
+  // This is an eligibility check for a player-selected goal, not a rank
+  // bonus. Accept only bounded, direct effects with their printed costs.
+  CS.strengthRole = function (s) {
+    if (!s || !s.oracle || !Number.isFinite(s.cmc) || s.cmc < 1 || s.cmc > 3 ||
+        s.gameChanger || /\{X\}|\/\//.test(s.manaCost || "") || isLandSlim(s)) return "";
+    var text=s.oracle;
+    if (/^(Instant|Sorcery)$/.test(s.frontType)) {
+      if (/^(?:Draw (two|three) cards|You draw two cards and lose 2 life)\.$/.test(text)) return "draw";
+      if (/^(?:Counter target (?:noncreature )?spell|Permanents you control gain hexproof and indestructible until end of turn)\.$/.test(text)) return "protection";
+      if (/^Exile target creature\. Its controller gains life equal to its power\.$/.test(text) ||
+          /^Destroy target (?:permanent|creature)\. (?:It can't be regenerated\. )?Its controller creates a 3\/3 green [A-Za-z]+ creature token\.$/.test(text)) return "removal";
+      if (/^(?:Destroy|Exile) target (?:creature|artifact|enchantment|permanent|nonland permanent|artifact or enchantment)\.$/.test(text)) return "removal";
+      if (/^Destroy all creatures\.(?: They can't be regenerated\.)?$/.test(text)) return "wipes";
+    }
+    var mana=CS.simpleMana(s);
+    return mana && mana.rock && s.cmc===2 && !mana.colors ? "ramp" : "";
+  };
+
+  // Cheap preflight and recheck at acceptance. Avoid evaluating a whole
+  // replacement deck for a land, known engine piece or irreplaceable role.
+  CS.strengthCandidate = function (before,added,out) {
+    var role=CS.strengthRole(added);
+    if (!role || !out || !before || !before.ok || !before.comboReady || isLandSlim(out) ||
+        added.cmc>out.cmc || !before.parts.some(function(p){ return p.key===role && p.points<p.max; })) return false;
+    var prev=before.profile.cards.find(function(c){ return c.id===out.id; });
+    if (!prev || prev.commander || Object.keys(prev.roles).length || !fixedSources(added,before.sources)) return false;
+    var cmd=before.profile.commander, route=before.profile.route || {};
+    if (cmd && Object.keys(prev.gives).some(function (k) { return cmd.wants[k]; })) return false;
+    var types=route.topTypes || route.topType;
+    if ([route.kind].concat(route.also || []).concat(before.selected).some(function (k) {
+      if (k==="kindred" && types && [].concat(types).some(function(t) {
+        var words=String(out.oracle || "").toLowerCase().split(/[^a-z'-]+/);
+        return words.includes(t) || words.includes(kinPlural(t));
+      })) return true;
+      return k && servesPlan(k,prev,out,types);
+    })) return false;
+    // For a colored addition require a majority of first tens to contain
+    // three lands including distinct sources for every printed colored pip.
+    if (/[WUBRGC]/.test(added.manaCost)) {
+      var access=openingCoverage(before.draw.library,before.draw.lands,before.sources,added);
+      if (!access || access.chance<0.5) return false;
+    }
+    if (before.draw.turnThree<0.5 || !cmd) return false;
+    if ((CS.simpleMana(added)||{}).identity && !before.cards.some(function(s){
+      return s.colorIdentity && s.colorIdentity.length && before.profile.cards.some(function(c){ return c.commander && c.id===s.id; });
+    })) return false;
+    return true;
+  };
+
+  CS.supportsStrength = function (before,after,added,out,cap) {
+    if (!CS.strengthCandidate(before,added,out)) return false;
+    var change=CS.swapImpact(before,after), role=CS.strengthRole(added);
+    if (!change || !after.comboReady || change.power<=0 || change.quality<=0 || change.bracket>0 ||
+        (cap && after.bracket.n>Math.max(2,cap))) return false;
+    if (before.combos.some(function(id){ return !after.combos.includes(id); })) return false;
+    if (change.changes.some(function(x){ return x.to<x.from; }) ||
+        !change.changes.some(function(x){ return x.key===role && x.delta>0; })) return false;
+    var group=role==="removal" || role==="wipes" || role==="protection" ? "interaction" : role;
+    return after.power.rows.some(function(row,i){
+      return row.key===group && row.chance>before.power.rows[i].chance && row.names.includes(added.name);
+    });
+  };
+
   // Card facts describe a possible event, never a guarantee that it resolves.
   // Match the front face only. A token can enter, but was never cast.
   var factCache = new WeakMap(); // Slim cards are immutable for one load.

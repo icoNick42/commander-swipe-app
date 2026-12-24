@@ -86,6 +86,12 @@ async function check(browser,w,h) {
     assert.match(await p.textContent("#swapSheet"),/What you lose/);
     assert.ok((await p.textContent("#swapSheetFor")).startsWith("Added "+added.name));
     assert.equal(await p.getAttribute("#swapSheet .cut","aria-label"),cut);
+    const impact=p.locator("#swapSheet .pending-impact").first();
+    await impact.locator("summary").click();
+    await impact.locator(".projected").waitFor();
+    assert.match(await impact.innerText(),/Quality.*[\s\S]*Early strength/);
+    assert.ok(await impact.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await impact.locator("summary").click();
     await snap("sheet");
     await p.click("#swapSheetClose");
     if(w<900) await mode(p,"Deck");
@@ -99,7 +105,8 @@ async function check(browser,w,h) {
     await snap("over");
     await p.click('[data-side="analysis"]');
     await p.waitForSelector("#deckFitSummary");
-    assert.match(await p.textContent("#deckFitSummary"),/reference range/);
+    assert.match(await p.textContent("#deckFitSummary"),/Quality.*Strength.*Provisional/);
+    assert.doesNotMatch(await p.textContent("#deckFitSummary"),/reference range|\bHigh\b/);
     if(await p.isVisible("#deckFitBody .cutideas")) await audit(p,"#deckFitBody .cutideas");
     await p.click("#sideTabDeck");
     await audit(p,"#deckRoles");

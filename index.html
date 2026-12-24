@@ -4218,6 +4218,24 @@
       .mana-token[data-mana="U"] { background: #91d4ff; }
       .mana-token[data-mana="B"] { background: #413e4f; color: #fff; box-shadow: inset 0 0 0 1px #998eac; }
       .mana-token[data-mana="W"] { background: #fff6cd; }
+      .score-guide { margin-top: 14px; text-align: left; }
+      .score-guide h4 { margin: 14px 0 4px; }
+      .score-guide summary { min-height: 44px; padding-block: 10px; color: var(--gold); cursor: pointer; }
+      .score-guide p, .bracket-help { line-height: 1.43; font-size: .94rem; margin: 8px auto; max-width: 62ch; color: var(--muted); }
+      .score-guide .part-cards summary { display: flex; align-items: center; gap: 8px; padding-block: 5px; }
+      .part-cards summary::before { content: "+"; }
+      .part-cards[open] summary::before { content: "−"; }
+      .score-part, .score-step { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; overflow-wrap: anywhere; }
+      .score-step { flex-wrap: wrap; margin: 10px 0; }
+      .score-step > span { flex: 1 1 120px; }
+      .score-step button, #increaseStrength { min-height: 44px; }
+      .score-part small, .score-step small { display: block; color: var(--muted); font-size: .86rem; font-weight: 400; }
+      #swapImpact { display: flex; flex-wrap: wrap; gap: 5px 16px; justify-content: center; margin: 8px auto; font-size: .92rem; }
+      #swapImpact .gain { color: #8fe1a9; }
+      #swapImpact .cost { color: var(--gold); }
+      .pending-impact summary { color: var(--gold); cursor: pointer; min-height: 44px; padding-top: 10px; }
+      .pending-impact p, .pending-impact .projected { font-size: .94rem; margin: 5px 0; line-height: 1.4; white-space: normal; }
+      .pending-impact .projected > span { display: block; }
       .trade-lines { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin: 10px auto; max-width: 492px; font-size: .94rem; line-height: 1.35; text-align: left; }
       .trade-lines dt { color: var(--gold); font-weight: 600; }
       .trade-lines dt:first-child { color: #8fe1a9; }
@@ -5334,7 +5352,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=99"></script>
+    <script src="core.js?v=100"></script>
     <script>
       (function () {
         "use strict";
@@ -6330,7 +6348,7 @@
          * run more often than the rest, from commander-swipe-data's p/<slug>.json. Never hides cards elsewhere.
          */
         function powerPileShell(slug) {
-          return { key: "power", label: "Power up", group: "theme", kind: "power", slug: slug, cards: [], loaded: false, error: "" };
+          return { key: "power", label: "Higher-power lists", group: "theme", kind: "power", slug: slug, cards: [], loaded: false, error: "" };
         }
 
         /** Cycle 80: loads the Power up pile. A missing file or no connection says so; the other piles still work. */
@@ -6349,7 +6367,7 @@
               if (token !== S.token) return;
               var list = CS.powerRead(j);
               if (!list) {
-                pile.error = "No Power up list for " + cmdShort() + " yet: too few decks in the source. The other piles still work.";
+                pile.error = "No higher-power list for " + cmdShort() + " yet: too few decks in the source. The other piles still work.";
                 pile.loaded = true;
                 return;
               }
@@ -6376,7 +6394,7 @@
             })
             .catch(function (err) {
               if (token !== S.token) return;
-              pile.error = "The Power up list didn't load (" + err.message + "). The other piles still work.";
+              pile.error = "The higher-power list didn't load (" + err.message + "). The other piles still work.";
               pile.loaded = true;
             })
             .then(function () {
@@ -11475,7 +11493,7 @@
 
         /**
          * Brings the live counts up to date: S.profile.liveRoles (read by the strip, the Deck tab, card captions and
-         * cut ideas) and S.liveScore. Returns true when a number changed.
+         * cut ideas). Returns true when a number changed.
          */
         function liveSync() {
           if (!S.profile || !S.state || !S.parsed || !S.deckFit) return false;
@@ -11484,7 +11502,7 @@
             return !!S.cardInfo[id];
           });
           var readIds = S.readIds || {};
-          var sig = [have.join(","), t.basics, JSON.stringify(S.state.cuts || {}), Object.keys(readIds).join(",")].join("|");
+          var sig = [have.join(","), t.total, incompleteImport(), JSON.stringify(S.build && S.build.rec.basics), JSON.stringify(S.state.cuts || {}), Object.keys(readIds).join(",")].join("|");
           if (S.deckFit.liveSig === sig && S.profile.liveRoles) return false;
           S.deckFit.liveSig = sig; // a new sig: the deck changed (All cards too), so the Deck tab redraws
           var pend = {};
@@ -11506,18 +11524,6 @@
             S.profile.liveRoles = roles;
             S.fitCache = {}; // captions say "deck has N"
           }
-          var score = CS.liveScore(
-            S.profile,
-            S.deckFit,
-            S.state.cuts,
-            extra.map(function (s) {
-              var f = fitFor(s.id);
-              return f ? f.score : null;
-            }),
-            drop,
-          );
-          S.liveScore = score;
-          S.liveFor = S.deckFit;
           return true;
         }
 
@@ -14413,7 +14419,7 @@
           // Don't strip the preceding additional cost, a mode, or the next line's restriction.
           if (t.includes("\n")) return "";
           var line = readableRules(t.replace(/\. \([^()]*\)$/, "."));
-          return line.length <= 108 && /[.?!]$/.test(line) ? line : "";
+          return line.length <= 145 && /[.?!]$/.test(line) ? line : "";
         }
 
         function currentLeader() {
@@ -14557,6 +14563,7 @@
         var goalRoleCache = new WeakMap();
         function matchesTuneGoal(add, role) {
           if (!role) return true;
+          if (role==="strength") return !!(CS.strengthRole && CS.strengthRole(add));
           // S.traitRoles is replaced when tags arrive. Don't reuse an earlier text-only read.
           var epoch = typeof S !== "undefined" ? S.traitRoles : null;
           var cached = goalRoleCache.get(add);
@@ -14693,7 +14700,7 @@
 
         /** Cycle 83: a stat tile (a big number over its name and a short note). */
         function dkStat(cls, num, of, name, note, id) {
-          return el("div", id ? { class: "st" + (cls ? " " + cls : ""), id: id } : { class: "st" + (cls ? " " + cls : "") }, [
+          return el("div", id ? { class: "st" + (cls ? " " + cls : ""), id: id, "data-value": typeof num==="number" ? String(num) : "" } : { class: "st" + (cls ? " " + cls : "") }, [
             el("b", null, [String(num), of ? el("small", { text: of }) : null]),
             el("span", { class: "stname", text: name }),
             note ? el("span", { class: "stnote", text: note }) : null,
@@ -14741,21 +14748,199 @@
          * Cycle 92: the deck's bracket by Wizards' Dec 14 2026 rules (CS.deckBracket on the deck as it stands), with what
          * puts it there and, behind (i), the cuts that bring it down one. One element, #bracketRow, or null.
          */
-        function bracketRow() {
+        // Re-evaluate the current resolved list, never a running average of old fits.
+        // Cache only for this list, local plan, data load and combo catalogue.
+        var bracketHelp="Wizards brackets set table expectations, with no power floor or ceiling. A deck can get stronger and stay in Bracket 2.";
+        var scoreMemo;
+        function readAssessment(omit) {
+          if (!S.commander || !S.state || !S.parsed || !CS.assessDeck) return {ok:false};
+          var t = deckTotals(), cards = slimsNow();
+          if (omit && t.total===101 && t.pending.includes(omit)) {
+            cards=cards.filter(function(s){return s.id!==omit;});
+            t=Object.assign({},t,{total:100});
+          }
+          var options = {commanders:teamNames(), colors:S.commander.colorIdentity, plan:S.planAnswer,
+            total:t.total, incomplete:incompleteImport(), basics:S.build && S.build.rec.basics, source:S.comboSource};
+          var sig = JSON.stringify([S.deckId,options.commanders,options.colors,options.total,options.incomplete,
+            options.basics,options.plan,cards.map(function (s) { return [s.id,s.copies]; })]);
+          if (!scoreMemo || scoreMemo.sig!==sig || scoreMemo.source!==S.comboSource || scoreMemo.tags!==S.traitRoles ||
+              scoreMemo.profile!==S.profile) {
+            scoreMemo = {sig:sig,source:S.comboSource,tags:S.traitRoles,profile:S.profile,options:options,
+              before:CS.assessDeck(cards,options),previews:new Map()};
+          }
+          return scoreMemo.before;
+        }
+        function previewSwap(before,add,out) {
+          if (!before.ok || !add || !out) return null;
+          var key = JSON.stringify([add.id,out.id]);
+          var memo = scoreMemo;
+          if (memo.previews.has(key)) return memo.previews.get(key);
+          var cards = before.cards.slice();
+          var i = cards.findIndex(function (s) { return s.id===out.id || CS.nameKey(s.name)===CS.nameKey(out.name); });
+          if (i < 0 || cards.some(function (s) { return CS.nameKey(s.name)===CS.nameKey(add.name); })) return null;
+          if (cards[i].copies>1) cards[i] = Object.assign({},cards[i],{copies:cards[i].copies-1});
+          else cards.splice(i,1);
+          cards.push(Object.assign({},add,{copies:1}));
+          var after = CS.assessDeck(cards,Object.assign({},memo.options,{basics:null}));
+          var diff = CS.swapImpact(before,after);
+          if (!diff) return null;
+          var lift = CS.supportsStrength(before,after,add,out,S.build && S.build.rec.bracket);
+          var view = {before:before,after:after,diff:diff,lift:lift};
+          memo.previews.set(key,view);
+          return view;
+        }
+        var tuneGoals = function () {
+          return [{key:"",label:"Explore any role"}].concat(STRIP_ROLES,[
+            {key:"protection",label:"Protection"},{key:"strength",label:"Increase strength"}
+          ]);
+        };
+        function scoreGoal(key) {
+          var choice = tuneGoals().find(function (g) { return g.key===key; });
+          if (!choice) return;
+          if (!quick || quick.deck!==S.deckId) quick={deck:S.deckId,items:[],cap:null};
+          if (tune.id!==S.deckId) tune={id:S.deckId,seen:{},pair:null};
+          compareName="";
+          tune.role=key;
+          quick.goal=choice.label;
+          quick.stage="play";
+          goHome("tune");
+          $("tuneView").focus({preventScroll:true});
+        }
+        function partProgress(part) {
+          return (part.key==="opening" || part.key==="third") ?
+            part.have.toFixed(1)+"% of "+part.target+"% target" : part.have+" of "+part.target+" cards";
+        }
+        function scoreGuide(box,a) {
+          if (!a.ok) {
+            box.appendChild(el("p",{class:"dknote",text:a.reason || "Load the complete list to see estimates."}));
+            return;
+          }
+          var gaps = a.parts.filter(function (p) { return p.points<p.max; })
+            .sort(function (x,y) { return (y.max-y.points)-(x.max-x.points); });
+          var block=el("div",{class:"score-guide"});
+          var guide=el("details",{id:"qualityGuide"},[
+            el("summary",{text:"How to reach 100 · strength details"}),
+            el("p",{text:"100 means every checklist target is met. These starting targets can miss unusual strategies. Each row earns its share rounded down. One card can fill several jobs."}),
+            el("p",{text:"Opening odds use natural draws. Other rows count nonland cards outside the command zone, including conditional effects. The last 20 points cover your selected engines, or protection if none are selected. Finishes and win rates are not scored."})
+          ]);
+          a.parts.forEach(function (part) {
+            var label = part.label.charAt(0).toUpperCase()+part.label.slice(1);
+            var row=el("div",{class:"score-part"},[
+              el("span",null,[label,el("small",{text:partProgress(part)})]),
+              el("strong",{text:part.points+"/"+part.max})
+            ]);
+            if (part.names.length) guide.appendChild(el("details",{class:"part-cards"},[
+              el("summary",null,[row]),el("p",{text:part.names.join(" · ")})
+            ]));
+            else guide.appendChild(row);
+          });
+          guide.appendChild(el("h4",{text:"Early strength · provisional"}));
+          guide.appendChild(el("p",{text:"In your first ten cards, how often do you see three or more lands together with a low-cost card for each job? Open a row to check the cards."}));
+          a.power.rows.forEach(function(row){
+            guide.appendChild(el("details",{class:"power-cards"},[
+              el("summary",{text:row.label+" · "+row.count+" cards · "+(100*row.chance).toFixed(1)+"%"}),
+              el("p",{text:row.names.join(" · ") || "No qualifying cards."})
+            ]));
+          });
+          guide.appendChild(el("p",{text:"Strength averages these three draw chances and multiplies by 10. It counts mana values 1–3 with fixed costs and direct land sources somewhere in the list. A card can qualify for multiple jobs. One-shot rituals are excluded."}));
+          guide.appendChild(el("p",{text:"The odds describe draws before mulligans. You may lack the right colors, timing or targets. This early-game estimate cannot measure closing lines, play decisions or overall win rate."}));
+          if (!a.comboReady) guide.appendChild(el("p",{text:"Combo data is incomplete. The bracket check is partial."}));
+          block.appendChild(el("p",{class:"bracket-help",text:"Strength tracks low-cost ramp, draw and interaction alongside three lands in your first ten cards. Overall power is still uncalibrated."}));
+          block.appendChild(guide);
+          block.appendChild(el("h4",{text:gaps.length ? "What to try next" : "Checklist complete"}));
+          gaps.slice(0,2).forEach(function (part) {
+            var opening=part.key==="opening" || part.key==="third", plan=part.key.startsWith("plan-");
+            var label=part.label.charAt(0).toUpperCase()+part.label.slice(1);
+            var action = opening ? "Check mana" : plan ? "Check plan" : "Tune "+part.label.toLowerCase();
+            var msg = opening ? (a.draw.lands+" lands. "+(part.key==="third" ?
+              "Check untapped sources before cutting ramp." : "Check the mix of lands and spells."))
+              : plan ? "Look for "+(part.target-part.have)+" more cards supporting "+part.label+"."
+              : "Short by "+(part.target-part.have)+" for "+part.label.toLowerCase()+".";
+            block.appendChild(el("div",{class:"score-step"},[
+              el("span",null,[msg,el("small",{text:(part.max-part.points)+" points available"})]),
+              glowButton(action,function () {
+                if (opening) {
+                  var odds=$("drawSources");
+                  if (odds) { odds.open=true; odds.closest(".dk").scrollIntoView({block:"start"}); odds.querySelector("summary").focus({preventScroll:true}); }
+                } else if (plan) openPlanAsk();
+                else scoreGoal(part.key);
+              })
+            ]));
+          });
+          var more=glowButton("Increase strength",function () { scoreGoal("strength"); },"round-launch");
+          more.id="increaseStrength";
+          block.appendChild(more);
+          box.appendChild(block);
+        }
+        // With one excess card, compare the proposed 100 to the 100 before
+        // that Add. Compute only when the player opens this comparison.
+        function pendingImpact(id, out) {
+          var panel=el("details",{class:"pending-impact"},[el("summary",{text:"Compare both scores"})]);
+          panel.addEventListener("toggle",function(){
+            if (!panel.open || !panel.isConnected) return;
+            var t=deckTotals(), a=readAssessment(id);
+            var view=t.total===101 && t.pending.includes(id) ? previewSwap(a,S.cardInfo[id],out) : null;
+            var body=el("div",null,[el("p",{text:"Before this addition → after the cut"}),impactView(view,true)]);
+            if (view) body.appendChild(el("p",{text:impactNotes(view).join(" ")}));
+            panel.replaceChildren(panel.firstElementChild,body);
+          });
+          return panel;
+        }
+        function impactView(v,inline) {
+          if (!v) return el("p",{class:"round-info",text:"No reliable score preview for this pair."});
+          var a=v.before,b=v.after;
+          function metric(label,x,y) {
+            return el("span",null,[label+" ",el("strong",{class:x===y?"":y>x?"gain":"cost",text:x===y?x+" same":x+" → "+y})]);
+          }
+          return el("div",Object.assign(inline?{class:"projected"}:{id:"swapImpact"},{"data-quality-before":a.quality,"data-quality-after":b.quality,
+            "data-power-before":a.power.ten,"data-power-after":b.power.ten}),[
+            metric("Quality",a.quality,b.quality),metric("Early strength",a.power.ten,b.power.ten),
+            v.diff.bracket ? el("span",{text:"Est. bracket "+a.bracket.n+" → "+b.bracket.n}) : null
+          ]);
+        }
+        // A catalogue may finish loading between rendering and tapping Swap.
+        // An equivalent new snapshot must not cancel a valid tap. A changed
+        // displayed value or bracket still requires a fresh review.
+        function sameImpact(a,b) {
+          if (a===b) return true;
+          if (!a || !b) return false;
+          return ["before","after"].every(function(k) {
+            return a[k].quality===b[k].quality && a[k].power.ten===b[k].power.ten &&
+              a[k].bracket.n===b[k].bracket.n;
+          });
+        }
+        function impactNotes(v) {
+          if (!v) return [];
+          var d=v.diff,a=v.before,b=v.after,lines=[];
+          if (!d.power && !d.quality) lines.push("Sidegrade on both scales. Decide from the cards and your plan.");
+          else if (d.quality>0 && !d.power) lines.push("Closer to the checklist targets. Estimated strength stays the same.");
+          else if (d.quality<0 || d.power<0) lines.push("This trade gives up points. Keep the old card if that matters more.");
+          d.changes.filter(function (c) { return c.delta; }).forEach(function (c) {
+            lines.push(c.label+" "+(c.delta>0?"+":"")+c.delta+" quality points.");
+          });
+          if (d.bracket) lines.push("Estimated bracket "+a.bracket.n+" → "+b.bracket.n+". Check your table’s limits.");
+          b.power.rows.forEach(function(row,i) {
+            var old=a.power.rows[i];
+            if (Math.abs(row.chance-old.chance)>=0.001) lines.push(row.label+" with 3+ lands in ten cards, "+
+              (100*old.chance).toFixed(1)+"% → "+(100*row.chance).toFixed(1)+"%.");
+          });
+          if (v.lift) lines.push("A direct card effect fills a checklist gap while respecting the estimated bracket.");
+          lines.push("Power has low confidence. A full-list estimate cannot predict wins."+
+            (b.comboReady?"":" Combo data is incomplete."));
+          return lines;
+        }
+
+        function bracketRow(assessment) {
           var line = null;
           try {
-            var cmd = {};
-            ((S.profile && S.profile.cards) || []).forEach(function (c) {
-              if (c.commander) cmd[CS.nameKey(c.name)] = true;
-            });
-            line = CS.deckBracketLine(CS.deckBracket(slimsNow(), bracketCombos(), cmd));
+            line = assessment.ok ? CS.deckBracketLine(assessment.bracket) : null;
           } catch (e) {
             line = null; // the panel works without it
           }
           if (!line) return null;
           return el("div", { class: "dk-plan dk-bracket", id: "bracketRow" }, [
             el("div", { class: "pt" }, [
-              el("span", { class: "k", text: "Bracket" }),
+              el("span", { class: "k", text: "Wizards bracket · estimate" }),
               el("p", { id: "bracketText", text: line.text }),
               line.why ? el("p", { class: "more-only dkdetail", text: line.why }) : null,
             ]),
@@ -14771,8 +14956,12 @@
           if (!d) return;
           // Cut eligibility can sync the model before the Analysis pane gets its turn.
           d.analysisSig = d.liveSig;
-          var fitNow = S.liveFor === d && S.liveScore != null ? S.liveScore : d.blend != null ? d.blend : d.score; // cycle 61: as it stands
-          var rc = (S.profile && S.profile.liveRoles) || d.roleCount; // cycle 61: the strip's count
+          var assessment = readAssessment();
+          if (assessment.ok) {
+            if (!assessment.details) assessment.details=CS.deckSynergy(assessment.profile,assessment.cards);
+            d=assessment.details;
+          }
+          var rc = d.roleCount || {};
           if (d.game) {
             d.game.ramp = rc.ramp || 0;
             d.game.removal = rc.removal || 0;
@@ -14788,24 +14977,17 @@
 
           // ---- the deck at a glance: score, strength, cards, then the plan with Change Plan (cycle 83: the plan question
           // left the Swipe screen, so it is asked here)
-          var b = CS.DECK_FIT_BENCH;
-          var dp = null;
-          try {
-            dp = CS.deckPower(slimsNow(), S.combos && S.combos.deck ? S.combos.deck.inDeck : null); // cycle 80
-          } catch (e) {
-            dp = null; // the panel works without it
-          }
-          var pw = dp ? CS.deckPowerLine(dp) : null;
+          var dp = assessment.ok ? assessment.power : null;
           var total = t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : []);
           var glance = dkCard(body, "glance", "", "", [
-            el("p", null, ["Deck Score estimates how your cards work together and factors in how widely they are played. The middle half of " + b.n + " reference decks scored " + b.low + " to " + b.high + "."]),
-            pw ? el("p", null, ["Strength uses the playmanafold.com method to estimate power from cards such as fast mana and tutors. Average mana value " + dp.avgMv + "." + (dp.gcCards.length ? " Game Changers include " + dp.gcCards.slice(0, 6).map(CS.frontName).join(", ") + "." : "")]) : null,
-            el("p", null, ["Bracket" + CS.DOT + "Wizards' Commander Brackets (Dec 14 2026) read from the cards" + CS.DOT + "Game Changers, fast mana, two-card combos, land denial, extra turns" + CS.DOT + "brackets 1 and 2 share card limits" + CS.DOT + "the deck's intent and your table decide the rest"]), // cycle 92
+            el("p", {text:"Quality tracks deck-building targets for this list. Provisional strength estimates access to early plays. Neither score predicts your win rate."}),
+            el("p", {text:bracketHelp}),
+            el("p", {text:"The bracket estimate checks Game Changers, fast mana, two-card combos, land denial and extra turns. Only your table can judge intent."})
           ]);
           glance.appendChild(
             el("div", { class: "dk-stats", id: "deckFitSummary" }, [
-              dkStat(fitNow > b.high ? "good" : fitNow >= b.low ? "" : "warn", fitNow, "/100", "Deck Score", fitNow > b.high ? "above the reference range" : fitNow >= b.low ? "in the reference range" : "below the reference range", "stScore"),
-              dp ? dkStat("", dp.ten, "/10", "Strength", pw.text.split(CS.DOT).slice(1).join(CS.DOT), "stPower") : null,
+              dkStat("", assessment.ok ? assessment.quality : "—", assessment.ok ? "/100" : "", "Quality", "Checklist", "stScore"),
+              dkStat("", dp ? dp.ten : "—", dp ? "/10" : "", "Strength", "Provisional", "stPower"),
               dkStat(total === 100 ? "good" : "warn", total, "/100", "Cards", total === 100 ? "deck done" : total > 100 ? total - 100 + " over 100" : 100 - total + " under 100", "stCards"),
             ]),
           );
@@ -14829,14 +15011,15 @@
                   }),
             ]),
           );
-          var brRow = bracketRow(); // cycle 92
-          if (brRow) glance.appendChild(brRow);
+          var brRow = bracketRow(assessment);
+          if (brRow) {
+            glance.appendChild(brRow);
+            glance.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
+          }
+          scoreGuide(glance,assessment);
 
           if (t && S.commander) {
-            var draw = CS.openingEstimate(slimsNow(), {
-              commanders:teamNames(), total:t.total, basics:S.build && S.build.rec.basics,
-              colors:S.commander.colorIdentity
-            });
+            var draw = assessment.ok ? assessment.draw : {ok:false,reason:assessment.reason};
             var odds = dkCard(body, "opening", "Opening Hand", draw.ok ? draw.lands + " lands" : "",
               "Exact odds for seven cards and three multiplayer draws. Commanders stay out of the library. No mulligans, extra draws or ramp.");
             if (draw.ok) {
@@ -14919,7 +15102,7 @@
               el("p", {
                 class: "more-only dkdetail",
                 // cycle 44 (tester run: the old line said "never cut ideas" over cards listed as cut ideas)
-                text: "The deck score excludes these staples. " + CS.listWords(d.staples.map(shortName)),
+                text: "Common cards in this list. " + CS.listWords(d.staples.map(shortName)),
               }),
             );
 
@@ -15617,9 +15800,11 @@
               "ul",
               { class: "swap-more", id: "swapMore" },
               sw.ideas.map(function (x) {
+                var copy=cutLines(x);
+                if (deckTotals().total===101) copy.appendChild(pendingImpact(sw.forId,infoByName(x.name)));
                 return el("li", null, [
                   thumbFor(infoByName(x.name)),
-                  cutLines(x),
+                  copy,
                   el("button", {
                     type: "button",
                     class: "cut",
@@ -17658,7 +17843,7 @@
             if (current) current.replaceWith(browseButton());
             return;
           }
-          var roles = [{ key: "", label: "Explore any role" }].concat(STRIP_ROLES);
+          var roles = tuneGoals();
           var select = el("select", { id: "roundGoal" }, roles.map(function (r) {
             return el("option", { value: r.key, text: r.label });
           }));
@@ -17667,6 +17852,9 @@
           var note = el("p", { role: "alert", class: "error msg" });
           var editing = quick.goal != null;
           select.value = tune.role;
+          var goalHelp=el("p",{class:"bracket-help",text:"Look for better early draws. Only swaps that raise provisional strength and quality qualify. "+bracketHelp});
+          goalHelp.hidden=select.value!=="strength";
+          select.addEventListener("change",function(){ goalHelp.hidden=select.value!=="strength"; });
           if (quick.cap != null) limit.value = (quick.cap / 100).toFixed(2);
           var start = glowButton(editing ? "Apply" : "Start tuning", function () {
             var value = limit.value.trim().replace(",", ".");
@@ -17696,7 +17884,7 @@
             el("p", { text: editing ? "Keep your swaps and review history." : "Review as many swaps as you like. Open your recap anytime." }),
             el("p", { class: "muted", text: sampleMode ? "Sample changes reset on exit or reload."
               : "Swaps change your deck as you go. You can undo them. Your recap lasts for this visit." }),
-            el("label", { for: select.id, text: "What do you want to work on?" }), select,
+            el("label", { for: select.id, text: "What do you want to work on?" }), select, goalHelp,
             el("label", { for: limit.id, text: sampleMode ? "Precon budget (USD, optional)" : "Round budget (USD, optional)" }), limit,
             el("p", { id: "roundHint", class: "muted small",
               text: "A budget excludes unpriced cards. Estimates use Scryfall nonfoil prices for these printings." }),
@@ -17825,7 +18013,7 @@
           var any = pileByKey("any");
           var waiting = S.detailsLoading || (any && any.loading);
           var error = !waiting && any && any.error && !any.loaded;
-          var goal = tune.role ? STRIP_ROLES.find(function (r) { return r.key === tune.role; }).label : "";
+          var goal = tune.role ? tuneGoals().find(function (r) { return r.key === tune.role; }).label : "";
           var title = goal ? "No more " + goal + " swaps" : "No more swaps here";
           var message, actions = [];
           if (waiting) {
@@ -17850,6 +18038,12 @@
           } else {
             message = !pile || !pile.cards.length ? "No eligible cards loaded for this deck."
               : goal ? "No other available cards in the loaded list match this goal." : "No more available cards in the loaded list.";
+          }
+          if (!waiting && !error && tune.role==="strength") {
+            title="No verified strength increase";
+            var snapshot=readAssessment();
+            message=(!snapshot.ok ? snapshot.reason : !snapshot.comboReady ? "Combo checks are unavailable. Try another goal." :
+              tried ? "No checked pair improves both estimates within your filters and bracket. Try another goal." : message)+" "+bracketHelp;
           }
           if (quick) {
             if (!waiting && tune.role) actions.push(glowButton("Browse all roles", browseRound, "primary round-browse"));
@@ -17928,6 +18122,7 @@
             }));
           }
           var comparison = playContext(slimsNow(), currentLeader());
+          var before=readAssessment();
           var choices = pile && pile.cards ? browseCards(pile, Infinity) : [];
           var opts = cutOpts();
           // One snapshot for this render. Prior cuts and picks are already applied.
@@ -17947,15 +18142,22 @@
               return false;
             }
             tried = true;
+            if (tune.role==="strength" && (!before.ok || !before.comboReady || before.power.ten>=10 ||
+                !before.parts.some(function (p) { return p.key===CS.strengthRole(add) && p.points<p.max; }))) return false;
             var swap = CS.swapSuggestions(add, candidates, S.profile, opts.deckCards, S.state.cuts, opts).find(function (x) {
-              return !opts.kept[CS.nameKey(x.name)] && !swapped.has(CS.nameKey(x.name)) &&
+              var allowed = !opts.kept[CS.nameKey(x.name)] && !swapped.has(CS.nameKey(x.name)) &&
                 !isPinned(x.name) && (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) &&
                 comparisonAllowed(add, infoByName(x.name), comparison, S.profile, x.exchange);
+              if (!allowed || tune.role!=="strength") return allowed;
+              var outgoing=infoByName(x.name);
+              if (!CS.strengthCandidate(before,add,outgoing) || !playerCardText(outgoing) || !playerCardText(add)) return false;
+              var projected=previewSwap(before,add,outgoing);
+              return !!(projected && projected.lift);
             });
             if (!swap) return false;
             var out = infoByName(swap.name);
             if (!out) return false;
-            tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why, exchange: swap.exchange };
+            tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why, exchange: swap.exchange, impact:previewSwap(before,add,out) };
             return true;
           });
           if (tune.pair) {
@@ -17995,6 +18197,9 @@
               glowButton("Pass", function () { tuneAct("maybe"); }, "tune-pass"),
               glowButton("Swap", function () { tuneAct("add"); }, "tune-swap")
             ]));
+            box.appendChild(impactView(pair.impact));
+            if (tune.role==="strength") box.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
+            swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
             var details = el("details", { class: "swap-more-info" }, [
               el("summary", { text: "Rules & trade-offs" }),
               el("p", { class: "small muted", text: "Keep protects " + pair.out.name + " from future cut ideas. Pass skips " + pair.add.name + " for now." }),
@@ -18049,7 +18254,10 @@
           if (isNarrow()) window.scrollTo(0, 0);
           if (choice === "add") {
             var prior = S.state;
-            if (!browseMatch(pair.add) || !roundAllows(pair.add.id) || !matchesTuneGoal(pair.add, tune.role) ||
+            var current=readAssessment(), check=previewSwap(current,pair.add,pair.out);
+            if ((tune.role==="strength" && !(check && check.lift)) ||
+                !sameImpact(pair.impact,check) ||
+                !browseMatch(pair.add) || !roundAllows(pair.add.id) || !matchesTuneGoal(pair.add, tune.role) ||
                 !comparisonAllowed(pair.add, pair.out, null, S.profile, currentExchange(pair.add, pair.out)) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
               S.state = latest;
               render();

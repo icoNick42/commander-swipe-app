@@ -1,0 +1,232 @@
+// node tests/assessment.playwright.js URL [webkit|chromium]
+// Use actual import, editor and Tune controls with a finite public-card feed.
+"use strict";
+const {chromium,webkit}=require("playwright");
+const assert=require("node:assert/strict");
+const decks=require("./fixtures/manafold_precons_c80.json").decks;
+const oracle=require("./fixtures/tune-oracle.json");
+const stock=decks.find(d=>d.name==="Deadly Disguise").cards;
+const original=stock.map(x=>x.qty+" "+x.card.name).join("\n");
+const names=new Set(stock.map(x=>x.card.name));
+const yarus=oracle.cards["Yarus, Roar of the Old Gods"];
+const pool=decks.flatMap(d=>d.cards.map(x=>x.card)).concat(
+  require("./fixtures/scryfall_recs.json").data,require("./fixtures/scryfall_deck.json").data);
+const extended=[...new Map(pool.filter(c=>!names.has(c.name)&&!c.name.includes("//")&&
+  !c.type_line.includes("Basic Land")&&c.color_identity.every(x=>"RGW".includes(x))&&
+  c.legalities?.commander!=="banned").map(c=>[c.name,c])).values()];
+// A second, synthetic Kaust list leaves room for ramp. The rules and the
+// evaluation decide whether the one available rock helps enough to offer.
+const mixed=[...new Map(stock.map(x=>x.card).concat(pool).filter(c=>c.layout==="normal"&&c.cmc>0&&c.cmc<=5&&
+  !c.name.includes("//")&&c.color_identity.every(k=>"RGW".includes(k))&&!c.game_changer&&
+  !/\bmana\b|treasure|land\b|\badd\b|costs?.*less/i.test(c.oracle_text)).map(c=>[c.name,c])).values()].slice(0,63);
+const mixedList=mixed.map(c=>"1 "+c.name).concat("13 Plains","12 Mountain","12 Forest").join("\n");
+const mixedCards=mixed.concat(stock.map(x=>x.card).filter(c=>c.type_line.includes("Basic Land")));
+const url=process.argv[2],base=new URL(".",url).href,apple=process.argv[3]==="webkit";
+const svg='<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>';
+async function journey(browser,width,height,scenario){
+  const mobile=width<900,light=width===320;
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
+    serviceWorkers:"block",colorScheme:light?"light":"dark",reducedMotion:"reduce"});
+  const extra=scenario==="ramp";
+  const picks=extra?[pool.find(c=>c.name==="Arcane Signet")]:scenario==="long"?extended:[yarus];
+  const cards=(extra?mixedCards:stock.map(x=>x.card)).concat(picks).map(c=>({...c,power:oracle.power[c.name]??c.power,
+    legalities:c.legalities||{commander:"legal"},prices:{usd:"1.25"},image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg"}}));
+  const cardviews=picks.map((c,i)=>({id:c.id,name:c.name,num_decks:i%3?3:30,potential_decks:100,synergy:.1}));
+  const errors=[];
+  await ctx.route("**/*",r=>{
+    const req=r.request(),u=new URL(req.url());
+    if(req.url().startsWith(base)&&req.method()==="GET")return r.continue();
+    if(u.hostname==="json.edhrec.com")return r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews}]}}}});
+    if(u.hostname==="iconick42.github.io"&&u.pathname.startsWith("/commander-swipe-data/"))return r.fulfill({json:{}});
+    if(u.hostname==="api.scryfall.com"){
+      const ids=req.postDataJSON()?.identifiers;
+      const data=ids?ids.map(x=>cards.find(c=>x.id===c.id||x.name===c.name||x.name===c.name.split(" // ")[0])).filter(Boolean):picks;
+      return r.fulfill({json:{data,has_more:false}});
+    }
+    if(u.hostname==="cards.scryfall.io")return r.fulfill({body:svg,contentType:"image/svg+xml"});
+    errors.push(u.hostname);return r.abort();
+  });
+  const p=await ctx.newPage();
+  p.on("pageerror",e=>errors.push(e.message));
+  p.setDefaultTimeout(url.startsWith("https:")?22000:9500);
+  const click=s=>mobile?p.tap(s):p.click(s);
+  const mode=name=>click((mobile?"#tab":"#mode")+name);
+  const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
+  async function fit(){
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&
+      [...document.querySelectorAll("#swapImpact,#deckFitSummary")].every(el=>{
+        const r=el.getBoundingClientRect();
+        return !r.width||(r.left>=-1&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1);
+      })),"assessment overflow");
+  }
+  async function side(sel){
+    if(mobile&&await p.getAttribute("#tabDeck","aria-current")!=="page")await mode("Deck");
+    await click(sel);
+  }
+  async function loaded(){
+    await p.waitForSelector("#planSkipBtn,#app");
+    if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
+    await p.waitForSelector("#app");
+    await p.waitForLoadState("networkidle");
+    await total(100);
+  }
+  async function score(n=100,valid=true){
+    await side("[data-side=analysis]");
+    await p.waitForSelector("#stScore");await total(n);await fit();
+    assert.equal(await p.locator("#stPower").isVisible(),true);
+    const tiles=await p.locator("#stScore,#stPower").evaluateAll(els=>els.map(x=>[
+      x.getAttribute("data-value"),x.querySelector("b").firstChild.textContent.trim()
+    ]));
+    assert.equal(tiles.length,2);
+    for(const [value,text] of tiles){
+      if(valid){
+        assert.ok(value&&Number.isFinite(+value),"missing assessment");
+        assert.equal(+value,+text,"tile disagrees with visible number");
+      }else{
+        assert.equal(value,"");assert.doesNotMatch(text,/\d/);
+      }
+    }
+    if(valid){
+      const points=await p.locator("#qualityGuide .score-part strong").allTextContents();
+      assert.ok(points.length);
+      const rows=points.map(x=>x.split("/").map(Number));
+      assert.equal(rows.reduce((sum,[n])=>sum+n,0),+tiles[0][0],"quality breakdown");
+      assert.equal(rows.reduce((sum,[,cap])=>sum+cap,0),100);
+      assert.match(await p.innerText("#stPower"),/Provisional/i);
+      assert.match(await p.innerText(".dk-glance"),/Wizards brackets.*no power floor or ceiling/i);
+      const odds=await p.locator("#qualityGuide .power-cards > summary").allTextContents();
+      assert.equal(odds.length,3);
+      const mean=odds.map(x=>Number(x.match(/(\d+\.\d)%$/)[1])).reduce((a,b)=>a+b,0)/odds.length;
+      // Each percentage and the headline are rounded separately.
+      assert.ok(Math.abs(mean/10-Number(tiles[1][0]))<0.05501,"strength breakdown");
+      return tiles.map(([value])=>+value);
+    }
+    assert.equal(await p.locator("#qualityGuide,#increaseStrength").count(),0);
+  }
+  async function preview(expected){
+    await p.waitForSelector(".tune-swap");await total(100);await fit();
+    const info=p.locator("#swapImpact");
+    assert.ok(await info.isVisible());
+    const data=await info.evaluate(el=>({...el.dataset}));
+    for(const k of ["qualityBefore","qualityAfter","powerBefore","powerAfter"]){
+      const value=data[k];
+      assert.ok(value&&Number.isFinite(+value)&&+value>=0&&+value<=(k.startsWith("power")?10:100),k+"="+value);
+    }
+    const shown=await info.locator("strong").allTextContents();
+    for(const [index,key] of ["quality","power"].entries()){
+      const values=shown[index].match(/\d+(?:\.\d+)?/g).map(Number);
+      assert.equal(values[0],+data[key+"Before"]);
+      assert.equal(values.at(-1),+data[key+"After"]);
+    }
+    assert.deepEqual([+data.qualityBefore,+data.powerBefore],expected);
+    return [+data.qualityAfter,+data.powerAfter];
+  }
+  async function incomplete(n){
+    await score(n,false);await mode("Tune");
+    assert.equal(await p.locator("#swapImpact,.tune-swap").count(),0);
+    await fit();
+  }
+  async function goal(start){
+    if(extra)await click("#increaseStrength");
+    else{
+      await click("#tuneView .round-launch");
+      assert.equal(await p.locator('#roundGoal option[value="strength"]').count(),1);
+      await p.selectOption("#roundGoal","strength");
+      assert.match(await p.locator("#roundGoal option:checked").textContent(),/Increase strength/i);
+      await click(".round-start");
+    }
+    await p.waitForSelector(".tune-swap,.round-empty .round-restart");await fit();
+    assert.match(await p.innerText("#tuneView"),/no power floor or ceiling/i);
+    assert.equal(await p.isVisible(".tune-swap"),extra,"expected a controlled upgrade only in the ramp case");
+    if(await p.isVisible(".tune-swap")){
+      await click("#tuneView .round-restart");
+      await p.fill("#roundBudget","0.01");
+      await click(".round-start");
+      await p.waitForSelector(".round-empty .round-restart");
+      assert.equal(await p.isVisible(".tune-swap"),false);
+      await click("#tuneView .round-restart");
+      await p.fill("#roundBudget","");
+      await click(".round-start");
+      const after=await preview(start);
+      assert.doesNotMatch(await p.innerText(".trade-lines"),/check the full rules/i);
+      const cut=await p.locator(".tune-pair .glow-card").first().getAttribute("aria-label");
+      assert.notEqual(cut,"Sidar Kondo of Jamuraa");
+      assert.ok(after[1]>start[1]&&after[0]>start[0],"strength goal offered no improvement");
+      console.log(width,scenario,"strength",start,"to",after,cut);
+      await click(".tune-swap");assert.deepEqual(await score(),after);
+      await mode("Tune");await click("#tuneView .undo-pair");
+    }else{
+      assert.equal(await p.locator("#swapImpact,.round-retry").count(),0);
+      assert.match(await p.innerText("#tuneView"),/no verified strength increase/i);
+      await click("#tuneView .round-restart");await p.selectOption("#roundGoal","");
+      await click(".round-start");
+      await p.waitForSelector(".tune-swap,.round-empty .round-restart");
+      if(!extra||await p.isVisible(".tune-swap"))await preview(start);
+      console.log(width,scenario,"strength abstention and goal recovery");
+    }
+    assert.deepEqual(await score(),start);
+  }
+  try{
+    const res=await p.goto(url,{waitUntil:"domcontentloaded"});
+    assert.equal(res.status(),200);
+    await p.fill("#exportText",extra?mixedList:original+(scenario==="unresolved"?"\n1 Missing Example Card":""));
+    await click("#loadBtn");await loaded();
+    if(scenario==="unresolved"){
+      await incomplete(100);
+      assert.match(await p.innerText("#tuneView"),/resolve|missing/i);
+    }else if(extra){
+      await goal(await score());
+    }else if(scenario==="long"){
+      let current=await score(),prior,edits=0;
+      for(;edits<14;edits++){
+        await mode("Tune");await p.waitForSelector(".tune-swap,.round-empty .round-restart");
+        if(!await p.isVisible(".tune-swap"))break;
+        prior=current;
+        current=await preview(prior);await click(".tune-swap");
+        assert.deepEqual(await score(),current,"edit "+(edits+1));
+      }
+      assert.equal(edits,14);
+      await p.reload({waitUntil:"domcontentloaded"});await loaded();
+      assert.deepEqual(await score(),current);
+      await mode("Tune");await click("#tuneView .undo-pair");
+      assert.deepEqual(await score(),prior);
+      console.log(width,edits,"previewed edits, reload and last undo");
+    }else{
+      const start=await score();
+      await click("#qualityGuide > summary");await fit();
+      await click("#qualityGuide > summary");
+      await side("#sideTabDeck");await p.fill("#deckSearch","Ransom Note");
+      await click("#deckEditor .cut");await incomplete(99);
+      await side("#sideTabDeck");await click("#deckEditor .restore");
+      assert.deepEqual(await score(),start);
+      await mode("Add");await click("#actions [data-choice=add]");await incomplete(101);
+      await mode("Add");await click("#undoBtn");assert.deepEqual(await score(),start);
+      await mode("Tune");
+      const after=await preview(start);
+      assert.equal(await p.locator(".tune-pair .glow-card").last().getAttribute("aria-label"),yarus.name);
+      await click(".tune-swap");assert.deepEqual(await score(),after);
+      await p.emulateMedia({colorScheme:light?"dark":"light"});
+      await p.reload({waitUntil:"domcontentloaded"});await loaded();
+      assert.deepEqual(await score(),after);
+      await mode("Tune");await click("#tuneView .undo-pair");
+      assert.deepEqual(await score(),start);
+      await mode("Tune");await preview(start);
+      await goal(start);
+      console.log(width,"99/101, preview",start,"to",after,"reload, undo and strength goal passed");
+    }
+    assert.deepEqual(errors,[]);
+  }catch(e){
+    console.error(width,scenario,errors,(await p.innerText("body")).slice(-680));throw e;
+  }finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
+  try{
+    for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]]){
+      await journey(browser,w,h,"ordinary");
+      if(w!==320)await journey(browser,w,h,"ramp");
+      if(!apple)await journey(browser,w,h,"unresolved");
+      if(w!==390)await journey(browser,w,h,"long");
+    }
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
