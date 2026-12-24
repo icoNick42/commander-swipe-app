@@ -4219,18 +4219,26 @@
       .mana-token[data-mana="U"] { background: #91d4ff; }
       .mana-token[data-mana="B"] { background: #413e4f; color: #fff; box-shadow: inset 0 0 0 1px #998eac; }
       .mana-token[data-mana="W"] { background: #fff6cd; }
-      .score-guide { margin-top: 14px; text-align: left; }
-      .score-guide h4 { margin: 14px 0 4px; }
-      .score-guide summary { min-height: 44px; padding-block: 10px; color: var(--gold); cursor: pointer; }
-      .score-guide p, .bracket-help { line-height: 1.43; font-size: .94rem; margin: 8px auto; max-width: 62ch; color: var(--muted); }
-      .score-guide .part-cards summary { display: flex; align-items: center; gap: 8px; padding-block: 5px; }
-      .part-cards summary::before { content: "+"; }
-      .part-cards[open] summary::before { content: "−"; }
+      .score-guide { margin-top: 12px; text-align: left; }
+      .score-guide h4 { margin: 0 0 5px; font-size: 1rem; }
+      .score-guide .early-note, .score-guide .score-head {
+        display: flex; justify-content: space-between; gap: 10px;
+        margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      }
+      .score-guide .early-note small { color: var(--muted); font-size: .86rem; font-weight: 400; }
+      .bracket-help { line-height: 1.43; font-size: .94rem; margin: 8px auto; max-width: 62ch; color: var(--muted); }
+      .dk .score-guide p, .dk .bracket-help { line-height: 1.42; font-size: .92rem; margin: 5px 0 9px; max-width: 62ch; color: var(--muted); }
+      .score-guide summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 4px; color: var(--gold); cursor: pointer; list-style: none; }
+      .score-guide summary::-webkit-details-marker { display: none; }
+      .score-guide summary::before { content: "+"; }
+      .score-guide details[open] > summary::before { content: "-"; }
       .score-part, .score-step { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; overflow-wrap: anywhere; }
-      .score-step { flex-wrap: wrap; margin: 10px 0; }
-      .score-step > span { flex: 1 1 120px; }
+      .score-step { flex-wrap: wrap; margin: 6px 0; }
+      .score-step > span { flex: 1 1 128px; }
       .score-step button, #increaseStrength { min-height: 44px; }
-      .score-part small, .score-step small { display: block; color: var(--muted); font-size: .86rem; font-weight: 400; }
+      .score-part small, .score-step small { display: block; color: var(--muted); font-size: .88rem; font-weight: 400; }
+      .score-part strong { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--title); }
+      #qualityGuide > .score-part { padding-left: 18px; }
       #swapImpact { margin: 6px auto 0; max-width: 492px; font-size: .92rem; }
       #swapImpact summary { cursor: pointer; list-style: none; min-height: 44px; padding: 3px 0; }
       #swapImpact summary::-webkit-details-marker { display: none; }
@@ -15332,69 +15340,79 @@
           $("tuneView").focus({preventScroll:true});
         }
         function partProgress(part) {
-          return (part.key==="opening" || part.key==="third") ?
-            part.have.toFixed(1)+"% of "+part.target+"% target" : part.have+" of "+part.target+" cards";
+          var met=part.points===part.max;
+          if (part.key==="opening" || part.key==="third")
+            return part.have.toFixed(1)+"% \u00b7 "+(met ? "met goal of " : "goal ")+part.target+"%";
+          return met ? part.have+" cards \u00b7 met goal of "+part.target :
+            part.have+" of "+part.target+" cards \u00b7 "+(part.target-part.have)+" short";
         }
         function scoreGuide(box,a) {
           if (!a.ok) {
             box.appendChild(el("p",{class:"dknote",text:a.reason || "Load the complete list to see estimates."}));
             return;
           }
+          // Lead with the biggest checklist gaps. Both land checks share one action.
           var gaps = a.parts.filter(function (p) { return p.points<p.max; })
             .sort(function (x,y) { return (y.max-y.points)-(x.max-x.points); });
           var block=el("div",{class:"score-guide"});
+          block.appendChild(el("h4",{text:gaps.length ? "Improve quality" : "All quality targets met"}));
+          var actions=new Set();
+          gaps.forEach(function (part) {
+            var opening=part.key==="opening" || part.key==="third", plan=part.key.startsWith("plan-");
+            var action=opening ? "Check mana" : plan ? "Check plan" : "Tune";
+            var key=opening ? "mana" : plan ? "plan" : part.key;
+            if (actions.size>=2 || actions.has(key)) return;
+            actions.add(key);
+            var label=part.label.charAt(0).toUpperCase()+part.label.slice(1);
+            var button=glowButton(action,function () {
+              if (opening) {
+                var odds=$("drawSources");
+                if (odds) { odds.open=true; odds.closest(".dk").scrollIntoView({block:"start"}); odds.querySelector("summary").focus({preventScroll:true}); }
+              } else if (plan) openPlanAsk();
+              else scoreGoal(part.key);
+            });
+            button.setAttribute("aria-label",action+" for "+part.label.toLowerCase());
+            block.appendChild(el("div",{class:"score-step"},[
+              el("span",null,[label,el("small",{text:partProgress(part)})]),button
+            ]));
+          });
+          block.appendChild(el("h4",{class:"early-note"},["Early strength",el("small",{text:"Provisional"})]));
+          block.appendChild(el("p",{text:"We average the odds of drawing 3+ lands with cheap ramp, draw or interaction in your first 10 cards before mulligans. This can't predict casts or wins."}));
+          var more=glowButton("Increase strength",function () { scoreGoal("strength"); },"round-launch");
+          more.id="increaseStrength";
+          block.appendChild(more);
           var guide=el("details",{id:"qualityGuide"},[
-            el("summary",{text:"How to reach 100 · strength details"}),
-            el("p",{text:"100 means every checklist target is met. These starting targets can miss unusual strategies. Each row earns its share rounded down. One card can fill several jobs."}),
-            el("p",{text:"Opening odds use natural draws. Other rows count nonland cards outside the command zone, including conditional effects. The last 20 points cover your selected engines, or protection if none are selected. Finishes and win rates are not scored."})
+            el("summary",{text:"How this is calculated"}),
+            el("h4",{class:"score-head"},["Quality targets",el("span",{text:"Points"})])
           ]);
           a.parts.forEach(function (part) {
             var label = part.label.charAt(0).toUpperCase()+part.label.slice(1);
-            var row=el("div",{class:"score-part"},[
+            var row=el("span",{class:"score-part"},[
               el("span",null,[label,el("small",{text:partProgress(part)})]),
-              el("strong",{text:part.points+"/"+part.max})
+              el("span",null,[
+                el("strong",{"aria-hidden":"true",text:part.points+"/"+part.max}),
+                el("span",{class:"sr-only",text:part.points+" of "+part.max+" points"})
+              ])
             ]);
             if (part.names.length) guide.appendChild(el("details",{class:"part-cards"},[
               el("summary",null,[row]),el("p",{text:part.names.join(" · ")})
             ]));
             else guide.appendChild(row);
           });
-          guide.appendChild(el("h4",{text:"Early strength · provisional"}));
-          guide.appendChild(el("p",{text:"In your first ten cards, how often do you see three or more lands together with a low-cost card for each job? Open a row to check the cards."}));
+          guide.appendChild(el("p",{text:"100 means you met every target. We multiply each row's maximum points by the fraction of its goal met, round down and cap at the maximum. Unusual decks may need different targets."}));
+          guide.appendChild(el("p",{text:"Land odds use natural draws. Other rows count nonland cards outside the command zone, including conditional effects. A card can count in several rows. Your chosen engines share the last 20 points. If you haven't chosen any, we check protection instead."}));
+          guide.appendChild(el("h4",{class:"score-head",text:"Early strength"}));
+          guide.appendChild(el("p",{text:"Each row shows the chance of drawing at least three lands and at least one qualifying card for that job. Open a row to see the cards."}));
           a.power.rows.forEach(function(row){
             guide.appendChild(el("details",{class:"power-cards"},[
-              el("summary",{text:row.label+" · "+row.count+" cards · "+(100*row.chance).toFixed(1)+"%"}),
+              el("summary",{text:row.label+" \u00b7 "+row.count+(row.count===1 ? " card \u00b7 " : " cards \u00b7 ")+(100*row.chance).toFixed(1)+"%"}),
               el("p",{text:row.names.join(" · ") || "No qualifying cards."})
             ]));
           });
-          guide.appendChild(el("p",{text:"Strength averages these three draw chances and multiplies by 10. It counts mana values 1–3 with fixed costs and direct land sources somewhere in the list. A card can qualify for multiple jobs. One-shot rituals are excluded."}));
-          guide.appendChild(el("p",{text:"The odds describe draws before mulligans. You may lack the right colors, timing or targets. This early-game estimate cannot measure closing lines, play decisions or overall win rate."}));
+          guide.appendChild(el("p",{text:"We average these three probabilities and multiply by 10. Cards need a fixed cost, mana value 1\u20133 and direct land sources somewhere in the list. A card can qualify for several jobs. One-shot rituals are excluded."}));
+          guide.appendChild(el("p",{text:"Your draws may lack the right colors, timing or targets. Neither score measures finishing lines, overall power or win rate. Wizards brackets don't change either score."}));
           if (!a.comboReady) guide.appendChild(el("p",{text:"Combo data is incomplete. The bracket check is partial."}));
-          block.appendChild(el("p",{class:"bracket-help",text:"Strength tracks low-cost ramp, draw and interaction alongside three lands in your first ten cards. Overall power is still uncalibrated."}));
           block.appendChild(guide);
-          block.appendChild(el("h4",{text:gaps.length ? "What to try next" : "Checklist complete"}));
-          gaps.slice(0,2).forEach(function (part) {
-            var opening=part.key==="opening" || part.key==="third", plan=part.key.startsWith("plan-");
-            var label=part.label.charAt(0).toUpperCase()+part.label.slice(1);
-            var action = opening ? "Check mana" : plan ? "Check plan" : "Tune "+part.label.toLowerCase();
-            var msg = opening ? (a.draw.lands+" lands. "+(part.key==="third" ?
-              "Check untapped sources before cutting ramp." : "Check the mix of lands and spells."))
-              : plan ? "Look for "+(part.target-part.have)+" more cards supporting "+part.label+"."
-              : "Short by "+(part.target-part.have)+" for "+part.label.toLowerCase()+".";
-            block.appendChild(el("div",{class:"score-step"},[
-              el("span",null,[msg,el("small",{text:(part.max-part.points)+" points available"})]),
-              glowButton(action,function () {
-                if (opening) {
-                  var odds=$("drawSources");
-                  if (odds) { odds.open=true; odds.closest(".dk").scrollIntoView({block:"start"}); odds.querySelector("summary").focus({preventScroll:true}); }
-                } else if (plan) openPlanAsk();
-                else scoreGoal(part.key);
-              })
-            ]));
-          });
-          var more=glowButton("Increase strength",function () { scoreGoal("strength"); },"round-launch");
-          more.id="increaseStrength";
-          block.appendChild(more);
           box.appendChild(block);
         }
         // With one excess card, compare the proposed 100 to the 100 before
@@ -15527,6 +15545,13 @@
               dkStat(total === 100 ? "good" : "warn", total, "/100", "Cards", total === 100 ? "deck done" : total > 100 ? total - 100 + " over 100" : 100 - total + " under 100", "stCards"),
             ]),
           );
+          if (t && !assessment.ok && !incompleteImport() && t.total !== 100) {
+            var missing = Math.abs(t.total - 100);
+            assessment = Object.assign({},assessment,{reason:(t.total > 100 ? "Cut " : "Add ") + missing +
+              (missing === 1 ? " card" : " cards") + " to see scores and opening odds. Role counts reflect your current list."});
+          }
+          scoreGuide(glance,assessment);
+
           var planIt = planItems[0] && planItems[0].key === "plan" ? planItems[0] : null;
           var ps = planIt ? dkSplit(planIt.head) : null;
           var planMore = planIt && planIt.why ? planIt.why.split(CS.DOT).slice(1).join(CS.DOT) : "";
@@ -15550,15 +15575,8 @@
           var brRow = bracketRow(assessment);
           if (brRow) {
             glance.appendChild(brRow);
-            glance.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
+            glance.appendChild(el("p",{class:"bracket-help",text:"Wizards brackets set table expectations, with no power floor or ceiling."}));
           }
-          if (t && !assessment.ok && !incompleteImport() && t.total !== 100) {
-            var missing = Math.abs(t.total - 100);
-            assessment = Object.assign({},assessment,{reason:(t.total > 100 ? "Cut " : "Add ") + missing +
-              (missing === 1 ? " card" : " cards") + " to see scores and opening odds. Role counts reflect your current list."});
-          }
-          scoreGuide(glance,assessment);
-
           if (t && S.commander && (assessment.ok || t.total === 100)) {
             var draw = assessment.ok ? assessment.draw : {ok:false,reason:assessment.reason};
             var odds = dkCard(body, "opening", "Opening Hand", draw.ok ? draw.lands + " lands" : "",
