@@ -54,6 +54,64 @@ async function check(browser,width,height){
     }
     return boxes;
   }
+  // Exercise real touch points, including the lower outer corners. Desktop
+  // WebKit reports zero insets. Emulate the CSS inputs, not the tab geometry.
+  async function tabs(w,h,{left=0,right=0,bottom=0,large=false}={}){
+    await p.setViewportSize({width:w,height:h});
+    await p.evaluate(async({left,right,bottom,large})=>{
+      const style=document.documentElement.style;
+      for(const [edge,value] of Object.entries({left,right,bottom})){
+        if(value)style.setProperty("--tab-"+edge,value+"px");
+        else style.removeProperty("--tab-"+edge);
+      }
+      style.fontSize=large?"125%":"";
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    },{left,right,bottom,large});
+    const bar=await p.locator("#tabBar").evaluate(nav=>{
+      const {height,top,bottom}=nav.getBoundingClientRect();
+      return {height,top,bottom,viewport:visualViewport.height,width:document.documentElement.scrollWidth,
+        space:parseFloat(getComputedStyle(nav.parentElement).paddingBottom),
+        tabs:Array.from(nav.querySelectorAll("button"),(b,i)=>{
+          const r=b.getBoundingClientRect(),label=b.querySelector("span");
+          const x=Math.round(i===0?r.left+6:i===3?r.right-6:r.left+r.width/2),y=Math.round(r.bottom-6);
+          const inside=[label,b.querySelector("svg")].every(item=>{
+            const q=item.getBoundingClientRect();
+            return q.left>=r.left&&q.right<=r.right&&q.top>=r.top&&q.bottom<=r.bottom&&
+              b.contains(document.elementFromPoint(q.left+q.width/2,q.top+q.height/2));
+          });
+          return {id:b.id,text:label.textContent,x,y,w:r.width,h:r.height,l:r.left,r:r.right,b:r.bottom,
+            clear:inside&&b.contains(document.elementFromPoint(x,y))};
+        })};
+    });
+    const info=JSON.stringify({w,h,left,right,bottom,bar});
+    assert.ok(bar.width<=w&&Math.abs(bar.bottom-bar.viewport)<=1&&bar.space>=bar.height+12,info);
+    assert.deepEqual(bar.tabs.map(t=>t.text),["Add Cards","Cut Cards","Tune Deck","Your Deck"]);
+    for(const t of bar.tabs){
+      assert.ok(t.w>=44&&t.h>=44&&t.clear&&t.l>=left+8&&w-t.r>=right+8&&
+        h-t.b>=Math.max(14,bottom+4),info);
+    }
+    for(const t of bar.tabs.slice().reverse()){
+      await p.touchscreen.tap(t.x,t.y);
+      await p.waitForSelector("#"+t.id+"[aria-current=page]",{timeout:3000});
+      if(t.id==="tabDeck"){
+        const last="#deckGallery .gallery-group:last-child summary";
+        const [target]=await hit(last);
+        assert.ok(target.y+target.height/2<bar.top,info);
+        // After a long scroll, the card/analysis tabs must not disappear under the deck header.
+        const commands=await p.locator("#sideTabs button:visible").evaluateAll(items=>items.map(node=>{
+          const {x,y,width,height}=node.getBoundingClientRect();
+          return {name:node.innerText,x,y,width,height,clear:node.contains(document.elementFromPoint(x+width/2,y+height/2))};
+        }));
+        assert.ok(commands.length>=3&&commands.every(b=>b.width>=44&&b.height>=44&&b.clear),JSON.stringify(commands));
+        if(process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+process.argv[3]+"-"+w+"x"+h+"-"+bottom+(large?"-large":"")+"-foot.png"});
+        await p.touchscreen.tap(target.x,target.y);
+        await p.waitForSelector("#deckGallery .gallery-group:last-child details[open]",{timeout:3000});
+        await p.tap(last);
+      }
+    }
+    assert.equal(+(await p.textContent("#deckTotal")),101);
+    console.log(w,h,"corner taps, deck footer and resized navigation passed",left,right,bottom,large);
+  }
   async function inspect(stage,n){
     await p.waitForLoadState("networkidle");
     assert.equal(+(await p.textContent("#deckTotal")),n);
@@ -85,6 +143,12 @@ async function check(browser,width,height){
     await p.tap(best);await p.waitForSelector(best+"[aria-pressed=true]");
     await p.tap("#tabCut");await p.waitForSelector("#cutScope");
     await inspect("cut",101);
+    await tabs(width,height);
+    if(width===390){
+      await tabs(390,664,{bottom:34});
+      await tabs(844,390,{left:59,right:59,bottom:21});
+      await tabs(390,844,{bottom:34});
+    }else await tabs(width,height,{large:true});
     assert.deepEqual(errors,[]);
   }finally{await ctx.close();}
 }
