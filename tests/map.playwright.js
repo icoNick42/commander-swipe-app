@@ -147,6 +147,7 @@ async function check(browser,width,height,colorScheme){
     const effects=p.locator(".map-effect");
     assert.ok(await effects.count()>4);
     await click("#mapCoverage");assert.ok((await p.innerText("#mapUnlinked")).length>24);
+    const groupTotal=await effects.filter({hasText:"Face-down attack"}).innerText();
     const casts=effects.filter({hasText:"Creature cast"});
     if(mobile)await casts.tap();else await casts.click();
     const n=Number((await p.innerText("#mapEffect")).match(/(\d+) links/)[1]);
@@ -193,10 +194,12 @@ async function check(browser,width,height,colorScheme){
     assert.notEqual(await transform(),zoomed,"drag moves the viewport");
     await click("#mapFit");assert.match(await transform(),/scale\(1\)/);
     await fit();
-    const cluster=p.locator('#mapLinks [aria-label^="Expand"]').first();
+    const cluster=p.locator('#mapLinks [aria-label^="Expand"]').filter({hasText:"Face-down attack"});
     const size=Number((await cluster.innerText()).match(/(\d+) cards/)[1]);
     if(mobile)await cluster.tap();else await cluster.press("Enter");
     assert.equal(await links.count(),size);
+    assert.ok(groupTotal.includes(size+" links"),"same supporting pairs in the deck cluster and neighborhood");
+    assert.equal(await links.filter({hasText:"Deathmist Raptor"}).count(),1,"additional effect belongs in the group");
     assert.ok(size>6,"all group members remain reachable");
     await click("#mapBack");assert.equal(await links.count(),count);
     await p.selectOption("#mapGroup","payoff");

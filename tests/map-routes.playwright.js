@@ -192,6 +192,11 @@ async function journey(browser,width,height,colorScheme){
       await route("gain-drain",/devotion to black/i);
       assert.match(await steps.first().locator(".path-loss").innerText(),/leaves the cycle intact/);
       assert.match(await steps.nth(1).locator(".path-loss").innerText(),/breaks this supported route/);
+      await mode("#mapPairs");await p.fill("#mapFocus",oracle);
+      assert.match(await p.innerText("#mapLookup"),/Route option/);
+      await tap('#mapLookup [data-status="route"]');
+      await selected("#mapRoutes");assert.equal(await p.inputValue("#pathPick"),"empty-devotion");
+      assert.equal(await steps.first().locator("summary b").innerText(),oracle);
     });
     await tap("#deckBtn");await p.locator("#otherDecks button").filter({hasText:"Kaust"}).first().click();
     await p.waitForFunction(()=>document.getElementById("cmdFull").textContent.includes("Kaust"));

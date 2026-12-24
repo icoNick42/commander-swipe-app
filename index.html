@@ -18188,10 +18188,12 @@
           }
           if (m.routes.length>1 || m.conflicts.length) {
             var more = el("div",{class:"map-deck-grid"});
-            if (m.routes.length>1) more.append(mapRow("All " + m.routes.length + " routes",
-              m.routes.find(function (g) { return g !== group; })[0].title,function () {showMapMode("mapRoutes");},"setup"));
+            if (m.routes.length>1) {
+              var next=m.routes.find(function (g) {return g !== group;})[0];
+              more.append(mapRow("All " + m.routes.length + " routes",next.title,function () {showMapMode("mapRoutes",next.id);},"setup"));
+            }
             if (m.conflicts.length) more.append(mapRow(m.conflicts.length + (m.conflicts.length===1 ? " possible conflict" : " possible conflicts"),
-              m.conflicts[0].from.name + " + " + m.conflicts[0].to.name,function () {showMapMode("mapConflicts");},"damage"));
+              m.conflicts[0].from.name + " + " + m.conflicts[0].to.name,function () {showMapMode("mapConflicts","0");},"damage"));
             panel.append(more);
           }
           if (!edges.length) {
@@ -18535,7 +18537,20 @@
               var clash=m.conflicts.findIndex(function (e) {return e.from.id===c.id || e.to.id===c.id;});
               if (route) {
                 caption="Route option"+CS.DOT+route[0].title;key="route";
-                open=function () {showMapMode("mapRoutes",route[0].id);};
+                open=function () {
+                  // A search can hit an alternate step or variant. Select that
+                  // actual piece before opening the route's supporting text.
+                  route.some(function (p,v) {
+                    return p.steps.some(function (step,i) {
+                      var j=pathCards(step).findIndex(function (o) {return o.card.id===c.id;});
+                      if (j<0) return false;
+                      m.variant[p.id]=v;
+                      m.choices[routeChoiceKey(p,v,i)]=j;
+                      showMapMode("mapRoutes",p.id);
+                      return true;
+                    });
+                  });
+                };
               } else if (clash>=0) {
                 caption="Possible conflict";key="conflict";
                 open=function () {showMapMode("mapConflicts",String(clash));};
@@ -18572,7 +18587,7 @@
           filter.value=view.kind;
           function groupKey(e) {return "group:"+JSON.stringify([e.from.id===view.id,e.kind,eventLabel(e)]);}
           m.links=lines.map(function (line) {
-            if (group) return groupKey(line[0])===view.kind ? line[0] : null;
+            if (group) return preferFact(line,function (e) {return groupKey(e)===view.kind;});
             return preferFact(line,function (e) {return !view.kind || view.kind===e.kind || view.kind==="type-"+eventLabel(e);});
           }).filter(Boolean);
           $("mapFocus").value="";
@@ -18604,10 +18619,17 @@
           }
           var groups=new Map();
           m.links.forEach(function (e,i) {
-            var direction=e.from.id===v.id;
-            var key=m.links.length>6 && !v.kind ? JSON.stringify([direction,e.kind,eventLabel(e)]) : i;
-            if (!groups.has(key)) groups.set(key,[]);
-            groups.get(key).push(e);
+            if (m.links.length<=6 || v.kind) {groups.set(i,[e]);return;}
+            // One pair can carry different directed effects. Count it once
+            // per group, even if this effect is an additional proof.
+            var line=[e].concat(e.also || []), seen=new Set();
+            line.forEach(function (f) {
+              var key=JSON.stringify([f.from.id===v.id,f.kind,eventLabel(f)]);
+              if (seen.has(key)) return;
+              seen.add(key);
+              if (!groups.has(key)) groups.set(key,[]);
+              groups.get(key).push(preferFact(line,function (x) {return x===f;}));
+            });
           });
           var ns="http://www.w3.org/2000/svg";
           function shape(tag,attrs) {
