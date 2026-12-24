@@ -13,7 +13,8 @@ const boss={name:"Krenko, Mob Boss",id:"824b2d73-2151-4e5e-9f05-8f63e2bdcaa9",ty
 const picks=require("./fixtures/scryfall_recs.json").data.filter(c=>!kaust.includes(c.name)&&!c.type_line.includes("Land")&&
   c.color_identity.every(k=>k==="R")).slice(0,12);
 const cards=[boss,...picks,...decks.flatMap(d=>d.cards.map(x=>x.card))].map(c=>({...c,oracle_id:c.id,
-  image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg"},legalities:{commander:"legal"},prices:{usd:"1.25"}}));
+  artist:"Test artist",image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg",
+    art_crop:"https://cards.scryfall.io/art_crop/front/"+c.id+".jpg"},legalities:{commander:"legal"},prices:{usd:"1.25"}}));
 const cardviews=picks.map(c=>({name:c.name,id:c.id,num_decks:30,potential_decks:100,synergy:.1}));
 const url=process.argv[2]||"http://127.0.0.1:8622/",apple=process.argv[3]==="webkit";
 async function check(browser,width,height){
@@ -86,6 +87,49 @@ async function check(browser,width,height){
     });
     assert.ok(dimensions.inside&&dimensions.tapped&&dimensions.height>=44&&dimensions.width>=44&&dimensions.overflow<=1,
       s+" "+JSON.stringify(dimensions));
+  }
+  async function header(){
+    const full=decks.find(d=>d.name==="Deadly Disguise").commanders[0];
+    const label=p.locator(mobile?"#cmdName":"#cmdFull");
+    await mode("Add");await p.waitForSelector("#stage .card");
+    assert.equal(await label.innerText(),full);
+    assert.ok((await p.getAttribute("#deckBtn","aria-label")).includes(full));
+    assert.doesNotMatch(await p.innerText("#lookingAt"),/\d+ left\b|best for/i);
+    await p.waitForSelector("#artCredit");
+    assert.ok(await p.locator("#artCredit").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const contrast=await p.locator("#resetQuick").evaluate(el=>{
+      const s=getComputedStyle(el);
+      const lum=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((l,c,i)=>{
+        const x=+c/255;
+        return l+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+      },0);
+      return s.backgroundColor.startsWith("rgb(")?(lum(s.color)+.05)/(lum(s.backgroundColor)+.05):0;
+    });
+    assert.ok(contrast>=7,"Use a readable opaque Reset choices control");
+    for(const id of ["#deckBtn","#newDeckQuick","#resetQuick","#filtersBtn","#sortSelect"])await target(id);
+    await click("#filtersBtn");await p.waitForSelector("#filterSheet[open]");await click("#filterSheetClose");
+    if(mobile){
+      await p.evaluate(()=>{
+        const s=document.documentElement.style;
+        s.setProperty("--tab-top","44px");s.fontSize="125%";
+      });
+      await mode("Deck");await p.waitForSelector("#sideTabs");
+      await p.evaluate(async()=>{
+        window.scrollTo({top:600,behavior:"instant"});
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      });
+      for(const id of ["#deckBtn","#newDeckQuick","#resetQuick","#sideTabDeck","#sideTabPicks","#openMap"])await target(id);
+      assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().top>=44));
+      assert.ok(await p.evaluate(()=>document.querySelector(".deck-side-head").getBoundingClientRect().top>=
+        document.querySelector(".deckbar").getBoundingClientRect().bottom-1),"stacked headers overlap");
+      await click("#resetQuick");await p.waitForSelector("#resetDialog[open]");await click("#resetCancel");
+      await p.evaluate(()=>{
+        const s=document.documentElement.style;
+        s.removeProperty("--tab-top");s.fontSize="";
+      });
+      await mode("Add");await total(100);
+    }
+    console.log(width,"full header, readable reset, list controls and restored deck",contrast.toFixed(1));
   }
   async function choose(route){
     await target("#newDeckQuick");await click("#newDeckQuick");
@@ -182,7 +226,7 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
-    await open(kaust,"Kaust");await add(101);
+    await open(kaust,"Kaust");await header();await add(101);
     const first=await whole();
     assert.ok(first.startsWith(kaust+"\n1 "));
     await cancelEach("Kaust",101);

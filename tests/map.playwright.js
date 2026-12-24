@@ -330,6 +330,20 @@ async function check(browser,width,height,colorScheme){
     await total(100);assert.equal(await saved(),state);
     assert.deepEqual(external.slice(start),[]);
     assert.deepEqual(await p.evaluate(()=>window.mapWrites),[]);
+    {
+    await click("#openMap");await click("#mapWhole");
+    const network=p.locator(".network-card");
+    const n=await network.count();assert.ok(n>25);
+    assert.equal(new Set(await network.evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")))).size,n);
+    assert.ok(await network.evaluateAll(xs=>xs.every(x=>x.clientHeight>=44&&x.clientWidth>=44)));
+    assert.match(await p.innerText("#mapAnchor"),/Whole deck/);
+    await shot("network");await click("#mapZoom");await click("#mapFit");
+    await click(".network-card.leader");assert.match(await p.innerText("#mapCenter"),/Kaust/);
+    await click("#mapBack");assert.equal(await network.count(),n);
+    await click("#mapList");assert.ok(await p.locator("#mapLinks .map-row").count()>=n);
+    await click("#mapLinks .map-row");await inspectRules();await click("#mapProofClose");
+    await click("#mapBack");await close();await total(100);assert.equal(await saved(),state);
+    }
     await edit(false);await shot("cut");await open();assert.ok(!await has(sidar));await close();
     await edit(true);await open();assert.ok(await has(sidar));
     if(colorScheme==="dark"){
@@ -359,7 +373,7 @@ async function check(browser,width,height,colorScheme){
     await click("#tuneView .undo-pair");await total(100);await deck();await open();
     assert.ok(!await has(added));assert.ok(await has(removed));assert.ok(await has(sidar));
     await close();
-    assert.equal(times.length,3);
+    assert.equal(times.length,4,"initial view, whole deck, manual cut and restore");
     assert.ok(times.every(t=>t.frame>=t.handler));
     if(colorScheme==="light"){
       await basicDeck();await open();

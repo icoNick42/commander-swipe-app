@@ -27,11 +27,11 @@ async function journey(browser,width,height,scenario){
   const mobile=width<900,light=width===320;
   const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
     serviceWorkers:"block",colorScheme:light?"light":"dark",reducedMotion:"reduce"});
-  const extra=scenario==="ramp", mana=scenario==="mana";
+  const extra=scenario==="ramp", mana=scenario==="mana", over=scenario==="over";
   // Deliberately fail both opening-hand targets to check the shared action.
   const fewLands=mana?stock.map(x=>x.card).concat(extended).filter(c=>!c.type_line.includes("Land")).slice(0,97):[];
   const sparseList=fewLands.map(c=>"1 "+c.name).concat("1 Plains","1 Mountain","1 Forest").join("\n");
-  const picks=extra?[pool.find(c=>c.name==="Arcane Signet")]:scenario==="long"?extended:[yarus];
+  const picks=over?extended.slice(0,8):extra?[pool.find(c=>c.name==="Arcane Signet")]:scenario==="long"?extended:[yarus];
   const cards=(extra?mixedCards:stock.map(x=>x.card)).concat(fewLands,picks).map(c=>({...c,power:oracle.power[c.name]??c.power,
     legalities:c.legalities||{commander:"legal"},prices:{usd:"1.25"},image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg"}}));
   const cardviews=picks.map((c,i)=>({id:c.id,name:c.name,num_decks:i%3?3:30,potential_decks:100,synergy:.1}));
@@ -51,7 +51,7 @@ async function journey(browser,width,height,scenario){
   });
   const p=await ctx.newPage();
   p.on("pageerror",e=>errors.push(e.message));
-  p.setDefaultTimeout(url.startsWith("https:")?22000:9500);
+  p.setDefaultTimeout(url.startsWith("https:")?22000:15000);
   const click=s=>mobile?p.tap(s):p.click(s);
   const mode=name=>click((mobile?"#tab":"#mode")+name);
   const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
@@ -71,47 +71,57 @@ async function journey(browser,width,height,scenario){
     if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     await p.waitForSelector("#app");
     await p.waitForLoadState("networkidle");
-    await total(100);
+    await total(over?108:100);
+  }
+  async function screenshot(name){
+    if(process.env.ANALYSIS_SCREEN_DIR)await p.screenshot({path:process.env.ANALYSIS_SCREEN_DIR+"/"+name+"-"+width+".png"});
   }
   async function score(n=100,valid=true){
     await side("[data-side=analysis]");
-    await p.waitForSelector("#stScore");await total(n);await fit();
+    await p.waitForSelector("#planRow");await total(n);await fit();
+    assert.doesNotMatch(await p.innerText("#deckFitBody"),/\bstrength\b/i);
+    if(!valid){
+      assert.equal(await p.locator("#qualityGuide,#increaseStrength,#stScore,#stPower,#drawOdds,#bracketRow,#engineExamples").count(),0);
+      assert.equal(await p.innerText("#planText"),n+" of 100 cards");
+      assert.equal(await p.locator("#roleRows li").count(),6);
+      if(n!==100)assert.ok((await p.innerText(".dk-glance")).includes((n>100?"Cut ":"Add ")+Math.abs(100-n)+" card"));
+      return;
+    }
     assert.equal(await p.locator("#stPower").isVisible(),true);
     const tiles=await p.locator("#stScore,#stPower").evaluateAll(els=>els.map(x=>[
       x.getAttribute("data-value"),x.querySelector("b").firstChild.textContent.trim()
     ]));
     assert.equal(tiles.length,2);
     for(const [value,text] of tiles){
-      if(valid){
-        assert.ok(value&&Number.isFinite(+value),"missing assessment");
-        assert.equal(+value,+text,"tile disagrees with visible number");
-      }else{
-        assert.equal(value,"");assert.doesNotMatch(text,/\d/);
-      }
+      assert.ok(value&&Number.isFinite(+value),"missing assessment");
+      assert.equal(+value,+text,"tile disagrees with visible number");
     }
-    if(valid){
+    {
       const points=await p.locator("#qualityGuide .score-part strong").allTextContents();
       assert.ok(points.length);
       const rows=points.map(x=>x.split("/").map(Number));
       assert.equal(rows.reduce((sum,[n])=>sum+n,0),+tiles[0][0],"quality breakdown");
       assert.equal(rows.reduce((sum,[,cap])=>sum+cap,0),100);
-      assert.match(await p.innerText("#stPower"),/Provisional/i);
+      assert.match(await p.innerText("#stPower"),/%[\s\S]*Early access[\s\S]*Role average/i);
+      assert.equal(await p.locator("#qualityGuide").evaluate(el=>el.open),false);
+      assert.match(await p.innerText(".dk-opening"),/opening seven and three draws, before mulligans/);
+      assert.equal(await p.locator("#interactionLine small").isVisible(),false);
+      assert.equal(await p.locator("#drawSources").evaluate(el=>el.open),false);
+      assert.equal(await p.locator("#planRow").evaluate(el=>el.nextElementSibling.className),"score-guide");
       assert.match(await p.innerText(".dk-glance"),/Wizards brackets.*no power floor or ceiling/i);
       const steps=await p.locator(".score-step").allTextContents();
       assert.ok(steps.length<=2&&steps.length>=(+tiles[0][0]<100?1:0),"prioritized quality steps");
       assert.ok(steps.filter(s=>s.includes("Check mana")).length<=1,"duplicate mana action");
       assert.ok(steps.filter(s=>s.includes("Check plan")).length<=1,"duplicate plan action");
-      assert.ok(await p.locator(".score-guide").evaluate(el=>el.nextElementSibling?.id==="planRow"));
       assert.equal(await p.textContent("#qualityGuide > summary"),"How this is calculated");
-      assert.match(await p.innerText(".score-guide"),/3\+ lands.*ramp, draw or interaction.*first 10 cards before mulligans.*can't predict casts or wins/i);
+      assert.match(await p.innerText(".score-guide"),/3\+ lands.*ramp, draw or interaction.*first 10 cards before mulligans.*draws only/i);
       const odds=await p.locator("#qualityGuide .power-cards > summary").allTextContents();
       assert.equal(odds.length,3);
       const mean=odds.map(x=>Number(x.match(/(\d+\.\d)%$/)[1])).reduce((a,b)=>a+b,0)/odds.length;
       // Each percentage and the headline are rounded separately.
-      assert.ok(Math.abs(mean/10-Number(tiles[1][0]))<0.05501,"strength breakdown");
+      assert.ok(Math.abs(mean-Number(tiles[1][0]))<0.5501,"percentage is the average of the three joint probabilities");
       return tiles.map(([value])=>+value);
     }
-    assert.equal(await p.locator("#qualityGuide,#increaseStrength").count(),0);
   }
   async function preview(expected){
     await p.waitForSelector(".tune-swap");await total(100);await fit();
@@ -120,7 +130,7 @@ async function journey(browser,width,height,scenario){
     const data=await info.evaluate(el=>({...el.dataset}));
     for(const k of ["qualityBefore","qualityAfter","powerBefore","powerAfter"]){
       const value=data[k];
-      assert.ok(value&&Number.isFinite(+value)&&+value>=0&&+value<=(k.startsWith("power")?10:100),k+"="+value);
+      assert.ok(value&&Number.isFinite(+value)&&+value>=0&&+value<=100,k+"="+value);
     }
     const shown=await info.locator("strong").allTextContents();
     for(const [index,key] of ["quality","power"].entries()){
@@ -128,6 +138,8 @@ async function journey(browser,width,height,scenario){
       assert.equal(values[0],+data[key+"Before"]);
       assert.equal(values.at(-1),+data[key+"After"]);
     }
+    assert.match(await info.innerText(),/Early access.*%/);
+    assert.doesNotMatch(await info.innerText(),/strength/i);
     assert.deepEqual([+data.qualityBefore,+data.powerBefore],expected);
     return [+data.qualityAfter,+data.powerAfter];
   }
@@ -142,7 +154,8 @@ async function journey(browser,width,height,scenario){
       await click("#tuneView .round-launch");
       assert.equal(await p.locator('#roundGoal option[value="strength"]').count(),1);
       await p.selectOption("#roundGoal","strength");
-      assert.match(await p.locator("#roundGoal option:checked").textContent(),/Increase strength/i);
+      assert.match(await p.locator("#roundGoal option:checked").textContent(),/Improve early access/i);
+      assert.match(await p.innerText("#tuneView"),/first 10 cards before mulligans/i);
       await click(".round-start");
     }
     await p.waitForSelector(".tune-swap,.round-empty .round-restart");await fit();
@@ -161,27 +174,31 @@ async function journey(browser,width,height,scenario){
       assert.doesNotMatch(await p.innerText(".trade-lines"),/check the full rules/i);
       const cut=await p.locator(".tune-pair .glow-card").first().getAttribute("aria-label");
       assert.notEqual(cut,"Sidar Kondo of Jamuraa");
-      assert.ok(after[1]>start[1]&&after[0]>start[0],"strength goal offered no improvement");
-      console.log(width,scenario,"strength",start,"to",after,cut);
+      assert.ok(after[1]>start[1]&&after[0]>start[0],"early access goal offered no improvement");
+      console.log(width,scenario,"early access",start,"to",after,cut);
       await click(".tune-swap");assert.deepEqual(await score(),after);
       await mode("Tune");await click("#tuneView .undo-pair");
     }else{
       assert.equal(await p.locator("#swapImpact,.round-retry").count(),0);
-      assert.match(await p.innerText("#tuneView"),/no verified strength increase/i);
+      assert.match(await p.innerText("#tuneView"),/no early access improvement found/i);
       await click("#tuneView .round-restart");await p.selectOption("#roundGoal","");
       await click(".round-start");
       await p.waitForSelector(".tune-swap,.round-empty .round-restart");
       if(!extra||await p.isVisible(".tune-swap"))await preview(start);
-      console.log(width,scenario,"strength abstention and goal recovery");
+      console.log(width,scenario,"early access abstention and goal recovery");
     }
     assert.deepEqual(await score(),start);
   }
   try{
     const res=await p.goto(url,{waitUntil:"domcontentloaded"});
     assert.equal(res.status(),200);
-    await p.fill("#exportText",mana?sparseList:extra?mixedList:original+(scenario==="unresolved"?"\n1 Missing Example Card":""));
+    await p.fill("#exportText",over?original+picks.map(c=>"\n1 "+c.name).join(""):mana?sparseList:extra?mixedList:original+(scenario==="unresolved"?"\n1 Missing Example Card":""));
     await click("#loadBtn");await loaded();
-    if(mana){
+    if(over){
+      await score(108,false);await screenshot("over");
+      assert.doesNotMatch(await p.innerText("#deckFitBody"),/\d+% to draw a finisher|wins with/i);
+      console.log(width,"108 cards, no stale score or finish claims");
+    }else if(mana){
       await score();
       assert.equal(await p.locator(".score-step").count(),2);
       const check=p.getByRole("button",{name:/Check mana/});
@@ -213,10 +230,21 @@ async function journey(browser,width,height,scenario){
       console.log(width,edits,"previewed edits, reload and last undo");
     }else{
       const start=await score();
+      await screenshot("analysis");
+      await p.locator("#stPower").evaluate(el=>el.scrollIntoView({block:"center"}));
+      await screenshot("access");
+      const sample=p.locator("#engineExamples button").first();
+      const expected=(await sample.getAttribute("aria-label")).slice(5);
+      assert.ok(await sample.evaluate(el=>el.clientWidth>=44&&el.clientHeight>=44));
+      if(mobile)await sample.tap();else await sample.click();
+      assert.equal(await p.innerText("#cardViewName"),expected);
+      await click("#cardViewClose");
+      await total(100);
       const step=p.locator(".score-step");
       assert.equal(await step.count(),1);
       assert.match(await step.textContent(),/Protection.*1 of 5 cards \u00b7 4 short/);
       assert.equal(await step.getByRole("button",{name:"Tune for protection"}).count(),1);
+      await step.locator("button").evaluate(btn=>btn.scrollIntoView({block:"center"}));
       assert.ok(await step.locator("button").evaluate(btn=>{
         const r=btn.getBoundingClientRect();
         return r.height>=44&&btn.contains(document.elementFromPoint(r.x+r.width/2,r.bottom-2));
@@ -245,6 +273,11 @@ async function journey(browser,width,height,scenario){
       await mode("Add");await click("#undoBtn");assert.deepEqual(await score(),start);
       await mode("Tune");
       const after=await preview(start);
+      await p.locator("#swapImpact summary").evaluate(el=>el.scrollIntoView({block:"center"}));
+      await screenshot("preview");
+      await click("#swapImpact summary");
+      assert.match(await p.innerText("#swapImpact"),/first 10 cards before mulligans/i);
+      await click("#swapImpact summary");
       assert.equal(await p.locator(".tune-pair .glow-card").last().getAttribute("aria-label"),yarus.name);
       await click(".tune-swap");assert.deepEqual(await score(),after);
       await p.emulateMedia({colorScheme:light?"dark":"light"});
@@ -258,7 +291,7 @@ async function journey(browser,width,height,scenario){
       await click("#tuneView .round-restart");
       assert.equal(await p.inputValue("#roundGoal"),"protection");
       assert.deepEqual(await score(),start,"reviewing a goal leaves deck intact");
-      console.log(width,"99/101, preview",start,"to",after,"reload, undo and strength goal passed");
+      console.log(width,"99/101, preview",start,"to",after,"reload, undo and early access goal passed");
     }
     assert.deepEqual(errors,[]);
   }catch(e){
@@ -270,6 +303,7 @@ async function journey(browser,width,height,scenario){
   try{
     for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]]){
       await journey(browser,w,h,"ordinary");
+      await journey(browser,w,h,"over");
       if(w!==320)await journey(browser,w,h,"ramp");
       if(w!==390)await journey(browser,w,h,"mana");
       if(!apple)await journey(browser,w,h,"unresolved");

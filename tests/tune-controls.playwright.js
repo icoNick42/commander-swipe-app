@@ -149,7 +149,7 @@ async function run(browser,width,height,scheme){
     assert.match(mentor,/2 generic.*white/i);assert.match(kor,/1 generic.*red.*white.*black/i);
     assert.match(await p.locator(".trade-lines dd").last().innerText(),/power 2 or less.*pay 1 mana.*draw/i);
     await click("#swapImpact summary");
-    assert.match(await p.innerText("#swapImpact"),/lowers early strength/i);
+    assert.match(await p.innerText("#swapImpact"),/lowers average early access/i);
     await click("#tuneView .round-finish");
     const review=p.getByRole("button",{name:"Review deck",exact:true});
     if(mobile){

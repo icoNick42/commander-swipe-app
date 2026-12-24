@@ -746,34 +746,60 @@
         font-size: 0.75rem;
         min-height: 0;
       }
-      .badge.combo {
+      button.badge.combo {
         border-color: var(--add);
         color: #9be3b4;
-      }
-      .badge.combo.strong {
-        border-color: var(--maybe);
-        color: #f0d68a;
-      }
-      .combolist {
-        text-align: left;
-        font-size: 0.85rem;
-        max-width: 420px;
-        margin: 4px auto 0;
-      }
-      .combolist summary, .dk-combos summary {
-        cursor: pointer;
-        padding-block: .65rem;
+        font-size: .875rem;
         font-weight: 700;
+        min-height: 44px;
+        padding-inline: 12px;
+        scroll-margin-top: 76px;
       }
-      .combolist ul,
-      .deckfit .combos {
-        margin: 4px 0;
-        padding-left: 18px;
+      .badge.combo::after { content: " +"; }
+      .badge.combo[aria-expanded=true]::after { content: " -"; }
+      .combolist, .dk-combos .combos {
+        text-align: left;
+        font-size: .91rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
       }
-      .combolist li,
-      .deckfit .combos li {
-        margin-bottom: 4px;
+      .combolist { max-width: 420px; margin: 4px auto 0; }
+      #app .combolist summary, #app .dk-combos summary, #app .combo-variant a, #app .combo-history a {
+        cursor: pointer;
+        color: var(--gold);
+        min-height: 44px;
+        padding-block: .7rem;
+        font-weight: 700;
+        white-space: normal;
       }
+      .combo-variant a, .combo-history a { display: inline-block; }
+      #app .combolist ul, #app .deckfit .combos { list-style: none; margin: 0; padding: 0; }
+      #app .combo-family {
+        display: block;
+        padding: 9px 12px;
+        margin-block: 6px;
+        border: 1px solid var(--line);
+        background: rgba(0,0,0,.14);
+        border-radius: 12px;
+      }
+      .combo-recipe { display:flex; gap:5px; justify-content:center; align-items:center; flex-wrap:wrap; }
+      #app .combo-recipe b { font-size:1.05rem; color:var(--gold); }
+      #app .recipe-card { display:grid; justify-items:center; align-content:start; gap:4px; width:100%; font-size:.84rem;
+        line-height:1.2; overflow-wrap:anywhere; }
+      #app .recipe-card img { width:49px; height:auto; aspect-ratio:488/680; object-fit:contain; border-radius:4px; }
+      #app .combo-recipe > :is(.recipe-look,.recipe-card) { width:clamp(64px,25%,95px); min-height:44px; padding:0; border:0;
+        background:transparent; color:var(--text); white-space:normal; }
+      #app .combo-recipe > .recipe-look:hover { color:var(--gold); }
+      #app .combo-variant.is-extra .combo-recipe .recipe-look { width:auto; max-width:85%; }
+      #app .is-extra .recipe-card { grid-auto-flow:column; align-items:center; text-align:left; gap:8px; }
+      #app .is-extra .recipe-card img { width:34px; }
+      #app .combo-result { text-align:center; margin:6px auto 0; max-width:32ch; }
+      #app .combo-result b { color:#9be3b4; }
+      #app .combo-variant summary { text-align:center; }
+      .combo-result { color: var(--text); font-weight: 650; }
+      #app .combo-variant p { line-height: 1.43; margin: 0 0 6px; }
+      .combo-intent { color: var(--muted); font-size: .88rem; }
+      .combo-variant + .combo-variant { padding-top: 7px; border-top: 1px solid var(--line); }
       .empty {
         margin-top: 40px;
         text-align: center;
@@ -879,47 +905,6 @@
       .keys .touch {
         display: none;
       }
-      /* swap prompt: one line in the keys line's place, so nothing moves */
-      .swap {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        margin: 4px auto 0;
-        max-width: 440px;
-        font-size: 0.85rem;
-        color: var(--muted);
-        white-space: nowrap;
-      }
-      .swap .lead {
-        flex: none;
-      }
-      .swap button {
-        padding: 1px 8px;
-        font-size: 0.85rem;
-        line-height: 1.5;
-      }
-      .swap .cutname {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        border-color: var(--skip);
-        color: var(--text);
-      }
-      .swap .x {
-        flex: none;
-        background: transparent;
-      }
-      .althead {
-        display: block;
-        margin: 8px 0 4px;
-        padding: 4px 10px;
-        font-size: 0.85rem;
-      }
-      .swap .swapwhy {
-        flex: none;
-      }
       @media (max-width: 899px) {
         /* cycle 71: open Fit reasons take their room from the card (--x-why, set by whyRoom), so Skip, Maybe and
            Add never slide under the tab bar; a long list scrolls inside */
@@ -951,9 +936,7 @@
         margin: 10px 0 2px;
         color: var(--muted);
       }
-      /* cycle 21: seen only for screen readers (the status line while the swap prompt shows) */
-      .vh,
-      .status.vh {
+      .vh {
         position: absolute !important;
         width: 1px;
         height: 1px;
@@ -962,74 +945,6 @@
         overflow: hidden;
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
-      }
-      .swap-more {
-        list-style: none;
-        margin: 4px auto 0;
-        padding: 0;
-        max-width: 440px;
-        font-size: 0.85rem;
-      }
-      .swap-more li {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        justify-content: space-between;
-        padding: 2px 0;
-      }
-      .swap-more button {
-        padding: 0 8px;
-        font-size: 0.85rem;
-      }
-      /* cycle 71: on a phone the cut options open as a sheet (the list used to slide under the tab bar),
-         each with its card; a tap on the card shows it whole */
-      .sheetfor {
-        margin: 0 0 var(--space-2);
-        font-size: 0.85rem;
-        color: var(--muted);
-      }
-      #swapSheet .swap-more {
-        max-width: none;
-        margin: 0;
-        font-size: 0.92rem;
-      }
-      #swapSheet .swap-more li {
-        justify-content: flex-start;
-        gap: var(--space-3);
-        padding: 6px 0;
-        border-top: 1px solid var(--line-soft);
-      }
-      #swapSheet .swap-more li > span {
-        flex: 1 1 auto;
-        min-width: 0;
-        color: var(--muted);
-      }
-      #swapSheet .swap-more li strong {
-        color: var(--text);
-      }
-      #swapSheet .swap-more button.cut {
-        flex: none;
-        min-height: 44px;
-        padding: 0 14px;
-        border-color: var(--skip);
-      }
-      #swapSheet .swap-more button.thumb {
-        flex: none;
-        width: 48px;
-        height: 67px;
-        padding: 0;
-        border: 0;
-        border-radius: 3px;
-        background: #000;
-        overflow: hidden;
-        line-height: 0;
-        cursor: zoom-in;
-      }
-      #swapSheet .swap-more button.thumb img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
       }
       @media (pointer: coarse) {
         .keys .mouse {
@@ -1152,8 +1067,7 @@
         align-items: flex-start;
       }
       .cutideas .why,
-      .cutideas .fns,
-      .swap-more .fns {
+      .cutideas .fns {
         display: block;
         color: var(--muted);
         font-size: 0.85rem;
@@ -1288,8 +1202,8 @@
       #cardView:has(.pin-note) img { width: min(488px, 90vw, max(146px, (100dvh - 215px) * .7176)); }
       .effect-note { white-space: pre-line; overflow-wrap: anywhere; margin: 5px 0; }
       .cut-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-      .cut-info .fns summary, .sheetfor summary { cursor: pointer; color: var(--gold); padding: 6px 0; }
-      .cut-info .fns, .sheetfor { white-space: pre-line; }
+      .cut-info .fns summary { cursor: pointer; color: var(--gold); padding: 10px 0; min-height: 44px; }
+      .cut-info .fns { white-space: pre-line; }
       .cut-info .fns strong { display: block; margin-top: 3px; color: var(--text); font-weight: 600; }
       .effect-details {
         width: min(488px, 88vw);
@@ -1330,10 +1244,6 @@
       .skipped summary {
         cursor: pointer;
         font-weight: 600;
-      }
-      #overCuts,
-      #altCuts {
-        max-height: none;
       }
       #commanderSelect.single {
         appearance: none;
@@ -1479,9 +1389,6 @@
         }
         header .tagline {
           display: none;
-        }
-        .wideonly {
-          display: none; /* cycle 21: shorter swap prompt words */
         }
         .how {
           margin-bottom: var(--space-4);
@@ -2297,8 +2204,7 @@
       }
       /* ===== cycle 60: un-tuck the phone screen (Dec 6: controls were hidden too deep), and the deck as it changes ===== */
       .deckstrip,
-      .deckpop,
-      .swaptxt {
+      .deckpop {
         display: none;
       }
       @media (max-width: 899px) {
@@ -2321,13 +2227,7 @@
           position: relative;
           z-index: 30;
         }
-        body.inapp .swap .overtxt {
-          display: none;
-        }
-        body.inapp .swap .swaptxt {
-          display: inline;
-        }
-        .deckbar .sortbox {
+        #quickLists .sortbox {
           position: relative;
           flex: none;
           display: inline-flex;
@@ -2344,10 +2244,10 @@
           font-size: 0.92rem;
           font-weight: 400;
         }
-        .deckbar .sortbox {
+        #quickLists .sortbox {
           margin-left: auto;
         }
-        .deckbar .sortbox select {
+        #quickLists .sortbox select {
           position: absolute;
           inset: 0;
           width: 100%;
@@ -2356,18 +2256,18 @@
           margin: 0;
           opacity: 0;
         }
-        .deckbar .sortbox .sorthint {
+        #quickLists .sortbox .sorthint {
           display: none; /* cycle 65: no room under the phone row; the status line says it after a pick */
         }
-        .deckbar .sortbox:has(select.active) {
+        #quickLists .sortbox:has(select.active) {
           background: var(--accent-bg);
           border-color: var(--accent-line);
         }
-        .deckbar .sortbox:focus-within {
+        #quickLists .sortbox:focus-within {
           outline: 2px solid var(--accent);
           outline-offset: 2px;
         }
-        .deckbar .sortbox::after {
+        #quickLists .sortbox::after {
           content: "";
           width: 6px;
           height: 6px;
@@ -2455,12 +2355,6 @@
       }
       body.inapp .deckpop.show {
         animation: deckpop 1.4s ease forwards;
-      }
-      .swap .overtxt {
-        display: none;
-      }
-      .swap .swaptxt {
-        display: inline;
       }
       @media (min-width: 900px) {
         body.inapp .side > .deckstrip:not([hidden]) {
@@ -3320,12 +3214,12 @@
         .deckbtn .pips {
           display: none !important;
         }
-        .deckbar .sortbox {
+        #quickLists .sortbox {
           border: 0;
           background: var(--soft);
           font-weight: 600;
         }
-        .deckbar .sortbox:has(select.active) {
+        #quickLists .sortbox:has(select.active) {
           background: rgba(224, 178, 90, 0.18);
           color: var(--accent-text);
         }
@@ -3851,7 +3745,7 @@
         font-size: 0.78rem;
         line-height: 1.3;
       }
-      .dk:not(.more) .grow .gv small {
+      .dk:not(.more) .grow .gv small:not(.more-only) {
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -3916,19 +3810,8 @@
         color: var(--muted);
         font-size: 0.78rem;
       }
-      /* Cut Ideas and the cards list: Cut, Remove and Put Back as soft red buttons */
-      .dk .cutideas {
-        margin: 0;
-        padding: 0;
-      }
-      .dk .cutideas li,
       .deckfit .allcards li {
         border-color: var(--line-soft);
-      }
-      .dk .cutideas .why {
-        display: block;
-        color: var(--muted);
-        font-size: 0.8rem;
       }
       .deckfit button.cut {
         border: 0;
@@ -4152,28 +4035,21 @@
       #cutScope { font-size: .84rem; margin: 0 0 6px; white-space: normal; min-height: 34px; }
       #cutListView .cutideas { max-height: none; overflow: visible; }
       #cutListView .cutideas li > span { min-width: 0; overflow-wrap: anywhere; }
-      #cutListView button:not(.thumb), .cut-later button { min-height: 44px; }
+      #cutListView button:not(.thumb), .cut-later button { min-width: 44px; min-height: 44px; }
+      #app #gaugeGoals form { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #app #gaugeGoals :is(button,input,summary) { min-height:44px; width:100%; font-size:1rem; }
+      #app #gaugeGoals summary { padding-block:12px; cursor:pointer; color:var(--gold); }
       .cut-later summary { color: var(--gold); cursor: pointer; padding: 9px 0; }
       .cut-later button { display: block; width: 100%; margin-bottom: 4px; }
-      #swapLine { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 5px; }
-      #swapLine .lead { grid-column: 1 / -1; text-align: center; color: var(--gold); white-space: normal; }
-      #swapLine button { min-height: 36px; white-space: normal; }
-      #swapLine button.x { min-width: 32px; }
-      #swapSheet .swap-more li strong { display: block; }
-      @media (min-width: 900px) {
-        #swapSheet { inset: 0; margin: auto; max-width: 560px; border-radius: var(--r-md); }
-      }
       /* Keep the card glow behind the captions. */
       #app #lookingAt, #app #stage .meta { position: relative; z-index: 1; }
       #app #stage .meta { max-width: min(100%, 360px); }
-      body.tab-add #app:has(#swapLine:not([hidden])) { --chrome: 410px; }
       body.tab-cut #app { --chrome: 420px; }
       body.tab-cut #app:has(#cutScope:not([hidden])) { --chrome: 462px; }
       @media (max-width: 899px) {
         #app .rec-notice { margin: 6px 0; padding: 5px 8px; font-size: .82rem; }
         #app .rec-notice summary { cursor: pointer; }
         body.tab-swipe #app:has(#notices:not(:empty)) { --notice-room: 48px; }
-        body.tab-add #app:has(#swapLine:not([hidden])) { --chrome: calc(394px + var(--notice-room, 0px)); }
         body.tab-cut #app { --chrome: calc(380px + var(--notice-room, 0px)); }
         body.tab-cut #app:has(#cutScope:not([hidden])) { --chrome: calc(422px + var(--notice-room, 0px)); }
         body.tab-cut #app .actions button { white-space: nowrap; padding-inline: 6px; }
@@ -4201,9 +4077,9 @@
       body:not(.tab-cut) #cutChoices, body:not(.tab-cut) #cutListView,
       body:not(.tab-add) #lookingAt, body:not(.tab-add) #quickLists,
       body:not(.tab-add) #app #pileTools,
-      body.tab-tune #app :is(#stage, #actions, #keysLine, #swapLine, #deckStrip),
-      body.tab-cut.cut-as-list #app :is(#stage, #actions, #keysLine, #swapLine),
-      body.tab-cut.no-cuts-needed #app :is(#actions, #keysLine, #swapLine) { display: none; }
+      body.tab-tune #app :is(#stage, #actions, #keysLine, #deckStrip),
+      body.tab-cut.cut-as-list #app :is(#stage, #actions, #keysLine),
+      body.tab-cut.no-cuts-needed #app :is(#actions, #keysLine) { display: none; }
       #app #cutHeading:empty { display: none; }
       .cut-clear, #tuneView { text-align: center; }
       .cut-clear { padding: 34px 14px; }
@@ -4219,13 +4095,19 @@
       .mana-token[data-mana="U"] { background: #91d4ff; }
       .mana-token[data-mana="B"] { background: #413e4f; color: #fff; box-shadow: inset 0 0 0 1px #998eac; }
       .mana-token[data-mana="W"] { background: #fff6cd; }
+      #app #planRow { margin: 0 36px 0 0; padding: 0; background: none; overflow-wrap: anywhere; }
+      #app #planRow button { min-height: 44px; max-width: 44%; padding: 6px 9px; white-space: normal; }
+      #deckFitSummary { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 10px 0 0; }
+      #engineExamples { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+      #app #engineExamples button { display: flex; min-height: 48px; align-items: center; gap: 6px; background: var(--soft); padding: 4px; color: var(--text); border: 0; font-size: .85rem; overflow-wrap: anywhere; text-align: left; line-height: 1.25; white-space: normal; }
+      #engineExamples img { width: 36px; height: 50px; flex: none; object-fit: contain; border-radius: 3px; }
+      #app #drawSources > summary, #app #roleRows button { min-height: 44px; padding-block: 10px; }
       .score-guide { margin-top: 12px; text-align: left; }
       .score-guide h4 { margin: 0 0 5px; font-size: 1rem; }
-      .score-guide .early-note, .score-guide .score-head {
+      .score-guide .score-head {
         display: flex; justify-content: space-between; gap: 10px;
         margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
       }
-      .score-guide .early-note small { color: var(--muted); font-size: .86rem; font-weight: 400; }
       .bracket-help { line-height: 1.43; font-size: .94rem; margin: 8px auto; max-width: 62ch; color: var(--muted); }
       .dk .score-guide p, .dk .bracket-help { line-height: 1.42; font-size: .92rem; margin: 5px 0 9px; max-width: 62ch; color: var(--muted); }
       .score-guide summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-block: 4px; color: var(--gold); cursor: pointer; list-style: none; }
@@ -4343,8 +4225,7 @@
       #app #totalSec:has(#deckTotal.ready) #copyDeckBtn { background: #f1ce84 linear-gradient(#f8d888, #d9a647); color: #211603; }
       #app #deckPortrait .glow-card { width: 100%; box-shadow: 0 0 22px var(--glow-1); }
       #deckNext { min-height: 40px; color: var(--gold); }
-      #app #overHead, #app #overCuts, #app #altHead, #app #altCuts { grid-column: 1 / -1; }
-      body:not([data-deck-view="picks"]) #app .side :is(#overHead, #overCuts, #altHead, #altCuts, #listSeg, .listsec) { display: none; }
+      body:not([data-deck-view="picks"]) #app .side :is(#listSeg, .listsec) { display: none; }
       body:not([data-deck-view="analysis"]) #deckFit { display: none !important; }
       body:not([data-deck-view="deck"]) :is(#changesHead, #changeCards, #deckRoles, #deckGallery) { display: none; }
       body[data-deck-view="analysis"] #app .side > #deckFit { display: block; }
@@ -4375,7 +4256,6 @@
         #listRail { display: none; }
         #app { --chrome: 303px; }
         #app .modeswitch { display: none; }
-        #app .deckbar #artCredit { display: block; flex-basis: 100%; margin: 0; }
         #app .deckbar { flex-wrap: wrap; }
         body.tab-cut #app .deckbar, body.tab-tune #app .deckbar, body.tab-deck #app .deckbar { justify-content: space-between; }
         #app { --chrome: 326px; }
@@ -4413,7 +4293,7 @@
         }
         #tabBar button:focus-visible { outline-offset: -3px; }
         #tabBar button[aria-current="page"] { box-shadow: inset 0 2px var(--accent); }
-        .cmdpick select, .planask .chips select, .deckbar .sortbox select { font-size: 1rem; }
+        .cmdpick select, .planask .chips select, #quickLists .sortbox select { font-size: 1rem; }
         #tabBar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7px; }
         #tabBar .tabbadge { background: #eac06b; color: #20160b; }
         #app .keys { margin: 2px 0; }
@@ -4481,7 +4361,7 @@
       #app .side { scroll-padding-top: 84px; }
       #listRail { scroll-padding-top: 126px; }
       #app .modeswitch { width: 100%; flex-wrap: wrap; }
-      #app .deckbar #pileTools { max-width: 100%; }
+      #app #pileTools { max-width: 100%; }
       #app .deck-side-head { padding-inline: 4px; }
       #planSheet { inset: 0; margin: auto; max-width: 460px; max-height: 92dvh; padding: 0; border-radius: var(--r-md); }
       #planSheet .planask { width: 100%; }
@@ -4510,7 +4390,6 @@
         #app .deck-side-head { top: var(--deck-header,44px); }
         html:has(body.inapp) { scroll-padding-top: calc(var(--deck-header,44px) + 6px); }
         html:has(body.tab-deck.inapp) { scroll-padding-top: calc(var(--deck-header,44px) + var(--side-header,52px) + 6px); }
-        #app .deckbar #pileTools:has(#clearTypes:not([hidden])) { flex-wrap: wrap; }
       }
       #filterSheet { scroll-padding-block: 76px; }
       #browseOptions summary { color: var(--gold); cursor: pointer; padding-block: 10px; font-weight: 600; }
@@ -4666,9 +4545,9 @@
       /* The last control needs a full touch target above the fixed navigation,
          including when a second hint line or a large text setting adds height. */
       #app .meta .why > summary { min-height: 44px; white-space: normal; }
-      #app #swapLine button, #app #deckNext, #app #cardTools button,
+      #app #deckNext, #app #cardTools button,
       #app .list li button, #app #deckGallery summary { min-height: 44px; }
-      #app #swapLine .x, #app #cardTools button { min-width: 44px; }
+      #app #cardTools button { min-width: 44px; }
       #listSwitch { margin: 0 0 10px; }
       #app .side > #totalSec { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 5px 8px; margin: 6px 0 10px; }
       #app #totalHead { font-size: 1.35rem; letter-spacing: -.02em; }
@@ -4734,9 +4613,6 @@
         #app #cutScope { order: 2; font-size: .84rem; padding: 5px 6px; margin: 0 auto; }
         body.tab-cut #app:has(#cutScope:not([hidden])) { --chrome: calc(393px + var(--notice-room, 0px) + var(--tab-height)); }
         body.tab-add #app { --chrome: calc(315px + var(--notice-room, 0px) + var(--tab-height)); }
-        body.tab-add #app:has(#swapLine:not([hidden])) { --chrome: calc(366px + var(--notice-room, 0px) + var(--tab-height)); }
-        #app #swapLine .lead { font-size: .84rem; }
-        #app #swapLine button { font-size: .86rem; padding-inline: 7px; }
         #app .round-panel .browse-link { color: var(--muted); }
         #app #cardTools { margin: 7px 0; }
         #app #deckRoles .role-slots { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
@@ -4823,6 +4699,21 @@
       #synergyMap .map-scroll { width: min(100%, 800px); margin: 0 auto; padding: 12px clamp(12px,3vw,26px) 36px; overflow-y: auto; overscroll-behavior: contain; }
       #mapSummary { background: radial-gradient(ellipse 80% 330px at 52% 0,#30294377,transparent); }
       #synergyMap #mapSummary { width: min(100%, 980px); }
+      #synergyMap #mapWhole {
+        width:100%; display:flex; gap:14px; justify-content:center; align-items:center;
+        padding:10px; color:var(--gold); background:radial-gradient(ellipse at 20% 30%,#373354,#1d2035);
+        border-color:#514b69; line-height:1.25; text-align:left;
+      }
+      #mapWhole svg { width:min(35%,170px); height:80px; flex:none; }
+      #mapWhole small { display:block; margin-top:5px; font-weight:500; color:var(--map-sub); }
+      #synergyMap #mapStage .network-card {
+        width:108px; min-height:84px; color:#f5f6ff; padding:6px;
+        font-size:.87rem; overflow-wrap:anywhere; background:#22273c;
+      }
+      #synergyMap #mapStage .network-card.leader { border-color:var(--gold); color:var(--gold); }
+      #synergyMap .network-card img { width:42px; height:auto; aspect-ratio:488/680; object-fit:contain; border-radius:4px; }
+      #synergyMap .network-card:is(:hover,:focus-visible) { outline:2px solid var(--gold); outline-offset:2px; }
+      #synergyMap #mapStage .network-card small { font-size:.82rem; }
       #mapOverview h3 { font-size: 1.02rem; margin: 19px 0 8px; }
       #synergyMap #mapLeader, #synergyMap .map-row {
         width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 6px;
@@ -4976,8 +4867,12 @@
       #app .deckbar .deck-action, .deck-dialog button, #app #undoChoices { min-height: 44px; min-width: 44px; }
       #app .deckbar .deck-action { padding: 4px 10px; font-size: .89rem; border-radius: 12px; margin: 0; white-space: nowrap; }
       #app #newDeckQuick { color: var(--gold); }
-      #app #resetQuick { color: var(--muted); background: transparent; border-color: transparent; }
-      #app #resetQuick:hover { background: var(--soft); color: var(--text); }
+      #app #resetQuick { color: var(--text); background: var(--soft); border-color: #514d63; font-weight: 600; }
+      #app #resetQuick:hover { background: #3c374e; }
+      #deckBtn .deck-id :is(.cmdname, .cmdfull), #app #artCredit {
+        white-space: normal; overflow: visible; overflow-wrap: anywhere; max-width: none;
+      }
+      #app #deckBtn .deck-id { grid-template-columns: minmax(0, 1fr); }
       #app .deckbar .deckbtn { border-radius: 12px; }
       #app .deckbar .deckbtn .cmdfull { font-size: .98rem; }
       #app .deckbar .deckbtn .chev { flex: none; }
@@ -5007,32 +4902,43 @@
       #setup[data-start] #setupNav button { min-height: 44px; }
       #setup[data-start] .buildstart { margin-top:0; }
       @media (min-width: 900px) {
+        .inapp header { min-height: calc(var(--deck-header, 44px) + 10px); }
         #app .deckbar { justify-content: flex-start; }
+        #app #listRail :is(#sortSelect, #filtersBtn) { min-height: 44px; }
         #app .deckbar .modeswitch { margin-left: auto; }
         #app .deckbar #deckBtn { max-width: 34vw; }
       }
       @media (max-width: 899px) {
-        body.inapp #app .deckbar { position: sticky; top: 0; gap: 5px; background: var(--bg); z-index: 32; }
-        body.inapp:not(.tab-add) #app .deckbar #deckBtn { margin-right: auto; }
-        #app .deckbar #deckBtn { flex: 1 1 76px; max-width: 200px; gap: 3px; padding: 2px 6px; }
-        #app .deckbar #pileTools { gap: 4px; }
-        body.tab-add #app .deckbar #pileTools:has(#clearTypes:not([hidden])) { display:contents; }
-        #app .deckbar #clearTypes { flex-basis:100%; min-height:44px; }
-        #app .deckbar .sortbox, #app .deckbar #filtersBtn { padding: 0 7px; border-radius: 11px; min-width:44px; justify-content:center; }
-        #app .deckbar .deck-action { padding-inline: 7px; }
-        #app .deckbar #filtersBtn .ico { display:none; }
-        #app .deckbar #filtersBtn { position:relative; }
-        #app .deckbar #filtersBadge { position:absolute; top:-5px;right:-2px; }
-        body.tab-add #app #resetQuick { display:block; line-height:1.12; }
-        body.tab-add #resetQuick .reset-suffix { display:block; }
+        :root { --tab-top: env(safe-area-inset-top, 0px); }
+        /* Only the deck and its actions stay pinned. The art credit and
+           card filters scroll with the content, outside the sticky stack. */
+        body.inapp #app .deckbar {
+          position: sticky; top: 0; z-index: 32; gap: 5px; align-items: stretch;
+          padding: max(4px, var(--tab-top)) var(--tab-right) 4px var(--tab-left);
+          border-radius: 14px; background: #171521;
+        }
+        #app .deck-side-head { padding-inline: max(4px, var(--tab-left)) max(4px, var(--tab-right)); }
+        #app .deckbar #deckBtn { flex: 1 1 96px; gap: 4px; padding: 3px 7px; justify-content: space-between; }
+        #app .deckbar #deckBtn .chev { width: 14px; }
+        #app .deckbar .deck-action { padding-inline: 7px; line-height: 1.15; }
+        #app #resetQuick { display: block; }
+        #resetQuick .reset-suffix { display: block; }
+        #app > #artCredit { margin: 3px 0 0; text-align: center; }
+        #app #quickLists { gap: 4px; align-items: center; }
+        #app #quickLists #pileTools { gap: 4px; margin: 0; }
+        #app #quickLists #pileTools:has(#clearTypes:not([hidden])) { display: contents; }
+        #app #quickLists #clearTypes { flex-basis: 100%; height: auto; }
+        #app #quickLists button, #app #quickLists .sortbox {
+          font-size: .85rem; min-width: 44px; padding-inline: 7px; border-radius: 11px; justify-content: center;
+        }
+        #app #quickLists #filtersBtn .ico { display: none; }
+        #app #quickLists #filtersBtn { position: relative; }
+        #app #quickLists #filtersBadge { position: absolute; top: -3px; right: -2px; }
       }
       @media (max-width: 389px) {
-        body.inapp #app .deckbar, #app .deckbar #pileTools { gap: 3px; }
-        #app .deckbar .sortbox, #app .deckbar .deck-action, #app .deckbar #filtersBtn { padding-inline: 4px; font-size:.83rem; }
-        #app .deckbar .sortbox::after { display:none; }
-        body.tab-add #app .deckbar #deckBtn { flex-basis: 64px; }
-        #app .deckbar #deckBtn .chev { width:12px; }
-        #app .deckbar #deckBtn .cmdname { font-size:.81rem; }
+        body.inapp #app .deckbar, #app #quickLists, #app #quickLists #pileTools { gap: 3px; }
+        #app .deckbar .deck-action, #app #quickLists button, #app #quickLists .sortbox { padding-inline: 4px; font-size: .83rem; }
+        #quickLists .sortbox::after { display: none; }
       }
     </style>
   </head>
@@ -5228,7 +5134,7 @@
           </aside>
           <div class="swipecol">
             <div id="quickLists" aria-label="Quick lists">
-              <button type="button" data-feature="best">Best</button>
+              <button type="button" data-feature="best">Ideas</button>
               <button type="button" data-feature="closers" hidden>Closers</button>
               <button type="button" data-feature="combos" hidden>Combos</button>
             </div>
@@ -5292,7 +5198,6 @@
                 >Swipe right to keep, left to try another card for that role.</span
               >
             </p>
-            <div class="swap" id="swapLine" hidden></div>
             <!-- cycle 60 (keep track of the deck while swiping): the last picks, the count against 100 and four
                  role meters (cycle 83, round 5: the meters are back from the job tiles); at 100, Done and, on a
                  phone, Copy Deck in the meters' place. Cycle 83: no plan question under the card (Your Deck has it). -->
@@ -5409,10 +5314,6 @@
               </div>
               <button type="button" id="copyDeckBtn" class="bigcopy"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Whole Deck</button>
               <p class="muted small copyhint">Keeps your imported printings</p>
-              <p class="small" id="overHead" hidden></p>
-              <ul class="list cutideas" id="overCuts"></ul>
-              <button type="button" class="althead" id="altHead" aria-controls="altCuts" aria-expanded="false" hidden>Show Other Cut Options</button>
-              <ul class="list cutideas" id="altCuts" hidden></ul>
               <div
                 id="copyDeckMsg"
                 class="muted"
@@ -5511,15 +5412,6 @@
           <button type="button" id="cardViewClose" autofocus>Close</button>
         </div>
         <div id="cardViewActions"></div>
-      </dialog>
-      <!-- cycle 71: the phone's cut options for a swap, as a sheet from the bottom, each with its card -->
-      <dialog id="swapSheet" class="sheet" aria-labelledby="swapSheetHead">
-        <div class="sheethead">
-          <h2 id="swapSheetHead">Swap Out</h2>
-          <button type="button" id="swapSheetClose">Close</button>
-        </div>
-        <div class="sheetfor" id="swapSheetFor"></div>
-        <div id="swapSheetBody"></div>
       </dialog>
       <!-- cycle 57: the phone's pile list, as a sheet from the bottom -->
       <dialog id="pileSheet" class="sheet" aria-labelledby="pileSheetHead">
@@ -5663,7 +5555,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=100"></script>
+    <script src="core.js?v=101"></script>
     <script>
       (function () {
         "use strict";
@@ -5744,13 +5636,11 @@
           carried: null, // {key, state}: the save this deck's swipes were carried over from (cycle 8)
           deckSlimList: [], // the deck as slim cards (for cut ideas)
           exportNames: {}, // name key -> {name as in the export, qty}
-          swap: null, // the "cut something for this?" prompt: {forName, ideas, more}
-          swapOff: false, // cycle 14: the cut prompt was closed with x (back with the next Add)
-          swapPaired: {}, // cycle 14: pick id -> true once a cut was made from its prompt
+          swap: null, // Cut Cards only: the current pending addition and its eligible replacements
+          swapPaired: {}, // pick id -> true once paired with a cut
           pairs: [], // reversible swaps for this deck, including their outgoing copy
           removedPicks: {}, // recent removals in the Cards editor
           listAll: {}, // cycle 14: list id -> true when "Show all" is on
-          altOpen: false, // cycle 21: Deck total's other cut options shown (not saved)
           revealed: null, // cycle 14: the pile whose chip was last scrolled into view
           justSwiped: false, // cycle 17: the next card stepped up from underneath (no fade-in)
           sort: "rec", // cycle 17: order of the open pile (CS.SORTS); not saved
@@ -7112,7 +7002,6 @@
           S.swapPaired = {};
           S.putBack = {};
           S.gapView = null;
-          S.swapOff = false;
           loadPairs();
           if (!keepDeck) {
             openDeckState(base,carryFrom);
@@ -7133,6 +7022,7 @@
           S.edhrecNote = "";
           S.combos = null;
           S.comboSource = null;
+          S.comboPending = !!CS.comboFileUrl(cmd.name);
           S.comboNote = "";
           var slims = deckSlims();
           S.deckSlimList = slims;
@@ -7245,10 +7135,8 @@
                 err.message +
                 "). The Scryfall piles still work: Good in Any Deck, and the role piles.";
             });
-          // Combos wait for EDHREC, so a combo card EDHREC knows keeps its numbers.
-          edhrecP.then(function () {
-            if (token === S.token) loadCombos(cmd, token);
-          });
+          // Check the local catalogs now. Only building the pile needs EDHREC.
+          loadCombos(cmd, token, edhrecP);
           var tableP = edhrecP.then(function () {
             return token === S.token ? S.tableP : null; // cycle 75
           });
@@ -7275,38 +7163,31 @@
          * Spellbook's API can't be read from a web page). No file for this
          * commander: no Combos pile, and the Your deck panel says so.
          */
-        function loadCombos(cmd, token) {
+        function loadCombos(cmd, token, edhrecP) {
           var url = CS.comboFileUrl(cmd.name);
           if (!url) return;
-          // cycle 44 (tester run: "Combos: 0" with Dualcaster Mage + Twinflame in the deck): every commander's lists,
-          // pooled, find the combos already whole in this deck; a failure there leaves the commander's own list
-          var poolP = fetch(CS.COMBO_POOL_URL, { headers: { Accept: "application/json" } })
-            .then(function (res) {
-              return res.ok ? res.json() : null;
-            })
-            .catch(function () {
-              return null;
-            });
-          fetch(url, { headers: { Accept: "application/json" } })
-            .then(function (res) {
-              if (res.status === 404) return null;
-              if (!res.ok) throw new Error("the site answered " + res.status);
-              return res.json();
-            })
-            .then(function (own) {
-              return poolP.then(function (pool) {
-                if (token === S.token) {
-                  S.comboSource = { own: own, pool: pool };
-                  S.dealMemo = null;
-                }
-                return CS.withPooledCombos(own, pool, S.deckNames, cmd.colorIdentity);
-              });
-            })
-            .then(function (file) {
+          // Neither a missing commander file nor a slow shared list should
+          // discard the other source or leave automatic cuts waiting forever.
+          function catalog(path) {
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 5000);
+            return fetch(path, { signal: controller.signal, headers: { Accept: "application/json" } })
+              .then(function (res) { return res.ok ? res.json() : null; })
+              .then(function (file) { return file && file.v === 1 && Array.isArray(file.combos) ? file : null; })
+              .catch(function () { return null; })
+              .finally(function () { clearTimeout(timer); });
+          }
+          Promise.all([catalog(url), catalog(CS.COMBO_POOL_URL)])
+            .then(function (files) {
               if (token !== S.token) return;
+              S.comboPending = false;
+              S.dealMemo = null;
+              if (files[0] || files[1]) S.comboSource = { own: files[0], pool: files[1] };
+              var file = CS.withPooledCombos(files[0], files[1], S.deckNames, cmd.colorIdentity);
               if (!file) {
-                S.comboNote = "none";
+                S.comboNote = files[1] ? "none" : "Combo lists unavailable. Only local checks are available.";
                 renderDeckFit();
+                render();
                 return;
               }
               var d = CS.deckCombos(file, S.deckNames, cmd.colorIdentity);
@@ -7315,12 +7196,12 @@
                 byKey[g.key] = g;
               });
               S.combos = { file: file, deck: d, byKey: byKey };
-              S.dealMemo = null;
-              if (S.mode === "cut" || curTab === "tune") render();
               renderDeckFit();
-              // a prompt shown before the list arrived may name a combo piece
-              if (S.swap) showSwapFor(S.swap.forId, true);
-              if (!d.oneAway.length) return;
+              render(); // Refresh Changes and Cut Cards even with no missing pieces.
+              if (d.oneAway.length) return edhrecP.then(function () { return d; });
+            })
+            .then(function (d) {
+              if (!d || token !== S.token) return;
               var pile = {
                 key: "combos",
                 label: "Combos",
@@ -7363,6 +7244,7 @@
             })
             .catch(function (err) {
               if (token !== S.token) return;
+              S.comboPending = false;
               S.comboNote = "The combo list didn't load (" + err.message + ").";
               var pile = pileByKey("combos");
               if (pile) {
@@ -8161,9 +8043,9 @@
 
         // cycle 92: Wizards' Dec 14 2026 bracket update (names, Game Changers, fast mana, two-card combos at any turn)
         var BRACKET_WORDS = {
-          1: "About 9 turns of setup, built around a theme. No Game Changers, two-card combos or mass land denial; one extra-turn card at most.",
-          2: "About 8 turns of setup. No Game Changers, two-card combos or mass land denial; one extra-turn card at most.",
-          3: "About 7 turns of setup. Up to 3 Game Changers, none of them fast mana; no two-card combos or mass land denial; one extra-turn card at most.",
+          1: "About 9 setup turns and a theme. No Game Changers or mass land denial. No plans for two-card combos or multiple extra turns.",
+          2: "About 8 setup turns. No Game Changers or mass land denial. No plans for two-card combos or multiple extra turns.",
+          3: "About 7 setup turns. Up to 3 Game Changers, none from Permanent Fast Mana. No mass land denial or plans for two-card combos or multiple extra turns.",
           4: "About 5 turns of setup. Up to 6 Game Changers, 3 of them fast mana at most; two-card combos and extra turns are fine; no mass land denial.",
           5: "Anything legal goes, up to competitive tables.",
         };
@@ -8455,7 +8337,7 @@
                 type: "button",
                 class: deckTab ? "dkgo" : "linkbtn",
                 "data-go": "combos",
-                text: "Win Combo Pieces (" + away + ")",
+                text: "Possible combo finishes (" + away + ")",
                 title: "Open Combos to check the setup for these cards",
                 onclick: function () {
                   goPile("combos");
@@ -9823,7 +9705,6 @@
 
         /** Cycle 61: "Deck done" at 100 (cycle 83: the plan check's one line under the card is gone; Your Deck has Check Plan). */
         function renderPlanDone() {
-          var swapOn = !$("swapLine").hidden;
           var t = S.state && S.parsed ? deckTotals() : null;
           // cycle 61 (UI panel Should 9): at 100 after changes, say it's done and point to the copy that keeps it whole
           // cycle 82: said in the strip (Done, and Copy deck on a phone), so the line under the buttons keeps its place
@@ -9833,9 +9714,6 @@
           $("stripDone").hidden = !doneOn;
           $("doneCopyBtn").hidden = !doneOn;
           $("deckStrip").classList.toggle("isdone", doneOn); // cycle 83: on a phone, Done and Copy Deck take the meters' place
-          if (swapOn) return;
-          $("keysLine").hidden = false;
-          $("status").classList.remove("vh");
         }
 
         // A one-card build has a commander, not a deck plan. Only suggest going
@@ -10042,7 +9920,7 @@
           S.planAnswer = CS.cleanPlanAnswer(ans);
           closePlanAsk();
           rebuildProfile();
-          status(S.profile && S.profile.route && S.profile.route.steer ? "Plan saved. Best for Your Deck is in a new order." : "Plan confirmed.");
+          status(S.profile && S.profile.route && S.profile.route.steer ? "Plan saved. Card ideas updated." : "Plan confirmed.");
         }
 
         function skipPlanAnswer() {
@@ -10187,7 +10065,7 @@
         function fitPileShell() {
           return {
             key: "fit",
-            label: "Best for your deck",
+            label: "Card ideas",
             group: "main",
             kind: "fit",
             cards: [],
@@ -10590,7 +10468,7 @@
           if (!rev) {
             var confirmation = VERB[choice] + ": " + (info ? info.name : rec.name);
             status(confirmation, choice);
-            if (curTab === "add" && !(choice === "add" && deckTotals().total > 100)) {
+            if (curTab === "add") {
               clearTimeout(glowSwipeTimer);
               $("lookingAt").dataset.confirmation = confirmation;
               $("lookingAt").textContent = confirmation;
@@ -10601,11 +10479,6 @@
             }
           }
           feedback(choice, !!fromDrag);
-          if (rev) refreshSwap();
-          else if (choice === "add") {
-            S.swapOff = false; // a new pick brings a closed prompt back
-            showSwapFor(rec.id);
-          } else refreshSwap(); // cycle 14: still over 100? the prompt stays
           var card = document.querySelector("#stage .card");
           if (!card || reduceMotion) {
             render();
@@ -10811,7 +10684,6 @@
           S.popNext = "sr"; // the live region hears the new count; no pop on screen
           persist();
           noteChange();
-          refreshSwap();
           var info = S.cardInfo[r.id];
           var tot = deckTotals().total;
           status(
@@ -10827,10 +10699,7 @@
           else delete card.dataset.glow;
           if (curTab === "add" && choice && amount >= 1 && !$("lookingAt").dataset.confirmation)
             $("lookingAt").textContent = "Let Go to " + { add: "Add", skip: "Skip", maybe: "Save for Later" }[choice];
-          else if (curTab === "add" && !choice) {
-            var p = pileByKey(S.current);
-            $("lookingAt").textContent = p ? p.label + (p.loaded ? CS.DOT + remaining(p) + " left" : "") : "";
-          }
+          else if (curTab === "add" && !choice) showListCaption();
           ["add", "skip", "maybe"].forEach(function (c) {
             var h = card.querySelector(".hint." + c);
             if (h)
@@ -11037,6 +10906,7 @@
           syncCloserPile(); // cycle 89 (worked out again only when what it reads changed)
           renderPiles();
           renderStage();
+          if (curTab === "add") showListCaption();
           renderLists();
           renderBuild(); // cycle 47
           maybeLoadMore();
@@ -11319,7 +11189,7 @@
           if (!writeChoices(rows)) return;
           resetPrompt=null;
           closeDialog($("resetDialog"));
-          hideSwap();
+          S.swap = null;
           clearCopyReceipts();
           clearTuneReview();
           resetCutVisit();
@@ -11342,7 +11212,6 @@
           S.putBack={};
           S.carried=null;
           S.resumed=false;
-          S.swapOff=false;
           S.gapView=S.dealMemo=null;
           if (restored) {
             if (Array.isArray(restored.later)) S.cutLater=restored.later.filter(function (s) { return typeof s==="string"; });
@@ -11374,7 +11243,7 @@
             return;
           }
           flushPending();
-          hideSwap();
+          S.swap = null;
           clearTuneReview();
           var back = CS.undoStartOver(store, b);
           S.pairs = cleanPairs(b.swaps);
@@ -11484,7 +11353,7 @@
             resetCutVisit();
             S.cutLater = later;
             S.cutCounts.later = later.length;
-          } else refreshSwap();
+          } else S.swap = null;
           S.dealMemo = null;
           render();
         }
@@ -11500,7 +11369,7 @@
 
         /** The deal, worked out once per change (review Note: it ran twice per render). */
         function cutDeal() {
-          if (!S.profile || !S.deckFit || !S.state) return [];
+          if (!S.profile || !S.deckFit || !S.state || S.comboPending) return [];
           var over = Math.max(0, deckTotals().total - 100); // cycle 43: deal until the deck is back to 100
           var sig = [
             S.deckId,
@@ -11557,20 +11426,19 @@
           });
         }
 
-        // Keep the existing whole-deck order intact. The pending pick contributes its
-        // current comparison first, including a basic that only the land swap can offer.
+        // Swipe and List use the same paired choices for the latest unpaired
+        // addition. Whole-deck review stays separate and keeps its own order.
         function cutQueue() {
           var cards = cutFresh();
           var sw = S.swap;
-          if (sw && !S.cutWhole) {
-            var x = sw.ideas[0];
-            var i = cards.findIndex(function (d) { return CS.nameKey(d.name) === CS.nameKey(x.name); });
-            var d = i >= 0 ? cards.splice(i, 1)[0] : {
-              name: x.name, id: x.id, kind: "weak", deep: true, stays: [], x: x, reasons: [],
-            };
-            cards.unshift(Object.assign({}, d, {
-              forId: sw.forId, forName: sw.forName, exchange: x.exchange, reasons: [x.why].concat(d.reasons),
-            }));
+          if (sw && !S.cutWhole && !S.cutReview) {
+            return sw.ideas.map(function (x) {
+              var d = cards.find(function (c) { return CS.nameKey(c.name) === CS.nameKey(x.name); }) ||
+                { name: x.name, id: x.id, kind: "weak", deep: true, stays: [], x: x, reasons: [] };
+              return Object.assign({}, d, {
+                forId: sw.forId, forName: sw.forName, exchange: x.exchange, reasons: [x.why].concat(d.reasons),
+              });
+            });
           }
           if (S.cutReview) {
             var at = cards.findIndex(function (d) { return CS.nameKey(d.name) === S.cutReview; });
@@ -11591,8 +11459,10 @@
         }
 
         function renderDeferredCuts(box) {
+          var protectedNow = {};
+          protectCombos(protectedNow, slimsNow());
           var deferred = S.cutLater.map(function (key) {
-            if (deckPins.has(key)) return null;
+            if (deckPins.has(key) || protectedNow[key]) return null;
             var entry = S.exportNames[key];
             if (entry && cutEntry(entry.name)) return entry;
             return cutDeal().find(function (d) { return CS.nameKey(d.name) === key; });
@@ -11608,6 +11478,7 @@
           box.appendChild(later);
         }
 
+        var checkingCuts = "Checking combo pieces before suggesting cuts...";
         function renderCutStage(stage, setButtons) {
           document.body.classList.toggle("no-cuts-needed", deckTotals().total <= 100);
           if (deckTotals().total <= 100 && S.cutFrom100 === null) {
@@ -11643,7 +11514,7 @@
           var back = S.cutFrom100 && !S.cutGoOn && deckTotals().total <= 100;
           if (back || !deal.length) {
             setButtons(false);
-            stage.appendChild(cutEndBox(back));
+            stage.appendChild(S.comboPending && !back ? el("p", { role: "status", text: checkingCuts }) : cutEndBox(back));
             return;
           }
           setButtons(true);
@@ -11684,6 +11555,7 @@
             summary = lead && lead.length <= 72 ? lead : "Make room for " + incoming.name.split(",")[0] + "?";
             notes.push(el("h3", { text: "Added " + incoming.name }));
             notes = notes.concat(effectDetails(incoming));
+            if (deckTotals().total === 101) notes.push(pendingImpact(d.forId, info));
           }
           var cutWhy = el("details", { class: "why cut-reason" }, [
             el("summary", null, [
@@ -11813,7 +11685,7 @@
               status("Your deck changed. Check the next cut.");
               return;
             }
-            if (d.forId && !pairStillAllowed(d.forId, d.name, d.forName)) {
+            if (!cutStillSafe(d.name) || (d.forId && !pairStillAllowed(d.forId, d.name, d.forName))) {
               render();
               status("Check the updated options before cutting.");
               return;
@@ -11857,7 +11729,7 @@
           var card = document.querySelector("#stage .card");
           renderLists();
           renderDeckFit();
-          if (!card || reduceMotion) {
+          if (selected || !card || reduceMotion) {
             render();
             return;
           }
@@ -11985,9 +11857,10 @@
           $("pileBtn").classList.toggle("on", on);
           $("pileBtn").setAttribute("aria-label", "All Lists" + (on ? ". Current list: " + name : ""));
 
-          // cycle 82: the deck button (short name on a phone, the whole name and the pips on wide screens) opens Your decks
-          var full = S.commander ? CS.teamName([S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : [])) : "";
-          $("cmdName").textContent = S.commander ? cmdShort() : "";
+          // A first name alone can identify several different commanders.
+          var full = S.commander ? [S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : [])
+            .map(function (name) { return CS.frontName(name); }).join(" + ") : "";
+          $("cmdName").textContent = full;
           $("cmdFull").textContent = full;
           $("curDeckName").textContent = full;
           $("currentDeckLabel").textContent = (S.build ? "Current draft" : "Current deck") + CS.DOT + deckTotals().total + "/100";
@@ -12009,7 +11882,7 @@
           groups.forEach(function (g, gi) {
             if (!g.list.length) return;
             var hid = "sheetHead" + gi;
-            if (g.head) body.appendChild(el("h3", { id: hid, text: g.head }));
+            if (g.head) body.appendChild(el("h3", { id: hid, text: g.head === "Best for Your Deck" ? "Browse cards" : g.head }));
             var ul = el("ul", g.head ? { class: "sheetlist", "aria-labelledby": hid } : { class: "sheetlist", "aria-label": "Main piles" });
             g.list.forEach(function (p) {
               var cnt = pileCount(p);
@@ -12212,13 +12085,13 @@
           ul.textContent = "";
           STRIP_ROLES.forEach(function (r) {
             var have = now.roles[r.key];
-            var want = CS.roleTarget(S.profile, r.key);
+            var want = gaugeTarget(r.key);
             var bar = el("i");
             bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
             ul.appendChild(
               el("li", { class: have < want ? "short" : "" }, [el("button", {
                 type: "button", onclick: function () { glowRole(r.key); },
-                "aria-label": "Find " + r.label + " Cards. " + have + " tagged. The guide suggests " + want + "."
+                "aria-label": "Find " + r.label + " Cards. " + have + " cards. "+(gaugeGoals.has(S.deckId)?"Your goal is ":"Guide is ") + want + "."
               }, [
                 el("span", { class: "lbl", text: r.label }),
                 el("span", { class: "row" }, [
@@ -12277,7 +12150,7 @@
             if (d) bits.push(now.roles[r.key] + " tagged for " + r.label.toLowerCase() + " (" + (d > 0 ? "+" : "") + d + ")");
           });
           if (now.total === prev.total && !bits.length) return;
-          if (now.total > 100) bits.push("over 100" + CS.DOT + "cut " + (now.total - 100));
+          if (now.total > 100) bits.push(now.total + " cards");
           else if (now.total === 100) bits.push("at 100");
           else bits.push(100 - now.total + " to 100");
           var text = bits.join(CS.DOT);
@@ -12491,7 +12364,7 @@
          */
         function showSetup(fresh) {
           flushPending();
-          hideSwap();
+          S.swap = null;
           $("app").hidden = true;
           $("setup").hidden = false;
           delete $("setup").dataset.start;
@@ -12534,7 +12407,7 @@
           S.resumePile = view.pile;
           S.resumeHome = document.body.classList.contains("inapp") ? null : view.home;
           S.listAll = {};
-          S.altOpen = S.whyOpen = S.planOpenFull = false;
+          S.whyOpen = S.planOpenFull = false;
           cutListOpen = false;
           clearTimeout(glowSwipeTimer);
           delete $("lookingAt").dataset.confirmation;
@@ -12564,22 +12437,6 @@
           var h = b ? b.offsetHeight + 4 : 0;
           document.body.classList.toggle("whyroom", h > 0);
           document.body.style.setProperty("--x-why", h + "px");
-        }
-
-        function swapSheetShow() {
-          var d = $("swapSheet");
-          if (d.open) return;
-          d.scrollTop = 0;
-          if (typeof d.showModal === "function") d.showModal();
-          else d.setAttribute("open", "");
-          $("swapSheetClose").focus(); // not on a Cut button: a stray Enter must not cut a card
-        }
-
-        function swapSheetHide() {
-          var d = $("swapSheet");
-          if (!d.open) return;
-          if (typeof d.close === "function") d.close();
-          else d.removeAttribute("open");
         }
 
         function paintHome(home) {
@@ -12837,12 +12694,12 @@
               sel.appendChild(el("option", { value: x.key }));
             });
           CS.SORTS.forEach(function (x, i) {
-            var t = S.current === "radar" && x.key === "rec" ? "Newest First" : CS.titleCase(CS.sortLabel(x.key, sortName())); // cycle 83
+            var t = x.key === "rec" ? (S.current === "radar" ? "Newest First" : "Suggested Order") : CS.titleCase(CS.sortLabel(x.key, sortName()));
             if (sel.options[i].textContent !== t) sel.options[i].textContent = t;
           });
           sel.value = S.sort;
           sel.classList.toggle("active", S.sort !== "rec");
-          var hint = S.current === "radar" && S.sort === "rec" ? "First printings on Scryfall in the last 90 days" : CS.sortHint(S.sort, sortName());
+          var hint = S.sort === "rec" ? (S.current === "radar" ? "First printings on Scryfall in the last 90 days" : "Use the list's default order") : CS.sortHint(S.sort, sortName());
           if ($("sortHint").textContent !== hint) $("sortHint").textContent = hint;
           sel.title = hint; // cycle 82
         }
@@ -13087,14 +12944,15 @@
           var facts = rev ? null : browseStats(info, pile.key === "radar" ? pile : null);
           var badges = [];
           if (rev) badges.push(el("span", { class: "badge", text: "for " + jobWord(fillJob(rec.id)) })); // cycle 47
-          if (info.gameChanger)
+          if (CS.gameChangerFlag(info))
             badges.push(
               el("span", { class: "badge gc", text: "Game Changer" }),
             );
           var evidence = comboView();
           var combo = evidence && evidence.byKey[CS.nameKey(info.name)];
-          var comboBox = combo ? comboList(combo) : null;
-          if (combo) badges.push(comboButton(combo, comboBox));
+          var groups = combo && CS.comboFamilies(combo.combos);
+          var comboBox = combo ? comboList(groups,info) : null;
+          if (combo) badges.push(comboButton(groups,comboBox));
           // Badges share the name's line, so they don't push the buttons down.
           // cycle 57: the name isn't repeated under the card (the image and its alt text have it); it stays for
           // screen readers and shows when the image fails. The badges share the stats line, so a line goes.
@@ -13123,7 +12981,7 @@
             fd.querySelector(".whybody").appendChild(feedbackButton("Add Cards", info.name));
             bits.push(fd);
           }
-          if (comboBox) bits.push(comboBox);
+          if (comboBox) bits.splice(1,0,comboBox);
           stage.appendChild(el("div", { class: "meta" }, bits));
           whyRoom(); // cycle 71
 
@@ -13155,87 +13013,105 @@
           return v ? v.finishes.inDeck.length : 0;
         }
 
-        /** One combo as a line: its other pieces, what it does, its bracket and a link. */
-        function comboLine(c, withOthers) {
-          // cycle 33 (UI review): what it makes first, in plain words, then the pieces and the table it suits
-          var what = readableRules(CS.comboWords(c.produces)) || "A combo (see Spellbook for what it does)";
-          var pieces = [];
-          if (withOthers) {
-            pieces = c.others.slice();
-            c.needs.forEach(function (n) {
-              pieces.push(readableRules(CS.comboNeedWords(n)));
+        function compactCard(card) {
+          var image=card.image ? el("img",{src:smallImage(card.image),alt:"",loading:"lazy",decoding:"async",
+            draggable:"false",onerror:function () {this.hidden=true;}}) : null;
+          return el("span",{class:"recipe-card"},[image,el("span",{text:card.name})]);
+        }
+        function comboRecipe(names,cards,extension) {
+          var box=el("div",{class:"combo-recipe"});
+          names.forEach(function (n,i) {
+            if (i || extension) box.append(el("b",{"aria-label":"plus",text:"+"}));
+            var c=cards.get(CS.nameKey(n));
+            box.append(c && c.image ? el("button",{type:"button",class:"recipe-look",
+              "aria-label":"View "+n,onclick:function () {showCard(c);}},[compactCard(c)]) : compactCard({name:n}));
+          });
+          return box;
+        }
+        // Read resolved Oracle data only for the displayed pieces. The archive
+        // identifies cards, not positions on a battlefield or player intent.
+        function comboLine(c, cards, base, candidate) {
+          var loop=CS.untapLoop(c,cards);
+          var pieces=c.others.slice(), row=[], body=[];
+          var extra=base && base.cards.length<c.cards.length ? pieces.filter(function (n) {
+            return !base.cards.includes(n);
+          }) : [];
+          var names=extra.length ? extra : c.cards;
+          row.push(comboRecipe(names,cards,extra.length>0));
+          var need=(c.needs || []).map(function (n) {return readableRules(CS.comboNeedWords(n));});
+          var source=CS.comboBracket(c.bracket);
+          var summary=loop ? "Setup & steps" : "Check setup";
+          var label;
+          if (loop) {
+            var same=base && CS.untapLoop(base,cards);
+            var net=loop.net ? "+"+loop.net+" green per loop" : "no net mana";
+            label=loop.counters ? "+2/+2 each loop this turn. Net mana at "+(loop.bonus?3:4)+"+ counters." :
+              same && same.creature===loop.creature && same.equipment===loop.equipment ? net : "+2/+2 each loop this turn, "+net;
+            body.push(loop.setup,loop.play+(loop.net ? " Keep "+loop.net+" extra green each time." : ""),loop.limit);
+            var support=Array.from(cards.values()).find(function (s) {
+              return (s.oracle || "").includes('Each creature you control has "Whenever a mana ability of this creature resolves, put a number of +1/+1 counters on it equal to the amount of mana this creature produced. This ability triggers only once each turn."');
             });
+            if (support) body.push("With "+support.name+" in play, count only the creature's own mana for its first trigger each turn. Further taps add no more counters from this ability.");
+          } else {
+            label="Possible effect "+CS.DOT+readableRules(CS.comboResult(c));
+            body.push("Check the starting position and costs on Spellbook. Its saved list may omit setup.");
+            if (c.note) body.push(readableRules(c.note));
+            if (c.examples && c.examples.length) body.push("Possible fit in your deck: " + c.examples.join(", "));
+            if (c.produces && c.produces.length>1)
+              body.push("Other listed results may need more steps: "+readableRules(CS.comboWords(c.produces.slice(1)))+".");
           }
-          return el("li", null, [
-            el("strong", { text: (c.finish ? "Win line" + CS.DOT : "") + what + (pieces.length ? ": " : ". ") }),
-            pieces.length ? "with " + pieces.join(" + ") + ". " : null,
-            el("span", {
-              class: "muted",
-              text: "Estimated bracket " + c.bracketN + ". ",
-            }),
-            el("a", {
-              href: CS.comboLink(c.id),
-              target: "_blank",
-              rel: "noopener",
-              text: "How it works",
-            }),
-            c.note
-              ? el("div", { class: "muted small", text: "Setup: " + readableRules(c.note) })
-              : null,
-            c.examples && c.examples.length
-              ? el("div", { class: "small", text: "Possible fit in your deck: " + c.examples.join(", ") })
-              : null,
-            c.commanderOnly && c.commanderOnly.length
-              ? el("div", { class: "muted small", text: "Must be your commander: " + c.commanderOnly.join(", ") })
-              : null,
-          ]);
+          row.push(el("div",{class:"combo-result"},[el("b",{text:"= ","aria-label":"Result"}),label]));
+          if (need.length) row.push(el("div",{text:"Also needs "+need.join(" + ")}));
+          if (c.commanderOnly && c.commanderOnly.length)
+            row.push(el("div",{text:"Commander required: "+c.commanderOnly.join(", ")}));
+          if (!need.length && CS.noteNeedsCard(c.note)) row.push(el("div",{text:"Requires more than these cards. Check setup."}));
+          var detail=el("details",null,[el("summary",{"aria-label":summary+" for "+c.cards.join(" + "),text:summary})]);
+          body.forEach(function (line) {detail.appendChild(el("p",{text:line}));});
+          detail.appendChild(el("p",{class:"muted small",text:"Spellbook tag"+(c.made?" ("+c.made+")":"")+
+            CS.DOT+source.label+". This describes a combo, not your deck."}));
+          detail.appendChild(el("a",{href:CS.comboLink(c.id),target:"_blank",rel:"noopener noreferrer",
+            "aria-label":"Open Spellbook for "+c.cards.join(" + "),text:"Open Spellbook"}));
+          row.push(detail);
+          return el("div",{class:"combo-variant"+(extra.length?" is-extra":"")},row);
         }
 
-        // Only create long lists on demand. A link for every variant keeps the right setup with its result.
-        function comboRows(items, limit) {
+        function comboRows(groups, limit, candidate) {
+          var cards=new Map();
+          slimsNow().forEach(function (s) { cards.set(CS.nameKey(s.name),s); });
+          if (candidate) cards.set(CS.nameKey(candidate.name),candidate);
           function lines(rows) {
-            return el("ul", { class: "combos" }, rows.map(function (c) { return comboLine(c, true); }));
+            return el("ul",{class:"combos"},rows.map(function (g) {
+              var children=g.rows.map(function (c,i) {return comboLine(c,cards,i?g.rows[0]:null,candidate);});
+              if (g.rows.some(function (c) {return CS.isTwoCardCombo(c) || CS.untapLoop(c,cards);}))
+                children.push(el("div",{class:"combo-intent",text:
+                  "Playing the pair on purpose? Discuss Bracket 4+."}));
+              return el("li",{class:"combo-family"},children);
+            }));
           }
-          var box = el("div", null, [lines(items.slice(0, limit))]);
-          if (items.length > limit) {
-            var more = el("details", null, [
-              el("summary", { text: "More matches (" + (items.length - limit) + ")" }),
-            ]);
-            more.addEventListener("toggle", function () {
-              if (more.open && !more.querySelector("ul")) more.appendChild(lines(items.slice(limit)));
+          var box=el("div",null,[lines(groups.slice(0,limit))]);
+          if (groups.length>limit) {
+            var more=el("details",null,[el("summary",{text:"More combos ("+(groups.length-limit)+")"})]);
+            more.addEventListener("toggle",function () {
+              if (more.open && !more.querySelector("ul")) more.appendChild(lines(groups.slice(limit)));
             });
             box.appendChild(more);
           }
           return box;
         }
 
-        /** The combos linked to this card: a list under the card, hidden until its badge is pressed. */
-        function comboList(g) {
-          return el("div", { class: "combolist", id: "comboList", hidden: "" }, [
-            comboRows(g.combos, 5),
-            el("div", {
-              class: "muted small",
-              text: "Check the setup on Spellbook before counting on this combo. The bracket is Spellbook's estimate for the combo, and 4 at least for a two-card combo (Wizards' brackets keep those out of 1-3); check it fits your table before adding it.",
-            }),
-          ]);
+        function comboList(groups, candidate) {
+          return el("div",{class:"combolist",id:"comboList",hidden:""},[comboRows(groups,2,candidate)]);
         }
 
-        /** A badge that shows or hides the combo list. */
-        function comboButton(g, box) {
-          var n = g.combos.length;
-          var b = el("button", {
-            type: "button",
-            class: "badge combo" + (g.best >= 3 ? " strong" : ""),
-            "aria-expanded": "false",
-            "aria-controls": "comboList",
-            title: "Combos from Commander Spellbook",
-            text:
-              n + (n === 1 ? " combo match" : " combo matches") +
-              (g.best >= 3 ? " (bracket " + g.best + "+)" : ""),
-          });
-          b.addEventListener("click", function () {
-            box.hidden = !box.hidden;
-            b.setAttribute("aria-expanded", String(!box.hidden));
+        function comboButton(groups, box) {
+          var n=groups.length;
+          var b=el("button",{type:"button", class:"badge combo","aria-expanded":"false","aria-controls":"comboList",
+            text:n+(n===1?" combo idea":" combo ideas")});
+          b.addEventListener("click",function () {
+            box.hidden=!box.hidden;
+            b.setAttribute("aria-expanded",String(!box.hidden));
+            if (!box.hidden && box.getBoundingClientRect().top>window.innerHeight-140)
+              b.scrollIntoView({block:"start"});
           });
           return b;
         }
@@ -13243,7 +13119,7 @@
         /** The combo part of the Your deck panel. */
         function renderDeckCombos(body) {
           var d = comboView();
-          if (!d || (!S.comboSource.own && !d.inDeck.length && !d.needsPiece.length)) {
+          if (!d || (!S.comboSource.own && !d.inDeck.length && !d.needsPiece.length && !d.historical.length)) {
             body.appendChild(
               el("div", {
                 class: "muted small",
@@ -13255,17 +13131,17 @@
             );
             return;
           }
-          // cycle 83: the two numbers big, then a button to the pieces' pile (was "(in the Combos pile)")
+          var families=CS.comboFamilies(d.inDeck);
           body.appendChild(
             el("p", { class: "cline", id: "comboLine" }, [
-              el("b", { text: String(d.inDeck.length) }),
-              (d.inDeck.length === 1 ? " named match" : " named matches") + CS.DOT,
+              el("b", { text: String(families.length) }),
+              (families.length === 1 ? " combo idea" : " combo ideas") + CS.DOT,
               el("b", { text: String(d.oneAway.length) }),
               d.oneAway.length === 1 ? " possible addition" : " possible additions",
             ]),
           );
           body.appendChild(el("p", { class: "muted small", text:
-            "Matched by card name. Check mana, timing and other setup on Commander Spellbook." }));
+            "Matched by name. Related versions share a row. Check setup before playing." }));
           if (d.oneAway.length && pileByKey("combos"))
             body.appendChild(
               el("button", {
@@ -13279,23 +13155,23 @@
                 },
               }),
             );
-          if (d.inDeck.length) body.appendChild(comboRows(d.inDeck, 5));
+          if (families.length) body.appendChild(comboRows(families, 3));
           if (d.needsPiece.length) {
             body.appendChild(el("p", { class: "small", text:
               d.needsPiece.length + (d.needsPiece.length === 1 ? " match needs" : " matches need") + " another kind of card" }));
-            body.appendChild(comboRows(d.needsPiece, 3));
+            body.appendChild(comboRows(CS.comboFamilies(d.needsPiece), 3));
           }
-          var source = S.comboSource.own || S.comboSource.pool || {};
-          body.appendChild(
-            el("div", {
-              class: "muted small more-only",
-              text:
-                "From Commander Spellbook" +
-                (S.comboSource.own ? " (commander list" : " (shared list") +
-                (source.made ? " from " + source.made : "") + ")" +
-                ". Brackets are Spellbook's estimates, and 4 at least for a two-card combo (Wizards' brackets keep those out of 1-3).",
-            }),
-          );
+          if (d.historical.length) {
+            var history=el("details",{class:"combo-history"},[
+              el("summary",{text:"Check legality ("+d.historical.length+")"}),
+              el("p",{text:"Marked banned in the saved list. These entries are excluded. Check current legality before playing."})
+            ]);
+            d.historical.forEach(function (c) {
+              history.appendChild(el("div",null,[el("a",{href:CS.comboLink(c.id),target:"_blank",
+                rel:"noopener noreferrer",text:c.cards.join(" + ")})]));
+            });
+            body.appendChild(history);
+          }
         }
 
         /** The commander's short name for one-line stats (cycle 21). */
@@ -13657,6 +13533,7 @@
           persistRoutes(rows, path);
           eventEvidence(rows, link, path);
           victoryPaths(rows, path);
+          untapRoutes(rows,link,path);
           combatFinish(rows, leader, path);
           composeInteractions(rows, link);
           // These are contextual blockers only while active. Merely owning one
@@ -14895,6 +14772,54 @@
 
         // Conditional lines only. Exact operative text, printed cost and type must
         // agree. A deck cannot tell us what is in hand or on the battlefield.
+        // The same Oracle check explains a recipe and its map. Only the mana
+        // actually left after paying for the untap can fund another spell.
+        function untapRoutes(rows, link, path) {
+          var gear=rows.filter(function (r) {return r.f.text.includes("{3}, {Q}:");});
+          if (!gear.length) return;
+          var lookup=new Map(rows.map(function (r) {return [r.key,r.card];}));
+          var bonus=rows.filter(function (r) {return r.f.text.includes("Whenever you tap a creature for mana, add an additional {G}.");});
+          var outlet=rows.filter(function (r) {return r.card.frontType==="Sorcery" && r.card.manaCost==="{X}{G}{G}" &&
+            r.f.text==="Search your library and/or graveyard for a creature card with mana value X or less and put it onto the battlefield. If you search your library this way, shuffle. If X is 10 or more, creatures you control get +X/+X and gain haste until end of turn.";});
+          function step(r,role,action) {return {card:r.card,role:role,proof:r.f.text,action:action};}
+          rows.filter(function (r) {return r.creature && r.f.text.includes("{T}: Add {G}");}).forEach(function (tap) {
+            gear.forEach(function (tool) {
+              function check(third) {
+                return CS.untapLoop({cards:[tap.card.name,tool.card.name].concat(third?[third.card.name]:[])},lookup);
+              }
+              var base=check(null);
+              if (!base) return;
+              var count=base.counters ? "Three +1/+1 counters pay for each untap. Four or more give spare mana. The boost adds no counters." :
+                base.net ? "Keep "+base.net+" extra green each time." : "The mana pays for the untap exactly.";
+              link(tap,tool,"engine",tap.f.text,tool.f.text,"Repeat +2/+2 until end of turn. "+count,base.setup,"tap-pump");
+              var alternatives=base.net || base.counters ? [null] : [];
+              bonus.forEach(function (boost) {
+                if (!check(boost)) return;
+                link(tap,boost,"setup",tap.f.text,boost.f.text,"Add one extra green when this creature taps for mana.",
+                  "Control both permanents. The creature must be able to tap for mana. The bonus comes from the enchantment.","tap-bonus");
+                if (!alternatives.length || alternatives[0]) alternatives.push(boost);
+              });
+              alternatives.forEach(function (boost) {
+                var loop=check(boost);
+                var need=loop.setup+(loop.counters ? " Start with at least four +1/+1 counters on it." : "");
+                var steps=[step(tap,"Mana",loop.counters?"Tap for one green per +1/+1 counter.":"Tap for "+loop.produced+" green.")];
+                if (boost) steps.push(step(boost,"Bonus","Add one more green when the creature taps for mana."));
+                steps.push(step(tool,"Repeat","Pay 3 and untap for +2/+2 this turn. Keep the extra green. Repeat a chosen number of times."));
+                var risk="Removing the equipment stops the loop. Mana empties between steps and phases.";
+                path({id:"untap-surplus",kind:"engine",title:"Keep mana after untapping",need:need,steps:steps,
+                  outcome:loop.counters?"One extra green per counter beyond three each loop.":"Keep "+loop.net+" extra green per loop.",risk:risk});
+                outlet.forEach(function (spell) {
+                  path({id:"untap-overrun",kind:"payoff",title:"Turn extra mana into a team attack",
+                    need:need+" Have the sorcery in hand. Make the mana in your precombat main phase.",
+                    steps:steps.concat(step(spell,"Payoff","Spend X plus two green with X at least 10. Search for a creature with mana value up to X.")),
+                    outcome:"Your creatures get +X/+X and haste this turn. You still have to attack and get through blockers.",
+                    risk:risk+" A counterspell or damage prevention can stop the finish."});
+                });
+              });
+            });
+          });
+        }
+
         function victoryPaths(rows, path) {
           var byText = new Map();
           rows.forEach(function (r) {
@@ -15243,11 +15168,6 @@
               add.name !== forName || keptKeys()[key] || S.cutLater.includes(key)) return false;
           return comparisonAllowed(add, out, null, S.profile, currentExchange(add, out));
         }
-        function offeredCut(x, c) {
-          var out = infoByName(x.name);
-          if (!out || preservePlan(out, c)) return false;
-          return !x.forId || comparisonAllowed(S.cardInfo[x.forId], out, c, S.profile, x.exchange);
-        }
         var goalRoleCache = new WeakMap();
         function matchesTuneGoal(add, role) {
           if (!role) return true;
@@ -15364,7 +15284,7 @@
         /**
          * Cycle 83 (Dec 10: Your Deck had too many folds stacked inside each other, hard to follow;
          * round 5 pick): the deck as flat cards with plain headings, no fold inside a fold.
-         * In order: the deck at a glance (score, strength, cards, the plan), Roles, Game Plan, Themes, Cut Ideas, Combos,
+         * In order: the deck at a glance (score, strength, cards, the plan), Roles, Game Plan, Themes, Combos,
          * then one fold, All Cards. A card's (i) shows what it means and the longer reasons (cycles 33-37 had a fold per
          * line); which ones are open is kept for this visit only (not saved).
          */
@@ -15381,7 +15301,7 @@
                 class: "dkinfo",
                 "aria-expanded": String(open),
                 "aria-controls": "dkt-" + key,
-                "aria-label": "Explain " + (title || "the score and strength"),
+                "aria-label": "Explain " + (title || "the plan and draw estimates"),
                 title: "What's this?",
                 onclick: function () {
                   var on = !box.classList.contains("more");
@@ -15491,7 +15411,7 @@
         }
         var tuneGoals = function () {
           return [{key:"",label:"Explore any role"}].concat(STRIP_ROLES,[
-            {key:"protection",label:"Protection"},{key:"strength",label:"Increase strength"}
+            {key:"protection",label:"Protection"},{key:"strength",label:"Improve early access"}
           ]);
         };
         function scoreGoal(key) {
@@ -15506,6 +15426,10 @@
           goHome("tune");
           $("tuneView").focus({preventScroll:true});
         }
+        // The evaluator already rounds the mean of the three draw chances
+        // to a whole percent, then stores it on a 0-10 scale for comparisons.
+        function accessPercent(power) { return Math.round(power.ten * 10); }
+        var accessWords="Early access averages three chances of seeing 3+ lands plus cheap ramp, draw or interaction in your first 10 cards before mulligans.";
         function partProgress(part) {
           var met=part.points===part.max;
           if (part.key==="opening" || part.key==="third")
@@ -15513,7 +15437,7 @@
           return met ? part.have+" cards \u00b7 met goal of "+part.target :
             part.have+" of "+part.target+" cards \u00b7 "+(part.target-part.have)+" short";
         }
-        function scoreGuide(box,a) {
+        function scoreGuide(box,a,game) {
           if (!a.ok) {
             box.appendChild(el("p",{class:"dknote",text:a.reason || "Load the complete list to see estimates."}));
             return;
@@ -15522,7 +15446,7 @@
           var gaps = a.parts.filter(function (p) { return p.points<p.max; })
             .sort(function (x,y) { return (y.max-y.points)-(x.max-x.points); });
           var block=el("div",{class:"score-guide"});
-          block.appendChild(el("h4",{text:gaps.length ? "Improve quality" : "All quality targets met"}));
+          block.appendChild(el("h4",{text:gaps.length ? "Checklist gaps" : "All checklist targets met"}));
           var actions=new Set();
           gaps.forEach(function (part) {
             var opening=part.key==="opening" || part.key==="third", plan=part.key.startsWith("plan-");
@@ -15543,9 +15467,27 @@
               el("span",null,[label,el("small",{text:partProgress(part)})]),button
             ]));
           });
-          block.appendChild(el("h4",{class:"early-note"},["Early strength",el("small",{text:"Provisional"})]));
-          block.appendChild(el("p",{text:"We average the odds of drawing 3+ lands with cheap ramp, draw or interaction in your first 10 cards before mulligans. This can't predict casts or wins."}));
-          var more=glowButton("Increase strength",function () { scoreGoal("strength"); },"round-launch");
+          // Show actual current cards. One example per kind, no strength ranking.
+          var examples=el("div",{id:"engineExamples",role:"group","aria-label":"Engine examples"});
+          var kinds=new Set();
+          (game && game.engine || []).forEach(function (e) {
+            if (kinds.size>=2) return;
+            var kind=e.kinds.find(function(k) { return !kinds.has(k); });
+            var card=kind && a.cards.find(function(c){return c.id===e.id;});
+            if (!card) return;
+            kinds.add(kind);
+            var face=card.image ? el("img",{src:smallImage(card.image),alt:"",loading:"lazy",onerror:function(){this.hidden=true;}}) : null;
+            examples.appendChild(el("button",{type:"button","aria-label":"Show "+card.name,onclick:function(){showCard(card);}},[
+              face,el("span",{text:CS.frontName(card.name)})
+            ]));
+          });
+          if (kinds.size) block.append(el("h4",{text:"Engine examples"}),examples);
+          block.appendChild(el("div",{class:"dk-stats",id:"deckFitSummary"},[
+            dkStat("",a.quality,"/100","Quality","Checklist","stScore"),
+            dkStat("",accessPercent(a.power),"%","Early access","Role average","stPower")
+          ]));
+          block.appendChild(el("p",{text:accessWords+" This measures draws only."}));
+          var more=glowButton("Improve early access",function () { scoreGoal("strength"); },"round-launch");
           more.id="increaseStrength";
           block.appendChild(more);
           var guide=el("details",{id:"qualityGuide"},[
@@ -15568,16 +15510,16 @@
           });
           guide.appendChild(el("p",{text:"100 means you met every target. We multiply each row's maximum points by the fraction of its goal met, round down and cap at the maximum. Unusual decks may need different targets."}));
           guide.appendChild(el("p",{text:"Land odds use natural draws. Other rows count nonland cards outside the command zone, including conditional effects. A card can count in several rows. Your chosen engines share the last 20 points. If you haven't chosen any, we check protection instead."}));
-          guide.appendChild(el("h4",{class:"score-head",text:"Early strength"}));
-          guide.appendChild(el("p",{text:"Each row shows the chance of drawing at least three lands and at least one qualifying card for that job. Open a row to see the cards."}));
+          guide.appendChild(el("h4",{class:"score-head",text:"Early access"}));
+          guide.appendChild(el("p",{text:"Your first 10 cards are your opening seven and three draws. Each row needs at least three lands and at least one listed card. Open a row to see which cards count."}));
           a.power.rows.forEach(function(row){
             guide.appendChild(el("details",{class:"power-cards"},[
               el("summary",{text:row.label+" \u00b7 "+row.count+(row.count===1 ? " card \u00b7 " : " cards \u00b7 ")+(100*row.chance).toFixed(1)+"%"}),
               el("p",{text:row.names.join(" · ") || "No qualifying cards."})
             ]));
           });
-          guide.appendChild(el("p",{text:"We average these three probabilities and multiply by 10. Cards need a fixed cost, mana value 1\u20133 and direct land sources somewhere in the list. A card can qualify for several jobs. One-shot rituals are excluded."}));
-          guide.appendChild(el("p",{text:"Your draws may lack the right colors, timing or targets. Neither score measures finishing lines, overall power or win rate. Wizards brackets don't change either score."}));
+          guide.appendChild(el("p",{text:"We give these three odds equal weight. A card can qualify for several jobs. We look for fixed costs of 1 to 3 mana and direct land sources for the colored or colorless symbols. Ramp excludes one-shot rituals."}));
+          guide.appendChild(el("p",{text:"You may still lack the right mana, timing or targets. These estimates measure neither deck power nor win rate. Wizards brackets do not affect them."}));
           if (!a.comboReady) guide.appendChild(el("p",{text:"Combo data is incomplete. The bracket check is partial."}));
           block.appendChild(guide);
           box.appendChild(block);
@@ -15599,13 +15541,14 @@
         function impactView(v,inline) {
           if (!v) return el("p",{class:"round-info",text:"No reliable score preview for this pair."});
           var a=v.before,b=v.after;
-          function metric(label,x,y) {
-            return el("span",null,[label+" ",el("strong",{class:x===y?"":y>x?"gain":"cost",text:x===y?x+" same":x+" → "+y})]);
+          function metric(label,x,y,unit) {
+            unit=unit || "";
+            return el("span",null,[label+" ",el("strong",{class:x===y?"":y>x?"gain":"cost",text:x===y?x+unit+" same":x+unit+" "+String.fromCharCode(8594)+" "+y+unit})]);
           }
           var attrs={"data-quality-before":a.quality,"data-quality-after":b.quality,
-            "data-power-before":a.power.ten,"data-power-after":b.power.ten};
+            "data-power-before":accessPercent(a.power),"data-power-after":accessPercent(b.power)};
           var values=[
-            metric("Quality",a.quality,b.quality),metric("Early strength",a.power.ten,b.power.ten),
+            metric("Quality",a.quality,b.quality),metric("Early access",accessPercent(a.power),accessPercent(b.power),"%"),
             v.diff.bracket ? el("span",{text:"Est. bracket "+a.bracket.n+" → "+b.bracket.n}) : null
           ];
           if (inline) return el("div",Object.assign({class:"projected"},attrs),values);
@@ -15614,9 +15557,9 @@
               el("span",{class:"impact-caption",text:"Swap preview"}),
               el("span",{class:"impact-values"},values)
             ]),
-            el("p",{text:"Quality measures your deck-building checklist out of 100. Early strength estimates access to low-cost plays alongside three lands in your first ten cards, out of 10."}),
+            el("p",{text:"Quality tracks your checklist out of 100. "+accessWords}),
             el("p",{text:"The arrow shows now → after swapping. "+(v.diff.power<0 ?
-              "This swap lowers early strength. Choose Skip add to keep looking." :
+              "This swap lowers average early access. Choose Skip add to keep looking." :
               "These estimates can’t predict who wins.")+" See Your Deck → Analysis for the breakdown."})
           ]);
         }
@@ -15635,8 +15578,8 @@
           if (!v) return [];
           var d=v.diff,a=v.before,b=v.after,lines=[];
           if (!d.power && !d.quality) lines.push("Sidegrade on both scales. Decide from the cards and your plan.");
-          else if (d.quality>0 && !d.power) lines.push("Closer to the checklist targets. Estimated strength stays the same.");
-          else if (d.quality<0 || d.power<0) lines.push("This trade gives up points. Keep the old card if that matters more.");
+          else if (d.quality>0 && !d.power) lines.push("Closer to the checklist targets. Early access stays the same.");
+          else if (d.quality<0 || d.power<0) lines.push("Check the trade-off before swapping.");
           d.changes.filter(function (c) { return c.delta; }).forEach(function (c) {
             lines.push(c.label+" "+(c.delta>0?"+":"")+c.delta+" quality points.");
           });
@@ -15647,7 +15590,7 @@
               (100*old.chance).toFixed(1)+"% → "+(100*row.chance).toFixed(1)+"%.");
           });
           if (v.lift) lines.push("A direct card effect fills a checklist gap while respecting the estimated bracket.");
-          lines.push("Power has low confidence. A full-list estimate cannot predict wins."+
+          lines.push("These draw estimates cannot predict casts or wins."+
             (b.comboReady?"":" Combo data is incomplete."));
           return lines;
         }
@@ -15664,6 +15607,8 @@
             el("div", { class: "pt" }, [
               el("span", { class: "k", text: "Wizards bracket · estimate" }),
               el("p", { id: "bracketText", text: line.text }),
+              assessment.bracket.combos.length ? el("p",{class:"small",text:"Assumes you plan to use the two-card combos. Discuss incidental pairs with your table."}) : null,
+              assessment.bracket.extra.length>1 ? el("p",{class:"small",text:"Counts extra-turn cards as a warning. The rule concerns planning multiple extra turns."}) : null,
               line.why ? el("p", { class: "more-only dkdetail", text: line.why }) : null,
             ]),
           ]);
@@ -15693,41 +15638,31 @@
           };
           var comboN = comboWinsNow();
           var planItems = shownGame ? CS.gamePlanItems(shownGame, comboN).concat(closerLine()) : [];
-          var ideas = cutIdeas();
           var t = S.state && S.parsed ? deckTotals() : null;
 
-          // ---- the deck at a glance: score, strength, cards, then the plan with Change Plan (cycle 83: the plan question
-          // left the Swipe screen, so it is asked here)
-          var dp = assessment.ok ? assessment.power : null;
+          // Present the plan and current examples before checklist and draw details.
           var total = t ? t.total : CS.deckSize(S.parsed ? S.parsed.cards : []);
           var glance = dkCard(body, "glance", "", "", [
-            el("p", {text:"Quality tracks deck-building targets for this list. Provisional strength estimates access to early plays. Neither score predicts your win rate."}),
+            el("p", {text:"Quality tracks deck-building targets. Early access measures draws. Neither measures deck power."}),
             el("p", {text:bracketHelp}),
             el("p", {text:"The bracket estimate checks Game Changers, fast mana, two-card combos, land denial and extra turns. Only your table can judge intent."})
           ]);
-          glance.appendChild(
-            el("div", { class: "dk-stats", id: "deckFitSummary" }, [
-              dkStat("", assessment.ok ? assessment.quality : "—", assessment.ok ? "/100" : "", "Quality", "Checklist", "stScore"),
-              dkStat("", dp ? dp.ten : "—", dp ? "/10" : "", "Strength", "Provisional", "stPower"),
-              dkStat(total === 100 ? "good" : "warn", total, "/100", "Cards", total === 100 ? "deck done" : total > 100 ? total - 100 + " over 100" : 100 - total + " under 100", "stCards"),
-            ]),
-          );
           if (t && !assessment.ok && !incompleteImport() && t.total !== 100) {
             var missing = Math.abs(t.total - 100);
             assessment = Object.assign({},assessment,{reason:(t.total > 100 ? "Cut " : "Add ") + missing +
-              (missing === 1 ? " card" : " cards") + " to see scores and opening odds. Role counts reflect your current list."});
+              (missing === 1 ? " card" : " cards") + " to reach 100 and see your checklist and draw odds."});
           }
-          scoreGuide(glance,assessment);
 
           var planIt = planItems[0] && planItems[0].key === "plan" ? planItems[0] : null;
-          var ps = planIt ? dkSplit(planIt.head) : null;
+          var ps = assessment.ok && planIt ? dkSplit(planIt.head) : null;
+          var planWords = ps ? ps[1].replace(/^wins by /i,"").replace("; wins by ",CS.DOT) : "";
           var planMore = planIt && planIt.why ? planIt.why.split(CS.DOT).slice(1).join(CS.DOT) : "";
           glance.appendChild(
             el("div", { class: "dk-plan", id: "planRow" }, [
               el("div", { class: "pt" }, [
-                el("span", { class: "k", text: ps && /^your/i.test(ps[0]) ? "Your Plan" : "Plan" }),
-                el("p", { id: "planText", text: ps ? ps[1].charAt(0).toUpperCase() + ps[1].slice(1) : "No clear plan read from the list" }),
-                planMore ? el("p", { class: "more-only dkdetail", text: planMore }) : null,
+                el("span", { class: "k", text: !assessment.ok ? "Current list" : ps && /^your/i.test(ps[0]) ? "Your Plan" : "Possible plan" }),
+                el("p", { id: "planText", text: !assessment.ok ? total+" of 100 cards" : planWords ? planWords.charAt(0).toUpperCase() + planWords.slice(1) : "No clear plan yet" }),
+                assessment.ok && planMore ? el("p", { class: "more-only dkdetail", text: planMore }) : null,
               ]),
               S.planLocked
                 ? null
@@ -15739,6 +15674,7 @@
                   }),
             ]),
           );
+          scoreGuide(glance,assessment,shownGame);
           var brRow = bracketRow(assessment);
           if (brRow) {
             glance.appendChild(brRow);
@@ -15747,24 +15683,24 @@
           if (t && S.commander && (assessment.ok || t.total === 100)) {
             var draw = assessment.ok ? assessment.draw : {ok:false,reason:assessment.reason};
             var odds = dkCard(body, "opening", "Opening Hand", draw.ok ? draw.lands + " lands" : "",
-              "Exact odds for seven cards and three multiplayer draws. Commanders stay out of the library. No mulligans, extra draws or ramp.");
+              "Commanders stay out of the library. These odds exclude mulligans, extra draws and ramp.");
             if (draw.ok) {
               var pct = function (x) { return (100*x).toFixed(1) + "%"; };
               odds.appendChild(el("div", {class:"dk-stats", id:"drawOdds"}, [
                 dkStat("", pct(draw.opening), "", "2 to 4 lands", "Opening seven"),
-                dkStat("", pct(draw.turnThree), "", "3 or more lands", "First ten cards")
+                dkStat("", pct(draw.turnThree), "", "3 or more lands", "First 10 cards")
               ]));
-              odds.appendChild(el("p", {text:draw.library + " cards in the library" + CS.DOT + "before mulligans"}));
+              odds.appendChild(el("p", {text:"Your first 10 cards are your opening seven and three draws, before mulligans."}));
               if (draw.modalLands) odds.appendChild(el("p", {text:"Counting " + draw.modalLands +
                 (draw.modalLands === 1 ? " spell with a land back" : " spells with land backs") + " as lands raises the land count to " +
                 (draw.lands + draw.modalLands) + CS.DOT + pct(draw.openingWithModal) + " in seven" + CS.DOT + pct(draw.turnThreeWithModal) + " in ten"}));
-              var sources = el("details", {id:"drawSources"}, [el("summary", {text:"Color sources in the first ten"})]);
+              var sources = el("details", {id:"drawSources"}, [el("summary", {text:"Color sources in your first 10 cards"})]);
               var labels = {W:"White",U:"Blue",B:"Black",R:"Red",G:"Green",C:"Colorless"};
               (draw.coverage || []).forEach(function (row) {
                 var colors = row.pips.map(function (color) { return labels[color].toLowerCase(); }).join(" + ");
                 var who = Array.isArray(teamNames()) ? CS.frontName(row.name) + CS.DOT : "";
-                odds.appendChild(el("p", {class:"pip-odds",
-                  text:who + pct(row.chance) + " for 3+ lands with " + colors + " in the first ten"}));
+                sources.appendChild(el("p", {class:"pip-odds",
+                  text:who + pct(row.chance) + " for 3+ lands with " + colors + " in your first 10 cards"}));
               });
               if (draw.coverage && draw.coverage.length)
                 sources.appendChild(el("p", {text:"The combined odds use your commander's printed cost. Each symbol shown needs a different land. A dual can cover either color. This ignores generic costs and when lands untap."}));
@@ -15774,7 +15710,7 @@
                   el("b", {text:pct(row.byTurnThree)})
                 ]));
               });
-              sources.appendChild(el("p", {text:"Each row counts direct sources, including tapped lands and either face of a Pathway. Fetches, filters and conditional mana are excluded. " +
+              sources.appendChild(el("p", {text:"Your library has "+draw.library+" cards. Each row counts direct sources, including tapped lands and either face of a Pathway. Fetches, filters and conditional mana are excluded. " +
                 (draw.otherLands ? draw.otherLands + " lands have no counted source here. " : "") + "Actual mana available depends on how you play."}));
               odds.appendChild(sources);
             } else odds.appendChild(el("p", {text:draw.reason}));
@@ -15786,38 +15722,27 @@
             body,
             "roles",
             "Roles",
-            tgts ? "Commander guide" : "General guide",
-            "Each mark is a guide " + (tgts ? "based on decks with this commander when available." : "based on a general rule of thumb.") + " One card can fill several roles. Add shows cards to consider.",
+            gaugeGoals.has(S.deckId) ? "Your goals" : tgts ? "Commander guide" : "General guide",
+            "The bars use different targets from the checklist. Each mark is a guide " + (tgts ? "based on decks with this commander when available." : "based on a general rule of thumb.") + " Add shows cards to consider.",
           );
-          ro.appendChild(el("p",{class:"dknote",text:"These counts include your commander. Quality checks nonland cards outside the command zone against separate targets."}));
+          ro.appendChild(el("p",{class:"dknote",text:"Cards / goal, including your commander. Extra cards can fuel your plan."}));
           var rlist = el("ul", { class: "dk-list", id: "roleRows" });
           CS.SYN_ROLES.forEach(function (r) {
             var have = rc[r.key] || 0;
-            var tgt = CS.roleTarget(S.profile, r.key); // cycle 44: the commander's own decks' count when EDHREC is in
-            var a = CS.roleAdvice(have, tgt); // cycle 33: say whether that's good or bad
-            var kind = a.word === "fewer than most" ? "short" : a.word === "more than most" ? "plenty" : "good";
+            var tgt = gaugeTarget(r.key);
+            var kind = have < tgt ? "short" : "good";
             var label = CS.titleCase(r.label);
             var key = "role:" + r.key;
             var pile = pileByKey(key);
-            var more = (a.advice.match(/consider (\S+) more/) || [])[1] || ""; // "1", "1-2" or "2-3" (cycle 85)
-            var chip =
-              kind === "short" && pile
-                ? el("button", {
-                    type: "button",
-                    class: "chip short",
-                    "data-pile": key,
-                    "aria-label": "Find " + (more || "more") + " more " + r.label.toLowerCase() + " cards",
-                    text: "Add " + more,
-                    onclick: function () {
-                      openFromTile(key);
-                      if (isNarrow()) setTab("swipe");
-                    },
-                  })
-                : el("span", { class: "chip " + kind, text: kind === "short" ? "Add " + more : kind === "plenty" ? "Plenty" : "Good" });
+            var chip=kind==="short" && pile ?
+              el("button",{type:"button",class:"chip short","data-pile":key,
+                "aria-label":"Find "+r.label.toLowerCase()+" cards in Add Cards",text:"Find",
+                onclick:function () {glowRole(r.key);}}) :
+              el("span",{class:"chip "+kind,text:kind==="short" ? (tgt-have)+" short" : "Met"});
             rlist.appendChild(
               el("li", { class: "rrow " + kind, "data-role": r.key }, [
                 el("span", { class: "rn", text: label }),
-                el("span", { class: "rv" }, [el("b", { text: String(have) }), el("span", { "aria-hidden": "true", text: " of ~" + tgt }), el("span", { class: "vh", text: ", usually about " + tgt + ", " + a.word })]),
+                el("span", { class: "rv" }, [el("b", { text: String(have) }), el("span", { "aria-hidden": "true", text: " / " + tgt }), el("span", { class: "vh", text: " cards, goal " + tgt })]),
                 dkBar(have, tgt, kind),
                 chip,
               ]),
@@ -15837,10 +15762,9 @@
           // cycle 18 (feedback: the idea of a game plan was hard to grasp): what each card is for
           if (d.game) {
             var gp = dkCard(body, "game", "Game Plan", "", "How the deck builds an advantage and wins: an engine of cards that keep paying off, protection that keeps it alive, tutors that find the pieces, then a finish. Open the Closers row to see which cards count toward the draw estimate.");
-            if (!assessment.ok) gp.appendChild(el("p", { class: "dknote", text: "Draft plan from the last deck read. Finish your list for a fresh assessment." }));
             var glist = el("ul", { class: "dk-list", id: "gamePlan" });
             planItems.forEach(function (it) {
-              if (it.key === "plan") return;
+              if (it.key === "plan" || (!assessment.ok && it.key !== "close")) return;
               if (it.key === "close") {
                 glist.appendChild(closeRow(it)); // cycle 89
                 return;
@@ -15850,8 +15774,8 @@
               var extra = it.key === "protection" || it.key === "tutors" || it.key === "mana";
               glist.appendChild(
                 el("li", { class: "grow" + (extra ? " more-only" : ""), "data-key": it.key }, [
-                  el("span", { class: "gk", text: CS.titleCase(hs[0] || it.key) }),
-                  el("span", { class: "gv" }, [hs[1], why && why[1] && why[1] !== hs[1] ? el("small", { text: why[1] }) : null]),
+                  el("span", { class: "gk", text: it.key==="wins" ? "Possible finish" : CS.titleCase(hs[0] || it.key) }),
+                  el("span", { class: "gv" }, [hs[1], why && why[1] && why[1] !== hs[1] ? el("small", { class:"more-only", text: why[1] }) : null]),
                 ]),
               );
             });
@@ -15866,9 +15790,10 @@
                 el("li", { class: "grow", id: "interactionLine", "data-key": "interaction" }, [
                   el("span", { class: "gk", text: "Interaction" }),
                   el("span", { class: "gv" }, [
-                    "Answers " + ixd.answers + CS.DOT + "board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "plan protection " + ixd.protection + stackNote(ixd) + CS.DOT + "recursion " + ixd.recursion,
-                    el("small", {
+                    ixd.answers + (ixd.answers===1 ? " answer" : " answers") + CS.DOT + ixd.recursion + " with recursion",
+                    el("small", { class:"more-only",
                       text: [
+                        "Board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "plan protection " + ixd.protection + stackNote(ixd),
                         "Usual: answers ~" + ixt.answers + ", plan protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
                         ixNames("Answers", ixd.names.answers),
                         ixNames("Plan protection", ixd.names.protection),
@@ -15882,36 +15807,12 @@
               );
             }
             gp.appendChild(glist);
-            if (d.game.notes.length) gp.appendChild(el("p", { class: "dknote", text: d.game.notes.join("; ") })); // cycle 51: tags
-            // cycle 34: cards that serve only a plan the player turned down
-            var offCards = S.profile && S.profile.route && S.profile.route.steer ? cutCands().filter(function (x) {
-              return x.offPlan;
-            }) : [];
-            if (offCards.length) {
-              var ideaIds = {};
-              ideas.forEach(function (x) {
-                ideaIds[x.id] = true;
-              });
-              var kept = offCards.filter(function (x) {
-                return !ideaIds[x.id];
-              }).length;
-              gp.appendChild(
-                el("p", {
-                  class: "dknote",
-                  id: "offPlanNote",
-                  text: offCards.length + (offCards.length === 1 ? " card mostly serves" : " cards mostly serve") + " a plan you turned down (" +
-                    CS.listWords(offCards.slice(0, 3).map(function (x) {
-                      return shortName(x.name);
-                    })) + (offCards.length > 3 ? " and others" : "") + "). " +
-                    (!kept ? "They appear in Cut Ideas." : kept === offCards.length ? "None appear in Cut Ideas." : "Some appear in Cut Ideas."),
-                }),
-              );
-            }
+            if (assessment.ok && d.game.notes.length) gp.appendChild(el("p", { class: "more-only dknote", text: d.game.notes.join(CS.DOT) })); // cycle 51: tags
           }
 
           // ---- Themes: what the cards do together, as two bars (cards that make it happen, cards that reward it)
-          if (d.plan.length) {
-            var th = dkCard(body, "themes", "Themes", "", "What your cards do together. Some cards make each thing happen (blue); others reward it (purple). A deck whose cards feed each other scores higher.");
+          if (assessment.ok && d.plan.length) {
+            var th = dkCard(body, "themes", "Themes", "", "Blue shows cards that make something happen. Purple shows cards that reward it.");
             var tops = d.plan.slice(0, 4);
             var tmax = Math.max.apply(null, [1].concat(tops.map(function (x) {
               return x.gives + x.wants;
@@ -15947,11 +15848,6 @@
             );
           }
 
-          // ---- Cut Ideas, Combos, then All Cards
-          renderCutIdeas(
-            dkCard(body, "cuts", "Cut Ideas", String(Math.min(ideas.length, 6)), "Review what you would lose before removing a card. Nothing is cut until you press Cut, and the Cuts list can put a card back."),
-            ideas,
-          );
           renderDeckCombos(dkCard(body, "combos", "Combos", "", "Commander Spellbook lists possible outcomes. A match can make resources without winning. How it works shows the steps."));
           var edit = glowButton("Show All " + (t ? t.total : 0) + " Cards", function () { openCardEditor(); }, "dkgo");
           edit.id = "showAllCards";
@@ -15996,22 +15892,34 @@
           return e.pick ? CS.clearDecision(st, e.pick, Date.now()) : CS.cutOne(st, e.name, e.qty, Date.now());
         }
 
-        function cutOpts() {
-          liveSync();
-          var protect = {};
-          protectPlan(protect);
-          if (S.combos && S.combos.deck)
-            S.combos.deck.inDeck
-              .concat(S.combos.deck.needsPiece)
-              .forEach(function (c) {
-                c.cards.forEach(function (n) {
-                  protect[CS.nameKey(n)] = true;
-                });
-              });
+        // Protect current named pieces even if setup remains conditional.
+        // A missing partner or an optional example starter is not a lock.
+        function protectCombos(protect, live) {
           var current = comboView();
           if (current) current.inDeck.concat(current.needsPiece).forEach(function (combo) {
             combo.cards.forEach(function (name) { protect[CS.nameKey(name)] = true; });
           });
+          // Reuse only the map's exact Oracle lines, without constructing a
+          // graph or counting links. This also works offline and between snapshots.
+          victoryPaths(live.map(function (card) { return { card: card }; }), function (route) {
+            route.steps.forEach(function (step) {
+              if (!step.optional) protect[CS.nameKey(step.card.name)] = true;
+            });
+          });
+        }
+
+        function cutStillSafe(name) {
+          if (S.comboPending) return false;
+          var protect = {};
+          protectCombos(protect, slimsNow());
+          return !protect[CS.nameKey(name)];
+        }
+
+        function cutOpts() {
+          liveSync();
+          var protect = {}, liveCards = slimsNow(), landContext, landByName;
+          protectPlan(protect);
+          protectCombos(protect, liveCards);
           var ids = Object.keys(S.edhrecMap || {});
           if (S.edhrecByNameFrom !== S.edhrecMap) {
             S.edhrecByNameFrom = S.edhrecMap;
@@ -16021,7 +15929,6 @@
               if (e && e.name) S.edhrecByName[CS.nameKey(e.name)] = e;
             });
           }
-          var liveCards = slimsNow(), landContext, landByName;
           return {
             // Filter unsupported land trades before the five-result limit. A
             // rejected fetch or utility land must not hide a valid later pair.
@@ -16066,30 +15973,18 @@
           return out;
         }
 
-        /** Cut ideas for this deck right now (cycle 15: CS.cutSuggestions on the one cut model). */
-        function cutIdeas(need) {
-          if (!S.profile || !S.deckFit || !S.state) return [];
-          var opts = cutOpts();
-          var ideas = CS.cutSuggestions(S.profile, S.deckFit, opts.slims, opts);
-          // cycle 14: over 100 by `need`? enough ideas to get back to 100
-          return need
-            ? CS.fillCuts(ideas, S.profile, S.deckFit, opts.slims, opts, need)
-            : ideas;
-        }
-
         /** Every deck card as a possible cut, for pairing with a pick (cycle 15). */
         function cutCands() {
-          if (!S.profile || !S.deckFit || !S.state) return [];
+          if (!S.profile || !S.deckFit || !S.state || S.comboPending) return [];
           var opts = cutOpts();
           return CS.cutCandidates(S.profile, S.deckFit, opts.slims, opts).filter(function (c) {
             return !!cutEntry(c.name);
           });
         }
 
-        /** Cuts one copy of a deck card. `forName`: the pick it makes room for, if any. */
-        function doCut(name, forName, forId, manual, offer) {
-          if (!S.state || (offer && offer !== S.swap)) return;
-          if (!manual && pinStops(name)) return;
+        // A deliberate edit in Cards is independent of any pending addition.
+        function manualCut(name) {
+          if (!S.state) return;
           var e = cutEntry(name);
           if (!e) return;
           var latest = latestState();
@@ -16100,28 +15995,18 @@
             status("Deck changed. Check the card before cutting.");
             return;
           }
-          var fid = forId || (forName && S.swap && forName === S.swap.forName ? S.swap.forId : null);
-          if (fid && (e.pick || !pairStillAllowed(fid, name, forName))) {
-            hideSwap();
-            render();
-            status("Check the updated options before cutting.");
-            return;
-          }
           S.popNext = true;
           if (e.pick) return removePick(e.pick);
           S.state = applyCut(latest, e);
-          if (fid) recordPair(fid, e, latest);
-          S.cutHist.push({ choice: "skip", name: name, exportName: e.name, pairId: fid,
+          S.cutHist.push({ choice: "skip", name: name, exportName: e.name,
             before: { cuts: latest.cuts[e.name] || 0 } });
           S.cutCounts.cut++;
           persist();
           noteChange();
-          // Retire the sheet before drawing the next independent prompt.
-          hideSwap();
-          renderCutsAll(); // cycle 14: still over 100? the next cut idea shows
+          renderCutsAll();
           var left = deckTotals().total - 100;
           status(
-            "Cut: " + e.name + (forName ? ", to make room for " + forName : "") +
+            "Cut: " + e.name +
               (left > 0 ? ". Still " + left + " over 100." : ""),
           );
         }
@@ -16191,40 +16076,6 @@
           status("Restored " + (S.cardInfo[id] ? S.cardInfo[id].name : "card") + CS.DOT + deckTotals().total + " cards.");
         }
 
-        function renderCutIdeas(body, all) {
-          var ideas = (all || cutIdeas()).slice(0, 6);
-          if (!ideas.length) {
-            body.appendChild(
-              el("p", {
-                class: "muted small",
-                text: "No clear cut stands out. You can review individual cards in Your Deck.",
-              }),
-            );
-            return;
-          }
-          body.appendChild(
-            el(
-              "ul",
-              { class: "list cutideas" },
-              ideas.map(function (x) {
-                return el("li", null, [
-                  thumbFor(S.cardInfo[x.id]),
-                  cutLines(x),
-                  el("button", {
-                    type: "button",
-                    class: "cut",
-                    "aria-label": "Cut " + x.name,
-                    text: "Cut",
-                    onclick: function () {
-                      doCut(x.name);
-                    },
-                  }),
-                ]);
-              }),
-            ),
-          );
-        }
-
         /**
          * Every card in the deck as it stands, with a Cut button (the commander has none). Cycle 61 (UI panel Must 1):
          * picks are in it with Remove; cut cards are listed apart with Put back.
@@ -16279,14 +16130,14 @@
             item.qty = exp.qty - item.cut;
             if (item.qty) {
               item.label = item.qty > 1 ? "Cut One" : "Cut";
-              item.remove = function () { doCut(exp.name, null, null, true); };
+              item.remove = function () { manualCut(exp.name); };
             }
             if (item.cut) item.restore = function () { undoCut(exp.name); };
           } else if (id && !(S.build && S.build.locked)) {
             if (S.state.decisions[id] === "add" && deckTotals().pending.indexOf(id) >= 0) {
               item.label = activePairs().some(function(p){return p.id===id;})
                 ? "Remove only · " + (deckTotals().total-1) : S.build ? "Cut" : "Remove";
-              item.remove = function () { if (S.build) doCut(name, null, null, true); else removePick(id); };
+              item.remove = function () { if (S.build) manualCut(name); else removePick(id); };
             } else if (S.removedPicks && S.removedPicks[id] && !S.state.decisions[id]) {
               item.qty = 0;
               item.restore = function () { restorePick(id); };
@@ -16392,17 +16243,15 @@
           };
         }
 
-        /**
-         * After an Add: if the deck is now over 100, offer a cut for it.
-         * `again`: the combo list just arrived, so work the prompt out again
-         * without announcing it a second time.
-         */
-        function showSwapFor(id, again) {
-          var info = S.cardInfo[id];
-          if (!info || !S.profile || deckTotals().total <= 100) {
-            hideSwap();
-            return;
-          }
+        // Compute comparisons only in Cut Cards, from the current decisions.
+        function refreshSwap() {
+          S.swap = null;
+          if (!S.state || !S.parsed || !S.profile || S.comboPending) return;
+          var t = deckTotals();
+          if (t.total <= 100) return;
+          var id = t.pending.filter(function (x) { return !S.swapPaired[x]; }).pop();
+          var info = id && S.cardInfo[id];
+          if (!info) return;
           var ideas = CS.swapSuggestions(
             info,
             cutCands(),
@@ -16420,155 +16269,7 @@
               comparisonAllowed(info, infoByName(x.name), context, S.profile, x.exchange) &&
               !kept[key] && S.cutLater.indexOf(key) === -1;
           });
-          var wasMore = again && S.swap ? S.swap.more : false;
-          S.swap = ideas.length
-            ? { forName: info.name, forId: id, ideas: ideas, more: wasMore }
-            : null;
-          renderSwap();
-          if (S.swap && !again)
-            status(
-              "Added: " +
-                info.name +
-                ". The deck is over 100; cut idea: " +
-                ideas[0].name +
-                ".",
-              "add",
-            );
-        }
-
-        /**
-         * Cycle 14 (cuts until the deck is back to 100): while picks keep
-         * the deck over 100, keep offering a cut, for the newest pick that
-         * hasn't had one yet. Closing it with x hides it until the next Add.
-         */
-        function refreshSwap() {
-          if (!S.state || !S.parsed || !S.profile) {
-            hideSwap();
-            return;
-          }
-          var t = deckTotals();
-          if (t.total <= 100 || !t.pending.length) {
-            hideSwap();
-            return;
-          }
-          // Never attach a second cut to a pick whose pair is still active.
-          var id = t.pending.filter(function (x) { return !S.swapPaired[x]; }).pop();
-          if (!id) {
-            hideSwap();
-            return;
-          }
-          showSwapFor(id, true);
-        }
-
-        function hideSwap() {
-          if (!S.swap && $("swapLine").hidden && !$("swapSheet").open) return;
-          S.swap = null;
-          renderSwap();
-        }
-
-        function renderSwap() {
-          var box = $("swapLine");
-          var old = $("swapMore");
-          if (old) old.parentNode.removeChild(old);
-          box.textContent = "";
-          var sw = S.swap;
-          if (sw && S.state && deckTotals().total <= 100) sw = S.swap = null; // made room already
-          if (!sw || S.swapOff || S.mode === "cut") { // cycle 35: no "cut something for this?" in cut mode
-            swapSheetHide(); // cycle 71
-            box.hidden = true;
-            $("keysLine").hidden = false;
-            $("status").classList.remove("vh"); // cycle 21
-            renderPlanDone(); // cycle 61
-            return;
-          }
-          var first = sw.ideas[0];
-          box.appendChild(el("span", { class: "lead", text: "Added " + sw.forName }));
-
-          box.appendChild(
-            el("button", {
-              type: "button",
-              class: "cutname",
-              title: "Make room for " + sw.forName + " by cutting " + first.name,
-              "aria-label": "Cut " + first.name + " for " + sw.forName,
-              text: "Cut " + first.name,
-              onclick: function () {
-                if (this.isConnected) doCut(first.name, sw.forName, sw.forId, false, sw);
-              },
-            }),
-          );
-          // cycle 61 (UI panel Should 7): the count is the rows it opens
-          var whyFull = sw.more ? "Less" : sw.ideas.length > 1 ? "Why? " + sw.ideas.length + " cut options" : "Why?";
-          box.appendChild(
-            el(
-              "button",
-              {
-                type: "button",
-                class: "swapwhy",
-                "aria-expanded": sw.more ? "true" : "false",
-                "aria-controls": "swapSheet",
-                "aria-label": whyFull,
-                onclick: function () {
-                  sw.more = !sw.more;
-                  renderSwap();
-                },
-              },
-              sw.more || sw.ideas.length < 2
-                ? [whyFull]
-                : ["Why? (" + sw.ideas.length + ")"],
-            ),
-          );
-          box.appendChild(
-            el("button", {
-              type: "button",
-              class: "x",
-              "aria-label": "Not now",
-              title: "Not now",
-              text: "\u00d7",
-              onclick: function () {
-                S.swapOff = true; // until the next Add
-                renderSwap();
-              },
-            }),
-          );
-          box.hidden = false;
-          $("keysLine").hidden = true;
-          // cycle 21 (Later list, cycle 9 audit): the status line repeats the prompt and fell
-          // below a 375x667 screen; screen readers still hear it
-          $("status").classList.add("vh");
-          // Use the same focus-safe comparison on every screen.
-          if (sw.more) {
-            var list = el(
-              "ul",
-              { class: "swap-more", id: "swapMore" },
-              sw.ideas.map(function (x) {
-                var copy=cutLines(x);
-                if (deckTotals().total===101) copy.appendChild(pendingImpact(sw.forId,infoByName(x.name)));
-                return el("li", null, [
-                  thumbFor(infoByName(x.name)),
-                  copy,
-                  el("button", {
-                    type: "button",
-                    class: "cut",
-                    "aria-label": "Cut " + x.name,
-                    text: "Cut",
-                    onclick: function () {
-                      if (this.isConnected) doCut(x.name, sw.forName, sw.forId, false, sw);
-                    },
-                  }),
-                ]);
-              }),
-            );
-            var forInfo = S.cardInfo[sw.forId];
-            var added = $("swapSheetFor");
-            var effect = cardEffect(forInfo);
-            added.textContent = "Added " + sw.forName;
-            if (effect.length > 165) added.appendChild(el("details", { class: "fold" }, [
-              el("summary", { text: "What you gain" }), effect,
-            ]));
-            else if (effect) added.appendChild(el("div", { text: effect }));
-            $("swapSheetBody").appendChild(list);
-            swapSheetShow();
-          } else swapSheetHide();
+          if (ideas.length) S.swap = { forName: info.name, forId: id, ideas: ideas };
         }
 
         /** Cycle 14: a small card image for a list row; tap it to see the whole card. */
@@ -16683,8 +16384,6 @@
           var info = S.cardInfo[id];
           status("Added: " + (info ? info.name : "card"), "add");
           render();
-          S.swapOff = false;
-          showSwapFor(id);
         }
 
         var LIST_SHOW = 6; // cycle 14: rows shown before "Show all", so the page doesn't run on
@@ -16874,117 +16573,7 @@
           if (t.cuts) tagsT.push("-" + t.cuts + " cut");
           if (tagsT[0] === "100 cards") tagsT.shift();
           if (tagsT.length) note.appendChild(el("b", {text:tagsT.join(CS.DOT)}));
-          refreshSwap();
-          // cycle 14: cut ideas until the deck is back to 100, picks included
           var over = t.total - 100;
-          var oc = $("overCuts");
-          oc.textContent = "";
-          $("altCuts").textContent = ""; // cycle 16
-          $("altHead").hidden = true;
-          $("overHead").hidden = over <= 0;
-          if (over > 0) {
-            // cycle 15: a cut for each pick (lands for lands, same job for same
-            // job), then the best cut ideas for any rest
-            var pickSlims = t.pending
-              .filter(function (id) {
-                return !S.swapPaired[id];
-              })
-              .map(function (id) {
-                return S.cardInfo[id];
-              })
-              .filter(Boolean);
-            var context = playContext(slimsNow(), currentLeader());
-            var need = S.swap && over === 1 ? [] : CS.cutsForPicks(
-              pickSlims,
-              cutCands(),
-              S.profile,
-              countableCards(),
-              S.state.cuts,
-              over,
-              Object.assign(cutOpts(), { ideas: cutIdeas(over) }),
-            ).filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) && offeredCut(x, context) &&
-              S.cutLater.indexOf(CS.nameKey(x.name)) === -1; });
-            // Match the live prompt even if a previous suggestion was deferred.
-            if (S.swap) {
-              var sw = S.swap;
-              var first = sw.ideas[0];
-              need = [Object.assign({ forId: sw.forId, forName: sw.forName }, first)].concat(need.filter(function (x) {
-                return x.forId !== sw.forId && CS.nameKey(x.name) !== CS.nameKey(first.name);
-              }));
-            }
-            need = need.slice(0, over)
-              .map(function (x) {
-                return {
-                  id: x.id,
-                  name: x.name,
-                  exchange: x.exchange, fns: x.fns, // cycle 78
-                  forName: x.forName,
-                  forId: x.forId,
-                  reasons: [(x.forName ? "For " + x.forName + ": " : "") + x.why],
-                };
-              });
-            $("overHead").textContent = need.length
-              ? "Cut " + over + (over === 1 ? " card" : " cards") + " to reach 100." +
-                (S.swap ? " The first idea makes room for your latest unpaired addition. Review whole deck in Cut Cards for other options." : "")
-              : "Cut " + over + " to get back to 100. Choose a card in Cards.";
-            var cutRow = function (x) {
-              return el("li", null, [
-                thumbFor(S.cardInfo[x.id]),
-                cutLines(x),
-                el("button", {
-                  type: "button",
-                  class: "cut",
-                  "aria-label": "Cut " + x.name,
-                  text: "Cut",
-                  onclick: function () {
-                    if (this.isConnected) doCut(x.name, x.forName, x.forId);
-                  },
-                }),
-              ]);
-            };
-            need.forEach(function (x) {
-              oc.appendChild(cutRow(x));
-            });
-            // cycle 16: more options than the count needed, to cut something else instead
-            if (need.length) {
-              var alts = CS.cutAlternates(
-                pickSlims,
-                cutCands(),
-                S.profile,
-                countableCards(),
-                S.state.cuts,
-                need.map(function (x) {
-                  return x.name;
-                }),
-                4,
-                Object.assign(cutOpts(), { ideas: cutIdeas(over + 4), avgTie: S.deckFit ? S.deckFit.score : null }), // cycle 26
-              );
-              alts = alts.filter(function (x) { return !isPinned(x.name) && !!S.exportNames[CS.nameKey(x.name)] && !!cutEntry(x.name) && offeredCut(x, context) &&
-                S.cutLater.indexOf(CS.nameKey(x.name)) === -1; });
-              if (alts.length) {
-                // cycle 21: folded behind a button, so the phone page doesn't run on
-                var ah = $("altHead");
-                ah.hidden = false;
-                ah.setAttribute("aria-expanded", S.altOpen ? "true" : "false");
-                ah.textContent = S.altOpen
-                  ? "Hide the other options"
-                  : "Show " + alts.length + (alts.length === 1 ? " other cut option" : " other cut options");
-                $("altCuts").hidden = !S.altOpen;
-                alts.forEach(function (x) {
-                  $("altCuts").appendChild(
-                    cutRow({
-                      id: x.id,
-                      name: x.name,
-                      exchange: x.exchange, fns: x.fns, // cycle 78
-                      forName: x.forName,
-                      forId: x.forId,
-                      reasons: [(x.forName ? "Instead, for " + x.forName + ": " : "") + x.why],
-                    }),
-                  );
-                });
-              }
-            }
-          }
           $("cutLeft").textContent = over > 0 ? " " + over : "";
           $("tabPicksCount").textContent = over > 0 ? String(over) : "";
           $("tabPicksCount").hidden = over <= 0;
@@ -17469,10 +17058,6 @@
           $("copyLogMsg").textContent = "Loading card names...";
           loadDecidedNames().then(copyLog, copyLog);
         });
-        $("altHead").addEventListener("click", function () {
-          S.altOpen = !S.altOpen; // cycle 21
-          renderLists();
-        });
         Array.prototype.forEach.call(
           document.querySelectorAll("#actions [data-choice]"),
           function (b) {
@@ -17591,43 +17176,31 @@
           });
         });
         $("pileSheetClose").addEventListener("click", closeSheet);
-        // cycle 71: the swap sheet closes by its button, a tap on the dimmed page or Esc; the prompt line stays
-        $("swapSheetClose").addEventListener("click", swapSheetHide);
-        $("swapSheet").addEventListener("click", function (e) {
-          if (e.target === this) swapSheetHide();
-        });
-        $("swapSheet").addEventListener("close", function () {
-          if (this.open) return; // a subsequent prompt may already have opened
-          if (S.swap && S.swap.more) {
-            S.swap.more = false;
-            renderSwap();
-          }
-          var w = document.querySelector("#swapLine .swapwhy");
-          if (w && w.offsetParent !== null) w.focus({ preventScroll: true });
-        });
         $("pileSheet").addEventListener("click", function (e) {
           if (e.target === this) closeSheet(); // a tap on the dimmed page
         });
         $("pileSheet").addEventListener("close", function () {
           if ($("pileBtn").offsetParent !== null) $("pileBtn").focus({ preventScroll: true });
         });
-        // Cycle 82: phones and 900-1199 px: the job tiles over the card end in More (the pile sheet, which also holds Add
-        // cards / Cut cards); Sort and Filters sit in the deck bar. 1200 px and up: Sort and Filters head the pile list,
-        // then By job (the tiles and a chip per other job), By type, and the mode switch.
+        // Sort and Filters stay with the Add Cards lists at every width.
         var narrowMQ = window.matchMedia ? window.matchMedia("(max-width: 899px)") : null;
         var midMQ = window.matchMedia ? window.matchMedia("(min-width: 900px) and (max-width: 1199px)") : null; // cycle 67
         function placeControls() {
           var narrow = isNarrow();
           var bar = document.querySelector("#app .deckbar");
           var tools = $("pileTools");
-          var host = narrow ? bar : $("listRail");
-          host.insertBefore(tools, narrow ? $("resetQuick").nextElementSibling : $("glowLists"));
           $("quickLists").appendChild($("pileBtn"));
+          if (narrow) {
+            $("quickLists").appendChild(tools);
+            bar.after($("artCredit"));
+          } else {
+            $("listRail").insertBefore(tools, $("glowLists"));
+            bar.appendChild($("artCredit"));
+          }
           // On wide screens the deck is beside the working tab, not a replacement for it.
           if (!narrow && curTab === "deck" && !$("app").hidden) goHome(S.mode);
         }
         $("lookingAt").before(document.querySelector(".modeswitch"));
-        document.querySelector("#app .deckbar").appendChild($("artCredit"));
         $("app").appendChild($("status"));
         $("app").appendChild($("deckPopSr"));
         var side = document.querySelector("#app .side");
@@ -17655,7 +17228,6 @@
         // Re-measure open reasons when the viewport changes.
         window.addEventListener("resize", function () {
           whyRoom();
-          if (S.swap && S.swap.more && !$("swapSheet").open) renderSwap();
         });
         // cycle 58: the tabs and the sheets belong to the swipe screen
         function syncInApp() {
@@ -17916,6 +17488,14 @@
           openPile(key.indexOf("role:") === 0 ? key : "role:" + key);
         }
 
+        function showListCaption() {
+          var p = pileByKey(S.current), label = p ? p.label : "";
+          if (p && p.key === bestKey() && !browse && S.shown) label = "Would you add this card?";
+          if (p && p.key === "radar") label = "New Set Radar" + CS.DOT + "First printings in your colors, last 90 days";
+          if (browse && p && p.kind !== "review") label += CS.DOT + browse.labels.join(CS.DOT);
+          $("lookingAt").textContent = $("lookingAt").dataset.confirmation || label;
+        }
+
         function glowLists() {
           var nav = $("glowLists");
           var active = document.activeElement;
@@ -17935,12 +17515,7 @@
               if (key === focus) b.focus({ preventScroll: true });
             });
           });
-          var p = pileByKey(S.current);
-          var groupName = !p ? "" : p.group === "role" ? "By Job" : p.group === "theme" ? "Themes" : "";
-          var label = p ? (groupName ? groupName + CS.DOT : "") + p.label + (p.loaded ? CS.DOT + remaining(p) + " left" : "") : "";
-          if (p && p.key === "radar") label = "New Set Radar" + CS.DOT + "First printings in your colors, last 90 days";
-          if (browse && p && p.kind !== "review") label += CS.DOT + browse.labels.join(CS.DOT);
-          $("lookingAt").textContent = $("lookingAt").dataset.confirmation || label;
+          showListCaption();
           $("quickLists").querySelectorAll("button[data-feature]").forEach(function (btn) {
             var key = btn.dataset.feature === "best" ? bestKey() : btn.dataset.feature;
             btn.hidden = !pileByKey(key);
@@ -17960,9 +17535,9 @@
             hero.replaceChildren(glowCard(commander, function () { showCard(commander); }, commander.name));
           }
           $("totalSec").hidden = false;
-          $("deckNext").hidden = !step.over;
-          $("deckNext").textContent = step.label;
-          $("deckNext").onclick = function () { goHome(step.action); };
+          $("deckNext").hidden = step.over >= 0;
+          $("deckNext").textContent = step.over < 0 ? step.label : "";
+          $("deckNext").onclick = step.over < 0 ? function () { goHome("add"); } : null;
           $("deckTotal").classList.toggle("ready", !step.over && !reviewLeft().length);
           $("cutHeading").textContent = step.over > 0 ? "Cut to 100" + CS.DOT + step.over + " to go"
             : step.over < 0 ? "Your deck has " + t.total + " cards" : "Your deck is at 100 cards";
@@ -18014,7 +17589,10 @@
         var glowSwipeTimer;
         function renderGlowCutList() {
           var view = $("cutListView");
-          if (curTab !== "cut") return;
+          if (curTab !== "cut") {
+            if (view.firstChild) view.replaceChildren();
+            return;
+          }
           var t = deckTotals();
           $("cutChoices").hidden = t.total <= 100;
           view.hidden = !cutListOpen;
@@ -18038,6 +17616,10 @@
           }
           view.replaceChildren();
           if (cutListOpen && t.total > 100) {
+            if (S.comboPending) {
+              view.appendChild(el("p", { role: "status", text: checkingCuts }));
+              return;
+            }
             var cards = cutQueue();
             var n = cards.length;
             var shown = S.cutShowAll ? n : Math.min(6, n);
@@ -18059,9 +17641,11 @@
               var info = infoByName(d.name);
               var review = !d.forId && (d.x.locked || d.x.staple || d.x.land);
               var action = review ? "Review" : "Cut";
+              var copy = cutLines(d);
+              if (d.forId && t.total === 101) copy.appendChild(pendingImpact(d.forId, info));
               return el("li", null, [
                 thumbFor(info),
-                cutLines(d),
+                copy,
                 el("button", {
                   type: "button", class: review ? "rowbtn" : "cut",
                   "aria-label": action + " " + d.name, text: action,
@@ -18130,7 +17714,7 @@
               effects.get(label).push(preferFact(line,function (f) { return eventLabel(f) === label; }));
             });
           });
-          mapState = { index:index, cards:connected, effects:effects, home:home && home.id, past:[], mode:"mapHome", prior:prior,
+          mapState = { index:index, edges:edges, cards:connected, effects:effects, home:home && home.id, past:[], mode:"mapHome", prior:prior,
             routes:routes, conflicts:warns, selected:{}, variant:{}, choices:{},
             view:mapView(home && home.id), sig:mapSignature(cards) };
           // Scope includes the entire current list, even if a focus or filter hides it.
@@ -18171,17 +17755,139 @@
             el("span",null,[el("b",{text:label}),el("small",{text:caption})])
           ]);
         }
+        // A position is just a place to read a name. Walk each connected
+        // component outwards, keeping direct neighbors and effects together.
+        function deckNetwork(edges,home) {
+          var nodes=new Map(), cells=[], order=[], seen=new Set();
+          function include(card,other,e) {
+            if (!nodes.has(card.id)) nodes.set(card.id,{card:card,adj:[]});
+            nodes.get(card.id).adj.push({other:other.id,e:e});
+          }
+          edges.forEach(function (e) {include(e.from,e.to,e);include(e.to,e.from,e);});
+          function visit(id) {
+            if (seen.has(id) || !nodes.has(id)) return;
+            seen.add(id);
+            var q=[nodes.get(id)];
+            for (var node of q) {
+              order.push(node);
+              node.adj.sort(function (a,b) {return eventLabel(a.e).localeCompare(eventLabel(b.e));});
+              node.adj.forEach(function (n) {
+                if (!seen.has(n.other)) { seen.add(n.other);q.push(nodes.get(n.other)); }
+              });
+            }
+          }
+          visit(home);
+          nodes.forEach(function (n) {visit(n.card.id);});
+          for (var ring=0;cells.length<order.length;ring++) {
+            var part=[];
+            for (var x=-ring;x<=ring;x++) for (var y=-ring;y<=ring;y++)
+              if (Math.max(Math.abs(x),Math.abs(y))===ring) part.push({x:x,y:y});
+            part.sort(function (a,b) {return Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x);});
+            cells.push(...part);
+          }
+          order.forEach(function (n,i) {Object.assign(n,cells[i]);});
+          return {nodes:nodes,order:order,edges:edges,radius:ring-1};
+        }
+        function networkSVG(graph,mini,x,y,dx,dy) {
+          function make(tag,attrs) {
+            var node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+            Object.keys(attrs).forEach(function (k) {node.setAttribute(k,attrs[k]);});
+            return node;
+          }
+          var root=make("svg",{"aria-hidden":"true",focusable:"false"});
+          var palette={setup:"#91caff",engine:"#87e0d1",payoff:"#d1b5ff",damage:"#ffa792"};
+          if (mini) {
+            var r=graph.radius+0.4;
+            root.setAttribute("viewBox",[-r,-r,r*2,r*2].join(" "));
+          }
+          var paths={};
+          graph.edges.forEach(function (e) {
+            var a=graph.nodes.get(e.from.id),b=graph.nodes.get(e.to.id);
+            var ax=x+dx*a.x,ay=y+dy*a.y,bx=x+dx*b.x,by=y+dy*b.y;
+            var distance=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/distance,uy=(by-ay)/distance;
+            if (!mini) {
+              var gap=Math.min(54/Math.abs(ux),b.height/2/Math.abs(uy))+5;
+              bx-=ux*gap;by-=uy*gap;
+            }
+            var d="M"+ax+" "+ay+"L"+bx+" "+by;
+            if (!mini) d+="m"+(-ux*9-uy*6)+" "+(-uy*9+ux*6)+"L"+bx+" "+by+"l"+(-ux*9+uy*6)+" "+(-uy*9-ux*6);
+            var key=e.kind+"-"+(e.from.id===graph.order[0].card.id || e.to.id===graph.order[0].card.id);
+            if (!paths[key]) paths[key]={kind:e.kind,d:""};
+            paths[key].d+=d;
+          });
+          Object.keys(paths).forEach(function (key) {
+            root.append(make("path",{d:paths[key].d,fill:"none",stroke:palette[paths[key].kind] || "#adaed5",
+              "stroke-width":mini ? .041:1.7,opacity:key.endsWith("true") ? .94:.34,"pointer-events":"none"}));
+          });
+          if (mini) graph.order.forEach(function (n,i) {
+            root.append(make("circle",{cx:n.x,cy:n.y,r:i ? .19:.29,fill:i?palette[n.adj[0].e.kind]:"#ffe6ad"}));
+          });
+          return root;
+        }
+        function showWholeDeck(kind) {
+          rememberMap();
+          var m=mapState;
+          m.view=Object.assign(mapView(m.home),{whole:true,kind:kind || ""});
+          showMapMode("mapPairs",null,true);
+          $("mapGroup").focus({preventScroll:true});
+        }
+        function drawWholeDeck() {
+          var m=mapState,v=m.view,stage=$("mapStage"),root=$("mapLinks");
+          var graph=deckNetwork(m.links,m.home);
+          root.style.transform="";
+          root.classList.remove("tight");
+          root.replaceChildren();
+          if (v.list) {
+            m.effectsShown.forEach(function (e) {
+              root.append(mapRow(mapTitle(e),eventLabel(e),function () {mapProof(e,e.to,this);},e.kind));
+            });
+            return;
+          }
+          var tiles=document.createDocumentFragment(), cx=stage.clientWidth/2,cy=stage.clientHeight/2;
+          graph.order.forEach(function (n) {
+            var c=n.card, sample=n.adj.find(function (a) {return a.other===m.home;}) || n.adj[0];
+            var caption=n.adj.length===1 || sample.other===m.home ? eventLabel(sample.e) : n.adj.length+" links";
+            var item=el("button",{type:"button",class:"network-card"+(c.id===m.home?" leader":""),"data-kind":sample.e.kind,
+              "aria-label":"Explore "+c.name+CS.DOT+caption,onclick:function () {changeMapFocus(c.id);}},[
+              c.image ? el("img",{src:smallImage(c.image),alt:"",loading:"lazy",decoding:"async",draggable:"false",
+                onerror:function () {this.style.visibility="hidden";}}) : null,
+              el("span",{text:c.name}),el("small",{text:caption})
+            ]);
+            tiles.append(item);n.tile=item;
+          });
+          root.append(tiles);
+          var dx=146,dy=130;
+          graph.order.forEach(function (n) {n.height=n.tile.offsetHeight;dy=Math.max(dy,n.height+38);});
+          graph.order.forEach(function (n) {
+            n.tile.style.left=(cx+n.x*dx)+"px";n.tile.style.top=(cy+n.y*dy)+"px";
+            n.tile.addEventListener("focus",function () {
+              if (!n.tile.matches(":focus-visible")) return;
+              v.x=-n.x*dx*v.zoom;v.y=-n.y*dy*v.zoom;mapCamera();
+            });
+          });
+          root.prepend(networkSVG(graph,false,cx,cy,dx,dy));
+          m.bounds={x:graph.radius*dx+65,y:graph.radius*dy+dy/2};
+          mapCamera();
+        }
         function mapOverview(leader,direct,edges) {
           var m = mapState, panel = $("mapOverview"), leaderName = leader && leader.name;
           var count = function (n) { return n + (n === 1 ? " link" : " links"); };
           panel.replaceChildren();
+          if (edges.length) {
+            var graph=deckNetwork(edges,m.home);
+            panel.append(el("button",{type:"button",id:"mapWhole",onclick:function () {showWholeDeck();}},[
+              networkSVG(graph,true,0,0,1,1),
+              el("span",null,[el("b",{text:"Explore whole deck"+mapArrow}),
+                el("small",{text:m.cards.size+" cards with direct links"+CS.DOT+edges.length+" pairs"})])
+            ]));
+          }
           if (leaderName) {
             var title = el("span",null,[el("b",{text:leaderName}),
               el("small",{text: direct ? m.index.get(direct.id).length + (m.index.get(direct.id).length === 1 ? " card" : " cards") + " linked to your commander" :
                 "No direct commander link found"})]);
             if (edges.length) panel.append(el("button",{type:"button",id:"mapLeader",onclick:function () {
               changeMapFocus(m.home);
-            }},[title,el("em",{text:"See map"})]));
+            }},[title,el("em",{text:direct ? "Focus" : "First link"})]));
             else panel.append(title);
           }
           var group = m.routes.find(function (g) { return g[0].kind === "win"; }) || m.routes[0];
@@ -18477,7 +18183,7 @@
             "turn-up-damage":"Turn-up damage", "face-down-attack":"Face-down attack", "haste-turn":"Haste",
             "graveyard-return":"Graveyard", "historic-draw":"Card draw", "power-entry":"Power on entry",
             "combat-draw":"Combat damage", "extra-combat":"Extra combat", "warrior-token":"Warrior token",
-            "mana-untap":"Untap", "spell-copy-draw":"Cast or copy", "entry-life":"Life on entry",
+            "tap-pump":"Untap and boost", "tap-bonus":"Extra green", "mana-untap":"Untap", "spell-copy-draw":"Cast or copy", "entry-life":"Life on entry",
             "warrior-entry":"Tribal entry", "warrior-attack":"Tribal attack", "officer-hit":"Officer damage",
             "legendary-food":"Food", "second-draw":"Second draw", "station-charge":"Charge counters",
             "face-discount":"Cost reduction", "face-manifest":"Manifest", "face-attack":"Attack bonus",
@@ -18518,7 +18224,7 @@
             ]));
           });
           $("mapEvidence").append(focusButton(other,"mapRefocus"));
-          if (mapState.mode !== "mapPairs") $("mapEvidence").append(focusButton(edge.from,"mapOrigin"));
+          if (mapState.mode !== "mapPairs" || mapState.view.whole) $("mapEvidence").append(focusButton(edge.from,"mapOrigin"));
           var match = routeForPair(mapState.routes,edge);
           if (match) $("mapEvidence").appendChild(el("button",{type:"button",class:"map-more",text:"See route" + CS.DOT + match.path.title,
             onclick:function () {
@@ -18586,7 +18292,8 @@
             if (key==="linked") {
               var n=m.index.get(c.id).length;
               caption=n + (n===1 ? " direct link" : " direct links");
-              if (c.id===m.view.id) caption+=". In focus.";
+              if (m.view.whole) caption+=m.links.some(function (e) {return e.from.id===c.id || e.to.id===c.id;}) ? ". In this view." : ". Hidden by filter.";
+              else if (c.id===m.view.id) caption+=". In focus.";
               else if (m.links.some(function (e) {return e.from.id===c.id || e.to.id===c.id;})) caption+=". In this view.";
               else if (m.index.get(c.id).some(function (e) {return e.from.id===m.view.id || e.to.id===m.view.id;})) caption+=". Hidden by filter.";
               else caption+=". Outside this focus.";
@@ -18630,13 +18337,15 @@
           if (!sorted.length) $("mapLookup").textContent="No matching name in the current deck.";
         }
         function renderMap() {
-          var m=mapState, view=m.view, all=m.index.get(view.id);
+          var m=mapState, view=m.view, all=view.whole ? m.edges : m.index.get(view.id);
           if (!all) { $("mapFocus").value="";mapLookup();return; }
           var lines=all.map(function (e) {return [e].concat(e.also || []);});
           var labels=new Set(), jobs=new Set();
           lines.forEach(function (line) {line.forEach(function (e) {labels.add(eventLabel(e));jobs.add(e.kind);});});
           var filter=$("mapGroup");
-          filter.replaceChildren(el("option",{value:"",text:"All links"}));
+          filter.replaceChildren(el("option",{value:"",text:view.whole ? "All effects" : "All links"}));
+          filter.setAttribute("aria-label",view.whole ? "Filter deck connections" : "Filter links to this card");
+          if (!view.whole) filter.append(el("option",{value:"whole",text:"Whole deck"}));
           jobs.forEach(function (k) {filter.append(el("option",{value:k,text:mapKinds[k]}));});
           var types=el("optgroup",{label:"Effects"});
           labels.forEach(function (l) {types.append(el("option",{value:"type-"+l,text:l}));});
@@ -18662,8 +18371,9 @@
           $("mapStage").classList.toggle("as-list",view.list);
           $("mapStage").scrollTop=0;
           ["mapZoom","mapOut","mapFit"].forEach(function (key) {$(key).hidden=view.list;});
-          $("mapAnchor").textContent=m.cards.get(view.id).name;
-          $("mapCount").replaceChildren(m.links.length+(m.links.length===1 ? " card" : " cards"),
+          $("mapAnchor").textContent=view.whole ? "Whole deck" : m.cards.get(view.id).name;
+          $("mapHint").textContent=view.whole ? "Drag to move"+CS.DOT+"Tap a card to explore" : "Drag to move"+CS.DOT+"Tap arrows for details";
+          $("mapCount").replaceChildren(m.links.length+(view.whole ? m.links.length===1?" pair":" pairs" : m.links.length===1 ? " card" : " cards"),
             el("small",{text:m.effectsShown.length+(m.effectsShown.length===1 ? " effect" : " effects")}));
           drawNetwork();
         }
@@ -18671,6 +18381,7 @@
         // only identical directed effect labels. Expanding one shows every card.
         function drawNetwork() {
           var m=mapState, v=m.view, center=m.cards.get(v.id);
+          if (v.whole) {drawWholeDeck();return;}
           var root=$("mapLinks"), stage=$("mapStage");
           var width=stage.clientWidth, height=stage.clientHeight, cx=width/2, cy=height/2;
           var focus=el("button",{id:"mapCenter",type:"button",title:center.name,"aria-label":"Card rules for "+center.name,
@@ -18839,6 +18550,8 @@
         $("mapFocus").oninput=mapLookup;
         $("mapFilter").oninput=mapCatalog;
         $("mapGroup").onchange=function () {
+          if (this.value==="whole") {showWholeDeck();return;}
+          if (mapState.view.whole) {showWholeDeck(this.value);return;}
           changeMapFocus(mapState.view.id,this.value,mapState.view.list);
         };
         $("mapZoom").onclick=function () {mapScale(mapState.view.zoom+.25);};
@@ -18873,6 +18586,39 @@
           if (!$("mapShade").hidden) dismissProof(); else closeMap();
         });
 
+        // Display preferences only. Keep them per deck for this page, away
+        // from saved choices, checklist points, ordering and cut eligibility.
+        var gaugeGoals=new Map();
+        function gaugeTarget(key) {
+          var goals=gaugeGoals.get(S.deckId);
+          return goals && goals[key] || CS.roleTarget(S.profile,key);
+        }
+        function adjustGauges(box) {
+          var details=el("details",{id:"gaugeGoals"},[
+            el("summary",{text:"Adjust role goals"}),
+            el("p",{class:"small muted",text:"For this deck until reload. Only the gauges change. Scores and suggestions stay the same."})
+          ]);
+          var form=el("form",null);
+          STRIP_ROLES.forEach(function (r) {
+            form.append(el("label",null,[r.label,el("input",{name:r.key,type:"number",inputmode:"numeric",min:"1",max:"99",
+              required:"",value:gaugeTarget(r.key)})]));
+          });
+          function refresh() {
+            delete box.dataset.signature;
+            renderStrip();glowDeckRoles();renderDeckFit();
+            box.querySelector("#gaugeGoals summary").focus({preventScroll:true});
+          }
+          form.addEventListener("submit",function (e) {
+            e.preventDefault();
+            var set={};
+            STRIP_ROLES.forEach(function (r) {set[r.key]=form.elements.namedItem(r.key).valueAsNumber;});
+            gaugeGoals.set(S.deckId,set);refresh();
+          });
+          form.append(el("button",{type:"submit",text:"Apply goals"}),
+            el("button",{type:"button",text:"Use guide",onclick:function () {gaugeGoals.delete(S.deckId);refresh();}}));
+          details.append(form);box.append(details);
+        }
+
         function glowDeckRoles() {
           if (!S.profile || !S.state) return;
           var box = $("deckRoles");
@@ -18880,16 +18626,16 @@
           if (mapState && mapState.sig !== mapSignature(cards)) closeMap();
           var now = deckNow();
           var rows = STRIP_ROLES.map(function (r) {
-            return { role: r, have: now.roles[r.key], want: CS.roleTarget(S.profile, r.key),
+            return { role: r, have: now.roles[r.key], want: gaugeTarget(r.key),
               team: cards.filter(function (c) { return rolesFor(c)[r.key]; }).slice(0, 4) };
           });
-          var signature = JSON.stringify(rows.map(function (r) {
+          var signature = S.deckId+"|"+JSON.stringify(rows.map(function (r) {
             return [r.role.key, r.have, r.want, r.team.map(function (c) { return [c.id, c.image]; })];
           }));
           if (box.dataset.signature === signature) return;
           box.dataset.signature = signature;
           box.replaceChildren(el("summary", { text: "Role guide" + CS.DOT + "Cards by role" }),
-            el("p", { class: "small muted", text: "Counts include your commander. Targets are a guide. A card can fill more than one role." }));
+            el("p", { class: "small muted", text: "Counts include your commander. One card can do several jobs. Goals are guides, not limits." }));
           rows.forEach(function (r) {
             var slots = el("div", { class: "role-slots" });
             r.team.forEach(function (card) {
@@ -18905,6 +18651,7 @@
               slots
             ]));
           });
+          adjustGauges(box);
         }
 
         function glowDeckGallery() {
@@ -19012,7 +18759,7 @@
           var note = el("p", { role: "alert", class: "error msg" });
           var editing = quick.goal != null;
           select.value = tune.role;
-          var goalHelp=el("p",{class:"bracket-help",text:"Look for better early draws. Only swaps that raise provisional strength and quality qualify. "+bracketHelp});
+          var goalHelp=el("p",{class:"bracket-help",text:"Only swaps that improve both early access and checklist quality. "+accessWords+" "+bracketHelp});
           goalHelp.hidden=select.value!=="strength";
           select.addEventListener("change",function(){ goalHelp.hidden=select.value!=="strength"; });
           if (quick.cap != null) limit.value = (quick.cap / 100).toFixed(2);
@@ -19208,7 +18955,7 @@
               : goal ? "No other available cards in the loaded list match this goal." : "No more available cards in the loaded list.";
           }
           if (!waiting && !error && tune.role==="strength") {
-            title="No verified strength increase";
+            title="No early access improvement found";
             var snapshot=readAssessment();
             message=(!snapshot.ok ? snapshot.reason : !snapshot.comboReady ? "Combo checks are unavailable. Try another goal." :
               tried ? "No checked pair improves both estimates within your filters and bracket. Try another goal." : message)+" "+bracketHelp;
@@ -19269,6 +19016,10 @@
             box.appendChild(el("p", { text: total < 100 ? "Add " + (100 - total) + " to reach 100 before swapping cards."
               : "Cut " + (total - 100) + " to get back to 100 before swapping cards." }));
             box.appendChild(glowButton(total < 100 ? "Add Cards" : "Cut Cards", function () { goHome(total < 100 ? "add" : "cut"); }, "primary"));
+            return;
+          }
+          if (S.comboPending) {
+            box.appendChild(el("p", { role: "status", text: checkingCuts }));
             return;
           }
           // One continuous review for ordinary Tune, the sample, and Compare.
@@ -19437,7 +19188,7 @@
           if (choice === "add") {
             var prior = S.state;
             var current=readAssessment(), check=previewSwap(current,pair.add,pair.out);
-            if ((tune.role==="strength" && !(check && check.lift)) ||
+            if (!cutStillSafe(pair.name) || (tune.role==="strength" && !(check && check.lift)) ||
                 !sameImpact(pair.impact,check) ||
                 !browseMatch(pair.add) || !roundAllows(pair.add.id) || !matchesTuneGoal(pair.add, tune.role) ||
                 !comparisonAllowed(pair.add, pair.out, null, S.profile, currentExchange(pair.add, pair.out)) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {

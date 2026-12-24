@@ -122,15 +122,12 @@ async function check(browser,w,h){
     await cardCount(101);
     await stale();
     assert.equal((await p.textContent("#cutLeft")).trim(),"1");
-    const first=await p.innerText("#swapLine .cutname");
-    assert.equal(await p.getAttribute("#overCuts .cut","aria-label"),first);
-    await p.click("#swapLine .swapwhy");
-    await p.waitForSelector("#swapSheet[open]");
-    await p.keyboard.press("Escape");
+    assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
     const draft=await copy(p);
     assert.equal(size(draft),101);
     assert.match(await p.innerText("#copyDeckMsg"),/draft/);
     await choose("Cut");
+    const first="Cut "+await p.innerText("#stage .cardname");
     await p.click("#cutShowList");
     assert.equal(await p.locator("#cutListView .cut").first().getAttribute("aria-label"),first);
     if(await p.isVisible("#cutExpand")){

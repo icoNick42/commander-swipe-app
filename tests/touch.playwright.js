@@ -121,7 +121,11 @@ async function check(browser,width,height){
     await p.tap(why);
     // Wait for the disclosure's toggle handler to restore the card height.
     await p.waitForSelector("body:not(.whyroom) #stage details.why:not([open])");
-    if(stage==="pending")assert.equal((await hit("#swapLine button")).length,3);
+    if(stage==="pending"){
+      assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
+      assert.equal(await p.textContent("#tabPicksCount"),"1");
+      assert.equal((await hit("#tabCut")).length,1);
+    }
     const buttons=await hit(roles);
     assert.equal(buttons.length,4);
     const ramp=buttons.find(b=>/Ramp/.test(b.name));
@@ -137,7 +141,7 @@ async function check(browser,width,height){
     await p.tap("#tabAdd");await p.waitForSelector("#stage .card");
     await inspect("add",100);
     await p.tap(best);await p.waitForSelector("#stage .card");
-    await p.tap("#actions [data-choice=add]");await p.waitForSelector("#swapLine .cutname");
+    await p.tap("#actions [data-choice=add]");await p.waitForSelector("#tabPicksCount");
     await inspect("pending",101);
     // Enter Cut with a different active pile so a stale Ramp selection cannot pass.
     await p.tap(best);await p.waitForSelector(best+"[aria-pressed=true]");

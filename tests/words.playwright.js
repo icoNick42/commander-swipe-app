@@ -78,44 +78,32 @@ async function check(browser,w,h) {
     await p.click(why+" summary");
     await p.click('#actions [data-choice="add"]');
     assert.equal(await total(p),101);
-    const cut=await p.innerText("#swapLine .cutname");
-    await audit(p,"#swapLine");
-    await p.click("#swapLine .swapwhy");
-    await p.waitForSelector("#swapSheet[open]");
-    await audit(p,"#swapSheet");
-    assert.match(await p.textContent("#swapSheet"),/What you lose/);
-    assert.ok((await p.textContent("#swapSheetFor")).startsWith("Added "+added.name));
-    assert.equal(await p.getAttribute("#swapSheet .cut","aria-label"),cut);
-    const impact=p.locator("#swapSheet .pending-impact").first();
-    await impact.locator("summary").click();
-    await impact.locator(".projected").waitFor();
-    assert.match(await impact.innerText(),/Quality.*[\s\S]*Early strength/);
-    assert.ok(await impact.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-    await impact.locator("summary").click();
-    await snap("sheet");
-    await p.click("#swapSheetClose");
+    assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
     if(w<900) await mode(p,"Deck");
     await p.click("#sideTabPicks");
-    await audit(p,"#overCuts");
-    assert.equal(await p.getAttribute("#overCuts .cut","aria-label"),cut);
-    if(await p.isVisible("#altHead")) {
-      await p.click("#altHead");
-      await audit(p,"#altCuts");
-    }
+    assert.ok((await p.innerText("#addedList")).includes(added.name));
     await snap("over");
     await p.click('[data-side="analysis"]');
-    await p.waitForSelector("#deckFitSummary");
-    assert.match(await p.textContent("#deckFitSummary"),/Quality.*Strength.*Provisional/);
-    assert.doesNotMatch(await p.textContent("#deckFitSummary"),/reference range|\bHigh\b/);
-    if(await p.isVisible("#deckFitBody .cutideas")) await audit(p,"#deckFitBody .cutideas");
+    await p.waitForSelector("#planText");
+    assert.match(await p.innerText("#planText"),/101 of 100/);
+    assert.equal(await p.locator("#stScore,#stPower,#drawOdds").count(),0);
+    assert.equal(await p.locator("#deckFitBody .cutideas").count(),0);
     await p.click("#sideTabDeck");
     await audit(p,"#deckRoles");
     assert.match(await p.textContent("#deckRoles"),/guide/);
     await mode(p,"Cut");
+    const cut="Cut "+await p.innerText("#stage .cardname");
+    assert.ok((await p.getAttribute("#cutScope","aria-label")).includes(added.name));
     await p.click("#cutShowList");
     await audit(p,"#cutListView .cutideas");
     assert.equal(await p.getAttribute("#cutListView li .cut","aria-label"),cut);
-    const long=p.locator("#cutListView .cut-info details summary").first();
+    const impact=p.locator("#cutListView .pending-impact").first();
+    await impact.locator("summary").click();
+    await impact.locator(".projected").waitFor();
+    assert.match(await impact.innerText(),/Quality[\s\S]*Early access/);
+    assert.ok(await impact.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await impact.locator("summary").click();
+    const long=p.locator("#cutListView .cut-info details.fns summary").first();
     if(await long.isVisible()) {
       await long.click();
       await audit(p,"#cutListView .cut-info details[open]");
@@ -146,7 +134,7 @@ async function check(browser,w,h) {
     await mode(p,"Add");
     await p.click("#undoBtn");
     assert.equal(await total(p),100);
-    console.log(browserName,w,"Add, cut sheet, Changes, list, details, Cut and Undo passed");
+    console.log(browserName,w,"Add, Changes, paired cut list, preview, Cut and Undo passed");
   } finally { await p.context().close(); }
 }
 

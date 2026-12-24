@@ -927,12 +927,12 @@
     P: { n: 3, label: "Powerful" },
     S: { n: 3, label: "Spicy" },
     R: { n: 4, label: "Ruthless" },
-    B: { n: 5, label: "Banned" },
+    B: { n: null, label: "Marked banned in snapshot" },
   };
 
-  /** {n, label} for a bracket tag; an unknown tag counts as bracket 4, to be safe. */
+  /** Source label and sort hint only. Unknown and banned have no numeric bracket. */
   CS.comboBracket = function (tag) {
-    return CS.COMBO_BRACKETS[tag] || { n: 4, label: "Unknown" };
+    return Object.prototype.hasOwnProperty.call(CS.COMBO_BRACKETS,tag) ? CS.COMBO_BRACKETS[tag] : { n: null, label: "Unknown" };
   };
 
   /**
@@ -943,7 +943,8 @@
    */
   CS.isTwoCardCombo = function (c) {
     return !!(
-      c && Array.isArray(c.cards) && c.cards.length >= 1 && c.cards.length <= 2 && !(Array.isArray(c.needs) && c.needs.length) &&
+      c && c.bracket!=="B" && Array.isArray(c.cards) && c.cards.length===2 && c.cards.every(function (n) {return typeof n==="string" && CS.nameKey(n);}) &&
+      CS.nameKey(c.cards[0])!==CS.nameKey(c.cards[1]) && !(c.needs && c.needs.length) &&
       !CS.noteNeedsCard(c.note)
     );
   };
@@ -970,7 +971,8 @@
   };
   CS.comboBracketOf = function (c) {
     var b = CS.comboBracket(c && c.bracket);
-    return CS.isTwoCardCombo(c) && b.n < 4 ? { n: 4, label: "Two-card" } : b;
+    // This is the conservative pile order, never a source label or a deck ruling.
+    return b.n!=null && CS.isTwoCardCombo(c) && b.n < 4 ? { n: 4, label: "Two-card" } : b;
   };
 
   /** Where the page finds a commander's combo file (on its own site). */
@@ -1126,7 +1128,7 @@
     if (!file || file.v !== 1 || !Array.isArray(file.combos)) return out;
     var byKey = {};
     file.combos.forEach(function (c) {
-      if (!c || !Array.isArray(c.cards) || !c.cards.length) return;
+      if (!c || !Array.isArray(c.cards) || !c.cards.length || c.bracket==="B") return;
       if (!CS.identityFits(c.identity, colorIdentity)) return;
       var missing = c.cards.filter(function (n) {
         return deckNames[CS.nameKey(n)] !== true;
@@ -1153,7 +1155,7 @@
       byKey[key].combos.push(entry);
     });
     var rank = function (a, b) {
-      return a.bracketN - b.bracketN || b.popularity - a.popularity;
+      return (a.bracketN || Infinity) - (b.bracketN || Infinity) || b.popularity - a.popularity;
     };
     out.inDeck.sort(rank);
     out.needsPiece.sort(rank);
@@ -1166,7 +1168,7 @@
     });
     out.oneAway.sort(function (a, b) {
       return (
-        a.best - b.best ||
+        (a.best || Infinity) - (b.best || Infinity) ||
         b.combos.length - a.combos.length ||
         b.popularity - a.popularity ||
         (a.key < b.key ? -1 : 1)
@@ -1180,7 +1182,7 @@
   // A match verifies printed pieces, not zones, mana, timing or the rest of the game state.
   CS.comboEvidence = function (own, pool, slims, commanders, identity) {
     var names = Object.create(null), cmd = Object.create(null), seen = Object.create(null);
-    var eligible = [];
+    var eligible = [], historical = [];
     [].concat(commanders || []).forEach(function (name) { cmd[CS.nameKey(name)] = true; });
     (slims || []).forEach(function (s) { if (s && s.name) names[CS.nameKey(s.name)] = true; });
 
@@ -1192,7 +1194,11 @@
         if (!CS.identityFits(c.identity, identity)) return;
         if ((c.commanderOnly || []).some(function (n) { return !cmd[CS.nameKey(n)]; })) return;
         seen[c.id] = true;
-        eligible.push(Object.assign({ needs: [], produces: [], note: "", popularity: 0 }, c, { pooled: pooled }));
+        if (c.bracket==="B") {
+          if (c.cards.every(function (n) {return names[CS.nameKey(n)];})) historical.push(c);
+          return;
+        }
+        eligible.push(Object.assign({ needs: [], produces: [], note: "", popularity: 0 }, c, { pooled: pooled, made:file.made || "" }));
       });
     }
     collect(own, false);
@@ -1222,6 +1228,7 @@
         c.produces.some(function (r) { return /^(win the game|each opponent loses the game|infinite (?:damage|lifeloss|mill))$/i.test(r); });
       return c.finish;
     }
+    d.historical = historical;
     d.byKey = Object.create(null);
     d.finishes = { inDeck: d.inDeck.filter(explain), oneAway: [] };
     d.needsPiece.forEach(explain);
@@ -5615,8 +5622,92 @@
     if (/^mana dork or mana dork creator$/i.test(n)) return "a creature that taps for mana (or makes one)";
     return "a " + n.charAt(0).toLowerCase() + n.slice(1);
   };
+  // Group nested versions by their common named pieces. Shared pieces are
+  // not proof of a shared outcome. Keep each record's conditions and link.
+  CS.comboFamilies = function (rows) {
+    var groups = [], byCard = Object.create(null);
+    (rows || []).slice().sort(function (a,b) {return a.cards.length-b.cards.length;}).forEach(function (row) {
+      var keys = row.cards.map(CS.nameKey).sort();
+      var candidates = [];
+      keys.forEach(function (k) {
+        (byCard[k] || []).forEach(function (g) {
+          if (g.keys.every(function (part) { return keys.indexOf(part)!==-1; }) &&
+              g.setup===JSON.stringify([row.needs || [],row.commanderOnly || []]) &&
+              (g.keys.length===keys.length || (!g.setupNeeded && g.keys.length>=2))) candidates.push(g);
+        });
+      });
+      var g=candidates.sort(function (a,b) {return b.keys.length-a.keys.length;})[0];
+      if (!g) {
+        g={keys:keys,rows:[],setup:JSON.stringify([row.needs || [],row.commanderOnly || []]),
+          setupNeeded: CS.noteNeedsCard(row.note) || !!(row.needs || []).length};
+        groups.push(g);
+        (byCard[keys[0]] || (byCard[keys[0]]=[])).push(g);
+      }
+      g.rows.push(row);
+    });
+    return groups;
+  };
+
+  // A narrow, text-verified witness for tap / pay / untap loops. Require the
+  // whole mana ability, equipment, and optional bonus. Never extrapolate
+  // conditional production, variable amounts, extra costs or an outlet.
+  CS.untapLoop = function (row, byName) {
+    if (!row || ![2,3].includes(row.cards.length) || (row.needs || []).length ||
+        (row.commanderOnly || []).length || row.bracket==="B") return null;
+    var tap, gear, bonus, counters=false, produced=0;
+    for (var name of row.cards) {
+      var card=byName.get(CS.nameKey(name));
+      if (!card || CS.nameKey(card.name)!==CS.nameKey(name)) return null;
+      var type=card.frontType || card.typeLine || "";
+      var lines=String(card.oracle || card.text || "").replace(/ \([^()\n]*\)/g,"").split("\n");
+      var mana=lines.find(function (line) {return /^\{T\}: Add (?:\{G\}){3,}\.$/.test(line);});
+      if (mana && /\bCreature\b/.test(type) &&
+          lines.every(function (line) {return line===mana || /^Forestcycling \{\d+\}$/.test(line);})) {
+        tap=card;
+        produced=mana.match(/\{G\}/g).length;
+      } else if (/\bCreature\b/.test(type) && lines.length===2 && lines[0]==="Evolve" &&
+          lines[1]==="{T}: Add {G} for each +1/+1 counter on this creature.") {
+        tap=card;
+        counters=true;
+      } else if (/\bEquipment\b/.test(type) && lines.length===2 &&
+          lines[0]==='Equipped creature has "{3}, {Q}: This creature gets +2/+2 until end of turn."' && lines[1]==="Equip {0}") {
+        gear=card;
+      } else if (/\bEnchantment\b/.test(type) &&
+          lines.includes("Whenever you tap a creature for mana, add an additional {G}.") &&
+          lines.every(function (line) {return /^(?:If this card is in your opening hand, you may begin the game with it on the battlefield\.|Whenever you tap a creature for mana, add an additional \{G\}\.|\{6\}\{G\}\{G\}: Put a \+1\/\+1 counter on each creature you control\.)$/.test(line);})) {
+        bonus=card;
+      } else return null;
+    }
+    if (!tap || !gear || !!bonus!==(row.cards.length===3)) return null;
+    var net=counters ? null : produced+(bonus?1:0)-3;
+    var out={creature:tap.name, equipment:gear.name, bonus:bonus && bonus.name,
+      produced:counters ? null : produced, cost:3, net:net, counters:counters};
+    out.setup="Attach "+gear.name+" to "+tap.name+" (equip for 0). "+
+      (bonus?"Control "+bonus.name+" too. ":"")+"The creature must be untapped and able to tap and untap. Use haste or control it since your turn began.";
+    out.play="Tap for "+(counters?"1 green per +1/+1 counter":produced+" green")+
+      (bonus?". "+bonus.name+" adds 1 green":"")+
+      ". Pay 3 and untap for +2/+2 this turn. Repeat as many times as you choose.";
+    var even=bonus?2:3;
+    out.limit=counters ? "With "+even+" counters you break even. With "+(even+1)+" or more, you gain mana. The boost adds no counters." :
+      "Only the equipped creature untaps. You still need a way to win.";
+    return out;
+  };
+
+  // One named result by default. These labels describe a snapshot, not a
+  // board state. Additional results may require separate steps or targets.
+  CS.comboResult = function (row) {
+    var result=(row.produces || [])[0];
+    if (!result) return "Check the outcome on Spellbook";
+    return CS.comboWords([result])
+      .replace(/^Infinitely large creature until end of turn$/i,"Repeatable boost this turn")
+      .replace(/^Infinite /i,"Repeatable ")
+      .replace(/^Win the game$/i,"Possible win with setup")
+      .replace(/^Each opponent loses the game$/i,"Possible win with setup");
+  };
+
   // cycle 92: the Dec 14 2026 bracket names (Battlecruiser, Clash, High-Power, Unlimited)
   CS.comboBracketWords = function (n) {
+    if (!n) return "No bracket assigned";
     if (n <= 2) return "fine at casual tables (bracket " + n + ")";
     if (n === 3) return "for Clash tables and up (bracket 3)";
     if (n === 4) return "High-Power tables and up (bracket 4)";
@@ -7085,7 +7176,7 @@
   CS.passesFilters = function (slim, settings) {
     var s = settings || CS.defaultSettings();
     if (!slim) return false;
-    if (s.hideGameChangers && slim.gameChanger) return false;
+    if (s.hideGameChangers && CS.gameChangerFlag(slim)) return false;
     // cycle 47: a build's bracket (CS.buildFilters; never saved)
     if (s.hideMld || s.hideExtraTurns || s.hideFastMana) {
       var bf = CS.bracketFlags(slim);
@@ -8419,6 +8510,78 @@
     "Mox Opal",
     "Serra's Sanctum",
   ];
+  // Wizards, Commander Brackets beta update, Dec 14 2026. Some saved
+  // Scryfall records predate the additions and four removals. Reconcile
+  // bracket checks, badges and filters without rewriting saved card data.
+  CS.GC_GROUPS = {
+    "Disruption": [
+      "Aura Shards",
+      "Braids, Cabal Minion",
+      "Cyclonic Rift",
+      "Drannith Magistrate",
+      "Farewell",
+      "Fierce Guardianship",
+      "Force of Will",
+      "Glacial Chasm",
+      "Grand Arbiter Augustin IV",
+      "Humility",
+      "Narset, Parter of Veils",
+      "Notion Thief",
+      "Opposition Agent",
+      "Orcish Bowmasters",
+      "Teferi's Protection",
+      "Tergrid, God of Fright",
+      "The Tabernacle at Pendrell Vale"
+    ],
+    "Tutors": [
+      "Crop Rotation",
+      "Demonic Consultation",
+      "Demonic Tutor",
+      "Enlightened Tutor",
+      "Entomb",
+      "Gamble",
+      "Gifts Ungiven",
+      "Imperial Seal",
+      "Intuition",
+      "Mystical Tutor",
+      "Natural Order",
+      "Survival of the Fittest",
+      "Tainted Pact",
+      "Vampiric Tutor",
+      "Worldly Tutor"
+    ],
+    "Resource Advantage": [
+      "Bolas's Citadel",
+      "Field of the Dead",
+      "Griselbrand",
+      "Jeska's Will",
+      "Mana Drain",
+      "Necropotence",
+      "Rhystic Study",
+      "Seedborn Muse",
+      "Smothering Tithe",
+      "Sylvan Primordial",
+      "The One Ring"
+    ],
+    "Permanent Fast Mana": CS.GC_FAST,
+    "Combo Pieces": [
+      "Ad Nauseam",
+      "Displacer Kitten",
+      "Thassa's Oracle",
+      "Underworld Breach"
+    ]
+  };
+  var GC_K=Object.create(null);
+  Object.keys(CS.GC_GROUPS).forEach(function (g) {
+    CS.GC_GROUPS[g].forEach(function (name) {GC_K[CS.nameKey(name)]=true;});
+  });
+  ["Biorhythm","Coalition Victory","Consecrated Sphinx","Panoptic Mirror"].forEach(function (name) {
+    GC_K[CS.nameKey(name)]=false;
+  });
+  CS.gameChangerFlag = function (card) {
+    var key=CS.nameKey(card.name || "");
+    return GC_K[key]==null ? card.gameChanger===true : GC_K[key];
+  };
   var FAST_K = {};
   CS.GC_FAST.forEach(function (n) {
     FAST_K[CS.nameKey(n)] = true;
@@ -8449,7 +8612,7 @@
       .replace(/\([^)]*\)/g, "");
     var fast = !!FAST_K[CS.nameKey(slim.name || "")];
     var out = {
-      gc: slim.gameChanger === true || fast,
+      gc: CS.gameChangerFlag(slim),
       fast: fast,
       mld: MLD_RE.test(t),
       extra: EXTRA_TURN_RE.test(t),
@@ -8627,7 +8790,7 @@
     if (lower && br.combos.length && !lower.combo2) tags.push(many(br.combos.length, "two-card combo"));
     if (lower && br.mld.length && !lower.mld) tags.push("land denial");
     if (lower && br.extra.length > lower.extra) tags.push(br.extra.length + " extra-turn cards");
-    if (!tags.length) tags.push("no Game Changers or two-card combos");
+    if (!tags.length) tags.push("no Game Changers or pairs found");
     var d = br.down;
     var why = "";
     if (d) {

@@ -140,6 +140,14 @@ async function check(browser,width,height,colorScheme,restore){
     assert.match(await p.innerText("#deckGallery"),/Includes commander/);
     await click("#deckRoles > summary");await p.waitForSelector("#deckRoles .deck-role");
     assert.equal(await p.locator("#deckRoles .deck-role").count(),4);
+    const target="#stripMeters li:nth-child(2) .num";
+    const priorGoal=await p.textContent(target);
+    await click("#gaugeGoals summary");await p.fill('#gaugeGoals input[name="ramp"]',"31");
+    await click("#gaugeGoals button[type=submit]");
+    assert.match(await p.textContent(target),/\/31$/);await total(100);
+    assert.match(await p.textContent('#roleRows [data-role="ramp"] .rv'),/31/);
+    await click("#gaugeGoals summary");await click("#gaugeGoals button[type=button]");
+    assert.equal(await p.textContent(target),priorGoal);
     await click("#deckRoles > summary");
     await p.fill("#deckSearch","Dusk");
     await click('#deckEditor .thumb[aria-label*="Dusk // Dawn"]');await click("#cardView .effect-details summary");

@@ -912,7 +912,7 @@ test("combos: trimming a Spellbook reply", () => {
 test("combos: brackets, colors and the file address", () => {
   assert.deepEqual(CS.comboBracket("E"), { n: 1, label: "Exhibition" });
   assert.equal(CS.comboBracket("R").n, 4);
-  assert.equal(CS.comboBracket("?").n, 4, "unknown counts as bracket 4");
+  assert.equal(CS.comboBracket("?").n, null, "unknown has no bracket");
   assert.ok(CS.identityFits("RB", MARDU));
   assert.ok(CS.identityFits("C", MARDU));
   assert.ok(CS.identityFits("", MARDU));
@@ -1784,11 +1784,11 @@ test("cycle 10: cut ideas", () => {
   const syn = CS.deckSynergy(prof, slims);
   CS.cutSuggestions(prof, syn, slims, {}).forEach((i) =>
     i.reasons.filter((r) => /Game Changer/.test(r)).forEach((r) => assert.match(r, /the deck has \d+/)));
-  // cycle 92 (Wizards' Dec 14 2026 rules): Zimone's list is bracket 4 through Gaea's Cradle alone (fast mana, which
-  // Clash allows none of), so the Cradle's cut is the one that takes the deck to Clash; the others are a note
+  // Mana Drain joined the list after this fixture. Now four Game Changers,
+  // but only removing the Cradle clears both count and fast-mana limits.
   const zCands = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, {});
   const cropC = zCands.find((i) => i.name === "Crop Rotation");
-  assert.ok(cropC && cropC.reasons.includes("Game Changer \u00b7 deck has 3"), cropC && cropC.reasons.join("; "));
+  assert.ok(cropC && cropC.reasons.includes("Game Changer \u00b7 deck has 4"), cropC && cropC.reasons.join("; "));
   const cradleC = zCands.find((i) => i.name === "Gaea's Cradle");
   assert.ok(cradleC && cradleC.reasons.includes("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"), cradleC && cradleC.reasons.join("; "));
   assert.ok(!CS.CUT_NOTE_RE.test("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"), "a reason, not a note");
@@ -1805,27 +1805,26 @@ test("cycle 10: cut ideas", () => {
   assert.ok(!crop || crop.reasons.some((r) => !/^Game Changer/.test(r)), crop && crop.reasons.join("; "));
   // cycle 23: Zimone's rocks are no longer spare ramp (a lands deck makes lots of mana), so mark a card that is a cut idea
   const firstIdea = CS.cutSuggestions(zimoneProfile, zimoneSyn, zimoneSlims, {})[0];
-  assert.equal(zimoneSlims.filter((s) => s.gameChanger).length, 3, "Zimone's list has 3 Game Changers");
+  assert.equal(zimoneSlims.filter(CS.gameChangerFlag).length,4);
+  assert.ok(CS.gameChangerFlag(byName(zimoneSlims,"Mana Drain")));
   assert.ok(!firstIdea.reasons.some((r) => /^Game Changer/.test(r)), "the first idea isn't a Game Changer yet");
-  // cycle 44 (tester run): only a cut that brings the deck to Clash is a reason. A 4th Game Changer: the Cradle's cut
-  // still does that alone (3 left, none fast); the 4th one's doesn't, so it is a note
+  // A fifth Game Changer alone cannot clear the fast-mana and count limits.
   const gcSlims = zimoneSlims.map((s) => (s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const gcCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcSlims, {});
-  assert.ok(gcCands.find((i) => i.id === firstIdea.id).reasons.includes("Game Changer \u00b7 deck has 4"));
-  assert.ok(gcCands.find((i) => i.name === "Gaea's Cradle").reasons.includes("Game Changer \u00b7 fast mana \u00b7 bracket 3 without it"));
-  // with the Cradle cut and four other Game Changers, any one of them takes the deck to Clash (the 4th-card rule)
-  const gc4 = zimoneSlims.map((s, i) => (i === 1 || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
+  assert.ok(gcCands.find((i) => i.id === firstIdea.id).reasons.includes("Game Changer \u00b7 1 of 2 cuts to bracket 3"));
+  assert.ok(gcCands.find((i) => i.name === "Gaea's Cradle").reasons.includes("Game Changer \u00b7 fast mana \u00b7 1 of 2 cuts to bracket 3"));
+  // After cutting the Cradle, removing any of four remaining changers clears the limit.
+  const gc4 = gcSlims;
   const gc4Cands = CS.cutCandidates(zimoneProfile, zimoneSyn, gc4, { cuts: { "Gaea's Cradle": 1 } });
   const gc4First = gc4Cands.find((i) => i.id === firstIdea.id);
   assert.ok(gc4First.reasons.includes("Game Changer \u00b7 bracket 3 without it"), gc4First.reasons.join("; "));
   assert.ok(gc4First.cut > gcCands.find((i) => i.id === firstIdea.id).cut, "and it pushes the card toward a cut");
-  // review: the deck as it stands (deckNow, picks in) decides the bracket when the page passes it: two picked Game
-  // Changers (5 in all) make the Cradle's cut one of two
+  // The two pending picks also count. Six changers take three cuts to reach Clash.
   const picksGc = [slimOf({ name: "Picked Changer", gameChanger: true }), slimOf({ name: "Picked Changer Two", gameChanger: true })];
   const nowCands = CS.cutCandidates(zimoneProfile, zimoneSyn, zimoneSlims, { deckNow: zimoneSlims.concat(picksGc) });
-  assert.ok(nowCands.find((i) => i.name === "Gaea's Cradle").reasons.includes("Game Changer \u00b7 fast mana \u00b7 1 of 2 cuts to bracket 3"));
+  assert.ok(nowCands.find((i) => i.name === "Gaea's Cradle").reasons.includes("Game Changer \u00b7 fast mana \u00b7 1 of 3 cuts to bracket 3"));
   // with more (8, Unlimited), one cut can't change the bracket: each is 1 of the 2 cuts to High-Power, a note only
-  const gcMany = zimoneSlims.map((s, i) => ((i > 0 && i < 5) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
+  const gcMany = zimoneSlims.map((s, i) => ((i > 0 && i < 4) || s.id === firstIdea.id ? Object.assign({}, s, { gameChanger: true }) : s));
   const manyCands = CS.cutCandidates(zimoneProfile, zimoneSyn, gcMany, {});
   assert.ok(manyCands.some((i) => i.reasons.includes("Game Changer \u00b7 1 of 2 cuts to bracket 4")));
   assert.ok(manyCands.every((i) => i.reasons.every((r) => !/^Game Changer/.test(r) || CS.CUT_NOTE_RE.test(r))), "notes only");
@@ -7211,7 +7210,7 @@ test("cycle 92: two-card combos", () => {
   assert.ok(!CS.isTwoCardCombo({ cards: ["A", "B", "C"], needs: [] }));
   assert.ok(!CS.isTwoCardCombo(null) && !CS.isTwoCardCombo({ cards: [] }));
   assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B"], bracket: "E" }), { n: 4, label: "Two-card" });
-  assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B"], bracket: "B" }), { n: 5, label: "Banned" });
+  assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B"], bracket: "B" }), { n: null, label: "Marked banned in snapshot" });
   assert.deepEqual(CS.comboBracketOf({ cards: ["A", "B", "C"], bracket: "C" }), { n: 2, label: "Core" });
 });
 
@@ -7224,7 +7223,7 @@ test("cycle 92: the deck's bracket from its cards, and the cuts that bring it do
   assert.equal(b.n, 2);
   assert.equal(b.down, null);
   assert.deepEqual(line(b), {
-    text: "2 Battlecruiser \u00b7 no Game Changers or two-card combos",
+    text: "2 Battlecruiser \u00b7 no Game Changers or pairs found",
     why: "Brackets 1 and 2 share card limits \u00b7 Exhibition is about the deck's theme",
   });
   // 1-3 Game Changers: Clash; all of them out is Battlecruiser

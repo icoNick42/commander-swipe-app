@@ -93,10 +93,10 @@ async function check(browser,width,height,partners=false) {
       await side("#sideTabDeck");await click("#deckEditor .restore");
       assert.equal(await odds(100,10),before);
       await mode("Add");await click("#actions [data-choice=add]");
-      await p.waitForSelector("#swapLine .swapwhy");await odds(101);
-      await mode("Add");await click("#swapLine .swapwhy");
+      await odds(101);
+      await mode("Cut");await click("#cutShowList");
       // Avoid tying the test to a specific card ranking. Replace a non-finisher.
-      const choices=p.locator("#swapSheet .cut");
+      const choices=p.locator("#cutListView .cut");
       await choices.first().waitFor();
       const index=(await choices.evaluateAll(list=>list.map(b=>b.getAttribute("aria-label").slice(4))))
         .findIndex(name=>name&&!before.includes(name));

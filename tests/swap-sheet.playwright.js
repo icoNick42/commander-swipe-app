@@ -11,7 +11,7 @@ const url=process.argv[2],base=new URL(".",url).href,apple=process.argv[3]==="we
 async function check(browser,w,h,two){
   const mobile=w<900;
   const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:mobile,isMobile:mobile,
-    colorScheme:w===320?"light":"dark",reducedMotion:"reduce",serviceWorkers:"block"});
+    colorScheme:w===320?"light":"dark",reducedMotion:two?"no-preference":"reduce",serviceWorkers:"block"});
   const cards=stock.map(x=>x.card).concat(yarus,other).map(c=>({...c,power:power[c.name]??c.power,
     legalities:c.legalities||{commander:"legal"},prices:{usd:"1.25"},image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg"}}));
   const picks=[yarus,other].map(o=>cards.find(c=>c.id===o.id));
@@ -37,8 +37,17 @@ async function check(browser,w,h,two){
   const click=s=>mobile?p.tap(s):p.click(s);
   const mode=name=>click((mobile?"#tab":"#mode")+name);
   const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
-  const add="#actions [data-choice=add]",why="#swapLine .swapwhy",sheet="#swapSheet";
-  const cuts="#swapSheet .cut";
+  const add="#actions [data-choice=add]",cuts="#cutListView .cut";
+  async function onlyAdded(card,n){
+    await total(n);
+    assert.match(await p.textContent("#status"),/^Added:/);
+    assert.ok((await p.textContent("#status")).includes(card.name));
+    assert.doesNotMatch(await p.textContent("#status"),/cut idea|make room/i);
+    assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
+    assert.equal(await p.isVisible("#deckNext"),false);
+    assert.equal(await p.textContent("#tabPicksCount"),String(n-100));
+    assert.equal((await p.textContent("#cutLeft")).trim(),String(n-100));
+  }
 
   async function whole(){
     if(mobile)await mode("Deck");
@@ -56,49 +65,59 @@ async function check(browser,w,h,two){
     await mode("Add");await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");
     await total(100);
     assert.equal(await whole(),original);
-    await click(add);await p.waitForSelector(why);await total(101);
-    assert.match(await p.innerText("#swapLine"),/Added Yarus/);
+    await click(add);await onlyAdded(yarus,101);
+    if(mobile)await mode("Deck");
+    await click("#sideTabPicks");
+    assert.match(await p.innerText("#addedList"),/Yarus/);
+    assert.equal(await p.locator(".side .cutideas,.side #addedList button.cut").count(),0);
+    await click('[data-side="analysis"]');
+    assert.doesNotMatch(await p.innerText("#deckFitBody"),/Cut Ideas|Other Cut Options/i);
+    await mode("Add");
     const bolt="Boltbender", yedora="Yedora, Grave Gardener",neheb="Neheb, the Eternal";
     const changed=(out,inc)=>original.split("\n").filter(line=>!out.includes(line.slice(2)))
       .concat(inc.map(card=>"1 "+card.name)).join("\n");
     async function resolve(name,alternate,count){
-      await click(why);await p.waitForSelector(sheet+"[open]");
+      await p.waitForSelector(cuts);
       const button=n=>cuts+'[aria-label="Cut '+n+'"]';
       // Hold the original elements. A late input must not mutate this deck,
       // even if a different unpaired pick still legitimately needs one cut.
       const first=await p.locator(button(name)).elementHandle();
       const second=await p.locator(button(alternate)).elementHandle();
-      const line=await p.locator("#swapLine .cutname").elementHandle();
       await click(button(name));await total(count);
-      assert.equal(await p.isVisible(sheet),false,"resolved swap sheet stayed open");
-      for(const handle of [first,second,line]){
+      for(const handle of [first,second]){
         await handle.evaluate(el=>el.click());
         await total(count);
         await handle.dispose();
       }
-      if(count===100)assert.equal(await p.isVisible(why),false);
+      if(count===100)assert.equal(await p.locator(cuts).count(),0);
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     }
+    if(two){await click(add);await onlyAdded(other,102);}
+    await mode("Cut");
+    await p.waitForSelector("#cutScope");
+    assert.ok((await p.getAttribute("#cutScope","aria-label")).includes(two?other.name:yarus.name));
+    await click("#cutShowList");
     if(two){
-      await click(add);await total(102);
-      assert.match(await p.innerText("#swapLine"),/Added Radagast/);
       await resolve(neheb,"Sakura-Tribe Elder",101);
-      assert.match(await p.innerText("#swapLine"),/Added Yarus/);
+      assert.ok((await p.getAttribute("#cutScope","aria-label")).includes(yarus.name));
     }
-    await resolve(bolt,yedora,100);
+    // Use an alternate as well as the first choice. Both must pair.
+    if(two)await resolve(yedora,bolt,100);
+    else await resolve(bolt,yedora,100);
+    await mode("Add");
     const checkCopy = async sel => {
       const box=await p.locator(sel).boundingBox();
       assert.ok(box && box.width>=44 && box.height>=44,sel+" touch target");
     };
     if(mobile)await checkCopy("#doneCopyBtn");
-    assert.equal(await whole(),two?changed([bolt,neheb],[yarus,other]):changed([bolt],[yarus]));
+    assert.equal(await whole(),two?changed([yedora,neheb],[yarus,other]):changed([bolt],[yarus]));
     const undo=async()=>{
       assert.equal(await p.getAttribute("#undoBtn","aria-label"),"Undo swap");
       await click("#undoBtn");await total(100);
     };
     if(two){
       await undo();
-      assert.equal(await whole(),changed([bolt],[yarus]));
+      assert.equal(await whole(),changed([yedora],[yarus]));
     }
     if (!two) {
       // Changes should offer a real undo before offering to remove only one side.

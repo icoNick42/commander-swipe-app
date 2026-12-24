@@ -112,9 +112,9 @@ async function check(browser,w,h){
     await mode(p,"Add");
     await p.click('#actions [data-choice="add"]');
     await count(p,101);
-    const cut=await p.innerText("#swapLine .cutname");
-    assert.equal(await p.getAttribute("#overCuts .cut","aria-label"),cut);
+    assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
     await mode(p,"Cut");
+    const cut="Cut "+await p.innerText("#stage .cardname");
     await p.click("#cutShowList");
     assert.equal(await p.locator(item+" .cut").first().getAttribute("aria-label"),cut);
     await p.locator(item+" .thumb").first().click();
@@ -127,13 +127,9 @@ async function check(browser,w,h){
     await p.click("#cutShowSwipe");
     assert.ok((await p.getAttribute("#stage .card img","alt")).startsWith(next.slice(4)));
     await mode(p,"Add");
-    assert.equal(await p.innerText("#swapLine .cutname"),next);
-    assert.equal(await p.getAttribute("#overCuts .cut","aria-label"),next);
-    await p.click("#swapLine .swapwhy");
-    await p.waitForSelector("#swapSheet[open]");
-    assert.ok(!(await p.innerText("#swapSheet")).includes(cut.slice(4)));
-    await p.click("#swapSheetClose");
+    assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
     await mode(p,"Cut");
+    assert.equal("Cut "+await p.innerText("#stage .cardname"),next);
     await p.click('#actions [data-choice="skip"]');
     await count(p,100);
     await p.click("#stage .undo-cut");
@@ -164,7 +160,7 @@ async function check(browser,w,h){
       assert.ok(!(await p.innerText(card)).includes("Pinned"));
     }
     assert.deepEqual((await pinList(p))[id],{v:1,names:[cut.slice(4)]});
-    console.log(browserName,w,h,"Tune, manual edit, Cut list + swipe, Add prompt, 99 / 100 / 101, undo, reload, new deck passed");
+    console.log(browserName,w,h,"Tune, manual edit, Cut list + swipe, uninterrupted Add, 99 / 100 / 101, undo, reload, new deck passed");
   } catch(e){
     await picture(p,"error");
     throw e;

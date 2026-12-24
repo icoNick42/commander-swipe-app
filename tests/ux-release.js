@@ -12,6 +12,7 @@ const groups={
   decks:["deck-start","deck-reset"],
   tune:["tune-controls","swap-sheet"],
   analysis:["assessment"],
+  combos:["combos","combo-cuts"],
   map:["map"]
 };
 const git=(...args)=>execFileSync("git",args,{encoding:"utf8"}).trim();
@@ -41,7 +42,7 @@ async function preview(port=0) {
   return {server,url};
 }
 function scopes(values) {
-  assert.ok(Array.isArray(values)&&values.every(x=>Object.hasOwn(groups,x)),"Choose decks, tune, analysis and/or map");
+  assert.ok(Array.isArray(values)&&values.every(x=>Object.hasOwn(groups,x)),"Choose decks, tune, analysis, combos and/or map");
   return [...new Set(["core",...values])];
 }
 function jobs(which){
