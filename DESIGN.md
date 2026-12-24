@@ -1,3 +1,9 @@
+# Command Craft design history
+
+**Archived December 24, 2026.** These examples began November 17, 2026. They preserve the reasons for earlier layout, color, copy and navigation choices. The examples below, including old labels, sizes, shorthand and process directions, are historical. For current work use [project guidance](AGENTS.md) and the [player review gate](docs/ux-release.md). Check the current styles in [index.html](index.html) in both themes.
+
+---
+
 # Design notes for Command Craft
 
 The look and layout rules for `index.html`. Written in PM cycle 4 (2026-11-17). There was no design system before this, so these values are **provisional picks**, not a tested brand. Change them here first, then in the `:root` block of `index.html`, so the two stay in step.

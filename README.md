@@ -143,14 +143,14 @@ It's built for any commander, not one deck. Checked on 2026-11-17 against Scryfa
 
 
 - Plain HTML, CSS and JavaScript, with no build step and no libraries. `index.html` holds the page; `core.js` holds the logic that doesn't touch the page.
-- Run it locally: from this folder, `python -m http.server 8000`, then open http://localhost:8000.
+- Preview from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/.
 - Combo lists live in `combos/<commander-slug>.json`: a trimmed copy of Commander Spellbook's answer for one deck (combos already in it and combos one card away). The page reads the file from its own site; it never calls Spellbook. `combos/_pool.json` is every commander's list together (no repeats, empty fields left out, and the prerequisites note kept only on combos of two named cards, where it decides whether the combo is a two-card one), which the page uses only to find combos already whole in a deck.
 - Synergy data: `data/synergy-taxonomy.json` is built from the YAML blocks in `docs/interaction-research.md` plus the tested fixes in `docs/taxonomy-additions.yaml`. `node tests/taxonomy.test.js` checks that every pattern compiles, that no theme is too broad, and that the sample deck reads as tokens and aristocrats.
 - Card tags: `data/card_tags.json` holds readings from Scryfall Tagger's community card tags that the app's own text rules miss (a pillowfort card, an alternate win, a cost reducer as ramp). It's built by `tools/tagger/build_tags.js` (outside this repo) from Scryfall's bulk data; the page works without it.
 - Closers: `data/closers.json` holds, for each card, how often deck owners file it as a finisher (a share worked out from public Archidekt decks) and its Scryfall Tagger closer tags (overrun, extra combat, alternate win and the like). The closing check and the Closers pile use it; the page never shows the share. It's built by `tools/closers/build_closers.js` (outside this repo); the page works without it.
 - **Before releasing interface changes**, use the [player review gate](docs/ux-release.md). Run `node tests/ux-release.js candidate ../player-review` on an isolated revision. Hold publication for uncoached review, then verify that revision with `node tests/ux-release.js verify ../player-review`.
 - Tests: `node tests/core.test.js` (Node 18 or newer). A few tests need a saved EDHREC page that isn't in this repo; they're skipped without it.
-- `AGENTS.md` has the rules for AI coding assistants; `DESIGN.md` has the colors, sizes and layout rules.
+- See [current project guidance](AGENTS.md) and [design history](DESIGN.md). The historical layout and wording examples document earlier releases.
 
 ## Credits
 
