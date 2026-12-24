@@ -5835,7 +5835,7 @@
   };
 
   /** Colored mana symbols across the deck's nonland cards: {W: n, ...} (hybrid counts half). */
-  function deckPips(slims) {
+  function deckPips(slims, draftCopies) {
     var pips = {};
     (slims || []).forEach(function (s) {
       if (!s || /\bland\b/i.test(String(s.frontType || "").split("//")[0])) return;
@@ -5844,7 +5844,7 @@
           return /^[WUBRG]$/.test(c);
         });
         cs.forEach(function (c) {
-          pips[c] = (pips[c] || 0) + 1 / cs.length;
+          pips[c] = (pips[c] || 0) + (draftCopies && s.copies > 1 ? s.copies : 1) / cs.length;
         });
       });
     });
@@ -9269,10 +9269,248 @@
     return valid ? remaining : null;
   };
 
-  /**
-   * Cycle 47: `n` basic lands for a build, split by the colored mana symbols on its spells, with at least one of
-   * each color the spells use when there's room. A colorless deck gets Wastes. Returns {name: n}.
-   */
+  // The draft models printed sources in isolation. An untapped land can
+  // have several modes, but can contribute at most one source per color.
+  // Other permanents, spell timing and draw order are not inferred.
+  function printedLand(s) {
+    var front = String(s.frontType || s.typeLine || "").split("//")[0].toLowerCase();
+    var kind = front.split(" — "), types = (kind[1] || "").trim().split(/\s+/).filter(Boolean);
+    var basic = /\bbasic\b/.test(kind[0]) || CS.isBasicLand(s.name);
+    if (!types.length && basic && CS.isBasicLand(s.name) && basicColor(s.name) !== "C")
+      types = [CS.nameKey(s.name).replace(/^snow-covered /, "")];
+    return {land:/\bland\b/.test(kind[0]), basic:basic, snow:/\bsnow\b/.test(kind[0]) || /^snow-covered /.test(CS.nameKey(s.name)), types:types};
+  }
+
+  function manaOptions(raw, colors) {
+    // Alternatives preserve the distinction between producing two mana
+    // and choosing one of two colors. Keep colorless separate from generic.
+    var symbols = raw.match(/(?:\{[wubrgc]\})+/g);
+    if (symbols && /^(?:\{[wubrgc]\}| |,|or)+$/.test(raw))
+      return symbols.map(function (s) { return s.replace(/[{}]/g,"").toUpperCase(); });
+    var any = /^(one|two|three|four|five|\d+) mana of any (?:one )?(color|type)( in your commander's color identity)?$/.exec(raw);
+    if (!any) return null;
+    var n = Number(any[1]) || ["","one","two","three","four","five"].indexOf(any[1]);
+    if (!(n > 0 && n <= 20)) return null;
+    var choices = any[3] ? (colors || []) : "WUBRG".split("");
+    if (any[2] === "type") choices = choices.concat("C");
+    return choices.map(function (c) { return c.repeat(n); });
+  }
+
+  function manaMode(cost, output, rider, colors, tapRisk) {
+    var options = manaOptions(output, colors);
+    var kind = "direct";
+    if (/\b(spend|can be spent|can't be spent|use this mana|can be used)\b/.test(rider)) kind = "restricted";
+    else if (/\{[wubrgc0-9x/]+\}/.test(cost)) kind = "filter";
+    else if (tapRisk || /\b(?:pay \d+ life|lose \d+ life|damage to you)\b/.test(cost + " " + rider)) kind = "paid";
+    else if (cost !== "{t}" || /activate|instead|only if|^if |unless|as long as/.test(rider)) kind = "conditional";
+    else if (!options && /among|produces?|could produce|for each|chosen|that (?:a|an) |of a color/.test(output)) kind = "conditional";
+    else if (!options) kind = "unknown";
+    else if (rider) {
+      // Additional effects can occur later without changing this tap.
+      var delayed = /^(?:when |whenever |at the |during your next )/.test(rider);
+      var effect = /^(?:put (?:a|an|one|two) [a-z -]+ counters? on this land|(?:each|an|target) opponent gains (?:\d+ life|control of this land at the beginning of [^.]+))\.$/.test(rider);
+      if ((!delayed && !effect) || /[.]\s+\w/.test(rider)) kind = "unknown";
+    }
+    return {kind:kind, cost:cost, output:output, options:options, rider:rider};
+  }
+
+  CS.manaProfile = function (card, colors) {
+    var info = printedLand(card), text = String(card.oracle != null ? card.oracle : card.text || "");
+    var result = {name:card.name, printed:info, cast:card.manaCost || "", requirements:text, modes:[], direct:{}, unknown:[]};
+    if (card.oracle == null && card.text == null && !info.basic) result.unknown.push("missing rules");
+    var types = info.types.slice();
+    var lines = text.toLowerCase().replace(/’/g, "'").split("\n");
+    var tapRisk = lines.some(function (s) {
+      return /(?:becomes tapped|tap .* for mana)/.test(s) && /damage to you|you lose .*life/.test(s);
+    });
+    function record(mode) {
+      if (!info.land && mode.kind === "direct") mode.kind = "permanent";
+      result.modes.push(mode);
+      if (mode.kind === "unknown") result.unknown.push(mode.output);
+      if (info.land && mode.kind === "direct")
+        mode.options.join("").split("").forEach(function (c) { result.direct[c] = true; });
+    }
+    lines.forEach(function (line) {
+      if (/^\s*\(/.test(line)) return; // intrinsic tap reminder
+      var s = line.replace(/ \([^()]*\)$/,"").trim();
+      var addition = /^(?:each land|all lands|lands you control) (?:is|are) (?:a |an )?(forest|island|plains|mountain|swamp) in addition to/.exec(s);
+      if (addition && info.land) types.push(addition[1]); // in play, never in the library
+      var m = /^([^:]+): add ([^.]+)\.(.*)$/.exec(s);
+      if (/^.*\b(?:activate (?:this ability )?only|rather than)\b/.test(s) && !m && /\badd /.test(s))
+        record({kind:"conditional",cost:null,output:s,options:null,rider:""});
+      else if (m) record(manaMode(m[1], m[2], m[3].trim(), colors, tapRisk));
+      else if (/\badd (?:\{|[^.]*\bmana\b)/.test(s)) {
+        var when = /^(when(?:ever)? [^,]+), add ([^.]+)\.(.*)$/.exec(s);
+        if (/^\{t\}: choose a color (?:of|among)|^\{t\}: choose a color\. add [^.]* unless /.test(s))
+          record({kind:"conditional", cost:"{t}", output:s, options:null, rider:""});
+        else if (/^add [^.]+\./.test(s) && /\b(?:instant|sorcery)\b/i.test(card.frontType || card.typeLine)) {
+          var spell = /^add ([^.]+)\.(.*)$/.exec(s);
+          record(manaMode("spell", spell[1], spell[2].trim(), colors, false));
+        }
+        else if (when) record(manaMode(when[1], when[2], when[3].trim(), colors, tapRisk));
+        else if (/^(?:as long as|if |during |whenever ).*\b(?:have|gain|add)\b/.test(s))
+          record({kind:"conditional", cost:null, output:s, options:null, rider:""});
+        else result.unknown.push(s);
+      }
+    });
+    if (info.land) {
+      types.forEach(function (t) {
+        if (Object.prototype.hasOwnProperty.call(BASIC_COLOR,t) && BASIC_COLOR[t] !== "C")
+          record(manaMode("{t}", "{"+BASIC_COLOR[t].toLowerCase()+"}", "", colors, tapRisk));
+      });
+      if (info.basic && basicColor(card.name) === "C" && !result.modes.length)
+        record(manaMode("{t}","{c}","",colors,tapRisk));
+      // A land on either face is still one card. Never treat the back
+      // as a separate fetch target, or a transformed back as a land drop.
+      if (card.layout === "modal_dfc" && /\/\/[^/]*\bland\b/i.test(card.typeLine || "") &&
+          card.text && card.text.startsWith(text+"\n")) {
+        var back = CS.manaProfile({name:"",typeLine:card.typeLine.split("//")[1],oracle:card.text.slice(text.length+1)},colors);
+        back.modes.forEach(record);
+        if (back.unknown.length) result.unknown.push("back face");
+      }
+    }
+    return result;
+  };
+
+
+
+  // A search matches the printed front face in the library. Preserve
+  // costs and conditions. It never becomes a direct source of mana.
+  function landSelector(line) {
+    var cycling = /^(basic land|forest|island|swamp|mountain|plains)cycling ((?:\{[^}]+\})+)/i.exec(line);
+    if (cycling && line.slice(cycling[0].length).trim().replace(/^\([^()]*\)$/,"")) return null;
+    if (cycling) return {alternatives:[cycling[1].toLowerCase().split(" ")],zone:"hand",max:1,arrival:null,
+      cycling:cycling[2]+", Discard this card",clause:line};
+    var s = line.replace(/\s*\([^()]*\)/g,"").toLowerCase().replace(/’/g, "'");
+    var ask = /\b(?:search your|each player searches (?:their|his or her)) library for (.+?)\b(cards?)\b(.*)/.exec(s);
+    if (!ask) return /search(?:es)? (?:your|their) library.*\b(land|forest|mountain|swamp|plains|island)\b/.test(s) ? null : false;
+    if (/^(?:an?|up to one) $/.test(ask[1]) && !/^ (?:that|with)/.test(ask[3])) return false;
+    var spec = ask[1].trim(), rest = ask[3];
+    var typed = "(?:plains|island|swamp|mountain|forest)";
+    // Other tutors can mention lands in unrelated effects. Require
+    // explicit land terms in the selector before putting one in the list.
+    if (!new RegExp("\\b(?:land|"+typed+")\\b").test(spec))
+      return /\b(?:gate|desert|locus|cave|lair|town|sphere|land)\b/.test(spec+" "+rest.split(/,|\./)[0]) ? null : false;
+    // Reject additional slots and object-dependent qualifications unless
+    // their complete constraints are represented below.
+    if (!/^(?:, (?:put|reveal|where )|\. (?:put|reveal)| and (?:an? \w+ card, |put |reveal )| that share a land type, )/.test(rest)) return null;
+    if (/\b(?:other|different names|with |without |except |named |mana value|reveal any number|shares? a color)\b/.test(spec+" "+rest.split(/,|\.| then /)[0])) return null;
+    var max = /\btwo\b/.test(spec) ? 2 : /\bthree\b/.test(spec) ? 3 : ask[2] === "card" ? 1 : null;
+    var oneEach = /^ and an? (\w+) card\b/.exec(rest);
+    if (oneEach) {
+      if (!new RegExp("^an? "+typed+"$").test(spec)) return null;
+      if (!new RegExp("^"+typed+"$").test(oneEach[1])) return null;
+      spec += " or "+oneEach[1]; max = 2;
+    }
+    var shared = /that share a land type/.test(rest);
+    if (/^ (?:that|with|and|of|from)\b/.test(rest) && !shared && !oneEach &&
+        !/^ and (?:put|reveal|place) /.test(rest)) return null;
+    var clean = spec.replace(/^(?:up to )?(?:an?|one|two|three|x|any number of) /,"");
+    var alternatives = clean.replace(/, or | or |, /g,"|").split("|").map(function (part) {
+      return part.trim().replace(/^an? /,"").split(/\s+/);
+    });
+    if (alternatives.some(function (part) {
+      return part.some(function (w) { return !/^(basic|nonbasic|snow|land|forest|island|plains|swamp|mountain|desert|gate|locus|cave)$/.test(w); });
+    })) return null;
+    if (/^basic /.test(clean) && !oneEach) alternatives.forEach(function (a) { if (!a.includes('basic')) a.unshift('basic'); });
+    var zone = /onto the battlefield/.test(rest) ? "battlefield" : /into your hand|into their hand/.test(rest) ? "hand" : "";
+    if (!zone || /^ or /.test(rest) || /\bsearch\b/.test(rest)) return null;
+    if (zone==="battlefield" && /into your hand/.test(rest)) {
+      if (!/put one (?:of them )?onto the battlefield(?: tapped)? and the other into your hand/.test(rest)) return null;
+      zone="split";
+    }
+    return {alternatives:alternatives,zone:zone,shared:shared,oneEach:!!oneEach,max:max,
+      arrival:zone==="hand" ? null : /battlefield tapped/.test(rest) ? (/untap/.test(rest)?"conditional":"tapped") : "as printed",
+      clause:line};
+  }
+  function eligibleLand(rule, info) {
+    return info.land && (!rule.shared || info.types.length>0) && rule.alternatives.some(function (terms) {
+      return terms.every(function (t) {
+        return t==="land" || (t==="nonbasic" ? !info.basic :
+          t==="basic" ? info.basic : t==="snow" ? info.snow : info.types.includes(t));
+      });
+    });
+  }
+  CS.searchInventory = function (source, library, colors) {
+    var raw = source.oracle != null ? source.oracle : source.text;
+    var unknown = {zone:null,targets:null,status:"unknown"};
+    if (raw == null || !Array.isArray(library)) return unknown;
+    var searches = String(raw).split("\n").filter(function (s) {
+      return /\b(?:search(?:es)?|(?:basic land|forest|island|swamp|mountain|plains)cycling)\b/i.test(s) && !/^\s*\(/.test(s);
+    }).map(landSelector).filter(function (r) {return r !== false;});
+    if (!searches.length && /\b(?:basic land|plains|swamp|island|forest|mountain)cycling\b/i.test(raw)) return unknown;
+    if (!searches.length) return {zone:"none",targets:[],status:"none"};
+    if (searches.length!==1 || !searches[0]) return unknown;
+    var rule=searches[0], targets=[];
+    var trigger = rule.clause.split(/, |: /)[0];
+    var timing = rule.cycling ? "cycling" : /\b(when|whenever|at) /i.test(trigger) ? "trigger" : rule.clause.includes(": ") ? "activation" : "spell";
+    for (var i=0;i<library.length;i++) {
+      var c=library[i];
+      if (!c || !(c.frontType || c.typeLine)) return unknown;
+      var info=printedLand(c);
+      if (!eligibleLand(rule,info)) continue;
+      for (var k=0;k<(c.copies || 1);k++) {
+        targets.push({name:c.name,index:i,copy:k,types:info.types,colors:Object.keys(CS.manaProfile(c,colors).direct)});
+      }
+    }
+    // Each target is a physical copy. Two slots may have distinct
+    // type requirements, or require a shared land type.
+    var capacity=rule.max ? Math.min(rule.max,targets.length) : null;
+    if (capacity===2 && (rule.shared || rule.oneEach)) {
+      var pair=targets.some(function (a) {
+        return targets.some(function (b) {
+          if (a===b) return false;
+          if (rule.shared) return a.types.some(function (t) { return b.types.includes(t); });
+          return a.types.includes(rule.alternatives[0][0]) && b.types.includes(rule.alternatives[1][0]);
+        });
+      });
+      if (!pair) capacity=1;
+    }
+    return {zone:rule.zone === "split" && capacity === 1 ? "battlefield" : rule.zone,
+      targets:targets, maxPhysicalTargets:capacity,
+      timing:timing, printedCost:source.manaCost || "", requirements:raw,
+      activation:rule.cycling || (timing==="activation" ? rule.clause.split(": ")[0] : null), rule:rule,
+      status:targets.length?"present":"absent"};
+  };
+
+
+  // Inventory only. Each row uses the same pool of possible targets. Never
+  // add their sizes, a converted color or a search to the direct counts.
+  CS.buildSearches = function (deck, basics, colors) {
+    var library = deck.slice(), rows = [];
+    Object.keys(basics || {}).forEach(function (name) {
+      if (basics[name] > 0 && CS.isBasicLand(name))
+        library.push({name:name,typeLine:"Basic Land",oracle:"",copies:basics[name]});
+    });
+    deck.forEach(function (s) {
+      if (!/\b(?:search(?:es)?|\w+cycling)\b/i.test(s.oracle || s.text || "")) return;
+      var r = CS.searchInventory(s, library.filter(function (t) { return t !== s; }), colors);
+      if (r.status !== "none") rows.push({name:s.name, search:r});
+    });
+    return rows;
+  };
+
+  // Only a plain colored symbol requires that color. Hybrid and Phyrexian
+  // symbols still influence the mix, but cannot displace a required basic.
+  function missingBasics(slims, basics, cols) {
+    var required = {}, locked = {};
+    (slims || []).forEach(function (s) {
+      if (!s) return;
+      if (isLandSlim(s)) {
+        if (CS.isBasicLand(s.name)) locked[basicColor(s.name)] = true;
+        return;
+      }
+      (String(s.manaCost || "").match(/\{[WUBRG]\}/g) || []).forEach(function (sym) {
+        required[sym[1]] = true;
+      });
+    });
+    Object.keys(basics || {}).forEach(function (name) {
+      if (basics[name] >= 1 && CS.isBasicLand(name)) locked[basicColor(name)] = true;
+    });
+    return cols.filter(function (c) { return required[c] && !locked[c]; });
+  }
+
+  /** Additional basics only. Cover required colors if space allows, respecting existing basics. */
   CS.basicsFor = function (slims, colors, n, basics) {
     var out = {};
     if (!(n > 0)) return out;
@@ -9283,9 +9521,9 @@
       out.Wastes = n;
       return out;
     }
-    var pips = deckPips(slims);
-    // cycle 47 (fundamentals: Frank Karsten's colored sources): when the build already has lands, basics go to the
-    // colors those lands make least of for what the spells ask, one at a time, so duals aren't counted twice
+    var pips = deckPips(slims, true);
+    var missing = missingBasics(slims, basics, cols);
+    // Reserve basic targets before balancing the remaining slots against direct sources.
     var src = CS.colorSources(slims, basics, cols);
     if (src.lands > 0) {
       var total = cols.reduce(function (a, c) {
@@ -9297,7 +9535,16 @@
         cols.forEach(function (c) {
           have[c] = src.sources[c] || 0;
         });
-        for (var k = 0; k < n; k++) {
+        var reserved = missing.length <= n ? missing : [];
+        if (missing.length > n) {
+          reserved = missing.filter(function (c) { return !have[c]; })
+            .sort(function (a, b) { return pips[b] - pips[a]; }).slice(0, n);
+        }
+        reserved.forEach(function (c) {
+          out[BASIC_OF[c]] = 1;
+          have[c]++;
+        });
+        for (var k = reserved.length; k < n; k++) {
           var pick = null;
           var gap = -Infinity;
           cols.forEach(function (c) {
@@ -9327,14 +9574,13 @@
         return 1;
       });
     var counts = spread(w, n);
-    cols.forEach(function (c, i) {
-      if (w[i] > 0 && counts[i] === 0) {
-        var j = counts.indexOf(Math.max.apply(null, counts));
-        if (counts[j] > 1) {
-          counts[j]--;
-          counts[i]++;
-        }
-      }
+    if (missing.length <= n) missing.forEach(function (c) {
+      var i = cols.indexOf(c);
+      if (counts[i]) return;
+      var spare = counts.map(function (v, j) { return v - (missing.indexOf(cols[j]) >= 0 ? 1 : 0); });
+      var donor = spare.indexOf(Math.max.apply(null, spare));
+      counts[donor]--;
+      counts[i]++;
     });
     cols.forEach(function (c, i) {
       if (counts[i] > 0) out[BASIC_OF[c]] = counts[i];
@@ -9343,22 +9589,26 @@
   };
 
   /**
-   * Cycle 47 (fundamentals: Frank Karsten, "How Many Sources Do You Need to Consistently Cast Your Spells?", 2022): how
-   * many of the build's lands can make each of its colors (a dual counts for both, a land that makes any color for
-   * all), with `basics` ({name: n}) on top, and each color's share of the spells' colored mana symbols.
+   * Direct colored mana after untapping, including basic land types. Count
+   * each land once per color. No fetch, payment, filter or conditional credit.
+   * This is not the chance of producing the color on a particular turn.
    * Returns {sources: {W: n...}, share: {W: 0-1...}, lands: n}.
    */
   CS.colorSources = function (slims, basics, colors) {
     var cols = colors || [];
-    var sources = {};
+    var sources = {}, conditional = {}, uncertain = 0;
     var lands = 0;
     (slims || []).forEach(function (s) {
       if (!s || !isLandSlim(s)) return;
       var k = s.copies > 1 ? s.copies : 1;
       lands += k;
-      var li = CS.landInfo(s);
+      var profile = CS.manaProfile(s, cols);
+      if (profile.unknown.length) uncertain += k;
       cols.forEach(function (c) {
-        if (li.any || li.colors[c]) sources[c] = (sources[c] || 0) + k;
+        if (profile.direct[c]) sources[c] = (sources[c] || 0) + k;
+        else if (profile.modes.some(function (m) {
+          return m.kind !== "unknown" && m.options && m.options.join("").includes(c);
+        })) conditional[c] = (conditional[c] || 0) + k;
       });
     });
     Object.keys(basics || {}).forEach(function (n) {
@@ -9367,7 +9617,7 @@
       var c = BASIC_COLOR[CS.nameKey(n).replace(/^snow-covered /, "")];
       if (c && cols.indexOf(c) !== -1) sources[c] = (sources[c] || 0) + v;
     });
-    var pips = deckPips(slims);
+    var pips = deckPips(slims, true);
     var total = cols.reduce(function (a, c) {
       return a + (pips[c] || 0);
     }, 0);
@@ -9375,7 +9625,7 @@
     cols.forEach(function (c) {
       share[c] = total ? (pips[c] || 0) / total : 0;
     });
-    return { sources: sources, share: share, lands: lands };
+    return { sources: sources, conditional: conditional, uncertain: uncertain, share: share, lands: lands };
   };
 
   /**
@@ -9767,7 +10017,12 @@
         page.nonbasic >= 0 && page.nonbasic <= 40
           ? Math.round(page.nonbasic)
           : NONBASIC_GUESS[Math.min(5, colors.length)];
-      var room = Math.max(0, Math.min(need, nb - have.nonbasic));
+      // Keep a basic slot for each missing hard color before ranking
+      // nonbasics. When slots are scarce, prioritize colors with no
+      // direct source. The player can still choose any land manually.
+      var current = deck.concat(added);
+      var reserve = missingBasics(current, o.basics, colors);
+      var room = Math.max(0, Math.min(need - reserve.length, nb - have.nonbasic));
       while (room > 0) {
         var p = bestLand();
         if (!p) break;
@@ -9827,7 +10082,7 @@
    * Cycle 47: Fill the rest (the Nov 29 plan): each role up to its usual count from the best-ranked cards that do
    * it, reading the deck again after each role; then cards for the plan in Best for your deck's order (CS.recScore),
    * keeping near the curve decks with this commander run; then the mana base: the best nonbasic lands
-   * (CS.landValue), then basics split by the spells' colored symbols. Inside the bracket the whole way.
+   * (CS.landValue) with basic slots reserved for hard colors. The bracket checks depend on known combinations.
    * o: {deck: slims of the build so far (commanders included), commander: name or [names], answer: the plan answer,
    *   roleTargets: {key: n} or null, pool: [{id, slim, rec}] cards that could go in (`rec`: EDHREC numbers or null),
    *   colors: the commanders' identity, bracket: 1-5, combos: [{cards: [names], needs}] (two-card ones count below 4),

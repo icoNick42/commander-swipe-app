@@ -5770,7 +5770,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=102"></script>
+    <script src="core.js?v=103"></script>
     <script>
       (function () {
         "use strict";
@@ -8905,30 +8905,54 @@
                   : "; the dashes are a typical curve (EDHREC's isn't loaded)."),
             }),
           );
-          // cycle 47 (fundamentals: Frank Karsten's colored sources): how many lands make each color, against the
-          // share of the spells' colored symbols
           var cols = (S.commander && S.commander.colorIdentity) || [];
-          if (cols.length >= 2 && h.lands) {
-            var cs = CS.colorSources(slimsNow(), S.build.rec.basics, cols);
-            body.appendChild(
-              el("p", {
+          if (h.lands) {
+            var draft = slimsNow();
+            if (cols.length >= 2) {
+              var cs = CS.colorSources(draft, S.build.rec.basics, cols);
+              var names = {W:"White", U:"Blue", B:"Black", R:"Red", G:"Green"};
+              body.appendChild(el("p", {
+                class: "small",
+                text: "Direct land sources · " + cols.map(function (c) {
+                  return names[c] + " " + (cs.sources[c] || 0);
+                }).join(" · "),
+              }));
+              body.appendChild(el("p", {
                 class: "small muted",
-                text:
-                  "Estimated land sources: " +
-                  cols
-                    .map(function (c) {
-                      return c + " " + (cs.sources[c] || 0);
-                    })
-                    .join(" \u00b7 ") +
-                  ". Your spells' colored symbols: " +
-                  cols
-                    .map(function (c) {
-                      return c + " " + Math.round((cs.share[c] || 0) * 100) + "%";
-                    })
-                    .join(" \u00b7 ") +
-                  ". Counts can include restricted mana and fetches with no target.",
-              }),
-            );
+                text: "Share of colored spell costs · " + cols.map(function (c) {
+                  return names[c] + " " + Math.round((cs.share[c] || 0) * 100) + "%";
+                }).join(" · ") + ". Counts assume lands are in play and untapped. Searches, extra costs, damage and restricted mana are excluded." +
+                  (cs.uncertain ? " Some abilities could not be verified." : ""),
+              }));
+            }
+            var checks = CS.buildSearches(draft, S.build.rec.basics, cols);
+            if (checks.length) {
+              var list = el("details");
+              var toggle = el("summary", {text:"Land searches"});
+              toggle.style.cssText = "min-height:44px;padding:12px 0;cursor:pointer";
+              list.appendChild(toggle);
+              list.appendChild(el("p", {class:"small muted",text:
+                "These searches share the same lands. Counts show which cards match if still in your library. Check costs and timing on each card."}));
+              checks.forEach(function (row) {
+                var t = row.search.targets;
+                var line = !t ? "Check this search on the card" : !t.length ? "No matching land in this list" :
+                  t.length + (t.length === 1 ? " matching land" : " matching lands") +
+                  (row.search.zone === "hand" ? " for your hand" : row.search.zone === "split" ? " for the battlefield and hand" : " for the battlefield");
+                if (t && t.length) {
+                  var counts = new Map();
+                  t.forEach(function (card) { counts.set(card.name, (counts.get(card.name) || 0) + 1); });
+                  var targets = el("details");
+                  var heading = el("summary", {class:"small",text:row.name + " — " + line});
+                  heading.style.cssText = "min-height:44px;padding:12px 0;cursor:pointer";
+                  targets.appendChild(heading);
+                  targets.appendChild(el("p", {class:"small muted",text:Array.from(counts, function (pair) {
+                    return (pair[1] > 1 ? pair[1] + " × " : "") + pair[0];
+                  }).join(", ")}));
+                  list.appendChild(targets);
+                } else list.appendChild(el("p", {class:"small",text:row.name + " — " + line}));
+              });
+              body.appendChild(list);
+            }
           }
           // the bracket
           var br = CS.bracketRules(S.build.rec.bracket);
