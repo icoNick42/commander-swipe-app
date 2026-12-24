@@ -1502,16 +1502,14 @@ test("swap ideas: same job first; a land pairs with a basic", () => {
     {},
   );
   assert.ok(landSwaps.length >= 1);
-  // cycle 26: the land target now weighs mana value and cheap ramp and draw (Karsten), so Zurgo's 32 lands at
-  // its curve count as short: a new land takes a spell's place. A deck with its lands still swaps land for land.
+  // A low estimate cannot on its own justify a spell cut. These inputs lack a live snapshot.
   const zl = CS.landCount(zurgoProfile, parsed.cards, {}, zurgoSlims);
-  if (zl.count >= zl.target - 4) assert.ok(landSwaps.every((x) => CS.isBasicLand(x.name) && x.id === null), JSON.stringify(landSwaps));
-  else assert.ok(landSwaps[0].id !== null && !CS.isBasicLand(landSwaps[0].name), JSON.stringify(zl) + JSON.stringify(landSwaps));
-  // with both Mountains cut the deck is down to 30 of its 32 lands (about 36 typical):
-  // now the new land takes a spell's place, and no Mountain is offered
+  assert.ok(zl.count < zl.target - 4);
+  assert.ok(landSwaps.every((x) => CS.isBasicLand(x.name) && x.id === null), JSON.stringify(landSwaps));
+  // Both Mountains are gone. There is still no evidence for cutting a spell.
   const shortSwaps = CS.swapSuggestions(land, sugg, zurgoProfile, parsed.cards, { Mountain: 2 });
   assert.ok(!shortSwaps.some((x) => x.name === "Mountain"), "both Mountains are cut already");
-  assert.ok(shortSwaps[0] && shortSwaps[0].id !== null && !CS.isBasicLand(shortSwaps[0].name), JSON.stringify(shortSwaps));
+  assert.ok(shortSwaps.length && shortSwaps.every(x => CS.isBasicLand(x.name)), JSON.stringify(shortSwaps));
   assert.deepEqual(
     CS.swapSuggestions(null, ideas, zurgoProfile, parsed.cards, {}),
     [],
@@ -2211,9 +2209,9 @@ test("cycle 15: one cut model: like for like, the same job, the land count", () 
   assert.ok(keepOf({ [CS.nameKey("Tower")]: { inclusion: 0.9 } }) > none);
   // a spell never pairs with a land while the deck has its lands
   assert.ok(!swap(fc("Elf", "Creature \u2014 Elf", "", 1, { manaCost: "{G}" })).some((x) => x.id === null || x.name === "Gate"));
-  // a deck short on lands: the new land takes a spell's place
+  // An incomplete list and eight missing Swamps cannot justify replacing a spell.
   const short = swap(dual, { Swamp: 8 });
-  assert.ok(short[0].id !== null && !cands.find((x) => x.name === short[0].name).land, JSON.stringify(short));
+  assert.ok(short.length && short.every(s => CS.isBasicLand(s.name) || cands.find(x => x.name === s.name).land), JSON.stringify(short));
 });
 
 test("cycle 15: the back-to-100 list gives each pick its own cut, once each", () => {

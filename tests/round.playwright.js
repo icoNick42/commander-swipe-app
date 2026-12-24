@@ -15,13 +15,24 @@ const cards=decks.flatMap(d=>d.cards.map(x=>({...x.card,prices:{usd:"1.25"},
   image_uris:{normal:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>')}})));
 const offDeck=[...new Map(cards.filter(c=>!stock.has(c.name)&&!CS.isBasicLand(c.name)&&
   c.color_identity.every(x=>"RGW".includes(x))).map(c=>[c.name,c])).values()];
+// The finite stock feed runs out before page two when unsafe land swaps
+// are withheld. Widen only the sharing fixture with additional legal spells.
+const sharedNames=new Set([...stock,...offDeck.map(x=>x.name)]);
+const extended=offDeck.slice();
+for(const c of require("./fixtures/scryfall_recs.json").data.concat(require("./fixtures/scryfall_deck.json").data)){
+  if(sharedNames.has(c.name)||c.type_line.includes("Land")||c.name.includes("//")||
+     !c.color_identity.every(k=>"RGW".includes(k))||c.legalities?.commander==="banned")continue;
+  sharedNames.add(c.name);
+  const card={...c,image_uris:cards[0].image_uris,prices:{usd:"1.25"}};
+  cards.push(card);extended.push(card);
+}
 const draw=["Howling Mine","Thrill of Possibility"].map(n=>offDeck.find(x=>x.name===n));
 const finite=draw.concat(offDeck.filter(c=>!c.type_line.includes("Land")&&!CS.buildRoles(CS.slimCard(c)).draw&&!/library|draw|play.*card|exile.*card/i.test(c.oracle_text)).slice(0,54));
 const url=process.argv[2]||"http://127.0.0.1:8623/", apple=process.argv[3]==="webkit";
 const errors=[];
 async function run(browser,w,h,scenario="round") {
   const fallback=scenario==="fallback";
-  const picks=scenario==="png"?offDeck:scenario==="basics"?offDeck.filter(c=>c.type_line.includes("Land")):finite;
+  const picks=scenario==="png"?extended:scenario==="basics"?offDeck.filter(c=>c.type_line.includes("Land")):finite;
   const phone=w<900;
   const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width:w,height:h},
     colorScheme:w===320?"light":"dark",deviceScaleFactor:1,hasTouch:phone,isMobile:phone,reducedMotion:"reduce",serviceWorkers:"block"});

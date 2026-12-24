@@ -5768,6 +5768,9 @@
    * from the export lines (with copies) and nonbasic lands from the profile;
    * cards already cut drop out. Returns {count, target}.
    */
+  function landTarget(avg, cheap) {
+    return Math.max(31, Math.min(42, Math.round(31.42 + 3.13 * avg - 0.28 * cheap)));
+  }
   CS.landCount = function (profile, deckCards, cuts, slims) {
     var landNames = {};
     ((profile && profile.cards) || []).forEach(function (c) {
@@ -5804,8 +5807,8 @@
     var cheap = ((profile && profile.cards) || []).filter(function (c) {
       return !c.land && !c.commander && cheapById[c.id] && (c.roles.ramp || c.roles.draw);
     }).length;
-    var target = Math.round(31.42 + 3.13 * (n ? sum / n : 3) - 0.28 * cheap);
-    return { count: count, target: Math.max(31, Math.min(42, target)), cheap: cheap, avg: n ? Math.round((sum / n) * 100) / 100 : null };
+    var target = landTarget(n ? sum / n : 3, cheap);
+    return { count: count, target: target, cheap: cheap, avg: n ? Math.round((sum / n) * 100) / 100 : null };
   };
 
   /**
@@ -6614,6 +6617,136 @@
     return tie != null && tie >= 75 && !(typeof myTie === "number" && myTie >= 75);
   };
 
+  // Mana exchanged across a land drop is not a same-job replacement. Only
+  // match complete, unconditional one-mana abilities. The scry rider changes
+  // what happens after spending the mana, not which spells it can pay for.
+  CS.simpleMana = function (card) {
+    if (!card || card.layout === "modal_dfc" || !card.frontType) return null;
+    var land = isLandSlim(card), line = String(card.oracle || "");
+    var rock = card.frontType === "Artifact" && /^\{\d+\}$/.test(card.manaCost || "") &&
+      Number.isInteger(card.cmc) && card.cmc >= 1 && card.manaCost === "{" + card.cmc + "}";
+    if (!land && !rock) return null;
+    var tapped = /^This land enters tapped\.\n/.test(line);
+    if (tapped && !land) return null;
+    if (tapped) line = line.slice(line.indexOf("\n") + 1);
+    var m = /^\{T\}: Add (one mana of any color( in your commander's color identity)?|\{[WUBRGC]\}(?:, \{[WUBRGC]\})*(?:,? or \{[WUBRGC]\})?)\.( When that mana is spent to cast a creature spell that shares a creature type with your commander, scry 1\.(?: \(Look at the top card of your library\. You may put that card on the bottom\.\))?)?$/.exec(line);
+    if (!m || (m[3] && !land)) return null;
+    return {land:land, rock:rock, tapped:tapped, scry:!!m[3], identity:!!m[2],
+      colors:m[1][0] === "{" ? m[1].match(/[WUBRGC]/g) : null};
+  };
+
+  // Work from the actual library, including earlier accepted swaps. Tune has
+  // 100 cards. After Add, remove only the one pending 101st card under review.
+  // Multiple unresolved picks, modal land backs and incomplete reads abstain.
+  CS.exchangeBase = function (profile, live, basics, pending) {
+    if (!live || !profile || !profile.cards) return null;
+    var roles = new Map(profile.cards.map(function (c) { return [c.id, c]; }));
+    var cards = live.slice(), total = 0, lands = 0, leaders = 0, colors = [];
+    var seen = new Map(), copies = new Map(), simple = [], ramp = 0, cheap = 0, sum = 0, spells = 0;
+    var zone = profile.cards.filter(function (c) { return c.commander; });
+    if (zone.length !== 1) return null;
+    Object.keys(basics || {}).forEach(function (name) {
+      if (basics[name]) cards.push({name:name, frontType:"Basic Land", copies:basics[name]});
+    });
+    var removed = false;
+    for (var i = 0; i < cards.length; i++) {
+      var s = cards[i];
+      if (!s || !s.name || !s.frontType) return null;
+      var n = s.copies == null ? 1 : s.copies;
+      if (!Number.isInteger(n) || n < 1) return null;
+      if (pending && pending.id && s.id === pending.id) {
+        if (removed || n !== 1) return null;
+        removed = true;
+        continue;
+      }
+      total += n;
+      var key = CS.nameKey(s.name);
+      if (seen.has(key) && !CS.isBasicLand(s.name)) return null;
+      seen.set(key, s);
+      copies.set(key, (copies.get(key) || 0) + n);
+      if (s.layout === "modal_dfc" && /\bland\b/i.test(s.typeLine || s.frontType)) return null;
+      if (isLandSlim(s)) { lands += n; continue; }
+      if (!Number.isFinite(s.cmc)) return null;
+      var t = roles.get(s.id) || CS.cardTraits(s);
+      if (t.commander) {
+        if (n !== 1) return null;
+        leaders++;
+        colors = s.colorIdentity || [];
+      } else {
+        if (t.roles.ramp) ramp += n;
+        if (s.cmc <= 2 && (t.roles.ramp || t.roles.draw)) cheap++;
+        var source = CS.simpleMana(s);
+        // A printed one-mana tap rock, or an unqualified tap ability on
+        // a small mana creature. Don't count Treasure, reducers or rituals.
+        if (!source && /^Creature\b/.test(s.frontType) && s.cmc > 0 && s.cmc <= 2 &&
+            /^\{T\}: Add (?:\{[WUBRG]\}|one mana of any color)\.$/.test(s.oracle))
+          source = {colors:s.oracle.includes("any color") ? null : [s.oracle.match(/\{([WUBRG])\}/)[1]]};
+        if (source && s.cmc <= 3 && n === 1) simple.push({card:s, source:source});
+      }
+      sum += n * s.cmc;
+      spells += n;
+    }
+    if (total !== 100 || leaders !== 1 || !colors.length) return null;
+    var route = profile.route || {};
+    if ([route.kind].concat(route.also || []).some(function (x) { return /^(lands|artifacts|combo)$/.test(x); })) return null;
+    var target = landTarget(sum / spells, cheap);
+    var mana = simple.filter(function (p) {
+      return !p.source.colors || p.source.colors.some(function (k) { return colors.includes(k); });
+    });
+    return {lands:lands, target:target, colors:colors, cards:seen, copies:copies, mana:mana, ramp:ramp, pending:removed};
+  };
+
+  function colorSet(source, base) {
+    return source.colors || base.colors;
+  }
+
+  // Narrow safety limits for suggesting a change in land count. The curve
+  // estimate alone never authorizes one. Quotes are about draws, not castability.
+  function exchangeReason(base, add, x, y) {
+    if (!base || base.cards.has(CS.nameKey(add.name))) return "";
+    var out = base.cards.get(CS.nameKey(x.name)), into = CS.simpleMana(add);
+    if (!out || !into || into.tapped || into.land === x.land || isLandSlim(out) !== x.land) return "";
+    var before = base.lands, after = before + (into.land ? 1 : -1);
+    var chances = function (n) { return openingChance(99, n, 10, 3, 10); };
+    var start = chances(before), end = chances(after);
+    var colors = colorSet(into, base);
+    if (!colors.some(function (k) { return base.colors.includes(k); })) return "";
+    var reason = "";
+    if (into.land) {
+      if (before > base.target - 5 || start >= 0.7 || y.locked || y.job || y.engine || y.planJob || y.fast) return "";
+      var rock = CS.simpleMana(out);
+      if (rock && rock.rock) {
+        if (out.cmc < 2 || out.cmc > 3 || (y.roles || []).some(function (r) { return r !== "ramp"; })) return "";
+        if (!colorSet(rock,base).every(function (k) { return colors.includes(k); })) return "";
+        var others = base.mana.filter(function (p) { return p.card.id !== out.id; });
+        if (others.length < 10 || others.filter(function (p) { return p.card.cmc <= 2; }).length < 6) return "";
+        // Never spend a cheaper rock if a slower one supplies the same colors.
+        if (others.some(function (p) {
+          return p.source.rock && p.card.cmc > out.cmc && colorSet(rock,base).every(function (k) {
+            return colorSet(p.source,base).includes(k);
+          });
+        })) return "";
+        reason = "Keep " + others.length + " other repeatable mana sources outside land drops. Lose one extra mana per tap.";
+      } else {
+        if (!y.offPlan || y.staple || (y.roles || []).length || !CS.cutOfferable(y,null,false) ||
+            /\b(?:mana|land|treasure|add|costs? less)\b/i.test(out.text || out.oracle || "")) return "";
+        reason = "The spell supports a plan you passed on.";
+      }
+      reason = "An untapped land helps you hit land drops. " + reason;
+    } else {
+      // Trade only a plentiful ordinary basic, never a utility land, a
+      // scarce color, or a colorless source for a colored rock.
+      var k = basicColor(x.name), left = base.copies.get(CS.nameKey(x.name));
+      if (!x.basic || !CS.isBasicLand(x.name) || /^Snow-/i.test(x.name) || !base.colors.includes(k) ||
+          !colors.includes(k) || add.cmc !== 2 || before < base.target + 4 || end < 0.85 ||
+          base.ramp >= 6 || base.mana.length >= 6 || left < 2 ||
+          openingChance(99, left - 1, 10, 1, 10) < 0.9) return "";
+      reason = "With " + (left - 1) + " copies of " + x.name + " left, trade a land drop for extra mana after paying 2. The rock cannot help cast itself.";
+    }
+    return before + " → " + after + " lands. " + reason + " Chance of 3+ lands in your first 10 cards without mulligans: " +
+      Math.round(100 * start) + "% → " + Math.round(100 * end) + "%.";
+  }
+
   /**
    * What to cut for a card just added (cycle 15: one model for every kind of
    * card). Each candidate starts from its cut score (CS.cutCandidates), then:
@@ -6651,9 +6784,8 @@
     CS.SYN_ROLES.forEach(function (r) {
       roleLabel[r.key] = r.label.toLowerCase();
     });
-    var lands = CS.landCount(profile, deckCards, cuts, o.slims);
-    var short = lands.count < lands.target - 4; // before this pick; good decks run 2-3 either side of the target
-    var spare = lands.count - lands.target;
+    var base = o.exchangeBase !== undefined ? o.exchangeBase : CS.exchangeBase(profile, o.deckNow, o.basics, added);
+    var short = base && base.lands < base.target - 4;
     var meLand = !!me.land;
     var myColors = meLand ? CS.landInfo(added) : null;
     var list = [];
@@ -6731,13 +6863,16 @@
       // would lose that, so the card is judged like any other cut (the gates below), not as a same-job swap
       if (shared && !x.basic && CS.swapLosesPlan(theirFns, y, me, myJob, myTie)) shared = null;
       var sameRole = shared ? shared.key : null;
-      if (meLand) {
-        // cycle 31: when short of lands, a spell makes room first (a land for a basic leaves the deck short);
-        // before, a spare basic could outrank every spell, and only a very weak spell (Reconnaissance read
-        // as tie-in 0) put a spell first
-        if (x.land) pair += short ? -0.3 : 0.5;
-        else if (short) pair += 0.2; // the deck needed this land; a spell makes room
-        else return; // like for like: a land for a land
+      var exchange = "";
+      if (meLand !== x.land) {
+        if (o.bigMana || CS.swapLosesPlan(theirFns, y, me, myJob, myTie)) return;
+        exchange = exchangeReason(base, added, x, y);
+        if (!exchange) return;
+        why = exchange;
+        if (meLand) pair += 0.2;
+      } else if (meLand) {
+        if (o.landPair && !o.landPair(added, x.name)) return;
+        pair += short ? -0.3 : 0.5;
         if (x.land && !x.basic && !why)
           why =
             y.reasons && y.reasons[0]
@@ -6746,14 +6881,6 @@
                 : y.reasons[0].charAt(0).toLowerCase() + y.reasons[0].slice(1)
               : "a weaker land here";
       } else {
-        if (x.land) {
-          if (spare >= 2 && me.roles.ramp) {
-            why = why || "a land" + CS.DOT + lands.count + " lands plus ramp, so one can go";
-          } else if (spare >= 3) {
-            why = why || "a land" + CS.DOT + lands.count + " lands, ~" + lands.target + " fits the curve and ramp";
-            pair -= 0.2;
-          } else return; // like for like: don't cut a land for a spell
-        }
         if (!x.land) {
           if ((y.locked || y.staple) && !sameRole) return; // a role the deck needs, and the new card doesn't do it
           // cycle 62 (UI panel Must 2: "same job (removal)" offered while removal was short): with the deck's live count,
@@ -6801,13 +6928,11 @@
       var firm = x.reasons.filter(function (r) {
         return !CS.CUT_NOTE_RE.test(r);
       })[0];
-      // cycle 69: a spell with no reason of its own and no like-for-like link passes the cut list's gate first
-      // (review: not for a land pick; a deck short of lands still makes room with a spell, cycle 31)
+      // A spell with no reason of its own must pass the cut list's gate first.
       if (!why && !firm && !x.land && x.y && !meLand && !CS.cutOfferable(y, null, false)) return;
-      if (!why && !firm && !x.land && meLand) why = "makes room for a land";
       if (!why) why = firm ? (/^(Game Changer|Land denial|Extra turn)/.test(firm) ? firm : firm.charAt(0).toLowerCase() + firm.slice(1)) :
         typeof y.tie === "number" ? (y.tie < 40 ? "weak fit here" : "fits less than most here") : "one of the weaker cards"; // cycle 60; cycle 69: "weak" only when it is
-      out.push({ name: x.name, id: x.id, why: why, pair: pair, shared: !!(sameRole && /^same job: /.test(why)), fns: x.basic ? "" : CS.functionLine(theirFns, 2) });
+      out.push({ name: x.name, id: x.id, why: why, exchange: exchange, pair: pair, shared: !!(sameRole && /^same job: /.test(why)), fns: x.basic ? "" : CS.functionLine(theirFns, 2) });
     });
     out.sort(function (a, b) {
       return b.pair - a.pair || (a.name < b.name ? -1 : 1);
@@ -6828,7 +6953,7 @@
       }));
     }
     return out.slice(0, 5).map(function (x) { // cycle 16: 5, so the prompt has other options
-      return { name: x.name, id: x.id, why: x.why, fns: x.fns }; // cycle 78: fns, what the cut card does
+      return { name: x.name, id: x.id, why: x.why, exchange: x.exchange, fns: x.fns }; // cycle 78: fns, what the cut card does
     });
   };
 
@@ -6855,11 +6980,11 @@
       });
       var s = CS.swapSuggestions(list[i], left, profile, deckCards, taken, o)[0];
       if (!s) continue;
-      out.push({ name: s.name, id: s.id, why: s.why, fns: s.fns, forName: list[i].name, forId: list[i].id });
+      out.push({ name: s.name, id: s.id, why: s.why, exchange: s.exchange, fns: s.fns, forName: list[i].name, forId: list[i].id });
       if (s.id) used[CS.nameKey(s.name)] = true;
       taken[s.name] = (taken[s.name] || 0) + 1; // a basic: one fewer left
     }
-    if (out.length < need) {
+    if (out.length < need && (!list.length || !o.deckNow)) {
       var ideas = (o.ideas || []).filter(function (y) {
         return !used[CS.nameKey(y.name)];
       });
@@ -6888,7 +7013,7 @@
     var add = function (x, forName, forId) {
       if (out.length >= n || !x || !x.name || used[CS.nameKey(x.name)]) return;
       used[CS.nameKey(x.name)] = true;
-      out.push({ name: x.name, id: x.id, why: x.why || (x.reasons && x.reasons[0]) || "", fns: x.fns, forName: forName || null, forId: forId || null });
+      out.push({ name: x.name, id: x.id, why: x.why || (x.reasons && x.reasons[0]) || "", fns: x.fns, exchange: x.exchange, forName: forName || null, forId: forId || null });
     };
     (picks || []).slice().reverse().forEach(function (p) {
       CS.swapSuggestions(p, cands, profile, deckCards, cuts, o)
@@ -6897,6 +7022,8 @@
           add(x, p.name, p.id);
         });
     });
+    // Don’t reintroduce a rejected exchange as an unpaired fallback for this pick.
+    if (o.deckNow && picks && picks.length) return out;
     (o.ideas || []).forEach(function (x) {
       add(x);
     });
@@ -11047,6 +11174,9 @@
 
   // Direct printed mana only. A land can enter tapped and still count as a source drawn.
   // Gate conditional text per ability so a restricted second ability cannot erase the first.
+  CS.directLandColors = function (card, colors) {
+    return openingSources(card, card.frontType || "", colors);
+  };
   function openingSources(card, front, colors) {
     var direct = {};
     var subtypes = front.toLowerCase().match(/\b(plains|island|swamp|mountain|forest)\b/g) || [];

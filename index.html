@@ -5334,7 +5334,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=98"></script>
+    <script src="core.js?v=99"></script>
     <script>
       (function () {
         "use strict";
@@ -9553,6 +9553,7 @@
           var info = S.cardInfo[x.id] || infoByName(x.name);
           var effect = cardEffect(info);
           var note = d.forName ? "To make room for " + d.forName : cutContext(x, info);
+          if (d.exchange || x.exchange) note = (note ? note + ". " : "") + (d.exchange || x.exchange);
           return el("div", { class: "cut-info" }, [
             el("strong", { text: x.name }),
             note ? el("span", { class: "why", text: note }) : null,
@@ -10885,7 +10886,7 @@
               name: x.name, id: x.id, kind: "weak", deep: true, stays: [], x: x, reasons: [],
             };
             cards.unshift(Object.assign({}, d, {
-              forId: sw.forId, forName: sw.forName, reasons: [x.why].concat(d.reasons),
+              forId: sw.forId, forName: sw.forName, exchange: x.exchange, reasons: [x.why].concat(d.reasons),
             }));
           }
           if (S.cutReview) {
@@ -10995,7 +10996,8 @@
           var context = cutContext(d.x || d, info);
           var summary = context || (d.deep ? "Review before cutting" : "What would you lose?");
           if (incoming) {
-            var lead = swapExplanation({ add: incoming, out: info }, null, S.profile, slimsNow()).lead;
+            var lead = swapExplanation({ add: incoming, out: info, exchange: d.exchange }, null, S.profile, slimsNow()).lead;
+            if (d.exchange) notes.unshift(el("p", {text: d.exchange}));
             summary = lead && lead.length <= 72 ? lead : "Make room for " + incoming.name + "?";
             notes.push(el("h3", { text: "Added " + incoming.name }));
             notes = notes.concat(effectDetails(incoming));
@@ -11130,6 +11132,11 @@
               S.state = latest;
               rebuildProfile();
               status("Your deck changed. Check the next cut.");
+              return;
+            }
+            if (d.forId && !pairStillAllowed(d.forId, d.name)) {
+              render();
+              status("Check the updated options before cutting.");
               return;
             }
             if (e.pick) before.pick = { id: e.pick, choice: "add", ctx: latest.ctx[e.pick], index: latest.history.indexOf(e.pick) };
@@ -14334,6 +14341,15 @@
         function playerCardText(card) {
           if (!card) return "";
           var f = abilityFacts(card);
+          var mana = CS.simpleMana && CS.simpleMana(card);
+          if (mana) {
+            var makes = mana.colors ? mana.colors.map(function (k) { return manaWords[k]; }).join(" or ") :
+              mana.identity ? "any commander color" : "any color";
+            var tap = "Tap for " + makes + ".";
+            if (mana.rock) return "Costs " + card.cmc + " mana. " + tap + " Adds mana without using a land drop.";
+            return (mana.tapped ? "Uses a land drop and enters tapped. " : "Uses a land drop. ") + tap +
+              (mana.scry ? " Scry 1 when you spend that mana to cast a creature sharing a type with your commander." : "");
+          }
           if (f.small) return "Your attackers with power 2 or less get past blockers without flying or reach.";
           if (f.flash) return "Cast your first creature each turn as though it had flash, for up to 2 generic less.";
           if (f.burn) return "When your creature turns face up, it deals its power to each opponent.";
@@ -14383,8 +14399,17 @@
             return "Draw on nontoken creature entry if no other creature you control or in your graveyard shares its name.";
           if (f.combatDraw)
             return "Draw for each creature you control that deals combat damage to a player.";
-          if (f.land && !t && /^Basic Land\b/.test(card.frontType) && Object.keys(CS.landInfo(card).colors).length)
-            return "Makes " + Object.keys(CS.landInfo(card).colors).map(function (k) { return manaWords[k]; }).join(" or ") + " mana.";
+          if (f.land) {
+            if (CS.directLandColors && CS.isBasicLand(card.name)) {
+              var basic = Object.keys(CS.directLandColors(card, card.colorIdentity || []));
+              if (basic.length) return "Untapped basic land. Tap for " + manaWords[basic[0]] + ".";
+            }
+            var dual = /^This land enters tapped( unless you control a (?:Plains|Island|Swamp|Mountain|Forest) or a (?:Plains|Island|Swamp|Mountain|Forest)| unless you have two or more opponents)?\.\n(?:When this land enters, (you gain 1 life|scry 1)(?:\. \([^()\n]*\))?\.?\n)?\{T\}: Add \{([WUBRG])\} or \{([WUBRG])\}\.$/.exec(t);
+            if (dual) return "Enters tapped" + (dual[1] || "") + ". " + (dual[2] ? "On entry, " + dual[2] + ". " : "") +
+              "Tap for " + manaWords[dual[3]] + " or " + manaWords[dual[4]] + ".";
+            var pain = /^\{T\}: Add \{C\}\.\n\{T\}: Add \{([WUBRG])\} or \{([WUBRG])\}\. This land deals 1 damage to you\.$/.exec(t);
+            if (pain) return "Tap for colorless, or take 1 damage to make " + manaWords[pain[1]] + " or " + manaWords[pain[2]] + ".";
+          }
           // Don't strip the preceding additional cost, a mode, or the next line's restriction.
           if (t.includes("\n")) return "";
           var line = readableRules(t.replace(/\. \([^()]*\)$/, "."));
@@ -14437,6 +14462,9 @@
           if (f.facePump) notes.push("Your creatures get +2/+2 for the turn when turned face up. After blocks that can increase combat damage.");
           if (f.combatDraw && c.turnDraw) notes.push("A creature turned face up this turn can trigger both draws if it deals combat damage to a player.");
           if (f.flash) notes.push("This discounts generic costs on just the first creature spell each turn, including a creature cast face down. It produces no mana.");
+          var mana = CS.simpleMana && CS.simpleMana(card);
+          if (mana && mana.identity && c.colors && !c.colors.length)
+            notes.push("Your commander has no colors. This ability cannot produce mana here.");
           if (f.burn) notes.push("No combat damage is needed. This payoff does not help attackers get through.");
           if (f.hit) {
             notes.push("One draw per player per combat damage step, even if several face-down creatures hit that player.");
@@ -14478,29 +14506,53 @@
         }
         function lostSources(out, add, c) {
           if (!abilityFacts(out).land) return [];
-          var from = CS.landInfo(out), to = abilityFacts(add).land && CS.landInfo(add);
-          // The broad "any" flag also includes restricted mana and fetches.
-          var any = /^\{T\}: Add one mana of any color(?: in your commander's color identity)?\.$/m;
-          var all = to && any.test(add.oracle);
-          return (c.colors || []).filter(function (k) {
-            return (from.colors[k] || any.test(out.oracle)) && !(all || (to && to.colors[k]));
-          });
+          if (!CS.directLandColors) return [];
+          var colors = (c.colors || []).concat("C");
+          var from = CS.landInfo(out), direct = CS.directLandColors(out, colors);
+          var to = abilityFacts(add).land ? CS.directLandColors(add, colors) : {};
+          return colors.filter(function (k) { return (from.colors[k] || direct[k]) && !to[k]; });
         }
-        function comparisonAllowed(add, out, c, profile) {
+        function comparisonAllowed(add, out, c, profile, exchange) {
           if (!out || !add) return false;
           c = c || playContext(slimsNow(), currentLeader());
           var from = abilityFacts(out), to = abilityFacts(add);
-          if (preservePlan(out, c) || lostSources(out, add, c).length) return false;
+          if (preservePlan(out, c)) return false;
+          var incomingMana = CS.simpleMana && CS.simpleMana(add);
+          if (incomingMana && incomingMana.identity && !(c.colors || []).length) return false;
+          if (from.land !== to.land) {
+            if (!exchange) return false;
+          } else if (from.land) {
+            // Do not present an unpriced utility, sacrifice or search as a spare mana slot.
+            if (!CS.directLandColors || lostSources(out, add, c).length) return false;
+            var outgoingMana = CS.simpleMana(out);
+            if (!CS.isBasicLand(out.name) && !from.dual && !outgoingMana) return false;
+            // Don't turn a ready colored source into a guaranteed tapland.
+            if (!from.dual && !(outgoingMana && outgoingMana.tapped) && /^This land enters tapped\.$/m.test(add.oracle)) return false;
+            if (!playerCardText(add) || !playerCardText(out)) return false;
+            if (!Object.keys(CS.directLandColors(add, c.colors || [])).length) return false;
+          }
           if (c.facePlan && (from.cast || from.combatDraw) && to.large && !to.cast && !to.combatDraw) return false;
           if (profile && profile.liveRoles && (profile.liveRoles.removal || 0) <= CS.roleTarget(profile, "removal") &&
               (to.shield || matchesTuneGoal(add, "protection")) && !matchesTuneGoal(add, "removal") &&
               (from.four || matchesTuneGoal(out, "removal"))) return false;
           return true;
         }
+        // Recheck cross-type offers at commit with a fresh copy of the deck.
+        function currentExchange(add, out) {
+          if (!add || !out || abilityFacts(add).land === abilityFacts(out).land) return "";
+          var opts = cutOpts();
+          var offer = CS.swapSuggestions(add, cutCands(), S.profile, opts.deckCards, S.state.cuts, opts)
+            .find(function (x) { return CS.nameKey(x.name) === CS.nameKey(out.name); });
+          return offer && offer.exchange;
+        }
+        function pairStillAllowed(id, name) {
+          var add = S.cardInfo[id], out = infoByName(name);
+          return comparisonAllowed(add, out, null, S.profile, currentExchange(add, out));
+        }
         function offeredCut(x, c) {
           var out = infoByName(x.name);
           if (!out || preservePlan(out, c)) return false;
-          return !x.forId || comparisonAllowed(S.cardInfo[x.forId], out, c, S.profile);
+          return !x.forId || comparisonAllowed(S.cardInfo[x.forId], out, c, S.profile, x.exchange);
         }
         var goalRoleCache = new WeakMap();
         function matchesTuneGoal(add, role) {
@@ -14518,7 +14570,7 @@
         function swapExplanation(pair, fit, profile, live, commander) {
           var add = pair.add, out = pair.out, to = abilityFacts(add), from = abilityFacts(out);
           var c = playContext(live, commander || currentLeader());
-          var notes = [], gain = playerCardText(add), loss = playerCardText(out);
+          var notes = pair.exchange ? [pair.exchange] : [], gain = playerCardText(add), loss = playerCardText(out);
           if (from.flipSweep && !to.flipSweep && c.facePlan)
             notes.push("You give up a way to turn a creature face up outside combat and potentially clear blockers.");
           if (to.burn && c.turns && c.turnDraw) notes.push("Turning up an attacker can deal damage even if it is blocked. Your commander still needs combat damage to a player for its draw.");
@@ -14528,7 +14580,7 @@
           if (to.shield && c.turns) notes.push("Your commander can turn this attacker face up in response to a spell that targets your creatures.");
           if (from.four && to.shield) notes.push("You gain a response to targeted effects but give up a way to destroy opposing permanents.");
           if (from.redirect && to.exile) notes.push("You can save a nonland permanent you control by exiling it, but you lose the option to redirect several spells at once.");
-          var lost = lostSources(out, add, c);
+          var lost = pair.exchange ? [] : lostSources(out, add, c);
           if (lost.length) notes.push("You lose a source of " + lost.map(function (k) { return manaWords[k]; }).join(" and ") + ".");
           if (from.dual) notes.push(out.name + " has the land types " + out.frontType.split(/\s+[^\w\s]+\s+/).pop() + ".");
           [add, out].forEach(function (card) {
@@ -15058,7 +15110,17 @@
               if (e && e.name) S.edhrecByName[CS.nameKey(e.name)] = e;
             });
           }
+          var liveCards = slimsNow(), landContext, landByName;
           return {
+            // Filter unsupported land trades before the five-result limit. A
+            // rejected fetch or utility land must not hide a valid later pair.
+            landPair: function (add, name) {
+              if (!landContext) {
+                landContext = playContext(liveCards, currentLeader());
+                landByName = new Map(liveCards.map(function (s) { return [CS.nameKey(s.name), s]; }));
+              }
+              return comparisonAllowed(add, landByName.get(CS.nameKey(name)), landContext, S.profile);
+            },
             protect: protect,
             cuts: S.state.cuts,
             edhrec: ids.length ? S.edhrecByName : null,
@@ -15070,7 +15132,9 @@
             plan: S.deckFit ? S.deckFit.plan : null, // cycle 78: the deck's themes, for what a card does (CS.cardFunctions)
             today: new Date().toISOString().slice(0, 10), // cycle 19: a card in its first year isn't marked down for low play counts
             combos: bracketCombos(), // cycle 92: two-card combos, for the deck's bracket
-            deckNow: slimsNow(), // cycle 92 (review): the deck as it stands, picks in, as the Bracket row reads it
+            basics: S.build && S.build.rec.basics,
+            bigMana: !!(S.deckFit && S.deckFit.game && S.deckFit.game.bigMana),
+            deckNow: liveCards, // cycle 92 (review): the deck as it stands, picks in, as the Bracket row reads it
           };
         }
 
@@ -15127,9 +15191,14 @@
             status("Deck changed. Check the card before cutting.");
             return;
           }
-          S.state = applyCut(latest, e);
           var fid = forId || (forName && S.swap && forName === S.swap.forName ? S.swap.forId : null);
-          if (fid) recordPair(fid, e, latest);
+          if (fid && !manual && !pairStillAllowed(fid, name)) {
+            render();
+            status("Check the updated options before cutting.");
+            return;
+          }
+          S.state = applyCut(latest, e);
+          if (fid) { S.swapPaired[fid] = true; recordPair(fid, e, latest); }
           S.cutHist.push({ choice: "skip", name: name, exportName: e.name, pairId: fid,
             before: { cuts: latest.cuts[e.name] || 0 } });
           S.cutCounts.cut++;
@@ -15424,7 +15493,7 @@
           ideas = ideas.filter(function (x) {
             var key = CS.nameKey(x.name);
             return x.id !== id && !!S.exportNames[key] && !!cutEntry(x.name) &&
-              comparisonAllowed(info, infoByName(x.name), context, S.profile) &&
+              comparisonAllowed(info, infoByName(x.name), context, S.profile, x.exchange) &&
               !kept[key] && S.cutLater.indexOf(key) === -1;
           });
           var wasMore = again && S.swap ? S.swap.more : false;
@@ -15903,7 +15972,7 @@
                 return {
                   id: x.id,
                   name: x.name,
-                  fns: x.fns, // cycle 78
+                  exchange: x.exchange, fns: x.fns, // cycle 78
                   forName: x.forName,
                   forId: x.forId,
                   reasons: [(x.forName ? "For " + x.forName + ": " : "") + x.why],
@@ -15922,7 +15991,6 @@
                   "aria-label": "Cut " + x.name,
                   text: "Cut",
                   onclick: function () {
-                    if (x.forId) S.swapPaired[x.forId] = true; // that pick has its cut
                     doCut(x.name, x.forName, x.forId);
                   },
                 }),
@@ -15961,7 +16029,7 @@
                     cutRow({
                       id: x.id,
                       name: x.name,
-                      fns: x.fns, // cycle 78
+                      exchange: x.exchange, fns: x.fns, // cycle 78
                       forName: x.forName,
                       forId: x.forId,
                       reasons: [(x.forName ? "Instead, for " + x.forName + ": " : "") + x.why],
@@ -17862,6 +17930,8 @@
           var comparison = playContext(slimsNow(), currentLeader());
           var choices = pile && pile.cards ? browseCards(pile, Infinity) : [];
           var opts = cutOpts();
+          // One snapshot for this render. Prior cuts and picks are already applied.
+          opts.exchangeBase = CS.exchangeBase && CS.exchangeBase(S.profile, opts.deckNow, opts.basics);
           var tried = false, seen = false, budget = false, passed = [];
           choices.some(function (rec) {
             var add = S.cardInfo[rec.id];
@@ -17880,12 +17950,12 @@
             var swap = CS.swapSuggestions(add, candidates, S.profile, opts.deckCards, S.state.cuts, opts).find(function (x) {
               return !opts.kept[CS.nameKey(x.name)] && !swapped.has(CS.nameKey(x.name)) &&
                 !isPinned(x.name) && (!compareName || CS.nameKey(x.name) === CS.nameKey(compareName)) && cutEntry(x.name) &&
-                comparisonAllowed(add, infoByName(x.name), comparison, S.profile);
+                comparisonAllowed(add, infoByName(x.name), comparison, S.profile, x.exchange);
             });
             if (!swap) return false;
             var out = infoByName(swap.name);
             if (!out) return false;
-            tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why };
+            tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why, exchange: swap.exchange };
             return true;
           });
           if (tune.pair) {
@@ -17914,6 +17984,8 @@
             if (quick && quick.cap != null) box.appendChild(el("p", { class: "round-info",
               text: usd(quotes.get(pair.add.id)) + " to add" + CS.DOT + usd(quick.cap - roundSpend()) + " left" }));
             var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
+            if (pair.exchange) box.appendChild(el("p", { class: "round-info", text: pair.exchange.split(". ")[0] +
+              (abilityFacts(pair.add).land ? " to help hit land drops." : " to gain acceleration.") }));
             box.appendChild(el("dl", { class: "trade-lines" }, [
               el("dt", { text: "Gain" }), el("dd", { text: swapInfo.gain || printedPreview(pair.add) }),
               el("dt", { text: "Lose" }), el("dd", { text: swapInfo.loss || printedPreview(pair.out) })
@@ -17978,7 +18050,7 @@
           if (choice === "add") {
             var prior = S.state;
             if (!browseMatch(pair.add) || !roundAllows(pair.add.id) || !matchesTuneGoal(pair.add, tune.role) ||
-                !comparisonAllowed(pair.add, pair.out, null, S.profile) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
+                !comparisonAllowed(pair.add, pair.out, null, S.profile, currentExchange(pair.add, pair.out)) || tuneState(prior) !== tuneState(latest) || deckTotals().total !== 100) {
               S.state = latest;
               render();
               status("Your deck changed. Check the new pair before swapping.");
