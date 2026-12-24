@@ -6333,6 +6333,24 @@
           renderBuildStart();
         }
 
+        // The on-screen keyboard can shrink only the visual viewport after focus.
+        // Keep the import field above it, including the action row when it fits.
+        function fitImport() {
+          var field = $("exportText");
+          if (document.activeElement !== field || $("setup").dataset.start !== "import") return;
+          var view = window.visualViewport;
+          if (view && view.scale > 1.01) return; // Don't move a pinch-zoomed view.
+          var offset = view ? view.offsetTop : 0;
+          var bottom = offset + (view ? view.height : window.innerHeight);
+          var foot = parseFloat(getComputedStyle(field).getPropertyValue("--tab-bottom")) || 0;
+          var space = field.getBoundingClientRect().top - offset - $("setupNav").offsetHeight - 8;
+          var end = Math.max($("pasteBtn").getBoundingClientRect().bottom, $("loadBtn").getBoundingClientRect().bottom);
+          var shift = Math.min(space, Math.max(0, end - bottom + foot + 8));
+          if (Math.abs(shift) >= 1) window.scrollBy(0, shift);
+        }
+        $("exportText").addEventListener("focus", function () { requestAnimationFrame(fitImport); });
+        (window.visualViewport || window).addEventListener("resize", fitImport);
+
         function chooseStart(kind) {
           if ($("loadBtn").disabled) return;
           setupError("");

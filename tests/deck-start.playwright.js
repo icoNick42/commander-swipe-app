@@ -103,6 +103,59 @@ async function check(browser,width,height){
     if(route==="Build")assert.ok(await p.isDisabled("#buildBtn"),"stale commander selected");
     assert.ok(!(await p.isVisible("#startOverBtn")));
   }
+  async function keyboardImport(){
+    const previous=await last(),state=await saved(),foot=mobile?34:0;
+    // Simulate keyboard contraction and a nonzero bottom inset. Focus, blur and
+    // button events come from the page. Never auto-scroll a hidden target into view.
+    async function resize(open){
+      if(mobile)await p.setViewportSize({width,height:open?(width===320?308:495):height});
+      await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    }
+    async function hit(s,tap=false){
+      const rect=await p.locator(s).evaluate(el=>{
+        const {left,top,width,height,bottom}=el.getBoundingClientRect();
+        const x=left+width/2,y=top+height/2;
+        const clear=[top+2,y,bottom-2].every(v=>el.contains(document.elementFromPoint(x,v)));
+        return {x,y,top,bottom,left,width,height,clear,vh:visualViewport.height,overflow:document.documentElement.scrollWidth-innerWidth};
+      });
+      assert.ok(rect.clear&&rect.width>=44&&rect.height>=44&&rect.left>=0&&rect.left+rect.width<=width+1&&
+        rect.top>=0&&rect.bottom<=rect.vh-foot+1&&rect.overflow<=1,s+" "+JSON.stringify(rect));
+      if(tap)await (mobile?p.touchscreen.tap(rect.x,rect.y):p.mouse.click(rect.x,rect.y));
+    }
+    await p.evaluate(foot=>{
+      document.documentElement.style.fontSize="125%";
+      if(foot)document.documentElement.style.setProperty("--tab-bottom",foot+"px");
+    },foot);
+    await choose(); // Escape closes the chooser without changing the active draft.
+    for(const accept of [false,true]){
+      await choose("Import");
+      await hit("#exportText",true);
+      await resize(true);
+      await p.waitForSelector("#exportText:focus");
+      await hit("#exportText");await hit("#backBtn");await hit("#loadBtn");
+      await p.keyboard.insertText("1 Sol Ring");
+      if(accept)await p.evaluate(text=>navigator.clipboard.readText=async()=>text,riku);
+      await hit("#pasteBtn",true);
+      if(!accept){
+        await p.waitForSelector("#setupMsg:not(:empty)");
+        await p.keyboard.press("Escape");
+        assert.equal(await p.inputValue("#exportText"),"1 Sol Ring");
+        await hit("#backBtn",true);await resize(false);await p.waitForSelector("#app");
+        await total(2);assert.deepEqual(await last(),previous);assert.deepEqual(await saved(),state);
+      }else{
+        await p.waitForSelector("#loadBtn:focus"); // Paste moved focus off the field.
+        await resize(false);assert.equal(await p.inputValue("#exportText"),riku);
+        await hit("#exportText",true);await p.waitForSelector("#exportText:focus");
+        await resize(true);await hit("#exportText");await hit("#loadBtn",true);
+        await resize(false);await ready("Riku",100);
+      }
+    }
+    await p.evaluate(()=>{
+      document.documentElement.style.removeProperty("font-size");
+      document.documentElement.style.removeProperty("--tab-bottom");
+    });
+    console.log(width,"125% text, clipboard denial, Back and pasted import",mobile?"with simulated keyboard and 34 px inset":"on desktop");
+  }
   async function cancelEach(name,n){
     const previous=await last();
     assert.ok(previous.commander.includes(name));
@@ -137,7 +190,7 @@ async function check(browser,width,height){
     assert.ok(draft.startsWith("1 "+boss.name+"\n1 "));
     await cancelEach("Krenko",2);
     assert.equal(await whole(),draft);
-    await choose("Import");await open(riku,"Riku");assert.equal(await whole(),riku);
+    await keyboardImport();assert.equal(await whole(),riku);
     await resume("Krenko",2);assert.equal(await whole(),draft);
     await resume("Kaust",101);assert.equal(await whole(),first);
     await resume("Riku",100);assert.equal(await whole(),riku);
