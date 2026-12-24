@@ -17,6 +17,15 @@ test("card suggestions obey resolved identity when a feed contains other command
   assert.deepEqual(options([]),["land"]);
 });
 const own=require("../combos/tyvar-the-bellicose.json");
+test("a preview can show a complete own-turn protection effect without dropping its restriction",()=>{
+  const source=fs.readFileSync(require.resolve("../index.html"),"utf8");
+  const text=source.slice(source.indexOf("function tradePreview("),source.indexOf("function costBadge("));
+  const brief=new Function("readableRules",text+"\nreturn tradePreview;")(s=>s);
+  const printed=require("./fixtures/manafold_precons_c80.json").decks.flatMap(d=>d.cards)
+    .find(r=>r.card.name==="K'Vort-Class Raider").card.oracle_text;
+  assert.match(brief({oracle:printed}),/^Only on your turn, .*creatures have hexproof\.$/);
+  assert.equal(brief({oracle:printed.replace("During your turn","During an opponent's turn")}),"");
+});
 const source=fs.readFileSync(require.resolve("../index.html"),"utf8");
 const report=new Function("CS",source.slice(source.indexOf("var printedFacts ="),source.indexOf("function playerCardText("))+"\nreturn interactionReport;")(CS);
 function card(name,oracle,frontType="Creature",manaCost="{G}"){

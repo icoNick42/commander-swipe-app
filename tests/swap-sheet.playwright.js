@@ -111,14 +111,14 @@ async function check(browser,w,h,two){
     };
     if(mobile)await checkCopy("#doneCopyBtn");
     assert.equal(await whole(),two?changed([yedora,neheb],[yarus,other]):changed([bolt],[yarus]));
-    const undo=async()=>{
+    const undo=async(restored,removed)=>{
       assert.equal(await p.getAttribute("#undoBtn","aria-label"),"Undo swap");
       assert.equal(await p.getAttribute("#undoBtn","aria-describedby"),"undoEffect");
-      assert.equal(await p.innerText("#undoEffect"),"Undo restores "+(two?neheb:bolt)+" and removes "+(two?other:yarus).name+".");
+      assert.equal(await p.innerText("#undoEffect"),"Undo restores "+restored+" and removes "+removed.name+".");
       await click("#undoBtn");await total(100);
     };
     if(two){
-      await undo();
+      await undo(neheb,other);
       assert.equal(await whole(),changed([yedora],[yarus]));
     }
     if (!two) {
@@ -158,7 +158,7 @@ async function check(browser,w,h,two){
       await click(row+" .undo-row");
       await total(100);
       if (mobile) await mode("Add");
-    } else await undo();
+    } else await undo(yedora,yarus);
     assert.equal(await whole(),original);
     if(!two){
       // An intentional edit in Your Deck still allows fewer than 100 cards.

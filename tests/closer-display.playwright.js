@@ -58,12 +58,13 @@ async function check(browser,width,height,partners=false) {
       assert.match(text,/100 resolved cards/);
       return;
     }
-    assert.ok(text.includes(chance(hits,size)+" to draw a finisher by turn 8"),text);
+    assert.ok(text.includes(chance(hits,size)+" to draw a listed card by turn 8"),text);
     const summary=row.locator(".closewhy summary");
     assert.ok((await summary.innerText()).startsWith(hits+" of "+size+" cards"));
     if(!await row.locator(".closewhy").evaluate(e=>e.open))await summary.click();
     const detail=await row.locator(".closewhy").innerText();
     assert.match(detail,/opening seven and eight draws/i);
+    assert.match(detail,/possible finishers and backup cards/i);
     assert.match(detail,/no mulligans, tutors or extra draws/i);
     assert.match(detail,/command zone/i);
     assert.match(detail,/Mirror Entity/);

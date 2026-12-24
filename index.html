@@ -5286,7 +5286,7 @@
               <button id="undoChange" type="button" class="linkbtn" hidden></button>
               <ul class="list" id="addedList"></ul>
               <p class="muted small emptyhint" id="addedEmpty">
-                Swipe right to add. Copy them into Moxfield from here.
+                Cards you choose in Add Cards will appear here.
               </p>
               <p class="muted small" id="inDeckNote" hidden></p>
             </section>
@@ -8177,8 +8177,8 @@
           var hits = cards.reduce(function (n,c) { return n + c.copies; }, 0);
           var size = a.draw.library;
           var odds = CS.drawChance(hits, CS.CLOSE_SEEN, size);
-          line.head = hits ? "Closers: " + (100 * odds).toFixed(1) + "% to draw a finisher by turn 8" :
-            "Closers: No finishers identified in the library.";
+          line.head = hits ? "Closers: " + (100 * odds).toFixed(1) + "% to draw a listed card by turn 8" :
+            "Closers: No likely finishers identified in the library.";
           line.summary = hits + " of " + size + " cards · How it works";
           line.why = cards.map(function (c) {
             return (c.copies > 1 ? c.copies + " × " : "") + c.name + (hitsById.get(c.id).main ? "" : " (backup)");
@@ -8320,7 +8320,7 @@
           var tagName = deckTab ? "small" : "div";
           var out = [];
           if (it.summary) {
-            var note = el("p", {text:"Chance to see at least one listed finisher in your opening seven and eight draws. Assumes no mulligans, tutors or extra draws. Cards in the command zone are excluded. This doesn’t predict completing a combo or winning."});
+            var note = el("p", {text:"Includes possible finishers and backup cards. This is the chance to see at least one in your opening seven and eight draws. Assumes no mulligans, tutors or extra draws. Cards in the command zone are excluded. This doesn’t predict completing a combo or winning."});
             var names = it.why ? el("p", {text:it.why}) : null;
             out.push(deckTab ? el("details", {class:"fold closewhy"}, [el("summary", {text:it.summary}), note, names]) :
               el("div", {class:"closewhy"}, [it.summary, note, names]));
@@ -15243,15 +15243,19 @@
           if (t==="Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.")
             return "Whenever another creature of yours enters with power 2 or less, you may pay 1 mana to draw a card.";
           if (known) return known;
+          // A complete static condition can be useful even when the rest of
+          // the card (for example, Station) needs the full rules view.
+          if (/^During your turn, this (?:Spacecraft|artifact|creature|permanent) and creatures you control have hexproof\.(?:\n|$)/.test(t))
+            return "Only on your turn, this card and your creatures have hexproof.";
           var full=readableRules(t);
           return full && full.length<=170 ? full : "";
         }
         function printedPreview(card) {
-          if (card.faces) return "Split card. Tap to read both halves.";
+          if (card.faces) return "Split card. Open to read both halves.";
           var type = (card.frontType || "").split(/\s+[^\w\s]+\s+/)[0].toLowerCase();
           var stats = card.power != null && card.toughness != null ? card.power + "/" + card.toughness + " " : "";
           var line = stats + type;
-          return (line ? line.charAt(0).toUpperCase() + line.slice(1) + ". " : "") + (card.oracle ? "Tap the card for its abilities." : "Ability text unavailable.");
+          return (line ? line.charAt(0).toUpperCase() + line.slice(1) + ". " : "") + (card.oracle ? "Open the card for its abilities." : "Ability text unavailable.");
         }
 
         function costBadge(cost) {
@@ -15763,7 +15767,7 @@
             rlist.appendChild(
               el("li", { class: "rrow " + kind, "data-role": r.key }, [
                 el("span", { class: "rn", text: label }),
-                el("span", { class: "rv" }, [el("b", { text: String(have) }), el("span", { "aria-hidden": "true", text: " / " + tgt }), el("span", { class: "vh", text: " cards, goal " + tgt })]),
+                el("span", { class: "rv" }, [el("b", { text: String(have) }), el("span", { "aria-hidden": "true", text: " / " + tgt }), el("span", { class: "vh", text: (have===1 ? " card, goal " : " cards, goal ") + tgt })]),
                 dkBar(have, tgt, kind),
                 chip,
               ]),
