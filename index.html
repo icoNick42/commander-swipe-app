@@ -8106,7 +8106,7 @@
                   ".";
               if (res.adds.length) {
                 msg +=
-                  " Check Filled for you. Swipe left to try another card for that role.";
+                  " Review Filled for you. Swipe left to try another card for that role.";
                 goHome("add");
                 openPile("fills", true);
               }
@@ -8914,7 +8914,7 @@
               el("p", {
                 class: "small muted",
                 text:
-                  "Lands that make each color: " +
+                  "Estimated land sources: " +
                   cols
                     .map(function (c) {
                       return c + " " + (cs.sources[c] || 0);
@@ -8926,7 +8926,7 @@
                       return c + " " + Math.round((cs.share[c] || 0) * 100) + "%";
                     })
                     .join(" \u00b7 ") +
-                  ". Fill Lands gives basics to the colors that are short.",
+                  ". Counts can include restricted mana and fetches with no target.",
               }),
             );
           }
@@ -8937,7 +8937,8 @@
           if (br.gc > 0 && br.fast < 99) gcLine += br.fast ? " Permanent Fast Mana Game Changers " + (h.fast || 0) + " of " + br.fast + "." : h.fast ? " Permanent Fast Mana Game Changers " + h.fast + ", none allowed." : "";
           body.appendChild(
             el("p", { class: "small" }, [
-              "Bracket " + br.n + " (" + br.name + ")." + gcLine + " ",
+              "Bracket " + br.n + " (" + br.name + ")." + gcLine +
+                (br.combo2 ? " " : " Fill can miss two-card combos. Review the finished deck with your table. "),
               el("button", {
                 type: "button",
                 class: "linkbtn",
@@ -8956,8 +8957,7 @@
               el("p", {
                 class: "small muted",
                 text:
-                  BRACKET_WORDS[br.n] +
-                  (br.combo2 ? "" : " Fill can miss two-card combos. Review the finished deck with your table."),
+                  BRACKET_WORDS[br.n],
               }),
             );
           }
