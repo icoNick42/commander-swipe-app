@@ -1,0 +1,162 @@
+// node tests/deck-start.playwright.js URL [webkit|chromium]
+// Only test profiles. Intercept card services and the clipboard, not the app.
+"use strict";
+const assert=require("node:assert/strict");
+const {webkit,chromium}=require("playwright");
+const decks=require("./fixtures/manafold_precons_c80.json").decks;
+const cardsOf=d=>d.cards.map(x=>x.qty+" "+x.card.name).join("\n");
+const kaust=cardsOf(decks.find(d=>d.name==="Deadly Disguise"));
+const riku=cardsOf(decks.find(d=>d.name==="Mirror Mastery"));
+const boss={name:"Krenko, Mob Boss",id:"824b2d73-2151-4e5e-9f05-8f63e2bdcaa9",type_line:"Legendary Creature - Goblin Warrior",
+  mana_cost:"{2}{R}{R}",cmc:4,oracle_text:"{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+  color_identity:["R"],legalities:{commander:"legal"},keywords:[]};
+const picks=require("./fixtures/scryfall_recs.json").data.filter(c=>!kaust.includes(c.name)&&!c.type_line.includes("Land")&&
+  c.color_identity.every(k=>k==="R")).slice(0,12);
+const cards=[boss,...picks,...decks.flatMap(d=>d.cards.map(x=>x.card))].map(c=>({...c,oracle_id:c.id,
+  image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg"},legalities:{commander:"legal"},prices:{usd:"1.25"}}));
+const cardviews=picks.map(c=>({name:c.name,id:c.id,num_decks:30,potential_decks:100,synergy:.1}));
+const url=process.argv[2]||"http://127.0.0.1:8622/",apple=process.argv[3]==="webkit";
+async function check(browser,width,height){
+  const mobile=width<900;
+  const ctx=await browser.newContext({viewport:{width,height},colorScheme:width===320?"light":"dark",
+    hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
+  await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
+  await ctx.route("**/*",r=>{
+    const req=r.request(),u=new URL(req.url());
+    if(req.url().startsWith(url)&&req.method()==="GET")return r.continue();
+    if(u.hostname==="json.edhrec.com")return r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews}]}}}});
+    if(u.hostname==="iconick42.github.io"&&u.pathname.startsWith("/commander-swipe-data/"))return r.fulfill({json:{}});
+    if(u.hostname==="api.scryfall.com"){
+      if(u.pathname==="/cards/named")return r.fulfill({json:cards.find(c=>c.name===u.searchParams.get("exact"))||boss});
+      const ids=req.postDataJSON()?.identifiers;
+      const data=ids?ids.map(x=>cards.find(c=>x.id===c.id||x.name===c.name||x.name===c.name.split(" // ")[0])).filter(Boolean)
+        :u.searchParams.get("q")?.includes("is:commander")?[boss]:picks;
+      return r.fulfill({json:{data,has_more:false}});
+    }
+    if(u.hostname==="cards.scryfall.io")return r.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>',contentType:"image/svg+xml"});
+    return r.abort();
+  });
+  const p=await ctx.newPage(),errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  p.setDefaultTimeout(url.startsWith("https:")?30000:10000);
+  const click=s=>mobile?p.tap(s):p.click(s);
+  const mode=async name=>click(!mobile&&name==="Deck"?"#sideTabDeck":(mobile?"#tab":"#mode")+name);
+  const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
+  const last=()=>p.evaluate(()=>JSON.parse(sessionStorage.getItem("cs:last")));
+  async function ready(name,n){
+    await p.waitForFunction(t=>!document.getElementById("app").hidden&&document.getElementById("cmdFull").textContent.includes(t),name);
+    await p.waitForLoadState("networkidle");
+    if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
+    await total(n);
+  }
+  async function open(text,name){
+    await p.fill("#exportText",text);await click("#loadBtn");await ready(name,100);
+  }
+  async function build(){
+    await p.fill("#cmdSearch",boss.name);await click("#cmdResults button");await click("#buildBtn");
+    await ready("Krenko",1);
+  }
+  async function add(n){
+    await mode("Add");await p.waitForSelector("#stage .card");
+    await click("#actions [data-choice=add]");
+    await p.waitForFunction(n=>+document.getElementById("deckTotal").textContent===n,n);
+  }
+  async function whole(){
+    if(mobile)await mode("Deck");
+    await click("#sideTabDeck");await p.evaluate(()=>window.copied=null);
+    await click("#copyDeckBtn");await p.waitForFunction(()=>!!window.copied);
+    return p.evaluate(()=>window.copied.trim());
+  }
+  async function resume(name,n){
+    await click("#deckBtn");
+    const button=p.locator("#otherDecks button").filter({hasText:name});
+    assert.equal(await button.count(),1);
+    if(mobile)await button.tap();else await button.click();
+    await ready(name,n);
+  }
+  const saved=()=>p.evaluate(()=>Object.entries(localStorage).filter(([k])=>/^cs:(?:deck2|build|keep|pins|plan|swapUndo):/.test(k)).sort());
+  const deckIdentity=()=>p.evaluate(()=>[document.querySelector("#tabBar [aria-current=page]")?.id,
+    document.querySelector("#sideTabs [aria-pressed=true]")?.id,document.querySelector("#stage .card")?.innerText,
+    Array.from(document.querySelectorAll("#tuneView .tune-pair .glow-card"),c=>c.getAttribute("aria-label"))]);
+  async function target(s){
+    const dimensions=await p.locator(s).evaluate(el=>{
+      const {left,width,top,height}=el.getBoundingClientRect();
+      return {width,height,inside:left>=-1&&left+width<=innerWidth+1&&top>=-1&&top+height<=innerHeight+1,
+        tapped:el.contains(document.elementFromPoint(left+width/2,top+height/2)),overflow:document.documentElement.scrollWidth-innerWidth};
+    });
+    assert.ok(dimensions.inside&&dimensions.tapped&&dimensions.height>=44&&dimensions.width>=44&&dimensions.overflow<=1,
+      s+" "+JSON.stringify(dimensions));
+  }
+  async function choose(route){
+    await target("#newDeckQuick");await click("#newDeckQuick");
+    await p.waitForSelector("#newDeckDialog[open]");
+    await target("#quickImport");await target("#quickBuild");
+    if(!route){
+      await p.keyboard.press("Escape");await p.waitForSelector("#newDeckDialog",{state:"hidden"});
+      return;
+    }
+    await click("#quick"+route);
+    const field=route==="Import"?"#exportText":"#cmdSearch";
+    await p.waitForSelector(field+":focus");
+    await target(field);await target("#backBtn");
+    assert.equal(await p.inputValue(field),"");
+    if(route==="Build")assert.ok(await p.isDisabled("#buildBtn"),"stale commander selected");
+    assert.ok(!(await p.isVisible("#startOverBtn")));
+  }
+  async function cancelEach(name,n){
+    const previous=await last();
+    assert.ok(previous.commander.includes(name));
+    for(const [tab,route] of [["Add","Build"],["Cut","Import"],["Tune","Build"],["Deck","Import"]]){
+      await mode(tab);await p.waitForLoadState("networkidle");
+      const screen=await deckIdentity(),state=await saved();
+      await choose();
+      assert.deepEqual(await deckIdentity(),screen,tab+" dialog cancel");
+      await choose(route);await click("#backBtn");await p.waitForSelector("#app");
+      await total(n);assert.deepEqual(await last(),previous);
+      assert.deepEqual(await deckIdentity(),screen,tab+" setup cancel");
+      assert.deepEqual(await saved(),state,tab+" mutated saves");
+    }
+    await click("#deckBtn");await p.waitForSelector("#currentDeckLabel");
+    assert.match(await p.innerText("#currentDeckLabel"),/current|active|open now/i);
+    assert.match(await p.innerText("#curDeckName"),new RegExp(name));
+    assert.equal(await p.locator("#otherDecks button").filter({hasText:name}).count(),0);
+    await click("#newDeckSheetBtn");await click("#backBtn");
+    assert.deepEqual(await last(),previous,"collection cancel lost reload pointer");
+    await p.reload({waitUntil:"domcontentloaded"});await ready(name,n);
+    console.log(width,name,"canceled from four views and collection, active deck restored on reload");
+  }
+  try{
+    await p.goto(url,{waitUntil:"domcontentloaded"});
+    await open(kaust,"Kaust");await add(101);
+    const first=await whole();
+    assert.ok(first.startsWith(kaust+"\n1 "));
+    await cancelEach("Kaust",101);
+    assert.equal(await whole(),first);
+    await choose("Build");await build();await add(2);
+    const draft=await whole();
+    assert.ok(draft.startsWith("1 "+boss.name+"\n1 "));
+    await cancelEach("Krenko",2);
+    assert.equal(await whole(),draft);
+    await choose("Import");await open(riku,"Riku");assert.equal(await whole(),riku);
+    await resume("Krenko",2);assert.equal(await whole(),draft);
+    await resume("Kaust",101);assert.equal(await whole(),first);
+    await resume("Riku",100);assert.equal(await whole(),riku);
+    // Quantity and printing changes can share a list identity. A new import must never replace that list.
+    const before=await saved();
+    await choose("Import");await p.fill("#exportText",kaust.replace(/^(\d+) /m,"2 "));
+    await click("#loadBtn");await p.waitForSelector("#setupError:not(:empty)");
+    assert.match(await p.innerText("#setupError"),/Nothing was replaced/);
+    await click("#backBtn");assert.equal(await whole(),riku);
+    assert.deepEqual(await saved(),before);
+    await resume("Kaust",101);assert.equal(await whole(),first);
+    assert.equal((await saved()).filter(([k])=>k.startsWith("cs:build:")).length,1);
+    console.log(width,"import to build to import, exact restored exports and unchanged saved counts");
+    assert.deepEqual(errors,[]);
+  }catch(e){console.error(width,errors,(await p.innerText("body")).slice(0,950));throw e;}
+  finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
+  try{for(const [w,h] of (apple?[[320,568],[390,844]]:[[1363,936]]))await check(browser,w,h);}
+  finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

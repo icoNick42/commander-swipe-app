@@ -4886,6 +4886,68 @@
       #pathPick[hidden] + #pathProof { padding-top: 0; }
       #synergyMap .route-options select { color-scheme: dark; }
       #synergyMap :is(details,select,button,summary) { touch-action: manipulation; }
+      /* Keep deck actions together in every mode, including long lists. */
+      #deckBtn .deck-id { display: grid; min-width: 0; gap: 1px; text-align: left; line-height: 1.13; }
+      #deckBtn .deck-id small, #currentDeckLabel { color: var(--gold); font-size: .8rem; font-weight: 650; }
+      #app .deckbar .deck-action, .deck-dialog button, #app #undoChoices { min-height: 44px; min-width: 44px; }
+      #app .deckbar .deck-action { padding: 4px 10px; font-size: .89rem; border-radius: 12px; margin: 0; white-space: nowrap; }
+      #app #newDeckQuick { color: var(--gold); }
+      #app #resetQuick { color: var(--muted); background: transparent; border-color: transparent; }
+      #app #resetQuick:hover { background: var(--soft); color: var(--text); }
+      #app .deckbar .deckbtn { border-radius: 12px; }
+      #app .deckbar .deckbtn .cmdfull { font-size: .98rem; }
+      #app .deckbar .deckbtn .chev { flex: none; }
+      #deckSheet .curtop b { overflow-wrap: anywhere; }
+      #deckSheet .newdeck { margin: 10px 0 0; }
+      #deckSheet .sheetlab { margin: 12px 0 3px; }
+      #quickDeckActions { display:flex; gap:8px; margin-top:6px; }
+      #quickDeckActions button { flex:1; margin:0; font-size:.9rem; padding:4px; }
+      #deckSheet #newDeckSheetBtn { color: var(--text); background: var(--soft); }
+      .deck-dialog { inset: 0; margin: auto; width: min(410px, 94vw); max-height: 92dvh; border-radius: 17px; padding: 0 16px 16px; }
+      .deck-dialog p { font-size: .94rem; line-height: 1.42; margin: 4px 0 12px; overflow-wrap: anywhere; }
+      .deck-dialog .sheethead { padding-block: 8px; gap: 6px; }
+      .deck-dialog .sheethead h2 { font-size: 1.08rem; }
+      .deck-dialog button { margin: 0; font-size: .93rem; }
+      .deck-dialog > button { display: block; width: 100%; margin-top: 8px; }
+      .deck-dialog label { display:flex; align-items:center; gap:10px; min-height:44px; font-size:.93rem; }
+      .deck-dialog input { width:20px; height:20px; flex:none; accent-color:var(--gold); }
+      #resetSummary { font-weight: 650; }
+      #resetDialog .muted { font-size: .88rem; }
+      #app .choice-undo { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 4px auto; padding: 0; font-size: .88rem; }
+      #app #undoChoices { border: 0; margin: 0; padding: 4px 8px; color: var(--gold); background: var(--soft); }
+      #setup[data-start] :is(#savedJump, #recentBox, #recentMsg, #buildListBox, #deckBackup, .sample-offer, [aria-controls="deckBackup"]),
+      #setup[data-start="build"] .import-deck, #setup[data-start="import"] .buildstart { display: none; }
+      #setup[data-start] #setupNav [aria-controls]::after { display: none; }
+      #setup[data-start="build"] [aria-controls="buildStartHead"], #setup[data-start="import"] [aria-controls="importHead"] { background:var(--soft); color:var(--gold); }
+      #setup[data-start] #setupNav button { min-height: 44px; }
+      #setup[data-start] .buildstart { margin-top:0; }
+      @media (min-width: 900px) {
+        #app .deckbar { justify-content: flex-start; }
+        #app .deckbar .modeswitch { margin-left: auto; }
+        #app .deckbar #deckBtn { max-width: 34vw; }
+      }
+      @media (max-width: 899px) {
+        body.inapp #app .deckbar { position: sticky; top: 0; gap: 5px; background: var(--bg); z-index: 32; }
+        body.inapp:not(.tab-add) #app .deckbar #deckBtn { margin-right: auto; }
+        #app .deckbar #deckBtn { flex: 1 1 76px; max-width: 200px; gap: 3px; padding: 2px 6px; }
+        #app .deckbar #pileTools { gap: 4px; }
+        body.tab-add #app .deckbar #pileTools:has(#clearTypes:not([hidden])) { display:contents; }
+        #app .deckbar #clearTypes { flex-basis:100%; min-height:44px; }
+        #app .deckbar .sortbox, #app .deckbar #filtersBtn { padding: 0 7px; border-radius: 11px; min-width:44px; justify-content:center; }
+        #app .deckbar .deck-action { padding-inline: 7px; }
+        #app .deckbar #filtersBtn .ico { display:none; }
+        #app .deckbar #filtersBtn { position:relative; }
+        #app .deckbar #filtersBadge { position:absolute; top:-5px;right:-2px; }
+        body.tab-add #app #resetQuick { display:block; line-height:1.12; }
+        body.tab-add #resetQuick .reset-suffix { display:block; }
+      }
+      @media (max-width: 389px) {
+        body.inapp #app .deckbar, #app .deckbar #pileTools { gap: 3px; }
+        #app .deckbar .sortbox, #app .deckbar .deck-action, #app .deckbar #filtersBtn { padding-inline: 4px; font-size:.83rem; }
+        #app .deckbar .sortbox::after { display:none; }
+        #app .deckbar #deckBtn .chev { width:12px; }
+        #app .deckbar #deckBtn .cmdname { font-size:.81rem; }
+      }
     </style>
   </head>
   <body>
@@ -4915,12 +4977,7 @@
         </nav>
         <div class="backbar" id="backBar" hidden>
           <button id="newDeckBtn" type="button">Deck collection</button>
-          <button id="startOverBtn" type="button">Reset swipes</button>
-          <div id="startOverAsk" class="startover" role="group" aria-labelledby="startOverText" hidden>
-            <p id="startOverText"></p>
-            <button id="startOverYes" type="button" class="danger">Clear and Start Over</button>
-            <button id="startOverNo" type="button">Keep Them</button>
-          </div>
+          <button id="startOverBtn" type="button">Reset choices</button>
         </div>
         <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
           <h2 id="recentHead" tabindex="-1">Your Decks</h2>
@@ -5055,8 +5112,10 @@
              then Sort and Filters (on wide screens they head the pile list) -->
         <div class="deckbar">
           <button type="button" id="deckBtn" class="deckbtn" aria-haspopup="dialog" aria-controls="deckSheet">
-            <span class="cmdname" id="cmdName"></span><span class="cmdfull" id="cmdFull"></span><span class="pips" id="deckPips" hidden></span><svg class="ico chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+            <span class="deck-id"><small>Decks</small><span class="cmdname" id="cmdName"></span><span class="cmdfull" id="cmdFull"></span></span><span class="pips" id="deckPips" hidden></span><svg class="ico chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
           </button>
+          <button id="newDeckQuick" class="deck-action" type="button" aria-haspopup="dialog" aria-controls="newDeckDialog">New deck</button>
+          <button id="resetQuick" class="deck-action" type="button" aria-label="Reset choices" aria-haspopup="dialog" aria-controls="resetDialog">Reset<span class="reset-suffix"> choices</span></button>
           <div class="piletools" id="pileTools">
             <label class="sortbox" for="sortSelect"
               ><span class="sortlbl">Sort</span> <select id="sortSelect" aria-describedby="sortHint"></select
@@ -5363,13 +5422,34 @@
       </dialog>
       <!-- cycle 82: Your decks (the deck button): the open deck with Update list and Commander, the other decks, New deck.
            A sheet from the bottom on a phone, a panel under the button on wide screens -->
+      <dialog id="newDeckDialog" class="sheet deck-dialog" aria-labelledby="newDeckTitle">
+        <div class="sheethead"><h2 id="newDeckTitle">New deck</h2><button id="newDeckCancel" type="button">Cancel</button></div>
+        <p id="newDeckStatus" class="muted" role="status"></p>
+        <button id="quickImport" type="button" class="primary">Import a deck list</button>
+        <button id="quickBuild" type="button">Build from a commander</button>
+      </dialog>
+      <dialog id="resetDialog" class="sheet deck-dialog" aria-labelledby="resetTitle" aria-describedby="resetName resetSummary resetScope">
+        <div class="sheethead"><h2 id="resetTitle">Reset choices?</h2><button type="button" id="resetCancel">Cancel</button></div>
+        <p id="resetName" class="muted"></p>
+        <label id="resetOption"><input type="checkbox" id="resetList"><span id="resetOptionText"></span></label>
+        <p id="resetSummary"></p>
+        <p id="resetScope" class="muted"></p>
+        <p id="resetError" role="alert" hidden></p>
+        <button type="button" id="resetConfirm" class="danger">Reset choices</button>
+        <button type="button" id="previousReset" hidden>Undo last reset</button>
+      </dialog>
       <dialog id="deckSheet" class="sheet decksheet" aria-labelledby="deckSheetHead">
         <div class="sheethead">
           <h2 id="deckSheetHead">Your Decks</h2>
           <button type="button" id="deckSheetClose">Close</button>
         </div>
         <div class="curdeck">
+          <b id="currentDeckLabel">Current deck</b>
           <div class="curtop"><b id="curDeckName"></b><svg class="ico ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></div>
+          <div id="quickDeckActions">
+            <button id="newDeckFromSheet" type="button">New deck</button>
+            <button id="resetChoices" type="button">Reset choices</button>
+          </div>
           <details id="deckReport" class="muted small">
             <summary id="deckSummary"></summary>
             <div id="deckProblems"></div>
@@ -5380,10 +5460,9 @@
             <span class="cmdpick" id="partnerPick"><label for="partnerSelect" id="partnerLabel" hidden>Second Commander</label><select id="partnerSelect" hidden></select></span>
           </div>
         </div>
-        <button type="button" class="newdeck" id="newDeckSheetBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"></path></svg>Deck collection</button>
-        <p class="sheethint">Import, build or back up your decks</p>
-        <h3 class="sheetlab" id="otherDecksHead" hidden>Other Decks</h3>
+        <h3 class="sheetlab" id="otherDecksHead" hidden>Resume a deck</h3>
         <ul class="sheetlist otherdecks" id="otherDecks" aria-labelledby="otherDecksHead"></ul>
+        <button type="button" class="newdeck" id="newDeckSheetBtn">All decks &amp; backups</button>
         <div class="menulog" id="logBox" hidden>
           <button type="button" class="linkbtn" id="copyLogBtn">Copy Swipe Log</button>
           <div id="copyLogMsg" class="muted small" role="status" aria-live="polite"></div>
@@ -6045,10 +6124,7 @@
             if (updateOnly && !CS.cleanRecent(store.get(CS.recentKey(S.deckId), null))) return;
             var base = S.commander.base || S.commander;
             var pick = S.partnerPick ? S.partnerPick[base.id] : null;
-            CS.rememberDeck(
-              store,
-              S.deckId,
-              CS.newRecent(
+            var rec = CS.newRecent(
                 {
                   commander: base.name,
                   partner: S.commander.partner ? S.commander.partner.name : pick === "none" ? "none" : "",
@@ -6056,9 +6132,12 @@
                   size: S.importCounts.resolved,
                 },
                 Date.now(),
-              ),
-            );
-          } catch (e) {} // review note 1: Your decks never stops the deck from opening
+              );
+            // Refresh an existing row without evicting a similar independent list.
+            var key = CS.recentKey(S.deckId), previous = CS.cleanRecent(store.get(key, null));
+            if (previous) return !previous.newer && store.set(key, rec);
+            return CS.rememberDeck(store, S.deckId, rec);
+          } catch (e) { return false; }
         }
 
         function loadLast() {
@@ -6115,6 +6194,10 @@
             else render();
             return;
           }
+          if (S.deckId && e.key === "cs:" + resetKey(S.deckId)) {
+            renderNotices();
+            return;
+          }
           if (e.key === "cs:settings") {
             settings = CS.loadSettings(store);
             fillFilters();
@@ -6134,6 +6217,8 @@
             if (!theirs) return;
             S.state = theirs;
             loadPairs();
+            // A reset in another tab is scoped to this list, even during carry-over.
+            if (recoveryFor(S.deckId)) S.carried=null;
             S.cutHist = [];
             noteChange();
             loadDecidedNames();
@@ -6153,6 +6238,10 @@
             return;
           }
           $("setupError").textContent = msg || "";
+          if (msg && $("setup").dataset.start === "build") {
+            $("buildMsg").textContent = msg;
+            $("buildMsg").scrollIntoView({block:"nearest"});
+          }
           if (!msg) return;
           S.lastPartner = null; // cycle 52 (review S1): a failed load's second commander isn't kept for the next one
           S.forcePartner = false;
@@ -6167,6 +6256,7 @@
         function setupMsg(msg) {
           sampleNotice();
           $("setupMsg").textContent = msg || "";
+          if (msg && $("setup").dataset.start === "build") $("buildMsg").textContent = msg;
         }
 
         var loadSeq = 0; // bumps per deck load; Back cancels a load still on its way
@@ -6185,7 +6275,85 @@
           } catch (e) {}
         }
 
-        function loadDeck(preferCommander, buildId) {
+        // Keep the active deck open until the replacement has loaded successfully.
+        function canLeaveDeck() {
+          flushPending();
+          if (!S.state || sampleMode) return true;
+          if (!storageAvailable || S.saveFailed || S.keepSaveFailed || S.buildSaveFailed) return false;
+          if (S.build) return !!(S.build.saved || saveBuild());
+          var r = CS.cleanRecent(store.get(CS.recentKey(S.deckId), null));
+          return !!(r && !r.newer && r.text === S.text || !r && saveRecent());
+        }
+
+        function clearBuilder() {
+          clearTimeout(cmdPick.timer);
+          clearTimeout(cmdPick.ptimer);
+          cmdPick.seq++; cmdPick.pseq++;
+          cmdPick.main = cmdPick.partner = null;
+          cmdPick.bracket = CS.BUILD_BRACKET;
+          $("cmdSearch").value = $("pairSearch").value = "";
+          $("cmdResults").replaceChildren();
+          $("pairResults").replaceChildren();
+          $("buildMsg").textContent = "";
+          renderBuildStart();
+        }
+
+        function chooseStart(kind) {
+          if ($("loadBtn").disabled) return;
+          setupError("");
+          $("setup").dataset.start = kind;
+          $("setupNav").querySelectorAll('[aria-controls="importHead"],[aria-controls="buildStartHead"]').forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("aria-controls") === (kind === "build" ? "buildStartHead" : "importHead")));
+          });
+          window.scrollTo(0, 0);
+          $(kind === "build" ? "cmdSearch" : "exportText").focus({preventScroll:true});
+        }
+
+        function askNewDeck() {
+          closeDialog($("deckSheet"));
+          var safe = canLeaveDeck();
+          $("newDeckStatus").textContent = safe ? cmdShort() + " is saved. Return anytime in Decks." :
+            "This browser couldn't save your changes. Keep this deck open and check storage before switching.";
+          $("quickImport").disabled = $("quickBuild").disabled = !safe;
+          openDialog($("newDeckDialog"));
+        }
+
+        // A deck's existing identity is based on names, not quantities or printings.
+        // Refuse to overwrite a different list sharing that identity via New deck.
+        function separateImport(commander, parsed, text, matched) {
+          var id = CS.deckId(commander.name, parsed.cards);
+          var key = CS.deckKey(id), draft = CS.isBuildList(parsed.cards);
+          var recent = CS.recentKey(id), build = CS.buildKey(id);
+          var oldList = store.get(recent, null), oldBuild = store.get(build, null);
+          var old = oldList || oldBuild;
+          var existing = store.get(key, null) || store.get(CS.oldDeckKey(id), null);
+          var fail = function (msg) { setupError(msg); return false; };
+          if (old || existing) {
+            var same = function (a) { return String(a).replace(/\r\n?/g, "\n").trim(); };
+            if (!old || !!oldBuild!==draft || !!oldList===draft ||
+                same(old.text) !== same(text) || old.v > (oldList ? 1 : CS.BUILD_V) ||
+                (existing && !CS.migrateDeckState(existing))) {
+              return fail("A saved " + commander.name.split(",")[0] + " list uses these card names. Open it in Decks and choose Update List to change quantities or printings. Nothing was replaced.");
+            }
+            return true;
+          }
+          if (text.length > CS.RECENT_TEXT_MAX) return fail("This list is too long to save. Shorten it before switching.");
+          if (!draft && CS.savedRecents(store).length >= CS.RECENT_MAX)
+            return fail("Your deck collection is full. Back up your decks and remove an entry before importing another.");
+          var now = Date.now();
+          var rec = draft ? CS.newBuild({commander:commander.name, text:text, bracket:CS.BUILD_BRACKET}, now) :
+            CS.newRecent({commander:commander.name, text:text, size:CS.importCounts(matched).resolved}, now);
+          // A clean saved state also prevents carry-over on the next reload.
+          if (!CS.saveDeckState(store,id,CS.newDeckState(commander.name,now,CS.deckKeys(parsed.cards))))
+            return fail("Couldn't save this deck. Your previous deck is still open.");
+          if (!store.set(draft ? build : recent, rec)) {
+            store.remove(key);
+            return fail("Couldn't save this deck. Your previous deck is still open.");
+          }
+          return true;
+        }
+
+        function loadDeck(preferCommander, buildId, separate) {
           if (!sampleMode) askLasting(); // cycle 71
           var text = sampleMode ? sampleText : $("exportText").value;
           setupError("");
@@ -6233,6 +6401,9 @@
                 );
                 return;
               }
+              if (separate && !separateImport(candidates.find(function (c) {
+                return parsed.cards.some(function (line) { return line.cmdSection && CS.nameKey(line.name) === CS.nameKey(c.name); });
+              }) || candidates[0], parsed, text, matched)) return;
               S.parsed = parsed;
               S.text = text;
               S.matched = matched;
@@ -6271,7 +6442,7 @@
               selectCommander(pick);
               if (sampleMode) {
                 $("sampleLoading").hidden = true;
-                $("deckBtn").hidden = true;
+                $("deckBtn").hidden = $("newDeckQuick").hidden = $("resetQuick").hidden = true;
                 $("deckBtn").before($("sampleExit"));
                 document.querySelector("#totalSec .copyhint").textContent = "Sample only. Copy before exiting or reloading.";
                 if (typeof openQuickTune === "function") openQuickTune();
@@ -6321,7 +6492,7 @@
           var parts = [
             S.build // cycle 47
               ? S.build.rec.search
-                ? "New build"
+                ? "Started from a commander"
                 : "Build from a " + S.importCounts.resolved + "-card list"
               : "Imported list · " + S.importCounts.resolved + " cards",
           ];
@@ -6333,7 +6504,6 @@
           else if (S.resumed) parts.push("your swipes from last time"); // cycle 43
           $("deckSummary").textContent = parts.join(" \u00b7 ");
           var box = $("deckProblems");
-          homeStartOverAsk(); // cycle 43: the confirm may sit in this box; keep it before the box is cleared
           box.textContent = "";
           if (S.pairCut && S.pairCut.length)
             box.appendChild(
@@ -6344,22 +6514,6 @@
                   ". Undo the cut (Cuts, under Your Deck) to pick it in the with menu.",
               }),
             ); // cycle 43 (review M2)
-          if (S.resumed && !S.carried)
-            box.appendChild(
-              el("p", null, [
-                "You've swiped this exact list before, so its picks, skips and cuts are back. ",
-                el("button", {
-                  type: "button",
-                  id: "resumeStartOver",
-                  text: "Start Over on This Deck",
-                  onclick: function () {
-                    var line = $("resumeStartOver").parentNode;
-                    line.parentNode.insertBefore($("startOverAsk"), line.nextSibling);
-                    startOverAsk();
-                  },
-                }),
-              ]),
-            );
           if (S.carried)
             box.appendChild(
               el("p", null, [
@@ -6783,8 +6937,8 @@
             S.removedPicks = {};
             clearCopyReceipts();
           }
-          S.startOverPlan = null; // cycle 30: a confirm left open belongs to the old deck
-          $("startOverAsk").hidden = true;
+          resetPrompt=null;
+          closeDialog($("resetDialog"));
           S.swap = null;
           S.swapPaired = {};
           S.putBack = {};
@@ -6801,7 +6955,7 @@
           S.commander = cmd;
           showDeckIdentity(cmd); // cycle 36
           fillDeckReport();
-          if (S.resumed && !S.carried && !keepDeck) $("deckReport").open = true; // cycle 43
+          $("deckReport").open = !!(S.carried && !S.carried.changed);
           S.edhrecMap = {};
           S.table = null; // cycle 75
           S.tableP = null;
@@ -8837,9 +8991,10 @@
             },
             now,
           );
-          if (!store.set(CS.buildKey(id), rec))
-            $("buildMsg").textContent =
-              "Saving isn't working in this browser, so this build lasts only while the page is open.";
+          if (store.get(CS.buildKey(id), null) || (storageAvailable && !store.set(CS.buildKey(id), rec)) || (!storageAvailable && S.state)) {
+            $("buildMsg").textContent = "Couldn't save a new draft. Your other decks are unchanged.";
+            return;
+          }
           $("exportText").value = text;
           S.fromLoad = true;
           loadDeck(m.name, id);
@@ -9192,6 +9347,14 @@
 
         var showDrafts = false;
         $("allDrafts").onclick = function () { showDrafts = !showDrafts; renderBuildList(); };
+        function draftLabel(b) {
+          var rec = b.rec, st = CS.readDeckState(store,b.id);
+          var size = CS.deckSize(CS.parseExport(rec.text).cards) +
+            Object.values(rec.basics).reduce(function (a,n) { return a+n; },0) +
+            (st ? CS.idsWith(st,"add").length - CS.cutCount(st.cuts) : 0);
+          return (b.id === S.deckId ? "Current draft" : "Resume draft") + CS.DOT + size + "/100" + CS.DOT + "Bracket " + rec.bracket;
+        }
+
         function renderBuildList() {
           var list = $("buildList");
           list.textContent = "";
@@ -9206,7 +9369,7 @@
             var button = el("button", { type: "button", class: "draft-open", onclick: function () {
               openDraft(b);
             } }, [collectionFace(b.rec.commander), el("span", null, [
-              el("strong", { text: name }), el("small", { text: "Resume Build" + CS.DOT + "Bracket " + b.rec.bracket })
+              el("strong", { text: name }), el("small", { text: draftLabel(b) })
             ])]);
             var discard = glowButton("Discard Draft", function () { discardBuild(b.id, name, discard); }, "discard-draft");
             discard.setAttribute("aria-label", "Discard Draft for " + name);
@@ -9214,13 +9377,7 @@
           });
         }
 
-        /** Cycle 52: Your decks, the pasted decks to open again with one tap (opened last first). */
-        function renderRecentList(focusAt) {
-          S.recentBusy = false;
-          var list = $("recentList");
-          list.textContent = "";
-          var decks = CS.savedRecents(store);
-          $("recentBox").hidden = !decks.length;
+        function recentDetails(decks) {
           var nameOf = function (d) {
             return CS.teamName([d.rec.commander].concat(d.rec.partner && d.rec.partner !== "none" ? [d.rec.partner] : []));
           };
@@ -9253,6 +9410,17 @@
             })[0];
             return own ? "with " + own : "";
           };
+          return {name:nameOf, groups:byName, detail:detailOf};
+        }
+
+        /** Cycle 52: Your decks, the pasted decks to open again with one tap (opened last first). */
+        function renderRecentList(focusAt) {
+          S.recentBusy = false;
+          var list = $("recentList");
+          list.textContent = "";
+          var decks = CS.savedRecents(store);
+          $("recentBox").hidden = !decks.length;
+          var info = recentDetails(decks), nameOf = info.name, byName = info.groups, detailOf = info.detail;
           decks.forEach(function (d) {
             var name = nameOf(d);
             var detail = detailOf(d);
@@ -9262,7 +9430,7 @@
               "+" + Object.values(saved.decisions).filter(function (v) { return v === "add"; }).length +
               " added, " + CS.cutCount(saved.cuts) + " cut" : "";
             var meta = [
-              d.rec.size ? d.rec.size + " imported" : "",
+              d.id === S.deckId ? "Current deck" : "", d.rec.size ? d.rec.size + " imported" : "",
               edits,
               when
                 ? when.toLocaleDateString() +
@@ -10722,6 +10890,7 @@
               el("summary", { text: "EDHREC unavailable" + CS.DOT + "Using Scryfall" }),
               el("div", { text: S.edhrecNote }),
             ]));
+          resetNotice(box);
           clearTimeout(S.undoTimer);
           var undo = startOverBackup();
           if (undo) {
@@ -10748,14 +10917,7 @@
           }
         }
 
-        // ----------------------------------------------- start over (cycle 30)
-        // Picks 3A and 6A: clear this deck's swipes, picks and cuts
-        // (and earlier versions that would carry into it), after a confirm,
-        // with undo for CS.START_OVER_UNDO_MS (30 minutes) after the latest
-        // Start over. Collapsing the notice keeps recovery available until expiry.
-        // The undo copy lives in this tab's sessionStorage (cs:undo:<deck id>),
-        // and in memory if that fails.
-
+        // Honor existing 30-minute undo records created by older open sessions.
         // The undo copy for the deck on screen; kept in S.undoMem too (the
         // full copy, so Undo works even when tab storage fails) and read from
         // tab storage only after a reload. Past its window it's dropped.
@@ -10785,139 +10947,251 @@
           S.undoRead = S.deckId;
         }
 
-        function startOverAsk() {
-          if (!S.state || !S.commander) return;
-          var plan = CS.startOverPlan(
-            store,
-            CS.commanderSlug(S.commander.name),
-            S.deckId,
-            CS.deckKeys(S.parsed.cards),
-            latestState(),
-          );
-          var c = plan.counts;
-          var parts = [];
-          var say = function (n, one, many) {
-            if (n) parts.push(n + " " + (n === 1 ? one : many));
+        // One recovery slot per list, independent of sessionStorage and of
+        // commander-wide protections. Write it before changing any deck record.
+        var resetPrompt = null;
+        function resetKey(id) { return "choiceReset:" + id; }
+
+        function recoveryFor(id) {
+          var key = resetKey(id), b = store.get(key, null);
+          if (!b || b.v !== 1 || b.deck !== id || typeof b.at !== "number") return null;
+          if (!CS.startOverUndoLeft(b, Date.now())) {
+            store.remove(key);
+            return null;
+          }
+          if (!CS.migrateDeckState(b.state) || !Array.isArray(b.pairs)) return null;
+          return b;
+        }
+        // Don't keep expired snapshots for decks the player never opens again.
+        store.keys().filter(function (k) { return k.startsWith("choiceReset:"); })
+          .forEach(function (k) { recoveryFor(k.slice(12)); });
+
+        function resetNotice(box) {
+          clearTimeout(S.choiceTimer);
+          var b = recoveryFor(S.deckId);
+          if (!b) return;
+          var left = CS.startOverUndoLeft(b, Date.now());
+          S.choiceTimer = setTimeout(renderNotices,left + 100);
+          var until = new Date(b.at + CS.START_OVER_UNDO_MS).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+          box.appendChild(el("div",{class:"notice choice-undo",role:"status"},[
+            el("span",{text:"Undo available until " + until}),
+            el("button",{type:"button",id:"undoChoices",text:"Undo reset",onclick:function () { askReset(true); }})
+          ]));
+        }
+
+        function reviewSnapshot() {
+          return {
+            later:(S.cutLater||[]).slice(), seen:tune.id===S.deckId ? tune.seen : {},
+            round:quick && quick.deck===S.deckId && quick.items.length ?
+              {items:quick.items, goal:quick.goal, cap:quick.cap, role:tune.role} : null
           };
-          say(c.add, "pick", "picks");
-          say(c.maybe, "maybe", "maybes");
-          say(c.skip, "skip", "skips");
-          say(c.cuts, "cut", "cuts");
-          // cycle 35: this commander's kept cards (review Should 1: an empty or newer-version save isn't counted)
-          var keptN = keepCount();
-          say(keptN, "kept card", "kept cards");
-          var others = plan.keys.filter(function (k) {
-            return k !== CS.deckKey(S.deckId) && k !== CS.oldDeckKey(S.deckId);
-          }).length;
-          S.startOverPlan = plan;
-          var name = CS.frontName(S.commander.name).split(",")[0];
-          if (!parts.length && !others) {
-            S.startOverPlan = null;
-            $("startOverAsk").hidden = true;
-            setupMsg("Nothing to clear yet for " + name + ".");
-            status("Nothing to clear yet for " + name + "."); // cycle 43: the paste screen may be hidden
+        }
+        function hasReview(r) {
+          return r.later.length || Object.keys(r.seen).length || r.round;
+        }
+        function savedChoices() {
+          var id = S.deckId;
+          return [store.get(CS.deckKey(id),null),store.get("swapUndo:"+id,null),
+            S.build ? store.get(CS.buildKey(id),null) : null,store.get(resetKey(id),null)];
+        }
+        function choiceStamp() {
+          return JSON.stringify([S.deckId,savedChoices(),S.state,S.pairs,reviewSnapshot()]);
+        }
+        function changeLabel(t, target) {
+          return t === target ? t + (t===1 ? " card stays in the deck." : " cards stay in the deck.") : t + " " + String.fromCharCode(8594) + " " + target + " cards.";
+        }
+
+        function showResetScope() {
+          if (!resetPrompt || resetPrompt.blocked) return;
+          var b = resetPrompt.back, t = deckTotals(), full = $("resetList").checked;
+          var parts = [], add = function (n,one,many) { if (n) parts.push(n + " " + (n===1 ? one : many)); };
+          add(CS.idsWith(S.state,"skip").length, "skip","skips");
+          add(CS.idsWith(S.state,"maybe").length, "maybe","maybes");
+          add((S.cutLater||[]).length,"deferred cut","deferred cuts");
+          if (Object.keys(reviewSnapshot().seen).length || (quick && quick.items.length)) parts.push("Tune history");
+          var edits = t.picks || t.cuts || t.basics;
+          $("resetOption").hidden = !!resetPrompt.undo || !edits;
+          $("resetOptionText").textContent = S.build ? "Also restart from " + t.size + (t.size===1 ? " card" : " cards") :
+            "Restore the imported list";
+          var summary = parts.length ? "Clear " + parts.join(", ") + "." : "";
+          if (full && edits) {
+            var added=t.picks+t.basics;
+            if (added) summary += " Remove " + added + (added===1 ? " added card." : " added cards.");
+            if (t.cuts) summary += " Restore " + t.cuts + (t.cuts===1 ? " cut card." : " cut cards.");
+          }
+          var action = !!(summary || resetPrompt.undo);
+          $("resetSummary").textContent = resetPrompt.undo ?
+            "Replace edits made since the reset? " + changeLabel(t.total,b.total) :
+            (summary || (edits ? "No skips or maybes to clear." : "No choices to reset yet.")) +
+            " " + changeLabel(t.total,full ? t.size : t.total);
+          $("resetScope").textContent = "Keeps your pins, protected cards, plan and other decks." +
+            (resetPrompt.undo ? "" : action ? (b ? " This replaces your previous undo. You'll have 30 minutes to undo this reset." :
+            " Undo for 30 minutes, even after reopening.") : "");
+          $("resetConfirm").disabled = !action;
+          $("resetConfirm").textContent = resetPrompt.undo ? "Restore previous choices" :
+            full && S.build && edits ? "Restart draft" : "Reset choices";
+          $("previousReset").hidden = !!resetPrompt.undo || !b;
+        }
+
+        function resetProblem(msg) {
+          if (resetPrompt) resetPrompt.blocked=true;
+          $("resetList").disabled=$("previousReset").disabled=true;
+          $("resetError").textContent=msg;
+          $("resetError").hidden=false;
+          $("resetConfirm").disabled=true;
+        }
+        function askReset(undo) {
+          if (sampleMode || !S.state) return;
+          flushPending();
+          closeDialog($("deckSheet"));
+          var b = recoveryFor(S.deckId);
+          if (undo && !b) { renderNotices(); return; }
+          var saved = savedChoices();
+          resetPrompt={id:S.deckId,undo:undo,back:b,stamp:choiceStamp()};
+          $("resetTitle").textContent = undo ? "Undo reset?" : "Reset choices?";
+          $("resetName").textContent = (S.build ? "Draft" + CS.DOT : "") + $("cmdFull").textContent + " only";
+          $("resetError").hidden=true;
+          $("resetList").disabled=$("previousReset").disabled=false;
+          $("resetList").checked = !S.build;
+          showResetScope();
+          var current = CS.migrateDeckState(saved[0]);
+          var stale = saved[0] ? !current || tuneState(current)!==tuneState(S.state) ||
+            JSON.stringify(current.removed)!==JSON.stringify(S.state.removed) :
+            S.state.history.length || CS.cutCount(S.state.cuts);
+          var draft = S.build && S.build.saved;
+          if (draft && JSON.stringify(CS.cleanBuild(saved[2]))!==JSON.stringify(CS.cleanBuild(S.build.rec))) stale=true;
+          if (saved[1] && saved[1].v!==1 || JSON.stringify(cleanPairs(saved[1]))!==S.pairsSaved) stale=true;
+          if (S.saveFailed || S.buildSaveFailed || S.pairsLocked || (S.build && S.build.locked) || stale ||
+              (saved[3] && !b) || !storageAvailable) {
+            resetProblem("Can't safely save this change. Check your deck and browser storage first.");
+          } else if (undo && !hasReview(reviewSnapshot()) && b.after===deckStamp()) {
+            commitReset();
+            if (!resetPrompt) return;
+          }
+          openDialog($("resetDialog"));
+          $("resetCancel").focus();
+        }
+
+        function deckStamp(state,pairs,rec) {
+          // Exclude last-opened timestamps and the recovery record itself.
+          state=state || S.state;
+          var r = rec || (S.build && S.build.rec);
+          return JSON.stringify([tuneState(state),state.removed,pairs || S.pairs,r ? [r.basics,r.filled,r.seen,r.names] : null]);
+        }
+
+        // Deck v2, paired undo and optional draft stay in their existing formats.
+        // If a write fails, revert only values still equal to our own writes.
+        function writeChoices(rows) {
+          var applied=[];
+          function write(key,value) { return value===null ? store.remove(key) : store.set(key,value); }
+          for (var i=0;i<rows.length;i++) {
+            var key=rows[i][0], value=rows[i][1], old=store.get(key,null);
+            if (JSON.stringify(old)===JSON.stringify(value)) continue;
+            if (write(key,value)) { applied.push([key,old,value]); continue; }
+            var clean=true;
+            applied.reverse().forEach(function (row) {
+              if (JSON.stringify(store.get(row[0],null))!==JSON.stringify(row[2]) || !write(row[0],row[1])) clean=false;
+            });
+            resetProblem(clean ? "Couldn't save the change. Your choices are untouched. Check available storage." :
+              "Saving was interrupted. Check this deck before making another change.");
+            return false;
+          }
+          return true;
+        }
+
+        function commitReset() {
+          var p=resetPrompt;
+          if (!p || p.blocked || p.id!==S.deckId || $("resetConfirm").disabled) return;
+          flushPending();
+          if (p.stamp!==choiceStamp() || (p.undo && !recoveryFor(S.deckId))) {
+            resetProblem("This deck changed or the undo expired. Close this window and check the deck.");
             return;
           }
-          $("startOverText").textContent =
-            "Clear " +
-            (parts.length ? parts.join(", ") : "the swipes") +
-            " for " +
-            name +
-            (others
-              ? ", and " + others + (others === 1 ? " other version" : " other versions") + " of this list"
-              : "") +
-            "? Your other decks stay as they are" +
-            (keptN ? ", except that kept cards go for every " + name + " list" : "") + // review Should 3
-            ". You can undo until you close this tab.";
-          $("startOverAsk").hidden = false;
-          $("startOverNo").focus();
-        }
-
-        /** Cycle 43: puts the Start over confirm back in the paste screen's back bar (its home). */
-        function homeStartOverAsk() {
-          var ask = $("startOverAsk");
-          if (ask && ask.parentNode !== $("backBar")) {
-            ask.hidden = true;
-            $("backBar").appendChild(ask);
+          var now=Date.now(), id=S.deckId, full=$("resetList").checked;
+          var state=CS.migrateDeckState(S.state), pairs=S.pairs, rec=S.build && S.build.rec, restored;
+          var rows=[], before=deckTotals();
+          if (p.undo) {
+            var b=p.back;
+            if (b.source!==S.text || !!b.build!==!!rec) {
+              resetProblem("This list has changed. Open the original list before undoing.");
+              return;
+            }
+            state=CS.migrateDeckState(b.state);
+            pairs=cleanPairs({v:1,pairs:b.pairs});
+            if (rec) {
+              var old=CS.cleanBuild(b.build);
+              if (!old || old.newer) { resetProblem("This draft can't be restored safely."); return; }
+              rec=Object.assign({},rec,{basics:old.basics,filled:old.filled,seen:old.seen,names:old.names,updated:now});
+            }
+            restored=b.review;
+          } else {
+            if (full) {
+              state=CS.newDeckState(S.commander.name,now,CS.deckKeys(S.parsed.cards));
+              pairs=[];
+              if (rec) rec=Object.assign({},rec,{basics:{},filled:[],seen:[],names:[],updated:now});
+            } else {
+              state.history=state.history.filter(function (key) { return state.decisions[key]==="add"; });
+              Object.keys(state.decisions).forEach(function (key) {
+                if (state.decisions[key]!=="add") { delete state.decisions[key]; delete state.ctx[key]; }
+              });
+            }
+            rows.push([resetKey(id),{v:1,at:now,deck:id,source:S.text,state:S.state,pairs:S.pairs,
+              build:S.build ? S.build.rec : null,review:reviewSnapshot(),total:before.total,after:deckStamp(state,pairs,rec)}]);
           }
-        }
-
-        function startOverCancel() {
-          S.startOverPlan = null;
-          $("startOverAsk").hidden = true;
-          var from = $("resumeStartOver"); // cycle 43: back to the button that asked
-          (from && $("deckProblems").contains($("startOverAsk")) ? from : $("startOverBtn")).focus();
-        }
-
-        function startOverDo() {
-          var plan = S.startOverPlan;
-          S.startOverPlan = null;
-          $("startOverAsk").hidden = true;
-          // review Should 4: a plan made for another deck never runs
-          if (!plan || !S.state || plan.deckId !== String(S.deckId)) return;
-          flushPending();
+          state.updated=now;
+          if (rec) rows.push([CS.buildKey(id),rec]);
+          rows.push(["swapUndo:"+id,pairs.length ? {v:1,pairs:pairs} : null]);
+          rows.push([CS.deckKey(id),state]);
+          if (p.undo) rows.push([resetKey(id),null]);
+          if (!writeChoices(rows)) return;
+          resetPrompt=null;
+          closeDialog($("resetDialog"));
           hideSwap();
-          var older = startOverBackup();
-          var shown = S.state;
+          clearCopyReceipts();
           clearTuneReview();
-          var backup = CS.startOver(store, plan, S.deckId, Date.now(), older);
-          backup.swaps = older && older.swaps || { v: 1, pairs: S.pairs.slice() };
-          S.cutHist = [];
-          if (!backup.state) backup.state = shown; // the screen's copy, for when storage isn't working
-          // cycle 35: kept cards go too; the undo copy carries the screen's copy (review Should 2)
-          // review M1: an older undo copy's kept cards win, so one Undo goes all the way back
-          if (older && older.keep) backup.keep = older.keep;
-          else if (keepCount()) backup.keep = { name: S.commander.name, save: S.keep };
-          if (keepCount()) {
-            if (!store.remove(CS.keepKey(S.commander.name))) backup.failed.push(CS.keepKey(S.commander.name));
-            S.keep = CS.emptyKeep();
-          }
           resetCutVisit();
-          if (S.build && !S.build.locked) {
-            // cycle 47: a build starts over without its basics and fill lists; the undo copy carries them
-            // (review M3), an older undo copy's winning so one Undo goes all the way back
-            if (older && older.build) backup.build = older.build;
-            else backup.build = { id: S.build.id, rec: JSON.parse(JSON.stringify(S.build.rec)) };
-            changeBuild(function (rec) {
-              rec.basics = {};
-              rec.filled = [];
-              rec.seen = [];
-            });
-            S.fillUndo = null;
-            S.revHist.forEach(function (e) { e.cancelled = true; });
-            S.revHist = [];
+          if (rec) {
+            S.build.rec=rec;
+            S.build.saved=true;
+            S.build.namesSig=null;
+            S.haveMemo=null;
+            S.fillUndo=null;
+            S.revHist.forEach(function (r) { r.cancelled=true; });
+            S.revHist=[];
+            S.reviewLast=false;
           }
-          S.undoMem = backup; // review Must 1: the full copy, always
-          S.undoRead = S.deckId;
-          tabStore.set("undo:" + S.deckId, backup);
-          S.state = CS.newDeckState(
-            S.commander.name,
-            Date.now(),
-            CS.deckKeys(S.parsed.cards),
-          );
-          // review Should 3: an empty save (never carried) rather than none,
-          // so another tab on this deck takes it up instead of saving its old swipes back
-          persist();
-          S.carried = null;
-          S.resumed = false; // cycle 43
-          S.swap = null;
-          S.swapPaired = {};
-          S.removedPicks = {};
-          S.putBack = {};
-          S.gapView = null;
-          $("setup").hidden = true;
-          $("app").hidden = false;
+          S.state=state;
+          S.pairs=pairs;
+          S.pairsSaved=JSON.stringify(pairs);
+          syncPaired();
+          S.cutHist=[];
+          S.removedPicks={};
+          S.putBack={};
+          S.carried=null;
+          S.resumed=false;
+          S.swapOff=false;
+          S.gapView=S.dealMemo=null;
+          if (restored) {
+            if (Array.isArray(restored.later)) S.cutLater=restored.later.filter(function (s) { return typeof s==="string"; });
+            var round=restored.round;
+            tune={id:id,role:"",seen:restored.seen || {},pair:null};
+            if (round && Array.isArray(round.items) && round.items.every(function (item) {
+              return item && typeof item.name==="string" && typeof item.id==="string" && typeof item.out==="string";
+            })) {
+              tune.role=tuneGoals().some(function (g) { return g.key===round.role; }) ? round.role : "";
+              quick={deck:id,stage:"play",items:round.items,goal:round.goal,cap:round.cap};
+            }
+          }
+          noteChange();
+          $("setup").hidden=true;
+          $("app").hidden=false;
+          if (p.undo) loadDecidedNames().catch(noop);
           fillDeckReport();
-          renderDeckFit();
-          renderNotices();
-          render();
-          status(
-            backup.failed.length
-              ? "Started over on screen, but this browser wouldn't clear every save, so a reload may bring old swipes back."
-              : "Started over: this deck's swipes, picks and cuts are cleared.",
-            backup.failed.length ? "skip" : null, // red, like a skip
-          );
-          focusDeckBtn(); // cycle 57
+          rebuildProfile();
+          renderTune();
+          status(p.undo ? "Choices restored." : "Choices reset for " + cmdShort() + ".");
+          window.scrollTo(0,0);
+          focusDeckBtn();
         }
 
         function undoStartOver() {
@@ -11543,6 +11817,7 @@
           $("cmdName").textContent = S.commander ? cmdShort() : "";
           $("cmdFull").textContent = full;
           $("curDeckName").textContent = full;
+          $("currentDeckLabel").textContent = (S.build ? "Current draft" : "Current deck") + CS.DOT + deckTotals().total + "/100";
           $("deckBtn").setAttribute("aria-label", "Your Decks" + (full ? ". Open now: " + full : ""));
           $("cmdPick").hidden = $("commanderSelect").disabled; // one legend in the list: nothing to pick
           if ($("pileSheet").open) renderSheet();
@@ -11988,23 +12263,30 @@
         function renderOtherDecks() {
           var list = $("otherDecks");
           list.textContent = "";
-          var decks = CS.savedRecents(store).filter(function (d) {
+          var saved = CS.savedRecents(store), info = recentDetails(saved);
+          var decks = saved.filter(function (d) {
             return d.id !== S.deckId;
           });
           var drafts = CS.savedBuilds(store).filter(function (b) { return b.id !== S.deckId; });
           $("otherDecksHead").hidden = !(decks.length || drafts.length);
+          $("resetChoices").textContent = "Reset choices";
           drafts.slice(0, 8).forEach(function (b) {
             var name = CS.teamName([b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []));
             list.appendChild(el("li", null, [el("button", { type: "button", class: "deckrow", onclick: function () {
+              if (!canLeaveDeck()) return askNewDeck();
               closeDialog($("deckSheet"));
               showSetup(true);
               openDraft(b);
-            } }, [el("span", { class: "rt" }, [el("b", { text: name }), el("small", { text: "Resume Build" + CS.DOT + "Bracket " + b.rec.bracket })]), icon("chev")])]));
+            } }, [el("span", { class: "rt" }, [el("b", { text: name }), el("small", { text: draftLabel(b) })]), icon("chev")])]));
           });
           decks.slice(0, 8).forEach(function (d) {
-            var name = CS.teamName([d.rec.commander].concat(d.rec.partner && d.rec.partner !== "none" ? [d.rec.partner] : []));
-            var when = d.rec.opened ? new Date(d.rec.opened) : null;
-            var meta = [d.rec.size ? d.rec.size + " imported" : "", when ? when.toLocaleDateString([], { month: "short", day: "numeric" }) : ""]
+            var name = info.name(d), when = d.rec.opened ? new Date(d.rec.opened) : null;
+            var st = CS.readDeckState(store,d.id);
+            var adds = st ? CS.idsWith(st,"add").length : 0, cuts = st ? CS.cutCount(st.cuts) : 0;
+            var meta = [info.detail(d), d.rec.size ? d.rec.size + " imported" : "",
+              adds || cuts ? "+" + adds + " added, " + cuts + " cut" : "",
+              when ? when.toLocaleDateString([], { month: "short", day: "numeric" }) +
+                (info.groups[name].length > 1 ? " " + when.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "") : ""]
               .filter(Boolean)
               .join(CS.DOT);
             list.appendChild(
@@ -12015,6 +12297,7 @@
                     type: "button",
                     class: "deckrow",
                     onclick: function () {
+                      if (!canLeaveDeck()) return askNewDeck();
                       closeDialog($("deckSheet"));
                       showSetup(true);
                       openRecent(d);
@@ -12036,12 +12319,14 @@
           hideSwap();
           $("app").hidden = true;
           $("setup").hidden = false;
+          delete $("setup").dataset.start;
+          $("setupNav").querySelectorAll("[aria-pressed]").forEach(function (b) { b.removeAttribute("aria-pressed"); });
+          if (fresh) clearBuilder();
           $("setup").classList.toggle("updating", !fresh);
           $("backBar").hidden = fresh;
           $("backBtn").hidden = !S.state;
           $("backBtn").textContent = String.fromCharCode(8592) + " " + cmdShort();
           $("backBtn").setAttribute("aria-label", "Back to " + $("cmdFull").textContent);
-          $("startOverAsk").hidden = true;
           document.querySelector("#importHead label").textContent = fresh ? "Import a deck" : "Update your list";
           $("loadBtn").disabled = false;
           clearCopyReceipts();
@@ -16824,7 +17109,7 @@
           S.lastPartner = null; // cycle 52 (review S1)
           S.forcePartner = false;
           $("recentMsg").textContent = "";
-          loadDeck("");
+          loadDeck("", null, !!S.state && !$("setup").classList.contains("updating"));
         });
 
         // A pasted list this long is a whole deck, not a line or two.
@@ -16929,9 +17214,9 @@
           showSetup(false);
         });
         $("newDeckSheetBtn").addEventListener("click", function () {
+          if (!canLeaveDeck()) return askNewDeck();
           closeDialog($("deckSheet"));
           showSetup(true);
-          tabStore.remove("last");
         });
         var importHelp = $("importHint").textContent;
         $("newDeckBtn").addEventListener("click", function () {
@@ -16940,6 +17225,10 @@
         $("setupNav").addEventListener("click", function (event) {
           var id = event.target.getAttribute("aria-controls");
           if (!id) return;
+          if ($("setup").dataset.start && (id==="importHead" || id==="buildStartHead")) {
+            chooseStart(id==="importHead" ? "import" : "build");
+            return;
+          }
           if (event.target.id === "savedJump") id = $("recentBox").hidden ? "draftHead" : "recentHead";
           var target = $(id);
           if (target === $("deckBackup")) {
@@ -16949,12 +17238,12 @@
           target.focus({ preventScroll: true });
           target.scrollIntoView({ block: "start" });
         });
-        $("startOverBtn").addEventListener("click", function () {
-          homeStartOverAsk(); // cycle 43
-          startOverAsk();
-        });
-        $("startOverYes").addEventListener("click", startOverDo);
-        $("startOverNo").addEventListener("click", startOverCancel);
+        $("startOverBtn").onclick = $("resetChoices").onclick = $("resetQuick").onclick = function () { askReset(false); };
+        $("resetDialog").addEventListener("cancel",function () { resetPrompt=null; });
+        $("resetList").onchange = showResetScope;
+        $("resetCancel").onclick = function () { resetPrompt=null; closeDialog($("resetDialog")); };
+        $("resetConfirm").onclick = commitReset;
+        $("previousReset").onclick = function () { askReset(true); };
         $("backBtn").addEventListener("click", function () {
           if (!S.state) return;
           loadSeq++; // a load still on its way won't replace the deck
@@ -16963,6 +17252,7 @@
           setupMsg("");
           $("setup").hidden = true;
           $("app").hidden = false;
+          saveLast();
           render();
           focusDeckBtn(); // cycle 57
         });
@@ -17016,7 +17306,15 @@
         });
 
         // cycle 82: Your decks and Filters (cycle 57's menu is gone: its parts went to these two sheets and the footer)
+        $("newDeckQuick").onclick = $("newDeckFromSheet").onclick = askNewDeck;
+        $("newDeckCancel").onclick = function () { closeDialog($("newDeckDialog")); };
+        $("quickImport").onclick = $("quickBuild").onclick = function () {
+          closeDialog($("newDeckDialog"));
+          showSetup(true);
+          chooseStart(this.id === "quickBuild" ? "build" : "import");
+        };
         $("deckBtn").addEventListener("click", function () {
+          flushPending();
           openDialog($("deckSheet"), this);
         });
         $("filtersBtn").addEventListener("click", function () {
@@ -17036,7 +17334,7 @@
               closeDialog(d); // a tap on the dimmed page
           });
           d.addEventListener("close", function () {
-            if (!$("app").hidden && $(x[2]).offsetParent !== null) $(x[2]).focus({ preventScroll: true });
+            if (!$("app").hidden && !document.querySelector("dialog[open]") && $(x[2]).offsetParent !== null) $(x[2]).focus({ preventScroll: true });
           });
         });
         $("pileBtn").addEventListener("click", openSheet);
@@ -17123,7 +17421,7 @@
           var bar = document.querySelector("#app .deckbar");
           var tools = $("pileTools");
           var host = narrow ? bar : $("listRail");
-          host.insertBefore(tools, narrow ? bar.children[1] : $("glowLists"));
+          host.insertBefore(tools, narrow ? $("resetQuick").nextElementSibling : $("glowLists"));
           $("quickLists").appendChild($("pileBtn"));
           // On wide screens the deck is beside the working tab, not a replacement for it.
           if (!narrow && curTab === "deck" && !$("app").hidden) goHome(S.mode);

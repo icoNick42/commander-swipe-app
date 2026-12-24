@@ -183,12 +183,9 @@ async function check(browser,w,h){
     await p.click("#deckBtn");
     await p.click("#changeDeckBtn");
     await p.click("#startOverBtn");
-    await p.click("#startOverYes");
-    await p.click(".reset-note summary");
-    await p.click("#dismissStartBtn");
-    assert.equal(await p.isVisible("#undoStartBtn"),false);
-    await p.click(".reset-note summary");
-    await p.getByRole("button",{name:"Undo Start Over",exact:true}).click();
+    await p.click("#resetConfirm");
+    await cardCount(100);
+    await p.click("#undoChoices");
     await choose("Add");
     await p.click("#undoBtn");
     assert.equal(await copy(p),base);
