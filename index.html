@@ -4230,7 +4230,24 @@
       .score-step > span { flex: 1 1 120px; }
       .score-step button, #increaseStrength { min-height: 44px; }
       .score-part small, .score-step small { display: block; color: var(--muted); font-size: .86rem; font-weight: 400; }
-      #swapImpact { display: flex; flex-wrap: wrap; gap: 5px 16px; justify-content: center; margin: 8px auto; font-size: .92rem; }
+      #swapImpact { margin: 6px auto 0; max-width: 492px; font-size: .92rem; }
+      #swapImpact summary { cursor: pointer; list-style: none; min-height: 44px; padding: 3px 0; }
+      #swapImpact summary::-webkit-details-marker { display: none; }
+      .impact-caption { display: block; color: var(--muted); font-weight: 600; font-size: .83rem; margin-bottom: 3px; }
+      .impact-caption::after { display: inline-block; content:""; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); margin: 0 0 3px 8px; }
+      #swapImpact[open] .impact-caption::after { transform: rotate(225deg); margin-bottom: 0; }
+      #swapImpact .impact-values { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; font-weight: 400; }
+      #swapImpact p { text-align: left; color: var(--muted); line-height: 1.42; }
+      #app .reset-note { padding: 0 10px; margin: 4px auto; max-width: 492px; font-size: .88rem; }
+      #app .reset-note summary { min-height: 44px; padding: 11px 0; cursor: pointer; color: var(--gold); }
+      #app .reset-note .reset-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+      #app .reset-note button { margin: 0; min-height: 44px; }
+      #app .reset-note p { margin: 0 0 8px; }
+      body.tab-tune #status[data-kind="tune"] { color: var(--muted); font-size: .86rem; max-width: 492px; margin: 2px auto 0; overflow-wrap: anywhere; }
+      #app .tune-pair .mana-label { color: var(--muted); font-size: .82rem; font-weight: 500; }
+      #app .tune-pair h3 { column-gap: 4px; row-gap: 2px; }
+      #app .tune-pair .tune-cost { align-items: center; }
+      #app .tune-pair .mana-token { overflow-wrap: anywhere; }
       #swapImpact .gain { color: #8fe1a9; }
       #swapImpact .cost { color: var(--gold); }
       .pending-impact summary { color: var(--gold); cursor: pointer; min-height: 44px; padding-top: 10px; }
@@ -4240,8 +4257,11 @@
       .trade-lines dt { color: var(--gold); font-weight: 600; }
       .trade-lines dt:first-child { color: #8fe1a9; }
       .trade-lines dd { margin: 0; overflow-wrap: anywhere; }
-      #app .tune-actions { display: grid; grid-template-columns: 1fr 1fr 1.3fr; max-width: 492px; margin-inline: auto; }
-      #app .tune-actions button { padding: 7px 3px; min-height: 44px; }
+      #app .tune-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 492px; margin-inline: auto; }
+      #app .tune-actions button { padding: 7px 3px; min-height: 52px; line-height: 1.2; min-width: 0; white-space: normal; }
+      #app .tune-actions small { display: block; margin-top: 3px; color: inherit; font-size: .82rem; font-weight: 500; }
+      #app .tune-actions .tune-keep small { color: #d4d5e1; }
+      #app .tune-actions button:focus-visible, #swapImpact summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       #app .swap-more-info summary { padding: 12px 0; min-height: 44px; line-height: 20px; }
       #app .swap-more-info li { margin-block: 6px; }
       #app .swap-more-info p { text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
@@ -4271,7 +4291,7 @@
       @media (max-width: 899px) {
         #app #tuneView { padding: 2px 0; }
         #app #tuneView h2 { margin: 0 0 5px; font-size: 1.08rem; }
-        #app .tune-actions button { padding: 6px 9px; font-size: .85rem; min-height: 44px; }
+        #app .tune-actions button { padding: 6px 2px; font-size: .92rem; min-height: 52px; }
         #app .tune-pair { max-width: clamp(184px, calc((100dvh - 330px) * 1.4), 440px); margin: 6px auto; }
         #app .tune-pair h3 { font-size: .75rem; overflow-wrap: anywhere; }
         #app #tuneView p, #app #tuneView details { margin-block: 5px; font-size: .86rem; }
@@ -4501,7 +4521,11 @@
         #app #tuneView .round-head h2 { font-size: .92rem; }
       }
       @media (max-height: 620px) and (max-width: 899px) {
-        #app .tune-pair { max-width: min(100%, calc((100dvh - 415px) * 1.45)); min-width: min(190px,100%); }
+        /* Give printed costs the entire column even on short screens. */
+        #app .tune-pair { max-width: 340px; }
+        #app .tune-pair .glow-card { max-width: clamp(94px, calc((100dvh - 430px) * .71), 100%); align-self: center; }
+        #app .tune-pair .mana-token { padding-inline: 3px; }
+        #app .trade-lines { font-size: .88rem; line-height: 1.32; margin-block: 6px; }
       }
       #tuneView .round-head small { display: block; color: var(--gold); font-size: .84rem; font-weight: 500; }
       #tuneView .round-panel .round-controls {
@@ -10208,7 +10232,9 @@
             loadDecidedNames().catch(noop);
             rebuildProfile();
           } else render();
-          status("Undo swap" + CS.DOT + "Restored " + p.out + " and removed " + p.name + ".");
+          var message="Restored " + p.out + " and removed " + p.name + ".";
+          if (curTab==="tune") tuneStatus(message);
+          else status("Undo swap" + CS.DOT + message);
         }
 
         function undo() {
@@ -10477,6 +10503,7 @@
 
         function renderNotices() {
           var box = $("notices");
+          var expanded = box.querySelector(".reset-note[open]");
           box.textContent = "";
           if (temporaryPins.has(S.deckId))
             box.appendChild(el("div", { class: "notice", text: "Pins can't be saved for this deck. Changes last for this visit only." }));
@@ -10503,25 +10530,19 @@
               hour: "numeric",
               minute: "2-digit",
             });
-            box.appendChild(
-              el("div", { class: "notice" }, [
-                "You started over on this deck. Undo puts the old swipes back (and drops any made since) until " +
-                  until +
-                  ".",
-                el("button", {
-                  type: "button",
-                  id: "undoStartBtn",
-                  text: "Undo Start Over",
-                  onclick: undoStartOver,
-                }),
-                el("button", {
-                  type: "button",
-                  id: "dismissStartBtn",
-                  text: "Dismiss",
-                  onclick: dismissStartOver,
-                }),
-              ]),
-            );
+            var resetNote=el("details",{class:"notice reset-note"},[
+              el("summary",{text:"Deck reset · Undo available until "+until}),
+              el("p",{id:"resetEffect",text:"Undo brings back your previous swipes, picks and cuts. It replaces any edits since the reset."}),
+              el("div",{class:"reset-controls"},[
+                el("button",{type:"button",id:"undoStartBtn",text:"Undo Start Over","aria-describedby":"resetEffect",onclick:undoStartOver}),
+                el("button",{type:"button",id:"dismissStartBtn",text:"Close",onclick:function () {
+                  resetNote.open=false;
+                  resetNote.querySelector("summary").focus();
+                }})
+              ])
+            ]);
+            resetNote.open=!!expanded;
+            box.appendChild(resetNote);
           }
         }
 
@@ -10529,7 +10550,7 @@
         // Picks 3A and 6A: clear this deck's swipes, picks and cuts
         // (and earlier versions that would carry into it), after a confirm,
         // with undo for CS.START_OVER_UNDO_MS (30 minutes) after the latest
-        // Start over, or until Dismiss (Dec 1 2026; it was until the tab closed).
+        // Start over. Collapsing the notice keeps recovery available until expiry.
         // The undo copy lives in this tab's sessionStorage (cs:undo:<deck id>),
         // and in memory if that fails.
 
@@ -10560,13 +10581,6 @@
           tabStore.remove("undo:" + S.deckId);
           S.undoMem = null;
           S.undoRead = S.deckId;
-        }
-
-        function dismissStartOver() {
-          dropStartOverBackup();
-          renderNotices();
-          status("Kept the fresh start. The note is gone, and Undo with it.");
-          focusDeckBtn(); // cycle 57
         }
 
         function startOverAsk() {
@@ -10643,6 +10657,7 @@
           hideSwap();
           var older = startOverBackup();
           var shown = S.state;
+          clearTuneReview();
           var backup = CS.startOver(store, plan, S.deckId, Date.now(), older);
           backup.swaps = older && older.swaps || { v: 1, pairs: S.pairs.slice() };
           S.cutHist = [];
@@ -10711,6 +10726,7 @@
           }
           flushPending();
           hideSwap();
+          clearTuneReview();
           var back = CS.undoStartOver(store, b);
           S.pairs = cleanPairs(b.swaps);
           syncPaired();
@@ -14604,13 +14620,23 @@
           return { lead: lead, gain: gain, loss: loss, notes: notes, changes: x.changes };
         }
 
-        // Only facts about the printed card when the effect needs its full text.
+        // The readable text limit controls layout only. Preserve costs and
+        // consequences, and never use preview prose to qualify an offer.
+        function tradePreview(card,known) {
+          var t=card.oracle || "";
+          if (t==="Whenever you attack, you may sacrifice another creature. If you do, draw a card, then Klingons and Warriors you control get +2/+2 until end of turn.")
+            return "When you attack, you may sacrifice another creature to draw a card, then give your Klingons and Warriors +2/+2 this turn.";
+          if (t==="Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.")
+            return "Whenever another creature of yours enters with power 2 or less, you may pay 1 mana to draw a card.";
+          if (known) return known;
+          var full=readableRules(t);
+          return full && full.length<=170 ? full : "";
+        }
         function printedPreview(card) {
           var type = (card.frontType || "").split(/\s+[^\w\s]+\s+/)[0].toLowerCase();
           var stats = card.power != null && card.toughness != null ? card.power + "/" + card.toughness + " " : "";
           var line = stats + type;
-          if (!line) return "Check the full card rules.";
-          return line.charAt(0).toUpperCase() + line.slice(1) + ". Check the full rules.";
+          return (line ? line.charAt(0).toUpperCase() + line.slice(1) + ". " : "") + (card.oracle ? "Tap the card for its abilities." : "Ability text unavailable.");
         }
 
         function costBadge(cost) {
@@ -14892,10 +14918,22 @@
           function metric(label,x,y) {
             return el("span",null,[label+" ",el("strong",{class:x===y?"":y>x?"gain":"cost",text:x===y?x+" same":x+" → "+y})]);
           }
-          return el("div",Object.assign(inline?{class:"projected"}:{id:"swapImpact"},{"data-quality-before":a.quality,"data-quality-after":b.quality,
-            "data-power-before":a.power.ten,"data-power-after":b.power.ten}),[
+          var attrs={"data-quality-before":a.quality,"data-quality-after":b.quality,
+            "data-power-before":a.power.ten,"data-power-after":b.power.ten};
+          var values=[
             metric("Quality",a.quality,b.quality),metric("Early strength",a.power.ten,b.power.ten),
             v.diff.bracket ? el("span",{text:"Est. bracket "+a.bracket.n+" → "+b.bracket.n}) : null
+          ];
+          if (inline) return el("div",Object.assign({class:"projected"},attrs),values);
+          return el("details",Object.assign({id:"swapImpact"},attrs),[
+            el("summary",null,[
+              el("span",{class:"impact-caption",text:"Swap preview"}),
+              el("span",{class:"impact-values"},values)
+            ]),
+            el("p",{text:"Quality measures your deck-building checklist out of 100. Early strength estimates access to low-cost plays alongside three lands in your first ten cards, out of 10."}),
+            el("p",{text:"The arrow shows now → after swapping. "+(v.diff.power<0 ?
+              "This swap lowers early strength. Choose Skip add to keep looking." :
+              "These estimates can’t predict who wins.")+" See Your Deck → Analysis for the breakdown."})
           ]);
         }
         // A catalogue may finish loading between rendering and tapping Swap.
@@ -15359,13 +15397,11 @@
         }
 
         /** Cuts one copy of a deck card. `forName`: the pick it makes room for, if any. */
-        function doCut(name, forName, forId, manual) {
+        function doCut(name, forName, forId, manual, offer) {
+          if (!S.state || (offer && offer !== S.swap)) return;
           if (!manual && pinStops(name)) return;
-          S.popNext = true; // cycle 60
-          if (!S.state) return;
           var e = cutEntry(name);
           if (!e) return;
-          if (e.pick) return removePick(e.pick);
           var latest = latestState();
           if (tuneState(latest) !== tuneState(S.state)) {
             S.state = latest;
@@ -15375,21 +15411,30 @@
             return;
           }
           var fid = forId || (forName && S.swap && forName === S.swap.forName ? S.swap.forId : null);
-          if (fid && !manual && !pairStillAllowed(fid, name)) {
-            render();
-            status("Check the updated options before cutting.");
-            return;
+          if (fid) {
+            // One proposal spends one still-unpaired addition. A second pending
+            // addition can leave us over 100 even after this one was resolved.
+            var t = deckTotals(), key = CS.nameKey(name);
+            if (t.total <= 100 || !t.pending.includes(fid) || S.swapPaired[fid] ||
+                !S.cardInfo[fid] || S.cardInfo[fid].name !== forName || e.pick ||
+                keptKeys()[key] || S.cutLater.includes(key) || !pairStillAllowed(fid, name)) {
+              hideSwap();
+              render();
+              status("Check the updated options before cutting.");
+              return;
+            }
           }
+          S.popNext = true;
+          if (e.pick) return removePick(e.pick);
           S.state = applyCut(latest, e);
-          if (fid) { S.swapPaired[fid] = true; recordPair(fid, e, latest); }
+          if (fid) recordPair(fid, e, latest);
           S.cutHist.push({ choice: "skip", name: name, exportName: e.name, pairId: fid,
             before: { cuts: latest.cuts[e.name] || 0 } });
           S.cutCounts.cut++;
           persist();
           noteChange();
-          // that pick has its cut (cycle 15: unless this cut was for another pick)
-          if (S.swap && (!forName || forName === S.swap.forName)) S.swapPaired[S.swap.forId] = true;
-          S.swap = null;
+          // Retire the sheet before drawing the next independent prompt.
+          hideSwap();
           renderCutsAll(); // cycle 14: still over 100? the next cut idea shows
           var left = deckTotals().total - 100;
           status(
@@ -15720,7 +15765,7 @@
         }
 
         function hideSwap() {
-          if (!S.swap) return;
+          if (!S.swap && $("swapLine").hidden && !$("swapSheet").open) return;
           S.swap = null;
           renderSwap();
         }
@@ -15751,7 +15796,7 @@
               "aria-label": "Cut " + first.name + " for " + sw.forName,
               text: "Cut " + first.name,
               onclick: function () {
-                doCut(first.name, sw.forName, sw.forId);
+                if (this.isConnected) doCut(first.name, sw.forName, sw.forId, false, sw);
               },
             }),
           );
@@ -15811,7 +15856,7 @@
                     "aria-label": "Cut " + x.name,
                     text: "Cut",
                     onclick: function () {
-                      doCut(x.name, sw.forName, sw.forId);
+                      if (this.isConnected) doCut(x.name, sw.forName, sw.forId, false, sw);
                     },
                   }),
                 ]);
@@ -16176,7 +16221,7 @@
                   "aria-label": "Cut " + x.name,
                   text: "Cut",
                   onclick: function () {
-                    doCut(x.name, x.forName, x.forId);
+                    if (this.isConnected) doCut(x.name, x.forName, x.forId);
                   },
                 }),
               ]);
@@ -16799,6 +16844,7 @@
           if (e.target === this) swapSheetHide();
         });
         $("swapSheet").addEventListener("close", function () {
+          if (this.open) return; // a subsequent prompt may already have opened
           if (S.swap && S.swap.more) {
             S.swap.more = false;
             renderSwap();
@@ -17828,7 +17874,13 @@
           quick.goal = "Explore any role";
           resumeRound();
         }
+        function clearTuneReview() {
+          quick=null;
+          compareName="";
+          tune={id:"",role:"",seen:{},pair:null};
+        }
         function roundStage(stage) {
+          if ($("status").getAttribute("data-kind")==="tune") status("");
           quick.stage = stage;
           renderTune();
           if (isNarrow()) window.scrollTo(0, 0);
@@ -17919,7 +17971,7 @@
               glowButton("Continue tuning", resumeRound, "primary round-resume"),
               glowButton("Change goal", changeGoal, "round-restart")
             ]),
-            el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " passed" }),
+            el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " skipped" }),
             quick.cap == null ? null : el("p", { text: usd(roundSpend()) + " of " + usd(quick.cap) + " estimated" }),
             rows, last ? null : el("p", { class: "muted", text: "No swaps from this round are in your deck." }),
             last ? glowButton("Undo swap" + CS.DOT + last.name, function () { undoRoundSwap(); }, "undo-pair") : null,
@@ -17927,13 +17979,20 @@
           ]);
           var skipped = quick.items.filter(function (x) { return x.choice !== "add"; });
           if (skipped.length) panel.appendChild(el("details", { class: "round-share" }, [
-            el("summary", { text: "Kept and passed" }),
+            el("summary", { text: "Kept and skipped" }),
             el("ul", null, skipped.map(function (x) {
-              return el("li", { text: x.choice === "skip" ? "Kept " + x.out : "Passed on " + x.name });
+              return el("li", { text: x.choice === "skip" ? "Kept " + x.out : "Skipped " + x.name });
             }))
           ]));
           panel.appendChild(el("div", { class: "round-controls" }, [
-            glowButton("Review deck", function () { goHome(isNarrow() ? "deck" : "add"); setSideTab("deck"); }),
+            glowButton("Review deck", function () {
+              // On desktop Cards sits beside the recap. Keep the recap in place.
+              if (isNarrow()) goHome("deck");
+              setSideTab("deck");
+              if (isNarrow()) window.scrollTo(0, 0);
+              else document.querySelector("#app .side").scrollTop = 0;
+              $("sideTabDeck").focus({ preventScroll: true });
+            }),
             glowButton("New round", openQuickTune)
           ]));
           box.replaceChildren(panel);
@@ -18051,7 +18110,7 @@
             if (quick.items.length) actions.push(glowButton("See results", seeRecap, "round-finish"));
             if (browse) actions.push(browseButton());
           }
-          if (!waiting && passed.length) actions.push(glowButton("Review passes", function () {
+          if (!waiting && passed.length) actions.push(glowButton("Review skipped cards", function () {
             passed.forEach(function (id) { delete tune.seen[id]; });
             renderTune();
           }, "round-revisit"));
@@ -18164,9 +18223,11 @@
             roundProgress(box);
             if (browse) box.appendChild(browseButton());
             var pair = tune.pair;
-            var grid = el("div", { class: "tune-pair" });
+            var grid = el("div", { class: "tune-pair", role:"group", "aria-label":"Proposed swap. Out, "+pair.out.name+". In, "+pair.add.name+"." });
             [{ label: "Out", card: pair.out }, { label: "In", card: pair.add }].forEach(function (x) {
-              grid.appendChild(el("div", null, [el("h3", null, [x.label, costBadge(x.card.manaCost)]),
+              var badge=costBadge(x.card.manaCost);
+              grid.appendChild(el("div", null, [el("h3", null, [
+                x.label, el("span",{class:"mana-label",text:badge ? "· Mana" : abilityFacts(x.card).land ? "· Land" : "· No mana cost"}), badge]),
                 glowCard(x.card, function () { showCard(x.card); }, x.card.name)]));
             });
             var start;
@@ -18188,21 +18249,30 @@
             var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
             if (pair.exchange) box.appendChild(el("p", { class: "round-info", text: pair.exchange.split(". ")[0] +
               (abilityFacts(pair.add).land ? " to help hit land drops." : " to gain acceleration.") }));
+            var gain=tradePreview(pair.add,swapInfo.gain), loss=tradePreview(pair.out,swapInfo.loss);
             box.appendChild(el("dl", { class: "trade-lines" }, [
-              el("dt", { text: "Gain" }), el("dd", { text: swapInfo.gain || printedPreview(pair.add) }),
-              el("dt", { text: "Lose" }), el("dd", { text: swapInfo.loss || printedPreview(pair.out) })
+              el("dt", { text: gain ? "Gain" : "In" }), el("dd", { text: gain || printedPreview(pair.add) }),
+              el("dt", { text: loss ? "Lose" : "Out" }), el("dd", { text: loss || printedPreview(pair.out) })
             ]));
+            function decision(label, hint, explanation, cls, choice) {
+              return el("button",{type:"button",class:cls,"aria-label":label+". "+explanation,
+                onclick:function(){
+                  var focused=document.activeElement===this && this.matches(":focus-visible");
+                  tuneAct(choice);
+                  if (focused && !this.isConnected && curTab==="tune") box.focus({preventScroll:true});
+                }},[label,el("small",{text:hint})]);
+            }
             box.appendChild(el("div", { class: "tune-actions" }, [
-              glowButton("Keep", function () { tuneAct("skip"); }, "tune-keep"),
-              glowButton("Pass", function () { tuneAct("maybe"); }, "tune-pass"),
-              glowButton("Swap", function () { tuneAct("add"); }, "tune-swap")
+              decision("Keep card","No cut ideas","Protect "+pair.out.name+" from cut suggestions and skip "+pair.add.name+".","tune-keep","skip"),
+              decision("Skip add","Just for now","Skip "+pair.add.name+" for now. "+pair.out.name+" can still be suggested for a cut.","tune-pass","maybe"),
+              decision("Swap","Replace now","Remove "+pair.out.name+" and add "+pair.add.name+" now.","tune-swap","add")
             ]));
             box.appendChild(impactView(pair.impact));
             if (tune.role==="strength") box.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
             swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
             var details = el("details", { class: "swap-more-info" }, [
               el("summary", { text: "Rules & trade-offs" }),
-              el("p", { class: "small muted", text: "Keep protects " + pair.out.name + " from future cut ideas. Pass skips " + pair.add.name + " for now." }),
+              el("p", { class: "small muted", text: "Keep card protects " + pair.out.name + " from cut ideas for this commander. Skip add sets " + pair.add.name + " aside without protecting the current card." }),
               swapInfo.notes.length ? el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })) : null
             ]);
             [pair.add, pair.out].forEach(function (s) {
@@ -18212,13 +18282,13 @@
             if (facts) details.appendChild(facts);
             details.appendChild(feedbackButton("Tune Deck", pair.add.name));
             var last = activePairs().pop();
-            var undo = last ? glowButton("Undo swap", function () { undoPair(last); }, "linkbtn undo-pair") : null;
+            var undo = last ? glowButton("Undo last swap", function () { undoPair(last); }, "linkbtn undo-pair") : null;
             if (undo) {
               undo.title = "Restore " + last.out + " and remove " + last.name;
-              undo.setAttribute("aria-label", "Undo swap. " + undo.title);
+              undo.setAttribute("aria-label", "Undo last swap. " + undo.title);
             }
             box.appendChild(el("div", { class: "tune-tools" }, [details, undo]));
-            box.appendChild(el("p", { class: "small muted focus-keys", text: "Left keeps, up passes, right swaps. Z undoes a swap." }));
+            box.appendChild(el("p", { class: "small muted focus-keys", text: "Left protects the Out card. Up skips the In card. Right swaps. Z undoes the last swap." }));
           } else {
             tuneEmpty(box, pile, tried, seen, budget, passed);
             return;
@@ -18226,6 +18296,9 @@
 
         }
 
+        function tuneStatus(message) {
+          status("Last action"+CS.DOT+message,"tune");
+        }
         function tuneState(state) {
           return JSON.stringify([state.history, state.decisions, state.cuts, state.ctx]);
         }
@@ -18281,7 +18354,7 @@
               S.popNext = true;
               if (S.build) rebuildProfile();
               else render();
-              status("Swapped " + pair.out.name + " for " + pair.add.name + ".");
+              tuneStatus("Swapped " + pair.out.name + " for " + pair.add.name + ".");
             }
           } else {
             reviewed();
@@ -18295,13 +18368,13 @@
               } else {
                 S.keepSession[keep] = true;
               }
-              status("Keeping " + pair.out.name + ".");
+              tuneStatus("Kept "+pair.out.name+" out of cut ideas"+
+                (S.keepSaveFailed || S.keepSession[keep] || sampleMode ? " for this visit." : " for "+cmdShort()+"."));
+
             }
             renderTune();
             if (choice === "maybe") {
-              var again = tune.pair && tune.pair.out.name === pair.out.name && !compareName;
-              status(again ? "Want to keep " + pair.out.name + "? Choose Keep to stop seeing it as a cut."
-                : "Passed on " + pair.add.name + ".");
+              tuneStatus("Skipped "+pair.add.name+" for now. Deck unchanged.");
             }
           }
         }

@@ -184,6 +184,10 @@ async function check(browser,w,h){
     await p.click("#changeDeckBtn");
     await p.click("#startOverBtn");
     await p.click("#startOverYes");
+    await p.click(".reset-note summary");
+    await p.click("#dismissStartBtn");
+    assert.equal(await p.isVisible("#undoStartBtn"),false);
+    await p.click(".reset-note summary");
     await p.getByRole("button",{name:"Undo Start Over",exact:true}).click();
     await choose("Add");
     await p.click("#undoBtn");
