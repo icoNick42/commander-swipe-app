@@ -7176,6 +7176,10 @@
   CS.passesFilters = function (slim, settings) {
     var s = settings || CS.defaultSettings();
     if (!slim) return false;
+    // Shared feeds and cached piles can contain cards for a different commander.
+    // Check the resolved identity at draw time, including both partners' colors.
+    if (Array.isArray(s.deckColors) && Array.isArray(slim.colorIdentity) &&
+        !slim.colorIdentity.every(function (c) { return s.deckColors.includes(c); })) return false;
     if (s.hideGameChangers && CS.gameChangerFlag(slim)) return false;
     // cycle 47: a build's bracket (CS.buildFilters; never saved)
     if (s.hideMld || s.hideExtraTurns || s.hideFastMana) {

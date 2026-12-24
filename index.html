@@ -786,6 +786,7 @@
       #app .combo-recipe b { font-size:1.05rem; color:var(--gold); }
       #app .recipe-card { display:grid; justify-items:center; align-content:start; gap:4px; width:100%; font-size:.84rem;
         line-height:1.2; overflow-wrap:anywhere; }
+      #app .recipe-card small { font-size:.84rem; color:var(--gold); }
       #app .recipe-card img { width:49px; height:auto; aspect-ratio:488/680; object-fit:contain; border-radius:4px; }
       #app .combo-recipe > :is(.recipe-look,.recipe-card) { width:clamp(64px,25%,95px); min-height:44px; padding:0; border:0;
         background:transparent; color:var(--text); white-space:normal; }
@@ -902,6 +903,7 @@
         margin: 6px 0 0;
         font-size: 0.85rem;
       }
+      #keysLine.has-undo > :not(#undoEffect) { display:none; }
       .keys .touch {
         display: none;
       }
@@ -4478,6 +4480,8 @@
       #sampleBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
       #sampleLoading { max-width: 520px; margin: 24px auto; }
       #sampleLoading .row { display: flex; gap: 8px; flex-wrap: wrap; }
+      #sampleDeckName { flex:1 1 126px; max-width:260px; min-width:0; overflow-wrap:anywhere;
+        align-self:center; padding:4px; line-height:1.2; font-size:.95rem; }
       #sampleExit { font-size: .9rem; white-space: nowrap; padding-inline: 10px; }
       @media (max-width: 520px) { #sampleBtn { width: 100%; } }
       #deckBackup { border-top: 1px solid var(--line); padding-top: 8px; margin-block: 20px; }
@@ -5180,6 +5184,7 @@
               </button>
             </div>
             <p class="keys muted" id="keysLine">
+              <span id="undoEffect" hidden></span>
               <span class="mouse w-add"
                 >Drag, or focus the card for keys: &rarr; add, &larr; skip,
                 &uarr; maybe, Z undo.</span
@@ -6341,7 +6346,7 @@
         function askNewDeck() {
           closeDialog($("deckSheet"));
           var safe = canLeaveDeck();
-          $("newDeckStatus").textContent = S.fillBusy ? "Wait for the draft to finish filling, then try again." : safe ? cmdShort() + " is saved. Return anytime in Decks." :
+          $("newDeckStatus").textContent = S.fillBusy ? "Wait for the draft to finish filling, then try again." : safe ? $("cmdFull").textContent + " is saved. Return anytime in Decks." :
             "This browser couldn't save your changes. Keep this deck open and check storage before switching.";
           $("quickImport").disabled = $("quickBuild").disabled = !safe;
           openDialog($("newDeckDialog"));
@@ -6499,7 +6504,7 @@
               if (sampleMode) {
                 $("sampleLoading").hidden = true;
                 $("deckBtn").hidden = $("newDeckQuick").hidden = $("resetQuick").hidden = true;
-                $("deckBtn").before($("sampleExit"));
+                $("deckBtn").before(el("strong",{id:"sampleDeckName",text:$("cmdFull").textContent}), $("sampleExit"));
                 document.querySelector("#totalSec .copyhint").textContent = "Sample only. Copy before exiting or reloading.";
                 if (typeof openQuickTune === "function") openQuickTune();
               }
@@ -7505,13 +7510,16 @@
 
         /** Cycle 47: the filters piles use: the saved ones, with a build's bracket on top (CS.buildFilters). */
         function filt() {
-          if (!S.build || !S.state || !S.profile) return settings;
+          var identity=S.commander && S.commander.colorIdentity;
+          if (!S.build || !S.state || !S.profile) return Object.assign({},settings,{deckColors:identity});
           var h = buildHave();
-          return CS.buildFilters(settings, S.build.rec.bracket, {
+          var active=CS.buildFilters(settings, S.build.rec.bracket, {
             gc: h.gc,
             fast: h.fast, // cycle 92
             extra: h.extra,
           });
+          active.deckColors=identity;
+          return active;
         }
 
         /** Cycle 47: how many lands the build wants (CS.buildLandTarget on the deck as read). */
@@ -9417,7 +9425,7 @@
           if (!showDrafts) builds = builds.slice(0, 8);
           $("buildListBox").hidden = !builds.length;
           builds.forEach(function (b) {
-            var name = CS.teamName([b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []));
+            var name = savedTeamName(b.rec);
             var button = el("button", { type: "button", class: "draft-open", onclick: function () {
               openDraft(b);
             } }, [collectionFace(b.rec.commander), el("span", null, [
@@ -9430,9 +9438,14 @@
           });
         }
 
+        function savedTeamName(record) {
+          return [record.commander,record.partner].filter(function(n){return n && n !== "none";})
+            .map(function(n){return CS.frontName(n);}).join(" + ");
+        }
+
         function recentDetails(decks) {
           var nameOf = function (d) {
-            return CS.teamName([d.rec.commander].concat(d.rec.partner && d.rec.partner !== "none" ? [d.rec.partner] : []));
+            return savedTeamName(d.rec);
           };
           // review S4: rows for the same commander say what sets them apart (the time, and a card only that list has)
           var byName = Object.create(null);
@@ -9783,7 +9796,7 @@
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           if (S.build && !S.commander.partner && !readWords && !S.importCounts.unresolved &&
               S.importCounts.resolved === 1 && deckTotals().total === 1) return starterPlan(box, dr, name);
-          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Quick Check Before the Picks" }));
+          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Check your game plan" }));
           // cycle 37 (shorter text): the read in one line; why it matters behind a tap
           box.appendChild(
             el("p", {
@@ -11860,6 +11873,7 @@
           // A first name alone can identify several different commanders.
           var full = S.commander ? [S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : [])
             .map(function (name) { return CS.frontName(name); }).join(" + ") : "";
+          if ($("sampleDeckName")) $("sampleDeckName").textContent = full;
           $("cmdName").textContent = full;
           $("cmdFull").textContent = full;
           $("curDeckName").textContent = full;
@@ -12316,10 +12330,10 @@
           var drafts = CS.savedBuilds(store).filter(function (b) { return b.id !== S.deckId; });
           $("otherDecksHead").hidden = !(decks.length || drafts.length);
           $("currentSettings").hidden = $("otherDecksHead").hidden;
-          $("currentSettings").textContent = "Edit " + cmdShort();
+          $("currentSettings").textContent = "Edit " + $("cmdFull").textContent;
           $("resetChoices").textContent = "Reset choices";
           drafts.slice(0, 8).forEach(function (b) {
-            var name = CS.teamName([b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []));
+            var name = savedTeamName(b.rec);
             list.appendChild(el("li", null, [el("button", { type: "button", class: "deckrow", onclick: function () {
               if (!canLeaveDeck()) return askNewDeck();
               closeDialog($("deckSheet"));
@@ -12747,7 +12761,13 @@
           $("undoBtn").disabled = isReview() && !pair ? !S.revHist.length : !lastId;
           $("undoBtn").lastChild.nodeValue = undoLabel === "Undo swap" ? undoLabel : "Undo";
           $("undoBtn").setAttribute("aria-label", undoLabel);
-          $("undoBtn").title = undoLabel === "Undo swap" ? undoLabel + ": " + pair.name + " to " + pair.out : undoLabel;
+          var swapUndo = undoLabel === "Undo swap";
+          $("undoEffect").hidden = !swapUndo;
+          $("keysLine").classList.toggle("has-undo",swapUndo);
+          $("undoEffect").textContent = swapUndo ? "Undo restores "+pair.out+" and removes "+pair.name+"." : "";
+          if (swapUndo) $("undoBtn").setAttribute("aria-describedby","undoEffect");
+          else $("undoBtn").removeAttribute("aria-describedby");
+          $("undoBtn").title = swapUndo ? $("undoEffect").textContent : undoLabel;
           if (S.mode === "cut") {
             renderCutStage(stage, setButtons); // cycle 35
             return;
@@ -13013,18 +13033,19 @@
           return v ? v.finishes.inDeck.length : 0;
         }
 
-        function compactCard(card) {
+        function compactCard(card, status) {
           var image=card.image ? el("img",{src:smallImage(card.image),alt:"",loading:"lazy",decoding:"async",
             draggable:"false",onerror:function () {this.hidden=true;}}) : null;
-          return el("span",{class:"recipe-card"},[image,el("span",{text:card.name})]);
+          return el("span",{class:"recipe-card"},[image,el("span",{text:card.name}),status ? el("small",{text:status}) : null]);
         }
-        function comboRecipe(names,cards,extension) {
+        function comboRecipe(names,cards,extension,candidate) {
           var box=el("div",{class:"combo-recipe"});
           names.forEach(function (n,i) {
             if (i || extension) box.append(el("b",{"aria-label":"plus",text:"+"}));
             var c=cards.get(CS.nameKey(n));
+            var status=!candidate || !c ? "" : c===candidate ? "Idea" : "In deck";
             box.append(c && c.image ? el("button",{type:"button",class:"recipe-look",
-              "aria-label":"View "+n,onclick:function () {showCard(c);}},[compactCard(c)]) : compactCard({name:n}));
+              "aria-label":"View "+n+(status ? CS.DOT+status : ""),onclick:function () {showCard(c);}},[compactCard(c,status)]) : compactCard({name:n}));
           });
           return box;
         }
@@ -13037,7 +13058,7 @@
             return !base.cards.includes(n);
           }) : [];
           var names=extra.length ? extra : c.cards;
-          row.push(comboRecipe(names,cards,extra.length>0));
+          row.push(comboRecipe(names,cards,extra.length>0,candidate));
           var need=(c.needs || []).map(function (n) {return readableRules(CS.comboNeedWords(n));});
           var source=CS.comboBracket(c.bracket);
           var summary=loop ? "Setup & steps" : "Check setup";
@@ -15446,7 +15467,7 @@
           var gaps = a.parts.filter(function (p) { return p.points<p.max; })
             .sort(function (x,y) { return (y.max-y.points)-(x.max-x.points); });
           var block=el("div",{class:"score-guide"});
-          block.appendChild(el("h4",{text:gaps.length ? "Checklist gaps" : "All checklist targets met"}));
+          block.appendChild(el("h4",{text:gaps.length ? "Quality checklist" : "All checklist targets met"}));
           var actions=new Set();
           gaps.forEach(function (part) {
             var opening=part.key==="opening" || part.key==="third", plan=part.key.startsWith("plan-");
@@ -15464,7 +15485,7 @@
             });
             button.setAttribute("aria-label",action+" for "+part.label.toLowerCase());
             block.appendChild(el("div",{class:"score-step"},[
-              el("span",null,[label,el("small",{text:partProgress(part)})]),button
+              el("span",null,[label,el("small",{text:opening ? partProgress(part) : part.have+" of "+part.target+" for full points"})]),button
             ]));
           });
           // Show actual current cards. One example per kind, no strength ranking.
@@ -15527,7 +15548,7 @@
         // With one excess card, compare the proposed 100 to the 100 before
         // that Add. Compute only when the player opens this comparison.
         function pendingImpact(id, out) {
-          var panel=el("details",{class:"pending-impact"},[el("summary",{text:"Compare both scores"})]);
+          var panel=el("details",{class:"pending-impact"},[el("summary",{text:"Preview deck changes"})]);
           panel.addEventListener("toggle",function(){
             if (!panel.open || !panel.isConnected) return;
             var t=deckTotals(), a=readAssessment(id);
@@ -15725,7 +15746,7 @@
             gaugeGoals.has(S.deckId) ? "Your goals" : tgts ? "Commander guide" : "General guide",
             "The bars use different targets from the checklist. Each mark is a guide " + (tgts ? "based on decks with this commander when available." : "based on a general rule of thumb.") + " Add shows cards to consider.",
           );
-          ro.appendChild(el("p",{class:"dknote",text:"Cards / goal, including your commander. Extra cards can fuel your plan."}));
+          ro.appendChild(el("p",{class:"dknote",text:"Cards / goal, including your commander. These goals are separate from Quality."}));
           var rlist = el("ul", { class: "dk-list", id: "roleRows" });
           CS.SYN_ROLES.forEach(function (r) {
             var have = rc[r.key] || 0;

@@ -242,7 +242,8 @@ async function journey(browser,width,height,scenario){
       await total(100);
       const step=p.locator(".score-step");
       assert.equal(await step.count(),1);
-      assert.match(await step.textContent(),/Protection.*1 of 5 cards \u00b7 4 short/);
+      assert.match(await step.textContent(),/Protection.*1 of 5 for full points/);
+      assert.match(await p.innerText(".dk-roles"),/including your commander.*separate from Quality/);
       assert.equal(await step.getByRole("button",{name:"Tune for protection"}).count(),1);
       await step.locator("button").evaluate(btn=>btn.scrollIntoView({block:"center"}));
       assert.ok(await step.locator("button").evaluate(btn=>{

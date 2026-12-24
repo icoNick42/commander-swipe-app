@@ -154,6 +154,9 @@ async function journey(browser,width,height,extra){
     await press(badge);await panel.waitFor();
     assert.equal(await badge.getAttribute("aria-expanded"),"true");
     await checkFamily(panel);
+    const roles=await panel.locator(".recipe-card").evaluateAll(els=>els.map(e=>[e.querySelector("span").textContent,e.querySelector("small")?.textContent]));
+    assert.equal(roles.length,extra?3:2);
+    for (const [n,status] of roles) assert.equal(status,n===tribe.name?"Idea":"In deck");
     await press(badge);assert.equal(await panel.isVisible(),false);
     assert.equal(await badge.getAttribute("aria-expanded"),"false");
     await press("#actions [data-choice=add]");await total(101);

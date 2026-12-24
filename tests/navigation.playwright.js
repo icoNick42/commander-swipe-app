@@ -105,6 +105,7 @@ async function check(browser,width,height,colorScheme,restore){
     await jump("importHead");await visible("#importHead");
     const saved=await snapshot();
     await click("#sampleBtn");await p.waitForSelector("#roundGoal");
+    assert.equal(await p.innerText("#sampleDeckName"),stock.cards[0].card.name);
     assert.doesNotMatch(await p.innerText("#tuneView"),/Browse swaps/);
     await click(".round-start");await p.waitForSelector(".tune-swap");await view("tune");
     if(!mobile){
@@ -176,6 +177,12 @@ async function check(browser,width,height,colorScheme,restore){
     await entry();await visible("#backBtn");await fit("#setupNav button:visible");
     assert.equal(await p.isVisible("#startOverBtn"),false);
     await jump("importHead");await open(other);await selected("#sideTabDeck");
+    // Same mixed feed as Kaust. Riku must never see its white cards.
+    await p.waitForSelector("#stage .card");
+    await p.waitForLoadState("networkidle");
+    const visibleIdea=await p.textContent("#stage");
+    assert.ok(picks.some(c=>!c.color_identity.includes("W")&&visibleIdea.includes(c.name)));
+    assert.ok(!picks.some(c=>c.color_identity.includes("W")&&visibleIdea.includes(c.name)));
     assert.equal(await p.inputValue("#deckSearch"),"");
     await click("#deckBtn");await p.locator("#otherDecks button").filter({hasText:"Kaust"}).first().click();
     await p.waitForFunction(()=>document.getElementById("cmdFull").textContent.includes("Kaust"));

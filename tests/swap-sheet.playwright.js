@@ -113,6 +113,8 @@ async function check(browser,w,h,two){
     assert.equal(await whole(),two?changed([yedora,neheb],[yarus,other]):changed([bolt],[yarus]));
     const undo=async()=>{
       assert.equal(await p.getAttribute("#undoBtn","aria-label"),"Undo swap");
+      assert.equal(await p.getAttribute("#undoBtn","aria-describedby"),"undoEffect");
+      assert.equal(await p.innerText("#undoEffect"),"Undo restores "+(two?neheb:bolt)+" and removes "+(two?other:yarus).name+".");
       await click("#undoBtn");await total(100);
     };
     if(two){

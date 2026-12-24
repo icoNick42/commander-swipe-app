@@ -5,6 +5,17 @@
 const test=require("node:test"), assert=require("node:assert/strict");
 const fs=require("node:fs"), CS=require("../core.js");
 const pool=require("../combos/_pool.json");
+test("card suggestions obey resolved identity when a feed contains other commanders' cards",()=>{
+  const cards=[{id:"white",colorIdentity:["W"]},{id:"land",colorIdentity:[]},
+    {id:"both",colorIdentity:["G","U"]},{id:"green",colorIdentity:["G"]}];
+  const info=Object.fromEntries(cards.map(c=>[c.id,c]));
+  function options(deckColors) {
+    return CS.nextCards({cards},null,{deckColors},info,10).map(c=>c.id);
+  }
+  assert.deepEqual(options(["U","G","R"]),["land","both","green"]);
+  assert.deepEqual(options(["W","G"]),["white","land","green"]);
+  assert.deepEqual(options([]),["land"]);
+});
 const own=require("../combos/tyvar-the-bellicose.json");
 const source=fs.readFileSync(require.resolve("../index.html"),"utf8");
 const report=new Function("CS",source.slice(source.indexOf("var printedFacts ="),source.indexOf("function playerCardText("))+"\nreturn interactionReport;")(CS);
