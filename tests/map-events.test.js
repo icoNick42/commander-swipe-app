@@ -39,7 +39,12 @@ test("cast, entry and copy require the right event and card type",()=>{
   assert.equal(run(copy,castOrCopy).edges.length,1);
   assert.match(hit(copy,castOrCopy,"copy").condition,/separate events/);
   absent(copy,ability("Whenever you cast a spell from your graveyard, draw a card."));
-  absent(copy,ability("Whenever you cast an instant spell, draw a card. This ability triggers only once each turn."));
+  const capped=ability("Whenever you cast an instant spell, draw a card. This ability triggers only once each turn.");
+  const cappedHit=hit(copy,capped,"cast");
+  assert.equal(cappedHit.flow.limit,"onceEachTurn");
+  assert.match(cappedHit.condition,/once each turn/i);
+  assert.equal(facts(copy,capped).length,1);
+  absent(copy,ability(capped.oracle.replace("This ability triggers","Do this")));
 });
 test("printed mana, actual subtypes and abilities supply distinct conditions",()=>{
   const red=ability("Whenever you cast a red spell, you gain 2 life.");

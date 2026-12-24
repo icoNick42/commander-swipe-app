@@ -13363,7 +13363,7 @@
         function composeInteractions(rows, add) {
           var hooks = new Map(), inputs = [], shapes = new Map();
           var labels = { cast:"Cast", copy:"Spell copy", enter:"Entry", enterSelf:"Return to play",
-            attack:"Declare attacker", sacrifice:"Sacrifice", die:"Death", gain:"Life gain",
+            attack:"Declare attacker", sacrifice:"Sacrifice", die:"Death", gain:"Life gain", lose:"Life loss", grave:"To graveyard",
             draw:"Draw", discard:"Discard", token:"Create tokens", mana:"Land mana",
             counter:"Add counters", untap:"Untap", dieSelf:"Death trigger" };
           var types = /^(?:artifact|battle|creature|enchantment|instant|land|planeswalker|sorcery)$/;
@@ -13384,6 +13384,7 @@
             var plain = /^(?:\{[\dWUBRGCX/PS]+\})+$/.test(ink) &&
               !/^(?:Devoid\b|.* is (?:all colors|colorless|white|blue|black|red|green)\b)/mi.test(c.oracle || "");
             return { type:type, sub:sub, token:false, color:plain ? ink : "",
+              value:Number.isFinite(c.cmc) && !/\{[XYZ]\}/.test(ink) ? c.cmc : null,
               changeling:/^Changeling\b/m.test(c.oracle || ""), defender:/^(?:[\w ]+, )*defender\b/im.test(c.oracle || ""),
               permanent:type.some(function (v) { return types.test(v) && v !== "instant" && v !== "sorcery"; }) };
           }
@@ -13397,7 +13398,7 @@
             if (term === "colorless") return !!o.color && !/[WUBRG]/.test(o.color);
             if (Object.hasOwn(colors,term)) return !!o.color && o.color.includes(colors[term]);
             if (term === "token") return o.token;
-            if (term === "nontoken") return !o.token;
+            if (term === "nontoken") return o.token===false;
             if (/^non-[A-Z][a-z]+$/.test(term))
               return member(o,"creature") && !o.changeling && !o.sub.includes(term.slice(4));
             return /^[A-Z][A-Za-z'-]+$/.test(term) && o.sub.includes(term);
@@ -13422,6 +13423,16 @@
               text === "this permanent" || text === "this Aura" && member(shapes.get(r),"Aura") || /^this (?:creature|artifact|land|enchantment|planeswalker)$/.test(text) && member(shapes.get(r),text.slice(5));
           }
           function listen(r, event, proof, match, result, extra) {
+            // A trigger limit is independent of a simultaneous group or a
+            // limit on taking an action. CR 603.2c, 603.2g-h and 603.4.
+            var once = " This ability triggers only once each turn.";
+            var limit = result && result.endsWith(once);
+            if (limit) result=result.slice(0,-once.length);
+            var optionalOnce = " Do this only once each turn.";
+            var taken = result && result.startsWith("you may ") && result.endsWith(optionalOnce);
+            if (taken) result=result.slice(0,-optionalOnce.length);
+            var payment=/^you may pay ((?:\{(?:\d+|[WUBRGC])\})+)\. If you do, ([^.]+(?:\. [^.]+)*\.)$/.exec(result);
+            if (!result || /(?:this ability triggers|do (?:this|so) only|only once|only twice)\b/i.test(result)) return;
             if (!result || /^(?:choose|if|unless|when|or|and|for as long as)\b/i.test(result) ||
                 /(?:activate|trigger[s]?) only|only (?:once|during)|\bintervening\b/i.test(result)) return;
             if (/^(?:you lose \d+ life\.|exile (?:that|the) card|sacrifice (?:this|a|an) |you sacrifice |you discard |discard (?!.*draw)|return this .*owner's hand)/i.test(result)) return;
@@ -13430,7 +13441,8 @@
             if (/\btarget\b[^.]*\bspell\b/i.test(result) && !/\bspell card\b/i.test(result)) return;
             if (!hooks.has(event)) hooks.set(event,[]);
             hooks.get(event).push(Object.assign({row:r,event:event,proof:proof,match:match,
-              controller:"you",result:result,optional:/\bmay\b/.test(result)},extra));
+              controller:"you",limit:limit ? "onceEachTurn" : taken ? "actionOnce" : null,
+              optionalCost:payment ? payment[1] : null,result:result,optional:/\bmay\b/.test(result)},extra));
           }
           function triggers(r, proof, line) {
             var m, what;
@@ -13439,55 +13451,159 @@
               listen(r,m[2] === "enters" ? "enterSelf" : "dieSelf",proof,"",m[3]);
               return;
             }
+            // A turn-history condition is checked at the step and again
+            // on resolution. It does not trigger on each earlier event.
+            if ((m = /^At the beginning of (each|your) end step, if (an opponent|you) (drew|discarded) a card this turn, (.+)$/.exec(line)))
+              return listen(r,m[3]==="drew"?"draw":"discard",proof,"",m[4],{
+                controller:m[2]==="you"?"you":"opponent",stepCheck:m[1]+" end step"
+              });
             if (!line.startsWith("Whenever ")) return;
-            if ((m = /^Whenever you (cast or copy|cast) (?:a |an )?([A-Za-z, '-]+?) spell, (.+)$/.exec(line))) {
+            if ((m = /^Whenever you (cast or copy|cast) (?:a |an )?([A-Za-z, '-]+?) spell( that targets a creature)?, (.+)$/.exec(line))) {
               if (!m[2] || /\bfrom\b|\bwith\b/.test(m[2])) return;
-              listen(r,"cast",proof,m[2],m[3]);
-              if (m[1] === "cast or copy" && m[2] === "instant or sorcery") listen(r,"copy",proof,m[2],m[3]);
+              listen(r,"cast",proof,m[2],m[4],{creatureTarget:!!m[3]});
+              if (!m[3] && m[1] === "cast or copy" && m[2] === "instant or sorcery") listen(r,"copy",proof,m[2],m[4]);
               return;
             }
-            if ((m = /^Whenever (a|an|another|one or more|one or more other|this creature or another|this artifact or another|this enchantment or another) ([A-Za-z'-]+(?: [A-Za-z'-]+){0,3}?)( you control| an opponent controls)?( with defender)? (enters?|dies?|attacks?), (.+)$/.exec(line))) {
-              what = m[2] + (m[4] ? " defender" : "");
-              // No implicit conversion between planes, objects, actions or zones.
-              if (/\b(?:card|cards|spell|equipped|enchanted|attacking|tapped|modified|face-down|or|and)\b/.test(what)) return;
+            if ((m = /^Whenever (a|an|another|one or more other|one or more|this creature or another|this artifact or another|this enchantment or another) ([A-Za-z'-]+(?: [A-Za-z'-]+){0,3}?)( you control| an opponent controls)?( with defender| with mana value (\d+) or (less|greater))? (enters?|dies?|attacks?|(?:is|are) put into (?:a|your) graveyard from the battlefield), (.+)$/.exec(line))) {
               var many = m[1].startsWith("one or more");
-              if (many) what = what.replace(/(creature|artifact|token|enchantment|land|permanent)s\b/g,"$1");
-              if (m[5].startsWith("attack") && !m[3]) return;
-              if (what.includes(" with ") || /\b(?:face|base|equipped|modified|other|another)\b/.test(what)) return;
-              listen(r, m[5].startsWith("die") ? "die" : m[5].startsWith("attack") ? "attack" : "enter",proof,what,m[6],{
+              var action = m[7].startsWith("die") ? "die" : m[7].startsWith("attack") ? "attack" :
+                m[7].startsWith("enter") ? "enter" : "grave";
+              what = m[2] + (m[4]===" with defender" ? " defender" : "");
+              if (many) what = what.replace(/(creature|artifact|token|enchantment|land|permanent|planeswalker)s\b/g,"$1");
+              if (action==="attack" && !m[3]) return;
+              if (m[5] && action!=="enter") return;
+              if (/\bor\b/.test(what) && !/^(?:creature|artifact|planeswalker|enchantment) or (?:creature|artifact|planeswalker|enchantment)$/.test(what)) return;
+              if (/\b(?:card|cards|spell|equipped|enchanted|attacking|tapped|modified|face-down|and|with|face|base|other|another)\b/.test(what)) return;
+              listen(r,action,proof,what,m[8],{
                 controller:m[3] === " an opponent controls" ? "opponent" : m[3] ? "you" : "either",
-                other:/other/.test(m[1]), batch:many
+                ownGrave:m[7].includes("your graveyard"),other:m[1]==="another" || m[1]==="one or more other",batch:many,
+                value:m[5] ? {bound:+m[5],direction:m[6]} : null
               });
               return;
             }
-            if ((m = /^Whenever (you sacrifice|a player sacrifices) (?:a|an|another) ([A-Za-z -]+), (.+)$/.exec(line)))
-              return listen(r,"sacrifice",proof,m[2],m[3],{other:line.includes("sacrifice another")});
+            if ((m = /^Whenever (you sacrifice|a player sacrifices|an opponent sacrifices) (?:a|an|another) ([A-Za-z -]+), (.+)$/.exec(line)))
+              return listen(r,"sacrifice",proof,m[2],m[3],{other:line.includes("sacrifice another"),
+                controller:m[1]==="you sacrifice"?"you":m[1]==="a player sacrifices"?"either":"opponent"});
             if ((m = /^Whenever you (create|create or sacrifice) (a|one or more) (creature |artifact )?tokens?, (.+)$/.exec(line))) {
               var filter = (m[3] || "")+"token";
               listen(r,"token",proof,filter,m[4],{batch:m[2] !== "a"});
               if (m[1] === "create or sacrifice") listen(r,"sacrifice",proof,filter,m[4]);
               return;
             }
-            if ((m = /^Whenever you (draw a card|discard a card|gain life|draw your second card each turn), (.+)$/.exec(line))) {
-              var action = m[1].split(" ")[0];
-              return listen(r,action,proof,"",m[2],{second:m[1].includes("second")});
+            if ((m = /^Whenever (you|an opponent|a player) (?:cycle or )?discards? (?:a|an|another) (creature|land|nonland|noncreature|artifact|enchantment|instant|sorcery|noncreature, nonland) card, (.+)$/.exec(line)))
+              return listen(r,"discard",proof,"",m[3],{discardType:m[2],
+                controller:m[1]==="you"?"you":m[1]==="an opponent"?"opponent":"either"});
+            if ((m = /^Whenever (you|an opponent|a player) (draws? a card|(?:cycle or )?discards? (?:a card|another card|one or more cards)|gains? life|loses? life|pays? life|draws? (?:your|their) second card each turn)( for the first time each turn)?, (.+)$/.exec(line))) {
+              var verb=m[2].replace("cycle or ","").split(" ")[0].replace(/s$/,"");
+              return listen(r,verb==="pay" ? "lose" : verb,proof,"",m[4],{
+                first:!!m[3],
+                controller:m[1]==="you"?"you":m[1]==="an opponent"?"opponent":"either",
+                paidOnly:verb==="pay",other:m[2].includes("another"),batch:m[2].includes("one or more"),second:m[2].includes("second")
+              });
             }
             if ((m = /^Whenever you tap (?:a|an) (Swamp|Island|Forest|Mountain|Plains|land) for mana, (add .+)$/.exec(line)))
               return listen(r,"mana",proof,m[1],m[2]);
-            if ((m = /^Whenever (?:you put|one or more \+1\/\+1 counters are put) (one or more \+1\/\+1 counters )?on (?:a|another) creature you control, (.+)$/.exec(line)) &&
+            if ((m = /^Whenever (?:you put|one or more \+1\/\+1 counters are put) (one or more \+1\/\+1 counters )?on (?:a|another) (?:creature|permanent) you control, (.+)$/.exec(line)) &&
                 (m[1] || !line.includes("you put")))
               listen(r,"counter",proof,"creature",m[2],{batch:true,other:line.includes("another")});
           }
+          // Decode complete ordered instructions. No effect borrows another
+          // ability's cost or actor. CR 119.4, 121.2, 601.2, 608.2c and 701.9.
+          function cardEvents(effect, timing, give, manaCost) {
+            var selected=/^Target (opponent|player) reveals (?:their|his or her) hand\. You choose (?:a|an) (creature|noncreature|noncreature, nonland|land|nonland|artifact|enchantment|instant|sorcery) card from it\. That player discards that card\.( You lose \d+ life\.)?$/.exec(effect);
+            if (selected) {
+              var extra=selected[3] || "";
+              var whom=selected[1]==="player" ? ["opponent","you"] : ["opponent"];
+              whom.forEach(function (actor) {
+                var msg=(actor==="you"?"Target yourself.":"Target an opponent.")+" "+timing+
+                  " Choose a "+selected[2]+" card from the revealed hand. It must actually be discarded."+extra;
+                give("discard",{controller:actor,discardType:selected[2],timing:msg,targeted:true});
+              });
+              return true;
+            }
+            var add=effect.match(/\. Add (?:\{[WUBRGC]\})+\.$/);
+            if (add) effect=effect.slice(0,-add[0].length)+".";
+            var script = effect.replace(/^Search your library for a card, put that card into your hand, /,"")
+              .replace(/^Search your library for a card, then shuffle and put that card on top\. /,"")
+              .replace(/, then shuffle\.$/,".");
+            if (!script.endsWith(".") || /[{}]/.test(effect)) return false;
+            var parts = script.slice(0,-1).split(/, then | and |\. /);
+            var steps = [], current="You";
+            for (var part of parts) {
+              var m = /^(?:(you|each player|each opponent|target player|target opponent|that player|they) )?(draws?|discards?|loses?|gains?) (a|one|two|three|four|five|six|seven|\d+|X|your|their) (life|hand|cards?)( at random)?$/i.exec(part);
+              if (!m) return false;
+              var action=m[2].toLowerCase().replace(/s$/,"");
+              if (m[1] && !/^(?:they|that player)$/i.test(m[1])) current=cap(m[1]);
+              else if (m[1] && (current==="You" || current.startsWith("Each"))) return false;
+              else if (!m[1] && current!=="You" && !m[2].endsWith("s")) return false;
+              var hand=m[4]==="hand", life=m[4]==="life", x=m[3]==="X";
+              if (hand && action!=="discard" || life!==(action==="lose"||action==="gain")) return false;
+              if (x && !/\{X\}/.test(manaCost)) return false;
+              var n = hand || x ? null : count(m[3]) || Number(m[3]);
+              if (n!==null && !(n>0)) return false;
+              steps.push({event:action,who:current,count:life?1:n,amount:life?n:null,quantity:hand?"hand":x?"X":"fixed"});
+            }
+            var detail=timing;
+            if (parts.length>1 || script!==effect || current!=="You" || steps[0].quantity!=="fixed" || /at random/.test(script))
+              detail+=" "+effect;
+            if (steps.some(function (x) { return x.quantity==="X"; })) detail+=" Choose and pay for a positive X.";
+            if (steps.length>1 && steps[0].event==="draw" && steps.some(function (x) { return x.event==="discard"; }))
+              detail+=" Finish discarding before these triggers resolve.";
+            steps.forEach(function (step,i) {
+              var who=step.who, any=who==="Each player" || who==="Target player";
+              var players = any ? ["you","opponent"] : [who==="You"?"you":"opponent"];
+              players.forEach(function (actor) {
+                var msg=detail;
+                if (who==="Target player") msg=(actor==="you" ? "Target yourself. " : "Target an opponent. ")+msg;
+                if (step.event==="discard") msg+=actor==="you" ? " You must actually discard." : " An opponent must actually discard.";
+                give(step.event,Object.assign({},step,{timing:msg,controller:actor,step:i+1,
+                  actors:who.startsWith("Each") ? who : null,targeted:who.startsWith("Target")}));
+              });
+            });
+            return true;
+          }
+          // A destroy instruction only witnesses a death for a qualifying
+          // creature that actually dies. Ownership alone never sets control.
+          function removalEvents(effect,timing,give,origin) {
+            var sideEffect=effect.match(/ (You lose \d+ life\.|They can't be regenerated\.)$/);
+            if (sideEffect) effect=effect.slice(0,-sideEffect[0].length);
+            var m=/^Destroy (target|all) ((?:(?:nonartifact|nonblack|nonland|nontoken|tapped|attacking|blocking)(?:,)? )*creatures?)(?: or planeswalker)?( (?:an opponent controls|your opponents control|you control|you don't control))?\.(?: For each nontoken creature destroyed this way, you create a tapped Treasure token\.)?$/.exec(effect);
+            if (!m) return;
+            var mass=m[1]==="all", side=m[3] || "";
+            if (sideEffect && sideEffect[1].startsWith("You lose")) timing+=" "+sideEffect[1]+" Stay above zero.";
+            var actors=side ? [side===" you control" ? "you":"opponent"] : ["either","opponent","you"];
+            actors.forEach(function (actor) {
+              var subject=m[2].replace(/creatures?$/,"creature");
+              var owner=actor==="opponent" ? " an opponent controls" : actor==="you"?" you control":"";
+              var note=mass ? timing+" At least one "+subject+owner+" must die." :
+                "Target a "+subject+owner+". "+timing+
+                (actor==="either"?" The target must stay legal and die.":" The target must stay legal and die under that player's control.");
+              if (!mass && origin==="entry")
+                note="When this enters, target a "+subject+owner+". It must stay legal and die"+
+                  (actor==="either"?".":" under that player's control.")+
+                  (sideEffect && sideEffect[1].startsWith("You lose") ? " "+sideEffect[1]+" Stay above zero." : "");
+              give("die",{controller:actor,object:{type:["creature"],sub:[],token:/nontoken/.test(subject)?false:null,permanent:true},
+                count:mass?null:1,mass:mass,flexible:true,targeted:!mass,timing:note,restriction:subject,removal:true,oneSided:mass && side!=="" && side!==" you control"});
+            });
+          }
           function emit(r, e) {
             if (!e.proof || !e.timing) return;
-            inputs.push(Object.assign({row:r, controller:"you", count:1, origin:"resolve"},e));
+            var event=Object.assign({row:r,controller:"you",count:1,origin:"resolve"},e);
+            inputs.push(event);
+            if (e.event==="die" || (e.event==="sacrifice" && !member(e.object,"creature")))
+              inputs.push(Object.assign({},event,{event:"grave",via:e.event}));
           }
           function produce(r) {
             var o = shapes.get(r), card = r.card, isSpell = member(o,"instant") || member(o,"sorcery");
+            // An entry or activated ability on a permanent is not part
+            // of a spell's targets. CR 115.1 and 601.2c.
+            var spellTarget=isSpell && r.rule(/^(?!When|Whenever|At |If |As |Choose |.*: ).*\btarget\b/);
+            var aims=spellTarget && /^(?:Put [a-z0-9+\/-]+ \+1\/\+1 counters? on |(?:Destroy|Exile|Untap|Tap|Return) |[^.]+ deals (?:\d+|X) damage to )?[Tt]arget (?:(?:nonartifact|nonblack|nonland|attacking|tapped|blocking|other),? )*creature(?: you control| an opponent controls)?(?: or planeswalker)?(?:\.| gets | gains | to | becomes | has | fights | deals )/.test(spellTarget);
             var additional = r.rule(/^As an additional cost to cast this spell, [^.\n]+\.$/);
             if (card.manaCost && !member(o,"land") && (isSpell || o.permanent) &&
-                (!/^As an additional cost/m.test(r.f.text) || (additional && !/[{}]/.test(words(additional)))))
-              emit(r,{event:"cast",origin:"cast",object:o,proof:r.type,zone:"stack",cost:additional || "",
+                (!/^As an additional cost to cast this spell/m.test(r.f.text) || (additional && !/[{}]/.test(words(additional)))))
+              emit(r,{event:"cast",origin:"cast",object:o,proof:r.type,zone:"stack",cost:additional || "",payment:additional || null,
+                targeted:!!spellTarget || member(o,"Aura"),creatureTarget:aims?spellTarget:null,
                 timing:"Cast this spell face up with all costs paid and targets legal. Putting it into play or copying it is different."});
             if (o.permanent && r.enters) {
               emit(r,{event:"enter",object:o,proof:r.type,zone:"battlefield",
@@ -13506,21 +13622,36 @@
             lines.forEach(function (proof) {
               var line = compact(proof), m, effect = "", timing = "", cost = "", origin = "resolve";
               if (o.permanent) triggers(r,proof,line);
-              if ((m = /^As an additional cost to cast this spell, (sacrifice .+|discard a card)\.$/i.exec(line)) && card.manaCost && !member(o,"land")) {
+              if ((m=/^Cycling ((?:\{(?:\d+|[WUBRGC])\})+)$/.exec(line))) {
+                var cycle="From your hand, pay "+words(m[1])+" and discard this card to cycle it.";
+                emit(r,{event:"discard",proof:proof,origin:"cost",zone:"hand",object:o,cost:m[1]+", Discard this card",
+                  timing:cycle+" This is one discard even for a trigger that also watches cycling."});
+                emit(r,{event:"draw",proof:proof,origin:"activate",zone:"hand",cost:m[1]+", Discard this card",
+                  timing:cycle+" Draw when cycling resolves."});
+                return;
+              }
+              if (line==="Gift a card" && (isSpell || o.permanent) && card.manaCost && !member(o,"land")) {
+                emit(r,{event:"draw",proof:proof,origin:isSpell?"resolve":"entry",controller:"opponent",choice:true,
+                  timing:"Choose an opponent and promise the gift as you cast the spell. This does not target. "+
+                    (isSpell?"That opponent draws as the spell resolves, before its other effects.":"Let the permanent enter and resolve its gift trigger for that opponent to draw.")});
+                return;
+              }
+              if ((m = /^As an additional cost to cast this spell, (sacrifice [a-z ]+|discard a card(?: or pay \d+ life)?|pay (?:\d+|X) life)\.$/.exec(line)) && card.manaCost && !member(o,"land")) {
                 cost = cap(m[1]);
-                timing = "Cast the spell. "+cost+" as an additional cost.";
-              } else if ((m = /^((?:(?:\{(?:\d+|[WUBRGCT])\})+|Pay \d+ life|Sacrifice [a-z ]+|Discard a card|Return a Forest you control to its owner's hand)(?:, (?:\{T\}|Pay \d+ life|Sacrifice [a-z ]+|Discard a card))*): (.+)$/.exec(line)) && o.permanent) {
-                if (/\b(?:activate only|only if|once each)\b/i.test(m[2]) && !m[2].endsWith(". Activate only once each turn.")) return;
+                timing = (spellTarget?"Choose legal spell targets. ":"")+cost+" as an additional cost to cast this spell.";
+              } else if ((m = /^((?:(?:\{(?:\d+|[WUBRGCT])\})+|Pay \d+ life|Sacrifice [a-z ]+|Discard (?:a card|your hand)|Return a Forest you control to its owner's hand)(?:, (?:\{T\}|Pay \d+ life|Sacrifice [a-z ]+|Discard a card))*): (.+)$/.exec(line)) && o.permanent) {
+                var activate=m[2].match(/ Activate only (once each turn|as an instant|as a sorcery)\.$/);
                 cost=m[1];
-                effect=m[2].replace(" Activate only once each turn.","");
+                effect=activate?m[2].slice(0,-activate[0].length):m[2];
+                if (/\b(?:activate only|only if|once each|only during|activate this ability only)\b/i.test(effect)) return;
                 origin="activate";
                 var payment=cost.split(", ").map(function (part) {
                   if (part==="{T}") return "tap "+card.name;
                   if (part.startsWith("{")) return "pay "+words(part);
                   return part.charAt(0).toLowerCase()+part.slice(1);
                 });
-                timing=cap(payment.join(", "))+" to activate."+(m[2] !== effect ? " Only once each turn." : "");
-                if (r.creature && cost.includes("{T}")) timing+=" It needs haste or continuous control since your turn began.";
+                timing=cap(payment.join(", "))+" to activate."+(activate ? activate[0]+(activate[1]==="as an instant"?" You need priority.":"") : "");
+                if (r.creature && cost.includes("{T}")) timing+=" To tap, "+card.name.split(",")[0]+" needs haste or continuous control since your turn began.";
               } else if (isSpell && card.manaCost && !/^(?:Choose |If |As an additional cost .* (?:may|rather than)|.* [Ii]nstead\b)/m.test(r.f.text)) {
                 timing="Resolve this spell"+(/\btarget\b/.test(r.f.text) ? " with all targets legal." : ".");
                 effect=line;
@@ -13542,39 +13673,68 @@
                 timing="Resolve the trigger at the beginning of "+m[1]+".";
               } else return;
               function give(event, extra) {
-                emit(r,Object.assign({event:event, proof:proof, timing:timing, cost:cost, origin:origin},extra));
+                emit(r,Object.assign({event:event, proof:proof, timing:timing, cost:cost, origin:origin,
+                  payment:origin==="resolve" ? additional || null : null,
+                  targeted:origin==="resolve" ? !!spellTarget : /\btarget\b/.test(effect)},extra));
               }
               if (cost) {
-                var paid={origin:"cost",timing:timing+(/\btarget\b/.test(effect) ? " Choose any required legal targets first." : "")};
-                if (/(?:^|, )Discard a card(?:, |$)/.test(cost)) give("discard",paid);
+                var paid={origin:"cost",targeted:!!(origin==="activate" ? /\btarget\b/.test(effect) : spellTarget),timing:timing+(/\btarget\b/.test(effect) ? " Choose any required legal targets first." : "")};
+                if (/^Sacrifice .* or discard/.test(cost) && cost!=="Sacrifice an artifact or discard a card") return;
+                var choice=/ or (?:discard a card|pay \d+ life)$/.test(cost);
+                if (choice) {
+                  paid.choice=true;
+                  if (cost.startsWith("Sacrifice")) {
+                    give("sacrifice",Object.assign({},paid,{object:{type:["artifact"],token:null,sub:[],permanent:true},flexible:true,
+                      timing:paid.timing+" Choose the artifact sacrifice."}));
+                  }
+                }
+                if (/(?:^|, | or )[Dd]iscard (?:a card|your hand)(?:, | or |$)/.test(cost)) {
+                  var hand=cost.includes("your hand");
+                  give("discard",Object.assign({},paid,{count:hand?null:1,quantity:hand?"hand":"fixed",
+                    timing:paid.timing+(choice?" Choose the discard option.":"")+
+                      (hand?" At least one card must be in your hand to trigger this.":"")}));
+                }
+                var paidLife=/(?:^|, | or )[Pp]ay (\d+|X) life(?:, |$)/.exec(cost);
+                if (paidLife) {
+                  var x=paidLife[1]==="X";
+                  give("lose",Object.assign({},paid,{amount:x?null:+paidLife[1],quantity:x?"X":"fixed",
+                    timing:paid.timing+(choice?" Choose the life payment.":"")+(x?" Choose X above zero.":"")}));
+                }
                 var sacrifice = /(?:^|, )Sacrifice (this|another|a|an) (creature|land|artifact|enchantment|permanent|artifact or creature|creature or artifact|creature token|token)$/.exec(cost);
                 if (sacrifice) {
                   var self=sacrifice[1]==="this", restriction=sacrifice[2];
                   if (self && !accepts(o,restriction)) return;
-                  var paidObject = self ? o : {type:restriction.split(" or "),sub:[],token:/token$/.test(restriction),permanent:true};
+                  var paidObject = self ? o : {type:restriction.split(" or "),sub:[],token:/token$/.test(restriction)?true:null,permanent:true};
                   if (restriction==="creature token") paidObject.type=["creature"];
                   if (paidObject.type.includes("permanent") && !self) paidObject.type=[];
                   // A choice of costs is not a single object with both card types.
                   if (restriction.includes(" or ")) {
                     paidObject.type.forEach(function (type) {
-                      give("sacrifice",Object.assign({},paid,{object:{type:[type],sub:[],token:false,permanent:true},flexible:true,
+                      give("sacrifice",Object.assign({},paid,{object:{type:[type],sub:[],token:null,permanent:true},flexible:true,
                         timing:paid.timing+" Choose the "+type+" option."}));
                     });
                   } else give("sacrifice",Object.assign({},paid,{object:paidObject, flexible:!self}));
                   if ((member(paidObject,"creature") || (!self && restriction==="permanent")) && (!self || !/exile it instead|can\x27t be sacrificed/i.test(r.f.text))) {
-                    give("die",Object.assign({},paid,{object:self ? o : {type:["creature"],sub:[],token:paidObject.token}, flexible:!self}));
+                    give("die",Object.assign({},paid,{object:self ? o : {type:["creature"],sub:[],token:paidObject.token,permanent:true},
+                      options:restriction.includes(" or ")?restriction.split(" or "):null, flexible:!self}));
                     if (!self && !paidObject.token) give("dieSelf",paid);
                   }
                 }
               }
               if (origin==="resolve") {
-                var extraCost=r.rule(/^As an additional cost to cast this spell, (?:discard a card|sacrifice (?:a creature|an artifact or creature))\.$/);
-                if (extraCost) {
-                  cost=extraCost.split(", ")[1].slice(0,-1);
-                  timing=cap(cost)+" to cast it. "+timing;
-                } else if (/^As an additional cost/m.test(r.f.text)) return;
+                if (additional) {
+                  if (!/^As an additional cost to cast this spell, (?:discard a card(?: or pay \d+ life)?|pay (?:X|\d+) life|sacrifice (?:a creature|an artifact or creature|a creature or artifact|an artifact(?: or discard a card)?))\.$/.test(additional)) return;
+                  cost=additional.split(", ")[1].slice(0,-1);
+                  timing=additional+" "+timing;
+                } else if (/^As an additional cost to cast this spell/m.test(r.f.text)) return;
               }
               if (!effect || /^(?:If |Unless |You may pay |Choose |When )/.test(effect)) return;
+              if (cardEvents(effect,timing,give,origin==="resolve" ? card.manaCost : cost)) return;
+              if (effect.startsWith("Destroy ")) removalEvents(effect,timing,give,origin);
+              if (/^Exile target (?:creature )?card from a graveyard\. If it was a creature card, put a \+1\/\+1 counter on this creature(?: and you gain \d+ life)?\.$/.test(effect) && r.creature) {
+                give("counter",{subject:r,object:o,targeted:true,restriction:"creature card in graveyard",
+                  timing:timing+" Target a creature card in a graveyard and exile it. This creature must stay in play under your control and get the +1/+1 counter."});
+              }
               if ((m = /^(?:You )?[Gg]ain ([1-9]\d*) life(?: and draw a card)?\.$/.exec(effect)))
                 give("gain",{amount:Number(m[1])});
               if ((m = /^(?:(?:You )?[Dd]raw|You gain \d+ life and draw) (a|two|three|four|five|six|seven) cards?(?:[,.] then discard (?:a|two|three) cards?| and create a Treasure token|, then put two cards from your hand on top of your library in any order| and you lose \d+ life|\. You lose \d+ life)?\.$/.exec(effect)))
@@ -13594,16 +13754,18 @@
               // Token characteristics describe the created object, not the source.
               var opponent = /^Destroy target (?:permanent|nonland permanent|creature)\. Its controller creates (a .+ creature token(?: with (?:flying|trample))?\.)$/.exec(effect);
               if (opponent) effect="Create "+opponent[1];
-              var token = /^(?:(?:Draw two cards and |For each opponent, )?[Cc]reate) (a|an|one|two|three|four|five|six) (?:(\d+\/\d+) )?((?:(?:white|blue|black|red|green|colorless|and) )*)((?:[A-Z][a-z]+ )*)(artifact creature |creature |artifact )?tokens?(?: with (?:flying|haste|lifelink|vigilance|prowess|trample)| that's tapped and attacking(?: that player or a planeswalker they control)?)?\.$/.exec(effect);
+              var token = /^(?:(?:Draw two cards and |For each opponent, )?[Cc]reate) (a|an|one|two|three|four|five|six) (?:tapped )?(?:(\d+\/\d+) )?((?:(?:white|blue|black|red|green|colorless|and) )*)((?:[A-Z][a-z]+ )*)(artifact creature |creature |artifact )?tokens?(?: with (?:flying|haste|lifelink|vigilance|prowess|trample)| that's tapped and attacking(?: that player or a planeswalker they control)?)?\.$/.exec(effect);
               if (token) {
                 var sub=token[4].trim(), typesMade=(token[5] || "").trim();
                 if (!typesMade && /^(?:Treasure|Food|Clue|Blood|Map)$/.test(sub)) typesMade="artifact";
                 if (!typesMade || (typesMade.includes("creature") && !token[2])) return;
-                var object={type:typesMade.split(" "),sub:sub.split(" "),token:true,permanent:true,
+                var object={type:typesMade.split(" "),sub:sub.split(" "),token:true,permanent:true,value:0,
                   color:token[3].trim().split(" ").map(function (word) { return colors[word] || (word==="colorless"?"C":""); }).join("")};
                 var perOpponent=/^For each opponent/.test(effect);
                 var made={object:object,count:perOpponent ? null : count(token[1]), perOpponent:perOpponent, origin:"create",timing:timing+
+                  (origin==="activate"?" Let the activation resolve.":"")+
                   (perOpponent?" Create one per opponent.":"")+
+                  (/ tapped \d/.test(effect)?" The tokens enter tapped.":"")+
                   (effect.includes("attacking")?" The token enters attacking without being declared.":"")};
                 if (opponent) {
                   made.controller="opponent";
@@ -13627,8 +13789,21 @@
           function explain(e,h) {
             var b=h.row, a=e.row;
             if (a===b || (e.event==="enterSelf" && b!==e.subject) || (h.controller!=="either" && e.controller!==h.controller)) return;
-            if (!accepts(e.object,h.match)) return;
-            if (h.event==="die" && e.flexible && !["creature","creature token","nontoken creature"].includes(h.match)) return;
+            // The end step has already started when its own trigger resolves.
+            if (h.stepCheck && e.origin==="trigger" && /beginning of (?:each|your) end step/i.test(e.proof)) return;
+            if (h.discardType && !(e.discardType===h.discardType ||
+                (e.object && accepts(e.object,h.discardType.replace(", "," "))))) return;
+            if (e.mass && !e.oneSided && !/^(?:draw (?:a|\w+) cards?|each opponent loses \d+ life(?: and you gain \d+ life)?|you gain \d+ life)\.$/i.test(h.result)) return;
+            if ((h.creatureTarget && !e.creatureTarget) || (h.paidOnly && e.origin!=="cost")) return;
+            if (h.value && (!e.object || !Number.isFinite(e.object.value) ||
+                (h.value.direction==="less" ? e.object.value>h.value.bound : e.object.value<h.value.bound))) return;
+            // An unspecified creature can satisfy a nontoken condition only
+            // by choosing a nontoken. A required token cannot stand in.
+            var requireCard=e.flexible && e.object && e.object.token===null && h.match==="nontoken creature" &&
+              member(e.object,"creature");
+            if (!requireCard && !accepts(e.object,h.match)) return;
+            if (h.event==="die" && e.flexible && !["creature","creature token","nontoken creature","creature or planeswalker","creature or artifact","artifact or creature"].includes(h.match)) return;
+            if (h.event==="grave" && e.flexible && e.object.type.length===0) return;
             if (h.event==="enter" && /(?:don't|do not) cause abilities to trigger/i.test(b.f.text)) return;
             if (h.event==="untap" && (!accepts(h.object,e.filter) ||
               (e.targeted && /\b(?:shroud|protection from)\b/i.test(b.f.text)))) return;
@@ -13640,7 +13815,11 @@
             var text=h.result;
             // The effect belongs to the listener. Show its actual result, not
             // a predicted value. Unmodeled targets, limits and payments abstain.
-            if (/^(?:you may pay|pay |put [^,]+ on target creature\.$)|\b(?:this ability triggers|only once|only if|unless|instead)\b/i.test(text)) return;
+            if (/^you may pay/i.test(text) && (!h.optionalCost ||
+                !["counter","grave","die","discard","draw","gain","lose"].includes(e.event))) return;
+            if (/^(?:pay |put [^,]+ on target creature\.$)|\b(?:this ability triggers|only once|only if|unless|instead)\b/i.test(text)) return;
+            if (/\breturn (?:it|that card) to the battlefield/.test(text) &&
+                (e.event==="discard" || (e.object && e.object.token===true))) return;
             var result=words(cap(text));
             if (/[{}]/.test(result)) return;
             var note=e.timing, event=e.event, single=e.count===1 || e.perOpponent, label=labels[event];
@@ -13649,26 +13828,55 @@
               note+=" Tap the source for mana first, then untap it and tap again when legal."+
                 (b.creature ? " Summoning sickness still applies." : "");
               result="Use the mana ability again. "+result;
-            } else if (event==="die" || event==="dieSelf") {
-              note+=(event==="dieSelf" ? " Sacrifice "+b.card.name+" itself." :
-                e.flexible ? " Choose "+(h.match.includes("nontoken")?"a nontoken ":e.object.token?"a token ":"a ")+"creature you control other than the payoff." : "");
-              note+=" It must reach the graveyard. Exile instead prevents death.";
+            } else if (event==="die" || event==="dieSelf" || event==="grave") {
+              var both=e.options && e.options.every(function (type) { return alternatives(h.match).includes(type); });
+              note+=both ? " Either type you control works." : (event==="dieSelf" ? " Sacrifice "+b.card.name+" itself." :
+                e.flexible && !e.removal && member(e.object,"creature") ? " Choose "+(h.match.includes("nontoken")?"a nontoken ":e.object.token?"a token ":"a ")+"creature you control"+(h.other?" other than the payoff.":".") : "");
+              if (e.removal && requireCard) note+=" It must be nontoken.";
+              if (e.mass && h.other) note+=" "+b.card.name.split(",")[0]+"'s own death does not count."+
+                (e.oneSided?"":" It sees other deaths even if it dies too.");
+              if (e.removal && !e.mass && h.other && e.controller!=="opponent") note+=" Choose a different creature from the payoff.";
+              if (e.mass && !h.batch && !h.limit) note+=" Count each qualifying death.";
+              if (e.mass && h.batch) note+=" Simultaneous deaths count once.";
+              note+=event==="grave" ? " The permanent must reach the graveyard. Exile instead stops this trigger." :
+                e.removal ? " Exile instead prevents death." :
+                (both?" The permanent":" The creature")+" must reach the graveyard. Exile instead prevents death.";
+              if (h.ownGrave) note+=" You must own it so it goes to your graveyard.";
+              if (/\breturn (?:it|that card) to the battlefield/.test(text)) note+=" The card must stay in the graveyard until the return resolves.";
             } else if (event==="sacrifice") note+=" The sacrifice counts even if the permanent goes to exile instead.";
-            else if (h.second) note+=" One draw must be your second this turn.";
-            else if (!single && !h.batch) {
-              if (event==="draw" || event==="discard")
+            else if (h.stepCheck) {
+              note+=" Have "+b.card.name+" in play at the beginning of "+h.stepCheck+
+                ". "+(e.controller==="opponent"?"An opponent must have ":"You must have ")+
+                (event==="discard"?"discarded":"drawn")+" a card earlier this turn. Check again on resolution. Trigger once for the step.";
+            } else if (h.second) note+=e.controller==="opponent" ?
+              " One draw must be that opponent's second this turn. Earlier draws count." : " One draw must be your second this turn.";
+            else if (!single && !h.batch && !h.limit) {
+              if (e.count===null && (event==="draw" || event==="discard")) note+=" Each card that "+(event==="draw"?"is drawn":"is discarded")+" counts separately.";
+              else if (event==="draw" || event==="discard")
                 note+=" Each card counts separately, for "+e.count+" "+(event==="draw"?"draws":"discards")+" if all happen.";
               if (event==="enter" || event==="token")
                 note+=" Each of the "+e.count+" matching tokens can trigger this separately.";
             } else if (h.batch) note+=event==="counter" ? " Count once per qualifying creature, even if it gets several counters at once." : " Simultaneous matches trigger this only once.";
-            if (event==="gain") note+=" Gaining "+e.amount+" life at once counts once.";
+            if (event==="gain") note+=" Gaining "+(e.amount || "X")+" life at once counts once.";
+            if (event==="lose") {
+              note+=e.origin==="cost" ? " Paying life counts as life loss. Stay above zero to use the trigger." :
+                e.controller==="you" ? " Lose life and stay above zero to use the trigger." : " Life must actually be lost.";
+            }
+            if (event==="discard" && h.batch) note+=" Count only cards actually discarded.";
+            if (h.first) note+=" Only the first "+event+" event each turn qualifies.";
+            if (h.discardType && e.object) note+=" The discarded card qualifies by its printed type.";
+            if (h.optionalCost) note+=" Choose whether to pay as this trigger resolves.";
+            if ((event==="lose" || event==="discard") && e.origin==="cost" && e.proof.startsWith("As an additional cost"))
+              note+=" Countering the spell does not undo the payment.";
+            if (!h.stepCheck && e.actors && h.controller==="opponent") note+=" Check each opponent separately.";
+            if (event==="draw" && h.controller==="opponent" && !h.second && !h.stepCheck) note+=" Only an opponent's draws count.";
             if (e.origin==="create" && event==="enter") label="Token entry";
             var title=b.card.name.split(",")[0];
             var filter=h.match && e.object && alternatives(h.match).find(function (word) { return accepts(e.object,word); });
             if (e.origin==="cast")
               note="Cast "+a.card.name+" face up as "+(/^[aeiou]/i.test(filter) ? "an " : "a ")+filter+" spell."+
                 (e.cost ? " "+words(e.cost) : " Pay its costs.")+
-                (/\btarget\b/.test(a.f.text) ? " Choose legal targets for the spell." : "");
+                (h.creatureTarget ? " It must target a creature as you cast it." : e.targeted ? " Choose legal targets for the spell." : "");
             if (e.origin==="resolve" && event==="enter" && e.proof===a.type) {
               note="Have "+a.card.name+" enter under your control";
               note+=(filter==="creature defender" ? " as a creature with defender" :
@@ -13691,7 +13899,11 @@
                   ". A matching token already attacking when the trigger resolves also counts, even if it was never declared.";
               } else note+=" Entering attacking does not count as declaring an attacker.";
             }
-            if (e.perOpponent && !h.batch) note+=" Each token counts separately.";
+            if (e.perOpponent && !h.batch && !h.limit) note+=" Each token counts separately.";
+            if (h.value) note+=" "+(e.object.token?"The token":"This permanent")+" has mana value "+e.object.value+
+              " (needs mana value "+h.value.bound+" or "+h.value.direction+").";
+            if (h.limit==="onceEachTurn") note+=" Once each turn. It must not have triggered yet this turn.";
+            if (h.limit==="actionOnce") note+=" You can take this action only once each turn. If you decline, a later event can still trigger it.";
             if (event==="mana" && filter!=="land") note="Tap the land for mana while it is a "+filter+". The color it produces can differ.";
             if (event==="mana" && filter==="land") note="Tap this land to produce mana while the ability is active.";
             if (event==="enter" && e.controller==="opponent") {
@@ -13699,22 +13911,40 @@
               if (b.rule(/^Creatures your opponents control enter tapped\.$/)) note+=" A separate ability makes it enter tapped.";
             }
             if (event==="copy" && e.origin==="resolve") note+=" Casting this copy spell and copying its target are separate events.";
-            if (event!=="enterSelf" && event!=="dieSelf" && event!=="untap" && !note.includes("both abilities") && !note.includes("while the ability is active"))
+            if (!h.stepCheck && event!=="enterSelf" && event!=="dieSelf" && event!=="untap" && !note.includes("both abilities") && !note.includes("while the ability is active"))
               note="With "+title+" in play, "+note.charAt(0).toLowerCase()+note.slice(1);
             if (/\btarget\b/.test(text)) note+=" Choose legal targets for the trigger.";
             if (text.startsWith("double the number of each kind of counter on target "))
               note+=" Pick a remaining target with counters. Doubling zero adds none.";
-            if (result.length>175) {
+            if (result.length>175 && h.optionalCost) {
+              if (result.length>270) return;
+            } else if (result.length>175) {
               var first=result.match(/^.{5,118}?\.(?: |$)/);
               if (!first) return;
               result=first[0].trim()+" See Card rules for the remaining instructions.";
             }
+            if (event==="counter" && e.count===1 && /^You may draw that many cards\.$/.test(result))
+              result="You may draw one card for this counter.";
+            if (event==="discard" && h.batch && /^Draw that many cards\.$/.test(result))
+              result="Draw one card per card discarded in this group.";
+            if (event==="lose" && /^Draw that many cards\.$/.test(result))
+              result=e.amount ? "Draw "+e.amount+(e.amount===1?" card.":" cards.") : "Draw one card per life lost.";
+            if (event==="discard" && h.batch && /^Create that many [^.]+ tokens\.$/.test(result))
+              result=result.replace("that many","one").replace("tokens.","token per card discarded.");
+            if (event==="draw" && e.controller==="opponent" && !h.stepCheck)
+              result=result.replace(/^They lose /,"That opponent loses ").replace(/^That player loses /,"That opponent loses ");
             var kind=event==="untap" || event==="enterSelf" ? "setup" : /deals? .*damage/.test(text) ? "damage" :
               /draw|mana|create/.test(text) ? "engine" : "payoff";
-            add(a,b,kind,e.proof,h.proof,result,note,"event-"+event,{
+            add(a,b,kind,h.creatureTarget ? e.creatureTarget : e.proof,h.proof,result,note,"event-"+event,{
               event:event, label:label, origin:e.origin, zone:e.zone || null, controller:e.controller,
               trigger:h.proof, match:h.match, cost:e.cost || "", subject:e.subject ? e.subject.card.id : null,
               count:e.count, perOpponent:!!e.perOpponent, batch:!!h.batch, optional:!!h.optional, result:text,
+              payment:e.payment || null, limit:h.limit || (h.first?"firstEvent":h.second?"secondDraw":null),
+              triggerPayment:h.optionalCost || null, history:h.stepCheck || null, ownGrave:!!h.ownGrave,
+              discardType:h.discardType || null, valueRule:h.value || null, quantity:e.quantity || null, step:e.step || null,
+              choice:!!e.choice || !!e.options, costTypes:e.options || null, controllerRule:h.controller, actorScope:e.actors || null, paidOnly:!!h.paidOnly,
+              requiresNontoken:!!requireCard, restriction:e.restriction || null, via:e.via || null,
+              sourceTargets:!!e.targeted, resultTargets:/\btarget\b/.test(text), creatureTarget:!!h.creatureTarget,
               other:!!h.other, amount:e.amount || null, object:e.object || null, targeted:!!e.targeted || /\btarget\b/.test(text)
             });
           }

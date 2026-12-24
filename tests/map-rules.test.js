@@ -84,7 +84,11 @@ test("casting face down, entering, and turning face up have different consequenc
   assert.match(one(kaust,paid,"engine").reason,/pay green/);
   assert.match(one(kaust,h,"engine").condition,/straight onto the battlefield is not casting/);
   none(pick("Forest"),h);
-  none(kaust,{...h,oracle:h.oracle+" This ability triggers only once each turn."});
+  const once=one(kaust,{...h,oracle:h.oracle+" This ability triggers only once each turn."},"engine");
+  assert.equal(once.mechanic,"event-cast");
+  assert.equal(once.flow.limit,"onceEachTurn");
+  assert.match(once.condition,/once each turn/i);
+  none(kaust,{...h,oracle:h.oracle+" This ability triggers only twice each turn."});
   const large=control("Garruk's Uprising"), morph=control("Boltbender");
   assert.match(one(morph,large,"engine").condition,/Actual power.*4.*Turning face up is not an entry/);
   none({...morph,power:3},large);

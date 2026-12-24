@@ -14,6 +14,8 @@
 
 The map distinguishes casting a spell, copying it, creating a token and returning a card to play. Check who controls the event, what it costs and whether the payoff needs a particular kind of permanent. For example, a sacrifice can pay a cost under Rest in Peace, but exile prevents the death trigger.
 
+Check the conditions under a link before counting its payoff. A discard can be a casting cost, an effect on resolution or an opponent's choice. The map identifies some optional payments, once-per-turn limits and graveyard requirements. It cannot see which choices you made or whether an ability already triggered this turn.
+
 **Routes** groups cards that can work together in a specific sequence. Select a different option for a step, or open a step for evidence, alternate pieces and what a cut might break. **Conflicts** shows restrictions that matter if the effects are active together. Only available sections appear. A possible win still needs the stated timing, costs, board and opponents. For example, persist with counter prevention and a free scry outlet can repeat without winning. A separate death payoff can change the outcome. The map cannot see the board or simulate a game.
 
 Coverage counts distinct resolved cards on supported links or routes. Cards can have multiple effects, and unsupported interactions are common. The map currently checks a limited set of single-face rules. Missing links and high link counts do not rate cards or decks. It uses already loaded data and makes no new requests or saves.
