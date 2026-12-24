@@ -110,6 +110,20 @@ async function check(browser,width,height,colorScheme){
   };
   try{
     await ready();
+    await click('[data-side="analysis"]');
+    const deckScroll=()=>p.evaluate(()=>[window.scrollY,document.querySelector("#app .side").scrollTop]);
+    await p.evaluate(narrow=>{
+      if(narrow)window.scrollTo(0,72);else document.querySelector("#app .side").scrollTop=72;
+      document.getElementById("openMap").focus({preventScroll:true});
+    },mobile);
+    const before=await deckScroll();
+    await p.keyboard.press("Enter");await p.waitForSelector("#synergyMap[open]");
+    await p.focus("#mapClose");await p.keyboard.press("PageDown");
+    assert.deepEqual(await deckScroll(),before,"PageDown leaked to the deck");
+    assert.ok(await p.locator("#mapSummary").evaluate(s=>s.scrollHeight<=s.clientHeight||s.scrollTop>0));
+    await close(true);assert.deepEqual(await deckScroll(),before,"lost Analysis position");
+    assert.equal(await p.getAttribute('[data-side="analysis"]',"aria-pressed"),"true");
+    await click("#sideTabDeck");await p.waitForLoadState("networkidle");
     const state=await saved(), start=external.length;
     const shot=async step=>{if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+"/"+width+"-"+colorScheme+"-"+step+".png"});};
     await shot("entry");
@@ -136,6 +150,55 @@ async function check(browser,width,height,colorScheme){
     await shot("map");
     assert.match(await p.innerText("#mapCenter"),/Kaust/);
     assert.ok(await has(sidar));
+    // The same pair can have a different effect in each direction.
+    const raptor="Deathmist Raptor", arrow=" "+String.fromCharCode(8594)+" ";
+    assert.match(await p.innerText("#mapCount"),/25 cards\s*26 effects/);
+    await click("#mapList");await fit();await shot("directions");
+    const allEffects=p.locator("#mapLinks .map-row");
+    assert.equal(await allEffects.count(),26);
+    for(const [from,to,kind] of [[leader,raptor,"Graveyard"],[raptor,leader,"Face-down attack"]]){
+      const label=from+arrow+to, row=allEffects.filter({hasText:label});
+      assert.equal(await row.count(),1);
+      assert.ok((await row.innerText()).includes(kind));
+      if(mobile)await row.tap();else await row.press("Enter");
+      assert.equal(await p.innerText("#mapEvent"),kind);
+      assert.equal(await p.locator("#mapEvidence h3").first().innerText(),label);
+      await click("#mapProofClose");
+    }
+    await click("#mapList");
+    await search("Panoptic Projektor");
+    await p.selectOption("#mapGroup","type-Cost reduction");
+    await click("#mapZoom");
+    const nodes=p.locator("#mapLinks .map-node"), den=nodes.filter({hasText:"Den Protector"});
+    const canvas=await p.locator("#mapStage").boundingBox(), box=await den.boundingBox();
+    const mx=canvas.x+canvas.width/2, my=canvas.y+canvas.height/2;
+    let dy=box.y+box.height/2-my;
+    while(dy>1){
+      const step=Math.min(canvas.height*.7,dy);
+      await p.mouse.move(mx,my+step/2);await p.mouse.down();
+      await p.mouse.move(mx,my-step/2,{steps:8});await p.mouse.up();
+      dy-=step;
+    }
+    const center=await p.locator("#mapCenter").boundingBox();
+    assert.ok(center.y+center.height<canvas.y,"focus card has left the viewport");
+    assert.equal(await p.innerText("#mapAnchor"),"Panoptic Projektor");
+    assert.ok(await p.isVisible("#mapAnchor"));
+    await shot("branches");
+    const previous=await nodes.filter({hasText:"Akroma"}).boundingBox(), target=await den.boundingBox();
+    const index=await den.getAttribute("data-slot");
+    const branch=await p.locator('#mapLinks .map-hit[data-slot="'+index+'"]').evaluate(path=>{
+      const origin=path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
+      const badge=path.previousElementSibling.querySelector("circle").getBoundingClientRect();
+      const x=badge.left+badge.width/2, y=badge.top+badge.height/2;
+      return {left:origin.x,top:origin.y,x,y,taps:document.elementFromPoint(x,y)===path};
+    });
+    assert.ok(Math.abs(branch.left-mx)<2,"branch starts at focus spine");
+    assert.ok(branch.top-previous.y-previous.height>21 && target.y-branch.top>21,"no wire joins adjacent cards");
+    assert.ok(branch.taps,"branch arrow opens its own proof");
+    if(mobile)await p.touchscreen.tap(branch.x,branch.y);else await p.mouse.click(branch.x,branch.y);
+    assert.equal(await p.locator("#mapEvidence h3").first().innerText(),"Panoptic Projektor"+arrow+"Den Protector");
+    await shot("branch-proof");await click("#mapProofClose");
+    await click("#mapReset");
     await p.fill("#mapFocus","Arcane Signet");
     const support=p.locator('#mapLookup [data-status="unlinked"]');
     assert.match(await support.innerText(),/No supported link/);
@@ -143,6 +206,7 @@ async function check(browser,width,height,colorScheme){
     assert.match(await p.innerText("#mapEvidence"),/any color/i);
     await click("#mapProofClose");await p.fill("#mapFocus","");
     await click("#mapHome");await shot("overview");
+    assert.match(await p.innerText("#mapLeader"),/25 cards linked to your commander/);
     assert.match(await p.innerText("#mapOverview"),/Boltbender[\s\S]*options[\s\S]*Sidar Kondo/);
     const effects=p.locator(".map-effect");
     assert.ok(await effects.count()>4);

@@ -37,7 +37,7 @@ async function journey(browser,width,height){
     const card=p.locator("#mapLookup button").filter({hasText:name});
     if(apple)await card.tap();else await card.press("Enter");
     await tap("#mapList");
-    const link=p.locator("#mapLinks .map-row").filter({hasText:other});
+    const link=p.locator("#mapLinks .map-row").filter({hasText:name+" "+String.fromCharCode(8594)+" "+other});
     if(apple)await link.tap();else await link.press("Enter");
   };
   const warning=name=>p.locator(".route-warning").filter({hasText:name});

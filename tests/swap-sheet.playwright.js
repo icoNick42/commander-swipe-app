@@ -86,6 +86,11 @@ async function check(browser,w,h,two){
       assert.match(await p.innerText("#swapLine"),/Added Yarus/);
     }
     await resolve(bolt,yedora,100);
+    const checkCopy = async sel => {
+      const box=await p.locator(sel).boundingBox();
+      assert.ok(box && box.width>=44 && box.height>=44,sel+" touch target");
+    };
+    if(mobile)await checkCopy("#doneCopyBtn");
     assert.equal(await whole(),two?changed([bolt,neheb],[yarus,other]):changed([bolt],[yarus]));
     const undo=async()=>{
       assert.equal(await p.getAttribute("#undoBtn","aria-label"),"Undo swap");
@@ -99,6 +104,7 @@ async function check(browser,w,h,two){
       // Changes should offer a real undo before offering to remove only one side.
       if (mobile) await mode("Deck");
       await click("#sideTabPicks");
+      await checkCopy("#copyBtn");
       const row="#addedList .swap-review";
       assert.match(await p.innerText(row),/Boltbender/);
       assert.match(await p.innerText(row+" .undo-row"),/Undo swap/);

@@ -4637,7 +4637,7 @@
       #setup .import-deck .row .primary { flex: 1; }
       #setupMsg:not(:empty) { flex-basis: 100%; }
       #setup button, #deckSheet :is(button,select), #app .modeswitch button,
-      #app #sideTabs button, #app #listSeg button, #app .cutend button, #app #copyDeckBtn,
+      #app #sideTabs button, #app #listSeg button, #app .cutend button, #app #copyDeckBtn, #app #doneCopyBtn, #app #copyBtn,
       #app #quickLists button, #app .cut-views button, #stripMeters button { min-height: 44px; }
       #deckSheet #deckSummary { padding-block: 12px; min-height: 44px; }
       #deckSheet #newDeckSheetBtn { background: var(--gold); color: #221807; }
@@ -4767,9 +4767,13 @@
         overscroll-behavior: contain; overflow: hidden; border: 0; border-radius: 0;
         font: 1rem/1.38 "Figtree", -apple-system, "Segoe UI", Arial, sans-serif;
       }
+      html:has(#synergyMap[open]) { overflow: hidden; overscroll-behavior: none; }
       #synergyMap[open] { display: flex; flex-direction: column; }
       #synergyMap::before { display: none; }
       #mapLeader + .map-hero + .map-deck-grid { margin-top: 8px; }
+      #synergyMap #mapTitle:has(#mapAnchor:not([hidden])) { line-height: 1.1; font-size: 1rem; text-align: center; overflow-wrap: anywhere; }
+      #mapAnchor { display: block; margin-top: 2px; color: var(--gold); font-size: .9rem; font-weight: 600; }
+      #mapCount small { display: block; font-size: inherit; }
       #mapHint { color: var(--map-sub); font-size: .86rem; padding: 1px; text-align: center; }
       #mapStage.as-list + #mapHint, #mapStage[hidden] + #mapHint { display: none; }
       #synergyMap::backdrop { background: var(--map-bg); }
@@ -4971,7 +4975,8 @@
       #app .deckbar .deckbtn { border-radius: 12px; }
       #app .deckbar .deckbtn .cmdfull { font-size: .98rem; }
       #app .deckbar .deckbtn .chev { flex: none; }
-      #deckSheet .curtop b { overflow-wrap: anywhere; }
+      #deckSheet .curtop b, #currentSettings { overflow-wrap: anywhere; }
+      #deckSheet .otherdecks:not(:empty) + .curdeck { margin-top: 12px; }
       #deckSheet .newdeck { margin: 10px 0 0; }
       #deckSheet .sheetlab { margin: 12px 0 3px; }
       #quickDeckActions { display:flex; gap:8px; margin-top:6px; }
@@ -5019,6 +5024,7 @@
         body.inapp #app .deckbar, #app .deckbar #pileTools { gap: 3px; }
         #app .deckbar .sortbox, #app .deckbar .deck-action, #app .deckbar #filtersBtn { padding-inline: 4px; font-size:.83rem; }
         #app .deckbar .sortbox::after { display:none; }
+        body.tab-add #app .deckbar #deckBtn { flex-basis: 64px; }
         #app .deckbar #deckBtn .chev { width:12px; }
         #app .deckbar #deckBtn .cmdname { font-size:.81rem; }
       }
@@ -5434,7 +5440,7 @@
         <div class="map-top">
           <div class="map-bar">
             <button type="button" id="mapBack" aria-label="Back in map">Back</button>
-            <h2 id="mapTitle">Synergy Map</h2>
+            <h2 id="mapTitle">Synergy Map<span id="mapAnchor" hidden></span></h2>
             <button type="button" id="mapClose" autofocus>Close</button>
           </div>
           <div id="mapViews" role="group" aria-label="Explore your deck">
@@ -5548,6 +5554,11 @@
             <button id="newDeckFromSheet" type="button">New deck</button>
             <button id="resetChoices" type="button">Reset choices</button>
           </div>
+        </div>
+        <h3 class="sheetlab" id="otherDecksHead" hidden>Resume a deck</h3>
+        <ul class="sheetlist otherdecks" id="otherDecks" aria-labelledby="otherDecksHead"></ul>
+        <div class="curdeck">
+          <b id="currentSettings" hidden></b>
           <details id="deckReport" class="muted small">
             <summary id="deckSummary"></summary>
             <div id="deckProblems"></div>
@@ -5558,8 +5569,6 @@
             <span class="cmdpick" id="partnerPick"><label for="partnerSelect" id="partnerLabel" hidden>Second Commander</label><select id="partnerSelect" hidden></select></span>
           </div>
         </div>
-        <h3 class="sheetlab" id="otherDecksHead" hidden>Resume a deck</h3>
-        <ul class="sheetlist otherdecks" id="otherDecks" aria-labelledby="otherDecksHead"></ul>
         <button type="button" class="newdeck" id="newDeckSheetBtn">All decks &amp; backups</button>
         <div class="menulog" id="logBox" hidden>
           <button type="button" class="linkbtn" id="copyLogBtn">Copy Swipe Log</button>
@@ -9397,7 +9406,7 @@
               entries.forEach(function (e) {
                 add(e.kind === "draft" ? CS.buildKey(e.id) : CS.recentKey(e.id), e.record);
               });
-              return "Restored " + entries.length + (entries.length === 1 ? " list." : " lists.") + " Open them from your collection.";
+              return "Restored " + entries.length + (entries.length === 1 ? " list. Open it under Saved." : " lists. Open them under Saved.");
             } catch (err) {
               var clean = true;
               written.reverse().forEach(function (item) {
@@ -9427,7 +9436,7 @@
               box.checked = !skip && (draft || room-- > 0);
               var when = new Date(draft ? e.record.updated : e.record.opened);
               var details = (draft ? "Draft" : "Deck") + CS.DOT + when.toLocaleDateString() +
-                CS.DOT + e.state.history.length + " swipes";
+                CS.DOT + e.state.history.length + (e.state.history.length === 1 ? " swipe" : " swipes");
               rows.appendChild(el("label", null, [box, el("span", null, [
                 e.record.commander, el("small", { text: details + (skip ? CS.DOT + skip : "") })
               ])]));
@@ -9506,7 +9515,8 @@
           var size = CS.deckSize(CS.parseExport(rec.text).cards) +
             Object.values(rec.basics).reduce(function (a,n) { return a+n; },0) +
             (st ? CS.idsWith(st,"add").length - CS.cutCount(st.cuts) : 0);
-          return (b.id === S.deckId ? "Current draft" : "Resume draft") + CS.DOT + size + "/100" + CS.DOT + "Bracket " + rec.bracket;
+          return (b.id === S.deckId ? "Current draft" : "Resume draft") + CS.DOT + size + "/100" + CS.DOT + "Bracket " + rec.bracket +
+            (recoveryFor(b.id) ? CS.DOT + "Undo reset available" : "");
         }
 
         function renderBuildList() {
@@ -9586,7 +9596,7 @@
               " added, " + CS.cutCount(saved.cuts) + " cut" : "";
             var meta = [
               d.id === S.deckId ? "Current deck" : "", d.rec.size ? d.rec.size + " imported" : "",
-              edits,
+              edits, recoveryFor(d.id) ? "Undo reset available" : "",
               when
                 ? when.toLocaleDateString() +
                   (byName[name].length > 1 ? " " + when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "")
@@ -11153,7 +11163,7 @@
           return JSON.stringify([S.deckId,savedChoices(),S.state,S.pairs,reviewSnapshot()]);
         }
         function changeLabel(t, target) {
-          return t === target ? t + (t===1 ? " card stays in the deck." : " cards stay in the deck.") : t + " " + String.fromCharCode(8594) + " " + target + " cards.";
+          return t === target ? "Deck stays at " + t + (t===1 ? " card." : " cards.") : t + " " + String.fromCharCode(8594) + " " + target + " cards.";
         }
 
         function showResetScope() {
@@ -12426,6 +12436,8 @@
           });
           var drafts = CS.savedBuilds(store).filter(function (b) { return b.id !== S.deckId; });
           $("otherDecksHead").hidden = !(decks.length || drafts.length);
+          $("currentSettings").hidden = $("otherDecksHead").hidden;
+          $("currentSettings").textContent = "Edit " + cmdShort();
           $("resetChoices").textContent = "Reset choices";
           drafts.slice(0, 8).forEach(function (b) {
             var name = CS.teamName([b.rec.commander].concat(b.rec.partner ? [b.rec.partner] : []));
@@ -12440,7 +12452,7 @@
             var name = info.name(d), when = d.rec.opened ? new Date(d.rec.opened) : null;
             var st = CS.readDeckState(store,d.id);
             var adds = st ? CS.idsWith(st,"add").length : 0, cuts = st ? CS.cutCount(st.cuts) : 0;
-            var meta = [info.detail(d), d.rec.size ? d.rec.size + " imported" : "",
+            var meta = [info.detail(d), recoveryFor(d.id) ? "Undo reset available" : "", d.rec.size ? d.rec.size + " imported" : "",
               adds || cuts ? "+" + adds + " added, " + cuts + " cut" : "",
               when ? when.toLocaleDateString([], { month: "short", day: "numeric" }) +
                 (info.groups[name].length > 1 ? " " + when.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "") : ""]
@@ -16618,7 +16630,8 @@
             });
           }
           if (canPin) actions.appendChild(el("span", { class: "pin-note",
-            text: "Pins exclude every copy from cut and swap ideas in this deck." }));
+            text: (S.keep && S.keep.kept[CS.nameKey(name)] ? "Already kept for " + cmdShort() + ". " : "") +
+              "Pins exclude every copy from cut and swap ideas in this deck." }));
           var choice = S.state.decisions[info.id];
           if (!item.restore && !item.remove && (choice === "skip" || choice === "maybe")) {
             addAction("Add", function () { moveToAdd(info.id); }, "restore");
@@ -18070,6 +18083,7 @@
           })]);
         }
         function openMap() {
+          var prior={x:window.scrollX,y:window.scrollY,side:document.querySelector("#app .side").scrollTop};
           var cards = slimsNow().filter(Boolean);
           var leader = S.commander && (S.commander.base || S.commander);
           var report = interactionReport(cards, leader), edges = report.edges;
@@ -18110,7 +18124,7 @@
               effects.get(label).push(preferFact(line,function (f) { return eventLabel(f) === label; }));
             });
           });
-          mapState = { index:index, cards:connected, effects:effects, home:home && home.id, past:[], mode:"mapHome",
+          mapState = { index:index, cards:connected, effects:effects, home:home && home.id, past:[], mode:"mapHome", prior:prior,
             routes:routes, conflicts:warns, selected:{}, variant:{}, choices:{},
             view:mapView(home && home.id), sig:mapSignature(cards) };
           // Scope includes the entire current list, even if a focus or filter hides it.
@@ -18157,7 +18171,7 @@
           panel.replaceChildren();
           if (leaderName) {
             var title = el("span",null,[el("b",{text:leaderName}),
-              el("small",{text: direct ? count(m.index.get(direct.id).length) + " to your commander" :
+              el("small",{text: direct ? m.index.get(direct.id).length + (m.index.get(direct.id).length === 1 ? " card" : " cards") + " linked to your commander" :
                 "No direct commander link found"})]);
             if (edges.length) panel.append(el("button",{type:"button",id:"mapLeader",onclick:function () {
               changeMapFocus(m.home);
@@ -18226,6 +18240,7 @@
           }));
         }
         function closeMap() {
+          var prior=mapState && mapState.prior;
           dismissProof();
           if (mapState && mapState.resize) mapState.resize.disconnect();
           closeDialog($("synergyMap"));
@@ -18234,8 +18249,12 @@
             $(id).replaceChildren();
           });
           $("pathPick").onchange = null;
-          $("mapCoverage").textContent = "";
+          $("mapCoverage").textContent = $("mapAnchor").textContent = "";
           $("openMap").focus({ preventScroll: true });
+          if (prior) {
+            document.querySelector("#app .side").scrollTop=prior.side;
+            window.scrollTo(prior.x,prior.y);
+          }
         }
         function rememberMap() {
           var m = mapState;
@@ -18262,6 +18281,7 @@
           $("mapSummary").hidden = id !== "mapHome";
           $("mapCatalog").hidden = id !== "mapCatalog";
           $("pairView").hidden = !pair;
+          $("mapAnchor").hidden = !pair || !m.home;
           $("pathView").hidden = !route && id !== "mapConflicts";
           ["mapHome","mapPairs","mapRoutes","mapConflicts"].forEach(function (key) {
             $(key).setAttribute("aria-pressed", String(id === key || (id==="mapCatalog" && key==="mapHome")));
@@ -18586,10 +18606,14 @@
           }
           filter.value=view.kind;
           function groupKey(e) {return "group:"+JSON.stringify([e.from.id===view.id,e.kind,eventLabel(e)]);}
-          m.links=lines.map(function (line) {
-            if (group) return preferFact(line,function (e) {return groupKey(e)===view.kind;});
-            return preferFact(line,function (e) {return !view.kind || view.kind===e.kind || view.kind==="type-"+eventLabel(e);});
-          }).filter(Boolean);
+          // Each line has one distinct neighbor. An event can go either way,
+          // and the same two cards may have several independent interactions.
+          function accepts(e) {
+            if (group) return groupKey(e)===view.kind;
+            return !view.kind || view.kind===e.kind || view.kind==="type-"+eventLabel(e);
+          }
+          m.links=lines.map(function (line) {return preferFact(line,accepts);}).filter(Boolean);
+          m.effectsShown=lines.flatMap(function (line) {return line.filter(accepts);});
           $("mapFocus").value="";
           mapLookup();
           $("mapList").textContent=view.list ? "Map" : "List";
@@ -18597,7 +18621,9 @@
           $("mapStage").classList.toggle("as-list",view.list);
           $("mapStage").scrollTop=0;
           ["mapZoom","mapOut","mapFit"].forEach(function (key) {$(key).hidden=view.list;});
-          $("mapCount").textContent=m.links.length+(m.links.length===1 ? " link" : " links");
+          $("mapAnchor").textContent=m.cards.get(view.id).name;
+          $("mapCount").replaceChildren(m.links.length+(m.links.length===1 ? " card" : " cards"),
+            el("small",{text:m.effectsShown.length+(m.effectsShown.length===1 ? " effect" : " effects")}));
           drawNetwork();
         }
         // The same focused pairs power both views. For large neighborhoods, group
@@ -18614,7 +18640,7 @@
           }
           root.style.transform="";
           if (v.list) {
-            root.replaceChildren(focus,...m.links.map(proofRow));
+            root.replaceChildren(focus,...m.effectsShown.map(proofRow));
             return;
           }
           var groups=new Map();
@@ -18650,6 +18676,13 @@
           var tile=radial ? 80 : Math.min(80,gap-44);
           root.classList.toggle("tight",tile<68);
           var origin=cy+(!radial && rows%2 && rows*gap+tile<=height ? gap/2 : 0);
+          // On a tall canvas each card branches from the focused card's spine.
+          // Leave a clear gap below the preceding card, even at maximum zoom.
+          if (!radial && count>2) {
+            var above=gap*Math.ceil(rows/2), below=gap*Math.floor(rows/2);
+            svg.append(shape("path",{class:"map-spine",stroke:"#837c97","stroke-width":2,
+              d:"M"+cx+" "+(origin-above+gap/2)+" V"+(origin+below-gap/2)}));
+          }
           function at(b,x,y,w,h) {
             b.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px";
           }
@@ -18668,9 +18701,16 @@
             var slot=i<4 ? i : [0,3,1,2][i%4], sign=slot===0||slot===3 ? -1 : 1;
             var left=slot<2, x=cx+(left ? -offset : offset), y=origin+sign*gap*(1+Math.floor(i/4));
             if (count<3) x=cx;
-            var elbow=y-sign*(gap-tile/2), tip=y-sign*tile/2, mid=(elbow+tip)/2;
-            var d="M"+cx+" "+origin+" V"+elbow+" H"+x+" V"+tip;
-            var target="M"+x+" "+elbow+" V"+tip, ax=x, ay=mid, angle=(outgoing ? sign : -sign)*90;
+            var tip=y-sign*tile/2, mid=y-sign*gap/2;
+            var d="M"+cx+" "+origin+" V"+tip;
+            var ax=x, ay=mid, angle=(outgoing ? sign : -sign)*90;
+            if (count>2) {
+              var bend=x+(left ? 1 : -1)*Math.min(24,(gap-tile)/2);
+              d="M"+cx+" "+mid+" H"+bend+" Q"+x+" "+mid+" "+x+" "+tip;
+              ax=(cx+x)/2;
+              angle=left===outgoing ? 180 : 0;
+            }
+            var target=d;
             if (radial) {
               var theta=2*Math.PI*i/count + (count===4 ? Math.PI/4 : 0);
               var rx=Math.min(452,cx-half/2-18), ry=Math.min(264,cy-60);
@@ -18684,7 +18724,7 @@
             at(item,x,y,half,tile); root.append(item);
             var ink={engine:"#87e0d1",payoff:"#d1b5ff",setup:"#91caff",damage:"#ffa792"}[e.kind];
             var path=shape("path",{d:d,stroke:ink,"stroke-width":2,fill:"none",class:"map-wire"});
-            var hit=shape("path",{d:target,class:"map-hit"});
+            var hit=shape("path",{d:target,class:"map-hit","data-slot":i});
             var icon=shape("g",{class:"map-wire",transform:"translate("+ax+" "+ay+") rotate("+angle+")"});
             icon.append(shape("circle",{r:14,fill:"#14182a",stroke:ink,"stroke-width":1.5}),
               shape("path",{d:"M-6 0 H6 M1 -5 L6 0 L1 5",stroke:ink,fill:"none","stroke-width":2}));
@@ -18777,6 +18817,12 @@
         };
         $("openMap").onclick=openMap;
         $("mapClose").onclick=closeMap;
+        $("synergyMap").addEventListener("keydown",function (ev) {
+          if (!/^Page(Up|Down)$/.test(ev.key) || !ev.target.closest(".map-bar,#mapViews")) return;
+          ev.preventDefault();
+          var pane=$("mapShade").hidden ? this.querySelector(".map-scroll:not([hidden]), #pairView:not([hidden]) #mapLookup:not([hidden]), #pairView:not([hidden]) #mapStage.as-list:not([hidden])") : $("mapEvidence");
+          if (pane && pane.clientHeight) pane.scrollTop+=(ev.key==="PageDown" ? 1 : -1)*pane.clientHeight*.85;
+        });
         $("synergyMap").addEventListener("cancel",function (ev) {
           ev.preventDefault();
           if (!$("mapShade").hidden) dismissProof(); else closeMap();
@@ -18988,7 +19034,7 @@
               glowButton("Continue tuning", resumeRound, "primary round-resume"),
               glowButton("Change goal", changeGoal, "round-restart")
             ]),
-            el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " skipped" }),
+            el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " skipped in Tune" }),
             quick.cap == null ? null : el("p", { text: usd(roundSpend()) + " of " + usd(quick.cap) + " estimated" }),
             rows, last ? null : el("p", { class: "muted", text: "No swaps from this round are in your deck." }),
             last ? glowButton("Undo swap" + CS.DOT + last.name, function () { undoRoundSwap(); }, "undo-pair") : null,
@@ -18997,6 +19043,7 @@
           var skipped = quick.items.filter(function (x) { return x.choice !== "add"; });
           if (skipped.length) panel.appendChild(el("details", { class: "round-share" }, [
             el("summary", { text: "Kept and skipped" }),
+            el("p", { class: "muted", text: "Tune skips last for this visit. Changes shows skips from Add Cards." }),
             el("ul", null, skipped.map(function (x) {
               return el("li", { text: x.choice === "skip" ? "Kept " + x.out : "Skipped " + x.name });
             }))
