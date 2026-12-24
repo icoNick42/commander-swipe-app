@@ -56,7 +56,7 @@ async function check(browser,width,height,colorScheme){
   };
   const basicDeck=async()=>{
     await click("#sampleExit");await p.waitForSelector("#sampleBtn");await p.waitForLoadState("domcontentloaded");
-    await p.fill("#exportText","1 "+leader+"\n99 Forest");await click("#loadBtn");
+    await p.fill("#exportText","1 "+leader+"\n99 Forest\n1 Unresolved Test Card");await click("#loadBtn");
     await p.waitForSelector("#app");if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     await deck();await total(100);
   };
@@ -82,12 +82,25 @@ async function check(browser,width,height,colorScheme){
     assert.equal(await quotes.count(),2);
     return (await quotes.allTextContents()).join(" ");
   };
-  const names=()=>p.locator("#mapFocus option").allTextContents();
+  const search=async name=>{
+    await p.fill("#mapFocus",name);
+    const card=p.locator("#mapLookup button").filter({hasText:name});
+    assert.equal(await card.count(),1);
+    if(mobile)await card.tap();else await card.press("Enter");
+  };
+  const has=async name=>{
+    await p.fill("#mapFocus",name);
+    const found=await p.locator("#mapLookup button").filter({hasText:name}).count();
+    await p.fill("#mapFocus","");
+    return found>0;
+  };
   const open=async(keyboard=false)=>{
     if(keyboard){await p.focus("#openMap");await p.keyboard.press("Enter");}
     else await click("#openMap");
     await p.waitForSelector("#synergyMap[open]");
     await fit();
+    assert.equal(await p.getAttribute("#mapHome","aria-pressed"),"true");
+    if(await p.innerText("#mapPairs")==="Map")await click("#mapPairs");
   };
   const close=async(keyboard=false)=>{
     if(keyboard)await p.keyboard.press("Escape");
@@ -122,37 +135,78 @@ async function check(browser,width,height,colorScheme){
     await p.waitForFunction(()=>window.mapTimes[0].frame!=null);
     await shot("map");
     assert.match(await p.innerText("#mapCenter"),/Kaust/);
-    const originalNames=await names();
-    assert.ok(originalNames.includes(sidar));
-    const links=p.locator("#mapLinks button:visible");
-    assert.equal(await links.count(),4);
-    // Hit the visible wire itself, avoiding portions underneath the two card labels.
-    const wire=p.locator("#mapLinks svg .map-hit").nth(1);
-    await p.locator("#mapLinks").scrollIntoViewIfNeeded();
+    assert.ok(await has(sidar));
+    await p.fill("#mapFocus","Arcane Signet");
+    const support=p.locator('#mapLookup [data-status="unlinked"]');
+    assert.match(await support.innerText(),/No supported link/);
+    await support.click();await shot("support");
+    assert.match(await p.innerText("#mapEvidence"),/any color/i);
+    await click("#mapProofClose");await p.fill("#mapFocus","");
+    await click("#mapHome");await shot("overview");
+    assert.match(await p.innerText("#mapOverview"),/Boltbender[\s\S]*options[\s\S]*Sidar Kondo/);
+    const effects=p.locator(".map-effect");
+    assert.ok(await effects.count()>4);
+    await click("#mapCoverage");assert.ok((await p.innerText("#mapUnlinked")).length>24);
+    const casts=effects.filter({hasText:"Creature cast"});
+    if(mobile)await casts.tap();else await casts.click();
+    const n=Number((await p.innerText("#mapEffect")).match(/(\d+) links/)[1]);
+    assert.ok(n>30);
+    assert.equal(await p.locator("#mapMatches button").count(),n);
+    await p.fill("#mapFilter","Whisperer");
+    assert.ok((await p.locator("#mapMatches button").count())<n);
+    await click("#mapMatches button");
+    assert.match(await p.innerText("#mapEvidence"),/Whisperer/);
+    await click("#mapProofClose");await click("#mapBack");
+    await click(".map-hero");
+    assert.match(await p.innerText("#pathProof"),/Opposing creatures without flying or reach cannot block/);
+    await click("#mapBack");await click("#mapLeader");
+    const links=p.locator("#mapLinks .map-node");
+    const count=await links.count();
+    assert.ok(await p.locator("#mapStage").evaluate(stage=>{
+      const frame=stage.getBoundingClientRect();
+      return [...stage.querySelectorAll(".map-node")].every(node=>{
+        const r=node.getBoundingClientRect();
+        return r.top>=frame.top && r.bottom<=frame.bottom && r.height>=44 && r.width>=44 && node.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      });
+    }),"all starting nodes fit and respond at center");
+    assert.ok(count>=3);
+    const wire=p.locator("#mapLinks svg .map-hit").first();
     const point=await wire.evaluate(line=>{
-      for(let i=5;i<95;i+=5){
-        const {x,y}=line.getPointAtLength(line.getTotalLength()*i/100).matrixTransform(line.getScreenCTM());
-        if(document.elementFromPoint(x,y)===line)return {x,y};
-      }
+      const {x,y}=line.getPointAtLength(line.getTotalLength()/2).matrixTransform(line.getScreenCTM());
+      return document.elementFromPoint(x,y)===line ? {x,y} : null;
     });
-    assert.ok(point,"A connector must have an exposed tap area");
+    assert.ok(point,"Connector has an exposed tap area");
     if(mobile)await p.touchscreen.tap(point.x,point.y);else await p.mouse.click(point.x,point.y);
-    await p.waitForSelector('#mapLinks [data-slot="1"][aria-pressed="true"]');
-    assert.ok((await p.innerText("#mapRefocus")).includes(await links.nth(1).getAttribute("title")));
-    const firstPage=await links.allTextContents();
-    await click("#mapNext");await fit();
-    assert.notDeepEqual(await links.allTextContents(),firstPage);
-    await click("#mapPrev");assert.deepEqual(await links.allTextContents(),firstPage);
-    assert.equal(await p.isDisabled("#mapPrev"),true);
-    if(mobile)await links.first().tap();
-    else{await links.first().focus();await p.keyboard.press("Enter");}
+    assert.match(await p.innerText("#mapRefocus"),/Sidar/);
     await inspectRules();await shot("rules");
+    await click("#mapProofClose");
+    const sidarNode=links.filter({hasText:"Sidar"});
+    if(mobile)await sidarNode.tap();else await sidarNode.press("Enter");
+    assert.match(await p.innerText("#mapCenter"),/Sidar/);
+    await click("#mapBack");await click("#mapZoom");
+    const transform=()=>p.locator("#mapLinks").evaluate(l=>l.style.transform);
+    const zoomed=await transform();
+    assert.match(zoomed,/1\.25/);
+    const area=await p.locator("#mapStage").boundingBox();
+    await p.mouse.move(area.x+area.width/2,area.y+area.height/2);
+    await p.mouse.down();await p.mouse.move(area.x+40,area.y+40,{steps:8});await p.mouse.up();
+    assert.notEqual(await transform(),zoomed,"drag moves the viewport");
+    await click("#mapFit");assert.match(await transform(),/scale\(1\)/);
     await fit();
-    await click("#mapReset");
+    const cluster=p.locator('#mapLinks [aria-label^="Expand"]').first();
+    const size=Number((await cluster.innerText()).match(/(\d+) cards/)[1]);
+    if(mobile)await cluster.tap();else await cluster.press("Enter");
+    assert.equal(await links.count(),size);
+    assert.ok(size>6,"all group members remain reachable");
+    await click("#mapBack");assert.equal(await links.count(),count);
     await p.selectOption("#mapGroup","payoff");
-    assert.ok((await links.allInnerTexts()).every(t=>t.includes("Payoff")));
+    assert.ok(await links.count());
+    assert.equal(await p.locator(".map-node:not([data-kind=payoff])").count(),0);
     await p.selectOption("#mapGroup","setup");
     assert.equal(await p.inputValue("#mapGroup"),"setup");
+    await p.fill("#mapFocus","Trail of Mystery");
+    assert.match(await p.innerText("#mapLookup"),/Hidden by filter/);
+    await p.fill("#mapFocus","");
     // The first frame must also have enough contrast when the selection changes.
     const contrast=await p.evaluate(()=>new Promise(resolve=>{
       const b=document.getElementById("mapList");
@@ -171,10 +225,8 @@ async function check(browser,width,height,colorScheme){
     assert.equal(await p.getAttribute("#mapList","aria-pressed"),"true");
     await shot("list");
     const aria=await p.locator("#mapLinks").ariaSnapshot();
-    assert.match(aria,/group "Select a connection"[\s\S]*Kaust[\s\S]*button "Setup from Sidar Kondo of Jamuraa" \[pressed\]/);
-    assert.deepEqual([...aria.matchAll(/button "([^"]+)"/g)].map(m=>m[1]),
-      (await links.locator(".map-name").allTextContents()).map(name=>"Setup from "+name));
-    const link=links.filter({hasText:"Sidar"}).first();
+    assert.match(aria,/Card connections[\s\S]*Kaust[\s\S]*Sidar Kondo of Jamuraa/);
+    const link=p.locator("#mapLinks .map-row").filter({hasText:"Sidar"}).first();
     if(mobile)await link.tap();else await link.click();
     const evidence=await inspectRules();
     assert.match(evidence,/without flying or reach/);
@@ -183,19 +235,19 @@ async function check(browser,width,height,colorScheme){
     await click("#mapRefocus");assert.match(await p.innerText("#mapCenter"),/Sidar/);await shot("sidar");
     await click("#mapBack");assert.match(await p.innerText("#mapCenter"),/Kaust/);
     assert.equal(await p.inputValue("#mapGroup"),"setup");
-    assert.equal(await link.getAttribute("aria-pressed"),"true");
+    assert.ok(await link.isVisible());
     await click("#mapReset");assert.match(await p.innerText("#mapCenter"),/Kaust/);
     assert.equal(await p.getAttribute("#mapList","aria-pressed"),"false");
     assert.equal(await p.inputValue("#mapGroup"),"");
-    await p.selectOption("#mapFocus",{label:sidar});await fit();
+    await search(sidar);await fit();
     assert.match(await p.innerText("#mapCenter"),/Sidar/);
     await close(!mobile);
     await ctx.setOffline(false);
     await total(100);assert.equal(await saved(),state);
     assert.deepEqual(external.slice(start),[]);
     assert.deepEqual(await p.evaluate(()=>window.mapWrites),[]);
-    await edit(false);await shot("cut");await open();assert.ok(!(await names()).includes(sidar));await close();
-    await edit(true);await open();assert.ok((await names()).includes(sidar));await close();
+    await edit(false);await shot("cut");await open();assert.ok(!await has(sidar));await close();
+    await edit(true);await open();assert.ok(await has(sidar));await close();
     await total(100);assert.equal(await saved(),state);
     const times=await p.evaluate(()=>window.mapTimes);
     if(mobile)await click("#tabTune");
@@ -204,17 +256,17 @@ async function check(browser,width,height,colorScheme){
     const [removed,added]=await p.locator(".tune-pair button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
     assert.ok(picks.some(c=>c.name===added));
     await click(".tune-swap");await deck();await total(100);await open();
-    assert.ok((await names()).includes(added));
-    assert.ok(!(await names()).includes(removed));
-    await p.selectOption("#mapFocus",{label:added});
-    const lead=links.filter({hasText:leader}).first();
+    assert.ok(await has(added));
+    assert.ok(!await has(removed));
+    await search(added);await click("#mapList");
+    const lead=p.locator("#mapLinks .map-row").filter({hasText:leader}).first();
     await lead.click();
     assert.match(await p.innerText("#mapEvidence"),/cannot satisfy both|separate from combat/);
+    await click("#mapProofClose");
     await close();
     if(mobile)await click("#tabTune");
     await click("#tuneView .undo-pair");await total(100);await deck();await open();
-    assert.ok(!(await names()).includes(added));
-    assert.deepEqual(await names(),originalNames);
+    assert.ok(!await has(added));assert.ok(await has(removed));assert.ok(await has(sidar));
     await close();
     assert.equal(times.length,3);
     assert.ok(times.every(t=>t.frame>=t.handler));
@@ -223,6 +275,8 @@ async function check(browser,width,height,colorScheme){
       assert.equal(await links.count(),0);
       assert.match(await p.innerText("#mapCoverage"),/No supported connections/);
       assert.doesNotMatch(await p.innerText("#synergyMap"),/Sidar/);
+      await click("#mapPairs");await p.fill("#mapFocus","Forest");assert.match(await p.innerText("#mapLookup"),/No supported link/);
+      await p.fill("#mapFocus","Unresolved Test Card");assert.match(await p.innerText("#mapLookup"),/Not assessed/);
       await close();await total(100);
     }
     console.log(width,colorScheme,"map ms",times,"rules, navigation, privacy and cut/restore passed");

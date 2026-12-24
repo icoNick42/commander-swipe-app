@@ -93,7 +93,7 @@ async function journey(browser,width,height,colorScheme){
     await total(undo?100:99);
     await p.fill("#deckSearch","");await tap("#cardsGalleryBtn");
   };
-  const links=p.locator("#mapLinks button:visible"),steps=p.locator("#pathSteps details");
+  const links=p.locator("#mapLinks .map-node:visible"),steps=p.locator("#pathSteps details");
   const selected=async id=>assert.equal(await p.getAttribute(id,"aria-pressed"),"true");
   const mode=async id=>{await tap(id);await selected(id);await fit();};
   const route=async(id,proof,count=3)=>{
@@ -121,12 +121,14 @@ async function journey(browser,width,height,colorScheme){
     await fit();
   };
   const pairs=async leader=>{
-    await selected("#mapPairs");assert.equal(await p.innerText("#mapCenter"),leader);
-    assert.equal(await links.count(),4);
+    await selected("#mapHome");
+    assert.ok((await p.innerText("#mapLeader")).includes(leader));
+    assert.ok((await p.locator(".map-effect").count())>=2);
+    await tap("#mapLeader");await selected("#mapPairs");assert.equal(await p.innerText("#mapCenter"),leader);
+    assert.ok(await links.count());
     const names=await links.allTextContents();
-    await tap("#mapZoom");await fit();await selected("#mapZoom");
-    assert.deepEqual(await links.allTextContents(),names.slice(0,2));
-    await tap("#mapZoom");assert.deepEqual(await links.allTextContents(),names);
+    await tap("#mapZoom");await tap("#mapFit");await fit();
+    assert.deepEqual(await links.allTextContents(),names);
   };
   const kaust=async()=>{
     await shot("graph");
@@ -146,7 +148,8 @@ async function journey(browser,width,height,colorScheme){
     assert.match(explanation,/Duskana/);assert.match(explanation,/Sidar/);assert.match(explanation,/before blockers/);
     assert.equal(await p.locator("#pathProof blockquote").count(),2);await shot("conflict");await fit();
     await mode("#mapPairs");
-    const card=links.filter({hasText:sidar});
+    await tap("#mapList");
+    const card=p.locator("#mapLinks .map-row").filter({hasText:sidar});
     if(mobile)await card.tap();else await card.press("Enter");
     await tap("#mapEvidence .map-more");await selected("#mapRoutes");
     assert.equal(await p.inputValue("#pathPick"),"evade-turn");
@@ -154,7 +157,7 @@ async function journey(browser,width,height,colorScheme){
     await row.locator("summary").click();await row.getByRole("button",{name:"Explore links"}).click();
     await selected("#mapPairs");assert.equal(await p.innerText("#mapCenter"),sidar);
     await tap("#mapZoom");await tap("#mapReset");
-    assert.match(await p.innerText("#mapCenter"),/Kaust/);assert.equal(await links.count(),4);
+    assert.match(await p.innerText("#mapCenter"),/Kaust/);assert.ok(await links.count());
   };
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});await p.evaluate(()=>document.fonts.ready);
@@ -193,7 +196,7 @@ async function journey(browser,width,height,colorScheme){
     await tap("#deckBtn");await p.locator("#otherDecks button").filter({hasText:"Kaust"}).first().click();
     await p.waitForFunction(()=>document.getElementById("cmdFull").textContent.includes("Kaust"));
     await deck();await visit(async()=>{
-      await selected("#mapPairs");assert.match(await p.innerText("#mapCenter"),/Kaust/);
+      await mode("#mapPairs");assert.match(await p.innerText("#mapCenter"),/Kaust/);
       await mode("#mapRoutes");
       assert.equal(await p.locator('#pathPick option[value="empty-devotion"]').count(),0);
       assert.equal(await p.locator('#pathPick option[value="evade-turn"]').count(),1);

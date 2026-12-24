@@ -10,7 +10,11 @@
 
 **Set a budget** for the incoming cards in that round, including a sample precon makeover. Estimates use the shown printing's nonfoil USD price from Scryfall. Unpriced cards are excluded under a cap. Prices can change, and shipping, taxes, trade-ins and shopping are outside this estimate. A new round starts a new budget.
 
-**Your Deck > Cards or Analysis > Synergy Map** shows supported interactions in the current list. Arrows run from the enabling card to the card it helps. Select a card or line, open **Card rules** and check other effects on that pair. Filter by job or interaction, zoom into two cards, explore a neighbor or use **List view**. **Back** restores the previous focus and filter. **Reset** recenters the map.
+**Your Deck > Map** opens a full-screen Synergy Map from Cards, Changes or Analysis. Overview shows an example route or link when available. Choose a group under **Across your deck** to search every supported pair for that effect. A pair can have more than one effect.
+
+Choose **See map** to explore a card. Arrows point from an enabler to the card it helps. Select an arrow to inspect conditions or a group of links. Select a neighboring card to bring it into focus, or the center card for its rules. Drag to move, pinch or use the zoom buttons, and choose **Center** to restore the view. **List** gives the same connections without panning. **Back** returns to the preceding focus, group or route. Closing the map returns to your previous deck tab.
+
+Search checks the current deck beyond the visible focus and filter. A missing link can mean the interaction is outside the map's coverage. For example, a mana source can support your plan without triggering a modeled effect. The map marks cards it could not resolve separately.
 
 The map distinguishes casting a spell, copying it, creating a token and returning a card to play. Check who controls the event, what it costs and whether the payoff needs a particular kind of permanent. For example, a sacrifice can pay a cost under Rest in Peace, but exile prevents the death trigger.
 

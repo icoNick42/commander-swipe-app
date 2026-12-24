@@ -32,9 +32,12 @@ async function journey(browser,width,height){
   p.setDefaultTimeout(7500);
   const tap=sel=>apple?p.tap(sel):p.click(sel);
   const focus=async(name,other)=>{
-    await p.selectOption("#mapFocus",{label:name});
-    const link=p.locator("#mapLinks button:visible").filter({hasText:other});
-    for(let i=0;i<names.length&&!(await link.count())&&await p.isVisible("#mapNext")&&await p.isEnabled("#mapNext");i++)await tap("#mapNext");
+    await tap("#mapPairs");
+    await p.fill("#mapFocus",name);
+    const card=p.locator("#mapLookup button").filter({hasText:name});
+    if(apple)await card.tap();else await card.press("Enter");
+    await tap("#mapList");
+    const link=p.locator("#mapLinks .map-row").filter({hasText:other});
     if(apple)await link.tap();else await link.press("Enter");
   };
   const warning=name=>p.locator(".route-warning").filter({hasText:name});
@@ -59,7 +62,7 @@ async function journey(browser,width,height){
     await tap("#openMap");await focus(twins[0],twins[1]);
     // They interact in play, but both are alternatives in the same life-gain slot.
     if(await p.isVisible("#mapEvidence .map-more"))errors.push("route offered for mutually exclusive alternatives");
-    await tap("#mapRoutes");
+    await tap("#mapProofClose");await tap("#mapRoutes");
     for(const id of ["life-return","spell-token"]){
       // Step-specific Torpor Orb gate in the first route, ordinary conflict in the second.
       await p.selectOption("#pathPick",id);

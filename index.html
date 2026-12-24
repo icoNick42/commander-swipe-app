@@ -4742,124 +4742,177 @@
         #app #deckRoles .role-slots { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
         #app #deckRoles .role-slots button { max-width: 56px; }
       }
-      /* Local card connections. Only edges with supporting rules get a line. */
+      /* The map uses live card evidence only. Color distinguishes interaction roles. */
+      #app .deck-side-head { gap: 3px; }
+      #app #sideTabs { flex: 1 1 auto; width: auto; }
+      #app #sideTabs button { flex: 1; padding-inline: 4px; }
       #app #openMap {
         color: var(--gold); border: 1px solid #746246; background: #302b38;
-        display: inline-flex; align-items: center; gap: 5px; justify-content: center;
-        font-size: .86rem; font-weight: 600; min-height: 44px; padding: 7px; align-self: center;
+        display: inline-flex; align-items: center; gap: 4px; justify-content: center;
+        font-size: .87rem; font-weight: 600; min-height: 44px; min-width: 48px; padding: 5px 9px;
       }
-      body[data-deck-view="picks"] #app #openMap { display: none; }
-      #deckNext:not([hidden]) ~ #openMap { grid-column: 1 / -1; }
+      @media (min-width: 900px) {
+        #app .deck-side-head h2 { flex-basis: 100%; }
+      }
+      @media (max-width: 360px) {
+        #app #openMap { padding-inline: 5px; }
+        #app #openMap svg { width: 16px; }
+      }
       #synergyMap {
-        --map-bg: #171927;
-        width: min(630px, 100%); max-width: 100%; max-height: 96dvh;
-        inset: 0; margin: auto; padding: 0 16px max(16px,env(safe-area-inset-bottom));
-        background: var(--map-bg); color: #f7f5ff; overflow-y: auto;
-        overscroll-behavior: contain; border: 1px solid #4b4558; border-radius: 18px;
-        font-size: 1rem; line-height: 1.38;
+        --map-bg: #10111c; --map-panel: #1e2132; --map-rule: #393d55; --map-ink: #f5f2fa;
+        --map-sub: #c0c2d9; --teal: #87e0d1; --lilac: #d1b5ff; --sky: #91caff; --coral: #ffa792;
+        width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none;
+        inset: 0; margin: 0; padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+        background: var(--map-bg); color: var(--map-ink); color-scheme: dark;
+        overscroll-behavior: contain; overflow: hidden; border: 0; border-radius: 0;
+        font: 1rem/1.38 "Figtree", -apple-system, "Segoe UI", Arial, sans-serif;
       }
-      #synergyMap, #synergyMap :is(button,select,summary) {
-        font-family: "Figtree", -apple-system, "Segoe UI", Arial, sans-serif;
+      #synergyMap[open] { display: flex; flex-direction: column; }
+      #synergyMap::before { display: none; }
+      #mapLeader + .map-hero + .map-deck-grid { margin-top: 8px; }
+      #mapHint { color: var(--map-sub); font-size: .86rem; padding: 1px; text-align: center; }
+      #mapStage.as-list + #mapHint, #mapStage[hidden] + #mapHint { display: none; }
+      #synergyMap::backdrop { background: var(--map-bg); }
+      #synergyMap :is(button,select,summary,input) {
+        font-family: inherit; min-height: 44px; min-width: 44px; border-radius: 11px;
+        font-size: .92rem; margin: 0; cursor: pointer;
       }
-      #synergyMap::backdrop { background: #070611d9; }
-      #synergyMap .sheethead { background: var(--map-bg); z-index: 3; padding: 6px 0; }
-      #synergyMap h2 { font-size: 1.28rem; }
-      #synergyMap :is(button,select,summary) { min-height: 44px; cursor: pointer; }
-      #synergyMap :is(button,select) { min-width: 0; padding: 6px 10px; font-size: .92rem; }
-      #synergyMap select { width: 100%; text-overflow: ellipsis; font-size: 1rem; }
-      #synergyMap button:focus-visible, #synergyMap summary:focus-visible { outline: 2px solid white; outline-offset: 2px; }
-      #synergyMap :disabled { cursor: default; opacity: .6; }
-      #synergyMap p { margin: 0; }
-      #mapCoverage, #mapScope { color: #c8c8df; font-size: .92rem; }
-      #synergyMap #mapScope { margin-top: 12px; }
-      .map-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 34%); gap: 6px; margin: 10px 0 4px; }
-      .map-actions, #mapPages { display: flex; align-items: center; gap: 6px; }
-      #synergyMap .map-actions button { border: none; background: transparent; color: var(--gold); padding: 5px 8px; }
-      #mapList { margin-left: auto; transition: none; }
-      #synergyMap .map-actions #mapList { background: #29293e; border: 1px solid #514d66; padding: 6px 12px; }
-      #synergyMap .map-actions #mapList[aria-pressed="true"] { color: #241809; background: var(--gold); border-color: var(--gold); }
-      #synergyMap :is(button,summary,select) { scroll-margin-block-start: 68px; }
-      #synergyMap select { color: #f7f5ff; background-color: #24263c; border-color: #585872; }
-      #mapPages { justify-content: space-between; margin-top: 4px; font-size: .92rem; }
-      #mapLinks {
-        position: relative; isolation: isolate; border-radius: 14px; margin: 3px auto 0;
-        border: 1px solid #444057;
-        background: radial-gradient(ellipse, #46437066, transparent 72%), radial-gradient(#7775a022 1px, transparent 1.2px) center / 18px 18px, #0e101d;
+      #synergyMap :is(button,select,input) {
+        transition: none; color: var(--map-ink); background: var(--map-panel);
+        padding: 7px 10px; border: 1px solid transparent;
       }
-      #mapLinks:not(.as-list) { height: 18rem; }
-      #mapLinks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-      .map-wire { stroke: #9398c4; stroke-width: 1.6; vector-effect: non-scaling-stroke; pointer-events: none; }
-      .map-wire.chosen { stroke: #f9d482; stroke-width: 3; filter: drop-shadow(0 0 4px #ffd38480); }
-      .map-hit { stroke: transparent; stroke-width: 36; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
-      #mapCenter { text-align: center; color: #fff3ce; font-size: 1rem; font-weight: 600; line-height: 1.2; }
-      #mapLinks:not(.as-list) #mapCenter {
-        position: absolute; left: 50%; top: 50%; width: 67%; max-width: 245px;
-        transform: translate(-50%,-50%); border-radius: 24px; padding: 9px 10px;
-        border: 1px solid #cfa968; background: linear-gradient(135deg,#493b31,#302839);
-        box-shadow: 0 0 0 4px #f9d48214,0 0 34px #d0984c38;
-      }
-      #mapLinks button {
-        --kind: #94ddc2;
-        display: grid; justify-items: start; align-content: center; text-align: left;
-        background: #212339; border: 1px solid #535671; border-radius: 12px;
-        white-space: normal; color: #f9f8ff; padding: 6px 9px; min-height: 56px; line-height: 1.18;
-      }
-      #mapLinks button[data-kind="engine"] { --kind: #9bcdfa; }
-      #mapLinks button[data-kind="payoff"] { --kind: #d4bafb; }
-      #mapLinks button[data-kind="damage"] { --kind: #ffb194; }
-      #mapLinks button[aria-pressed="true"] {
-        background: #35334b; border-color: #fad282;
-        box-shadow: 0 0 0 1px #fad282, 0 0 16px #fcd18b23;
-      }
-      #mapLinks small { color: var(--kind); font-size: .875rem; margin-bottom: 2px; font-weight: 600; }
-      #mapLinks:not(.as-list) button { position: absolute; width: 46%; min-height: 4.3rem; }
-      #mapLinks:not(.as-list) [data-slot="0"] { top: 3%; left: 2.5%; }
-      #mapLinks:not(.as-list) [data-slot="1"] { top: 3%; right: 2.5%; }
-      #mapLinks:not(.as-list) [data-slot="2"] { bottom: 3%; left: 2.5%; }
-      #mapLinks:not(.as-list) [data-slot="3"] { bottom: 3%; right: 2.5%; }
-      #mapLinks:not(.as-list) .map-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-      #mapLinks.as-list { display: grid; gap: 6px; padding: 8px; }
-      #mapLinks.as-list #mapCenter { padding: 6px 0; }
-      #mapLinks.as-list .map-name { white-space: normal; overflow-wrap: anywhere; }
-      #mapEvidence { margin-top: 9px; scroll-margin: 60px; overflow-wrap: anywhere; }
-      #mapEvidence h3 { color: var(--gold); font-size: 1rem; line-height: 1.3; margin: 0 0 7px; }
-      #mapEvidence p + p { margin-top: 5px; font-size: .92rem; color: #d1d3eb; }
-      #mapEvidence summary { color: var(--gold); padding: 11px 2px; list-style: none; }
-      #mapEvidence summary::-webkit-details-marker { display: none; }
-      #mapEvidence summary::before {
-        content: ""; display: inline-block; width: 8px; height: 8px; border: solid currentColor;
-        border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(-45deg); margin-right: 10px;
-      }
-      #mapEvidence details[open] summary::before { transform: translateY(-3px) rotate(45deg); }
-      #mapEvidence blockquote { white-space: pre-line; margin: 0 0 12px; padding-left: 10px; border-left: 2px solid #71678e; font-size: .92rem; }
-      #mapEvidence button { white-space: normal; width: 100%; color: var(--gold); }
-      @media (max-width: 600px) {
-        #synergyMap { margin: auto auto 0; border-radius: 18px 18px 0 0; padding-inline: 11px; }
-        #mapLinks:not(.as-list) { height: 16.5rem; }
-        #mapLinks button { font-size: .875rem; padding: 5px 6px; }
-        #mapCenter { font-size: .92rem; }
-        #synergyMap select { padding-inline: 6px; }
-      }
-
-      #mapViews {
-        display: flex; gap: 4px; margin-top: 8px; background: #10111e; padding: 4px;
-        border: 1px solid #393950; border-radius: 14px;
-      }
-      #synergyMap #mapViews button {
-        flex: 1 1 auto; background: transparent; padding: 5px 3px; border-radius: 10px;
-        color: #e3e1f5; font-weight: 600; border: 1px solid transparent; transition: none;
-      }
-      #synergyMap #mapViews button[aria-pressed="true"] {
+      #synergyMap button { font-weight: 600; }
+      #synergyMap summary { color: var(--gold); padding-block: 11px; list-style:none; }
+      #synergyMap summary::-webkit-details-marker { display:none; }
+      #synergyMap summary:not(#pathSteps summary)::before { content:"+"; display:inline-block; width: 1.3em; font-weight:650; color:var(--gold); }
+      #synergyMap details[open] > summary:not(#pathSteps summary)::before { content:"-"; }
+      #synergyMap #pairView #mapTools { padding: 4px 15px max(5px,calc(15px - env(safe-area-inset-bottom,0px))); }
+      #synergyMap #mapTools button { padding-inline: 5px; }
+      #synergyMap #mapTools span { font-size:.86rem; }
+      #synergyMap .map-top .map-bar { padding-inline:14px; }
+      #mapOverview .map-hero .map-steps { margin-block: 6px; }
+      #mapOverview .map-step { padding-left: 24px; }
+      #mapOverview .map-step::before { left: 7px; top:-50%; bottom: 50%; }
+      #mapOverview .map-step::after { left: 1px; top:calc(50% - 6px); width: 12px; height:12px; border: 2px solid #222839; outline:1px solid var(--tone); }
+      #mapOverview .map-step b { align-self:center; }
+      #mapOverview .map-step > span { align-self:center; }
+      #mapOverview .map-step + .map-step b::before { content:""; position:absolute; top:-3px; left:4px; width:6px; height:6px; border:solid var(--tone); border-width:0 2px 2px 0; transform:rotate(45deg); }
+      #synergyMap :is(select,input) { font-size: 1rem; width: 100%; text-overflow: ellipsis; border-color: var(--map-rule); }
+      #synergyMap input { cursor: text; }
+      #synergyMap input::placeholder { color: var(--map-sub); opacity: 1; }
+      #synergyMap :is(button,summary,select,input):focus-visible { outline: 2px solid white; outline-offset: -2px; }
+      #synergyMap :is(button,summary,select) { touch-action: manipulation; }
+      #synergyMap :disabled { cursor: default; color: #9393a9; }
+      #synergyMap p, #synergyMap h2 { margin: 0; }
+      #synergyMap h2 { font-size: 1.14rem; }
+      #synergyMap .map-top { border-bottom: 1px solid #35354b; background: #151625; z-index: 1; }
+      #synergyMap .map-bar, #mapViews, #mapTools, .map-tools { display: flex; align-items: center; gap: 5px; }
+      #synergyMap .map-bar, #mapViews { width: min(100%,740px); margin: auto; justify-content: space-between; padding: 3px 10px; }
+      #synergyMap .map-bar button { color: var(--gold); background: transparent; }
+      #mapBack:disabled { visibility: hidden; }
+      #synergyMap #mapViews { gap: 3px; padding: 0 7px 5px; }
+      #synergyMap #mapViews button { flex: 1 1 auto; background: transparent; padding-inline: 3px; color: var(--map-sub); }
+      #synergyMap #mapViews button[aria-pressed="true"], #synergyMap #mapList[aria-pressed="true"] {
         color: #ffe6ad; border-color: #836c48; background: #383140;
       }
-      #mapLinks .map-wire, #mapLinks .map-wire line { pointer-events: none; }
-      #mapLinks.zoom:not(.as-list) { height: 21rem; }
-      #mapLinks.zoom:not(.as-list) button { left: 6%; right: auto; width: 88%; font-size: 1rem; padding: 8px 12px; }
-      #mapLinks.zoom:not(.as-list) [data-slot="1"] { top: auto; bottom: 3%; }
-      #mapLinks.zoom:not(.as-list) #mapCenter { width: 86%; font-size: 1.08rem; }
-      #mapLinks.zoom.as-list button { font-size: 1.06rem; padding: 12px; }
-      #mapEvidence .map-more { margin-top: 8px; background: #34324c; color: #faf5ff; }
-      #pathView { margin: 12px 0 0; overflow-wrap: anywhere; }
+      #mapBrowser, #pairView { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+      #synergyMap .map-scroll { width: min(100%, 800px); margin: 0 auto; padding: 12px clamp(12px,3vw,26px) 36px; overflow-y: auto; overscroll-behavior: contain; }
+      #mapSummary { background: radial-gradient(ellipse 80% 330px at 52% 0,#30294377,transparent); }
+      #synergyMap #mapSummary { width: min(100%, 980px); }
+      #mapOverview h3 { font-size: 1.02rem; margin: 19px 0 8px; }
+      #synergyMap #mapLeader, #synergyMap .map-row {
+        width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 6px;
+        overflow-wrap: anywhere; background: transparent;
+      }
+      #synergyMap #mapLeader { padding-top: 0; padding-bottom: 11px; }
+      #synergyMap #mapLeader span, #synergyMap .map-row span { flex: 1; }
+      #synergyMap #mapLeader b { display: block; font-size: 1.16rem; line-height: 1.22; }
+      #synergyMap #mapLeader small, #synergyMap .map-row small { color: var(--map-sub); display: block; font-size: .88rem; font-weight: 450; margin-top: 3px; }
+      #synergyMap #mapLeader::after, #synergyMap .map-row::after { content: ">"; color: var(--gold); }
+      #synergyMap #mapLeader em { color: var(--gold); font-style: normal; }
+      #synergyMap .map-hero {
+        display: block; text-align: left; padding: 14px; width: 100%; background: linear-gradient(135deg,#242d42,#211d34);
+        border: 1px solid #484861; border-radius: 17px; font-weight: 450; overflow-wrap: anywhere;
+      }
+      #synergyMap .map-hero strong { display: block; font-size: 1.12rem; line-height: 1.24; margin: 4px 0; }
+      #synergyMap .map-hero .map-intro { color: var(--teal); font-size: .86rem; font-weight: 650; }
+      #synergyMap .map-hero .map-finish { color: var(--gold); display: block; margin-top: 8px; font-weight: 650; }
+      #synergyMap .map-steps { display: grid; padding: 7px 0; gap: 0; }
+      .map-step { position: relative; display: grid; grid-template-columns: minmax(74px,30%) 1fr; gap: 7px; padding: 5px 0 5px 20px; }
+      .map-step::before { content: ""; position: absolute; left: 5px; top: -50%; bottom: 50%; width: 1px; background: #797c99; }
+      .map-step:first-child::before { display: none; }
+      .map-step::after { content: ""; position: absolute; top: calc(50% - 4px); left: 1px; width: 9px; height: 9px;
+        background: var(--tone); box-shadow: 0 0 9px color-mix(in srgb,var(--tone) 45%,transparent); border-radius: 50%; }
+      .map-step b { color: var(--tone); font-weight: 600; font-size: .87rem; }
+      .map-step small { display: block; color: var(--map-sub); font-size: .84rem; }
+      .map-deck-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 276px),1fr)); gap: 7px; }
+      #synergyMap .map-deck-grid .map-row { border: 1px solid var(--map-rule); border-radius: 13px; padding: 10px; background: #191c2b; }
+      #synergyMap .map-row b { font-size: .96rem; color: var(--tone,var(--map-ink)); }
+      #synergyMap #mapScope { margin: 8px 0; color: var(--map-sub); font-size: .91rem; }
+      #mapUnlinked { margin-top: 10px; }
+      #synergyMap [data-kind="setup"] { --tone: var(--sky); }
+      #synergyMap [data-kind="engine"] { --tone: var(--teal); }
+      #synergyMap [data-kind="payoff"] { --tone: var(--lilac); }
+      #synergyMap [data-kind="damage"] { --tone: var(--coral); }
+      #synergyMap .map-tools, #synergyMap #mapTools { width: min(100%,700px); margin: 0 auto; padding: 6px; justify-content: center; }
+      #synergyMap .map-tools :is(input,select) { flex: 1; padding-inline: 6px; }
+      #mapLookup, #mapStage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+      #mapLookup, #mapStage.as-list { padding: 6px 12px 16px; overflow-y: auto; width: min(100%, 700px); margin: auto; }
+      #synergyMap #mapStage:not(.as-list) {
+        background: radial-gradient(ellipse at center,#292541 0%,transparent 73%),
+          radial-gradient(#363750 1px, transparent 1px) 0 0 / 21px 21px, #10111d;
+        touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+      }
+      #mapStage:not(.as-list) #mapLinks { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      #mapStage:not(.as-list) svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      #synergyMap #mapStage:not(.as-list) button {
+        position: absolute; transform: translate(-50%,-50%); display: flex; align-items: center; flex-direction: column; gap: 2px;
+        justify-content: center; text-align: center; line-height: 1.18; font-weight: 550; padding: 5px 7px;
+        background: #1c2032; border-color: color-mix(in srgb,var(--tone) 58%,#1e2132); border-radius: 14px; overflow-wrap: anywhere;
+      }
+      #synergyMap #mapStage:not(.as-list) #mapCenter {
+        color: #fff4d8; --tone: var(--gold); border-color: #e7bc70; background: #302839; font-size: 1rem;
+        box-shadow: 0 0 42px #d9a4492e,0 0 0 5px #f1c1740d;
+      }
+      #synergyMap #mapStage:not(.as-list) small { color: var(--tone); font-size: .83rem; }
+      #mapStage:not(.as-list) #mapLinks.tight .map-node .map-name { display: block; }
+      #mapStage:not(.as-list) .map-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      #synergyMap #mapStage:not(.as-list) .tight button { padding-block: 2px; }
+      #mapStage .tight .map-node :is(.map-name,small) { max-width: 100%; display: block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+      #mapStage .map-wire { pointer-events: none; }
+      #mapStage .map-hit { cursor: pointer; pointer-events: stroke; stroke: transparent; stroke-width: 44; fill: none; }
+      #synergyMap #mapStage.as-list #mapCenter { width: 100%; color: var(--gold); }
+      #synergyMap :is(#mapLinks,#mapMatches) .map-row { border-bottom: 1px solid var(--map-rule); border-radius: 0; }
+      #mapTools #mapCount { text-align: center; flex: 1; font-size: .88rem; color: var(--map-sub); }
+      #synergyMap #mapTools :is(#mapZoom,#mapOut) { font-size: 1.25rem; padding: 4px; }
+
+      #mapEffect { font-size: 1.05rem; margin: 0 0 9px; }
+      #mapShade { position: absolute; inset: 0; display: flex; align-items: end; justify-content: center; z-index: 3; background: #03061299; }
+      #mapDetail {
+        color: var(--map-ink); background: #191b2c; width: min(100%, 540px); border-radius: 19px 19px 0 0;
+        border: 1px solid #595675; display: flex; flex-direction: column; max-height: 83%; overflow: hidden;
+      }
+      #mapDetail .map-bar { padding-inline: 16px; }
+      #mapEvent { font-size: .92rem; color: var(--teal); }
+      #mapEvidence { overflow: auto; padding: 0 16px max(16px,env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+      #mapEvidence h3 { color: var(--gold); font-size: 1.06rem; line-height: 1.25; margin: 0 0 7px; }
+      #mapEvidence p + p { margin-top: 6px; font-size: .93rem; color: #d1d3eb; }
+      #mapEvidence blockquote { white-space: pre-line; margin: 0 0 12px; padding-left: 10px; border-left: 2px solid #71678e; font-size: .92rem; }
+      #synergyMap #mapEvidence button { white-space: normal; width: 100%; color: var(--gold); }
+      #synergyMap #mapEvidence .map-more { margin-top: 8px; background: #34324c; color: #faf5ff; }
+      @media (min-width: 720px) {
+        #mapShade { align-items: center; }
+        #mapDetail { border-radius: 19px; }
+        #synergyMap .map-steps { padding-block: 12px; }
+        .map-step { grid-template-columns: 145px 1fr; }
+        .map-step small { display: inline; margin-left: 10px; }
+        #synergyMap .map-hero { padding: 18px 22px; }
+        #synergyMap .map-hero strong { font-size: 1.32rem; }
+      }
+      @media (hover:hover) {
+        #synergyMap button:not(:disabled):hover { filter: brightness(1.24); }
+      }
+      #pathView { overflow-wrap: anywhere; }
       #pathProof { padding-top: 10px; }
       #pathProof h3 { color: #fff1c8; font-size: 1.14rem; margin: 0 0 9px; line-height: 1.25; }
       #pathProof p { font-size: .96rem; }
@@ -4902,12 +4955,6 @@
       #pathProof label { align-items: center; color: #d6d5ed; font-size: .91rem; }
       #pathProof .variant-pick { display: grid; gap: 4px; }
       #pathProof .route-warning summary { padding: 10px 0; }
-      @media (max-width: 380px) {
-        #synergyMap .map-actions { gap: 3px; }
-        #synergyMap .map-actions button, #synergyMap .map-actions #mapList { padding: 5px 7px; }
-        #synergyMap #mapViews button { font-size: .88rem; }
-      }
-      #mapEvidence .map-type { font-size: .9rem; color: #91dece; margin-bottom: 3px; font-weight: 600; }
       #mapEvidence .map-also { margin: 8px 0; border-top: 1px solid #514c67; }
       #mapEvidence .map-also blockquote { margin-top: 10px; }
       #pathPick[hidden] + #pathProof { padding-top: 0; }
@@ -5262,6 +5309,12 @@
                 <button type="button" id="sideTabPicks" data-side="picks" aria-pressed="false">Changes</button>
                 <button type="button" data-side="analysis" aria-pressed="false">Analysis</button>
               </div>
+              <button type="button" id="openMap" aria-label="Synergy Map" aria-haspopup="dialog" aria-controls="synergyMap">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M6 6l5 5m3-1 4-4m-6 8v5"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="20" r="2"/>
+                </svg>
+                Map
+              </button>
             </div>
             <div id="cardTools">
               <input type="search" id="deckSearch" placeholder="Find a card" aria-label="Search your deck" autocomplete="off" />
@@ -5342,12 +5395,6 @@
                 <h2 id="totalHead"><span class="vh">Deck total: </span><span id="deckTotal">0</span><span class="of" aria-hidden="true">/100</span></h2>
                 <p class="small" id="totalNote"></p>
               </div>
-              <button type="button" id="openMap" aria-haspopup="dialog" aria-controls="synergyMap">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M6 6l5 5m3-1 4-4m-6 8v5"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="20" r="2"/>
-                </svg>
-                Synergy Map
-              </button>
               <button type="button" id="copyDeckBtn" class="bigcopy"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Whole Deck</button>
               <p class="muted small copyhint">Keeps your imported printings</p>
               <p class="small" id="overHead" hidden></p>
@@ -5383,43 +5430,67 @@
           <button type="button" id="discardBuildYes" class="danger">Discard Draft</button>
         </div>
       </dialog>
-      <dialog id="synergyMap" aria-labelledby="mapTitle" aria-describedby="mapCoverage" class="sheet">
-        <div class="sheethead">
-          <h2 id="mapTitle">Synergy Map</h2>
-          <button type="button" id="mapClose" autofocus>Close</button>
-        </div>
-        <p id="mapCoverage"></p>
-        <section id="mapBrowser" aria-label="Explore interactions">
+      <dialog id="synergyMap" aria-labelledby="mapTitle" class="sheet">
+        <div class="map-top">
+          <div class="map-bar">
+            <button type="button" id="mapBack" aria-label="Back in map">Back</button>
+            <h2 id="mapTitle">Synergy Map</h2>
+            <button type="button" id="mapClose" autofocus>Close</button>
+          </div>
           <div id="mapViews" role="group" aria-label="Explore your deck">
-            <button id="mapPairs" type="button" aria-controls="pairView">Links</button>
+            <button id="mapHome" type="button" aria-controls="mapSummary">Overview</button>
+            <button id="mapPairs" type="button" aria-controls="pairView">Map</button>
             <button id="mapRoutes" type="button" aria-controls="pathView">Routes</button>
             <button id="mapConflicts" type="button" aria-controls="pathView">Conflicts</button>
           </div>
-          <section id="pairView" aria-label="Card links">
-          <div class="map-controls">
-            <select id="mapFocus" aria-label="Focus card"></select>
-            <select id="mapGroup" aria-label="Connection type"></select>
-          </div>
-          <div class="map-actions">
-            <button type="button" id="mapBack">Back</button>
-            <button type="button" id="mapReset">Reset</button>
-            <button type="button" id="mapZoom" aria-pressed="false">Zoom in</button>
-            <button type="button" id="mapList" aria-pressed="false">List view</button>
-          </div>
-          <div id="mapLinks" role="group" aria-label="Select a connection"></div>
-          <div id="mapPages">
-            <button id="mapPrev" type="button" aria-label="Previous connections">Previous</button>
-            <span id="mapCount" aria-live="polite"></span>
-            <button id="mapNext" type="button" aria-label="Next connections">Next</button>
-          </div>
-          <section id="mapEvidence" aria-live="polite" tabindex="-1" aria-label="How these cards work together"></section>
+        </div>
+        <div id="mapBrowser">
+          <section id="mapSummary" class="map-scroll" aria-label="Across your deck" tabindex="0">
+            <div id="mapOverview"></div>
+            <details id="mapScope">
+              <summary id="mapCoverage"></summary>
+              <p>Each resolved card name counts once. A link needs a supported interaction or route. Lines show direction, never strength. Missing links can still work.</p>
+              <div id="mapUnlinked"></div>
+            </details>
           </section>
-          <section id="pathView" hidden aria-label="Interaction details">
+          <section id="pairView" hidden aria-label="Explore a card">
+            <div class="map-tools">
+              <input type="search" id="mapFocus" aria-label="Search the entire deck" placeholder="Find a card" autocomplete="off" />
+              <select id="mapGroup" aria-label="Filter links to this card"></select>
+              <button type="button" id="mapList" aria-pressed="false">List</button>
+            </div>
+            <div id="mapLookup" role="group" aria-label="Matching cards" hidden></div>
+            <div id="mapStage">
+              <div id="mapLinks" role="group" aria-label="Card connections"></div>
+            </div>
+            <div id="mapHint">Drag to move &middot; Tap arrows for details</div>
+            <div id="mapTools">
+              <button id="mapReset" type="button" aria-label="Return to starting card">Start</button>
+              <span id="mapCount" aria-live="polite"></span>
+              <button id="mapOut" type="button" aria-label="Zoom out">&minus;</button>
+              <button id="mapFit" type="button" aria-label="Recenter map at original size">Center</button>
+              <button id="mapZoom" type="button" aria-label="Zoom in">+</button>
+            </div>
+          </section>
+          <section id="mapCatalog" class="map-scroll" hidden aria-label="Interactions across your deck">
+            <h3 id="mapEffect"></h3>
+            <input type="search" id="mapFilter" aria-label="Search these links" placeholder="Search these links" autocomplete="off" />
+            <div id="mapMatches"></div>
+          </section>
+          <section id="pathView" class="map-scroll" hidden aria-label="Interaction details" tabindex="0">
             <select id="pathPick" aria-label="Choose a route"></select>
             <div id="pathProof" aria-live="polite"></div>
           </section>
-        </section>
-        <p id="mapScope">Counts use distinct resolved cards. Coverage is limited to recognized rules. Missing links may still work. Check your board, costs and timing before trying a route.</p>
+        </div>
+        <div id="mapShade" hidden>
+          <section role="dialog" aria-modal="true" aria-label="Connection details" id="mapDetail">
+            <div class="map-bar">
+              <strong id="mapEvent"></strong>
+              <button id="mapProofClose" type="button">Done</button>
+            </div>
+            <div id="mapEvidence" tabindex="0"></div>
+          </section>
+        </div>
       </dialog>
       <dialog id="cardView" aria-labelledby="cardViewName">
         <img id="cardViewImg" alt="" />
@@ -18020,64 +18091,189 @@
           var main = leader && CS.nameKey(leader.name);
           var home = Array.from(connected.values()).find(function (c) { return CS.nameKey(c.name) === main; });
           var total = new Set(cards.map(function (c) { return CS.nameKey(c.name); })).size;
-          var count = covered.size + " of " + total + " distinct cards linked.";
-          $("mapCoverage").textContent = covered.size ? count + (home || !edges.length ? "" : " No direct commander link.") :
+          var direct = home, missing = new Set();
+          cards.forEach(function (c) { if (!covered.has(CS.nameKey(c.name))) missing.add(c.name); });
+          $("mapScope").open = false;
+          $("mapCoverage").textContent = covered.size ? covered.size + " of " + total + " distinct cards linked" + CS.DOT + missing.size + " without a link" :
             "No supported connections among " + total + " distinct resolved cards yet.";
-          $("mapBrowser").hidden = !edges.length && !routes.length && !warns.length;
-          $("mapViews").hidden = !routes.length && !warns.length;
-          $("mapPairs").hidden = !edges.length;
+          $("mapUnlinked").textContent = missing.size ? "No link found for " + Array.from(missing).sort().join(", ") + "." : "";
+          $("mapPairs").textContent = edges.length ? "Map" : "Cards";
           $("mapRoutes").hidden = !routes.length;
-          $("mapRoutes").textContent = "Routes" + CS.DOT + routes.length;
           $("mapConflicts").hidden = !warns.length;
-          $("mapConflicts").textContent = "Conflicts" + CS.DOT + warns.length;
+          $("mapViews").hidden = false;
           home = home || (edges.length ? edges[0].from : null);
-          mapState = { index:index, cards:connected, home:home && home.id, past:[], list:false, zoom:false,
-            routes:routes, conflicts:warns, selected:{}, variant:{}, choices:{},
-            view:{ id:home && home.id, kind:"", offset:0, selected:0 }, sig:mapSignature(cards) };
-          if (edges.length) {
-            var sorted = Array.from(connected.values()).sort(function (a,b) {
-              return a.name.localeCompare(b.name);
+          var effects = new Map();
+          edges.forEach(function (e) {
+            var line = [e].concat(e.also || []);
+            new Set(line.map(eventLabel)).forEach(function (label) {
+              if (!effects.has(label)) effects.set(label,[]);
+              effects.get(label).push(preferFact(line,function (f) { return eventLabel(f) === label; }));
             });
-            $("mapFocus").replaceChildren.apply($("mapFocus"), sorted.map(function (card) {
-              return el("option", { value: card.id, text: card.name });
-            }));
-            renderMap();
+          });
+          mapState = { index:index, cards:connected, effects:effects, home:home && home.id, past:[], mode:"mapHome",
+            routes:routes, conflicts:warns, selected:{}, variant:{}, choices:{},
+            view:mapView(home && home.id), sig:mapSignature(cards) };
+          // Scope includes the entire current list, even if a focus or filter hides it.
+          // Keep unresolved names out of the resolved-card denominator.
+          var directory=new Map();
+          function register(c,status) {
+            var k=CS.nameKey(c.name);
+            if (!directory.has(k)) directory.set(k,{card:c,status:status});
           }
-          if (!$("mapBrowser").hidden) showMapMode(edges.length ? "mapPairs" : routes.length ? "mapRoutes" : "mapConflicts");
+          connected.forEach(function (c) {register(c,"linked");});
+          cards.forEach(function (c) {register(c,"unlinked");});
+          S.matched.forEach(function (row) {
+            if (!row.card && !row.line.side) register(row.line,"unresolved");
+          });
+          var fill=S.build && S.build.rec.basics;
+          Object.keys(fill || {}).forEach(function (name) {if (fill[name]>0) register({name:name},"basic");});
+          mapState.directory=Array.from(directory.values()).sort(function (a,b) {return a.card.name.localeCompare(b.card.name);});
+          var unknown=mapState.directory.filter(function (x) {return x.status==="unresolved" || x.status==="basic";});
+          if (unknown.length) $("mapUnlinked").append(el("p",{text:"Not assessed" + CS.DOT + unknown.map(function (x) {return x.card.name;}).join(", ")}));
+          if (S.parsed.unread.length || deckTotals().pending.some(function (id) {return !S.cardInfo[id];})) {
+            $("mapUnlinked").append(el("p",{text:"Unread lines or additions awaiting card data are outside this count."}));
+          }
+          mapOverview(leader,direct,edges);
           openDialog($("synergyMap"));
+          showMapMode("mapHome");
+          if (window.ResizeObserver) {
+            mapState.resize = new ResizeObserver(function () {
+              if (mapState && mapState.mode === "mapPairs" && !mapState.view.list && !$("mapStage").hidden) drawNetwork();
+            });
+            mapState.resize.observe($("mapStage"));
+          }
+        }
+        function mapView(id) { return {id:id, kind:"", list:false, zoom:1, x:0, y:0}; }
+        var mapArrow = " " + String.fromCharCode(8594) + " ";
+        function mapTitle(e) { return e.from.name + mapArrow + e.to.name; }
+        function mapRow(label,caption,fn,kind) {
+          return el("button",{type:"button",class:"map-row","data-kind":kind || "",onclick:fn},[
+            el("span",null,[el("b",{text:label}),el("small",{text:caption})])
+          ]);
+        }
+        function mapOverview(leader,direct,edges) {
+          var m = mapState, panel = $("mapOverview"), leaderName = leader && leader.name;
+          var count = function (n) { return n + (n === 1 ? " link" : " links"); };
+          panel.replaceChildren();
+          if (leaderName) {
+            var title = el("span",null,[el("b",{text:leaderName}),
+              el("small",{text: direct ? count(m.index.get(direct.id).length) + " to your commander" :
+                "No direct commander link found"})]);
+            if (edges.length) panel.append(el("button",{type:"button",id:"mapLeader",onclick:function () {
+              changeMapFocus(m.home);
+            }},[title,el("em",{text:"See map"})]));
+            else panel.append(title);
+          }
+          var group = m.routes.find(function (g) { return g[0].kind === "win"; }) || m.routes[0];
+          if (group) {
+            var route = group[0], steps = route.steps.map(function (step,i) {
+              var n = pathCards(step).length;
+              return el("span",{class:"map-step","data-kind":i === 0 ? "setup" : i === route.steps.length - 1 ? "payoff" : "engine"},[
+                el("b",{text:step.role}),el("span",null,[step.card.name,
+                  n > 1 ? el("small",{text:n + " options"}) : step.optional ? el("small",{text:"Optional"}) : null])
+              ]);
+            });
+            panel.append(el("button",{type:"button",class:"map-hero",onclick:function () { showMapMode("mapRoutes",route.id); }},[
+              el("span",{class:"map-intro",text:route.kind === "win" ? "Possible win route" : "One way to play"}),
+              el("strong",{text:route.title}),el("span",{class:"map-steps"},steps),
+              el("span",{text:"If it resolves" + CS.DOT + route.outcome}),
+              el("span",{class:"map-finish",text:"Check costs and timing" + mapArrow})
+            ]));
+          } else if (edges.length) {
+            var e = direct ? m.index.get(direct.id)[0] : edges[0];
+            panel.append(el("button",{type:"button",class:"map-hero",onclick:function () { mapProof(e,e.to,this); }},[
+              el("span",{class:"map-intro",text:eventLabel(e)}),el("strong",{text:mapTitle(e)}),
+              el("span",{text:e.reason}),el("span",{class:"map-finish",text:"See conditions" + mapArrow})
+            ]));
+          }
+          if (m.routes.length>1 || m.conflicts.length) {
+            var more = el("div",{class:"map-deck-grid"});
+            if (m.routes.length>1) more.append(mapRow("All " + m.routes.length + " routes",
+              m.routes.find(function (g) { return g !== group; })[0].title,function () {showMapMode("mapRoutes");},"setup"));
+            if (m.conflicts.length) more.append(mapRow(m.conflicts.length + (m.conflicts.length===1 ? " possible conflict" : " possible conflicts"),
+              m.conflicts[0].from.name + " + " + m.conflicts[0].to.name,function () {showMapMode("mapConflicts");},"damage"));
+            panel.append(more);
+          }
+          if (!edges.length) {
+            panel.append(el("p",{text:"No direct card links found. Search Cards to check coverage. Missing links say nothing about card quality."}));
+            return;
+          }
+          var grid = el("div",{class:"map-deck-grid"});
+          m.effects.forEach(function (items,label) {
+            var first = items[0];
+            var row = mapRow(label + CS.DOT + count(items.length),mapTitle(first),function () {
+              showMapMode("mapCatalog",label);
+            }, first.kind);
+            row.classList.add("map-effect");
+            grid.append(row);
+          });
+          panel.append(el("h3",{text:"Across your deck" + CS.DOT + edges.length + " pairs"}),grid);
+          $("mapScope").querySelector("p").textContent =
+            "Each resolved card name counts once. A pair can appear under several effects. Arrows show direction, never strength. Missing links can still work.";
+        }
+        function preferFact(line,accept) {
+          var f = line.find(accept);
+          return !f || f === line[0] ? f : Object.assign({},f,{also:line.filter(function (e) {return e !== f;})});
+        }
+        function mapCatalog() {
+          var q = $("mapFilter").value.trim().toLowerCase();
+          var items = mapState.effects.get(mapState.effect).filter(function (e) { return mapTitle(e).toLowerCase().includes(q); });
+          $("mapEffect").textContent = mapState.effect + CS.DOT + items.length + (items.length === 1 ? " link" : " links");
+          $("mapMatches").replaceChildren(...items.map(function (e) {
+            return mapRow(mapTitle(e),e.reason,function () {mapProof(e,e.to,this);},e.kind);
+          }));
         }
         function closeMap() {
-          $("synergyMap").scrollTop = 0;
+          dismissProof();
+          if (mapState && mapState.resize) mapState.resize.disconnect();
           closeDialog($("synergyMap"));
           mapState = null;
-          ["mapFocus", "mapGroup", "mapLinks", "mapEvidence","pathPick","pathProof"].forEach(function (id) { $(id).replaceChildren(); });
+          ["mapOverview","mapUnlinked","mapLookup","mapGroup","mapLinks","mapMatches","mapEvidence","pathPick","pathProof"].forEach(function (id) {
+            $(id).replaceChildren();
+          });
           $("pathPick").onchange = null;
-          $("mapBrowser").hidden = true;
           $("mapCoverage").textContent = "";
           $("openMap").focus({ preventScroll: true });
         }
-        function changeMapFocus(id) {
-          if (id !== mapState.view.id) {
-            mapState.view.zoom = mapState.zoom;
-            mapState.past.push(mapState.view);
-            if (mapState.past.length > 40) mapState.past.shift();
-          }
-          mapState.view = { id: id, kind: "", offset: 0, selected: 0 };
-          renderMap();
-          $("synergyMap").scrollTop = 0;
-          $("mapFocus").focus({ preventScroll: true });
+        function rememberMap() {
+          var m = mapState;
+          if (!m || !m.mode) return;
+          var panel = m.mode==="mapHome" ? "mapSummary" : m.mode==="mapCatalog" ? "mapCatalog" : m.mode==="mapPairs" ? "mapStage" : "pathView";
+          m.past.push({mode:m.mode,view:Object.assign({},m.view),panel:panel,scroll:$(panel).scrollTop,
+            filter:$("mapFilter").value,choice:m.mode==="mapCatalog" ? m.effect : m.selected[m.mode]});
+          if (m.past.length>40) m.past.shift();
         }
-        function showMapMode(id, preferred) {
+        function changeMapFocus(id,kind,list) {
+          rememberMap();
+          mapState.view = Object.assign(mapView(id),{kind:kind || "",list:!!list});
+          showMapMode("mapPairs",null,true);
+          $("mapCenter").focus({preventScroll:true});
+        }
+        function showMapMode(id, preferred, returning) {
           var m = mapState;
           if (!m) return;
+          dismissProof();
+          if (!returning && id !== m.mode) rememberMap();
+          m.mode = id;
+          $("mapBack").disabled = !m.past.length;
           var route = id === "mapRoutes", pair = id === "mapPairs";
+          $("mapSummary").hidden = id !== "mapHome";
+          $("mapCatalog").hidden = id !== "mapCatalog";
           $("pairView").hidden = !pair;
-          $("pathView").hidden = pair;
-          ["mapPairs","mapRoutes","mapConflicts"].forEach(function (key) {
-            $(key).setAttribute("aria-pressed", String(id === key));
+          $("pathView").hidden = !route && id !== "mapConflicts";
+          ["mapHome","mapPairs","mapRoutes","mapConflicts"].forEach(function (key) {
+            $(key).setAttribute("aria-pressed", String(id === key || (id==="mapCatalog" && key==="mapHome")));
           });
-          $("synergyMap").scrollTop = 0;
-          if (pair) return;
+          if (id === "mapHome") { $("mapSummary").scrollTop=0; return; }
+          if (id === "mapCatalog") {
+            m.effect = preferred;
+            if (!returning) $("mapFilter").value="";
+            mapCatalog();
+            $("mapCatalog").scrollTop=0;
+            return;
+          }
+          if (pair) { renderMap(); return; }
+          $("pathView").scrollTop=0;
           var pick = $("pathPick"), groups = route ? m.routes : m.conflicts;
           pick.setAttribute("aria-label", route ? "Choose a route" : "Choose a conflict");
           pick.replaceChildren();
@@ -18178,7 +18374,7 @@
               if (shared.length) loss += " Also required for " + shared.map(function (g) { return g[0].title; }).join(", ") + ".";
               info.replaceChildren(el("p",{class:"path-loss",text:loss}),mapQuote(current.card,current.proof));
               if (m.index.has(id)) info.appendChild(el("button",{type:"button",text:"Explore links",onclick:function () {
-                showMapMode("mapPairs"); changeMapFocus(id);
+                changeMapFocus(id);
               }}));
             }
             fill();
@@ -18253,24 +18449,35 @@
           };
           return labels[e.mechanic] || mapKinds[e.kind];
         }
-        function mapProof(edge, other) {
-          var title = edge.from.name + " " + String.fromCharCode(8594) + " " + edge.to.name;
+        function dismissProof() {
+          if ($("mapShade").hidden) return;
+          $("mapShade").hidden = true;
+          $("mapBrowser").inert = false;
+          $("mapViews").parentElement.inert = false;
+          var source = mapState && mapState.source;
+          if (source && source.isConnected) source.focus({preventScroll:true});
+          $("mapEvidence").replaceChildren();
+        }
+        function mapProof(edge, other, source) {
+          $("mapEvent").textContent=eventLabel(edge);
+          function focusButton(c,id) {
+            return el("button",{id:id,type:"button",text:"Focus on " + c.name,onclick:function () { changeMapFocus(c.id); }});
+          }
           $("mapEvidence").replaceChildren(
-            el("div",{class:"map-type",text:eventLabel(edge)}),
-            el("h3", { text: title }),
+            el("h3", { text: mapTitle(edge) }),
             el("p", { text: edge.reason }),
             el("p", { text: edge.condition }),
-            el("details", null, [el("summary", { text: "Card rules" }), mapQuote(edge.from, edge.source), mapQuote(edge.to, edge.target)]),
-            el("button", { id: "mapRefocus", type: "button", text: "Focus on " + other.name,
-              onclick: function () { changeMapFocus(other.id); } })
+            el("details", null, [el("summary", { text: "Card rules" }), mapQuote(edge.from, edge.source), mapQuote(edge.to, edge.target)])
           );
           (edge.also || []).forEach(function (f) {
             $("mapEvidence").append(el("details",{class:"map-also"},[
               el("summary",{text:"Also" + CS.DOT + eventLabel(f)}),
-              el("h3",{text:f.from.name + " " + String.fromCharCode(8594) + " " + f.to.name}),
+              el("h3",{text:mapTitle(f)}),
               el("p",{text:f.reason}),el("p",{text:f.condition}),mapQuote(f.from,f.source),mapQuote(f.to,f.target)
             ]));
           });
+          $("mapEvidence").append(focusButton(other,"mapRefocus"));
+          if (mapState.mode !== "mapPairs") $("mapEvidence").append(focusButton(edge.from,"mapOrigin"));
           var match = routeForPair(mapState.routes,edge);
           if (match) $("mapEvidence").appendChild(el("button",{type:"button",class:"map-more",text:"See route" + CS.DOT + match.path.title,
             onclick:function () {
@@ -18281,151 +18488,276 @@
               });
               showMapMode("mapRoutes",p.id);
             }}));
+          openMapDetail(source);
+        }
+        function openMapDetail(source) {
+          mapState.source=source;
+          $("mapShade").hidden = false;
+          $("mapBrowser").inert = true;
+          $("mapViews").parentElement.inert = true;
+          $("mapEvidence").scrollTop=0;
+          $("mapProofClose").focus({preventScroll:true});
+        }
+        $("mapProofClose").onclick = dismissProof;
+        $("mapShade").onclick = function (ev) { if (ev.target===this) dismissProof(); };
+        function showMapCard(c,source,note) {
+          $("mapEvent").textContent="Card details";
+          var panel=$("mapEvidence");
+          panel.replaceChildren(el("h3",{text:c.name}));
+          if (note) panel.append(el("p",{text:note}));
+          if (c.frontType || c.typeLine) panel.append(el("p",{text:c.frontType||c.typeLine}));
+          if (c.oracle) panel.append(el("blockquote",{text:readableRules(c.oracle)}));
+          else if (c.id) panel.append(el("p",{text:"Full rules unavailable."}));
+          openMapDetail(source);
+        }
+        function mapLookup() {
+          var m=mapState, q=$("mapFocus").value.trim().toLowerCase();
+          var search=!!q || !m.home;
+          $("mapLookup").hidden = !search;
+          $("mapStage").hidden = $("mapTools").hidden = search;
+          $("mapGroup").hidden = $("mapList").hidden = search;
+          if (!search) return;
+          var sorted=m.directory.filter(function (x) {return x.card.name.toLowerCase().includes(q);});
+          function result(x) {
+            var c=x.card, caption, key=x.status, open;
+            if (key==="linked") {
+              var n=m.index.get(c.id).length;
+              caption=n + (n===1 ? " direct link" : " direct links");
+              if (c.id===m.view.id) caption+=". In focus.";
+              else if (m.links.some(function (e) {return e.from.id===c.id || e.to.id===c.id;})) caption+=". In this view.";
+              else if (m.index.get(c.id).some(function (e) {return e.from.id===m.view.id || e.to.id===m.view.id;})) caption+=". Hidden by filter.";
+              else caption+=". Outside this focus.";
+              open=function () {changeMapFocus(c.id);};
+            } else {
+              var route=m.routes.find(function (g) {return g.some(function (p) {
+                return p.steps.some(function (s) {return pathCards(s).some(function (o) {return o.card.id===c.id;});});
+              });});
+              var clash=m.conflicts.findIndex(function (e) {return e.from.id===c.id || e.to.id===c.id;});
+              if (route) {
+                caption="Route option"+CS.DOT+route[0].title;key="route";
+                open=function () {showMapMode("mapRoutes",route[0].id);};
+              } else if (clash>=0) {
+                caption="Possible conflict";key="conflict";
+                open=function () {showMapMode("mapConflicts",String(clash));};
+              } else {
+                caption=key==="unresolved" ? "Not assessed. Card could not be resolved." :
+                  key==="basic" ? "Not assessed. Added by Fill." :
+                  "No supported link found. This says nothing about card quality.";
+                open=function () {showMapCard(c,this,caption+" The map covers only some interactions. A card can still provide mana, removal or other support.");};
+              }
+            }
+            var row=mapRow(c.name,caption,open);
+            row.dataset.status=key;
+            return row;
+          }
+          $("mapLookup").replaceChildren(...sorted.map(result));
+          if (!sorted.length) $("mapLookup").textContent="No matching name in the current deck.";
         }
         function renderMap() {
-          var m = mapState, view = m.view, center = m.cards.get(view.id), all = m.index.get(view.id);
-          var facts = all.map(function (e) { return [e].concat(e.also || []); });
-          var clusters = new Map(), jobs = new Set();
-          facts.forEach(function (line) {
-            line.forEach(function (f) {
-              jobs.add(f.kind);
-              clusters.set(eventLabel(f),(clusters.get(eventLabel(f)) || 0)+1);
-            });
-          });
-          var groups = Object.keys(mapKinds).filter(function (k) { return jobs.has(k); });
-          var group = $("mapGroup"), list = $("mapLinks");
-          $("mapFocus").value = center.id;
-          group.replaceChildren(el("option", { value: "", text: "All links" }));
-          groups.forEach(function (k) { group.appendChild(el("option", { value: k, text: mapKinds[k] })); });
-          if (clusters.size > 1 && all.length > 4) {
-            var clusterOpt = el("optgroup",{label:"Interactions"});
-            clusters.forEach(function (num, label) {
-              clusterOpt.appendChild(el("option",{value:"type-" + label, text:label}));
-            });
-            group.appendChild(clusterOpt);
+          var m=mapState, view=m.view, all=m.index.get(view.id);
+          if (!all) { $("mapFocus").value="";mapLookup();return; }
+          var lines=all.map(function (e) {return [e].concat(e.also || []);});
+          var labels=new Set(), jobs=new Set();
+          lines.forEach(function (line) {line.forEach(function (e) {labels.add(eventLabel(e));jobs.add(e.kind);});});
+          var filter=$("mapGroup");
+          filter.replaceChildren(el("option",{value:"",text:"All links"}));
+          jobs.forEach(function (k) {filter.append(el("option",{value:k,text:mapKinds[k]}));});
+          var types=el("optgroup",{label:"Effects"});
+          labels.forEach(function (l) {types.append(el("option",{value:"type-"+l,text:l}));});
+          filter.append(types);
+          if (view.kind.startsWith("group:")) {
+            var group=JSON.parse(view.kind.slice(6));
+            filter.append(el("option",{value:view.kind,text:group[2] + (group[0] ? " out" : " in")}));
           }
-          group.value = view.kind;
-          $("mapList").setAttribute("aria-pressed", String(m.list));
-          $("mapBack").disabled = !m.past.length;
-          list.classList.toggle("as-list", m.list);
-          var visible = facts.map(function (line) {
-            var f = line.find(function (e) { return !view.kind || e.kind === view.kind || "type-" + eventLabel(e) === view.kind; });
-            if (!f || f === line[0]) return f;
-            return Object.assign({},f,{also:line.filter(function (e) { return e !== f; })});
+          filter.value=view.kind;
+          function groupKey(e) {return "group:"+JSON.stringify([e.from.id===view.id,e.kind,eventLabel(e)]);}
+          m.links=lines.map(function (line) {
+            if (group) return groupKey(line[0])===view.kind ? line[0] : null;
+            return preferFact(line,function (e) {return !view.kind || view.kind===e.kind || view.kind==="type-"+eventLabel(e);});
           }).filter(Boolean);
-          var size = m.zoom ? 2 : 4;
-          var page = visible.slice(view.offset, view.offset + size);
-          list.classList.toggle("zoom",m.zoom);
-          $("mapZoom").textContent = m.zoom ? "Zoom out" : "Zoom in";
-          $("mapZoom").setAttribute("aria-pressed",String(m.zoom));
-          var end = view.offset + page.length;
-          $("mapPages").hidden = visible.length <= size;
-          $("mapCount").textContent = (view.offset + 1) + "-" + end + " of " + visible.length;
-          $("mapPrev").disabled = view.offset === 0;
-          $("mapNext").disabled = end === visible.length;
-          var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          svg.setAttribute("aria-hidden", "true");
-          function shape(tag, attrs) {
-            var elem = document.createElementNS(svg.namespaceURI,tag);
-            Object.keys(attrs).forEach(function (k) { elem.setAttribute(k,attrs[k]); });
-            return elem;
-          }
-          var arrow = shape("marker",{id:"mapArrow",viewBox:"0 0 12 12",refX:6,refY:6,markerWidth:13,markerHeight:13,markerUnits:"userSpaceOnUse",orient:"auto"});
-          arrow.append(shape("path",{d:"M1 1 L11 6 L1 11 L4 6 Z",fill:"#ffe2a6",stroke:"#191826","stroke-width":"1"}));
-          svg.appendChild(arrow);
-          if (m.list) list.replaceChildren(); else list.replaceChildren(svg);
-          list.appendChild(el("div", { id: "mapCenter", title: center.name }, [el("div", { class: "map-name", text: center.name })]));
-          var buttons = [], lines = [];
-          function choose(i, tapped) {
-            view.selected = i;
-            buttons.forEach(function (b, j) {
-              b.setAttribute("aria-pressed", String(i === j));
-              lines[j].classList.toggle("chosen", j === i);
-            });
-            var edge = page[i];
-            mapProof(edge, edge.from.id === center.id ? edge.to : edge.from);
-            if (tapped) {
-              var d = $("synergyMap"), proof = $("mapEvidence");
-              var bottom = d.getBoundingClientRect().bottom;
-              var last = proof.querySelector("summary").getBoundingClientRect();
-              var top = proof.getBoundingClientRect().top - $("mapClose").getBoundingClientRect().bottom;
-              if (last.bottom > bottom - 8 && top > 12) d.scrollTop += Math.min(top - 12, last.bottom - bottom + 14);
-            }
-          }
-          page.forEach(function (edge, i) {
-            var other = edge.from.id === center.id ? edge.to : edge.from;
-            function select(event) { choose(i, event.detail > 0); }
-            // Every line and its button open the identical evidence. Keyboard and
-            // list users have the same controls without relying on SVG geometry.
-            var x = m.zoom ? 50 : i % 2 ? 75 : 25, y = i < (m.zoom ? 1 : 2) ? 15 : 85;
-            var hit = shape("line",{x1:"50%",y1:"50%",x2:x+"%",y2:y+"%",class:"map-hit"});
-            var line = shape("g",{class:"map-wire"});
-            var source = edge.from.id === other.id;
-            line.append(shape("line",{x1:(source ? x : 50)+"%", y1:(source ? y : 50)+"%",
-              x2:(50 + (x-50)*.40)+"%", y2:(50 + (y-50)*.40)+"%", "marker-end":"url(#mapArrow)"}));
-            line.prepend(hit.cloneNode());
-            line.firstChild.removeAttribute("class");
-            hit.addEventListener("click", select);
-            svg.append(line, hit);
-            lines.push(line);
-            // Describe the direction relative to the focus. An input to a draw
-            // engine need not itself be a draw engine.
-            var supports = edge.from.id === other.id;
-            var label = edge.kind === "engine" ? (supports ? "Triggered by" : "Triggers") :
-              edge.kind === "setup" ? (supports ? "Setup from" : "Sets up") :
-              edge.kind === "payoff" ? (supports ? "Enabled by" : "Payoff") : "Damage link";
-            var button = el("button", { type: "button", "data-kind": edge.kind, "data-slot": i,
-              title: other.name, "aria-controls": "mapEvidence", onclick: select }, [
-              el("small", { text: label }), el("span", { class: "map-name", text: other.name })
-            ]);
-            buttons.push(button);
-            list.appendChild(button);
-          });
-          choose(view.selected, false);
+          $("mapFocus").value="";
+          mapLookup();
+          $("mapList").textContent=view.list ? "Map" : "List";
+          $("mapList").setAttribute("aria-pressed",String(view.list));
+          $("mapStage").classList.toggle("as-list",view.list);
+          $("mapStage").scrollTop=0;
+          ["mapZoom","mapOut","mapFit"].forEach(function (key) {$(key).hidden=view.list;});
+          $("mapCount").textContent=m.links.length+(m.links.length===1 ? " link" : " links");
+          drawNetwork();
         }
-        $("mapFocus").onchange = function () { changeMapFocus(this.value); };
-        $("mapGroup").onchange = function () {
-          mapState.view.kind = this.value;
-          mapState.view.selected = mapState.view.offset = 0;
-          renderMap();
+        // The same focused pairs power both views. For large neighborhoods, group
+        // only identical directed effect labels. Expanding one shows every card.
+        function drawNetwork() {
+          var m=mapState, v=m.view, center=m.cards.get(v.id);
+          var root=$("mapLinks"), stage=$("mapStage");
+          var width=stage.clientWidth, height=stage.clientHeight, cx=width/2, cy=height/2;
+          var focus=el("button",{id:"mapCenter",type:"button",title:center.name,"aria-label":"Card rules for "+center.name,
+            onclick:function () {showMapCard(center,this);}},[el("span",{class:"map-name",text:center.name})]);
+          function neighbor(e) {return e.from.id===v.id ? e.to : e.from;}
+          function proofRow(e) {
+            return mapRow(mapTitle(e),mapKinds[e.kind]+CS.DOT+eventLabel(e),function () {mapProof(e,neighbor(e),this);},e.kind);
+          }
+          root.style.transform="";
+          if (v.list) {
+            root.replaceChildren(focus,...m.links.map(proofRow));
+            return;
+          }
+          var groups=new Map();
+          m.links.forEach(function (e,i) {
+            var direction=e.from.id===v.id;
+            var key=m.links.length>6 && !v.kind ? JSON.stringify([direction,e.kind,eventLabel(e)]) : i;
+            if (!groups.has(key)) groups.set(key,[]);
+            groups.get(key).push(e);
+          });
+          var ns="http://www.w3.org/2000/svg";
+          function shape(tag,attrs) {
+            var node=document.createElementNS(ns,tag);
+            Object.keys(attrs).forEach(function (k) {node.setAttribute(k,attrs[k]);});
+            return node;
+          }
+          var svg=shape("svg",{"aria-hidden":"true"});
+          root.replaceChildren(svg,focus);
+          var half=Math.min(212,Math.floor(width/2)-24), offset=Math.min(width/4+5,245);
+          // Fit up to three rows of neighbors plus the focus on short phones.
+          // Keep 44px for each card and another 44px for its branch. Larger
+          // groups scroll in the same space, with every pair available in List.
+          var count=groups.size, radial=width>=830 && height>=484 && count<=8;
+          var rows=Math.max(2,Math.ceil(count/2));
+          var gap=Math.min(185,Math.max(88,Math.floor((height+36)/(Math.min(3,rows)+1))));
+          if (height>3*124+90 && count>6) gap=Math.max(124,Math.min(165,(height-92)/rows));
+          var tile=radial ? 80 : Math.min(80,gap-44);
+          root.classList.toggle("tight",tile<68);
+          var origin=cy+(!radial && rows%2 && rows*gap+tile<=height ? gap/2 : 0);
+          function at(b,x,y,w,h) {
+            b.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px";
+          }
+          at(focus,cx,origin,Math.min(width-60,225),Math.min(tile,64));
+          m.bounds={x:offset+half/2,y:gap*Math.ceil(count/4)+49};
+          Array.from(groups.values()).forEach(function (set,i) {
+            var e=set[0], other=neighbor(e), outgoing=e.from.id===v.id, group=set.length>1;
+            var label=eventLabel(e), key="group:"+JSON.stringify([outgoing,e.kind,label]);
+            var title=group ? set.length+" cards" : other.name;
+            var item=el("button",{type:"button",class:"map-node","data-kind":e.kind,"data-slot":i,title:title,
+              "aria-label":group ? "Expand "+title+" for "+label : "Focus on "+title,
+              onclick:function () {changeMapFocus(group ? v.id : other.id,group ? key : "");}},[
+              el("small",{text:label}),el("span",{class:"map-name",text:title}),
+              group && tile>=68 ? el("small",{text:"Expand"}) : null
+            ]);
+            var slot=i<4 ? i : [0,3,1,2][i%4], sign=slot===0||slot===3 ? -1 : 1;
+            var left=slot<2, x=cx+(left ? -offset : offset), y=origin+sign*gap*(1+Math.floor(i/4));
+            if (count<3) x=cx;
+            var elbow=y-sign*(gap-tile/2), tip=y-sign*tile/2, mid=(elbow+tip)/2;
+            var d="M"+cx+" "+origin+" V"+elbow+" H"+x+" V"+tip;
+            var target="M"+x+" "+elbow+" V"+tip, ax=x, ay=mid, angle=(outgoing ? sign : -sign)*90;
+            if (radial) {
+              var theta=2*Math.PI*i/count + (count===4 ? Math.PI/4 : 0);
+              var rx=Math.min(452,cx-half/2-18), ry=Math.min(264,cy-60);
+              x=cx+rx*Math.cos(theta);y=cy+ry*Math.sin(theta);
+              d="M"+cx+" "+cy+" L"+x+" "+y;
+              target="M"+(cx+(x-cx)*.33)+" "+(cy+(y-cy)*.33)+" L"+x+" "+y;
+              ax=(cx+x)/2;ay=(cy+y)/2;
+              angle=Math.atan2(y-cy,x-cx)*180/Math.PI+(outgoing ? 0 : 180);
+              m.bounds={x:rx+half/2,y:ry+44};
+            }
+            at(item,x,y,half,tile); root.append(item);
+            var ink={engine:"#87e0d1",payoff:"#d1b5ff",setup:"#91caff",damage:"#ffa792"}[e.kind];
+            var path=shape("path",{d:d,stroke:ink,"stroke-width":2,fill:"none",class:"map-wire"});
+            var hit=shape("path",{d:target,class:"map-hit"});
+            var icon=shape("g",{class:"map-wire",transform:"translate("+ax+" "+ay+") rotate("+angle+")"});
+            icon.append(shape("circle",{r:14,fill:"#14182a",stroke:ink,"stroke-width":1.5}),
+              shape("path",{d:"M-6 0 H6 M1 -5 L6 0 L1 5",stroke:ink,fill:"none","stroke-width":2}));
+            hit.addEventListener("click",function () {
+              if (group) changeMapFocus(v.id,key,true);
+              else mapProof(e,other,item);
+            });
+            svg.append(path,icon,hit);
+            item.addEventListener("focus",function () {
+              if (!item.matches(":focus-visible")) return;
+              var box=item.getBoundingClientRect(), screen=stage.getBoundingClientRect();
+              if (box.top<screen.top||box.bottom>screen.bottom||box.left<screen.left||box.right>screen.right) {
+                v.x=(cx-x)*v.zoom;v.y=(cy-y)*v.zoom;mapCamera();
+              }
+            });
+          });
+          mapCamera();
+        }
+        function mapCamera() {
+          var m=mapState, v=m.view, stage=$("mapStage");
+          var cap=function (x,limit) {return Math.min(limit,Math.max(-limit,x));};
+          v.x=cap(v.x,Math.max(36,m.bounds.x*v.zoom-stage.clientWidth/2+34));
+          v.y=cap(v.y,Math.max(36,m.bounds.y*v.zoom-stage.clientHeight/2+34));
+          $("mapLinks").style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.zoom+")";
+          $("mapOut").disabled=v.zoom<=1;
+          $("mapZoom").disabled=v.zoom>=2.5;
+        }
+        function mapScale(zoom) {
+          var v=mapState.view, next=Math.max(1,Math.min(2.5,zoom));
+          v.x*=next/v.zoom;v.y*=next/v.zoom;v.zoom=next;mapCamera();
+        }
+        (function () {
+          var stage=$("mapStage"), fingers=new Map(), panned=false, span=0;
+          function distance() {
+            var pts=Array.from(fingers.values());
+            return Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+          }
+          stage.addEventListener("pointerdown",function (e) {
+            if (!mapState || mapState.view.list || e.button!==0) return;
+            if (!fingers.size) panned=false;
+            fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if (fingers.size===2) {span=distance();panned=true;}
+          });
+          stage.addEventListener("pointermove",function (e) {
+            var point=fingers.get(e.pointerId);
+            if (!mapState || mapState.view.list || !point) return;
+            var dx=e.clientX-point.x, dy=e.clientY-point.y;
+            if (!panned && Math.abs(dx)+Math.abs(dy)<6) return;
+            if (!panned) {panned=true;stage.setPointerCapture(e.pointerId);}
+            fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            var v=mapState.view;
+            if (fingers.size===2) {
+              var next=distance();
+              if (span>0) mapScale(v.zoom*next/span);
+              span=next;
+            } else {v.x+=dx;v.y+=dy;mapCamera();}
+          });
+          function released(e) {fingers.delete(e.pointerId);}
+          window.addEventListener("pointerup",released);
+          window.addEventListener("pointercancel",released);
+          stage.addEventListener("click",function (e) {
+            if (panned && e.detail) {e.preventDefault();e.stopPropagation();panned=false;}
+          },true);
+          stage.addEventListener("wheel",function (e) {
+            if (!mapState || mapState.view.list || e.ctrlKey || e.metaKey) return;
+            e.preventDefault();
+            mapState.view.x-=e.deltaX;mapState.view.y-=e.deltaY;mapCamera();
+          },{passive:false});
+        })();
+        $("mapHome").onclick=function () {showMapMode("mapHome");};
+        $("mapFocus").oninput=mapLookup;
+        $("mapFilter").oninput=mapCatalog;
+        $("mapGroup").onchange=function () {
+          changeMapFocus(mapState.view.id,this.value,mapState.view.list);
         };
-        $("mapZoom").onclick = function () {
-          var v = mapState.view, n = v.offset + v.selected;
-          mapState.zoom = !mapState.zoom;
-          var size = mapState.zoom ? 2 : 4;
-          v.selected = n % size;
-          v.offset = n - v.selected;
-          renderMap();
+        $("mapZoom").onclick=function () {mapScale(mapState.view.zoom+.25);};
+        $("mapOut").onclick=function () {mapScale(mapState.view.zoom-.25);};
+        $("mapFit").onclick=function () {
+          var v=mapState.view;v.zoom=1;v.x=v.y=0;mapCamera();
         };
-        $("mapList").onclick = function () { mapState.list = !mapState.list; renderMap(); };
-        $("mapReset").onclick = function () {
-          mapState.list = mapState.zoom = false;
-          changeMapFocus(mapState.home);
-          mapState.past = [];
-          $("mapBack").disabled = true;
+        $("mapList").onclick=function () {mapState.view.list=!mapState.view.list;renderMap();};
+        $("mapReset").onclick=function () {changeMapFocus(mapState.home);};
+        $("mapBack").onclick=function () {
+          var m=mapState, prev=m.past.pop();
+          if (!prev) return;
+          m.view=prev.view;
+          $("mapFilter").value=prev.filter;
+          showMapMode(prev.mode,prev.choice,true);
+          $(prev.panel).scrollTop=prev.scroll;
         };
-        $("mapBack").onclick = function () {
-          if (!mapState.past.length) return;
-          mapState.view = mapState.past.pop();
-          mapState.zoom = !!mapState.view.zoom;
-          renderMap();
-          $("mapFocus").focus();
-        };
-        ["mapPrev", "mapNext"].forEach(function (id, i) {
-          $(id).onclick = function () {
-            mapState.view.offset += (i ? 1 : -1) * (mapState.zoom ? 2 : 4);
-            mapState.view.selected = 0;
-            renderMap();
-            $("mapLinks").querySelector("button").focus();
-          };
-        });
-        $("openMap").onclick = openMap;
-        $("mapClose").onclick = closeMap;
-        $("synergyMap").addEventListener("cancel", function (ev) { ev.preventDefault(); closeMap(); });
-        $("synergyMap").addEventListener("click", function (ev) {
-          if (ev.target !== this) return;
-          var r = this.getBoundingClientRect();
-          if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeMap();
+        $("openMap").onclick=openMap;
+        $("mapClose").onclick=closeMap;
+        $("synergyMap").addEventListener("cancel",function (ev) {
+          ev.preventDefault();
+          if (!$("mapShade").hidden) dismissProof(); else closeMap();
         });
 
         function glowDeckRoles() {

@@ -47,9 +47,12 @@ async function journey(browser,width,height){
   const tap=sel=>apple?p.tap(sel):p.click(sel);
   const saved=()=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()]));
   async function inspect([from,to,...rules]){
-    await p.selectOption("#mapFocus",{label:from});
-    const link=p.locator("#mapLinks button:visible").filter({hasText:to});
-    for(let i=0;i<names.length&&!(await link.count())&&await p.isVisible("#mapNext")&&await p.isEnabled("#mapNext");i++)await tap("#mapNext");
+    await tap("#mapPairs");
+    await p.fill("#mapFocus",from);
+    const card=p.locator("#mapLookup button").filter({hasText:from});
+    if(apple)await card.tap();else await card.press("Enter");
+    await tap("#mapList");
+    const link=p.locator("#mapLinks .map-row").filter({hasText:to});
     assert.equal(await link.count(),1,from+" missing "+to);
     if(apple)await link.tap();else await link.press("Enter");
     const evidence=p.locator("#mapEvidence"),title=from+" "+String.fromCharCode(8594)+" "+to;
@@ -106,7 +109,7 @@ async function journey(browser,width,height){
     audit=true;
     await tap("#openMap");
     for(const pair of pairs){
-      await inspect(pair);
+      await inspect(pair);await tap("#mapProofClose");
       const mode=await p.getAttribute("#mapList","aria-pressed");
       await tap("#mapList");
       assert.notEqual(await p.getAttribute("#mapList","aria-pressed"),mode);
