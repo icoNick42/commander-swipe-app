@@ -146,3 +146,38 @@ test("long rules retain required costs and attack timing",()=>{
   assert.equal(preservePlan(stock.find(c=>c.name==="Trail of Mystery"),context),true);
   assert.equal(comparisonAllowed(uprising,get("Toski, Bearer of Secrets"),context),false);
 });
+// Display fixtures only. No effect on recommendation eligibility.
+const {tradePreview}=new Function("CS",source+"\nreturn {tradePreview};")(CS);
+function highlight(oracle,extra={}) {
+  const card={oracle,frontType:"Instant",...extra};
+  return tradePreview(card,playerCardText(card));
+}
+test("Tune compares full modes and casting conditions without repeating Oracle paragraphs",()=>{
+  const modal="Choose one —\n• Destroy target artifact.\n• Target attacking creature gets +2/+2 until end of turn.";
+  assert.equal(highlight(modal),"Destroy an artifact or give an attacker +2/+2 this turn.");
+  assert.match(highlight(modal.replace("attacking","blocking").replace("2/+2","3/+1")),/blocker \+3\/\+1/);
+  assert.equal(highlight(modal.replace("attacking","tapped")),"");
+  assert.equal(highlight(modal+"\n• Draw a card."),"");
+  assert.match(highlight("Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle."),/controller can fetch a tapped basic/);
+  assert.match(highlight("Exile target creature. Its controller gains life equal to its power."),/life equal to its power/);
+  const free="If you control a commander, you may cast this spell without paying its mana cost.\nCreatures you control gain indestructible until end of turn.";
+  assert.match(highlight(free),/indestructible this turn.*if you control a commander/);
+  assert.equal(highlight(free.replace("a commander","an artifact")),"");
+  assert.equal(highlight(free+"\nSacrifice those creatures."),"");
+  assert.match(highlight("Each player chooses a creature or planeswalker they control, then sacrifices the rest. Players can't cast creature or planeswalker spells until the end of your next turn."),/sacrifices.*through your next turn/);
+  assert.equal(highlight("Each player chooses a creature or planeswalker they control, then sacrifices the rest."),"");
+  const will="Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Creatures you control gain flying, vigilance, and double strike until end of turn.\n• Creatures you control gain lifelink, indestructible, and protection from each color until end of turn.";
+  assert.match(highlight(will),/double strike or indestructible.*both if you control a commander/);
+  assert.equal(highlight(will.replace("as you cast","when you copy")),"");
+});
+test("Tune distinguishes base stats from boosts and withholds unsupported effects",()=>{
+  const repeat="Changeling (This card is every creature type.)\n{X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.";
+  assert.match(highlight(repeat),/Pay X.*base power and toughness.*repeat/);
+  for(const other of [repeat.replace("{X}","{X}, {T}"),repeat.replace("base power and toughness X/X","+X/+X"),
+      repeat+"\nActivate only once each turn.","Sacrifice a creature: Draw two cards.","Destroy target artifact unless its controller pays {2}.",""]) {
+    assert.equal(highlight(other),"");
+  }
+  assert.equal(highlight("Destroy target artifact.",{faces:[{},{}]}),"");
+  assert.equal(highlight("Counter target noncreature spell."),"Counter a noncreature spell.");
+  assert.equal(highlight("Destroy target artifact or enchantment."),"Destroy an artifact or enchantment.");
+});

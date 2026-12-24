@@ -58,7 +58,7 @@ async function run(browser,w,h,options,goal=""){
       assert.notEqual(out,"Trail of Mystery");
       if(inc===names[0]){
         assert.match(text,/haste.*face-down/);
-        assert.equal(await p.locator(".tune-cost").last().getAttribute("aria-label"),"2 generic + red + green");
+        assert.equal(await p.locator(".tune-cost").last().textContent(),"Casting cost: 2 generic + red + green");
         await click(".swap-more-info summary");
         assert.match(await p.innerText(".swap-more-info"),/still be face down/);
         await click(".swap-more-info summary");
@@ -76,7 +76,7 @@ async function run(browser,w,h,options,goal=""){
         assert.notEqual(goal,"draw");
         assert.notEqual(out,"Sacred Peaks");
       }
-      if(inc===names[5]&&out==="Boltbender")assert.match(text,/exile another nonland.*\nLose\nTurn face up to change targets/);
+      if(inc===names[5]&&out==="Boltbender")assert.match(text,/Turn face up to change targets.*\nAfter\nTurn face up to exile another nonland/);
       if(inc===names[6])assert.match(text,/untap.*hexproof/);
       if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+w+"-"+options[0]+"-"+i+".png"});
       if(inc===names[0]||inc===names[5])await click(".tune-swap");

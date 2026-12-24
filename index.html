@@ -4086,13 +4086,6 @@
       .tune-actions button { font-weight: 600; }
       .tune-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; max-width: 492px; margin: 10px auto; touch-action: pan-down; }
       .tune-pair h3 { font-size: .84rem; color: var(--gold); margin: 0 0 5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
-      .tune-cost { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
-      .mana-token { color: #18202b; background: #d2d2cf; border-radius: 12px; font: 700 .79rem/1.5 Arial, sans-serif; min-width: 1.2rem; text-align: center; padding-inline: 5px; }
-      .mana-token[data-mana="G"] { background: #8fe1a9; }
-      .mana-token[data-mana="R"] { background: #ffa89a; }
-      .mana-token[data-mana="U"] { background: #91d4ff; }
-      .mana-token[data-mana="B"] { background: #413e4f; color: #fff; box-shadow: inset 0 0 0 1px #998eac; }
-      .mana-token[data-mana="W"] { background: #fff6cd; }
       #app #planRow { margin: 0 36px 0 0; padding: 0; background: none; overflow-wrap: anywhere; }
       #app #planRow button { min-height: 44px; max-width: 44%; padding: 6px 9px; white-space: normal; }
       #deckFitSummary { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 10px 0 0; }
@@ -4133,19 +4126,19 @@
       #app .reset-note button { margin: 0; min-height: 44px; }
       #app .reset-note p { margin: 0 0 8px; }
       body.tab-tune #status[data-kind="tune"] { color: var(--muted); font-size: .86rem; max-width: 492px; margin: 2px auto 0; overflow-wrap: anywhere; }
-      #app .tune-pair .mana-label { color: var(--muted); font-size: .82rem; font-weight: 500; }
-      #app .tune-pair h3 { column-gap: 4px; row-gap: 2px; }
-      #app .tune-pair .tune-cost { align-items: center; }
-      #app .tune-pair .mana-token { overflow-wrap: anywhere; }
       #swapImpact .gain { color: #8fe1a9; }
       #swapImpact .cost { color: var(--gold); }
       .pending-impact summary { color: var(--gold); cursor: pointer; min-height: 44px; padding-top: 10px; }
       .pending-impact p, .pending-impact .projected { font-size: .94rem; margin: 5px 0; line-height: 1.4; white-space: normal; }
       .pending-impact .projected > span { display: block; }
-      .trade-lines { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin: 10px auto; max-width: 492px; font-size: .94rem; line-height: 1.35; text-align: left; }
+      .trade-lines { margin: 9px auto; max-width: 492px; font-size: .94rem; line-height: 1.35; text-align: left; }
+      .trade-lines dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 5px 10px; margin: 0; }
       .trade-lines dt { color: var(--gold); font-weight: 600; }
-      .trade-lines dt:first-child { color: #8fe1a9; }
       .trade-lines dd { margin: 0; overflow-wrap: anywhere; }
+      .trade-lines p { color: var(--muted); text-align: center; margin: 5px auto; }
+      .swap-more-info .tune-cost { display: block; color: var(--muted); font-size: .9rem; }
+      #app .swap-more-info .trade-card { margin: 0 0 12px; line-height: 1.45; }
+      .swap-more-info summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       #app .tune-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 492px; margin-inline: auto; }
       #app .tune-actions button { padding: 7px 3px; min-height: 52px; line-height: 1.2; min-width: 0; white-space: normal; }
       #app .tune-actions small { display: block; margin-top: 3px; color: inherit; font-size: .82rem; font-weight: 500; }
@@ -4445,8 +4438,7 @@
         /* Give printed costs the entire column even on short screens. */
         #app .tune-pair { max-width: 340px; }
         #app .tune-pair .glow-card { max-width: clamp(94px, calc((100dvh - 430px) * .71), 100%); align-self: center; }
-        #app .tune-pair .mana-token { padding-inline: 3px; }
-        #app .trade-lines { font-size: .88rem; line-height: 1.32; margin-block: 6px; }
+        #app .trade-lines { font-size: .9rem; line-height: 1.32; margin-block: 6px; }
       }
       #tuneView .round-head small { display: block; color: var(--gold); font-size: .84rem; font-weight: 500; }
       #tuneView .round-panel .round-controls {
@@ -15586,44 +15578,80 @@
           return { lead: lead, gain: gain, loss: loss, notes: notes, changes: x.changes };
         }
 
-        // The readable text limit controls layout only. Preserve costs and
-        // consequences, and never use preview prose to qualify an offer.
-        function tradePreview(card,known) {
-          if (card.faces) return ""; // Full costs and text for both halves are in details.
-          var t=card.oracle || "";
-          if (t==="Whenever you attack, you may sacrifice another creature. If you do, draw a card, then Klingons and Warriors you control get +2/+2 until end of turn.")
-            return "When you attack, you may sacrifice another creature to draw a card, then give your Klingons and Warriors +2/+2 this turn.";
-          if (t==="Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.")
-            return "Whenever another creature of yours enters with power 2 or less, you may pay 1 mana to draw a card.";
-          if (known) return known;
-          // A complete static condition can be useful even when the rest of
-          // the card (for example, Station) needs the full rules view.
-          if (/^During your turn, this (?:Spacecraft|artifact|creature|permanent) and creatures you control have hexproof\.(?:\n|$)/.test(t))
-            return "Only on your turn, this card and your creatures have hexproof.";
-          var full=readableRules(t);
-          return full && full.length<=170 ? full : "";
-        }
-        function printedPreview(card) {
-          if (card.faces) return "Split card. Open to read both halves.";
-          var type = (card.frontType || "").split(/\s+[^\w\s]+\s+/)[0].toLowerCase();
-          var stats = card.power != null && card.toughness != null ? card.power + "/" + card.toughness + " " : "";
-          var line = stats + type;
-          return (line ? line.charAt(0).toUpperCase() + line.slice(1) + ". " : "") + (card.oracle ? "Open the card for its abilities." : "Ability text unavailable.");
+        // Display only. Keep eligibility, ranking and goal checks independent of this copy.
+        // Recognize a whole instruction, never a substring with an omitted cost or condition.
+        function tradeHighlight(t) {
+          var m = /^(Destroy|Exile) target (artifact|creature|enchantment|nonland permanent|artifact or enchantment)\.(.*)$/.exec(t);
+          if (m) {
+            var action = m[1] + (/^[ae]/.test(m[2]) ? " an " : " a ") + m[2];
+            if (!m[3]) return action + ".";
+            if (m[3] === " Its controller gains life equal to its power.")
+              return action + ". Its controller gains life equal to its power.";
+            if (/^ Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle\.$/.test(m[3]))
+              return action + ". Its controller can fetch a tapped basic land.";
+          }
+          m = /^Target (attacking |blocking )?creature gets (\+\d+\/\+\d+) until end of turn\.$/.exec(t);
+          if (m) return "Give " + (m[1] === "attacking " ? "an attacker" : m[1] ? "a blocker" : "a creature") + " " + m[2] + " this turn.";
+          m = /^Counter target (noncreature |creature |artifact |enchantment )?spell\.$/.exec(t);
+          if (m) return "Counter " + (m[1] ? (/^[ae]/.test(m[1]) ? "an " : "a ") + m[1] : "a ") + "spell.";
+          return "";
         }
 
-        function costBadge(cost) {
-          var tokens = cost && cost.match(/\{[^}]+\}/g);
-          if (!tokens) return null;
-          if (cost.includes("//")) return el("span", { class: "tune-cost", text: readableCost(cost) });
-          return el("span", { class: "tune-cost", role: "img", "aria-label": readableCost(cost), title: readableCost(cost) },
-            tokens.map(function (t, i) {
-              var raw = t.slice(1, -1);
-              if (manaWords[raw] && i && tokens[i - 1] === t) return null;
-              var n = 1;
-              while (manaWords[raw] && tokens[i + n] === t) n++;
-              return el("span", { class: "mana-token", "data-mana": raw, "aria-hidden": "true",
-                text: (n > 1 ? n + " " : "") + (manaWords[raw] || raw) });
-            }));
+        function teamKeywords(line) {
+          var m = /^Creatures you control gain (.+) until end of turn\.$/.exec(line);
+          if (!m) return "";
+          var list = m[1].split(/, and |, | and /);
+          var priority = ["double strike", "indestructible", "hexproof", "trample", "haste", "flying",
+            "lifelink", "first strike", "vigilance", "protection from each color"];
+          if (!list.every(function (word) { return priority.includes(word); })) return "";
+          // Highlight one benefit of each mode. The disclosure includes all keywords.
+          return priority.find(function (word) { return list.includes(word); });
+        }
+
+        function tradePreview(card, known) {
+          if (card.faces || !card.oracle && !known) return "";
+          var t = card.oracle || "", lines = t.split("\n"), m;
+          if (t === "Whenever you attack, you may sacrifice another creature. If you do, draw a card, then Klingons and Warriors you control get +2/+2 until end of turn.")
+            return "When you attack, you may sacrifice another creature to draw a card, then give your Klingons and Warriors +2/+2 this turn.";
+          if (t === "Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.")
+            return "Whenever another creature of yours enters with power 2 or less, you may pay 1 mana to draw a card.";
+          if (lines.length === 3 && lines.slice(1).every(function (s) { return s.startsWith("• "); })) {
+            var modes = lines.slice(1).map(function (line) { return line.slice(2); });
+            var both = lines[0] === "Choose one. If you control a commander as you cast this spell, you may choose both instead.";
+            if (both || lines[0] === "Choose one —") {
+              var choices = modes.map(teamKeywords), options = modes.map(tradeHighlight);
+              var extra = both ? " You can choose both if you control a commander." : "";
+              if (choices.every(Boolean) && choices[0] !== choices[1])
+                return "Give your team " + choices.join(" or ") + " this turn." + extra;
+              if (options.every(Boolean) && options.every(function (s) { return !s.slice(0,-1).includes("."); }))
+                return options[0].slice(0,-1) + " or " + options[1][0].toLowerCase() + options[1].slice(1) + extra;
+            }
+          }
+          if (lines.length === 2 && lines[0] === "If you control a commander, you may cast this spell without paying its mana cost." && teamKeywords(lines[1]))
+            return "Give your team " + teamKeywords(lines[1]) + " this turn. Skip the mana cost if you control a commander.";
+          m = /^Each player chooses a (creature|creature or planeswalker) they control, then sacrifices the rest\. Players can't cast \1 spells until the end of your next turn\.$/.exec(t);
+          if (m) return "Each player keeps one " + m[1] + " and sacrifices the rest. " +
+            (m[1] === "creature" ? "No creature spells" : "Neither type can be cast") + " through your next turn.";
+          if (/^(?:Changeling(?: \([^()\n]*\))?\n)?\{X\}: Until end of turn, creatures you control have base power and toughness X\/X(?: and gain all creature types)?\.$/.test(t))
+            return "Pay X to set your team's base power and toughness to X/X this turn. You can repeat it.";
+          // playerCardText may fall back to literal rules. Do not print those twice.
+          var literal = readableRules(t.replace(/\. \([^()]*\)$/, "."));
+          return tradeHighlight(t) || (known && known !== literal && known.length <= 155 ? known : "");
+        }
+
+        function renderTrade(pair, info) {
+          var out = tradePreview(pair.out, info.loss), incoming = tradePreview(pair.add, info.gain);
+          var box = el("div", { class: "trade-lines" });
+          if (out !== incoming) {
+            var rows = el("dl");
+            [[out,"Now"], [incoming,"After"]].forEach(function (row) {
+              if (row[0]) rows.append(el("dt", { text: row[1] }), el("dd", { text: row[0] }));
+            });
+            box.appendChild(rows);
+          }
+          if (!incoming || !out || out === incoming)
+            box.appendChild(el("p", { text: "We can’t verify that this swap helps your deck." }));
+          return box;
         }
 
         function fitDetails(info) {
@@ -19560,9 +19588,7 @@
             var pair = tune.pair;
             var grid = el("div", { class: "tune-pair", role:"group", "aria-label":"Proposed swap. Out, "+pair.out.name+". In, "+pair.add.name+"." });
             [{ label: "Out", card: pair.out }, { label: "In", card: pair.add }].forEach(function (x) {
-              var badge=costBadge(x.card.manaCost);
-              grid.appendChild(el("div", null, [el("h3", null, [
-                x.label, el("span",{class:"mana-label",text:badge ? "· Mana" : abilityFacts(x.card).land ? "· Land" : "· No mana cost"}), badge]),
+              grid.appendChild(el("div", null, [el("h3", { text: x.label }),
                 glowCard(x.card, function () { showCard(x.card); }, x.card.name)]));
             });
             var start;
@@ -19584,11 +19610,7 @@
             var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
             if (pair.exchange) box.appendChild(el("p", { class: "round-info", text: pair.exchange.split(". ")[0] +
               (abilityFacts(pair.add).land ? " to help hit land drops." : " to gain acceleration.") }));
-            var gain=tradePreview(pair.add,swapInfo.gain), loss=tradePreview(pair.out,swapInfo.loss);
-            box.appendChild(el("dl", { class: "trade-lines" }, [
-              el("dt", { text: gain ? "Gain" : "In" }), el("dd", { text: gain || printedPreview(pair.add) }),
-              el("dt", { text: loss ? "Lose" : "Out" }), el("dd", { text: loss || printedPreview(pair.out) })
-            ]));
+            box.appendChild(renderTrade(pair, swapInfo));
             function decision(label, hint, explanation, cls, choice) {
               return el("button",{type:"button",class:cls,"aria-label":label+". "+explanation,
                 onclick:function(){
@@ -19606,13 +19628,19 @@
             if (tune.role==="strength") box.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
             swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
             var details = el("details", { class: "swap-more-info" }, [
-              el("summary", { text: "Rules & trade-offs" }),
-              el("p", { class: "small muted", text: "Keep card protects " + pair.out.name + " from cut ideas for this commander. Skip add sets " + pair.add.name + " aside without protecting the current card." }),
-              swapInfo.notes.length ? el("ul", null, swapInfo.notes.map(function (r) { return el("li", { text: r }); })) : null
+              el("summary", { text: "Rules & trade-offs" })
             ]);
-            [pair.add, pair.out].forEach(function (s) {
-              details.appendChild(el("p", null, [el("strong", { text: s.name }), "\n" + (printedRules(s) || "Check printed rules before swapping.")]));
+            [pair.out, pair.add].forEach(function (card, i) {
+              var cost = !card.faces && readableCost(card.manaCost);
+              details.appendChild(el("p", { class: "trade-card" }, [
+                el("strong", { text: (i ? "In · " : "Out · ") + card.name }),
+                cost ? el("span", { class: "tune-cost", text: "Casting cost: " + cost }) : "\n",
+                printedRules(card) || "Rules text unavailable."
+              ]));
             });
+            if (swapInfo.notes.length) details.appendChild(el("ul", null,
+              swapInfo.notes.map(function (r) { return el("li", { text: r }); })));
+            details.appendChild(el("p", { class: "small muted", text: "Keep card protects " + pair.out.name + " from cut ideas for this commander. Skip add sets " + pair.add.name + " aside without protecting the current card." }));
             var facts = browseStats(pair.add);
             if (facts) details.appendChild(facts);
             details.appendChild(feedbackButton("Tune Deck", pair.add.name));

@@ -102,7 +102,7 @@ async function journey(browser,width,height,picks){
         if(!baseline){
           assert.ok(deck.find(c=>c.name===out).type_line.split(" // ")[0].includes("Land"),out+" -> "+inc);
           if(inc==="Path of Ancestry"){
-            const gain=await p.locator(".trade-lines dd").first().innerText();
+            const gain=await p.locator(".trade-lines dd").last().innerText();
             assert.match(gain,/tapped/i);assert.match(gain,/scry/i);
           }
         }

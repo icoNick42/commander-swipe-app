@@ -69,11 +69,11 @@ async function run(browser,width,height,scheme){
     }
     assert.match(await p.innerText(".tune-actions"),/protect|cut/i);
     assert.match(await p.innerText(".tune-actions"),/for now|this time|later|no change|no lock|next/i);
-    const costs=await p.locator(".tune-pair h3").evaluateAll(xs=>xs.map(x=>[x.innerText,x.querySelector(".tune-cost")?.getAttribute("aria-label")]));
+    assert.deepEqual(await p.locator(".tune-pair h3").allInnerTexts(),["Out","In"]);
+    assert.equal(await p.isVisible(".trade-card"),false);
+    const costs=await p.locator(".trade-card .tune-cost").allTextContents();
     assert.equal(costs.length,2);
-    for(const [text,accessible] of costs){
-      assert.match(text,/mana/i);assert.ok(accessible&&!/[{}]/.test(accessible));
-    }
+    for(const text of costs)assert.match(text,/^Casting cost: [^{}]+$/);
     assert.match(await p.innerText("#swapImpact"),/Swap preview/i);
     return {out,inc};
   }
@@ -102,7 +102,7 @@ async function run(browser,width,height,scheme){
     const protectedPair=await pair();
     assert.notEqual(protectedPair.inc,skipped.inc);
     assert.equal(protectedPair.inc,"Kor, Cause of Vengeance");
-    const gain=await p.locator(".trade-lines dd").first().innerText();
+    const gain=await p.locator(".trade-lines dd").last().innerText();
     assert.match(gain,/attack/i);assert.match(gain,/sacrifice another creature/i);assert.match(gain,/draw/i);
     await act(".tune-keep","ArrowLeft",protectedPair.out);
     assert.deepEqual(await kept(),[protectedPair.out]);
@@ -144,10 +144,17 @@ async function run(browser,width,height,scheme){
     const later=await pair();
     assert.deepEqual(later,{out:"Mentor of the Meek",inc:protectedPair.inc});
     assert.notEqual(later.out,protectedPair.out);
-    assert.equal(await p.locator(".trade-lines dd").first().innerText(),gain);
-    const [mentor,kor]=await p.locator(".tune-cost").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
+    assert.equal(await p.locator(".trade-lines dd").last().innerText(),gain);
+    const rules=p.locator(".swap-more-info summary");
+    await rules.focus();await p.keyboard.press("Enter");
+    const [mentor,kor]=await p.locator(".tune-cost").allInnerTexts();
+    const cards=await p.locator(".trade-card").allInnerTexts();
+    assert.match(cards[0],/Mentor of the Meek.*Whenever another creature/s);
+    assert.match(cards[1],/Kor, Cause of Vengeance.*Whenever you attack/s);
+    await p.keyboard.press("Enter");
+    assert.equal(await p.isVisible(".trade-card"),false);
     assert.match(mentor,/2 generic.*white/i);assert.match(kor,/1 generic.*red.*white.*black/i);
-    assert.match(await p.locator(".trade-lines dd").last().innerText(),/power 2 or less.*pay 1 mana.*draw/i);
+    assert.match(await p.locator(".trade-lines dd").first().innerText(),/power 2 or less.*pay 1 mana.*draw/i);
     await click("#swapImpact summary");
     assert.match(await p.innerText("#swapImpact"),/lowers average early access/i);
     await click("#tuneView .round-finish");
