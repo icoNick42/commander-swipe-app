@@ -17056,11 +17056,17 @@
         }
 
         function updateCopyReceipt(t) {
+          // A retry belongs to its original list. Removing the last pick
+          // also retires any earlier retry even if another edit cleared receipt.
+          if (!t.pending.length) {
+            $("copyMsg").replaceChildren();
+            if (receipt && receipt.picks) return clearCopyReceipts();
+          }
           if (!receipt) return;
           if (receipt.deck !== S.deckId) return clearCopyReceipts();
           if (receipt.text === exportTextFor(t)) return;
           var msg = $(receipt.picks ? "copyMsg" : "copyDeckMsg");
-          var picks = receipt.picks && t.pending.length;
+          var picks = receipt.picks;
           clearCopyReceipts();
           msg.replaceChildren(document.createTextNode("Deck changed since copy. "),
             glowButton("Copy again", picks ? copyForMoxfield : copyWholeDeck, "linkbtn"));

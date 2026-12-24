@@ -309,6 +309,15 @@ async function check(browser,width,height,fill=false){
       await p.reload({waitUntil:"domcontentloaded"});await ready(chief.name,57);
       assert.equal(await whole(),prior);assert.deepEqual(errors,[]);
       console.log(width,"56 + manual pick + 43 filled including",quantity(basic),"basics, undo and reload passed");
+      await click("#sideTabPicks");await click('[data-list="add"]');await click("#copyBtn");
+      await p.waitForFunction(()=>document.querySelector("#copyMsg").textContent.includes("Copied 1 new card"));
+      const one=prior.split("\n").at(-1);
+      assert.equal(await p.evaluate(()=>window.copied.trim()),one);
+      await click("#addedList .rowbtn");await total(56);
+      assert.equal(await p.locator("#copyMsg button").count(),0,"retry must never change from picks to the entire draft");
+      assert.equal(await p.evaluate(()=>window.copied.trim()),one);
+      assert.equal(await whole(),base);
+      console.log(width,"removing the final copied pick retires its retry");
       // A new draft can have all the same basic names as the suggested batch.
       // The exported copies must be absorbed exactly once by Update List.
       await choose("Import");
