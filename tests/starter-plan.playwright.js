@@ -1,0 +1,125 @@
+// node tests/starter-plan.playwright.js URL [webkit|chromium]
+// The search result and the first picks are deterministic. Game logic runs unchanged.
+"use strict";
+const {chromium,webkit}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path");
+const original=fs.readFileSync(path.join(__dirname,"fixtures/zurgo_export.txt"),"utf8").trim();
+const deck=require("./fixtures/scryfall_deck.json").data;
+const picks=require("./fixtures/scryfall_recs.json").data.filter(c=>!deck.some(d=>d.name===c.name)&&
+  !c.type_line.includes("Land")&&c.color_identity.every(k=>k==="R")).slice(0,10);
+// FDN 204, https://scryfall.com/card/fdn/204/krenko-mob-boss
+const boss={name:"Krenko, Mob Boss",id:"824b2d73-2151-4e5e-9f05-8f63e2bdcaa9",type_line:"Legendary Creature - Goblin Warrior",
+  mana_cost:"{2}{R}{R}",cmc:4,oracle_text:"{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+  color_identity:["R"],legalities:{commander:"legal"},keywords:[]};
+// J25 572, https://scryfall.com/card/j25/572/krenko-tin-street-kingpin
+const kingpin={...boss,name:"Krenko, Tin Street Kingpin",id:"0c7d8714-a0ef-4ae8-909b-60f3319c646c",
+  type_line:"Legendary Creature - Goblin",mana_cost:"{2}{R}",cmc:3,
+  oracle_text:"Whenever Krenko attacks, put a +1/+1 counter on it, then create a number of 1/1 red Goblin creature tokens equal to Krenko's power."};
+const url=process.argv[2],apple=process.argv[3]==="webkit";
+async function run(browser,width,height,mode){
+  const mobile=width<900,errors=[];
+  const ctx=await browser.newContext({viewport:{width,height},colorScheme:mobile?"dark":"light",
+    isMobile:mobile,hasTouch:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
+  const commander=mode==="custom"?kingpin:mode==="control"?{...boss,name:"Test Commander",oracle_text:"Whenever Test Commander attacks, defending player creates two 1/1 red Goblin creature tokens."}:boss;
+  const cards=[commander,...deck,...picks],cardviews=picks.map(c=>({id:c.id,name:c.name,num_decks:30,potential_decks:100,synergy:.05}));
+  await ctx.route("**/*",r=>{
+    const req=r.request(),u=new URL(req.url());
+    if(req.url().startsWith(url)&&req.method()==="GET")return r.continue();
+    if(u.hostname==="json.edhrec.com")return r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews}]}}}});
+    if(u.hostname==="iconick42.github.io"&&u.pathname.startsWith("/commander-swipe-data/"))return r.fulfill({json:{}});
+    if(u.hostname==="api.scryfall.com"){
+      const ids=req.postDataJSON()?.identifiers;
+      const data=ids?ids.map(x=>cards.find(c=>x.id===c.id||x.name===c.name||x.name===c.name.split(" // ")[0]||
+        (x.set&&x.set===c.set&&x.collector_number===c.collector_number))).filter(Boolean):
+        u.searchParams.get("q")?.includes("is:commander")?[commander]:picks;
+      return r.fulfill({json:{data,has_more:false}});
+    }
+    if(u.hostname==="cards.scryfall.io")return r.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>',contentType:"image/svg+xml"});
+    errors.push(u.hostname);return r.abort();
+  });
+  const p=await ctx.newPage();
+  p.on("pageerror",e=>errors.push(e.message));
+  p.setDefaultTimeout(11000);
+  const click=s=>mobile?p.tap(s):p.click(s);
+  const plan=()=>p.evaluate(n=>JSON.parse(localStorage.getItem("cs:"+CS.planKey(n))),commander.name);
+  const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
+  try{
+    await p.goto(url,{waitUntil:"domcontentloaded"});
+    if(mode==="full"){
+      await p.fill("#exportText",original);await click("#loadBtn");
+      await p.waitForSelector("#planSkipBtn,#stage .card");
+      if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
+      await p.waitForSelector("#stage .card");await total(100);
+      if(mobile)await click("#tabDeck");
+      await click('[data-side="analysis"]');await click("#planChangeBtn");
+      assert.ok(await p.isVisible("#planAsk [data-run]"));
+      assert.ok(await p.isVisible("#planAsk [data-win]"));
+      assert.equal(await p.locator(".starter-plan").count(),0);
+      await click("#planSkipBtn");await total(100);
+    }else{
+      await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await click("#buildBtn");
+      await p.waitForSelector("#planAsk");await p.waitForLoadState("networkidle");await total(1);
+      const fit=async()=>{
+        await p.evaluate(()=>document.fonts.ready);
+        const bad=await p.evaluate(()=>[...document.querySelectorAll("#planAsk,#planAsk button,#planAsk select")].filter(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width&&(r.left<0||r.right>innerWidth+1||r.height<44||el.scrollWidth>el.clientWidth+1);
+        }).map(el=>el.id));
+        assert.deepEqual(bad,[]);
+      };
+      assert.equal(await plan(),null);
+      assert.ok(await p.isVisible("#planAsk.starter-plan"));
+      assert.doesNotMatch(await p.innerText("#planAsk"),/No clear plan|Looks right/i);
+      if(process.env.SHOTS)await p.screenshot({path:"starter-"+mode+"-"+width+".png"});
+      await fit();
+      if(mode==="control"){
+        assert.doesNotMatch(await p.innerText("#planUseBtn"),/Go wide/i);
+        assert.ok(await p.isDisabled("#planUseBtn"));
+        await click("#planSkipBtn");
+      }else{
+        assert.match(await p.innerText("#planAsk"),mode==="custom"?/Whenever Krenko attacks,.*then create.*Krenko's power/:/Goblin creature tokens.*Goblins you control/);
+        assert.match(await p.innerText("#planUseBtn"),/Go wide with tokens/);
+        assert.equal(await p.locator("#planAsk [aria-pressed=true]").count(),0);
+        if(mobile)assert.ok(await p.evaluate(()=>document.querySelector("#planSkipBtn").getBoundingClientRect().bottom<=document.querySelector("#tabBar").getBoundingClientRect().top));
+        if(mode==="skip"||mode==="custom"){
+          await click("#planOptions");
+          assert.ok(await p.isHidden("#planTheme2"));
+          await p.selectOption("#planTheme","artifacts");await p.selectOption("#planTheme2","counters");await p.selectOption("#planFinish","aggro");
+          assert.equal(await p.locator('#planTheme2 option[value=artifacts]').evaluate(o=>o.disabled),true);
+          await fit();assert.equal(await plan(),null);
+          if(process.env.SHOTS)await p.screenshot({path:"options-"+width+".png"});
+          if(mode==="skip"){
+            await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#planOptions");
+            assert.equal(await plan(),null);
+            await click("#planSkipBtn");assert.equal((await plan()).skipped,true);
+            assert.ok(!(await plan()).runs);
+          }else{
+            await click("#planUseBtn");
+            assert.deepEqual((await plan()).runs,["artifacts","counters"]);assert.equal((await plan()).wins,"aggro");
+          }
+        }else{
+          await click("#planUseBtn");
+          assert.deepEqual((await plan()).runs,["go-wide"]);assert.equal((await plan()).wins,null);
+        }
+        await p.waitForSelector("#stage .card");
+        const stored=await plan();
+        await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");
+        await total(1);assert.deepEqual(await plan(),stored);
+        assert.equal(await p.locator("#stage #planAsk").count(),0);
+        assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("cs:build:")).length),1);
+      }
+    }
+    assert.deepEqual(errors,[]);
+    console.log(width,mode,"passed");
+  }catch(e){console.error(errors,(await p.innerText("body")).slice(0,1000));throw e;}
+  finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
+  try{
+    for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]]){
+      for(const mode of ["skip","accept","control","custom","full"])await run(browser,w,h,mode);
+    }
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -179,8 +179,9 @@ async function journey(browser,width,height,scenario){
     }else if(scenario==="long"){
       let current=await score(),prior,edits=0;
       for(;edits<14;edits++){
-        await mode("Tune");await p.waitForSelector(".tune-swap,.round-empty .round-restart");
-        if(!await p.isVisible(".tune-swap"))break;
+        // The restart control is also available while the feed loads. This
+        // fixture has 14 real pairs, so let preview wait for each Swap button.
+        await mode("Tune");
         prior=current;
         current=await preview(prior);await click(".tune-swap");
         assert.deepEqual(await score(),current,"edit "+(edits+1));

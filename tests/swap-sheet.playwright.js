@@ -95,13 +95,57 @@ async function check(browser,w,h,two){
       await undo();
       assert.equal(await whole(),changed([bolt],[yarus]));
     }
-    await undo();
+    if (!two) {
+      // Changes should offer a real undo before offering to remove only one side.
+      if (mobile) await mode("Deck");
+      await click("#sideTabPicks");
+      const row="#addedList .swap-review";
+      assert.match(await p.innerText(row),/Boltbender/);
+      assert.match(await p.innerText(row+" .undo-row"),/Undo swap/);
+      assert.equal(await p.isVisible(row+" .remove-only"),false);
+      await click(row+" summary");
+      assert.match(await p.innerText(row+" .remove-only"),/Yarus.*99 cards/);
+      const snapshot=()=>p.locator("#stScore,#stPower,#drawOdds").allTextContents();
+      const scores=await snapshot();
+      assert.equal(scores.length,3);
+      await click(row+" .remove-only");
+      await total(99);
+      assert.equal(await p.isVisible("#undoChange"),false);
+      assert.equal(await p.locator(row).count(),0);
+      assert.match(await p.textContent("#status"),/Yarus.*99 cards/);
+      assert.doesNotMatch(await p.textContent("#deckPopSr"),/at 100/);
+      await click('[data-side="analysis"]');
+      assert.match(await p.innerText(".dk-glance"),/Add 1 card/);
+      assert.equal(await p.locator("#drawOdds").count(),0);
+      const currentDraw=()=>p.textContent('#roleRows [data-role="draw"] .rv b');
+      assert.equal(await currentDraw(), await p.textContent("#stripMeters li:nth-child(3) .num").then(x=>x.split("/")[0]));
+      await click("#sideTabDeck");
+      await p.fill("#deckSearch","Yarus");
+      await click("#deckEditor .restore");
+      await total(100);
+      assert.match(await p.textContent("#status"),/Restored Yarus.*100 cards/);
+      assert.doesNotMatch(await p.textContent("#deckPopSr"),/1 to 100/);
+      assert.deepEqual(await snapshot(),scores);
+      await p.fill("#deckSearch","");
+      await click("#sideTabPicks");
+      await click(row+" .undo-row");
+      await total(100);
+      if (mobile) await mode("Add");
+    } else await undo();
     assert.equal(await whole(),original);
     if(!two){
       // An intentional edit in Your Deck still allows fewer than 100 cards.
       if(mobile)await mode("Deck");
       await click("#sideTabDeck");
+      await p.evaluate(()=>navigator.clipboard.writeText=async()=>{throw new Error("denied");});
+      await click("#copyDeckBtn");await p.waitForSelector("#copyDeckBox");
+      assert.match(await p.innerText("#copyDeckMsg"),/Touch and hold.*Select All.*Copy/);
+      assert.equal((await p.inputValue("#copyDeckBox")).trim(),original);
+      assert.equal(await p.locator("#copyDeckBox").evaluate(el=>el.selectionEnd-el.selectionStart===el.value.length),true);
+      await p.evaluate(()=>navigator.clipboard.writeText=async text=>window.copied=text);
       await p.fill("#deckSearch","Yedora");await click("#deckEditor .cut");await total(99);
+      assert.equal(await p.isVisible("#copyDeckBox"),false);
+      assert.match(await p.innerText("#copyDeckMsg"),/Deck changed/);
       await click("#deckEditor .restore");await total(100);
       if(mobile)await mode("Add");
       assert.equal(await whole(),original);
