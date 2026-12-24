@@ -167,7 +167,7 @@ test("Tune compares full modes and casting conditions without repeating Oracle p
   assert.match(highlight("Each player chooses a creature or planeswalker they control, then sacrifices the rest. Players can't cast creature or planeswalker spells until the end of your next turn."),/sacrifices.*through your next turn/);
   assert.equal(highlight("Each player chooses a creature or planeswalker they control, then sacrifices the rest."),"");
   const will="Choose one. If you control a commander as you cast this spell, you may choose both instead.\n• Creatures you control gain flying, vigilance, and double strike until end of turn.\n• Creatures you control gain lifelink, indestructible, and protection from each color until end of turn.";
-  assert.match(highlight(will),/double strike or indestructible.*both if you control a commander/);
+  assert.match(highlight(will),/flying and double strike or indestructible.*both if you control a commander as you cast it/);
   assert.equal(highlight(will.replace("as you cast","when you copy")),"");
 });
 test("Tune distinguishes base stats from boosts and withholds unsupported effects",()=>{

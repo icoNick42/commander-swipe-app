@@ -19,7 +19,7 @@ test("card suggestions obey resolved identity when a feed contains other command
 const own=require("../combos/tyvar-the-bellicose.json");
 test("a preview can show a complete own-turn protection effect without dropping its restriction",()=>{
   const source=fs.readFileSync(require.resolve("../index.html"),"utf8");
-  const text=source.slice(source.indexOf("function tradePreview("),source.indexOf("function costBadge("));
+  const text=source.slice(source.indexOf("function tradeHighlight("),source.indexOf("function renderTrade("));
   const brief=new Function("readableRules",text+"\nreturn tradePreview;")(s=>s);
   const printed=require("./fixtures/manafold_precons_c80.json").decks.flatMap(d=>d.cards)
     .find(r=>r.card.name==="K'Vort-Class Raider").card.oracle_text;

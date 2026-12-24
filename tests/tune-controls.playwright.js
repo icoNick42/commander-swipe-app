@@ -148,9 +148,9 @@ async function run(browser,width,height,scheme){
     const rules=p.locator(".swap-more-info summary");
     await rules.focus();await p.keyboard.press("Enter");
     const [mentor,kor]=await p.locator(".tune-cost").allInnerTexts();
-    const cards=await p.locator(".trade-card").allInnerTexts();
-    assert.match(cards[0],/Mentor of the Meek.*Whenever another creature/s);
-    assert.match(cards[1],/Kor, Cause of Vengeance.*Whenever you attack/s);
+    const ruleCards=await p.locator(".trade-card").allInnerTexts();
+    assert.match(ruleCards[0],/Mentor of the Meek.*Whenever another creature/s);
+    assert.match(ruleCards[1],/Kor, Cause of Vengeance.*Whenever you attack/s);
     await p.keyboard.press("Enter");
     assert.equal(await p.isVisible(".trade-card"),false);
     assert.match(mentor,/2 generic.*white/i);assert.match(kor,/1 generic.*red.*white.*black/i);

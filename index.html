@@ -15613,35 +15613,38 @@
             "lifelink", "first strike", "vigilance", "protection from each color"];
           if (!list.every(function (word) { return priority.includes(word); })) return "";
           // Highlight one benefit of each mode. The disclosure includes all keywords.
-          return priority.find(function (word) { return list.includes(word); });
+          var effect = priority.find(function (word) { return list.includes(word); });
+          return effect === "double strike" && list.includes("flying") ? "flying and double strike" : effect;
         }
 
         function tradePreview(card, known) {
           if (card.faces || !card.oracle && !known) return "";
           var t = card.oracle || "", lines = t.split("\n"), m;
           if (t === "Whenever you attack, you may sacrifice another creature. If you do, draw a card, then Klingons and Warriors you control get +2/+2 until end of turn.")
-            return "When you attack, you may sacrifice another creature to draw a card, then give your Klingons and Warriors +2/+2 this turn.";
+            return "On attack, you may sacrifice another creature to draw a card and give your Klingons and Warriors +2/+2 this turn.";
           if (t === "Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card.")
-            return "Whenever another creature of yours enters with power 2 or less, you may pay 1 mana to draw a card.";
+            return "When another creature of yours enters with power 2 or less, you may pay 1 mana to draw.";
           if (lines.length === 3 && lines.slice(1).every(function (s) { return s.startsWith("• "); })) {
             var modes = lines.slice(1).map(function (line) { return line.slice(2); });
             var both = lines[0] === "Choose one. If you control a commander as you cast this spell, you may choose both instead.";
             if (both || lines[0] === "Choose one —") {
               var choices = modes.map(teamKeywords), options = modes.map(tradeHighlight);
-              var extra = both ? " You can choose both if you control a commander." : "";
+              var extra = both ? " You may choose both if you control a commander as you cast it." : "";
               if (choices.every(Boolean) && choices[0] !== choices[1])
-                return "Give your team " + choices.join(" or ") + " this turn." + extra;
+                return "This turn, give your team " + choices.join(" or ") + "." + extra;
               if (options.every(Boolean) && options.every(function (s) { return !s.slice(0,-1).includes("."); }))
                 return options[0].slice(0,-1) + " or " + options[1][0].toLowerCase() + options[1].slice(1) + extra;
             }
           }
           if (lines.length === 2 && lines[0] === "If you control a commander, you may cast this spell without paying its mana cost." && teamKeywords(lines[1]))
-            return "Give your team " + teamKeywords(lines[1]) + " this turn. Skip the mana cost if you control a commander.";
+            return "Give your team " + teamKeywords(lines[1]) + " this turn. You can skip the mana cost if you control a commander.";
           m = /^Each player chooses a (creature|creature or planeswalker) they control, then sacrifices the rest\. Players can't cast \1 spells until the end of your next turn\.$/.exec(t);
           if (m) return "Each player keeps one " + m[1] + " and sacrifices the rest. " +
             (m[1] === "creature" ? "No creature spells" : "Neither type can be cast") + " through your next turn.";
           if (/^(?:Changeling(?: \([^()\n]*\))?\n)?\{X\}: Until end of turn, creatures you control have base power and toughness X\/X(?: and gain all creature types)?\.$/.test(t))
             return "Pay X to set your team's base power and toughness to X/X this turn. You can repeat it.";
+          if (/^During your turn, this (?:Spacecraft|artifact|creature|permanent) and creatures you control have hexproof\.(?:\n|$)/.test(t))
+            return "Only on your turn, this card and your creatures have hexproof.";
           // playerCardText may fall back to literal rules. Do not print those twice.
           var literal = readableRules(t.replace(/\. \([^()]*\)$/, "."));
           return tradeHighlight(t) || (known && known !== literal && known.length <= 155 ? known : "");
