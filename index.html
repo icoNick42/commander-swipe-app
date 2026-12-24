@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Commander Swipe</title>
+    <title>Command Craft</title>
+    <meta name="application-name" content="Command Craft" />
+    <meta name="description" content="Explore card ideas, tune a Commander deck and see how the cards work together." />
     <!-- cycle 71: an installable app (Add to Home Screen): icon, manifest, and the bar colors when installed -->
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0f1016" />
@@ -13,7 +15,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content="Commander Swipe" />
+    <meta name="apple-mobile-web-app-title" content="Command Craft" />
     <style>
       /* cycle 83 (Dec 10: a nicer-looking font): Figtree for headings, kept in
          fonts/ (SIL Open Font License, fonts/OFL-Figtree.txt), cut down to Latin letters, weights 300-900 in one file;
@@ -4226,7 +4228,9 @@
       #app #copyDeckBtn { background: #2b2327 linear-gradient(#4b3c32, #2b2327); color: var(--gold); min-height: 43px; border: 1px solid #6c5745; border-radius: 24px; }
       #app #totalSec:has(#deckTotal.ready) #copyDeckBtn { background: #f1ce84 linear-gradient(#f8d888, #d9a647); color: #211603; }
       #app #deckPortrait .glow-card { width: 100%; box-shadow: 0 0 22px var(--glow-1); }
-      #deckNext { min-height: 40px; color: var(--gold); }
+      #deckNext { min-height: 44px; color: var(--gold); }
+      #totalSec #fillFeedback { grid-column: 1 / -1; margin: 0; }
+      #totalSec #undoFill { min-height: 44px; margin-inline-start: 6px; }
       body:not([data-deck-view="picks"]) #app .side :is(#listSeg, .listsec) { display: none; }
       body:not([data-deck-view="analysis"]) #deckFit { display: none !important; }
       body:not([data-deck-view="deck"]) :is(#changesHead, #changeCards, #deckRoles, #deckGallery) { display: none; }
@@ -4507,7 +4511,6 @@
       #setup :is(button, summary, input, textarea, [tabindex="-1"]) { scroll-margin-block: 64px 12px; }
       #setup.updating :is(#setupNav button:not(#backBtn), .sample-offer, #recentBox, #recentMsg, #buildListBox, .buildstart, #deckBackup),
       #setupMsg:empty, #recentMsg:empty { display: none; }
-      #backBtn:not([hidden]) + #savedJump,
       #setup:not(:has(#recentBox:not([hidden]), #buildListBox:not([hidden]))) #savedJump { display: none; }
       #setup #importHead { font-size: clamp(1.6rem, 5vw, 2.25rem); }
       #setup :is(#recentHead, #draftHead, #buildStartHead) { font-size: 1.24rem; }
@@ -4650,7 +4653,7 @@
       html:has(#synergyMap[open]) { overflow: hidden; overscroll-behavior: none; }
       #synergyMap[open] { display: flex; flex-direction: column; }
       #synergyMap::before { display: none; }
-      #mapLeader + .map-hero + .map-deck-grid { margin-top: 8px; }
+      #mapOverview .map-hero + .map-deck-grid, #mapOverview .map-deck-grid + .map-hero { margin-top: 8px; }
       #synergyMap #mapTitle:has(#mapAnchor:not([hidden])) { line-height: 1.1; font-size: 1rem; text-align: center; overflow-wrap: anywhere; }
       #mapAnchor { display: block; margin-top: 2px; color: var(--gold); font-size: .9rem; font-weight: 600; }
       #mapCount small { display: block; font-size: inherit; }
@@ -4944,11 +4947,166 @@
         #app .deckbar .deck-action, #app #quickLists button, #app #quickLists .sortbox { padding-inline: 4px; font-size: .83rem; }
         #quickLists .sortbox::after { display: none; }
       }
+      /* Command Craft. One ink surface, brass selection and a quieter rail on either side. */
+      :root {
+        --craft-line: #645977; --craft-control: #302a41; --craft-raised: #403555;
+        --craft-bar: linear-gradient(110deg,#302440f2,#1b192af5 54%,#2a2139f2);
+        --craft-wash: linear-gradient(125deg,#3a304c,#262335);
+        --craft-sheet: #211d30; --craft-rim: #edbf7b;
+        --craft-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23fbe3a6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E");
+      }
+      @media (prefers-color-scheme: light) {
+        /* Keep the playing surface dark enough for card art and white ink. */
+        :root {
+          --craft-bar: linear-gradient(115deg,#443456f5,#29243ef5 53%,#362846f5);
+          --craft-wash: linear-gradient(130deg,#4a3e61,#322b47);
+          --craft-line: #776a8c; --craft-control: #39324e; --craft-raised: #514468;
+          --craft-sheet: #2b253c; --muted: #d2cde2;
+        }
+      }
+      body > header {
+        align-items: center; background: var(--craft-bar); border-bottom: 1px solid #e7c28442;
+        box-shadow: 0 5px 22px #0a071632;
+      }
+      header h1 { display: flex; align-items: center; gap: 8px; color: var(--text); letter-spacing: -.04em; }
+      header h1 b { color: var(--gold); font-weight: inherit; }
+      header h1 img { border-radius: 23%; box-shadow: inset 0 0 0 1px #d0aafa52, 0 2px 8px #0e0a1d66; }
+      header .tagline { font-style: normal; }
+      #deckMana { font-size: .81rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+      #curDeckMana { margin-block: 4px 10px; overflow-wrap: anywhere; }
+      #setup:not([data-start]) #setupNav { flex-wrap: wrap; }
+      #setup:not([data-start]) #backBtn {
+        flex: 1 0 100%; white-space: normal; overflow-wrap: anywhere;
+        background: var(--craft-wash); border: 1px solid var(--craft-line); border-radius: 10px;
+      }
+      #setup:not([data-start]):has(#backBtn:not([hidden])) :is(button,summary,input,textarea,[tabindex="-1"]) {
+        scroll-margin-top: 124px;
+      }
+      #backBtn::before { content: ""; display: inline-block; width: .45em; height: .45em; transform: rotate(-45deg); border: solid currentColor; border-width: 2px 0 0 2px; margin-inline: 2px 7px; }
+      /* The blank line still reserves the live gesture and confirmation status. */
+      #app #lookingAt { margin-block: 0 3px; }
+      #deckSheet, #filterSheet {
+        background: radial-gradient(ellipse at top right,#a681ce15,transparent 55%),var(--craft-sheet);
+        border: 1px solid var(--craft-line); overscroll-behavior: contain;
+      }
+      :is(#deckSheet,#filterSheet) .sheethead, #filterSheet .sheetfoot { background: var(--craft-sheet); z-index: 3; }
+      :is(#deckSheet,#filterSheet) .sheethead { border-bottom: 1px solid #b196cf40; margin-bottom: 10px; }
+      :is(#deckSheet,#filterSheet) .sheethead h2 { font-size: 1.18rem; }
+      :is(#deckSheet,#filterSheet) button, #filterSheet #browseOptions summary {
+        min-height: 44px; border-radius: 11px; color: var(--text); background: var(--craft-control); border: 1px solid var(--craft-line);
+      }
+      #deckSheet .curdeck { box-shadow: none; background: transparent; padding: 0; }
+      #deckSheet .sheethead + .curdeck { margin-top: 8px; }
+      #deckSheet #newDeckSheetBtn, #filterSheet #filterDone {
+        background: linear-gradient(120deg,#fbe3a6,#efbf75); color: #271b0d; font-weight: 700;
+      }
+      #deckSheet #newDeckSheetBtn { width: 100%; margin: 2px 0 10px; }
+      #deckSheet .curacts { border-top: 1px solid var(--craft-line); padding-top: 12px; align-items: start; }
+      #deckSheet .cmdpick { background: transparent; border-radius: 9px; width: 100%; flex-wrap: wrap; padding: 2px; }
+      #deckSheet .cmdpick select { flex-basis: 100%; max-width: 100%; }
+      #deckSheet #logBox button { padding-inline: 10px; }
+      #filterSheet .fswitch { border-top: 0; margin: 0; padding: 9px 2px; }
+      #filterSheet .fswitch input:not(:checked) { background: var(--craft-line); }
+      #filterSheet .sheethint { line-height: 1.4; font-size: .86rem; }
+      #filterSheet #browseOptions { margin-top: 6px; }
+      #filterSheet #browseOptions summary { padding: 11px; color: var(--gold); }
+      #filterSheet #browseOptions[open] { margin-bottom: 12px; }
+      #filterSheet .fchips { gap: 6px; }
+      #filterSheet #fTypes button { padding: 6px 12px; }
+      #filterSheet #fTypes [aria-pressed="true"] { background: var(--gold); color: #251a0a; border-color: var(--gold); }
+      #filterSheet #fTypes [aria-pressed="true"]::before { content: ""; display: inline-block; width: 5px; height: 9px; border: solid; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); margin-right: 7px; }
+      #filterSheet .sheetfoot { border-color: var(--craft-line); }
+      #filterSheet #filterReset { flex: 0 1 32%; }
+      #deckSheet .cmdpick select, #filterSheet #browseOptions select, #synergyMap :is(#mapGroup,#pathPick,.route-options select),
+      #app #listRail #sortSelect, #app #tuneView select {
+        appearance: none; -webkit-appearance: none; cursor: pointer; color: var(--text);
+        background: var(--craft-arrow) right 9px center / 15px no-repeat, var(--craft-wash);
+        border: 1px solid var(--craft-line); border-radius: 11px; min-height: 44px; padding: 5px 29px 5px 10px;
+      }
+      select option, select optgroup { background: #242035; color: #faf7ff; }
+      @media (hover:hover) {
+        :is(#deckSheet,#filterSheet) button:enabled:hover, #app #listRail #filtersBtn:hover, #filterSheet #browseOptions summary:hover,
+        #app #deckBtn:hover, #app .deck-action:hover, #app #glowLists button:hover, #app #openMap:hover,
+        :is(#app,#synergyMap,#deckSheet,#filterSheet) select:hover { box-shadow: inset 0 0 0 1px var(--craft-rim); }
+      }
+      :is(#app,#filterSheet,#deckSheet,#setupNav,#synergyMap) :is(button,summary,select,input,textarea):focus-visible {
+        outline: 2px solid var(--gold); outline-offset: 2px;
+      }
+      @media (max-width: 899px) {
+        #deckMana { display: none; }
+        header h1 img { width: 29px; height: 29px; }
+        #setup:not([data-start]) #setupNav [aria-controls]::after { display: none; }
+      }
+      @media (min-width: 900px) {
+        body.inapp > header { padding-block: 5px; }
+        header h1 { font-size: 1.29rem; }
+        .inapp #app .deckbar { gap: 9px; left: max(230px, 14rem); }
+        #app .deckbar #deckBtn {
+          max-width: min(45vw, 650px); padding: 5px 11px; gap: 10px;
+          border: 1px solid var(--craft-line); background: var(--craft-wash);
+        }
+        #app #deckBtn .cmdfull { font-weight: 700; }
+        #app .deckbar .deck-action { background: transparent; border: 1px solid var(--craft-line); font-weight: 600; }
+        #app .deckbar #resetQuick { background: #2b273b; border-color: var(--craft-line); }
+        #app .deckbar #newDeckQuick { background: var(--craft-wash); }
+        #app .deckbar #artCredit { flex-shrink: 2; font-size: .8rem; }
+        #deckSheet.pop { width: 430px; max-height: calc(100dvh - 98px); }
+        #filterSheet.pop { width: 510px; max-height: min(90dvh,820px); inset: 0; margin: auto; }
+        :is(#deckSheet,#filterSheet).pop { border-radius: 20px; box-shadow: 0 18px 70px #070510b0; }
+        :is(#deckSheet,#filterSheet).pop::backdrop { background: #07061186; backdrop-filter: blur(4px); }
+        #app .deck-side-head, #app #listRail #pileTools, #app .modeswitch {
+          background: transparent; border: none; box-shadow: none;
+        }
+        #app .layout > .has-scroll :is(.deck-side-head,#pileTools,.modeswitch) {
+          background: linear-gradient(#191726fa,#191726ed); border-radius: 0 0 14px 14px;
+          backdrop-filter: blur(12px);
+        }
+        #app .swipecol { border: none; }
+        #app .modeswitch { margin-bottom: 0; padding-top: 0; gap: 6px; }
+        #app .modeswitch button, #app #sideTabs button {
+          background: transparent; color: var(--muted); border: 0; box-shadow: none;
+          border-radius: 10px; font-family: Figtree, system-ui, sans-serif; font-weight: 650; font-size: .94rem;
+        }
+        #app .modeswitch button { padding-inline: clamp(9px,1.25vw,22px); }
+        #app :is(.modeswitch,#sideTabs) button:hover { background: #c8adff19; color: var(--text); }
+        #app .modeswitch [aria-checked="true"], #app #sideTabs [aria-pressed="true"] {
+          color: var(--gold); background: linear-gradient(#f4c6711c,#f4c6710a); font-weight: 740;
+          box-shadow: inset 0 -2px var(--craft-rim);
+        }
+        #app :is(.modeswitch,#sideTabs,#pileTools,#listRail) :is(button,select):focus-visible { outline-offset: -3px; }
+        #app .deck-side-head { display: grid; grid-template-columns: 1fr auto; padding: 0 2px 4px; gap: 4px; }
+        #app .deck-side-head #sideTabs { grid-row: 2; grid-column: 1 / -1; background: none; border: none; }
+        #app .deck-side-head #openMap { background: var(--craft-wash); border-color: var(--craft-line); border-radius: 12px; }
+        #app #listRail h2, #app .deck-side-head h2 { color: var(--text); font-size: 1.12rem; }
+        #app #listRail h2 { margin: 9px 0 11px; }
+        #app #listRail #pileTools { margin: 0 0 9px; padding: 3px 0 6px; gap: 7px; }
+        #listRail #pileTools .sortbox { display: contents; }
+        #listRail .sortlbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        #listRail #sortHint { position: static; width: 100%; transform: none; text-align: left; margin: 0; line-height: 1.35; }
+        #listRail #sortHint:empty { display: none; }
+        #app #listRail :is(#sortSelect,#filtersBtn) { width: 100%; min-width: 0; margin: 0; font-size: .88rem; }
+        #app #listRail #filtersBtn { justify-content: center; background: transparent; border: 1px solid var(--craft-line); border-radius: 11px; }
+        #app #listRail #sortSelect.active, #app #listRail #filtersBtn.on { border-color: var(--craft-rim); color: var(--gold); }
+        #app #glowLists button { padding: 7px 8px; min-height: 44px; border-radius: 9px; font-size: .94rem; }
+        #app #glowLists button[aria-pressed="true"] { background: #e3b57619; border-color: transparent; box-shadow: inset 3px 0 var(--craft-rim); }
+        #app .side > #totalSec { grid-template-columns: clamp(82px,7.5vw,112px) minmax(0,1fr); gap: 6px 14px; margin: 10px 0 14px; }
+        #app #deckPortrait { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+        #app #totalSec:has(#deckNext[hidden]) #copyDeckBtn { grid-area: 2 / 2; margin: 0; align-self: start; }
+        #app #totalSec:has(#deckNext[hidden]) .tline { align-self: end; }
+        #app #totalSec .copyhint { text-align: center; }
+        #app #totalSec .tline { grid-area: 1 / 2; align-self: center; }
+        #app #totalHead { font-size: 1.75rem; }
+        #app #deckNext { grid-area: 2 / 2; width: 100%; border-radius: 12px; background: var(--craft-wash); }
+      }
+      @media (forced-colors: active) {
+        :is(#synergyMap,#app,#filterSheet,#deckSheet) select { appearance: auto !important; }
+        #app :is([aria-pressed="true"],[aria-checked="true"]) { outline: 2px solid Highlight; }
+      }
     </style>
   </head>
   <body>
     <header>
-      <h1>Commander Swipe</h1>
+      <h1><img src="icons/icon.svg" alt="" width="36" height="36" /><span>Command <b>Craft</b></span></h1>
       <p class="tagline">Find the next card for your Commander deck</p>
     </header>
     <main>
@@ -5108,7 +5266,7 @@
              then Sort and Filters (on wide screens they head the pile list) -->
         <div class="deckbar">
           <button type="button" id="deckBtn" class="deckbtn" aria-haspopup="dialog" aria-controls="deckSheet">
-            <span class="deck-id"><small>Decks</small><span class="cmdname" id="cmdName"></span><span class="cmdfull" id="cmdFull"></span></span><span class="pips" id="deckPips" hidden></span><svg class="ico chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+            <span class="deck-id"><small>Decks</small><span class="cmdname" id="cmdName"></span><span class="cmdfull" id="cmdFull"></span></span><span id="deckMana" hidden></span><span class="pips" id="deckPips" hidden></span><svg class="ico chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
           </button>
           <button id="newDeckQuick" class="deck-action" type="button" aria-haspopup="dialog" aria-controls="newDeckDialog">New deck</button>
           <button id="resetQuick" class="deck-action" type="button" aria-label="Reset choices" aria-haspopup="dialog" aria-controls="resetDialog">Reset<span class="reset-suffix"> choices</span></button>
@@ -5132,7 +5290,7 @@
 
         <div class="layout">
           <aside id="listRail" aria-label="Recommendation lists">
-            <h2>Lists for Add Cards</h2>
+            <h2>Card lists</h2>
             <p id="listSwitch" class="small muted" hidden>Choose a list to switch to Add Cards.</p>
             <div id="glowLists"></div>
           </aside>
@@ -5317,6 +5475,10 @@
                 <h2 id="totalHead"><span class="vh">Deck total: </span><span id="deckTotal">0</span><span class="of" aria-hidden="true">/100</span></h2>
                 <p class="small" id="totalNote"></p>
               </div>
+              <div id="fillFeedback" class="small" hidden>
+                <span id="fillMessage" role="status"></span>
+                <button type="button" id="undoFill" hidden>Undo Fill</button>
+              </div>
               <button type="button" id="copyDeckBtn" class="bigcopy"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"></path></svg>Copy Whole Deck</button>
               <p class="muted small copyhint">Keeps your imported printings</p>
               <div
@@ -5453,26 +5615,27 @@
         <div class="curdeck">
           <b id="currentDeckLabel">Current deck</b>
           <div class="curtop"><b id="curDeckName"></b><svg class="ico ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></div>
+          <div id="curDeckMana" class="muted small"></div>
           <div id="quickDeckActions">
             <button id="newDeckFromSheet" type="button">New deck</button>
             <button id="resetChoices" type="button">Reset choices</button>
           </div>
         </div>
+        <button type="button" class="newdeck" id="newDeckSheetBtn">All decks &amp; backups</button>
         <h3 class="sheetlab" id="otherDecksHead" hidden>Resume a deck</h3>
         <ul class="sheetlist otherdecks" id="otherDecks" aria-labelledby="otherDecksHead"></ul>
         <div class="curdeck">
           <b id="currentSettings" hidden></b>
-          <details id="deckReport" class="muted small">
-            <summary id="deckSummary"></summary>
-            <div id="deckProblems"></div>
-          </details>
           <div class="curacts">
             <button type="button" id="changeDeckBtn"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Update List</button>
             <span class="cmdpick" id="cmdPick"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 18h16M5 15l-1-8 5 4 3-6 3 6 5-4-1 8z"></path></svg><label for="commanderSelect">Commander</label><select id="commanderSelect"></select></span>
             <span class="cmdpick" id="partnerPick"><label for="partnerSelect" id="partnerLabel" hidden>Second Commander</label><select id="partnerSelect" hidden></select></span>
           </div>
+          <details id="deckReport" class="muted small">
+            <summary id="deckSummary"></summary>
+            <div id="deckProblems"></div>
+          </details>
         </div>
-        <button type="button" class="newdeck" id="newDeckSheetBtn">All decks &amp; backups</button>
         <div class="menulog" id="logBox" hidden>
           <button type="button" class="linkbtn" id="copyLogBtn">Copy Swipe Log</button>
           <div id="copyLogMsg" class="muted small" role="status" aria-live="polite"></div>
@@ -5487,7 +5650,7 @@
           <button type="button" id="filterSheetClose">Cancel</button>
         </div>
         <label class="fswitch" for="fGems">
-          <span class="rt"><b>Hidden Gems</b><small id="fGemHint">Played in under 10% of at least 50 EDHREC decks for this commander. Only measured cards qualify.</small></span>
+          <span class="rt"><b>Hidden Gems</b><small id="fGemHint">In under 10% of decks for this commander. Requires at least 50 decks on EDHREC.</small></span>
           <input type="checkbox" role="switch" id="fGems" aria-describedby="fGemHint" />
         </label>
         <details id="browseOptions">
@@ -5507,11 +5670,11 @@
           <textarea id="fOwned" rows="3" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="Paste names or an export, one per line" aria-describedby="fOwnedNote"></textarea>
           <p class="sheethint" id="fOwnedNote">Names only. Quantities and printings are ignored. Leave blank to see all. Your pasted collection stays in this tab.</p>
         </details>
-        <p id="fSession" class="sheethint">These options filter Add Cards and Tune for this visit. Fill, search and cuts stay unchanged.</p>
+        <p id="fSession" class="sheethint">For this visit only, in Add Cards and Tune Deck.</p>
         <p id="fError" role="alert" class="error msg"></p>
         <h3 class="sheetlab" id="fTypesHead">Card Type</h3>
         <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
-        <p class="sheethint">Apply saves card types and the Game Changers setting in this browser. Cancel discards edits.</p>
+        <p class="sheethint">Card types and Game Changers save in this browser when you apply.</p>
         <label class="fswitch" for="fGameChangers">
           <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Cards on the Commander Brackets Game Changers list</small></span>
           <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
@@ -5550,7 +5713,7 @@
         <a href="https://scryfall.com/" rel="noopener">Scryfall</a>. <span id="saveNotice">Your picks are saved only in this browser.</span>
       </p>
       <p>
-        Commander Swipe is unofficial Fan Content permitted under the
+        Command Craft is unofficial Fan Content permitted under the
         <a
           href="https://company.wizards.com/en/legal/fancontentpolicy"
           rel="noopener"
@@ -5560,7 +5723,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=101"></script>
+    <script src="core.js?v=102"></script>
     <script>
       (function () {
         "use strict";
@@ -6336,6 +6499,8 @@
           if ($("loadBtn").disabled) return;
           setupError("");
           $("setup").dataset.start = kind;
+          $("backBtn").textContent = "Back";
+          $("backBtn").setAttribute("aria-label", "Back to " + $("cmdFull").textContent);
           $("setupNav").querySelectorAll('[aria-controls="importHead"],[aria-controls="buildStartHead"]').forEach(function (b) {
             b.setAttribute("aria-pressed", String(b.getAttribute("aria-controls") === (kind === "build" ? "buildStartHead" : "importHead")));
           });
@@ -6549,21 +6714,13 @@
               glowButton("Update List", function () { $("changeDeckBtn").click(); }),
             );
           }
-          // Short when all is well; problems and the carry-over are named.
-          var parts = [
-            S.build // cycle 47
-              ? S.build.rec.search
-                ? "Started from a commander"
-                : "Build from a " + S.importCounts.resolved + "-card list"
-              : "Imported list · " + S.importCounts.resolved + " cards",
-          ];
-          if (S.parsed.unread.length)
-            parts.push(S.parsed.unread.length + " lines not understood");
-          if (notFound.length)
-            parts.push(notFound.length + " not found on Scryfall");
-          if (S.carried) parts.push("swipes kept from your last version");
-          else if (S.resumed) parts.push("your swipes from last time"); // cycle 43
-          $("deckSummary").textContent = parts.join(" \u00b7 ");
+          // The current count is already next to the deck name. Show only actionable details.
+          var parts = [], misses = S.parsed.unread.length + notFound.length;
+          if (misses) parts.push("Check " + misses + (misses === 1 ? " import line" : " import lines"));
+          if (S.carried) parts.push("Choices kept from your earlier list");
+          if (S.pairCut && S.pairCut.length) parts.push("Second commander cut");
+          $("deckReport").hidden = !parts.length;
+          $("deckSummary").textContent = parts.join(CS.DOT);
           var box = $("deckProblems");
           box.textContent = "";
           if (S.pairCut && S.pairCut.length)
@@ -6572,7 +6729,7 @@
                 text:
                   S.pairCut.join(" and ") + (S.pairCut.length === 1 ? " could be" : " could each be") +
                   " your second commander, but you've cut " + (S.pairCut.length === 1 ? "it" : "them") +
-                  ". Undo the cut (Cuts, under Your Deck) to pick it in the with menu.",
+                  ". Undo the cut in Changes to choose a second commander.",
               }),
             ); // cycle 43 (review M2)
           if (S.carried)
@@ -6589,19 +6746,8 @@
                     }),
               ]),
             );
-          box.appendChild(
-            el("p", {
-              text:
-                S.parsed.cards.length +
-                " lines read, " +
-                S.parsed.unread.length +
-                " not understood, " +
-                notFound.length +
-                " not found on Scryfall.",
-            }),
-          );
           if (S.parsed.unread.length) {
-            box.appendChild(el("p", { text: "Lines not understood:" }));
+            box.appendChild(el("p", { text: "Check the quantity and card name on these lines." }));
             box.appendChild(
               el(
                 "ul",
@@ -6615,7 +6761,7 @@
           if (notFound.length) {
             box.appendChild(
               el("p", {
-                text: "Not found on Scryfall (still left out of the piles):",
+                text: "Scryfall couldn't find these cards.",
               }),
             );
             box.appendChild(
@@ -6630,10 +6776,6 @@
               ),
             );
           }
-          if (!S.parsed.unread.length && !notFound.length)
-            box.appendChild(
-              el("p", { text: "Every line was read and found." }),
-            );
         }
 
         /** A pile filled from Scryfall searches, a page (175 cards) at a time. */
@@ -6895,6 +7037,20 @@
           );
           pips.setAttribute("role", "img");
           pips.hidden = false;
+          // Scryfall's mana value outside the stack. Keep the two commanders separate.
+          var team = cmd.partner ? [cmd.base, cmd.partner] : [cmd];
+          var values = team.map(function (card) {
+            return Number.isFinite(card.cmc) && card.cmc >= 0 ? String(card.cmc) : "";
+          });
+          var mana = values.every(Boolean) ? (cmd.partner ? "Mana values " : "Mana value ") + values.join(" and ") : "";
+          var notes = [];
+          if (mana && team.some(function (c) { return /\{X\}/.test(c.manaCost); })) notes.push("X counts as 0");
+          if (mana && team.some(function (c) { return c.layout === "modal_dfc" || c.layout === "transform"; })) notes.push("front face");
+          var detail = mana + (notes.length ? " (" + notes.join(", ") + ")" : "");
+          $("deckMana").textContent = mana;
+          $("deckMana").hidden = !mana;
+          $("deckMana").title = detail;
+          $("curDeckMana").textContent = [detail, pips.getAttribute("aria-label")].filter(Boolean).join(CS.DOT);
           var credit = $("artCredit");
           if (cmd.art && /^https:\/\/cards\.scryfall\.io\//.test(cmd.art)) {
             body.style.setProperty("--deck-art", 'url("' + cmd.art + '")');
@@ -7715,6 +7871,7 @@
             if (
               !s ||
               S.state.decisions[id] ||
+              !CS.passesFilters(s, { deckColors: S.commander.colorIdentity }) ||
               inDeck[CS.nameKey(s.name)] ||
               S.deckNames[CS.nameKey(s.name)]
             )
@@ -7805,7 +7962,7 @@
         }
 
         function fillRest(only) {
-          if (!S.build || S.build.locked || S.fillBusy || !S.state) return;
+          if (!S.build || S.build.locked || S.fillBusy || !S.state || deckTotals().total >= CS.BUILD_SIZE) return;
           if (incompleteImport()) {
             status("Update your list to resolve the missing cards before filling.");
             $("importIssues").scrollIntoView({ block: "nearest" });
@@ -7819,6 +7976,8 @@
           if (S.mode === "cut") setMode("add");
           var token = S.token;
           S.fillBusy = true;
+          S.build.fillError = "";
+          var start = choiceStamp();
           status(only ? "Choosing lands..." : "Filling the rest...");
           renderBuild();
           combosSettled() // review S4: the bracket check needs the combo list
@@ -7831,6 +7990,8 @@
             })
             .then(function () {
               if (token !== S.token) return;
+              if (choiceStamp() !== start || deckTotals().pending.some(function (id) { return !S.cardInfo[id]; }))
+                throw new Error("Check your latest cards, then try again.");
               var a = fillArgs();
               a.only = only ? "lands" : null;
               var res = CS.fillBuild(a);
@@ -7838,8 +7999,8 @@
               var st = latestState();
               var target = deckTotals().total - buildBasicsCount() + res.adds.length +
                 Object.values(res.basics).reduce(function (sum, n) { return sum + n; }, 0);
-              if (target > CS.BUILD_SIZE || tuneState(st) !== tuneState(S.state))
-                throw new Error("The deck changed or the fill would go over 100. Reload before filling.");
+              if (target > CS.BUILD_SIZE || (!only && target !== CS.BUILD_SIZE) || tuneState(st) !== tuneState(S.state))
+                throw new Error("The count changed. Reload the draft before filling.");
               res.adds.forEach(function (x) {
                 st = CS.decide(st, x.id, "add", now);
               });
@@ -7889,10 +8050,9 @@
               status(msg);
             })
             .catch(function (e) {
-              status(
-                "The fill didn't finish: " + String((e && e.message) || e),
-                "skip",
-              );
+              if (token !== S.token || !S.build) return;
+              S.build.fillError = "Fill stopped. " + String((e && e.message) || e);
+              status(S.build.fillError, "skip");
             })
             .then(function () {
               S.fillBusy = false;
@@ -7902,11 +8062,13 @@
 
         /** Cycle 47: takes the last fill back (this visit): its cards, the cards that replaced dropped ones, and its basics. */
         function undoFill() {
+          if (S.fillBusy) return;
           var u = S.fillUndo;
           if (!u || !S.build) return;
           S.revHist.forEach(function (e) { e.cancelled = true; });
           flushPending();
           S.fillUndo = null;
+          S.build.fillError = "";
           var st = latestState();
           var now = Date.now();
           var n = 0;
@@ -8367,6 +8529,18 @@
 
         /** Cycle 47: the Your build section: what the build has against what decks with this commander run, and the fill buttons. */
         function renderBuild() {
+          var next = $("deckNext"), feedback = $("fillFeedback");
+          var draft = S.build && S.state && !S.build.locked;
+          var canFill = draft && deckTotals().total < CS.BUILD_SIZE && !incompleteImport();
+          next.hidden = !canFill;
+          next.disabled = !canFill || !S.profile || S.detailsLoading || S.fillBusy;
+          next.textContent = S.fillBusy ? "Filling..." : S.detailsLoading ? "Loading..." : "Fill to 100";
+          feedback.hidden = !draft || !(S.fillBusy || S.fillUndo || S.build.fillError);
+          if (!feedback.hidden) {
+            $("fillMessage").textContent = S.fillBusy ? "Choosing cards and lands..." :
+              S.build.fillError || "Undo available until you switch decks or reload.";
+            $("undoFill").hidden = !S.fillUndo || S.fillBusy;
+          }
           var sec = $("buildSec");
           sec.hidden = !S.build || !S.state;
           if (sec.hidden) return;
@@ -8603,17 +8777,7 @@
           // the buttons
           var full = t.total >= 100;
           if (!full) body.appendChild(el("p", { class: "small muted", text:
-            "Fill adds up to " + (100 - t.total) + " cards. Review each pick or undo the batch." }));
-          var fillBtn = el("button", {
-            type: "button",
-            class: "primary",
-            id: "fillBtn",
-            text: S.fillBusy ? "Filling..." : "Fill the Rest for Me",
-            onclick: function () {
-              fillRest(false);
-            },
-          });
-          fillBtn.disabled = !!(S.fillBusy || full || S.detailsLoading);
+            "Fill Lands adds nonbasic and basic lands up to the land target." }));
           var landBtn = el("button", {
             type: "button",
             text: "Fill Lands",
@@ -8622,13 +8786,8 @@
               fillRest(true);
             },
           });
-          landBtn.disabled = !!(S.fillBusy || h.lands >= lt || S.detailsLoading);
-          var undoFillBtn = null;
-          if (S.fillUndo) {
-            undoFillBtn = el("button", { type: "button", text: "Undo Fill", onclick: undoFill });
-            undoFillBtn.disabled = !!S.fillBusy;
-          }
-          body.appendChild(el("div", { class: "bactions" }, [fillBtn, landBtn, undoFillBtn]));
+          landBtn.disabled = !!(S.fillBusy || full || h.lands >= lt || S.detailsLoading || incompleteImport());
+          body.appendChild(el("div", { class: "bactions" }, [landBtn]));
           var b = S.build.rec.basics || {};
           var names = Object.keys(b).filter(function (n) {
             return b[n] > 0;
@@ -9275,7 +9434,7 @@
               check(file.size <= MAX_BYTES);
               parse(text);
               var url = URL.createObjectURL(file);
-              var link = el("a", { href: url, download: "commander-swipe-" + new Date().toISOString().slice(0, 10) + ".json" });
+              var link = el("a", { href: url, download: "command-craft-" + new Date().toISOString().slice(0, 10) + ".json" });
               document.body.appendChild(link);
               link.click();
               link.remove();
@@ -9362,7 +9521,7 @@
             this.value = "";
             if (!file) return;
             if (file.size > MAX_BYTES) {
-              message.textContent = "Choose a Commander Swipe backup up to 8 MB.";
+              message.textContent = "Choose a Command Craft backup up to 8 MB.";
               return;
             }
             try {
@@ -9372,7 +9531,7 @@
             } catch (err) {
               if (generation === id) message.textContent = err.name === "NotReadableError" ?
                 "Could not read the file. Save a copy on this device and try again. Nothing was restored." :
-                "This file is damaged or unsupported. Choose a Commander Swipe backup.";
+                "This file is damaged or unsupported. Choose a Command Craft backup.";
               return;
             }
             try { preview(entries); }
@@ -9438,6 +9597,12 @@
           });
         }
 
+        function savedEdits(state) {
+          if (!state) return "";
+          var adds = CS.idsWith(state, "add").length, cuts = CS.cutCount(state.cuts);
+          return [adds && adds + " added", cuts && cuts + " cut"].filter(Boolean).join(", ");
+        }
+
         function savedTeamName(record) {
           return [record.commander,record.partner].filter(function(n){return n && n !== "none";})
             .map(function(n){return CS.frontName(n);}).join(" + ");
@@ -9492,9 +9657,7 @@
             var detail = detailOf(d);
             var when = d.rec.opened ? new Date(d.rec.opened) : null;
             var saved = CS.readDeckState(store, d.id);
-            var edits = saved && (saved.history.length || CS.cutCount(saved.cuts)) ?
-              "+" + Object.values(saved.decisions).filter(function (v) { return v === "add"; }).length +
-              " added, " + CS.cutCount(saved.cuts) + " cut" : "";
+            var edits = savedEdits(saved);
             var meta = [
               d.id === S.deckId ? "Current deck" : "", d.rec.size ? d.rec.size + " imported" : "",
               edits, recoveryFor(d.id) ? "Undo reset available" : "",
@@ -11212,6 +11375,7 @@
             S.build.namesSig=null;
             S.haveMemo=null;
             S.fillUndo=null;
+            S.build.fillError="";
             S.revHist.forEach(function (r) { r.cancelled=true; });
             S.revHist=[];
             S.reviewLast=false;
@@ -11878,7 +12042,7 @@
           $("cmdFull").textContent = full;
           $("curDeckName").textContent = full;
           $("currentDeckLabel").textContent = (S.build ? "Current draft" : "Current deck") + CS.DOT + deckTotals().total + "/100";
-          $("deckBtn").setAttribute("aria-label", "Your Decks" + (full ? ". Open now: " + full : ""));
+          $("deckBtn").setAttribute("aria-label", ["Your Decks", full, $("curDeckMana").textContent].filter(Boolean).join(CS.DOT));
           $("cmdPick").hidden = $("commanderSelect").disabled; // one legend in the list: nothing to pick
           if ($("pileSheet").open) renderSheet();
           if ($("deckSheet").open) renderOtherDecks();
@@ -12304,9 +12468,9 @@
           d.style.left = "";
           if (typeof d.showModal === "function") d.showModal();
           else d.setAttribute("open", "");
-          if (pop) {
+          if (pop && d.id !== "filterSheet") {
             var w = d.offsetWidth || 400;
-            d.style.top = Math.round(r.bottom + 8) + "px";
+            d.style.top = Math.round(Math.max(8, Math.min(r.bottom + 8, window.innerHeight - d.offsetHeight - 12))) + "px";
             d.style.left = Math.round(Math.max(16, Math.min(r.left, window.innerWidth - w - 16))) + "px";
           }
           var first = d.querySelector(".sheethead button");
@@ -12330,7 +12494,7 @@
           var drafts = CS.savedBuilds(store).filter(function (b) { return b.id !== S.deckId; });
           $("otherDecksHead").hidden = !(decks.length || drafts.length);
           $("currentSettings").hidden = $("otherDecksHead").hidden;
-          $("currentSettings").textContent = "Edit " + $("cmdFull").textContent;
+          $("currentSettings").textContent = "Current deck settings";
           $("resetChoices").textContent = "Reset choices";
           drafts.slice(0, 8).forEach(function (b) {
             var name = savedTeamName(b.rec);
@@ -12344,9 +12508,8 @@
           decks.slice(0, 8).forEach(function (d) {
             var name = info.name(d), when = d.rec.opened ? new Date(d.rec.opened) : null;
             var st = CS.readDeckState(store,d.id);
-            var adds = st ? CS.idsWith(st,"add").length : 0, cuts = st ? CS.cutCount(st.cuts) : 0;
             var meta = [info.detail(d), recoveryFor(d.id) ? "Undo reset available" : "", d.rec.size ? d.rec.size + " imported" : "",
-              adds || cuts ? "+" + adds + " added, " + cuts + " cut" : "",
+              savedEdits(st),
               when ? when.toLocaleDateString([], { month: "short", day: "numeric" }) +
                 (info.groups[name].length > 1 ? " " + when.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "") : ""]
               .filter(Boolean)
@@ -12372,12 +12535,17 @@
           });
         }
 
+        var deckReturn;
         /**
          * Leaves the swipe screen for the paste screen (Update list, New deck, another deck). The deck on screen stays
          * loaded, so Back returns to it as it was; loading another paste replaces it.
          */
         function showSetup(fresh) {
           flushPending();
+          if (!$("app").hidden) deckReturn = {
+            id: S.deckId, y: window.scrollY, side: document.querySelector("#app .side").scrollTop,
+            cards: document.querySelector("#app .swipecol").scrollTop
+          };
           S.swap = null;
           $("app").hidden = true;
           $("setup").hidden = false;
@@ -12387,8 +12555,8 @@
           $("setup").classList.toggle("updating", !fresh);
           $("backBar").hidden = fresh;
           $("backBtn").hidden = !S.state;
-          $("backBtn").textContent = String.fromCharCode(8592) + " " + cmdShort();
-          $("backBtn").setAttribute("aria-label", "Back to " + $("cmdFull").textContent);
+          $("backBtn").textContent = "Return to " + $("cmdFull").textContent;
+          $("backBtn").removeAttribute("aria-label");
           document.querySelector("#importHead label").textContent = fresh ? "Import a deck" : "Update your list";
           $("loadBtn").disabled = false;
           clearCopyReceipts();
@@ -12713,7 +12881,7 @@
           });
           sel.value = S.sort;
           sel.classList.toggle("active", S.sort !== "rec");
-          var hint = S.sort === "rec" ? (S.current === "radar" ? "First printings on Scryfall in the last 90 days" : "Use the list's default order") : CS.sortHint(S.sort, sortName());
+          var hint = S.sort === "rec" ? (S.current === "radar" ? "First printings on Scryfall in the last 90 days" : "") : CS.sortHint(S.sort, sortName());
           if ($("sortHint").textContent !== hint) $("sortHint").textContent = hint;
           sel.title = hint; // cycle 82
         }
@@ -12729,8 +12897,7 @@
           status(
             (key === "rec" ? "Back to " : "Sorted: ") +
               $("sortSelect").selectedOptions[0].textContent +
-              ". " +
-              hint +
+              (hint ? ". " + hint : "") +
               (key !== "rec" && pile && pile.next
                 ? " (among the " + pile.cards.length + " cards loaded so far)"
                 : "") +
@@ -12895,7 +13062,8 @@
           var rev = pile.kind === "review"; // cycle 47: Filled for you
           if (rev) {
             var hint = el("div", { class: "review-hint small",
-              text: reviewLeft().length + " to review" + CS.DOT + "Drop or Maybe looks for a replacement." });
+              text: reviewLeft().length + " to review" + CS.DOT + "Drop or Maybe looks for a replacement." +
+                (isNarrow() && S.fillUndo ? " Undo Fill is in Your Deck." : "") });
             var replacement = S.reviewReplacement;
             if (replacement && reviewLeft().includes(replacement) && next[0].id !== replacement)
               hint.appendChild(glowButton("Review " + S.cardInfo[replacement].name + " next", function () {
@@ -16825,7 +16993,7 @@
           gc.disabled = !!S.build;
           $("fGcNote").textContent = S.build
             ? "In a build, your bracket decides (Your Build, Bracket)"
-            : "On by default. Excludes cards on the Commander Brackets Game Changers list.";
+            : "On by default for imported decks. Uses the Commander Brackets list.";
           var n = CS.filterCount(settings, !!S.build) + (browse ? browse.labels.length : 0);
           var filters = settings.types.concat(browse ? browse.labels : []);
           if (settings.hideGameChangers && !S.build) filters.push("No Game Changers");
@@ -17048,6 +17216,8 @@
           if (!S.state) return;
           loadSeq++; // a load still on its way won't replace the deck
           $("loadBtn").disabled = false;
+          S.lastPartner = null;
+          S.forcePartner = S.fromLoad = S.recentBusy = false;
           setupError("");
           setupMsg("");
           $("setup").hidden = true;
@@ -17055,6 +17225,15 @@
           saveLast();
           render();
           focusDeckBtn(); // cycle 57
+          var prior = deckReturn;
+          deckReturn = null;
+          // Restore the original position after the in-app layout is active again.
+          if (prior) requestAnimationFrame(function () {
+            if ($("app").hidden || prior.id !== S.deckId) return;
+            document.querySelector("#app .side").scrollTop = prior.side;
+            document.querySelector("#app .swipecol").scrollTop = prior.cards;
+            window.scrollTo(0, prior.y);
+          });
         });
         $("copyDeckBtn").addEventListener("click", copyWholeDeck);
         // cycle 55 (stage 1, the swipe log): this deck's swipes as text, for training later (reads the save, writes nothing)
@@ -17092,6 +17271,8 @@
           },
         );
         $("undoBtn").addEventListener("click", undo);
+        $("deckNext").addEventListener("click", function () { fillRest(false); });
+        $("undoFill").addEventListener("click", undoFill);
         $("modeAdd").addEventListener("click", function () {
           closeSheet(); // cycle 57: on a phone the switch sits in the pile sheet
           setMode("add");
@@ -17225,6 +17406,11 @@
           // On wide screens the deck is beside the working tab, not a replacement for it.
           if (!narrow && curTab === "deck" && !$("app").hidden) goHome(S.mode);
         }
+        document.querySelectorAll("#app .layout > *").forEach(function (pane) {
+          pane.addEventListener("scroll", function () {
+            pane.classList.toggle("has-scroll", pane.scrollTop > 1);
+          }, {passive:true});
+        });
         $("lookingAt").before(document.querySelector(".modeswitch"));
         $("app").appendChild($("status"));
         $("app").appendChild($("deckPopSr"));
@@ -17515,9 +17701,9 @@
 
         function showListCaption() {
           var p = pileByKey(S.current), label = p ? p.label : "";
-          if (p && p.key === bestKey() && !browse && S.shown) label = "Would you add this card?";
+          if (p && p.key === bestKey() && S.shown) label = "";
           if (p && p.key === "radar") label = "New Set Radar" + CS.DOT + "First printings in your colors, last 90 days";
-          if (browse && p && p.kind !== "review") label += CS.DOT + browse.labels.join(CS.DOT);
+          if (browse && p && p.kind !== "review") label = [label].concat(browse.labels).filter(Boolean).join(CS.DOT);
           $("lookingAt").textContent = $("lookingAt").dataset.confirmation || label;
         }
 
@@ -17560,9 +17746,7 @@
             hero.replaceChildren(glowCard(commander, function () { showCard(commander); }, commander.name));
           }
           $("totalSec").hidden = false;
-          $("deckNext").hidden = step.over >= 0;
-          $("deckNext").textContent = step.over < 0 ? step.label : "";
-          $("deckNext").onclick = step.over < 0 ? function () { goHome("add"); } : null;
+          $("deckNext").hidden = !S.build || S.build.locked || step.over >= 0 || incompleteImport();
           $("deckTotal").classList.toggle("ready", !step.over && !reviewLeft().length);
           $("cutHeading").textContent = step.over > 0 ? "Cut to 100" + CS.DOT + step.over + " to go"
             : step.over < 0 ? "Your deck has " + t.total + " cards" : "Your deck is at 100 cards";
@@ -17693,13 +17877,24 @@
         var mapState = null;
         var mapKinds = { setup: "Setup", engine: "Engine", payoff: "Payoff", damage: "Damage" };
         function mapSignature(cards) {
-          return JSON.stringify([S.deckId, S.commander && S.commander.id, cards.map(function (s) {
+          return JSON.stringify([S.deckId, S.commander && S.commander.id, S.build && S.build.rec.basics, cards.map(function (s) {
             return [s.id, s.name, s.copies, s.oracle];
           })]);
         }
         function openMap() {
           var prior={x:window.scrollX,y:window.scrollY,side:document.querySelector("#app .side").scrollTop};
           var cards = slimsNow().filter(Boolean);
+          var signature=mapSignature(cards), fill=S.build && S.build.rec.basics;
+          // Fill stores counts, not printings. Only the fixed types of ordinary
+          // basics are known here (CR 205.4c, 305.6). Wastes has no subtype.
+          Object.keys(fill || {}).forEach(function (name) {
+            if (!(fill[name]>0) || !CS.isBasicLand(name) || /^snow-covered /i.test(name) ||
+                cards.some(function (c) {return c.name===name;})) return;
+            var land=CS.slimCard({name:name,id:"basic-"+name,layout:"normal",cmc:0,
+              type_line:"Basic Land"+(name==="Wastes" ? "" : " "+String.fromCharCode(8212)+" "+name)});
+            land.fromFill=true;
+            cards.push(land);
+          });
           var leader = S.commander && (S.commander.base || S.commander);
           var report = interactionReport(cards, leader), edges = report.edges;
           var grouped = new Map(), covered = new Set();
@@ -17730,7 +17925,10 @@
           $("mapRoutes").hidden = !routes.length;
           $("mapConflicts").hidden = !warns.length;
           $("mapViews").hidden = false;
-          home = home || (edges.length ? edges[0].from : null);
+          // A list's first source is not its commander. Start with all pairs
+          // when no direct commander interaction has been recognized.
+          var view=mapView(home && home.id);
+          view.whole=!home && !!edges.length;
           var effects = new Map();
           edges.forEach(function (e) {
             var line = [e].concat(e.also || []);
@@ -17741,7 +17939,7 @@
           });
           mapState = { index:index, edges:edges, cards:connected, effects:effects, home:home && home.id, past:[], mode:"mapHome", prior:prior,
             routes:routes, conflicts:warns, selected:{}, variant:{}, choices:{},
-            view:mapView(home && home.id), sig:mapSignature(cards) };
+            view:view, sig:signature };
           // Scope includes the entire current list, even if a focus or filter hides it.
           // Keep unresolved names out of the resolved-card denominator.
           var directory=new Map();
@@ -17754,7 +17952,6 @@
           S.matched.forEach(function (row) {
             if (!row.card && !row.line.side) register(row.line,"unresolved");
           });
-          var fill=S.build && S.build.rec.basics;
           Object.keys(fill || {}).forEach(function (name) {if (fill[name]>0) register({name:name},"basic");});
           mapState.directory=Array.from(directory.values()).sort(function (a,b) {return a.card.name.localeCompare(b.card.name);});
           var unknown=mapState.directory.filter(function (x) {return x.status==="unresolved" || x.status==="basic";});
@@ -17793,6 +17990,7 @@
             if (seen.has(id) || !nodes.has(id)) return;
             seen.add(id);
             var q=[nodes.get(id)];
+            groups.push(q);
             for (var node of q) {
               order.push(node);
               node.adj.sort(function (a,b) {return eventLabel(a.e).localeCompare(eventLabel(b.e));});
@@ -17801,8 +17999,12 @@
               });
             }
           }
+          var groups=[];
           visit(home);
-          nodes.forEach(function (n) {visit(n.card.id);});
+          // Place each remaining group around its busiest junction, not an
+          // arbitrary first spell. Position never assigns a leader or a score.
+          Array.from(nodes.values()).sort(function (a,b) {return b.adj.length-a.adj.length;})
+            .forEach(function (n) {visit(n.card.id);});
           for (var ring=0;cells.length<order.length;ring++) {
             var part=[];
             for (var x=-ring;x<=ring;x++) for (var y=-ring;y<=ring;y++)
@@ -17810,8 +18012,35 @@
             part.sort(function (a,b) {return Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x);});
             cells.push(...part);
           }
-          order.forEach(function (n,i) {Object.assign(n,cells[i]);});
-          return {nodes:nodes,order:order,edges:edges,radius:ring-1};
+          // Keep independent groups apart. A single common enabler/payoff
+          // gets its own ring so distant wires cannot pass through a second hub.
+          var bands=[], width=0, height=0, band, limit=Math.max(9,Math.sqrt(order.length)*1.6);
+          groups.forEach(function (g) {
+            var spokes=g.length-1, hub=g[0];
+            var wheel=spokes>=2 && spokes<=20 && hub.adj.length===spokes && g.slice(1).every(function (n) {return n.adj.length===1;});
+            var radius=wheel ? Math.max(1.1,.19*spokes) : Math.ceil((Math.sqrt(g.length)-1)/2);
+            var size=radius*2+1.2;
+            if (!band || band.width+size>limit+1) {
+              band={width:0,top:height,height:0,items:[]};
+              bands.push(band);
+            }
+            g.forEach(function (n,i) {
+              var angle=Math.PI*2*(i-1)/spokes;
+              n.x=band.width+size/2+(wheel && i ? Math.cos(angle)*radius : cells[i].x);
+              n.y=wheel && i ? Math.sin(angle)*radius : cells[i].y;
+              band.items.push(n);
+            });
+            band.width+=size;
+            width=Math.max(width,band.width);
+            band.height=Math.max(size,band.height);
+            height=band.top+band.height;
+          });
+          bands.forEach(function (b) {
+            b.items.forEach(function (n) {
+              n.x-=b.width/2;n.y+=b.top+(b.height-height)/2;
+            });
+          });
+          return {nodes:nodes,order:order,edges:edges,rx:width/2,ry:height/2,groups:groups,leader:home};
         }
         function networkSVG(graph,mini,x,y,dx,dy) {
           function make(tag,attrs) {
@@ -17822,8 +18051,7 @@
           var root=make("svg",{"aria-hidden":"true",focusable:"false"});
           var palette={setup:"#91caff",engine:"#87e0d1",payoff:"#d1b5ff",damage:"#ffa792"};
           if (mini) {
-            var r=graph.radius+0.4;
-            root.setAttribute("viewBox",[-r,-r,r*2,r*2].join(" "));
+            root.setAttribute("viewBox",[-graph.rx,-graph.ry,graph.rx*2,graph.ry*2].join(" "));
           }
           var paths={};
           graph.edges.forEach(function (e) {
@@ -17836,16 +18064,17 @@
             }
             var d="M"+ax+" "+ay+"L"+bx+" "+by;
             if (!mini) d+="m"+(-ux*9-uy*6)+" "+(-uy*9+ux*6)+"L"+bx+" "+by+"l"+(-ux*9+uy*6)+" "+(-uy*9-ux*6);
-            var key=e.kind+"-"+(e.from.id===graph.order[0].card.id || e.to.id===graph.order[0].card.id);
+            var key=e.kind;
             if (!paths[key]) paths[key]={kind:e.kind,d:""};
             paths[key].d+=d;
           });
           Object.keys(paths).forEach(function (key) {
             root.append(make("path",{d:paths[key].d,fill:"none",stroke:palette[paths[key].kind] || "#adaed5",
-              "stroke-width":mini ? .041:1.7,opacity:key.endsWith("true") ? .94:.34,"pointer-events":"none"}));
+              "stroke-width":mini ? .041:1.7,opacity:.68,"pointer-events":"none"}));
           });
-          if (mini) graph.order.forEach(function (n,i) {
-            root.append(make("circle",{cx:n.x,cy:n.y,r:i ? .19:.29,fill:i?palette[n.adj[0].e.kind]:"#ffe6ad"}));
+          if (mini) graph.order.forEach(function (n) {
+            var leader=n.card.id===graph.leader;
+            root.append(make("circle",{cx:n.x,cy:n.y,r:leader ? .29:.19,fill:leader?"#ffe6ad":palette[n.adj[0].e.kind]}));
           });
           return root;
         }
@@ -17881,8 +18110,8 @@
             tiles.append(item);n.tile=item;
           });
           root.append(tiles);
-          var dx=146,dy=130;
-          graph.order.forEach(function (n) {n.height=n.tile.offsetHeight;dy=Math.max(dy,n.height+38);});
+          var dx=134,dy=114;
+          graph.order.forEach(function (n) {n.height=n.tile.offsetHeight;dy=Math.max(dy,n.height+30);});
           graph.order.forEach(function (n) {
             n.tile.style.left=(cx+n.x*dx)+"px";n.tile.style.top=(cy+n.y*dy)+"px";
             n.tile.addEventListener("focus",function () {
@@ -17890,8 +18119,16 @@
               v.x=-n.x*dx*v.zoom;v.y=-n.y*dy*v.zoom;mapCamera();
             });
           });
+          // When groups extend past the viewport, open on a real card
+          // rather than the empty space between components.
+          if (v.x===0 && v.y===0 && graph.order.length && (graph.rx*dx>cx || graph.ry*dy>cy)) {
+            var start=graph.order[0];
+            if (Math.abs(start.x*dx)>cx-55 || Math.abs(start.y*dy)>cy-start.height/2) {
+              v.x=-start.x*dx*v.zoom;v.y=-start.y*dy*v.zoom;
+            }
+          }
           root.prepend(networkSVG(graph,false,cx,cy,dx,dy));
-          m.bounds={x:graph.radius*dx+65,y:graph.radius*dy+dy/2};
+          m.bounds={x:graph.rx*dx,y:graph.ry*dy};
           mapCamera();
         }
         function mapOverview(leader,direct,edges) {
@@ -17909,11 +18146,28 @@
           if (leaderName) {
             var title = el("span",null,[el("b",{text:leaderName}),
               el("small",{text: direct ? m.index.get(direct.id).length + (m.index.get(direct.id).length === 1 ? " card" : " cards") + " linked to your commander" :
-                "No direct commander link found"})]);
-            if (edges.length) panel.append(el("button",{type:"button",id:"mapLeader",onclick:function () {
-              changeMapFocus(m.home);
-            }},[title,el("em",{text:direct ? "Focus" : "First link"})]));
-            else panel.append(title);
+                "No direct link found for your commander"})]);
+            panel.append(el("button",{type:"button",id:"mapLeader",onclick:function () {
+              if (direct) changeMapFocus(direct.id);
+              else showMapCard(leader,this,"The map recognizes only some interactions. A missing link does not mean this card lacks support.");
+            }},[title,el("em",{text:direct ? "Focus" : "Rules"})]));
+          }
+          if (graph && graph.groups.length) {
+            var hubs=el("div",{class:"map-deck-grid"});
+            graph.groups.forEach(function (group) {
+              var hub=group[0], one=hub.adj[0].e;
+              if (group.length<3 || hub.adj.length!==group.length-1 ||
+                  !group.slice(1).every(function (n) {return n.adj.length===1;})) return;
+              var single=one.flow && one.flow.limit==="onceEachTurn" && hub.adj.every(function (a) {
+                return !a.e.also && a.e.to.id===hub.card.id && a.e.target===one.target;
+              });
+              hubs.append(mapRow(hub.card.name, single ? hub.adj.length+" alternatives. One shared trigger, at most once each turn." :
+                count(hub.adj.length)+" through this card",function () {changeMapFocus(hub.card.id);},one.kind));
+            });
+            if (hubs.childElementCount && hubs.childElementCount===graph.groups.length) {
+              panel.append(el("h3",{text:graph.groups.length===1 ? "One connected group" :
+                graph.groups.length+" separate groups"}),hubs);
+            }
           }
           var group = m.routes.find(function (g) { return g[0].kind === "win"; }) || m.routes[0];
           if (group) {
@@ -18028,7 +18282,7 @@
           $("mapSummary").hidden = id !== "mapHome";
           $("mapCatalog").hidden = id !== "mapCatalog";
           $("pairView").hidden = !pair;
-          $("mapAnchor").hidden = !pair || !m.home;
+          $("mapAnchor").hidden = !pair || !m.edges.length;
           $("pathView").hidden = !route && id !== "mapConflicts";
           ["mapHome","mapPairs","mapRoutes","mapConflicts"].forEach(function (key) {
             $(key).setAttribute("aria-pressed", String(id === key || (id==="mapCatalog" && key==="mapHome")));
@@ -18201,6 +18455,8 @@
           };
         });
         function eventLabel(e) {
+          if (e.flow && e.flow.event==="enter" && e.flow.match==="land" && e.flow.controllerRule==="you") return "Landfall";
+          if (e.flow && e.flow.event==="cast" && (e.flow.result || "").startsWith("copy that spell.")) return "Copy on cast";
           if (e.flow) return e.flow.label;
           var labels = {
             "spell-copy":"Spell copy", "creature-copy":"Creature copy", "historic-entry":"Historic entry",
@@ -18230,6 +18486,12 @@
           if (source && source.isConnected) source.focus({preventScroll:true});
           $("mapEvidence").replaceChildren();
         }
+        function detailReason(edge) {
+          if (!edge.flow || !edge.flow.result || !(edge.reason || "").endsWith(" See Card rules for the remaining instructions.")) return edge.reason;
+          // Keep the full conditional follow-up when a list preview is shortened.
+          var result=readableRules(edge.flow.result);
+          return result.charAt(0).toUpperCase()+result.slice(1);
+        }
         function mapProof(edge, other, source) {
           $("mapEvent").textContent=eventLabel(edge);
           function focusButton(c,id) {
@@ -18237,7 +18499,7 @@
           }
           $("mapEvidence").replaceChildren(
             el("h3", { text: mapTitle(edge) }),
-            el("p", { text: edge.reason }),
+            el("p", { text: detailReason(edge) }),
             el("p", { text: edge.condition }),
             el("details", null, [el("summary", { text: "Card rules" }), mapQuote(edge.from, edge.source), mapQuote(edge.to, edge.target)])
           );
@@ -18245,7 +18507,7 @@
             $("mapEvidence").append(el("details",{class:"map-also"},[
               el("summary",{text:"Also" + CS.DOT + eventLabel(f)}),
               el("h3",{text:mapTitle(f)}),
-              el("p",{text:f.reason}),el("p",{text:f.condition}),mapQuote(f.from,f.source),mapQuote(f.to,f.target)
+              el("p",{text:detailReason(f)}),el("p",{text:f.condition}),mapQuote(f.from,f.source),mapQuote(f.to,f.target)
             ]));
           });
           $("mapEvidence").append(focusButton(other,"mapRefocus"));
@@ -18284,6 +18546,7 @@
           if (c.manaCost) facts.append(el("div",{text:"Mana cost" + CS.DOT + readableCost(c.manaCost)}));
           if (facts.childNodes.length) panel.append(facts);
           if (c.oracle) panel.append(el("blockquote",{text:printedRules(c)}));
+          else if (c.fromFill) panel.append(el("p",{text:"Added by Fill. The map uses its basic land type, without assuming a printing."}));
           else if (c.id) panel.append(el("p",{text:"Full rules unavailable."}));
           // Do not request a single image until the player asks to see that printing.
           if (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image)) {
@@ -18305,9 +18568,9 @@
         }
         function mapLookup() {
           var m=mapState, q=$("mapFocus").value.trim().toLowerCase();
-          var search=!!q || !m.home;
+          var search=!!q || !m.edges.length;
           $("mapLookup").hidden = !search;
-          $("mapBack").disabled = !m.past.length && !(m.home && q);
+          $("mapBack").disabled = !m.past.length && !q;
           $("mapStage").hidden = $("mapTools").hidden = search;
           $("mapGroup").hidden = $("mapList").hidden = search;
           if (!search) return;
@@ -18392,6 +18655,8 @@
           $("mapFocus").value="";
           mapLookup();
           $("mapFocus").placeholder=view.kind ? "Find" : "Find a card";
+          $("mapReset").textContent=m.home ? "Start" : "Deck";
+          $("mapReset").setAttribute("aria-label",m.home ? "Return to "+m.cards.get(m.home).name : "Return to whole deck");
           $("mapList").setAttribute("aria-pressed",String(view.list));
           $("mapStage").classList.toggle("as-list",view.list);
           $("mapStage").scrollTop=0;
@@ -18585,7 +18850,7 @@
           var v=mapState.view;v.zoom=1;v.x=v.y=0;mapCamera();
         };
         $("mapList").onclick=function () {mapState.view.list=!mapState.view.list;renderMap();};
-        $("mapReset").onclick=function () {changeMapFocus(mapState.home);};
+        $("mapReset").onclick=function () {if (mapState.home) changeMapFocus(mapState.home); else showWholeDeck();};
         $("mapBack").onclick=function () {
           var m=mapState;
           if (m.mode==="mapPairs" && $("mapFocus").value.trim()) {
@@ -18816,7 +19081,7 @@
             el("p", { text: editing ? "Keep your swaps and review history." : "Review as many swaps as you like. Open your recap anytime." }),
             el("p", { class: "muted", text: sampleMode ? "Sample changes reset on exit or reload."
               : "Swaps change your deck as you go. You can undo them. Your recap lasts for this visit." }),
-            el("label", { for: select.id, text: "What do you want to work on?" }), select, goalHelp,
+            el("label", { for: select.id, text: "Tuning goal" }), select, goalHelp,
             el("label", { for: limit.id, text: "Budget for additions (USD, optional)" }), limit,
             el("p", { id: "roundHint", class: "muted small",
               text: "Applies to additions this round. Cuts give no credit. Uses Scryfall nonfoil prices and skips unpriced cards under a budget." }),
@@ -18920,7 +19185,7 @@
               ctx.font = "bold " + size + "px Arial, sans-serif";
               ctx.fillText(label, x, y, 1010 - x);
             }
-            line("COMMANDER SWIPE", 62, 82, 32, "#f0c572");
+            line("COMMAND CRAFT", 62, 82, 32, "#f0c572");
             line("My Commander swaps", 62, 162, 62, "#fff9e9");
             if (pages) line(pages.options[pages.selectedIndex].textContent, 610, 82, 28, "#f0c572");
             page.forEach(function (p, i) {

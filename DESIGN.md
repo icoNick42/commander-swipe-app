@@ -1,4 +1,4 @@
-# Design notes: Commander Swipe
+# Design notes for Command Craft
 
 The look and layout rules for `index.html`. Written in PM cycle 4 (2026-11-17). There was no design system before this, so these values are **provisional picks**, not a tested brand. Change them here first, then in the `:root` block of `index.html`, so the two stay in step.
 

@@ -17,15 +17,18 @@ const cards=[boss,...picks,...decks.flatMap(d=>d.cards.map(x=>x.card))].map(c=>(
     art_crop:"https://cards.scryfall.io/art_crop/front/"+c.id+".jpg"},legalities:{commander:"legal"},prices:{usd:"1.25"}}));
 const cardviews=picks.map(c=>({name:c.name,id:c.id,num_decks:30,potential_decks:100,synergy:.1}));
 const url=process.argv[2]||"http://127.0.0.1:8622/",apple=process.argv[3]==="webkit";
-async function check(browser,width,height){
+async function check(browser,width,height,fill=false){
   const mobile=width<900;
+  const chief=cards.find(c=>c.name==="Kaust, Eyes of the Glade");
+  const foreign=cards.find(c=>c.type_line.includes("Creature")&&c.color_identity.some(k=>!chief.color_identity.includes(k)));
+  const feed=fill?cardviews.concat({name:foreign.name,id:foreign.id,num_decks:100,potential_decks:100,synergy:.5}):cardviews;
   const ctx=await browser.newContext({viewport:{width,height},colorScheme:width===320?"light":"dark",
     hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   await ctx.route("**/*",r=>{
     const req=r.request(),u=new URL(req.url());
     if(req.url().startsWith(url)&&req.method()==="GET")return r.continue();
-    if(u.hostname==="json.edhrec.com")return r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews}]}}}});
+    if(u.hostname==="json.edhrec.com")return r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",cardviews:feed}]}}}});
     if(u.hostname==="iconick42.github.io"&&u.pathname.startsWith("/commander-swipe-data/"))return r.fulfill({json:{}});
     if(u.hostname==="api.scryfall.com"){
       if(u.pathname==="/cards/named")return r.fulfill({json:cards.find(c=>c.name===u.searchParams.get("exact"))||boss});
@@ -213,11 +216,24 @@ async function check(browser,width,height){
       await total(n);assert.deepEqual(await last(),previous);
       assert.deepEqual(await deckIdentity(),screen,tab+" setup cancel");
       assert.deepEqual(await saved(),state,tab+" mutated saves");
+      await click("#deckBtn");await click("#newDeckSheetBtn");
+      const label="Return to "+previous.commander;
+      const back=p.getByRole("button",{name:label,exact:true});
+      await back.waitFor();await target("#backBtn");
+      assert.ok((await back.innerText()).includes(label));
+      assert.ok(await back.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      if(mobile)await back.tap();else await back.click();
+      await p.waitForSelector("#app");await total(n);
+      assert.deepEqual(await deckIdentity(),screen,tab+" collection return");
+      assert.deepEqual(await saved(),state,tab+" collection changed choices");
     }
     await click("#deckBtn");await p.waitForSelector("#currentDeckLabel");
     if(process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-decks-"+name+".png"});
     assert.match(await p.innerText("#currentDeckLabel"),/current|active|open now/i);
     assert.match(await p.innerText("#curDeckName"),new RegExp(name));
+    await p.waitForSelector("#curDeckMana");
+    const commander=cards.find(c=>c.name===previous.commander);
+    assert.ok((await p.innerText("#curDeckMana")).includes("Mana value "+commander.cmc));
     assert.equal(await p.locator("#otherDecks button").filter({hasText:name}).count(),0);
     await click("#newDeckSheetBtn");await click("#backBtn");
     assert.deepEqual(await last(),previous,"collection cancel lost reload pointer");
@@ -226,6 +242,38 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
+    if(fill){
+      // A draft plus a separately chosen card. The displayed count includes the commander.
+      const options=cards.filter(c=>!c.type_line.includes("Land")&&!c.type_line.includes("Legendary")&&
+        c.color_identity.every(k=>chief.color_identity.includes(k))&&!picks.some(x=>x.name===c.name));
+      const base=[chief,...[...new Map(options.map(x=>[x.name,x])).values()].slice(0,55)].map(c=>"1 "+c.name).join("\n");
+      await p.fill("#exportText",base);await click("#loadBtn");await ready(chief.name,56);
+      await add(57);
+      const prior=await whole();assert.ok(prior.startsWith(base+"\n1 "));
+      const start=p.getByRole("button",{name:"Fill to 100",exact:true});
+      await start.waitFor();
+      await target("#deckNext");
+      await click("#deckNext");
+      await p.waitForSelector("#stage .review-hint");
+      await total(100);
+      const complete=await whole();
+      assert.ok(complete.startsWith(prior+"\n"));
+      const added=complete.slice(prior.length+1).split("\n");
+      const quantity=lines=>lines.reduce((sum,line)=>sum+parseInt(line,10),0);
+      assert.equal(quantity(added),43);
+      assert.ok(!added.includes("1 "+foreign.name),"out-of-color card in fill");
+      const basic=added.filter(x=>/^\d+ (Forest|Plains|Mountain|Island|Swamp)$/.test(x));
+      assert.ok(quantity(basic)>0&&quantity(basic)<43,"expected spells and basics");
+      for(const line of basic)assert.ok(chief.color_identity.includes(({Forest:"G",Plains:"W",Mountain:"R",Island:"U",Swamp:"B"})[line.split(" ")[1]]));
+      assert.equal(await start.isVisible(),false);
+      const undo=p.getByRole("button",{name:"Undo Fill",exact:true});
+      await undo.waitFor();await target("#undoFill");await undo.click();
+      await total(57);assert.equal(await whole(),prior);
+      await p.reload({waitUntil:"domcontentloaded"});await ready(chief.name,57);
+      assert.equal(await whole(),prior);assert.deepEqual(errors,[]);
+      console.log(width,"56 + manual pick + 43 filled including",quantity(basic),"basics, undo and reload passed");
+      return;
+    }
     await open(kaust,"Kaust");await header();await add(101);
     const first=await whole();
     assert.ok(first.startsWith(kaust+"\n1 "));
@@ -256,6 +304,8 @@ async function check(browser,width,height){
 }
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
-  try{for(const [w,h] of (apple?[[320,568],[390,844]]:[[1363,936]]))await check(browser,w,h);}
+  try{for(const [w,h] of (apple?[[320,568],[390,844]]:[[1363,936]])){
+    await check(browser,w,h);await check(browser,w,h,true);
+  }}
   finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

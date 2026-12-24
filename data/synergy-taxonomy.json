@@ -1,6 +1,6 @@
 {
  "meta": {
-  "name": "Commander Swipe synergy taxonomy",
+  "name": "Command Craft synergy taxonomy",
   "schema_version": 1,
   "built": "2026-11-17",
   "about": "Kinds of card interactions in Magic: The Gathering Commander, as text patterns a recommender can run on Scryfall card data. Themes have enablers (make the resource) and payoffs (reward it); events pair producers with consumers; doublers multiply them. Also typal/card-type/keyword axes, nonbos, bracket flags, deckbuilding role targets, and add/cut/swap scoring settings.",

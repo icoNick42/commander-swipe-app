@@ -1,6 +1,6 @@
 {
-  "name": "Commander Swipe",
-  "short_name": "Cmdr Swipe",
+  "name": "Command Craft",
+  "short_name": "Command Craft",
   "description": "Swipe through card ideas for a Commander deck, make cuts, and copy the finished list back.",
   "start_url": "./",
   "scope": "./",

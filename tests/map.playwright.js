@@ -6,8 +6,18 @@ const {chromium,webkit,devices}=require("playwright");
 const stock=require("./fixtures/manafold_precons_c80.json").decks.find(d=>d.name==="Deadly Disguise");
 const {cards,power}=require("./fixtures/tune-oracle.json");
 const picks=[cards["Yarus, Roar of the Old Gods"],cards["Pyrotechnic Performer"]].map(c=>({...c,layout:"normal",prices:{usd:"1.25"}}));
+// Public Oracle text from /cards/{id}, normal faces only (CR 305, 603, 707).
+const tamer="Nissa, Leyline Tamer", tyrant="Jin-Gitaxias, Progress Tyrant", dash=String.fromCharCode(8212);
+const pairCards=[
+  {id:"e969d1f3-9595-498b-81cb-6cf4df2cad5d",name:tamer,mana_cost:"{3}{W}{U}{B}{R}",cmc:7,
+    type_line:"Legendary Creature "+dash+" Elf Wizard",color_identity:["W","U","B","R"],
+    oracle_text:"Deathtouch, vigilance\nLandfall "+dash+" Whenever a land you control enters, draw a card. Then if this is the first time this ability has resolved this turn, reveal cards from the top of your library until you reveal a creature card. Put that card onto the battlefield and the rest on the bottom of your library in a random order."},
+  {id:"c57b4876-5387-4f73-b8e2-8e7bdca8b0bc",name:tyrant,mana_cost:"{5}{U}{U}",cmc:7,
+    type_line:"Legendary Creature "+dash+" Phyrexian Praetor",color_identity:["U"],
+    oracle_text:"Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.)\nWhenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn."}
+].map(c=>({...c,layout:"normal",keywords:[],power:"5",toughness:"5"}));
 const all=stock.cards.map(({card})=>({...card,power:power[card.name],
-  toughness:card.name==="Krosan Cloudscraper"?"13":cards[card.name]?.toughness})).concat(picks);
+  toughness:card.name==="Krosan Cloudscraper"?"13":cards[card.name]?.toughness})).concat(picks,pairCards);
 const sidar="Sidar Kondo of Jamuraa", leader=stock.cards[0].card.name;
 const cardviews=picks.map(c=>({id:c.id,name:c.name,num_decks:30,potential_decks:100,synergy:0.1}));
 const url=process.argv[2]||"http://127.0.0.1:8572/", base=new URL(".",url).href, apple=process.argv[3]==="webkit";
@@ -383,6 +393,40 @@ async function check(browser,width,height,colorScheme){
       await click("#mapPairs");await p.fill("#mapFocus","Forest");assert.match(await p.innerText("#mapLookup"),/No supported link/);
       await p.fill("#mapFocus","Unresolved Test Card");assert.match(await p.innerText("#mapLookup"),/Not assessed/);
       await close();await total(100);
+      // An unlinked commander must never send the player to an arbitrary
+      // spell or pass its leader highlight to a different card.
+      for(const lands of [false,true]){
+        await click("#deckBtn");await click("#newDeckSheetBtn");await p.waitForSelector("#setup");
+        const list=[tamer,"Sol Ring",tyrant,"Arcane Signet"].map(name=>"1 "+name);
+        if(lands)list.push("96 Plains");
+        await p.fill("#exportText",list.join("\n"));await click("#loadBtn");await p.waitForSelector("#app");
+        if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
+        await deck();await total(lands?100:4);
+        await click("#openMap");await fit();await click("#mapLeader");
+        if(!lands){
+          assert.equal(await p.innerText("#mapEvidence h3"),tamer);
+          assert.match(await p.innerText("#mapEvidence"),/Whenever a land you control enters/);
+          await click("#mapProofClose");
+          assert.match(await p.innerText("#mapOverview"),/at most once each turn/);
+          await click("#mapPairs");
+          assert.equal(await p.locator(".network-card.leader").count(),0);
+          assert.equal(await p.innerText("#mapAnchor"),"Whole deck");
+          await search(tyrant);await click("#mapList");
+          await p.locator("#mapLinks .map-row").filter({hasText:"Sol Ring"}).click();
+          assert.match(await p.innerText("#mapEvidence"),/Once each turn/);
+          await click("#mapRefocus");assert.equal(await p.innerText("#mapCenter"),"Sol Ring");
+          await click("#mapBack");assert.equal(await p.innerText("#mapCenter"),tyrant);
+          await click("#mapReset");assert.equal(await p.innerText("#mapAnchor"),"Whole deck");
+        }else{
+          assert.equal(await p.innerText("#mapCenter"),tamer);await click("#mapList");
+          assert.equal(await p.locator("#mapLinks .map-row").count(),1);
+          await click("#mapLinks .map-row");
+          assert.equal(await p.innerText("#mapEvent"),"Landfall");
+          assert.match(await p.innerText("#mapEvidence"),/first time this ability has resolved this turn/);
+          await click("#mapProofClose");
+        }
+        await close();await total(lands?100:4);
+      }
     }
     console.log(width,colorScheme,"map ms",times,"rules, navigation, privacy and cut/restore passed");
     assert.deepEqual(errors,[]);

@@ -1,5 +1,5 @@
 /*
- * Commander Swipe: core logic.
+ * Command Craft core logic.
  *
  * Pure functions with no page access, so the same file runs in the browser
  * (loaded with a plain <script src="core.js">, which makes `CS` a global)
@@ -8306,7 +8306,7 @@
         return "- " + e.name + ": " + (e.why ? CS.KEEP_WHY_WORDS[e.why] : "no reason given");
       });
     if (!lines.length) return "";
-    return ["Commander Swipe keep notes for " + commanderName + " (cut ideas I kept):"].concat(lines).join("\n");
+    return ["Command Craft keep notes for " + commanderName + " (cut ideas I kept):"].concat(lines).join("\n");
   };
 
   // ---------------------------------------------------------- start over (cycle 30)

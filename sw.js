@@ -1,5 +1,5 @@
 /*
- * Commander Swipe service worker (cycle 71): keeps a copy of the page's own files so the installed app opens
+ * Command Craft service worker (cycle 71): keeps a copy of the page's own files so the installed app opens
  * with no connection.
  *
  * Network first: every load asks the site, so a new version goes live on the next load; the saved copy is only
@@ -9,10 +9,10 @@
  * Other apps share this github.io address, so the cache name keeps the "cs-" prefix, and only "cs-shell-"
  * caches are ever deleted here.
  */
-var CACHE = "cs-shell-v9"; // Keep the scoring helpers with their page.
+var CACHE = "cs-shell-v10"; // Keep the scoring helpers with their page.
 var SHELL = [
   "./",
-  "core.js?v=101",
+  "core.js?v=102",
   "manifest.webmanifest",
   "data/card_tags.json",
   "data/axes.json",

@@ -99,6 +99,11 @@ async function check(browser,width,height,colorScheme,restore){
       return;
     }
     await visible("#loadBtn");await view("home");
+    const brand="Command Craft";
+    assert.equal(await p.title(),brand);
+    assert.equal(await p.getAttribute('meta[name="apple-mobile-web-app-title"]',"content"),brand);
+    const manifest=await p.evaluate(async()=> (await fetch(document.querySelector('link[rel="manifest"]').href)).json());
+    assert.deepEqual([manifest.name,manifest.short_name,manifest.start_url,manifest.scope],[brand,brand,"./","./"]);
     await jump("buildStartHead");await visible("#buildStartHead");
     await click("#discoverOpen");await p.waitForSelector("#discoverCard");
     await click("#discoverSave");await click("#discoverFavorites");await click("#discoverClose");
@@ -118,6 +123,7 @@ async function check(browser,width,height,colorScheme,restore){
     await click("#sampleExit");await p.waitForSelector("#setup");
     assert.equal(await snapshot(),saved);
     await open(stock);await p.waitForSelector("#stage .card");await view("add");
+    assert.doesNotMatch(await p.innerText("#app"),/would you add this card/i);
     // Nothing commits on Close, or if a later field fails to validate.
     assert.equal(await p.isVisible("#filtersBadge"),false);
     const type='#fTypes [data-type=creature]';
@@ -133,9 +139,12 @@ async function check(browser,width,height,colorScheme,restore){
     assert.equal(await p.isChecked("#fGameChangers"),false);
     await click("#filterReset");await click("#fGems");await click("#filterDone");
     await p.waitForSelector("#stage .browse-stats");
+    await p.waitForSelector("#lookingAt");
+    assert.match(await p.innerText("#lookingAt"),/Hidden Gems/);
     await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
     await p.waitForSelector("#stage .card");await fit(mobile?"#tabBar button":".modeswitch button");
     await click("#actions [data-choice=add]");await total(101);
+    assert.match(await p.innerText("#lookingAt"),/^Added: .+/);
     await mode("Cut");await view("cut");await mode("Add");await click("#undoBtn");await total(100);
     await mode("Cut");await openDeck();await fit("#sideTabs button,#openMap");await view("cards");
     assert.match(await p.innerText("#deckGallery"),/Includes commander/);

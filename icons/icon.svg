@@ -1,11 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Commander Swipe app icon (cycle 71). Original artwork for this project: two plain cards and a swipe arrow. -->
-  <rect width="512" height="512" rx="112" fill="#0f1016"/>
-  <g transform="rotate(-13 214 290)">
-    <rect x="124" y="130" width="196" height="273" rx="20" fill="#22232d" stroke="#3a3c4a" stroke-width="8"/>
-  </g>
-  <g transform="rotate(9 292 262)">
-    <rect x="190" y="112" width="204" height="284" rx="21" fill="#1a1b23" stroke="#e0b25a" stroke-width="12"/>
-    <path d="M238 254h104M306 212l42 42-42 42" fill="none" stroke="#3fb768" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ink" x2=".8" y2="1">
+      <stop stop-color="#413659"/><stop offset="1" stop-color="#171326"/>
+    </linearGradient>
+    <linearGradient id="foil" x1=".25" x2=".7" y2="1">
+      <stop stop-color="#fff2be"/><stop offset="1" stop-color="#e3aa58"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#ink)"/>
+  <path d="M17 18 8 22l7 23m32-27 9 4-7 23" fill="none" stroke="#c3a5f9" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20 13h24v34l-12 6-12-6z" fill="none" stroke="url(#foil)" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M32 19c2 8 3 10 10 12-7 2-8 4-10 13-2-9-3-11-10-13 7-2 8-4 10-12Z" fill="url(#foil)"/>
 </svg>

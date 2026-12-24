@@ -66,7 +66,7 @@ const download=async p=>{
  const result=p.waitForEvent("download");
  await p.click("#backupSave");
  const d=await result;
- assert.match(d.suggestedFilename(),/^commander-swipe-\d{4}-\d{2}-\d{2}\.json$/);
+ assert.match(d.suggestedFilename(),/^command-craft-\d{4}-\d{2}-\d{2}\.json$/);
  return JSON.parse(await fs.readFile(await d.path(),"utf8"));
 };
 async function verify(browser,w,h){

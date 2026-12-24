@@ -3426,7 +3426,7 @@ test("cycle 35: keep notes list the cut ideas kept, with their reasons", () => {
   k = CS.keepCard(k, "Deathgreeter", true, 4);
   assert.equal(
     CS.keepNotes(k, "Zurgo Stormrender"),
-    "Commander Swipe keep notes for Zurgo Stormrender (cut ideas I kept):\n- Blood Artist: For my table\n- Deathgreeter: no reason given",
+    "Command Craft keep notes for Zurgo Stormrender (cut ideas I kept):\n- Blood Artist: For my table\n- Deathgreeter: no reason given",
   );
   assert.equal(CS.keepNotes(CS.emptyKeep(), "Zurgo Stormrender"), "");
   assert.deepEqual(CS.whyStay({ planJob: "win", engine: true, roles: ["draw"], tie: 80, strength: 90, inc: 0.5 }), [
