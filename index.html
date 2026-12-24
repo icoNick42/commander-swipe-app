@@ -6162,8 +6162,11 @@
               );
             // Refresh an existing row without evicting a similar independent list.
             var key = CS.recentKey(S.deckId), previous = CS.cleanRecent(store.get(key, null));
-            if (previous) return !previous.newer && store.set(key, rec);
-            return CS.rememberDeck(store, S.deckId, rec);
+            if (previous) {
+              if (previous.newer || !sameSource(previous.text,S.text)) return false;
+              rec.text=previous.text;
+            } else if (CS.savedRecents(store).length>=CS.RECENT_MAX) return false;
+            return !!CS.cleanRecent(rec) && store.set(key,rec);
           } catch (e) { return false; }
         }
 
@@ -6307,9 +6310,14 @@
           flushPending();
           if (!S.state || sampleMode) return true;
           if (!storageAvailable || S.saveFailed || S.keepSaveFailed || S.buildSaveFailed) return false;
-          if (S.build) return !!(S.build.saved || saveBuild());
+          if (S.fillBusy) return false;
+          if (S.build) {
+            if (!S.build.saved && !saveBuild()) return false;
+            var b=CS.cleanBuild(store.get(CS.buildKey(S.deckId),null));
+            return !!(b && !b.newer && sameSource(b.text,S.text));
+          }
           var r = CS.cleanRecent(store.get(CS.recentKey(S.deckId), null));
-          return !!(r && !r.newer && r.text === S.text || !r && saveRecent());
+          return !!(r && !r.newer && sameSource(r.text,S.text) || !r && saveRecent());
         }
 
         function clearBuilder() {
@@ -6339,15 +6347,20 @@
         function askNewDeck() {
           closeDialog($("deckSheet"));
           var safe = canLeaveDeck();
-          $("newDeckStatus").textContent = safe ? cmdShort() + " is saved. Return anytime in Decks." :
+          $("newDeckStatus").textContent = S.fillBusy ? "Wait for the draft to finish filling, then try again." : safe ? cmdShort() + " is saved. Return anytime in Decks." :
             "This browser couldn't save your changes. Keep this deck open and check storage before switching.";
           $("quickImport").disabled = $("quickBuild").disabled = !safe;
           openDialog($("newDeckDialog"));
         }
 
-        // A deck's existing identity is based on names, not quantities or printings.
-        // Refuse to overwrite a different list sharing that identity via New deck.
-        function separateImport(commander, parsed, text, matched) {
+        // Names identify a list. Only Update List can change the original quantities or printings.
+        function sameSource(a,b) {
+          function normalize(s) { return String(s).replace(/\r\n?/g,"\n").trim(); }
+          return normalize(a)===normalize(b);
+        }
+
+        function prepareImport(commander, parsed, text, matched, update) {
+          if (!storageAvailable && !S.state) return true; // temporary use without storage
           var id = CS.deckId(commander.name, parsed.cards);
           var key = CS.deckKey(id), draft = CS.isBuildList(parsed.cards);
           var recent = CS.recentKey(id), build = CS.buildKey(id);
@@ -6355,18 +6368,33 @@
           var old = oldList || oldBuild;
           var existing = store.get(key, null) || store.get(CS.oldDeckKey(id), null);
           var fail = function (msg) { setupError(msg); return false; };
-          if (old || existing) {
-            var same = function (a) { return String(a).replace(/\r\n?/g, "\n").trim(); };
-            if (!old || !!oldBuild!==draft || !!oldList===draft ||
-                same(old.text) !== same(text) || old.v > (oldList ? 1 : CS.BUILD_V) ||
-                (existing && !CS.migrateDeckState(existing))) {
+          if (text.length > CS.RECENT_TEXT_MAX) return fail("This list is too long to save. Shorten it before switching.");
+          if (existing && !CS.migrateDeckState(existing)) return fail("This deck needs a newer version of the app.");
+          if (old) {
+            var record=oldList ? CS.cleanRecent(oldList) : CS.cleanBuild(oldBuild);
+            if (!record || record.newer || (oldList && oldBuild)) return fail("Check the saved list in Decks first. Nothing was replaced.");
+            if (sameSource(record.text,text)) return true;
+            if (oldList && draft && update && id===S.deckId)
+              return fail("This would turn your saved deck into a draft. Keep at least 90 cards or start a new build. Nothing was replaced.");
+            if (!update || id!==S.deckId || !sameSource(record.text,S.text)) {
               return fail("A saved " + commander.name.split(",")[0] + " list uses these card names. Open it in Decks and choose Update List to change quantities or printings. Nothing was replaced.");
+            }
+            if (oldBuild) {
+              record.text=text;
+              record.updated=Date.now();
+              if (!store.set(build,record)) return fail("Couldn't save the updated draft. Nothing was replaced.");
+            } else {
+              record.text=text;
+              record.size=CS.importCounts(matched).resolved;
+              if (!store.set(recent,record)) return fail("Couldn't save the updated list. Nothing was replaced.");
             }
             return true;
           }
-          if (text.length > CS.RECENT_TEXT_MAX) return fail("This list is too long to save. Shorten it before switching.");
           if (!draft && CS.savedRecents(store).length >= CS.RECENT_MAX)
             return fail("Your deck collection is full. Back up your decks and remove an entry before importing another.");
+          // Explicit updates can carry picks from the current deck. Re-pasting a
+          // removed collection entry must retain its own existing decisions.
+          if (update || existing) return true;
           var now = Date.now();
           var rec = draft ? CS.newBuild({commander:commander.name, text:text, bracket:CS.BUILD_BRACKET}, now) :
             CS.newRecent({commander:commander.name, text:text, size:CS.importCounts(matched).resolved}, now);
@@ -6380,11 +6408,22 @@
           return true;
         }
 
-        function loadDeck(preferCommander, buildId, separate) {
+        function loadDeck(preferCommander, buildId, intent, newDraft) {
           if (!sampleMode) askLasting(); // cycle 71
           var text = sampleMode ? sampleText : $("exportText").value;
           setupError("");
           var parsed = CS.parseExport(text);
+          if (preferCommander && !sampleMode && !newDraft && !intent) {
+            // Session pointers and open menus can predate a quantity update in another tab.
+            var resumeId=buildId || CS.deckId(preferCommander,parsed.cards);
+            var current=CS.cleanBuild(store.get(CS.buildKey(resumeId),null)) ||
+              CS.cleanRecent(store.get(CS.recentKey(resumeId),null));
+            if (current && !current.newer && current.text && current.commander===preferCommander &&
+                !sameSource(text,current.text)) {
+              text=current.text;
+              parsed=CS.parseExport(text);
+            }
+          }
           if (!parsed.cards.length) {
             setupError(
               linkNote(text) || // cycle 52
@@ -6428,9 +6467,16 @@
                 );
                 return;
               }
-              if (separate && !separateImport(candidates.find(function (c) {
-                return parsed.cards.some(function (line) { return line.cmdSection && CS.nameKey(line.name) === CS.nameKey(c.name); });
-              }) || candidates[0], parsed, text, matched)) return;
+              var first = candidates.find(function (c) { return c.name===preferCommander; }) ||
+                candidates.find(function (c) {
+                  return parsed.cards.some(function (line) { return line.cmdSection && CS.nameKey(line.name) === CS.nameKey(c.name); });
+                }) || candidates[0];
+              if (newDraft && (first.name!==newDraft.commander || store.get(CS.buildKey(buildId),null) ||
+                  (storageAvailable ? !store.set(CS.buildKey(buildId),newDraft) : S.state))) {
+                setupError("Couldn't save a new draft. Your other decks are unchanged.");
+                return;
+              }
+              if (intent && !prepareImport(first, parsed, text, matched, intent==="update")) return;
               S.parsed = parsed;
               S.text = text;
               S.matched = matched;
@@ -6447,18 +6493,7 @@
               candidates.forEach(function (c) {
                 sel.appendChild(el("option", { value: c.id, text: c.name }));
               });
-              var headed = {}; // cycle 43: the export's Commander heading
-              parsed.cards.forEach(function (c) {
-                if (c.cmdSection) headed[CS.nameKey(c.name)] = true;
-              });
-              var pick =
-                candidates.filter(function (c) {
-                  return c.name === preferCommander;
-                })[0] ||
-                candidates.filter(function (c) {
-                  return headed[CS.nameKey(c.name)];
-                })[0] ||
-                candidates[0];
+              var pick = first;
               sel.value = pick.id;
               sel.disabled = candidates.length < 2; // cycle 14
               sel.classList.toggle("single", candidates.length < 2);
@@ -6466,7 +6501,7 @@
               $("app").hidden = false;
               setupMsg("");
               S.loadBuildId = buildId || null; // cycle 47: a build from the commander search or the builds list opens its own save
-              selectCommander(pick);
+              selectCommander(pick, false, intent==="update" ? S.deckId : "");
               if (sampleMode) {
                 $("sampleLoading").hidden = true;
                 $("deckBtn").hidden = $("newDeckQuick").hidden = $("resetQuick").hidden = true;
@@ -6724,7 +6759,7 @@
          * carried over from the closest save for the same commander, and
          * that save moves to the new id (Start fresh puts it back).
          */
-        function openDeckState(cmd) {
+        function openDeckState(cmd,carryFrom) {
           var keys = CS.deckKeys(S.parsed.cards);
           var slug = CS.commanderSlug(cmd.name);
           S.carried = null;
@@ -6746,14 +6781,17 @@
           if (!state) {
             // cycle 47 (review M1): a build from the commander search starts with nothing carried over
             var searchBuild = /^build-/.test(String(S.deckId));
-            var from = searchBuild
+            var from = !carryFrom || searchBuild
               ? null
               : CS.findCarrySource(
-                  CS.savedDecksFor(store, slug),
+                  CS.savedDecksFor(store, slug).filter(function (row) { return row.key===CS.deckKey(carryFrom); }),
                   slug,
                   keys,
                 );
-            if (!from && !searchBuild) from = CS.findBuildSource(store, cmd.name, keys); // cycle 47 (review S2): a finished build pasted back
+            if (carryFrom && !from && !searchBuild) {
+              var source=CS.findBuildSource(store, cmd.name, keys);
+              if (source && source.id===carryFrom) from=source;
+            }
             if (from) {
               state = from.state;
               S.carried = { key: from.key, changed: false };
@@ -6793,7 +6831,7 @@
           S.carried.changed = true;
           // cycle 52 (review M2): the carry is final now, so the version it came from leaves Your decks
           var from = String(S.carried.key).replace(/^deck2:/, "");
-          if (from && from !== S.deckId) CS.forgetDeck(store, from);
+          if (from && from !== S.deckId && !recoveryFor(from)) CS.forgetDeck(store, from);
           fillDeckReport();
         }
 
@@ -6944,7 +6982,7 @@
           return S.commander.partner ? [S.commander.base.name, S.commander.partner.name] : S.commander.name;
         }
 
-        function selectCommander(cmd, partnerOnly) {
+        function selectCommander(cmd, partnerOnly, carryFrom) {
           flushPending(); // save a swipe still animating to the deck it belongs to
           var token = ++S.token;
           var base = cmd.base || cmd; // cycle 43: the main commander
@@ -6973,7 +7011,7 @@
           S.swapOff = false;
           loadPairs();
           if (!keepDeck) {
-            openDeckState(base);
+            openDeckState(base,carryFrom);
             openBuild(base); // cycle 47
             fillFilters(); // cycle 47 (review note 1)
           }
@@ -7281,7 +7319,10 @@
             saveBuild();
             return;
           }
-          if (!rec && !search && !CS.isBuildList(S.parsed.cards)) return;
+          // A quantity edit can cross the 90-card draft threshold without changing identity.
+          // Retain the existing collection kind so the same list cannot become two saves.
+          if (!rec && !search && (CS.cleanRecent(store.get(CS.recentKey(S.deckId),null)) ||
+              !CS.isBuildList(S.parsed.cards))) return;
           if (rec && rec.newer) {
             S.build = {
               id: S.deckId,
@@ -9018,13 +9059,10 @@
             },
             now,
           );
-          if (store.get(CS.buildKey(id), null) || (storageAvailable && !store.set(CS.buildKey(id), rec)) || (!storageAvailable && S.state)) {
-            $("buildMsg").textContent = "Couldn't save a new draft. Your other decks are unchanged.";
-            return;
-          }
+          // Keep the draft provisional until its lookup succeeds for this request.
           $("exportText").value = text;
           S.fromLoad = true;
-          loadDeck(m.name, id);
+          loadDeck(m.name, id, "", rec);
         }
 
         function openDraft(b) {
@@ -9189,7 +9227,7 @@
               keys: function () { return [CS.buildKey(id)]; },
               get: function (k) { return k === CS.buildKey(id) ? r : k === CS.deckKey(id) ? e.state : null; }
             };
-            // A near-identical unswiped version is pruned on the next ordinary open.
+            // Flag near-identical lists when previewing a restore.
             var keys = new Set(e.state.cards);
             var close = snap.local.some(function (priorDeck) {
               var d = priorDeck.record;
@@ -9400,7 +9438,8 @@
             ])]);
             var discard = glowButton("Discard Draft", function () { discardBuild(b.id, name, discard); }, "discard-draft");
             discard.setAttribute("aria-label", "Discard Draft for " + name);
-            list.appendChild(el("li", null, [button, discard]));
+            // Keep Back bound to the active draft until the player switches.
+            list.appendChild(el("li", null, b.id===S.deckId ? [button] : [button,discard]));
           });
         }
 
@@ -11088,7 +11127,9 @@
           var draft = S.build && S.build.saved;
           if (draft && JSON.stringify(CS.cleanBuild(saved[2]))!==JSON.stringify(CS.cleanBuild(S.build.rec))) stale=true;
           if (saved[1] && saved[1].v!==1 || JSON.stringify(cleanPairs(saved[1]))!==S.pairsSaved) stale=true;
-          if (S.saveFailed || S.buildSaveFailed || S.pairsLocked || (S.build && S.build.locked) || stale ||
+          if (S.fillBusy) {
+            resetProblem("Wait for the draft to finish filling, then try again.");
+          } else if (S.saveFailed || S.buildSaveFailed || S.pairsLocked || (S.build && S.build.locked) || stale ||
               (saved[3] && !b) || !storageAvailable) {
             resetProblem("Can't safely save this change. Check your deck and browser storage first.");
           } else if (undo && !hasReview(reviewSnapshot()) && b.after===deckStamp()) {
@@ -11130,7 +11171,7 @@
           var p=resetPrompt;
           if (!p || p.blocked || p.id!==S.deckId || $("resetConfirm").disabled) return;
           flushPending();
-          if (p.stamp!==choiceStamp() || (p.undo && !recoveryFor(S.deckId))) {
+          if (S.fillBusy || p.stamp!==choiceStamp() || (p.undo && !recoveryFor(S.deckId))) {
             resetProblem("This deck changed or the undo expired. Close this window and check the deck.");
             return;
           }
@@ -11139,7 +11180,7 @@
           var rows=[], before=deckTotals();
           if (p.undo) {
             var b=p.back;
-            if (b.source!==S.text || !!b.build!==!!rec) {
+            if (!sameSource(b.source,S.text) || !!b.build!==!!rec) {
               resetProblem("This list has changed. Open the original list before undoing.");
               return;
             }
@@ -17146,7 +17187,7 @@
           S.lastPartner = null; // cycle 52 (review S1)
           S.forcePartner = false;
           $("recentMsg").textContent = "";
-          loadDeck("", null, !!S.state && !$("setup").classList.contains("updating"));
+          loadDeck("", null, S.state && $("setup").classList.contains("updating") ? "update" : "import");
         });
 
         // A pasted list this long is a whole deck, not a line or two.
@@ -17738,16 +17779,9 @@
             var key = CS.buildKey(id);
             var raw = store.get(key, null);
             var record = CS.cleanBuild(raw);
-            if (!record || record.newer || !store.remove(key)) {
+            if (id===S.deckId || !record || record.newer || !store.remove(key)) {
               $("discardBuildText").textContent = "The draft could not be removed. It may have changed in another tab.";
               return;
-            }
-            if (S.build && S.build.id === id) {
-              S.token++;
-              S.build = null;
-              tabStore.remove("last");
-              $("backBar").hidden = true;
-              $("exportText").value = "";
             }
             closeDialog(dialog);
             renderBuildList();

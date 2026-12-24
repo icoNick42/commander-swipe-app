@@ -14,7 +14,7 @@ const commander=all.find(c=>c.name==="Marrow-Gnawer");
 const picks=all.filter(c=>!original.includes(c.name)&&!c.type_line.includes("Land")&&
   c.color_identity.every(x=>x==="B")).slice(0,36);
 const cardviews=picks.map((c,i)=>({name:c.name,id:c.id,inclusion:100-i,num_decks:200,synergy:.1}));
-async function check(browser,width,height,build){
+async function check(browser,width,height,build,isolation=false){
   const mobile=width<900,errors=[];
   const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,
     colorScheme:width===320?"light":"dark",serviceWorkers:"block",reducedMotion:"reduce"});
@@ -56,6 +56,84 @@ async function check(browser,width,height,build){
   const entries=async prefix=>p.evaluate(x=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:"+x))),prefix);
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
+    if(isolation){
+      // A second, almost identical deck must never seed an untouched first list.
+      await load(original);
+      const fresh=async text=>{
+        await click("#newDeckQuick");await click("#quickImport");
+        await p.fill("#exportText",text);await click("#loadBtn");
+        await p.waitForSelector("#app");await p.waitForLoadState("networkidle");
+        if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
+      };
+      await fresh(revised);
+      await mode("Add");await press("add");
+      await p.waitForFunction(()=>document.querySelector("#deckTotal").textContent==="101");
+      const plus=await copy();
+      const other=async(expected)=>{
+        await click("#deckBtn");await click("#otherDecks button");
+        await p.waitForSelector("#app");await p.waitForLoadState("networkidle");
+        assert.equal(await copy(),expected);
+      };
+      await other(original);
+      await mode("Add");await press("skip");
+      await other(plus);
+      assert.equal(Object.keys(await entries("recent:")).length,2);
+      // A fresh browser tab must respect an edited quantity or printing.
+      await p.close();p=await ctx.newPage();observe();
+      await p.goto(url,{waitUntil:"domcontentloaded"});
+      const before=await entries("recent:");
+      await p.fill("#exportText",original.replace("28 Swamp","27 Swamp"));await click("#loadBtn");
+      await p.waitForSelector("#setupError:not(:empty)");
+      assert.match(await p.innerText("#setupError"),/Nothing was replaced/);
+      assert.deepEqual(await entries("recent:"),before);
+      // A stale tab must reopen the latest original rather than rewrite the old quantity.
+      if(!mobile){
+        const stale=p;
+        await load(original);
+        p=await ctx.newPage();observe();await p.goto(url,{waitUntil:"domcontentloaded"});
+        await load(original);await click("#deckBtn");await click("#changeDeckBtn");
+        const changed=original.replace("28 Swamp","27 Swamp");
+        await load(changed);assert.equal(await total(),99);
+        await p.close();p=stale;
+        await p.reload({waitUntil:"domcontentloaded"});await ready();
+        assert.equal(await copy(),changed);assert.equal(await total(),99);
+        assert.ok(Object.values(await entries("recent:")).some(x=>JSON.parse(x).text===changed));
+        await click("#deckBtn");await click("#changeDeckBtn");
+        const trimmed=original.replace("28 Swamp","17 Swamp");
+        await p.fill("#exportText",trimmed);await click("#loadBtn");await p.waitForSelector("#setupError:not(:empty)");
+        assert.match(await p.innerText("#setupError"),/90 cards/);assert.equal(await total(),99);
+        assert.equal(Object.keys(await entries("build:")).length,0,"duplicate across the draft threshold");
+        await p.fill("#exportText",original);await click("#loadBtn");await p.waitForSelector("#app");assert.equal(await total(),100);
+        await click("#newDeckQuick");await click("#quickImport");
+      }
+      const draft="1 Marrow-Gnawer\n20 Swamp\n1 Arcane Signet";
+      const updated=draft.replace("20 Swamp","28 Swamp");
+      await load(draft);assert.equal(await total(),22);
+      await click("#deckBtn");await click("#changeDeckBtn");await load(updated);
+      assert.equal(await total(),30);
+      await click("#deckBtn");await click("#newDeckSheetBtn");
+      assert.equal(await p.locator(".discard-draft:visible").count(),0);
+      await click("#backBtn");await click("#deckBtn");
+      await p.locator("#otherDecks button").first().click();await p.waitForSelector("#app");
+      await p.waitForLoadState("networkidle");await click("#deckBtn");
+      await p.locator("#otherDecks button").filter({hasText:"Resume draft"}).click();
+      await p.waitForSelector("#app");await p.waitForLoadState("networkidle");
+      assert.equal(await copy(),updated);assert.equal(await total(),30);
+      assert.equal(Object.keys(await entries("recent:")).length,2);
+      assert.equal(Object.keys(await entries("build:")).length,1);
+      if(!mobile){
+        const near=revised.replace(/^1 Arcane Signet.*\n/m,"").replace("29 Swamp","30 Swamp");
+        const another=original.replace(/^1 Arcane Signet.*\n/m,"").replace("28 Swamp","29 Swamp");
+        await fresh(near);await p.waitForLoadState("networkidle");
+        await click("#deckBtn");await click("#changeDeckBtn");
+        await p.fill("#exportText",another);await click("#loadBtn");await p.waitForSelector("#app");
+        const stored=Object.values(await entries("recent:")).map(x=>JSON.parse(x).text);
+        assert.ok(stored.includes(near)&&stored.includes(another),"quantity edit pruned an independent version");
+      }
+      assert.deepEqual(errors,[]);
+      console.log(width,"pristine resume, fresh-tab collision, edited draft base and active discard guard passed");
+      return;
+    }
     if(build){
       await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await click("#buildBtn");await ready();
       assert.equal(await total(),1);await press("add");
@@ -247,6 +325,7 @@ async function check(browser,width,height,build){
   const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
     for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]]){
+      if(w!==390)await check(browser,w,h,false,true);
       await check(browser,w,h,false);await check(browser,w,h,true);
     }
   }finally{await browser.close();}
