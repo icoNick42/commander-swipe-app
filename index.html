@@ -5288,7 +5288,7 @@
             <div id="discoverFace" tabindex="0" role="group" aria-label="Commander card" aria-describedby="discoverHint"></div>
           </div>
           <p id="discoverName" role="status"></p>
-          <p id="discoverHint" class="muted">Swipe left to pass.</p>
+          <p id="discoverHint" class="muted">Swipe left to pass. Choose with the button.</p>
           <div id="discoverActions">
             <button id="discoverBack" type="button">Back</button>
             <button id="discoverPass" type="button">Pass</button>
@@ -9089,7 +9089,7 @@
           }
 
           function hint(text) {
-            text = text || (at ? "Swipe left to pass or right to go back." : "Swipe left to pass.");
+            text = text || (at ? "Swipe left to pass, right to go back. Choose with the button." : "Swipe left to pass. Choose with the button.");
             if ($("discoverHint").textContent !== text) $("discoverHint").textContent = text;
           }
 

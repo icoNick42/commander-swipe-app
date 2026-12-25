@@ -227,9 +227,9 @@ async function motion(b,w,h){
   assert.deepEqual([s.name,s.glow,s.armed,s.hint],[first,"pass","discoverPass","Release to pass"]);
   if(process.env.SHOTS)await p.screenshot({path:engine+"-"+w+"-drag.png"});
   await p.mouse.move(x-15,y,{steps:4});await drop();await settled(first); // a change of mind springs back
-  assert.equal((await state()).hint,"Swipe left to pass.");
+  assert.equal((await state()).hint,"Swipe left to pass. Choose with the button.");
   await hold(r.width*.4);s=await state();
-  assert.deepEqual([s.glow,s.armed,s.hint],["","","Swipe left to pass."]); // nothing to go back to
+  assert.deepEqual([s.glow,s.armed,s.hint],["","","Swipe left to pass. Choose with the button."]); // nothing to go back to
   assert.ok(s.x>0&&s.x<r.width*.15,JSON.stringify(s));
   await drop();await settled(first);
   await hold(-20,r.height*.3);await drop();await settled(first); // mostly vertical is not a pass
