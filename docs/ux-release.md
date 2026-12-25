@@ -39,7 +39,7 @@ For combo changes, give the player a list and a card under consideration. Ask wh
 
 ## Before opening the map
 
-Write a short answer key **before** inspecting the candidate. The current trial uses Explorers of the Deep. For the map check, use the already reviewed Deadly Disguise fixture or another public development list. Never use sealed scoring cases for a player review. Check the printed conditions against Oracle and pin the reference. Include at least two supported interactions, a near miss and a required support card whose value the map may not describe. Keep the key away from the player.
+Write a short answer key **before** inspecting the candidate. The current trial uses Scions & Spellcraft. For the map check, use the already reviewed Deadly Disguise fixture or another public development list. Never use sealed scoring cases for a player review. Check the printed conditions against Oracle and pin the reference. Include at least two supported interactions, a near miss and a required support card whose value the map may not describe. Keep the key away from the player.
 
 In the Deadly Disguise test deck, a player can attack with a face-down Master of Pearls, use Kaust to turn it up, and give the team +2/+2 before combat damage. Trail of Mystery can also give the face-up creature +2/+2. Beast Whisperer can draw on casting a creature face down, never just for turning it face up. Arcane Signet still helps cast spells even if there is no line for its fixing. Check against the card text in `tests/fixtures/manafold_precons_c80.json`, the current Oracle text and [combat and face-down rules](https://magic.wizards.com/en/rules). These are consumed development examples.
 

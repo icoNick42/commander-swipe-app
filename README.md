@@ -1,8 +1,8 @@
 # Command Craft
 
-[Open Command Craft](https://iconick42.github.io/commander-swipe-app/) to try a [stock Explorers of the Deep deck](https://magic.wizards.com/en/news/announcements/the-lost-caverns-of-ixalan-commander-decklists), paste your own list or start with a commander.
+[Open Command Craft](https://iconick42.github.io/commander-swipe-app/) to try a [stock Scions & Spellcraft deck](https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists), paste your own list or start with a commander.
 
-**Tune a ready-made deck** opens Hakbal of the Surging Soul and the 99 other cards from the Wizards decklist in memory. Your own lists and settings are separate. If a deck or paste draft is already open, the sample opens in a new tab. Copy the sample before exiting or reloading if you want to keep your changes.
+**Tune a ready-made deck** opens Y'shtola, Night's Blessed and the 99 other cards from the Wizards decklist in memory. Your own lists and settings are separate. If a deck or paste draft is already open, the sample opens in a new tab. Copy the sample before exiting or reloading if you want to keep your changes.
 
 **Tune Deck** opens an ongoing review at 100 cards. Use **Goal & budget** to focus on a role or set a spending limit. **Keep card** protects the current card from cut ideas for this commander and skips the proposed addition. **Skip add** sets the new card aside for now. **Swap** applies the replacement immediately. Open **Swap preview** for the score definitions. Check the gain and loss under the cards or expand **Rules & trade-offs** for details. Printed counts describe cards, not expected draws. Some interactions are unknown, so check the full rules before you decide.
 

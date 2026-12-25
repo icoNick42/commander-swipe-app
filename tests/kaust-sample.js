@@ -14,12 +14,12 @@ module.exports=async function mountKaust(page){
     assert.equal(response.status(),200);
     let html=await response.text();
     const declaration=/var sampleText = "[^\n]*";/g;
-    const load='loadDeck("Hakbal of the Surging Soul");';
+    const load=/loadDeck\("[^"\n]+"\);(?=\s*\}\s*\/\/ A draft or open deck)/g;
     assert.equal(html.match(declaration)?.length,1);
-    assert.equal(html.split(load).length,2);
+    assert.equal(html.match(load)?.length,1);
     html=html.replace(declaration,()=>"var sampleText = "+JSON.stringify(list)+";")
       .replace(load,()=>"loadDeck("+JSON.stringify(commander)+");")
-      .replace('id="sampleTitle">Explorers of the Deep<','id="sampleTitle">Deadly Disguise<');
+      .replace(/id="sampleTitle">[^<]*</,'id="sampleTitle">Deadly Disguise<');
     await route.fulfill({response,body:html});
   },{times:1});
 };
