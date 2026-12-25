@@ -1859,6 +1859,7 @@
         inset: 0; margin: auto; max-width: 436px; max-height: 98vh; max-height: 98dvh;
         border-radius: 18px; padding: 0 12px max(12px, env(safe-area-inset-bottom, 0px));
         background: var(--panel); text-align: center; overscroll-behavior: contain;
+        overflow-x: hidden; /* a card leaving sideways must not add a scrollbar */
       }
       #discoverSheet::before { display: none; }
       #discoverSheet nav { position: sticky; top: 0; z-index: 1; background: var(--panel); padding: 8px 0; }
@@ -1866,12 +1867,28 @@
       #discoverSheet #discoverChoose { color: #221807; background: #f1ce84; }
       #discoverSheet p { margin: 6px 0; font-size: .86rem; }
       #discoverSheet #discoverName { font-size: 1rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-      #discoverFace {
+      #discoverBox {
         width: min(100%, 346px, max(135px, (100vh - 289px) * .7176));
         width: min(100%, 346px, max(135px, (100dvh - 289px) * .7176));
-        aspect-ratio: 488/680; margin: 4px auto 8px; border-radius: 4.75% / 3.4%;
-        background: var(--panel-2); box-shadow: 0 5px 20px #090814;
+        margin: 4px auto 8px;
+      }
+      #discoverFace {
+        position: relative; aspect-ratio: 488/680; border-radius: 4.75% / 3.4%;
+        background: var(--panel-2); box-shadow: 0 5px 20px #090814; cursor: grab;
         touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+        transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .2s ease; /* as .card */
+      }
+      #discoverFace.dragging { cursor: grabbing; transition: none; }
+      #discoverFace.flying { pointer-events: none; }
+      #discoverFace[data-glow="pass"] { box-shadow: 0 0 32px #e0575b; }
+      #discoverFace[data-glow="back"] { box-shadow: 0 0 32px #e3b341; }
+      #discoverBox .undercard { opacity: 0; transform: scale(.94); }
+      #discoverBox .undercard:empty { display: none; }
+      #discoverBox.advancing .undercard { opacity: 1; transform: none; }
+      #discoverPass.armed { box-shadow: 0 0 0 2px var(--skip); }
+      #discoverBack.armed { box-shadow: 0 0 0 2px var(--maybe); }
+      @media (prefers-reduced-motion: reduce) {
+        #discoverFace, #discoverBox .undercard { transition: none; }
       }
       #discoverFace:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
       #discoverFace img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: inherit; }
@@ -4464,7 +4481,7 @@
       #sampleBtn, #sampleExit {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
         padding: 6px 12px; color: var(--gold); background: #332c32; border: 1px solid #967744;
-        border-radius: 12px; font-weight: 700; text-decoration: none;
+        border-radius: 12px; font-weight: 700; text-align: center; text-decoration: none;
       }
       #sampleBtn:is(:hover,:focus-visible), #sampleExit:is(:hover,:focus-visible) { color: #231806; background: #f1ce84; }
       #sampleBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -4475,7 +4492,7 @@
       #sampleExit { font-size: .9rem; white-space: nowrap; padding-inline: 10px; }
       @media (max-width: 520px) { #sampleBtn { width: 100%; } }
       #deckBackup { border-top: 1px solid var(--line); padding-top: 8px; margin-block: 20px; }
-      #deckBackup summary { color: var(--gold); cursor: pointer; padding-block: 12px; font-weight: 600; }
+      #deckBackup summary { color: var(--muted); cursor: pointer; padding-block: 12px; min-height: 44px; font-size: .9rem; }
       #deckBackup button, #allDrafts { min-height: 44px; }
       #deckBackup fieldset { min-width: 0; margin: 0; padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--line); }
       #backupRows label { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px; overflow-wrap: anywhere; }
@@ -4888,7 +4905,7 @@
       #resetDialog .muted { font-size: .88rem; }
       #app .choice-undo { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 4px auto; padding: 0; font-size: .88rem; }
       #app #undoChoices { border: 0; margin: 0; padding: 4px 8px; color: var(--gold); background: var(--soft); }
-      #setup[data-start] :is(#savedJump, #recentBox, #recentMsg, #buildListBox, #deckBackup, .sample-offer, [aria-controls="deckBackup"]),
+      #setup[data-start] :is(#savedJump, #recentBox, #recentMsg, #buildListBox, #deckBackup, .sample-offer),
       #setup[data-start="build"] .import-deck, #setup[data-start="import"] .buildstart { display: none; }
       #setup[data-start] #setupNav [aria-controls]::after { display: none; }
       #setup[data-start="build"] [aria-controls="buildStartHead"], #setup[data-start="import"] [aria-controls="importHead"] { background:var(--soft); color:var(--gold); }
@@ -5103,8 +5120,10 @@
       #app #basicJump { width: 100%; margin-top: 6px; font-size: .9rem; }
       @media (min-width: 900px) { #app #basicJump { display: none; } }
       @media (max-width: 899px) { #app #quickLists .sortbox { overflow: hidden; } }
-      #setup .sample-offer { margin: 0 0 20px; padding: 12px 0 16px; border-bottom: 1px solid var(--line); }
+      #setup .sample-offer { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
+      #setup .sample-offer p a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 10px; font-weight: 600; }
       #setup #importHead, #setup #buildStartHead { font-size: clamp(1.22rem, 4vw, 1.42rem); }
+      #setup:not([data-start]) #importHead { font-size: clamp(1.45rem, 5vw, 1.9rem); }
       #setup #lookupHint, #setup #importHint { margin: 6px 0; line-height: 1.4; }
       #setup #bracketLabel { font-size: 1rem; font-weight: 700; color: var(--text); margin: 18px 0 6px; }
       #setup .idea-head, #starterGrid button { display: flex; gap: 10px; align-items: center; }
@@ -5147,30 +5166,15 @@
       <section id="setup">
         <nav id="setupNav" aria-label="Deck collection">
           <button id="backBtn" type="button" hidden>Back to deck</button>
-          <button id="savedJump" type="button" aria-controls="recentHead draftHead">Saved</button>
           <button type="button" aria-controls="importHead">Import</button>
+          <button id="savedJump" type="button" aria-controls="recentHead draftHead">Saved</button>
           <button type="button" aria-controls="buildStartHead">Build</button>
-          <button type="button" aria-controls="deckBackup">Backups</button>
         </nav>
         <div class="backbar" id="backBar" hidden>
           <button id="newDeckBtn" type="button">Deck collection</button>
           <button id="startOverBtn" type="button">Reset choices</button>
         </div>
-        <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
-          <h2 id="recentHead" tabindex="-1">Your Decks</h2>
-          <ul class="recentlist" id="recentList"></ul>
-        </section>
-        <p id="recentMsg" class="muted small" role="status" aria-live="polite"></p>
-        <section class="drafts" id="buildListBox" aria-labelledby="draftHead" hidden>
-          <h2 id="draftHead" tabindex="-1">Builds in Progress</h2>
-          <ul class="buildlist" id="buildList"></ul>
-          <button type="button" id="allDrafts" aria-controls="buildList" hidden>Show All Drafts</button>
-        </section>
         <section class="import-deck" aria-labelledby="importHead">
-          <div class="sample-offer">
-            <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">Tune a ready-made deck</a>
-            <p class="muted small"><a href="https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists" target="_blank" rel="noopener noreferrer">Scions &amp; Spellcraft</a> &middot; Y&#39;shtola, Night&#39;s Blessed<br />Cast powerful noncreature spells, drain opponents, and draw cards. Changes reset on exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
-          </div>
           <h2 id="importHead" tabindex="-1"><label for="exportText">Import your deck</label></h2>
           <p id="importHint" class="muted small">Moxfield &rarr; More &rarr; Export &rarr; Copy for Moxfield</p>
         <textarea
@@ -5192,6 +5196,20 @@
         </div>
         <div id="setupError" class="msg error" role="alert"></div>
         <p id="lookupHint" class="muted small">Decks save in this browser. Scryfall receives card names or printing IDs. EDHREC receives the commander name.</p>
+          <div class="sample-offer">
+            <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">Try Y&rsquo;shtola&rsquo;s precon (Scions &amp; Spellcraft)</a>
+            <p class="muted small"><a href="https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists" target="_blank" rel="noopener noreferrer" aria-label="View decklist for Scions &amp; Spellcraft on the Wizards site">View decklist</a> Changes reset on exit or reload. <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
+          </div>
+        </section>
+        <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
+          <h2 id="recentHead" tabindex="-1">Your Decks</h2>
+          <ul class="recentlist" id="recentList"></ul>
+        </section>
+        <p id="recentMsg" class="muted small" role="status" aria-live="polite"></p>
+        <section class="drafts" id="buildListBox" aria-labelledby="draftHead" hidden>
+          <h2 id="draftHead" tabindex="-1">Builds in Progress</h2>
+          <ul class="buildlist" id="buildList"></ul>
+          <button type="button" id="allDrafts" aria-controls="buildList" hidden>Show All Drafts</button>
         </section>
         <section class="buildstart" aria-labelledby="buildStartHead">
           <h2 id="buildStartHead" tabindex="-1">
@@ -5232,7 +5250,7 @@
           </div>
         </section>
         <details id="deckBackup">
-          <summary>Back up or restore decks</summary>
+          <summary>Data &amp; backups</summary>
           <p class="muted">Save a copy of your decks and drafts, or choose which ones to bring back.</p>
           <div class="row">
             <button id="backupSave" type="button">Download backup</button>
@@ -5265,7 +5283,10 @@
           <button type="button" id="discoverClose">Close</button>
         </nav>
         <div id="discoverCard" hidden>
-          <div id="discoverFace" tabindex="0" role="group" aria-label="Commander card" aria-describedby="discoverHint"></div>
+          <div id="discoverBox" class="cardbox">
+            <div id="discoverUnder" class="undercard" aria-hidden="true"></div>
+            <div id="discoverFace" tabindex="0" role="group" aria-label="Commander card" aria-describedby="discoverHint"></div>
+          </div>
           <p id="discoverName" role="status"></p>
           <p id="discoverHint" class="muted">Swipe left to pass.</p>
           <div id="discoverActions">
@@ -9054,13 +9075,51 @@
         // Browse only on request. Legacy favorites stay untouched on this device.
         (function () {
           var sheet = $("discoverSheet"), face = $("discoverFace"), msg = $("discoverMsg");
-          var retry = $("discoverRetry");
-          var page = [], at = 0, current, gesture, deal, seq = 0;
+          var retry = $("discoverRetry"), under = $("discoverUnder");
+          var page = [], at = 0, current, gesture, flight, deal, seq = 0;
           var next = CS.searchUrl("is:commander legal:commander game:paper -t:background") + "&order=edhrec";
 
           function validName(n) {
             return typeof n === "string" && n.length <= 180 && n === n.trim() &&
               !/[\x00-\x1f\x7f]/.test(n) && CS.nameKey(n);
+          }
+
+          function art(c) {
+            return c && c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image) ? c.image : "";
+          }
+
+          function hint(text) {
+            text = text || (at ? "Swipe left to pass or right to go back." : "Swipe left to pass.");
+            if ($("discoverHint").textContent !== text) $("discoverHint").textContent = text;
+          }
+
+          /** The commander waiting underneath, as on the deck cards. */
+          function lay(c) {
+            var src = art(c), img = under.firstChild;
+            if ((img ? img.getAttribute("src") : "") === src) return;
+            under.replaceChildren();
+            if (src) under.appendChild(el("img", { src: src, alt: "", draggable: "false" }));
+          }
+
+          /** Glow and lit button for a direction: "pass", "back" or null. */
+          function cue(way, ready) {
+            if (way) face.dataset.glow = way;
+            else delete face.dataset.glow;
+            $("discoverPass").classList.toggle("armed", !!ready && way === "pass");
+            $("discoverBack").classList.toggle("armed", !!ready && way === "back");
+          }
+
+          /** Puts the card back: a spring after a short drag, or at once (`now`) for a new card. */
+          function rest(now) {
+            cue(null);
+            face.classList.remove("dragging", "flying");
+            face.parentNode.classList.remove("advancing");
+            face.style.transition = under.style.transition = now ? "none" : "";
+            face.style.transform = face.style.opacity = under.style.transform = under.style.opacity = "";
+            if (!now) return;
+            face.style.transformOrigin = "";
+            void face.offsetWidth; // apply the reset before transitions come back
+            face.style.transition = under.style.transition = "";
           }
 
           function present(c) {
@@ -9070,15 +9129,17 @@
             retry.hidden = true;
             $("discoverCard").hidden = false;
             $("discoverName").textContent = c.front;
-            $("discoverHint").textContent = at ? "Swipe left to pass or right to go back." : "Swipe left to pass.";
+            hint();
             $("discoverBack").disabled = !at;
             face.replaceChildren();
             var fallback = function () {
               if (current === c) face.replaceChildren(el("div", { class: "discover-text", text: cardAlt(c) }));
             };
-            if (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image))
-              face.appendChild(el("img", { src: c.image, alt: cardAlt(c), draggable: "false", onerror: fallback }));
+            if (art(c))
+              face.appendChild(el("img", { src: c.image, alt: cardAlt(c), draggable: "false", decoding: "sync", onerror: fallback }));
             else fallback();
+            rest(true);
+            lay(page[at + 1]);
           }
 
           function failed(again) {
@@ -9097,6 +9158,7 @@
           function browse() {
             seq++;
             current = gesture = null;
+            rest(true);
             $("discoverCard").hidden = retry.hidden = true;
             msg.textContent = "";
             sheet.scrollTop = 0;
@@ -9127,15 +9189,33 @@
             }).catch(function () { if (sheet.open && seq === ticket) failed(browse); });
           }
 
-          function swipe(right) {
-            if (!current) return;
-            if (right) {
-              if (at > 0) present(page[--at]);
-              return;
-            }
-            at++;
-            if (page[at]) present(page[at]);
-            else browse();
+          /** Finishes a card in flight right away (another swipe or closing came in). */
+          function land() {
+            if (!flight) return;
+            clearTimeout(flight.timer);
+            var step = flight.step;
+            flight = null;
+            step();
+          }
+
+          // Left passes and right goes back. Only Choose commander selects one.
+          function swipe(right, fromDrag) {
+            land();
+            if (!current || (right && !at)) return;
+            gesture = null;
+            var step = function () {
+              if (right) return present(page[--at]);
+              at++;
+              if (page[at]) present(page[at]);
+              else browse();
+            };
+            try {
+              if (navigator.vibrate) navigator.vibrate(8);
+            } catch (e) {}
+            if (reduceMotion) return step();
+            lay(page[right ? at - 1 : at + 1]);
+            cue(right ? "back" : "pass", true);
+            flight = { step: step, timer: setTimeout(land, flyOut(face, right ? "add" : "skip", fromDrag)) };
           }
 
           $("discoverOpen").onclick = function () {
@@ -9145,29 +9225,69 @@
             $("discoverClose").focus();
           };
           $("discoverClose").onclick = function () { closeDialog(sheet); };
+          sheet.addEventListener("close", function () {
+            land();
+            gesture = null;
+            rest(true);
+            hint();
+          });
           $("discoverPass").onclick = function () { swipe(false); };
           $("discoverBack").onclick = function () { swipe(true); };
+          // The deck cards' drag (FEEL, dragCounts, flyOut), sideways only so the sheet can still scroll.
           face.onpointerdown = function (e) {
-            if (!e.isPrimary || e.button !== 0) return;
-            gesture = [e.pointerId, e.clientX, e.clientY, $("discoverHint").textContent];
+            if (!current || flight || !e.isPrimary || e.button !== 0) return;
+            gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, pts: [], moved: false, crossed: false, tilt: 0 };
+            dragSample(gesture.pts, e);
+            if (!reduceMotion) {
+              var r = face.getBoundingClientRect();
+              face.style.transformOrigin = e.clientX - r.left + "px " + (e.clientY - r.top) + "px";
+              gesture.tilt = e.clientY - r.top < r.height / 2 ? 1 : -1;
+            }
+            face.classList.add("dragging");
             face.setPointerCapture(e.pointerId);
           };
           face.onpointermove = function (e) {
-            if (!gesture || e.pointerId !== gesture[0]) return;
-            var dx = e.clientX - gesture[1];
-            var ready = Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(e.clientY - gesture[2]);
-            var tip = ready ? (dx > 0 ? "Release to go back" : "Release to pass") : gesture[3];
-            if ($("discoverHint").textContent !== tip) $("discoverHint").textContent = tip;
+            if (!gesture || e.pointerId !== gesture.id) return;
+            dragSample(gesture.pts, e);
+            var dx = e.clientX - gesture.x, across = Math.abs(dx) > Math.abs(e.clientY - gesture.y);
+            if (!gesture.moved) {
+              if (Math.abs(dx) < FEEL.slop) return;
+              gesture.moved = true;
+            }
+            var right = dx > 0, open = !right || at > 0;
+            var amount = open ? Math.abs(dx) / (face.offsetWidth * FEEL.line) : 0;
+            var ready = amount >= 1 && across;
+            if (!open) dx *= 0.25; // nothing to go back to: the card barely gives
+            face.style.transform = "translate(" + dx + "px,0) rotate(" + (gesture.tilt * dx) / FEEL.tiltDiv + "deg)";
+            cue(amount > 0.1 ? (right ? "back" : "pass") : null, ready);
+            hint(ready ? (right ? "Release to go back" : "Release to pass") : "");
+            if (ready && !gesture.crossed) {
+              gesture.crossed = true;
+              try {
+                if (navigator.vibrate) navigator.vibrate(FEEL.buzzMs);
+              } catch (err) {}
+            }
+            if (reduceMotion) return;
+            if (open) lay(page[right ? at - 1 : at + 1]);
+            var k = Math.min(1, amount) * FEEL.underRise;
+            under.style.transition = "none";
+            under.style.transform = "translateY(" + 4.5 * (1 - k) + "%) scale(" + (0.95 + 0.05 * k) + ")";
+            under.style.opacity = open ? String(0.55 + 0.45 * k) : "0";
           };
-          face.onpointercancel = function () {
-            if (gesture) $("discoverHint").textContent = gesture[3];
+          face.onpointercancel = function (e) {
+            if (!gesture || e.pointerId !== gesture.id) return;
             gesture = null;
+            hint();
+            rest();
           };
           face.onpointerup = function (e) {
-            if (!gesture || gesture[0] !== e.pointerId) return;
-            var dx = e.clientX - gesture[1], dy = e.clientY - gesture[2];
-            face.onpointercancel();
-            if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) swipe(dx > 0);
+            var g = gesture;
+            if (!g || g.id !== e.pointerId) return;
+            dragSample(g.pts, e);
+            var dx = e.clientX - g.x, right = dx > 0, v = dragSpeed(g.pts);
+            if (!g.moved || Math.abs(dx) <= Math.abs(e.clientY - g.y) || (right && !at) ||
+                !dragCounts(Math.abs(dx), right ? v.x : -v.x, face.offsetWidth)) return face.onpointercancel(e);
+            swipe(right, { dx: dx, dy: 0, vx: v.x, vy: 0, rot: (g.tilt * dx) / FEEL.tiltDiv });
           };
           face.onkeydown = function (e) {
             if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
@@ -9177,7 +9297,7 @@
           };
 
           $("discoverChoose").onclick = function () {
-            if (!current) return;
+            if (!current || flight) return; // never choose a card that is on its way out
             closeDialog(sheet);
             chooseCommander(current);
           };
@@ -11137,21 +11257,32 @@
           return ms;
         }
 
+        // Shared by the deck cards and the commander browser, so both let go at the same point.
+        function dragSample(pts, e) {
+          pts.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+          if (pts.length > 40) pts.shift();
+        }
+
+        /** Speed in px per ms over the last FEEL.velMs ms; 0 if the finger stopped. */
+        function dragSpeed(p) {
+          var last = p[p.length - 1],
+            first = null;
+          for (var i = p.length - 2; i >= 0 && last.t - p[i].t <= FEEL.velMs; i--) first = p[i];
+          if (!first) return { x: 0, y: 0 };
+          var dt = Math.max(8, last.t - first.t);
+          return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+        }
+
+        /** Whether a drag of `d` px at `v` px per ms, both toward the choice, counts on a card `w` px wide. */
+        function dragCounts(d, v, w) {
+          var limit = w * FEEL.line;
+          return d > limit || (v >= FEEL.flingV && d >= w * FEEL.flingMin) || (v > 0 && d + v * FEEL.projectMs > limit);
+        }
+
         function attachDrag(card) {
           var start = null;
           function sample(e) {
-            start.pts.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
-            if (start.pts.length > 40) start.pts.shift();
-          }
-          /** Speed in px per ms over the last FEEL.velMs ms; 0 if the finger stopped. */
-          function speed() {
-            var p = start.pts,
-              last = p[p.length - 1],
-              first = null;
-            for (var i = p.length - 2; i >= 0 && last.t - p[i].t <= FEEL.velMs; i--) first = p[i];
-            if (!first) return { x: 0, y: 0 };
-            var dt = Math.max(8, last.t - first.t);
-            return { x: (last.x - first.x) / dt, y: (last.y - first.y) / dt };
+            dragSample(start.pts, e);
           }
           card.addEventListener("pointerdown", function (e) {
             if (S.busy || (e.pointerType === "mouse" && e.button !== 0)) return;
@@ -11203,26 +11334,19 @@
             if (!cancelled) sample(e);
             var dx = e.clientX - start.x,
               dy = e.clientY - start.y;
-            var v = speed(),
+            var v = dragSpeed(start.pts),
               moved = start.moved,
               tilt = start.tilt,
               under = start.under;
             start = null;
             S.dragging = false;
             armButton(null);
-            var w = card.offsetWidth;
-            var limit = w * FEEL.line;
             var choice = null;
             if (!cancelled && moved) {
               var dir = -dy > Math.abs(dx) ? "maybe" : dx > 0 ? "add" : "skip";
               var d = dir === "maybe" ? -dy : Math.abs(dx); // how far it went that way
               var va = dir === "maybe" ? -v.y : dir === "add" ? v.x : -v.x; // how fast, that way
-              if (
-                d > limit ||
-                (va >= FEEL.flingV && d >= w * FEEL.flingMin) ||
-                (va > 0 && d + va * FEEL.projectMs > limit)
-              )
-                choice = dir;
+              if (dragCounts(d, va, card.offsetWidth)) choice = dir;
             }
             if (choice) {
               decide(choice, { dx: dx, dy: dy, vx: v.x, vy: v.y, rot: (tilt * dx) / FEEL.tiltDiv });
@@ -12742,7 +12866,7 @@
           $("backBtn").hidden = !S.state;
           $("backBtn").textContent = "Return to " + $("cmdFull").textContent;
           $("backBtn").removeAttribute("aria-label");
-          document.querySelector("#importHead label").textContent = fresh ? "Import a deck" : "Update your list";
+          document.querySelector("#importHead label").textContent = fresh ? "Import your deck" : "Update your list";
           $("loadBtn").disabled = false;
           clearCopyReceipts();
           renderBuildList(); // cycle 47
@@ -17436,10 +17560,6 @@
           }
           if (event.target.id === "savedJump") id = $("recentBox").hidden ? "draftHead" : "recentHead";
           var target = $(id);
-          if (target === $("deckBackup")) {
-            target.open = true;
-            target = target.querySelector("summary");
-          }
           target.focus({ preventScroll: true });
           target.scrollIntoView({ block: "start" });
         });

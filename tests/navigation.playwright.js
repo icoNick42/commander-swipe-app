@@ -82,7 +82,7 @@ async function check(browser,width,height,colorScheme,restore){
     await p.evaluate(()=>document.fonts.ready);
     await fit("#setupNav button:visible");
     if(restore){
-      await jump("deckBackup");
+      await click("#deckBackup > summary");
       const chooser=p.waitForEvent("filechooser");
       await click("#backupChoose");
       await (await chooser).setFiles({name:"backup.json",mimeType:"application/json",buffer:restore});
@@ -98,7 +98,14 @@ async function check(browser,width,height,colorScheme,restore){
       await total(100);assert.deepEqual(errors,[]);
       return;
     }
-    await visible("#loadBtn");await view("home");
+    await visible("#importHead");await visible("#loadBtn");await view("home");
+    // Import leads, then the sample, then commanders. Backups wait closed at the end.
+    assert.equal(await p.innerText("#importHead"),"Import your deck");
+    const tops=await p.evaluate(()=>["importHead","loadBtn","sampleBtn","discoverOpen","deckBackup"].map(id=>document.getElementById(id).getBoundingClientRect().top));
+    assert.deepEqual(tops,[...tops].sort((a,b)=>a-b));
+    assert.doesNotMatch(await p.innerText("#setupNav"),/backup/i);
+    assert.equal(await p.isVisible("#backupSave"),false);
+    await fit("#deckBackup > summary");
     const brand="Command Craft";
     assert.equal(await p.title(),brand);
     assert.equal(await p.getAttribute('meta[name="apple-mobile-web-app-title"]',"content"),brand);
@@ -200,7 +207,10 @@ async function check(browser,width,height,colorScheme,restore){
     await click("#deckBtn");await p.locator("#otherDecks button").filter({hasText:"Kaust"}).first().click();
     await p.waitForFunction(()=>document.getElementById("cmdFull").textContent.includes("Kaust"));
     await selected("[data-side=analysis]");
-    await entry();await jump("deckBackup");await visible("#backBtn");
+    await entry();assert.equal(await p.innerText("#importHead"),"Import your deck");
+    const order=await p.evaluate(()=>["loadBtn","recentBox"].map(id=>document.getElementById(id).getBoundingClientRect().top));
+    assert.ok(order[0]<order[1],"import comes before saved decks");
+    await click("#deckBackup > summary");await visible("#backBtn");
     const result=p.waitForEvent("download");
     await click("#backupSave");
     const backup=await require("node:fs/promises").readFile(await (await result).path());

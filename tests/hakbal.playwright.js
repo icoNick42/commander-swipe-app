@@ -64,9 +64,14 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
-    assert.match(await p.innerText(".sample-offer"),/Scions & Spellcraft/);
-    assert.match(await p.innerText(".sample-offer"),/Y'shtola, Night's Blessed/);
+    assert.equal((await p.innerText("#sampleBtn")).trim(),"Try Y\u2019shtola\u2019s precon (Scions & Spellcraft)");
+    assert.doesNotMatch(await p.innerText(".sample-offer"),/noncreature|drain/i);
+    assert.equal(await p.innerText(".sample-offer p a"),"View decklist");
     assert.equal(await p.getAttribute(".sample-offer p a","href"),"https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists");
+    for(const s of ["#sampleBtn",".sample-offer p a"]){
+      const r=await p.locator(s).boundingBox();
+      assert.ok(r.width>=44&&r.height>=44&&r.x>=0&&r.x+r.width<=width+1,s+" "+JSON.stringify(r));
+    }
     await p.evaluate(()=>localStorage.setItem("cs:commanderFavorites",JSON.stringify({v:1,names:["Marrow-Gnawer"]})));
     const saved=await storage(p);
     await click("#sampleBtn");await ready(p);

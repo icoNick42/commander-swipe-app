@@ -64,7 +64,7 @@ const all=names.map(card).concat(featured.map(([n,colors],i)=>({...card(n,i+4),c
 const errors=[];
 async function start(b,w,h,options={}){
   const ctx=await b.newContext({...(engine==="webkit"?devices["iPhone 13"]:{}),isMobile:w<900,hasTouch:w<900,
-    viewport:{width:w,height:h},deviceScaleFactor:1,reducedMotion:"reduce",serviceWorkers:"block"});
+    viewport:{width:w,height:h},deviceScaleFactor:1,reducedMotion:options.motion?"no-preference":"reduce",serviceWorkers:"block"});
   const p=await ctx.newPage();
   p.setDefaultTimeout(base.startsWith("https")?20000:5000);
   p.on("pageerror",e=>{errors.push(e.message);console.error(e.message)});
@@ -199,6 +199,70 @@ async function run(b,w,h){
   await p.context().close();
 }
 
+// Everything above runs with reduced motion, where each choice lands at once.
+// Here the card must answer the drag, spring back, fly off and never lose a tap.
+async function motion(b,w,h){
+  const {p}=await start(b,w,h,{motion:true});
+  const press=id=>click(p,id);
+  const state=()=>p.evaluate(()=>{
+    const f=document.getElementById("discoverFace"),s=getComputedStyle(f);
+    return {name:document.getElementById("discoverName").innerText,hint:document.getElementById("discoverHint").textContent,
+      glow:f.dataset.glow||"",armed:document.querySelector("#discoverActions .armed")?.id||"",
+      flying:f.classList.contains("flying"),x:s.transform==="none"?0:new DOMMatrix(s.transform).e,
+      under:+getComputedStyle(document.getElementById("discoverUnder")).opacity};
+  });
+  const settled=n=>p.waitForFunction(n=>{
+    const f=document.getElementById("discoverFace"),t=getComputedStyle(f).transform;
+    return document.getElementById("discoverName").innerText===n&&!f.classList.contains("flying")&&!f.dataset.glow&&
+      (t==="none"||Math.abs(new DOMMatrix(t).e)<.5);
+  },n);
+  await press("Open");await expectCard(p);
+  const r=await p.locator("#discoverFace").boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+  const hold=async(dx,dy=0)=>{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:6});};
+  const drop=async()=>{await p.waitForTimeout(150);await p.mouse.up();}; // a pause, so distance alone decides
+  const first=await name(p);
+  await hold(-r.width*.4);
+  let s=await state();
+  assert.ok(s.x< -r.width*.35&&s.under>.55&&!s.flying,JSON.stringify(s));
+  assert.deepEqual([s.name,s.glow,s.armed,s.hint],[first,"pass","discoverPass","Release to pass"]);
+  if(process.env.SHOTS)await p.screenshot({path:engine+"-"+w+"-drag.png"});
+  await p.mouse.move(x-15,y,{steps:4});await drop();await settled(first); // a change of mind springs back
+  assert.equal((await state()).hint,"Swipe left to pass.");
+  await hold(r.width*.4);s=await state();
+  assert.deepEqual([s.glow,s.armed,s.hint],["","","Swipe left to pass."]); // nothing to go back to
+  assert.ok(s.x>0&&s.x<r.width*.15,JSON.stringify(s));
+  await drop();await settled(first);
+  await hold(-20,r.height*.3);await drop();await settled(first); // mostly vertical is not a pass
+  await hold(-r.width*.4);await drop();
+  await p.waitForFunction(n=>document.getElementById("discoverName").innerText!==n,first);
+  const second=await name(p);await settled(second);
+  await hold(r.width*.4);s=await state();
+  assert.deepEqual([s.glow,s.armed,s.hint],["back","discoverBack","Release to go back"]);
+  await drop();await settled(first);
+  // A tap on Choose while a card leaves must not pick the commander just passed.
+  const mid=await p.evaluate(()=>{
+    document.getElementById("discoverPass").click();
+    const flying=document.getElementById("discoverFace").classList.contains("flying");
+    document.getElementById("discoverChoose").click();
+    return {flying,open:document.getElementById("discoverSheet").open,cmd:document.getElementById("cmdSearch").value};
+  });
+  assert.deepEqual(mid,{flying:true,open:true,cmd:""});
+  await settled(second);
+  await press("Back");await settled(first);
+  // Quick taps and keys finish the card in flight and are all counted.
+  await p.evaluate(()=>{const b=document.getElementById("discoverPass");b.click();b.click();});
+  await p.waitForFunction(a=>!a.includes(document.getElementById("discoverName").innerText),[first,second]);
+  const third=await name(p);await settled(third);
+  await p.focus("#discoverFace");await p.keyboard.press("ArrowRight");await settled(second);
+  // Closing mid-flight keeps the pass and reopens on a card at rest.
+  await p.evaluate(()=>{document.getElementById("discoverPass").click();document.getElementById("discoverClose").click();});
+  await p.waitForSelector("#discoverSheet",{state:"hidden"});
+  await press("Open");await expectCard(p);await settled(third);
+  await fit(p,"motion");
+  console.log(engine,w,"drag cue, spring back, fly-off, rapid passes and close mid-flight passed");
+  await p.context().close();
+}
+
 async function edgeCases(b){
   for(const options of [{block:true},{full:true},{newer:true},{imageError:true,fallback:true},{badImage:true},{offline:true},{broken:true},{wait:true},{cap:true},{exhaust:true}]){
     const {p}=await start(b,320,568,options),press=id=>click(p,id);
@@ -240,6 +304,7 @@ async function edgeCases(b){
   const b=await (engine==="webkit"?webkit:chromium).launch({executablePath:engine==="webkit"?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
     for(const size of (engine==="webkit"?[[320,568],[390,844]]:[[1363,936],[320,568],[390,844]])) await run(b,...size);
+    for(const size of (engine==="webkit"?[[320,568],[390,844]]:[[1363,936],[390,844]])) await motion(b,...size);
     await starters(b,engine==="webkit"?390:1363,engine==="webkit"?844:936);
     if(!process.env.QUICK)await edgeCases(b);
     assert.deepEqual(errors,[]);
