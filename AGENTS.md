@@ -14,7 +14,7 @@ Use the same evidence for familiar and unfamiliar cards. Start with current Orac
 
 Fix a general rule. Never key a score or exception to a card name, printing or a unique sentence. Resolve names when rules explicitly reference them. Keep identity lookups separate from judgment. Budget can constrain a search. Price, popularity, tag overlap and link counts cannot prove an upgrade. Say when evidence is missing and decline unsupported advice.
 
-Run a finite comparison. Freeze a baseline, fresh independent cases and success criteria before implementation. Include unseen cards, alternate wording, near misses and harmful changes. Check actual outcomes, false offers, missed opportunities, abstentions and runtime on identical inputs. Retain exposed cases as regressions. Require fresh validation after tuning. Keep unproven logic private. Do not set up recurring runs.
+Run finite, decision-focused comparisons. Freeze a baseline, fresh independent cases and success criteria before implementation. Include unseen cards, alternate wording, near misses and harmful changes. Check actual deck choices, false offers, missed opportunities, abstentions and runtime on identical inputs; distinguish verified card mechanics from strategic judgment. Retain exposed cases as regressions. Require fresh validation after tuning, and keep unproven logic private. When continued development is explicitly authorized, save each checkpoint and carry on with the next evidence-backed task without overlapping writers or restarting proven work. Reassess the architecture when repeated comparisons fail to improve decisions. Do not create unrequested recurring jobs or let test infrastructure substitute for decision-quality progress.
 
 ## Protect player data and sources
 
