@@ -178,7 +178,7 @@ async function check(browser,width,height,build,isolation=false){
       await click("#resetConfirm");await button("#notices #undoChoices");
       assert.ok(!await p.isVisible("#resetDialog"));
     };
-    const protectedData=async()=>[await entries("keep:"),await entries("pins:"),await entries("plan:")];
+    const protectedData=async()=>[await entries("keep:"),await entries("pins:"),await entries("plan:"),await entries("deckPlan:")];
     // A real draft includes a hand pick and automatically distributed basics.
     // On import, create a second version which inherits the first's edits.
     await mode("Deck");await click("#sideTabDeck");
@@ -205,7 +205,8 @@ async function check(browser,width,height,build,isolation=false){
     const saved=await copy(),n=await total(),kept=await protectedData();
     assert.ok(saved.includes("Swamp"));
     if(build){
-      assert.ok(n>2);assert.ok(Object.keys(await entries("plan:")).length);
+      assert.ok(n>2);assert.ok(Object.keys(await entries("deckPlan:")).length);
+      assert.equal(Object.keys(await entries("plan:")).length,0,"No commander-wide goal writes");
     }else{
       assert.equal(n,100);assert.ok(saved.includes("(TRC) 485"));
       assert.notEqual(saved,revised);assert.notEqual(saved,oldList);

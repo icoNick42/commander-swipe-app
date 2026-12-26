@@ -173,7 +173,7 @@ async function verify(browser,w,h){
  const bad=[undefined,null,{}, "garbage",
   {...file,decks:[duplicated]},
   {...file,decks:[{...record,pairs:[{...record.pairs[0],name:solo}]}]},
-  {...file,v:2},
+  {...file,v:3}, // v2 holds per-list answers. Higher versions remain unsupported.
   {...file,decks:[record,record]},
   {...file,decks:[{...record,id:"../../bad"}]},
   {...file,decks:[{...record,record:{...record.record,commander:"<img src=x onerror=alert(1)>"}}]},

@@ -261,8 +261,10 @@ async function check(browser,width,height,colorScheme){
       });
     }),"all starting nodes fit and respond at center");
     assert.ok(count>=3);
-    const wire=p.locator("#mapLinks svg .map-hit").first();
-    const point=await wire.evaluate(line=>{
+    // A repaint can detach the old SVG between resolving a locator and measuring it.
+    // Select and hit-test the current connector in a single browser task.
+    const point=await p.evaluate(()=>{
+      const line=document.querySelector("#mapLinks svg .map-hit");
       const {x,y}=line.getPointAtLength(line.getTotalLength()/2).matrixTransform(line.getScreenCTM());
       return document.elementFromPoint(x,y)===line ? {x,y} : null;
     });

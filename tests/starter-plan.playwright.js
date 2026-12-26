@@ -42,7 +42,16 @@ async function run(browser,width,height,mode){
   p.on("pageerror",e=>errors.push(e.message));
   p.setDefaultTimeout(11000);
   const click=s=>mobile?p.tap(s):p.click(s);
-  const plan=()=>p.evaluate(n=>JSON.parse(localStorage.getItem("cs:"+CS.planKey(n))),commander.name);
+  const plan=()=>p.evaluate(n=>{
+    if(localStorage.getItem("cs:"+CS.planKey(n))!==null)throw Error("Commander-wide write");
+    const keys=Object.keys(localStorage).filter(k=>k.startsWith("cs:deckPlan:"));
+    if(!keys.length)return null;
+    const record=JSON.parse(localStorage.getItem(keys[0]));
+    const [id,team]=JSON.parse(record.revision);
+    if(keys.length!==1||record.v!==1||team[0]!==CS.nameKey(n)||!localStorage.getItem("cs:"+CS.buildKey(id))||
+       keys[0]!=="cs:deckPlan:"+id+":"+CS.hash(record.revision))throw Error("Wrong goal owner");
+    return record.answer;
+  },commander.name);
   const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
@@ -93,7 +102,7 @@ async function run(browser,width,height,mode){
             await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#planOptions");
             assert.equal(await plan(),null);
             await click("#planSkipBtn");assert.equal((await plan()).skipped,true);
-            assert.ok(!(await plan()).runs);
+            assert.deepEqual((await plan()).runs,[]);assert.equal((await plan()).wins,null);
           }else{
             await click("#planUseBtn");
             assert.deepEqual((await plan()).runs,["artifacts","counters"]);assert.equal((await plan()).wins,"aggro");

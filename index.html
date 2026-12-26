@@ -4383,6 +4383,7 @@
       .starter-plan .row button { flex: 1 0 auto; }
       .planask fieldset { min-width: 0; }
       .planask select { max-width: 100%; }
+        #planAsk #useDeckRead, #planAsk #reviewOlderPlan { min-height: 44px; padding: 8px 10px; white-space: normal; }
       .planask .row { position: sticky; bottom: 0; background: var(--panel); padding-block: 6px; }
       #app .swipecol:has(#planAsk) :is(#actions, #keysLine) { display: none; }
       #clearTypes { color: var(--gold); max-width: 100%; overflow-wrap: anywhere; font-size: .82rem; }
@@ -5257,10 +5258,12 @@
             <button id="backupChoose" type="button">Restore from backup</button>
             <input type="file" id="backupFile" accept="application/json,.json" hidden />
           </div>
+          <p class="small muted" id="backupVersion">Backups with deck goals use v2. Older versions of Command Craft can only open v1. Keep the full backup to save your goals.</p>
+          <button id="backupSaveV1" type="button" aria-describedby="backupVersion">Download v1 without goals</button>
           <p class="small muted">Keep your copy private. Only open backups you trust. You'll review them first.</p>
           <details>
             <summary>What's included?</summary>
-            <p class="small muted">Last saved lists, choices and swap undo are readable in the file. Settings, pins, samples and temporary undo stay out. Close other editing tabs before restoring. Your backup stays local. Scryfall supplies cover art.</p>
+            <p class="small muted">Saved lists, their current goals, swipe choices and swap undo are readable in the file. Settings, pins, samples and temporary undo stay out. Close other editing tabs before restoring. Your backup stays local. Scryfall supplies cover art.</p>
           </details>
           <p id="backupMessage" role="status" aria-live="polite"></p>
           <div id="backupPreview" hidden>
@@ -7210,6 +7213,7 @@
         }
 
         function selectCommander(cmd, partnerOnly, carryFrom) {
+          var priorPlan = carryFrom && carryFrom === S.deckId ? { owner: S.planOwner, answer: S.planAnswer } : null;
           flushPending(); // save a swipe still animating to the deck it belongs to
           var token = ++S.token;
           var base = cmd.base || cmd; // cycle 43: the main commander
@@ -7259,11 +7263,7 @@
           S.comboNote = "";
           var slims = deckSlims();
           S.deckSlimList = slims;
-          // cycle 34: the plan answer for this commander; none yet asks before the first pick
-          var rawPlan = store.get(CS.planKey(cmd.name), null);
-          // review Should 3: a save from a newer version is never asked over or written over
-          S.planLocked = !!(rawPlan && typeof rawPlan === "object" && typeof rawPlan.v === "number" && rawPlan.v > 1);
-          S.planAnswer = S.planLocked ? null : CS.cleanPlanAnswer(rawPlan);
+          loadOwnedPlan(cmd, priorPlan);
           S.planAsk = !sampleMode && !S.planAnswer && !S.planLocked;
           S.planFocused = false;
           S.planDraft = null;
@@ -8805,6 +8805,11 @@
                   );
                   return;
                 }
+                if (x.key === "plan") {
+                  var view = planSummary();
+                  head = view.label + CS.DOT + view.text;
+                  x = { why: view.note };
+                }
                 body.appendChild(
                   x.why
                     ? el("details", { class: "fold small" + (low ? " low" : "") }, [el("summary", { text: head }), el("div", { class: "because", text: x.why })])
@@ -9555,7 +9560,7 @@
             return JSON.stringify(a) === JSON.stringify(b);
           }
           function validate(entry) {
-            fields(entry, "id kind pairs record state");
+            fields(entry, entry.plan ? "id kind pairs plan record state" : "id kind pairs record state");
             var r = entry.record, st = entry.state, draft = entry.kind === "draft";
             check(draft || entry.kind === "deck");
             var clean = draft ? CS.cleanBuild(r) : CS.cleanRecent(r);
@@ -9576,6 +9581,10 @@
                 r.filled.every(function (x) { return cardId(x.id) && label(x.job); }));
             }
             var id = draft && r.search ? CS.newBuildId(r.commander, r.created) : CS.deckId(r.commander, cards);
+            if (entry.plan) {
+              fields(entry.plan, "answer revision v");
+              check(!!readOwnedPlan(savedPlanOwner(id, r), entry.plan));
+            }
             check(entry.id === id && st && same(st, CS.migrateDeckState(st)) &&
               st.commander === r.commander && same(st.cards, CS.deckKeys(cards)) &&
               st.removed.every(label) && same(st.cuts, CS.liveCuts(st.cuts, cards)) &&
@@ -9620,10 +9629,11 @@
               return v;
             });
             fields(file, "decks format v");
-            check(file.format === FORMAT && file.v === 1 && Array.isArray(file.decks) &&
+            check(file.format === FORMAT && (file.v === 1 || file.v === 2) && Array.isArray(file.decks) &&
               file.decks.length > 0 && file.decks.length <= 100);
             var ids = new Set();
             file.decks.forEach(function (e) {
+              check(file.v === 2 || !e.plan);
               validate(e);
               check(!ids.has(e.id));
               ids.add(e.id);
@@ -9671,7 +9681,7 @@
           function conflict(snap, e) {
             var id = e.id, r = e.record;
             if (S.deckId === id || [CS.buildKey(id), CS.recentKey(id), CS.deckKey(id),
-              CS.oldDeckKey(id), "pins:" + id, "swapUndo:" + id].some(function (k) { return snap.keys.has(k); }))
+              CS.oldDeckKey(id), savedPlanOwner(id, r).key, "pins:" + id, "swapUndo:" + id].some(function (k) { return snap.keys.has(k); }))
               return "Already here or has saved edits";
             var draft = e.kind === "draft";
             var source = {
@@ -9695,7 +9705,7 @@
             return close ? "Similar local list" : !draft && !snap.room ? "Your Decks is full" : "";
           }
 
-          function saveFile() {
+          function saveFile(legacy) {
             clear();
             try {
               var snap = snapshot();
@@ -9719,7 +9729,14 @@
                   var key = "swapUndo:" + id;
                   var undo = snap.keys.has(key) ? store.get(key, null) : { v: 1, pairs: [] };
                   check(undo && undo.v === 1);
-                  decks.push(validate({ kind: draft ? "draft" : "deck", id: id, record: r, state: st, pairs: undo.pairs }));
+                  var entry = { kind: draft ? "draft" : "deck", id: id, record: r, state: st, pairs: undo.pairs };
+                  var owner = savedPlanOwner(id, r);
+                  if (!legacy && snap.keys.has(owner.key)) {
+                    var plan = store.get(owner.key, null);
+                    if (readOwnedPlan(owner, plan)) entry.plan = plan;
+                    else skipped++;
+                  }
+                  decks.push(validate(entry));
                 } catch (err) { skipped++; }
               });
               if (!decks.length && !skipped) {
@@ -9727,17 +9744,19 @@
                 return;
               }
               if (!decks.length) throw new Error();
-              var text = JSON.stringify({ format: FORMAT, v: 1, decks: decks });
+              var version = decks.some(function (d) { return d.plan; }) ? 2 : 1;
+              var text = JSON.stringify({ format: FORMAT, v: version, decks: decks });
               var file = new Blob([text], { type: "application/json" });
               check(file.size <= MAX_BYTES);
               parse(text);
               var url = URL.createObjectURL(file);
-              var link = el("a", { href: url, download: "command-craft-" + new Date().toISOString().slice(0, 10) + ".json" });
+              var link = el("a", { href: url, download: (legacy ? "command-craft-v1-" : "command-craft-") + new Date().toISOString().slice(0, 10) + ".json" });
               document.body.appendChild(link);
               link.click();
               link.remove();
               setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
               message.textContent = "Backup prepared for " + decks.length + (decks.length === 1 ? " list." : " lists.") +
+                (legacy ? " This v1 copy leaves out deck goals." : version === 2 ? " This v2 copy includes deck goals." : " This is a v1 backup.") +
                 (skipped ? " Incomplete backup. " + skipped + " unreadable or unsupported. Keep this browser's data." : " Keep the file somewhere safe.");
             } catch (err) {
               message.textContent = "Could not make a backup. Check storage access and your saved lists. Keep the originals.";
@@ -9754,6 +9773,7 @@
             try {
               entries.forEach(function (e) {
                 add(CS.deckKey(e.id), e.state);
+                if (e.plan) add(savedPlanOwner(e.id, e.record).key, e.plan);
                 if (e.pairs.length) add("swapUndo:" + e.id, { v: 1, pairs: e.pairs });
               });
               entries.forEach(function (e) {
@@ -9808,7 +9828,8 @@
             $("backupPreview").hidden = false;
           }
           $("deckBackup").ontoggle = function () { if (!this.open) clear(); };
-          $("backupSave").onclick = saveFile;
+          $("backupSave").onclick = function () { saveFile(false); };
+          $("backupSaveV1").onclick = function () { saveFile(true); };
           $("backupChoose").onclick = function () {
             clear();
             $("backupFile").click();
@@ -10209,7 +10230,7 @@
             text: idea ? "Go wide with " + name + "?" : "How do you want to play " + name + "?" }));
           if (idea) box.appendChild(el("p", { text: readableRules(tokenRule).replace(/^tap: Create /, "Tap to create ") }));
           box.appendChild(el("p", { class: "muted", text: idea ?
-            "Your plan guides picks for this commander. Change it in Your Deck." : starter ? "You could " + starter[3].slice(0,1).toLowerCase() + starter[3].slice(1) + ". Change it or skip for now." : "Pick a plan or decide later." }));
+            "Your plan guides picks for this deck. Change it in Your Deck." : starter ? "You could " + starter[3].slice(0,1).toLowerCase() + starter[3].slice(1) + ". Change it or skip for now." : "Pick a plan or decide later." }));
           var use = el("button", { type: "button", id: "planUseBtn", class: "primary",
             text: idea ? "Go wide with tokens" : "Use this plan",
             onclick: function () {
@@ -10250,6 +10271,12 @@
             update();
             box.appendChild(el("div", { class: "row" }, [use, skip]));
           }
+          earlierPlanButton(box, dr, function () {
+            dr.touched = true;
+            box.replaceWith(planAskBox());
+            $("planTheme").focus();
+          });
+          appendPlanReset(box);
           return box;
         }
 
@@ -10285,7 +10312,10 @@
             var f = $("planAsk") && $("planAsk").querySelector("[data-focus]");
             if (f) f.focus();
           };
+          earlierPlanButton(box, dr, redraw);
+          if (dr.reviewed) box.appendChild(el("p", { class: "small", text: "Check these choices before saving them to this deck." }));
           // runs on: the common plans, plus the read and the draft
+          appendPlanReset(box);
           var runKeys = CS.PLAN_COMMON.slice();
           if (S.profile && S.profile.route && S.profile.route.topType) runKeys.push("kindred");
           // cycle 69: what the commander itself does is always a chip (Mothman: mill as fuel)
@@ -10363,7 +10393,7 @@
               }),
             );
           });
-          box.appendChild(el("fieldset", null, [el("legend", { text: "It Usually Wins By" }), wins]));
+          box.appendChild(el("fieldset", null, [el("legend", { text: "How you want to win" }), wins]));
           var same = CS.samePlan(dr, read);
           var empty = !dr.runs.length && !dr.wins;
           var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: same ? "Looks right" : "Use this plan", onclick: savePlanAnswer });
@@ -10382,40 +10412,144 @@
           return box;
         }
 
-        /** Saves a plan answer; a failed write shows the saving notice (review Should 2). */
-        function storePlan(ans) {
-          if (S.planLocked) return;
-          if (!store.set(CS.planKey(S.commander.name), ans) && !S.saveFailed) {
-            S.saveFailed = true;
-            renderNotices();
-          }
+        // Plan ownership is stricter than swipe identity. Look up by a short
+        // key but verify the complete source revision, including quantities.
+        // A rename in a comment, reordering or a reprint is the same list.
+        function planOwner(id, commander, partner, cards) {
+          var totals = new Map();
+          cards.forEach(function (c) {
+            if (c.side) return;
+            var k = CS.nameKey(c.name);
+            totals.set(k, (totals.get(k) || 0) + (c.qty || 1));
+          });
+          var names = Array.from(totals.keys()).sort();
+          var team = [CS.nameKey(commander), partner && partner !== "none" ? CS.nameKey(partner) : ""];
+          var revision = JSON.stringify([id, team, names.map(function (n) { return [n, totals.get(n)]; })]);
+          return { key: "deckPlan:" + id + ":" + CS.hash(revision), revision: revision, team: team };
         }
 
+        function savedPlanOwner(id, rec) {
+          return planOwner(id, rec.commander, rec.partner, CS.parseExport(rec.text).cards);
+        }
+
+        function readOwnedPlan(owner, data) {
+          if (!data || data.v !== 1 || data.revision !== owner.revision) return null;
+          var ans = CS.cleanPlanAnswer(data.answer);
+          return ans && JSON.stringify(ans) === JSON.stringify(data.answer) ? ans : null;
+        }
+
+        function loadOwnedPlan(cmd, prior) {
+          var owner = planOwner(S.deckId, (cmd.base || cmd).name, cmd.partner && cmd.partner.name, S.parsed.cards);
+          var raw = store.get(owner.key, null);
+          S.planOwner = owner;
+          S.planSnapshot = JSON.stringify(raw);
+          S.planAnswer = readOwnedPlan(owner, raw);
+          S.planLocked = !S.planAnswer && (raw !== null || store.keys().indexOf(owner.key) !== -1);
+          S.planOffer = null;
+          if (S.planLocked || S.planAnswer || sampleMode) return;
+          // Commander-wide saves never recorded which deck they belonged to.
+          // Reviewing an earlier answer changes the draft only. Save is explicit.
+          var previous = prior && prior.owner && prior.owner.revision !== owner.revision &&
+            JSON.stringify(prior.owner.team) === JSON.stringify(owner.team) && prior.answer && !prior.answer.skipped;
+          var earlier = previous ? prior.answer : CS.cleanPlanAnswer(store.get(CS.planKey(cmd.name), null));
+          if (earlier && !earlier.skipped && (earlier.wins || earlier.runs.length))
+            S.planOffer = { earlier: earlier, update: !!previous };
+        }
+
+        function hasChosenPlan() {
+          var a = S.planAnswer;
+          return !!(a && !a.skipped && (a.runs.length || a.wins));
+        }
+
+        function planDescription(answer) {
+          var words = answer.runs.map(planWord);
+          if (answer.wins) words.push(planWord(answer.wins));
+          return words.join(CS.DOT);
+        }
+
+        function planSummary() {
+          var inferred = CS.planRead(S.profile && S.profile.route);
+          var guess = planDescription(inferred);
+          var chosen = hasChosenPlan();
+          var text = chosen ? planDescription(S.planAnswer) : guess;
+          return {
+            label: chosen ? "Your goal" : "Possible plan",
+            text: text ? text.charAt(0).toUpperCase() + text.slice(1) : "No clear plan yet",
+            note: S.planLocked ? "This saved goal can’t be read here. It’s been left untouched." :
+              !chosen ? "" : !guess ? "The cards don’t point to a clear plan yet." :
+              !CS.samePlan(S.planAnswer, inferred) ? "The cards suggest " + guess + "." : ""
+          };
+        }
+
+        function earlierPlanButton(box, dr, redraw) {
+          if (!S.planOffer || dr.touched || dr.reviewed) return;
+          var offer = S.planOffer;
+          box.appendChild(el("button", {
+            id: "reviewOlderPlan", type: "button", class: "linkbtn",
+            text: offer.update ? "Review the previous list’s goal" : "Review an older plan for this commander",
+            onclick: function () {
+              dr.runs = offer.earlier.runs.slice();
+              dr.wins = offer.earlier.wins;
+              dr.custom = dr.reviewed = dr.open = true;
+              redraw();
+            }
+          }));
+        }
+
+        function storePlan(ans) {
+          if (S.planLocked || !S.planOwner) return false;
+          var owner = S.planOwner;
+          var current = store.get(owner.key, null);
+          if (JSON.stringify(current) !== S.planSnapshot ||
+              (current === null && store.keys().indexOf(owner.key) !== -1)) {
+            // An edit in another tab must not be lost to a stale save or skip.
+            loadOwnedPlan(S.commander);
+            closePlanAsk();
+            rebuildProfile();
+            status("This goal changed elsewhere. Check it again before saving.");
+            return false;
+          }
+          var record = { v: 1, revision: owner.revision, answer: CS.cleanPlanAnswer(ans) };
+          if (!store.set(owner.key, record)) {
+            S.saveFailed = true;
+            closePlanAsk();
+            renderNotices();
+            status("Couldn’t save this goal. Your previous plan is unchanged.");
+            return false;
+          }
+          S.planSnapshot = JSON.stringify(record);
+          S.planAnswer = record.answer;
+          S.planOffer = null;
+          return true;
+        }
+
+        function useDeckRead() {
+          if (!storePlan({ v: 1, skipped: true, updated: Date.now() })) return;
+          closePlanAsk();
+          rebuildProfile();
+          status("Using the cards in this deck.");
+        }
+
+
+
+        function appendPlanReset(box) {
+          if (hasChosenPlan()) box.appendChild(el("button", { id: "useDeckRead", type: "button", class: "linkbtn",
+            text: "Use the deck estimate instead", onclick: useDeckRead }));
+        }
         function savePlanAnswer() {
           var dr = S.planDraft || { runs: [], wins: null };
           // review Must 1: keep the read the player saw, so a later read of an edited deck is steered only by the change
           var ans = { v: 1, runs: dr.runs.slice(), wins: dr.wins || null, read: CS.planRead(S.profile && S.profile.route), updated: Date.now() };
-          storePlan(ans);
-          S.planAnswer = CS.cleanPlanAnswer(ans);
+          if (!storePlan(ans)) return;
           closePlanAsk();
           rebuildProfile();
-          status(S.profile && S.profile.route && S.profile.route.steer ? "Plan saved. Card ideas updated." : "Plan confirmed.");
+          status("Goal saved for this deck.");
         }
 
         function skipPlanAnswer() {
           // Cancel keeps an earlier answer; Skip for now remembers the skip, so the check doesn't come back each visit
           if (!S.planAnswer) {
-            // review Must 3: another tab may have saved an answer since this one loaded; take it rather than write over it
-            var other = CS.cleanPlanAnswer(store.get(CS.planKey(S.commander.name), null));
-            if (other && !other.skipped) {
-              S.planAnswer = other;
-              closePlanAsk();
-              rebuildProfile();
-              return;
-            }
-            var ans = { v: 1, skipped: true, updated: Date.now() };
-            storePlan(ans);
-            S.planAnswer = CS.cleanPlanAnswer(ans);
+            if (!storePlan({ v: 1, skipped: true, updated: Date.now() })) return;
           }
           closePlanAsk();
           render();
@@ -16195,16 +16329,17 @@
               (missing === 1 ? " card" : " cards") + " to reach 100 and see your checklist and draw odds."});
           }
 
-          var planIt = planItems[0] && planItems[0].key === "plan" ? planItems[0] : null;
-          var ps = assessment.ok && planIt ? dkSplit(planIt.head) : null;
-          var planWords = ps ? ps[1].replace(/^wins by /i,"").replace("; wins by ",CS.DOT) : "";
-          var planMore = planIt && planIt.why ? planIt.why.split(CS.DOT).slice(1).join(CS.DOT) : "";
+          var planView = planSummary();
+          if (!assessment.ok && !hasChosenPlan()) {
+            planView.label = "Current list";
+            planView.text = total + " of 100 cards";
+          }
           glance.appendChild(
             el("div", { class: "dk-plan", id: "planRow" }, [
               el("div", { class: "pt" }, [
-                el("span", { class: "k", text: !assessment.ok ? "Current list" : ps && /^your/i.test(ps[0]) ? "Your Plan" : "Possible plan" }),
-                el("p", { id: "planText", text: !assessment.ok ? total+" of 100 cards" : planWords ? planWords.charAt(0).toUpperCase() + planWords.slice(1) : "No clear plan yet" }),
-                assessment.ok && planMore ? el("p", { class: "more-only dkdetail", text: planMore }) : null,
+                el("span", { class: "k", text: planView.label }),
+                el("p", { id: "planText", text: planView.text }),
+                planView.note ? el("p", { class: "small muted", id: "planEvidence", text: planView.note }) : null,
               ]),
               S.planLocked
                 ? null
