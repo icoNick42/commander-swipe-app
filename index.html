@@ -10586,6 +10586,7 @@
           pile.cards = rankBest(cards).map(function (x) {
             return Object.assign({}, x.rec, { section: "fit" });
           });
+          S.gapView = null; // the Add view was dealt from the old order, and its key can't tell that the order changed
           pile.loaded = true;
         }
 
