@@ -51,6 +51,23 @@ async function run(browser,w,h,options,goal=""){
       });
       assert.ok(fit[2],"horizontal overflow");
       assert.ok(fit[0]<=fit[1],out+" vs "+inc+" hides Swap "+fit);
+      if(mobile&&i===0){
+        // Content below the first screen may pass under the fixed tabs while scrolling,
+        // but at the document's scroll limit Rules & trade-offs and the rest of Tune must clear them.
+        const end=await p.evaluate(async()=>{
+          window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+          const bar=document.querySelector("#tabBar").getBoundingClientRect().top;
+          const node=document.querySelector(".swap-more-info > summary"),r=node.getBoundingClientRect();
+          const x=r.left+r.width/2;
+          const result={bar,view:document.querySelector("#tuneView").getBoundingClientRect().bottom,
+            top:r.top,bottom:r.bottom,height:r.height,
+            clear:[r.top+2,(r.top+r.bottom)/2,r.bottom-2].every(y=>node.contains(document.elementFromPoint(x,y)))};
+          window.scrollTo({top:0,behavior:"instant"});
+          return result;
+        });
+        assert.ok(end.height>=44&&end.clear&&end.bottom<=end.bar&&end.view<=end.bar,w+"x"+h+" Tune end under tabs "+JSON.stringify(end));
+      }
       assert.doesNotMatch(text,/same job|stronger|fewer links|\{[^}]+\}|[0-9]+ of 5/i);
       assert.ok(!reviewed.has(inc));
       reviewed.add(inc);

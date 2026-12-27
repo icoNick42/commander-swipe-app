@@ -4065,7 +4065,8 @@
         #app .rec-notice { margin: 6px 0; padding: 5px 8px; font-size: .82rem; }
         #app .rec-notice summary { cursor: pointer; }
         body.tab-swipe #app:has(#notices:not(:empty)) { --notice-room: 48px; }
-        body.tab-cut #app { --chrome: calc(380px + var(--notice-room, 0px)); }
+        /* The original 380px included a 68px tab bar. Use its measured height. */
+        body.tab-cut #app { --chrome: calc(312px + var(--notice-room, 0px) + var(--tab-height, 68px)); }
         body.tab-cut #app:has(#cutScope:not([hidden])) { --chrome: calc(422px + var(--notice-room, 0px)); }
         body.tab-cut #app .actions button { white-space: nowrap; padding-inline: 6px; }
       }
@@ -4340,7 +4341,6 @@
         #deckStrip.deck-ready, #app .glow-card { animation: none; }
       }
 
-      body.tab-cut.whyroom #app { --chrome: 362px; }
       @media (min-width: 900px) {
         body.whyroom #app { --chrome: 360px; }
         body.tab-cut.whyroom #app { --chrome: 414px; }
@@ -5168,6 +5168,12 @@
       #app .cut-info .reverse-note { margin:5px 0; }
       #app #stage .meta:has(.reverse-path) { width:100%; }
       #app #stage:has(.part-view) .whybody { max-height:min(135px, 17vh); overflow:auto; }
+      @media (max-width:899px) and (min-height:771px) {
+        /* At the card minimum, let the existing scrollable explanation absorb extra tab height. */
+        body.tab-cut #app:has(#cutScope[hidden]) #stage:has(.part-view) .whybody {
+          max-height: max(94px, calc(min(135px, 17vh) + 68px - var(--tab-height, 68px)));
+        }
+      }
       @media (max-width:359px) {
         #app .reverse-path, #app .reverse-note { font-size:.83rem; }
         #app #stage .reverse-row small { font-size:.79rem; }
@@ -18099,6 +18105,8 @@
           new ResizeObserver(function () {
             var h = $("tabBar").offsetHeight;
             if (h) document.documentElement.style.setProperty("--tab-height", h + "px");
+            // An inset change can resize open rules without firing window.resize.
+            if (h && curTab === "cut" && document.querySelector("#stage .part-view")) requestAnimationFrame(whyRoom);
           }).observe($("tabBar"), { box: "border-box" });
           // The deck header can wrap independently of the card/analysis tabs.
           [ [".deckbar","--deck-header"], [".deck-side-head","--side-header"] ].forEach(function (pair) {
