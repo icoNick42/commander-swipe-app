@@ -4229,6 +4229,7 @@
       #totalSec :is(#copyDeckBtn, #copyDeckMsg, #copyDeckBox, .copyhint) { grid-column: 1 / -1; }
       #copyDeckMsg:empty { display: none; }
       #totalSec .copyhint { margin: 0; }
+      #totalSec #ruleNote { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
       #app #deckTotal.ready { color: var(--gold); }
       #app #copyDeckBtn { background: #2b2327 linear-gradient(#4b3c32, #2b2327); color: var(--gold); min-height: 43px; border: 1px solid #6c5745; border-radius: 24px; }
       #app #totalSec:has(#deckTotal.ready) #copyDeckBtn { background: #f1ce84 linear-gradient(#f8d888, #d9a647); color: #211603; }
@@ -5562,6 +5563,7 @@
                 <h2 id="totalHead"><span class="vh">Deck total: </span><span id="deckTotal">0</span><span class="of" aria-hidden="true">/100</span></h2>
                 <p class="small" id="totalNote"></p>
               </div>
+              <p id="ruleNote" class="small" role="status" hidden></p>
               <div id="fillFeedback" class="small" hidden>
                 <span id="fillMessage" role="status"></span>
                 <button type="button" id="undoFill" hidden>Undo Fill</button>
@@ -5830,7 +5832,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=104"></script>
+    <script src="core.js?v=105"></script>
     <script>
       (function () {
         "use strict";
@@ -17384,6 +17386,34 @@
             );
         }
 
+
+        function currentRuleNotes(t) {
+          var missing=!!(S.importCounts && S.importCounts.unresolved) || !!(S.parsed && S.parsed.unread && S.parsed.unread.length) ||
+            t.pending.some(function(id){return !S.cardInfo[id];});
+          // A previously installed shell can fall back to the older core while offline.
+          if (typeof CS.deckRuleCheck !== "function") return {known:[],unverified:true,pairNotDeclared:false};
+          var rules=CS.deckRuleCheck(slimsNow(), S.commander, S.build && S.build.rec.basics, missing);
+          var explicit=(S.parsed && S.parsed.cards || []).filter(function(x){return x.cmdSection && !x.side;});
+          rules.pairNotDeclared=!!(S.commander && S.commander.partner && explicit.length &&
+            !(S.matched || []).some(function(m){
+              if (!m.line.cmdSection || m.line.side) return false;
+              var partner=S.commander.partner;
+              if (m.card && m.card.oracle_id && partner.oracleId) return m.card.oracle_id===partner.oracleId;
+              return CS.nameKey(m.card && m.card.name || m.line.name)===CS.nameKey(partner.name);
+            }));
+          return rules;
+        }
+        function showRuleNotes(t) {
+          var rules=currentRuleNotes(t), elNote=$("ruleNote"), parts=[];
+          [["copies",function(k){return k.count+" copies of "+k.name;}],["colors",function(k){return k.name+" is outside the chosen commanders' colors";}],
+           ["banned",function(k){return "Scryfall lists "+k.name+" as banned in Commander";}],["not_legal",function(k){return "Scryfall lists "+k.name+" as not legal in Commander";}]].forEach(function(pair){
+            var entries=rules.known.filter(function(k){return k.kind===pair[0];});
+            if(entries.length)parts.push(entries.slice(0,2).map(pair[1]).join("; ")+(entries.length>2?" and "+(entries.length-2)+" more":""));
+          });
+          elNote.textContent=(parts.length?"Before saving, check: "+parts.join(". ")+". ":"")+(rules.unverified?"Some deck rules could not be checked. ":"")+(rules.pairNotDeclared?"The selected second commander was not marked in your imported Commander section. Check that choice.":"");
+          elNote.hidden=!elNote.textContent;
+        }
+
         function renderLists() {
           if (!S.state) return;
           liveSync();
@@ -17478,7 +17508,8 @@
             );
           });
           // deck after changes
-          $("totalSec").hidden = !t.picks && !t.cuts && !t.basics && t.total <= 100;
+          showRuleNotes(t);
+          $("totalSec").hidden = !t.picks && !t.cuts && !t.basics && t.total <= 100 && $("ruleNote").hidden;
           var total = $("deckTotal");
           total.textContent = String(t.total);
           total.className = t.total > 100 ? "over" : "";
@@ -17514,7 +17545,7 @@
         // ------------------------------------------------------------ copy out
 
         /** Copies text; if the browser blocks it, shows it selected in `box`. */
-        function copyOut(text, box, msg, done, current) {
+        function copyOut(text, box, msg, done, current, settled) {
           var fallback = function () {
             if (current && !current()) return;
             box.value = text;
@@ -17523,12 +17554,14 @@
             box.select();
             msg.textContent =
               "Copy manually. Touch and hold the list, then choose Select All and Copy. On a keyboard use Ctrl+C or ⌘C.";
+            if (settled) settled(false);
           };
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function () {
               if (current && !current()) return;
               box.hidden = true;
               msg.textContent = done;
+              if (settled) settled(true);
             }, fallback);
           } else {
             fallback();
@@ -17569,7 +17602,7 @@
           }
           if (!receipt) return;
           if (receipt.deck !== S.deckId) return clearCopyReceipts();
-          if (receipt.text === exportTextFor(t)) return;
+          if (receipt.text === exportTextFor(t) && (receipt.picks || receipt.ruleSignature === JSON.stringify(currentRuleNotes(t)))) return;
           var msg = $(receipt.picks ? "copyMsg" : "copyDeckMsg");
           var picks = receipt.picks;
           clearCopyReceipts();
@@ -17580,7 +17613,7 @@
         function copyWholeDeck() { copyList(false); }
         function copyForMoxfield() { copyList(true); }
 
-        function copyList(picks) {
+        function copyList(picks, settled) {
           var t = deckTotals();
           var key = picks ? "copy" : "copyDeck";
           var text = exportTextFor(t);
@@ -17590,7 +17623,8 @@
             loadDecidedNames();
             return;
           }
-          var job = receipt = { deck: S.deckId, text: text, picks: picks };
+          var rulesBeforeCopy=picks?null:currentRuleNotes(t);
+          var job = receipt = { deck: S.deckId, text: text, picks: picks, ruleSignature:rulesBeforeCopy?JSON.stringify(rulesBeforeCopy):null };
           var lines = picks ? CS.copyOutText(t.pending.map(function (id) { return S.cardInfo[id].name; })) : text;
           var count = t.pending.length;
           var done = picks ? "Copied " + count + (count === 1 ? " new card" : " new cards") +
@@ -17599,11 +17633,14 @@
             incompleteImport() ? "Copied with unresolved lines. Check your import before saving." :
             t.total !== 100 || reviewLeft().length ? "Copied draft (" + t.total + " cards)." :
             "Copied the whole deck (100 cards). In Moxfield, open Bulk Edit, select all, paste over it, and save.";
+          if (!picks) {
+            if(rulesBeforeCopy.known.length || rulesBeforeCopy.unverified || rulesBeforeCopy.pairNotDeclared) done += " Check the deck rules note before saving.";
+          }
           copyOut(lines, $(key + "Box"), $(key + "Msg"), done, function () {
             if (receipt !== job) return false;
             updateCopyReceipt(deckTotals());
             return receipt === job;
-          });
+          }, settled);
         }
 
         // ------------------------------------------------------------ filters
@@ -18078,14 +18115,17 @@
         });
         // cycle 82: Copy deck in the strip (phones, at 100); a blocked clipboard shows the list on the Picks tab
         $("doneCopyBtn").addEventListener("click", function () {
-          copyWholeDeck();
-          var job = receipt;
-          setTimeout(function () {
-            if (!job || job !== receipt) return;
-            if (!$("copyDeckBox").hidden) {
-              if (isNarrow()) setTab("picks", true);
-              $("totalSec").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-            } else if ($("copyDeckMsg").textContent) {
+          var origin = curTab;
+          // Only a completed, still-current copy can give feedback or reveal warnings.
+          copyList(false, function (ok) {
+            if (curTab !== origin) return;
+            var job = receipt, warn = !$("ruleNote").hidden;
+            if (!ok || warn) {
+              if (isNarrow()) setTab("deck", true);
+              setSideTab("deck");
+              $(ok ? "ruleNote" : "copyDeckBox").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+            }
+            if (ok) {
               status("Deck copied.");
               var b = $("doneCopyBtn");
               var label = b.lastChild;
@@ -18093,12 +18133,13 @@
                 label.nodeValue = "Copied";
                 b.classList.add("copied");
                 setTimeout(function () {
+                  if (receipt !== job) return;
                   label.nodeValue = "Copy Deck";
                   b.classList.remove("copied");
                 }, 1800);
               }
             }
-          }, 400);
+          });
         });
         // Large text can wrap a label. Reserve the visible bar's full height for scrolling.
         if (window.ResizeObserver) {

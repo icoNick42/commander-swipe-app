@@ -253,6 +253,9 @@
       artist: sc.artist || f.artist || null,
       gameChanger: sc.game_changer === true,
       colorIdentity: sc.color_identity || [],
+      identityKnown: Array.isArray(sc.color_identity) && sc.color_identity.every(function(x){return /^[WUBRG]$/.test(x);}),
+      commanderLegality: sc.legalities && typeof sc.legalities.commander === "string" ? sc.legalities.commander : null,
+      rulesTextKnown: typeof sc.oracle_text === "string" || (Array.isArray(sc.card_faces) && sc.card_faces.length > 0 && sc.card_faces.every(function(f){return typeof f.oracle_text === "string";})),
       edhrecRank: sc.edhrec_rank != null ? sc.edhrec_rank : null,
       cmc: typeof sc.cmc === "number" ? sc.cmc : null,
       // cycle 19: for big bodies (Kozilek), keyword donors (Rayami) and new cards (Graduation Day)
@@ -275,6 +278,57 @@
           manaCost: cost, cmc: mv, colorIdentity: sc.color_identity || [], edhrecRank: sc.edhrec_rank != null ? sc.edhrec_rank : null, gameChanger: sc.game_changer === true, keywords: [] };
       }) : null,
     };
+  };
+
+
+  // Informational only, using current deck entries. Missing facts are not proof of legality.
+  CS.deckRuleCheck = function(cards, team, basics, unread) {
+    var known=[], groups=Object.create(null), uncertain=!!unread;
+    var members=team && team.partner ? [team.base,team.partner] : [team];
+    // A pregame color choice is not in the imported identity. Only withhold the color check.
+    var colorsKnown=members.every(function(x){
+      return x && x.identityKnown===true && x.rulesTextKnown===true &&
+        !/choose a colou?r before the game begins/i.test(x.text || "");
+    }) && Array.isArray(team.colorIdentity);
+    function note(kind,name,count){known.push({kind:kind,name:name,count:count||1});}
+    (cards||[]).forEach(function(x){
+      if(!x || !x.name){uncertain=true;return;}
+      var key=x.oracleId ? "id:"+x.oracleId : "name:"+String(x.name).toLowerCase().trim();
+      var n=x.copies>0?x.copies:1, g=groups[key];
+      if(!g) groups[key]=g={x:x,n:0};
+      g.n+=n;
+      if(!colorsKnown || x.identityKnown!==true || !Array.isArray(x.colorIdentity)) uncertain=true;
+      else if(x.colorIdentity.some(function(k){return team.colorIdentity.indexOf(k)<0;})) note("colors",x.name,n);
+      if(x.commanderLegality==="banned" || x.commanderLegality==="not_legal") note(x.commanderLegality,x.name,n);
+      else if(x.commanderLegality!=="legal") uncertain=true;
+    });
+    var numberWords={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+    Object.keys(groups).forEach(function(key){
+      var g=groups[key],x=g.x;
+      if(g.n<2)return;
+      if(!x.typeLine){uncertain=true;return;}
+      if(/(?:^|\s)Basic(?:\s|$)/.test(x.typeLine.split(/\s[—–-]\s/)[0]))return;
+      if(x.rulesTextKnown!==true){uncertain=true;return;}
+      var limit=1,clause=/A deck can have (any number of|up to (\w+)) cards named ([^.]+)\./ig,m;
+      while((m=clause.exec(x.text||""))){
+        if(m[3].trim().toLowerCase()!==String(x.name).trim().toLowerCase())continue;
+        if(m[1].toLowerCase()==="any number of"){limit=Infinity;break;}
+        var v=/^\d+$/.test(m[2])?Number(m[2]):numberWords[m[2].toLowerCase()];
+        if(!Number.isSafeInteger(v)||v<1){uncertain=true;return;}
+        limit=Math.max(limit,v);
+      }
+      if(g.n>limit)note("copies",x.name,g.n);
+    });
+    var generated={Plains:"W",Island:"U",Swamp:"B",Mountain:"R",Forest:"G",Wastes:"C"};
+    Object.keys(basics||{}).forEach(function(name){
+      if(!(basics[name]>0))return;
+      var color=generated[name];
+      if(!color||!colorsKnown)uncertain=true;
+      else if(color!=="C" && team.colorIdentity.indexOf(color)<0)note("colors",name,basics[name]);
+    });
+    // Multiple printings can repeat the same fact. Do not repeat a card name in the warning.
+    var seen=Object.create(null);
+    return {known:known.filter(function(k){var key=k.kind+"|"+k.name;if(seen[key])return false;seen[key]=true;return true;}),unverified:uncertain};
   };
 
   /**
