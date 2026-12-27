@@ -66,7 +66,7 @@ async function journey(browser,width,height,picks){
   }
   const seen=new Set();
   async function next(){
-    await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry))");
+    await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):has-text(\"No More Swaps\")");
     await total();
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"width overflow");
     const [out,inc]=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
@@ -111,7 +111,7 @@ async function journey(browser,width,height,picks){
       if(baseline)assert.ok(reproduced);
       else{
         await p.waitForSelector(".round-empty");
-        if(!seen.size)assert.match(await body(),/No supported swap/i);
+        if(!seen.size)assert.match(await body(),/No matches left\. Protected cards and recent swaps stay in your deck\./);
         const more=p.getByRole("button",{name:"Go to Add Cards",exact:true});
         if(mobile)await more.tap();else await more.click();
         await p.waitForSelector("#stage .card");
@@ -131,13 +131,19 @@ async function journey(browser,width,height,picks){
         assert.match(await body(),/46.*45 lands/);
         assert.match(await body(),/2 mana.*commander color.*without using a land drop/i);
         assert.match(await body(),/basic land.*white/i);
-        await click(".swap-more-info summary");
+        await click("#swapImpact > summary");
         const notes=await p.innerText(".swap-more-info");
         assert.match(notes,/22 copies of Plains/);
         assert.match(notes,/cannot help cast itself/);
         assert.match(notes,/93%.*92%/);
-        await click(".swap-more-info summary");
-      }else assert.match(await body(),/8 reviewed/);
+        await click("#swapImpact > summary");
+      }else if(baseline)assert.match(await body(),/8 reviewed/);
+      else{
+        await click(".round-finish");
+        assert.match(await p.innerText("#roundRecap"),/8 reviewed this round/);
+        await click("#roundRecap .round-resume");
+        assert.deepEqual(await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label"))),[out,inc]);
+      }
       await click(".tune-swap");await total();
       await click(".round-finish");assert.match(await body(),/1 active swap/);
       assert.ok((await body()).includes(out)&&(await body()).includes(inc));

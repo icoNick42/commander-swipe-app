@@ -79,7 +79,7 @@ async function check(browser,width,height,partners=false) {
       if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     }else{
       await require("./kaust-sample")(p);
-      await click("#sampleBtn");await p.waitForSelector("#roundGoal");
+      await click("#sampleBtn");await p.waitForSelector("#tuneView .round-restart");
     }
     await p.waitForSelector("#app");await p.waitForLoadState("networkidle");
     if(partners){

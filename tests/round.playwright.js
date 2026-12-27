@@ -54,7 +54,13 @@ async function run(browser,w,h,scenario="round") {
   const names=()=>p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
   const total=async()=>assert.equal(Number(await p.textContent("#deckTotal")),100);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"layout overflow");
-  const spacing=async()=>assert.ok(await p.locator(".round-empty .round-controls button").evaluateAll(bs=>{
+  const filters=async()=>{await click("#tuneView .round-restart");await p.waitForSelector("#filterSheet[open]");};
+  const chooseGoal=async key=>{
+    await click('#filterSheet[open] [data-goal="'+key+'"]');
+    assert.equal(await p.inputValue("#roundGoal"),key);
+  };
+  const apply=async()=>{await click("#filterDone");await p.waitForSelector("#filterSheet[open]",{state:"hidden"});};
+  const spacing=async()=>assert.ok(await p.locator(".round-empty .round-controls button:visible").evaluateAll(bs=>{
     const rs=bs.map(b=>b.getBoundingClientRect());
     return rs.length>=3&&rs.every((r,i)=>r.height>=44&&r.right<=innerWidth+1&&r.left>=-1&&
       rs.slice(i+1).every(s=>s.top>=r.bottom+6||r.top>=s.bottom+6||s.left>=r.right+6||r.left>=s.right+6));
@@ -67,8 +73,6 @@ async function run(browser,w,h,scenario="round") {
       if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
       await p.waitForSelector("#stage .card");
       await click(phone?"#tabTune":"#modeTune");
-      await click(".round-launch");
-      await click(".round-start");
       await p.waitForSelector(".tune-swap");
       const kept=new Set();
       while(await p.locator(".tune-swap").count()) {
@@ -87,10 +91,10 @@ async function run(browser,w,h,scenario="round") {
     }
     await require("./kaust-sample")(p);
     await click("#sampleBtn");
-    await p.waitForSelector("#roundGoal");
+    await p.waitForSelector(fallback?".round-retry":".tune-swap");
+    assert.equal(await p.locator("#filterSheet[open],.round-start,#roundGoal:visible").count(),0);
     await fit();
     if(scenario==="png") {
-      await click(".round-start");
       const added=new Set();
       for(let i=0;i<16;i++) {
         await p.waitForSelector(".tune-swap");
@@ -120,8 +124,6 @@ async function run(browser,w,h,scenario="round") {
       return;
     }
     if(fallback) {
-      await click(".round-start");
-      await p.waitForSelector(".round-retry");
       assert.equal(await p.locator(".tune-swap").count(),0);
       failSearch=false;
       await click(".round-retry");
@@ -131,9 +133,8 @@ async function run(browser,w,h,scenario="round") {
       console.log(w,"only failed fallback is retried, successful Scryfall cards become available");
       return;
     }
-    await p.selectOption("#roundGoal","draw");
-    await p.fill("#roundBudget","10");
-    await click(".round-start");
+    await filters();await chooseGoal("draw");await click("#fShowPrice");
+    await p.fill("#roundBudget","10");await apply();
     const seen=new Set(),added=new Set();
     for(let i=0;i<2;i++){
       await p.waitForSelector(".tune-swap");
@@ -147,13 +148,14 @@ async function run(browser,w,h,scenario="round") {
     assert.match(await body(),/Draw/i);
     assert.equal(await p.locator(".round-retry").count(),0);
     await fit();await spacing();
-    await click(".round-restart");
+    await filters();
     assert.equal(await p.inputValue("#roundGoal"),"draw");
+    await click("#fShowPrice");
     assert.equal(+await p.inputValue("#roundBudget"),10);
-    await p.fill("#roundBudget","2.49");await click(".round-start");
-    await p.waitForSelector(".round-panel [role=alert]:not(:empty)");
-    await p.fill("#roundBudget","10");await p.selectOption("#roundGoal","");
-    await click(".round-start");
+    await p.fill("#roundBudget","2.49");await click("#filterDone");
+    await p.waitForSelector("#filterSheet[open] #fError:not(:empty)");
+    await p.fill("#roundBudget","10");await click("#fShowDiscover");
+    await chooseGoal("");await apply();
     for(let i=2;i<8;i++) {
       await p.waitForSelector(".tune-swap");
       const [out,inc]=await names();assert.ok(!added.has(out)&&!seen.has(inc));
@@ -161,33 +163,34 @@ async function run(browser,w,h,scenario="round") {
       await click(i===2?".tune-keep":".tune-pass");
     }
     await p.waitForSelector(".tune-swap");await fit();
-    assert.match(await body(),/8 reviewed/);
+    assert.ok(await p.isVisible(".round-finish"));
     assert.match(await body(),/\$7\.50 left/);
     assert.equal(await p.locator("#roundRecap,.round-track").count(),0);
     const next=await names();
     await click(".round-finish");
+    assert.match(await body(),/8 reviewed/);
     assert.match(await body(),/2 active swaps/);assert.match(await body(),/\$2\.50 of \$10\.00/);
     await click(".round-resume");assert.deepEqual(await names(),next);
-    await click(".round-restart");await p.selectOption("#roundGoal","draw");await click(".round-start");
+    await filters();await chooseGoal("draw");await apply();
     await spacing();await click("#tuneView .undo-pair");await total();
     assert.equal((await names())[1],draw.find(x=>x.name!==[...added][0]).name);
     await click(".tune-pass");
     await click(".round-finish");assert.match(await body(),/1 active swap/);
     assert.match(await body(),/\$1\.25 of \$10\.00/);
-    await p.getByRole("button",{name:"New round"}).click();
-    await p.selectOption("#roundGoal","draw");await click(".round-start");
+    await p.getByRole("button",{name:/^New Round$/i}).click();
+    await p.waitForSelector(".tune-swap");
+    await filters();assert.equal(await p.inputValue("#roundGoal"),"");
+    await chooseGoal("draw");await apply();
     await p.waitForSelector(".round-empty");await spacing();
     await click(".round-revisit");
     assert.equal((await names())[1],[...added][1]);
     await click(".tune-swap");await total();
     await click(".round-browse");
     assert.ok(!added.has((await names())[0])&&!seen.has((await names())[1]));
-    await click(".round-restart");await click(".browse-link");
-    await click("#browseOptions summary");await p.fill("#fPrice","1.24");
-    await click("#filterDone");await click(".round-start");
+    await filters();await click("#fShowPrice");await p.fill("#fPrice","1.24");await apply();
     await p.waitForSelector(".round-empty");
     assert.match(await body(),/filter/i);await fit();await spacing();
-    await click(".browse-link");await p.fill("#fPrice","");await click("#filterDone");
+    await filters();await click("#fShowPrice");await p.fill("#fPrice","");await apply();
     await p.waitForSelector(".tune-swap");
     assert.ok(!added.has((await names())[0])&&!seen.has((await names())[1]));
     await total();

@@ -92,13 +92,14 @@ async function check(browser,w,h){
     const button=area+" .feedback-trigger", dialog="#feedbackSheet";
     const first=title+"\n\n"+where;
     const before=await storage(p);
+    const disclosure=tune?"#swapImpact > summary":area+" > summary";
     const note="Different job & role? #2\n+a note <safe>.";
     await p.evaluate(()=>{
       window.drafts=[];
       window.open=(...args)=>window.drafts.push(args);
       window.copied=undefined;
     });
-    await click(area+" > summary");
+    await click(disclosure);
     await click(button);
     await p.waitForSelector(dialog+"[open]");
     assert.equal(await p.inputValue("#feedbackPreview"),first);
@@ -137,7 +138,7 @@ async function check(browser,w,h){
     await p.waitForSelector(dialog,{state:"detached"});
     assert.equal(await storage(p),before);
     await total(100);
-    await click(area+" > summary");
+    await click(disclosure);
     if(tune)await p.evaluate(()=>navigator.clipboard.writeText=async text=>{window.copied=text;});
   }
   async function browsing() {
@@ -145,23 +146,25 @@ async function check(browser,w,h){
     const first=await name();
     assert.equal(radar.length,0);
     await click("#filtersBtn");await click("#fGems");
-    await click("#browseOptions summary");
+    await click("#fShowOwned");
     await fit();
     await p.fill("#fOwned","https://example.com/list");
     await click("#filterDone");
     assert.match(await p.textContent("#fError"),/names/);
     await p.fill("#fOwned",picks.slice(0,4).map((x,i)=>i?"1 "+x.name+" (ABC) 42":x.name).join("\n"));
-    await p.fill("#fPrice","-1");
+    await click("#fShowPrice");await p.fill("#fPrice","-1");
     await click("#filterDone");
     assert.match(await p.textContent("#fError"),/price/);
     await p.fill("#fPrice","1.25");
-    await p.selectOption("#fStyle","army");
+    await click("#fShowTypes");await click('[data-focus="army"]');
     await click("#filterDone");await p.waitForSelector("#stage .browse-stats");
     assert.equal(await name(),picks[1].name);
     assert.match(await p.textContent("#stage .browse-stats"),/3 of 100 EDHREC decks.*1\.25/);
     assert.match(await p.textContent("#lookingAt"),/Hidden Gems.*Owned/);
     assert.ok(!(await storage(p)).includes("(ABC) 42"));
-    await fit();await mode("Tune");await click(".browse-link");
+    await fit();await mode("Tune");await click("#tuneView .round-restart");
+    await click("#fShowPrice");
+    assert.equal(await p.inputValue("#fPrice"),"1.25");
     await p.fill("#fPrice","1.24");await click("#filterDone");
     await mode("Add");await p.waitForSelector("#stage .empty");
     await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
@@ -199,11 +202,14 @@ async function check(browser,w,h){
     fail=false;
     const sampleAt=requests.length;
     await click("#sampleRetry");
-    await p.waitForSelector("#roundGoal");
+    await p.waitForSelector(".tune-swap");
+    assert.equal(await p.locator("#filterSheet[open],.round-start,#roundGoal:visible").count(),0);
     await total(100);await fit();
     assert.equal(await storage(p),saved);
-    await p.fill("#roundBudget","-3");await click(".round-start");await p.waitForSelector(".round-panel [role=alert]:not(:empty)");
-    await p.fill("#roundBudget","1.25");await click(".round-start");
+    await click(".round-restart");await click("#fShowPrice");
+    await p.fill("#roundBudget","-3");await click("#filterDone");
+    await p.waitForSelector("#filterSheet[open] #fError:not(:empty)");
+    await p.fill("#roundBudget","1.25");await click("#filterDone");
     await p.waitForSelector(".tune-swap");
     await fit();
     await click(".tune-swap");await total(100);
@@ -214,8 +220,7 @@ async function check(browser,w,h){
     assert.match(await p.textContent("#roundRecap"),/\$1\.25 of \$1\.25/);
     await click(".undo-pair");await total(100);
     assert.equal(await p.locator(".round-copy").count(),0);
-    await p.getByRole("button",{name:"New round"}).click();
-    await click(".round-start");
+    await p.getByRole("button",{name:/^New Round$/i}).click();
     await p.waitForSelector(".tune-swap");
     const names=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
     await click(".tune-swap");
@@ -246,7 +251,7 @@ async function check(browser,w,h){
     await browsing();
     await ctx.route("https://github.com/**",r=>{errors.push("Unexpected GitHub request");return r.abort();});
     await feedback(false);
-    await mode("Tune");await click(".round-launch");await click(".round-start");
+    await mode("Tune");
     await p.waitForSelector(".tune-swap");
     await feedback(true);
     await click(".tune-swap");await click(".round-finish");await total(100);

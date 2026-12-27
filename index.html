@@ -4185,6 +4185,8 @@
       .trade-lines dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 5px 10px; margin: 0; }
       .trade-lines dt { color: var(--gold); font-weight: 600; }
       .trade-lines dd { margin: 0; overflow-wrap: anywhere; }
+      .trade-lines dd span { display: block; }
+      .trade-lines .trade-effect { color: var(--muted); }
       .trade-lines p { color: var(--muted); text-align: center; margin: 5px auto; }
       .swap-more-info .tune-cost { display: block; color: var(--muted); font-size: .9rem; }
       #app .swap-more-info .trade-card { margin: 0 0 12px; line-height: 1.45; }
@@ -5382,6 +5384,94 @@
         }
       }
       }
+
+#filterSheet .sheethead {display:grid;grid-template-columns:1fr auto 1fr;gap:6px;padding-block:8px}
+#filterSheet #filterSheetClose{grid-row:1;grid-column:1;justify-self:start}
+#filterSheet .sheethead h2{grid-column:2;grid-row:1}
+#filterSheet #filterDone{grid-column:3;grid-row:1;justify-self:end;min-height:44px}
+#filterSheet #curveChoices{grid-template-columns:minmax(55px, .64fr) 1fr 1fr}
+#filterSheet #fTypes button{min-width:44px}
+#filterSheet #filterReset{margin-inline:auto}
+
+      #filterSheet {
+        background:radial-gradient(ellipse at 90% 12%,#f7b6570e,transparent 60%),var(--craft-sheet);
+        border-top:1px solid #edc57e66; scroll-padding-block:76px 18px;
+        padding-bottom:max(10px,env(safe-area-inset-bottom));
+      }
+      #filterSheet .sheethead { margin:0; border:0; }
+      #fPages { display:grid;grid-template-columns:1.1fr .8fr .75fr 1.23fr;gap:2px;padding:3px;border-radius:14px;background:#120f207a; }
+      #filterSheet #fPages button {position:relative;padding:5px 2px;border-color:transparent;background:none;color:var(--muted);font-size:var(--ui-label);line-height:1.2;font-weight:600;min-width:0;overflow-wrap:anywhere}
+      #filterSheet #fPages button[aria-selected=true]{background:linear-gradient(160deg,#f8cf9030,#f6ae5614);color:var(--gold);border-color:#e0b2745c;box-shadow:inset 0 1px #fff1d313}
+      #filterSheet #fPages button.custom::after{content:"";display:block;position:absolute;left:calc(50% - 3px);bottom:3px;background:var(--gold);height:5px;width:5px;border-radius:50%}
+      #filterSheet [role=tabpanel]{padding:3px 0 6px}
+      #filterSheet .sheetlab, #filterSheet #browseOptions label{font-size:1rem;font-weight:650;color:var(--text);margin:14px 0 8px}
+      #filterSheet .fswitch[for=fGems]{border-radius:14px;margin-top:10px;padding:10px 12px;background:linear-gradient(105deg,#ebad5117,transparent);border:1px solid #debb871f;}
+      #filterSheet .fswitch[for=fGameChangers]{margin:8px 0 0}
+      #filterSheet :is(.sheethint,#fGemHint,#fGcNote){font-size:var(--ui-caption);line-height:1.34;color:var(--muted)}
+      #filterSheet .sheethint {margin-bottom:3px}
+      #filterSheet #curveChoices button, #filterSheet #spellChoices button{min-width:0;overflow-wrap:anywhere}
+      #filterSheet #spellChoices {display:grid;grid-template-columns:1fr 1fr}
+      #filterSheet #spellChoices button{padding-inline:3px}
+      #filterSheet #browseOptions{margin:0}
+      #filterSheet #browseOptions :is(input,textarea){font-size:max(16px,1rem)}
+      #filterSheet .sheetfoot{padding:4px 0 0;background:none;margin:2px 0}
+      #filterSheet #filterReset{flex:0 0 auto;background:transparent;border:0;font-size:var(--ui-label);color:var(--muted);padding:6px 12px}
+      /* Direct Tune uses the pair as the working surface at every width. */
+      #tuneView,#filterSheet { --ui-label: .9375rem; --ui-caption: .875rem; --ui-body: 1rem; }
+      #app #tuneView { margin-inline:auto; width:min(100%,540px); padding-block:4px 16px; }
+      #app #tuneView .round-head {display:flex; align-items:center; justify-content:flex-end; gap:6px; margin:0 auto 8px; width:100%; flex-wrap:wrap}
+      #app #tuneView .round-head h2 {flex:1 1 92px; margin:0; text-align:left; font-size:1.125rem; line-height:1.15; overflow-wrap:anywhere}
+      #app #tuneView .round-head button, #app #tuneView .round-panel button {min-height:44px; margin:0; font-size:var(--ui-label); font-weight:650; padding:6px 12px}
+      #app #tuneView .round-head .browse-link {color:var(--gold); border:1px solid #ce9f5c66; background:linear-gradient(170deg,#403347,#251f2c)}
+      #app #tuneView .tune-pair {display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px; width:100%; max-width:none; margin:0 auto 12px; padding:0; align-items:start}
+      #app #tuneView .tune-pair > div {align-items:center; justify-content:flex-start; min-width:0}
+      #app #tuneView .tune-pair h3 {color:var(--muted);font-size:var(--ui-label);font-weight:650;line-height:1.25;letter-spacing:0;text-transform:none; margin:0 0 6px}
+      #app #tuneView .tune-pair > div:last-child h3 {color:var(--gold)}
+      #app #tuneView .tune-pair .glow-card {display:flex; width:100%;max-width:100%;min-width:0;box-shadow:0 8px 16px #0006; border-radius:10px; padding:0; overflow:hidden; background:linear-gradient(145deg,#312b41,#191726); color:var(--text)}
+      #app #tuneView .tune-pair .glow-card img {border-radius:9px; display:block; height:auto}
+      #app #tuneView .tune-pair .card-fallback {width:100%; aspect-ratio:488/680; padding:10px; font-size:1rem; line-height:1.26; font-weight:650; overflow-wrap:anywhere}
+      #app #tuneView .tune-pair .change-label {color:var(--gold); padding:4px 6px 7px; font-size:var(--ui-caption)}
+      #app #tuneView .tune-actions {max-width:none;gap:8px; margin:0 0 6px}
+      #app #tuneView .tune-actions button {display:block; min-height:56px; font-size:var(--ui-body); font-weight:700; border-radius:15px; border:1px solid #ffffff19; color:var(--text); background:linear-gradient(160deg,#383347,#242131); padding:6px 2px}
+      #app #tuneView .tune-actions button small {color:inherit;font-size:var(--ui-caption);line-height:1.2;font-weight:500;opacity:.9}
+      #app #tuneView .tune-actions button.tune-swap {background:linear-gradient(170deg,#ffe7ad,#efb966); color:#281807;box-shadow:0 3px 12px #c4832226}
+      #app #tuneView .tune-actions button:active {transform:translateY(1px)}
+      #app #tuneView > button.undo-pair {display:block; margin:0 auto 2px; padding:5px 14px; min-height:44px; border-radius:12px; font-size:var(--ui-label);color:var(--gold)}
+      #app #tuneView .trade-lines, #app #tuneView .tune-loss {font-size:var(--ui-label);line-height:1.4;max-width:100%;margin:8px 0;text-align:left}
+      #app #tuneView .trade-lines dl {gap:6px 10px}
+      #app #tuneView .trade-lines dt {font-weight:650}
+      #app #tuneView .tune-loss {color:#ffc3aa}
+      #app #tuneView #swapImpact {width:100%;max-width:none; margin:8px 0; text-align:left; font-size:var(--ui-label);line-height:1.4; border-top:1px solid #ffffff21}
+      #app #tuneView #swapImpact>summary {display:list-item; font-size:var(--ui-label); padding:12px 4px; min-height:44px; text-align:left; color:var(--gold); cursor:pointer; font-weight:650}
+      #app #tuneView #swapImpact .impact-values {display:flex; flex-wrap:wrap;gap:6px 12px}
+      #app #tuneView #swapImpact .swap-more-info {display:block;margin-top:10px;overflow-wrap:anywhere}
+      #app #tuneView :is(button,summary):focus-visible,#filterSheet :is(button,input,summary,textarea):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+      #filterSheet {overscroll-behavior:contain; touch-action:pan-y pinch-zoom;max-height:min(90dvh,810px)}
+      #filterSheet .sheethead {position:sticky;top:0;z-index:3;background:var(--craft-sheet)}
+      #filterSheet button:not([hidden]) {min-height:44px;min-width:44px;font-weight:650}
+      #filterSheet #filterReset {font-size:var(--ui-caption)}
+      #filterSheet #goalChoices button { font-size:var(--ui-caption); padding-inline:11px}
+      #filterSheet .sheetlab {font-size:var(--ui-body);font-weight:650;text-transform:none;letter-spacing:0}
+      #filterSheet #goalHelp {font-size:var(--ui-caption);line-height:1.4}
+      #filterSheet #goalHelp p {margin:6px 0}
+      #filterSheet #goalHelp summary {min-height:44px;padding:10px 0;color:var(--gold)}
+      #filterSheet #curveChoices {display:grid;gap:6px}
+      #filterSheet #fPages button {min-height:44px}
+      #filterSheet #curveChoices button {padding-inline:3px; font-size:var(--ui-caption)}
+      #filterSheet .sheetfoot {position:static}
+      @media(max-width:899px){
+        body.tab-tune #app #tuneView .tune-pair {max-width:min(100%,max(214px,calc((100dvh - 332px)*1.43)))}
+        body.tab-tune #app #tuneView .round-head button {font-size:var(--ui-caption);padding-inline:10px}
+        body.tab-tune #app #tuneView .round-head h2{font-size:1rem}
+      }
+      @media(max-width:350px){
+        #app #tuneView .tune-actions{gap:5px}
+        #app #tuneView .tune-actions button{font-size:var(--ui-label)}
+        #app #tuneView .tune-actions button small{font-size:.8125rem}
+        #filterSheet .sheethead button{padding-inline:6px}
+      }
+      @media(max-height:470px){#filterSheet .sheethead{position:static}}
+
     </style>
   </head>
   <body>
@@ -5948,41 +6038,70 @@
       <dialog id="filterSheet" class="sheet filtersheet" aria-labelledby="filterSheetHead">
         <div class="sheethead">
           <h2 id="filterSheetHead">Filters</h2>
-          <button type="button" id="filterSheetClose">Cancel</button>
+          <button type="button" id="filterSheetClose">Cancel</button><button type="button" class="light" id="filterDone">Apply</button>
         </div>
-        <label class="fswitch" for="fGems">
-          <span class="rt"><b>Hidden Gems</b><small id="fGemHint">In under 10% of decks for this commander. Requires at least 50 decks on EDHREC.</small></span>
-          <input type="checkbox" role="switch" id="fGems" aria-describedby="fGemHint" />
-        </label>
-        <details id="browseOptions">
-          <summary>Budget, collection &amp; playstyle</summary>
-          <label for="fPrice">Maximum per card (USD)</label>
-          <input type="text" id="fPrice" inputmode="decimal" maxlength="10" placeholder="No limit" aria-describedby="fPriceNote" />
-          <p class="sheethint" id="fPriceNote">Scryfall nonfoil estimate for the shown printing. A limit excludes unpriced cards.</p>
-          <label for="fStyle">Playstyle</label>
-          <select id="fStyle">
-            <option value="">Any playstyle</option>
-            <option value="low">Low curve (nonland, mana value 0-3)</option>
-            <option value="big">Big spells (mana value 6+)</option>
-            <option value="flash">Instant spells</option>
-            <option value="army">Creature spells</option>
-          </select>
-          <label for="fOwned">Only cards I own</label>
-          <textarea id="fOwned" rows="3" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="Paste names or an export, one per line" aria-describedby="fOwnedNote"></textarea>
-          <p class="sheethint" id="fOwnedNote">Names only. Quantities and printings are ignored. Leave blank to see all. Your pasted collection stays in this tab.</p>
-        </details>
-        <p id="fSession" class="sheethint">For this visit only, in Add Cards and Tune Deck.</p>
+        <div id="fPages" role="tablist" aria-label="Filter Categories">
+          <button type="button" role="tab" id="fShowDiscover" data-path="Discover" aria-controls="fDiscover" aria-selected="true">Discover</button>
+          <button type="button" role="tab" id="fShowTypes" data-path="Types" aria-controls="fByType" tabindex="-1" aria-selected="false">Types</button>
+          <button type="button" role="tab" id="fShowPrice" data-path="Price" aria-controls="fByPrice" tabindex="-1" aria-selected="false">Price</button>
+          <button type="button" role="tab" id="fShowOwned" data-path="Owned" aria-controls="fByOwned" tabindex="-1" aria-selected="false">Collection</button>
+        </div>
+        <input type="hidden" id="fStyle" />
+        <section id="fDiscover" role="tabpanel" aria-labelledby="fShowDiscover">
+          <section id="tuneFocus" hidden>
+            <h3 id="goalLabel" class="sheetlab">Find Swaps For</h3>
+            <input type="hidden" id="roundGoal">
+            <div class="fchips" role="group" id="goalChoices" aria-labelledby="goalLabel"></div>
+            <div id="goalHelp" hidden>
+              <p>Look for more lands and useful low-cost cards in early draws. Both the draw estimate and deck checklist must improve.</p>
+              <details><summary>How It Works</summary><p>In the first 10 cards before mulligans, we check for 3+ lands with a mana value 1–3 card. We average three separate chances, one each for ramp, draw and interaction. The deck’s color sources are checked, but the drawn lands may not pay for the spell.</p><p id="goalLimits"></p></details>
+            </div>
+          </section>
+          <label class="fswitch" for="fGems">
+            <span class="rt"><b>Hidden Gems</b><small id="fGemHint">In under 10% of eligible EDHREC decks for this commander. Minimum sample of 50 decks.</small></span>
+            <input type="checkbox" role="switch" id="fGems" aria-describedby="fGemHint" />
+          </label>
+          <h3 id="focusHead" class="sheetlab">Mana Curve</h3>
+          <div id="curveChoices" class="fchips" role="group" aria-labelledby="focusHead">
+            <button type="button" data-focus="">Any</button>
+            <button type="button" data-focus="low">Low Curve</button>
+            <button type="button" data-focus="big">Big Spells</button>
+          </div>
+          <p class="sheethint" id="curveScope" aria-live="polite"></p>
+          <label class="fswitch" for="fGameChangers">
+            <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Uses the Commander Brackets list.</small></span>
+            <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
+          </label>
+        </section>
+        <section id="fByType" role="tabpanel" aria-labelledby="fShowTypes" hidden>
+          <h3 class="sheetlab" id="typeFocus">For This Session</h3>
+          <div id="spellChoices" class="fchips" role="group" aria-labelledby="typeFocus">
+            <button type="button" data-focus="army">Creatures Only</button>
+            <button type="button" data-focus="flash">Instants Only</button>
+          </div>
+          <h3 class="sheetlab" id="fTypesHead">Saved Card Types</h3>
+          <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
+          </section>
+        <div id="browseOptions">
+          <section id="fByPrice" role="tabpanel" aria-labelledby="fShowPrice" hidden>
+            <div id="tuneLimit" hidden>
+              <label for="roundBudget">Total for This Round (USD)</label>
+              <input type="text" id="roundBudget" inputmode="decimal" maxlength="10" placeholder="No limit" aria-describedby="roundHint">
+              <p id="roundHint" class="sheethint">Adds count toward the total. Cuts give no credit.</p>
+            </div>
+            <label for="fPrice">Price Limit per Card (USD)</label>
+            <input type="text" id="fPrice" inputmode="decimal" maxlength="10" placeholder="No limit" aria-describedby="fPriceNote" />
+            <p class="sheethint" id="fPriceNote">Uses Scryfall’s nonfoil estimate for the printing shown. A limit excludes unpriced cards.</p>
+          </section>
+          <section id="fByOwned" role="tabpanel" aria-labelledby="fShowOwned" hidden>
+            <label for="fOwned">Only Cards I Own</label>
+            <textarea id="fOwned" rows="4" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="Paste names or an export, one per line" aria-describedby="fOwnedNote"></textarea>
+            <p class="sheethint" id="fOwnedNote">Matches names only. Your list stays in this tab. Clear it to see all cards.</p>
+          </section>
+        </div>
         <p id="fError" role="alert" class="error msg"></p>
-        <h3 class="sheetlab" id="fTypesHead">Card Type</h3>
-        <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
-        <p class="sheethint">Card types and Game Changers save in this browser when you apply.</p>
-        <label class="fswitch" for="fGameChangers">
-          <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Cards on the Commander Brackets Game Changers list</small></span>
-          <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
-        </label>
         <div class="sheetfoot">
-          <button type="button" id="filterReset">Reset</button>
-          <button type="button" class="light" id="filterDone">Apply filters</button>
+          <button type="button" id="filterReset">Reset All Filters</button>
         </div>
       </dialog>
       <!-- cycle 58: phone tabs (picks B, then A) -->
@@ -6024,7 +6143,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=105"></script>
+    <script src="core.js?v=106"></script>
     <script>
       (function () {
         "use strict";
@@ -6537,11 +6656,33 @@
         }
 
         /** Saves this deck's swipes; shows a notice if saving stops working. */
+        // What the saved deck looked like when saving last stopped working. Unsaved choices build on this copy, so
+        // they may only be written while it is still the saved one.
+        var saveBase = null;
+        function savedDeckText() {
+          try { return window.localStorage.getItem("cs:" + CS.deckKey(S.deckId)); } catch (_) { return null; }
+        }
+        function holdSaveBase() {
+          if (!sampleMode && !(saveBase && saveBase.id === S.deckId)) saveBase = { id: S.deckId, text: savedDeckText(), conflict: false };
+        }
+        /** True once another tab saved this deck while this one couldn't. A cleared save leaves nothing to overwrite. */
+        function saveConflict() {
+          if (!saveBase || saveBase.id !== S.deckId) return false;
+          var now = savedDeckText();
+          if (now !== null && now !== saveBase.text) saveBase.conflict = true;
+          return saveBase.conflict;
+        }
+
         function persist() {
           if (!S.deckId || !S.state) return;
           S.haveMemo = null; // cycle 47
           scheduleReread(false); // cycle 47: every 5 picks, a build is read again
           syncBuildNames(); // cycle 47 (review S2)
+          if (S.saveFailed && saveConflict()) {
+            renderNotices();
+            return;
+          }
+          var before = savedDeckText();
           var previous = S.pairsSaved;
           var ok = savePairs() && CS.saveDeckState(store, S.deckId, S.state);
           if (!ok && previous !== S.pairsSaved) {
@@ -6552,6 +6693,8 @@
             else store.remove(key);
             S.pairsSaved = previous;
           }
+          if (ok) saveBase = null;
+          else if (!sampleMode && !(saveBase && saveBase.id === S.deckId)) saveBase = { id: S.deckId, text: before, conflict: false };
           if (ok !== S.saveFailed) return;
           S.saveFailed = !ok;
           renderNotices();
@@ -6687,9 +6830,12 @@
             if (!S.keepSaveFailed) loadKeep(S.commander, true);
           } else if (
             S.deckId &&
-            e.key === "cs:" + CS.deckKey(S.deckId) &&
-            !S.saveFailed
+            e.key === "cs:" + CS.deckKey(S.deckId)
           ) {
+            if (S.saveFailed) {
+              if (saveConflict()) renderNotices();
+              return;
+            }
             // another tab's version; if the save is gone, keep what's on screen
             var theirs = CS.readDeckState(store, S.deckId);
             if (!theirs) return;
@@ -6942,10 +7088,11 @@
                 );
                 return;
               }
+              var listed = CS.deckSlimsFrom(matched);
               var first = candidates.find(function (c) { return c.name===preferCommander; }) ||
                 candidates.find(function (c) {
                   return parsed.cards.some(function (line) { return line.cmdSection && CS.nameKey(line.name) === CS.nameKey(c.name); });
-                }) || candidates[0];
+                }) || CS.commanderListedFirst(parsed.cards, candidates) || CS.commanderChoices(candidates, listed).best;
               if (newDraft && (first.name!==newDraft.commander || store.get(CS.buildKey(buildId),null) ||
                   (storageAvailable ? !store.set(CS.buildKey(buildId),newDraft) : S.state))) {
                 setupError("Couldn't save a new draft. Your other decks are unchanged.");
@@ -6965,13 +7112,15 @@
               });
               var sel = $("commanderSelect");
               sel.textContent = "";
-              candidates.forEach(function (c) {
+              // Never offer a legend whose colors can't lead this list
+              var leaders = CS.commanderChoices(candidates, listed, first).choices;
+              leaders.forEach(function (c) {
                 sel.appendChild(el("option", { value: c.id, text: c.name }));
               });
               var pick = first;
               sel.value = pick.id;
-              sel.disabled = candidates.length < 2; // cycle 14
-              sel.classList.toggle("single", candidates.length < 2);
+              sel.disabled = leaders.length < 2; // cycle 14
+              sel.classList.toggle("single", leaders.length < 2);
               $("setup").hidden = true;
               $("app").hidden = false;
               setupMsg("");
@@ -7395,9 +7544,14 @@
           S.parsed.cards.forEach(function (c) {
             if (c.cmdSection) underHead[CS.nameKey(c.name)] = true;
           });
-          // cycle 43: a card listed under the export's Commander heading comes first
-          var opts = CS.pairOptions(cmd, deckSlims()).sort(function (a, b) {
-            return (underHead[CS.nameKey(b.name)] ? 1 : 0) - (underHead[CS.nameKey(a.name)] ? 1 : 0);
+          // cycle 43: a card listed under the export's Commander heading comes first. The rest go by how many cards
+          // the pair would leave outside its colors.
+          var pool = deckSlims(), outside = {};
+          var opts = CS.pairOptions(cmd, pool).filter(function (o) {
+            outside[o.id] = CS.outsideColors([cmd, o], pool);
+            return o.commanderLegality !== "banned" && o.commanderLegality !== "not_legal" || underHead[CS.nameKey(o.name)];
+          }).sort(function (a, b) {
+            return (underHead[CS.nameKey(b.name)] ? 1 : 0) - (underHead[CS.nameKey(a.name)] ? 1 : 0) || outside[a.id] - outside[b.id];
           });
           // review M2: a card that's cut isn't offered (its cut would still count, and Copy whole deck drop it)
           var cutKeys = {};
@@ -7428,6 +7582,9 @@
             if (lp) S.partnerPick[cmd.id] = lp;
           }
           var want = S.partnerPick[cmd.id];
+          // The Commander heading names one legend. A card from the main deck joins it only when the deck's colors need both.
+          if (!want && underHead[CS.nameKey(cmd.name)] && !underHead[CS.nameKey(opts[0].name)] &&
+              outside[opts[0].id] >= CS.outsideColors([cmd], pool)) want = "none";
           var pick = want === "none" ? null : opts.filter(function (o) {
             return o.id === want;
           })[0] || opts[0];
@@ -7480,7 +7637,9 @@
           S.gapView = null;
           loadPairs();
           if (!keepDeck) {
+            saveBase = null;
             openDeckState(base,carryFrom);
+            if (S.saveFailed) holdSaveBase();
             openBuild(base); // cycle 47
             fillFilters(); // cycle 47 (review note 1)
           }
@@ -10811,6 +10970,7 @@
           }
           var record = { v: 1, revision: owner.revision, answer: CS.cleanPlanAnswer(ans) };
           if (!store.set(owner.key, record)) {
+            holdSaveBase();
             S.saveFailed = true;
             closePlanAsk();
             renderNotices();
@@ -11994,7 +12154,10 @@
           box.textContent = "";
           if (temporaryPins.has(S.deckId))
             box.appendChild(el("div", { class: "notice", text: "Pins can't be saved for this deck. Changes last for this visit only." }));
-          if (!storageAvailable || S.saveFailed || S.buildSaveFailed) {
+          if (S.saveFailed && saveConflict()) {
+            box.appendChild(el("div", { class: "notice", role: "alert",
+              text: "This deck changed in another tab while saving wasn't working here. The saved version is untouched. Use Copy Whole Deck to keep this one, then reload to open the saved deck." }));
+          } else if (!storageAvailable || S.saveFailed || S.buildSaveFailed) {
             box.appendChild(
               el("div", {
                 class: "notice",
@@ -12399,6 +12562,7 @@
           var ok = store.set(CS.keepKey(S.commander.name), S.keep);
           S.keepSaveFailed = !ok; // review N2: its own flag, so a later deck save can't hide it
           if (!ok && !S.saveFailed) {
+            holdSaveBase();
             S.saveFailed = true;
             renderNotices();
           }
@@ -16486,19 +16650,29 @@
           return tradeHighlight(t) || (known && known !== literal && known.length <= 155 ? known : "");
         }
 
+        // Cost, then the jobs our deck counts give the card. A card without a counted job shows its type instead.
+        function tradeFacts(card) {
+          var type = String(card.frontType || card.typeLine || "").split(/\s[—–-]\s/)[0]
+            .replace(/\b(?:Legendary|Basic|Snow|World|Kindred|Tribal|Host)\s+/g, "");
+          var cost = (card.faces || [card]).map(function (face) {
+            if (/\{X\}/.test(face.manaCost || "")) return readableCost(face.manaCost);
+            return face.manaCost && Number.isFinite(face.cmc) ? face.cmc + " mana" : "";
+          }).filter(Boolean).join(" or ");
+          var size = card.power != null && card.toughness != null ? " " + card.power + "/" + card.toughness : "";
+          var roles = rolesFor(card);
+          var jobs = CS.SYN_ROLES.filter(function (r) { return roles[r.key]; }).map(function (r) { return CS.titleCase(r.label); });
+          return [cost].concat(jobs.length ? jobs : [type && type + size]).filter(Boolean).join(CS.DOT);
+        }
         function renderTrade(pair, info) {
-          var out = tradePreview(pair.out, info.loss), incoming = tradePreview(pair.add, info.gain);
-          var box = el("div", { class: "trade-lines" });
-          if (out !== incoming) {
-            var rows = el("dl");
-            [[out,"Now"], [incoming,"After"]].forEach(function (row) {
-              if (row[0]) rows.append(el("dt", { text: row[1] }), el("dd", { text: row[0] }));
-            });
-            box.appendChild(rows);
-          }
-          if (!incoming || !out || out === incoming)
-            box.appendChild(el("p", { text: "We can’t verify that this swap helps your deck." }));
-          return box;
+          var rows = el("dl");
+          [[pair.out,info.loss,"Out"], [pair.add,info.gain,"In"]].forEach(function (row) {
+            var effect = tradePreview(row[0], row[1]);
+            rows.append(el("dt", { text: row[2] }), el("dd", null, [
+              el("span", { class: "trade-facts", text: tradeFacts(row[0]) }),
+              effect ? el("span", { class: "trade-effect", text: effect }) : null
+            ]));
+          });
+          return el("div", { class: "trade-lines" }, [rows]);
         }
 
         function fitDetails(info) {
@@ -16663,8 +16837,8 @@
           return view;
         }
         var tuneGoals = function () {
-          return [{key:"",label:"Explore any role"}].concat(STRIP_ROLES,[
-            {key:"protection",label:"Protection"},{key:"strength",label:"Improve early access"}
+          return [{key:"",label:"Any Role"}].concat(STRIP_ROLES,[
+            {key:"protection",label:"Protection"},{key:"strength",label:"More Consistent Starts"}
           ]);
         };
         function scoreGoal(key) {
@@ -16740,7 +16914,7 @@
             dkStat("",accessPercent(a.power),"%","Early access","Role average","stPower")
           ]));
           block.appendChild(el("p",{text:accessWords+" This measures draws only."}));
-          var more=glowButton("Improve early access",function () { scoreGoal("strength"); },"round-launch");
+          var more=glowButton("More Consistent Starts",function () { scoreGoal("strength"); },"round-launch");
           more.id="increaseStrength";
           block.appendChild(more);
           var guide=el("details",{id:"qualityGuide"},[
@@ -16793,7 +16967,7 @@
           return panel;
         }
         function impactView(v,inline) {
-          if (!v) return el("p",{class:"round-info",text:"No reliable score preview for this pair."});
+          if (!v) return inline ? el("p",{class:"round-info",text:"No reliable score preview for this pair."}) : el("details",{id:"swapImpact"},[el("summary",{text:"Compare Changes"}),el("p",{text:"There isn’t enough information for a comparison estimate."})]);
           var a=v.before,b=v.after;
           function metric(label,x,y,unit) {
             unit=unit || "";
@@ -16802,19 +16976,15 @@
           var attrs={"data-quality-before":a.quality,"data-quality-after":b.quality,
             "data-power-before":accessPercent(a.power),"data-power-after":accessPercent(b.power)};
           var values=[
-            metric("Quality",a.quality,b.quality),metric("Early access",accessPercent(a.power),accessPercent(b.power),"%"),
+            metric(inline?"Quality":"Checklist",a.quality,b.quality),metric(inline?"Early access":"Early Draw Estimate",accessPercent(a.power),accessPercent(b.power),"%"),
             v.diff.bracket ? el("span",{text:"Est. bracket "+a.bracket.n+" → "+b.bracket.n}) : null
           ];
           if (inline) return el("div",Object.assign({class:"projected"},attrs),values);
           return el("details",Object.assign({id:"swapImpact"},attrs),[
-            el("summary",null,[
-              el("span",{class:"impact-caption",text:"Swap preview"}),
-              el("span",{class:"impact-values"},values)
-            ]),
-            el("p",{text:"Quality tracks your checklist out of 100. "+accessWords}),
-            el("p",{text:"The arrow shows now → after swapping. "+(v.diff.power<0 ?
-              "This swap lowers average early access. Choose Skip add to keep looking." :
-              "These estimates can’t predict who wins.")+" See Your Deck → Analysis for the breakdown."})
+            el("summary",{text:"Compare Changes"}),
+            el("div",{class:"impact-values"},values),
+            el("p",{text:"The checklist measures deck targets out of 100. "+accessWords}),
+            el("p",{text:"These are draw odds, not a guarantee you can cast the cards."})
           ]);
         }
         // A catalogue may finish loading between rendering and tapping Swap.
@@ -18005,21 +18175,114 @@
         // settings (cs:settings v1), and the Filters button shows how many types are on.
         // Temporary, local visibility filters. The recommender and its order are unchanged.
         var browse = null;
+        function filterMarks() {
+          var style = $("fStyle").value;
+          var marks = {
+            Discover: (!$("tuneFocus").hidden && $("roundGoal").value) || $("fGems").checked || style === "low" || style === "big" || (!$("fGameChangers").disabled && !$("fGameChangers").checked),
+            Types: (draftTypes || []).length > 0 || style === "flash" || style === "army",
+            Price: !!$("fPrice").value.trim() || (!$("tuneLimit").hidden && !!$("roundBudget").value.trim()),
+            Owned: !!$("fOwned").value.trim()
+          };
+          document.querySelectorAll("#fPages button").forEach(function (tab) {
+            var active = marks[tab.dataset.path];
+            tab.classList.toggle("custom", active);
+            tab.setAttribute("aria-label", tab.textContent + (active ? ", customized" : ""));
+          });
+        }
+        function filterPath(path) {
+          document.querySelectorAll("#fPages button").forEach(function (tab) {
+            var chosen = tab.dataset.path === path;
+            tab.setAttribute("aria-selected", String(chosen));
+            tab.tabIndex = chosen ? 0 : -1;
+            $(tab.getAttribute("aria-controls")).hidden = !chosen;
+          });
+          $("fError").textContent = "";
+          $("filterSheet").scrollTop = 0;
+          filterMarks();
+        }
+        Array.from($("fPages").children).forEach(function (tab, i, tabs) {
+          tab.onclick = function () { filterPath(tab.dataset.path); };
+          tab.onkeydown = function (e) {
+            var key = e.key;
+            var to = key === "Home" ? 0 : key === "End" ? tabs.length-1 :
+              key === "ArrowRight" ? (i+1)%tabs.length :
+              key === "ArrowLeft" ? (i+tabs.length-1)%tabs.length : -1;
+            if (to === -1) return;
+            e.preventDefault();
+            filterPath(tabs[to].dataset.path);
+            tabs[to].focus({preventScroll:true});
+          };
+        });
+        $("filterSheet").addEventListener("input", function () {
+          $("fError").textContent = "";
+          filterMarks();
+        });
+        function chooseFocus(value) {
+    $("fStyle").value = value;
+    document.querySelectorAll("#filterSheet [data-focus]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.focus === value));
+    });
+    var desc = { low: "Mana value 3 or less, excluding lands.", big: "Mana value 6 or more, excluding lands.",
+      flash: "Instants Only is on under Types.", army: "Creatures Only is on under Types." };
+    $("curveScope").textContent = desc[value] || "";
+    $("curveScope").hidden = !value;
+    filterMarks();
+  }
+  document.querySelectorAll("#filterSheet [data-focus]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      chooseFocus(b.dataset.focus === $("fStyle").value ? "" : b.dataset.focus);
+    });
+  });
+        // A single draft for this dialog. Nothing changes until every input passes.
+        var filterRound=null;
+        function selectFocus(key) {
+          $("roundGoal").value=key;
+          $("goalHelp").hidden=key!=="strength";
+          $("goalChoices").querySelectorAll("button").forEach(function (b) {
+            b.setAttribute("aria-pressed",String(b.dataset.goal===key));
+          });
+          filterMarks();
+        }
+        function prepareTuneFilters(reset) {
+          filterRound=curTab==="tune" && quick && quick.deck===S.deckId ? quick : null;
+          $("tuneFocus").hidden=$("tuneLimit").hidden=!filterRound;
+          if (!filterRound) return;
+          $("goalChoices").replaceChildren();
+          tuneGoals().forEach(function (g) {
+            var b=glowButton(g.label,function(){selectFocus(g.key);});
+            b.dataset.goal=g.key;
+            $("goalChoices").appendChild(b);
+          });
+          $("goalLimits").textContent=bracketHelp;
+          $("roundBudget").value=reset || quick.cap==null ? "" : (quick.cap/100).toFixed(2);
+          selectFocus(reset ? "" : tune.role);
+        }
         function browseForm(reset) {
+          prepareTuneFilters(reset);
           var form = reset ? null : browse;
           $("fGems").checked = !!(form && form.gems);
-          $("fStyle").value = form ? form.style : "";
+          chooseFocus(form ? form.style : "");
           $("fPrice").value = form && form.price != null ? (form.price / 100).toFixed(2) : "";
           $("fOwned").value = form ? form.inventory : "";
-          $("browseOptions").open = !!(form && (form.style || form.owned || form.price != null));
-          $("fError").textContent = "";
+          filterPath("Discover");
         }
         function applyBrowse() {
           function error(msg, id) {
-            $("browseOptions").open = true;
+            filterPath(id === "fOwned" ? "Owned" : "Price");
             $("fError").textContent = msg;
             $(id).focus();
             return false;
+          }
+          var session=filterRound;
+          if (session && (quick!==session || curTab!=="tune" || quick.deck!==S.deckId)) {
+            $("fError").textContent="The deck changed. Close Filters and try again."; return false;
+          }
+          if (session) {
+            var value=$("roundBudget").value.trim().replace(",", "."), cap=cents(value);
+            if (value && cap==null) return error("Enter a USD amount like 15 or 12.50.","roundBudget");
+            if (cap!=null && roundSwaps().some(function(x){return x.cost==null;}))
+              return error("A swap has no price. Leave the total blank or start a new round.","roundBudget");
+            if (cap!=null && cap<roundSpend()) return error("Your swaps already total "+usd(roundSpend())+". Raise the limit or undo a swap.","roundBudget");
           }
           var raw = $("fPrice").value.trim().replace(",", ".");
           var price = cents(raw);
@@ -18038,9 +18301,17 @@
           }
           var labels = [];
           if (gems) labels.push("Hidden Gems");
-          if (style) labels.push($("fStyle").selectedOptions[0].textContent.split(" (")[0]);
+          if (style) labels.push({low:"Low Curve",big:"Big Spells",army:"Creatures",flash:"Instants"}[style]);
           if (price != null) labels.push("Up to " + usd(price));
           if (owned) labels.push("Owned");
+          if (session) {
+            var selected=tuneGoals().find(function(g){return g.key===$("roundGoal").value;});
+            if (!selected) return false;
+            tune.role=selected.key;
+            quick.cap=cap;
+            quick.goal=selected.label;
+            quick.stage="play";
+          }
           browse = labels.length ? { gems: gems, style: style, price: price, owned: owned, inventory: inventory, labels: labels } : null;
           // Commit the whole sheet only after every field has validated.
           var hide = $("fGameChangers").checked;
@@ -18080,9 +18351,12 @@
           return bits.length ? el("p", { class: "browse-stats", text: bits.join(CS.DOT) }) : null;
         }
         function browseButton() {
-          return glowButton(browse ? "Filters" + CS.DOT + browse.labels.join(CS.DOT) : "Filters", function () {
-            openDialog($("filterSheet"));
-          }, "browse-link");
+          var active=(browse ? browse.labels.length : 0)+settings.types.length+(quick&&quick.cap!=null ? 1 : 0)+(tune.role?1:0);
+          var b=glowButton(active ? "Filters ("+active+")" : "Filters", function () {
+            openDialog($("filterSheet"),this);
+          }, "browse-link round-launch round-restart");
+          b.setAttribute("aria-haspopup","dialog");
+          return b;
         }
         function radarPile(cmd) {
           var day = 86400000;
@@ -18113,6 +18387,7 @@
         function stageTypes(types) {
           draftTypes = CS.TYPES.filter(function (t) { return types.includes(t); });
           if (draftTypes.length === CS.TYPES.length) draftTypes = [];
+          filterMarks();
           $("fTypes").querySelectorAll("button").forEach(function (b) {
             b.setAttribute("aria-pressed", String(b.dataset.type ? draftTypes.includes(b.dataset.type) : !draftTypes.length));
           });
@@ -18125,9 +18400,10 @@
           }
           // cycle 47 (review note 1): in a build, the bracket decides
           gc.disabled = !!S.build;
+          filterMarks();
           $("fGcNote").textContent = S.build
-            ? "In a build, your bracket decides (Your Build, Bracket)"
-            : "On by default for imported decks. Uses the Commander Brackets list.";
+            ? "Set by the bracket for this build."
+            : "Uses the Commander Brackets list.";
           var n = settings.types.length + (browse ? browse.labels.length : 0);
           var filters = settings.types.concat(browse ? browse.labels : []);
           if (settings.hideGameChangers && !S.build) filters.push("No Game Changers");
@@ -18197,9 +18473,17 @@
             browseForm(true);
             stageTypes([]);
             $("fGameChangers").checked = S.build ? settings.hideGameChangers : true;
+            filterMarks();
+            $("fShowDiscover").focus({preventScroll:true});
           });
           $("filterDone").addEventListener("click", function () {
-            if (applyBrowse()) closeDialog($("filterSheet"));
+            if (applyBrowse()) {
+              closeDialog($("filterSheet"));
+              if (curTab==="tune") {
+                if (isNarrow()) window.scrollTo(0,0);
+                $("tuneView").focus({preventScroll:true});
+              }
+            }
           });
           fillFilters();
         }
@@ -20223,7 +20507,7 @@
           return !quick || quick.cap == null || (quotes.has(id) && quotes.get(id) + roundSpend() <= quick.cap);
         }
         function openQuickTune() {
-          quick = { deck: S.deckId, stage: "goal", items: [], cap: null };
+          quick = { deck: S.deckId, stage: "play", goal:"Any Role", items: [], cap: null };
           compareName = "";
           // A new goal gets a new recap, but the same deck keeps its reviewed cards.
           tune = { id: S.deckId, role: "", seen: tune.id === S.deckId ? tune.seen : {}, pair: null };
@@ -20232,7 +20516,7 @@
         }
         function browseRound() {
           tune.role = "";
-          quick.goal = "Explore any role";
+          quick.goal = "Any Role";
           resumeRound();
         }
         function clearTuneReview() {
@@ -20247,71 +20531,15 @@
           if (isNarrow()) window.scrollTo(0, 0);
           $("tuneView").focus({ preventScroll: true });
         }
-        function changeGoal() { roundStage("goal"); }
         function seeRecap() { roundStage("results"); }
         function resumeRound() { roundStage("play"); }
-        function roundStart(box) {
-          if (box.querySelector("#roundGoal")) {
-            var current = box.querySelector(".browse-link");
-            if (current) current.replaceWith(browseButton());
-            return;
-          }
-          var roles = tuneGoals();
-          var select = el("select", { id: "roundGoal" }, roles.map(function (r) {
-            return el("option", { value: r.key, text: r.label });
-          }));
-          var limit = el("input", { id: "roundBudget", type: "text", inputmode: "decimal", maxlength: "10",
-            placeholder: "No limit", "aria-describedby": "roundHint" });
-          var note = el("p", { role: "alert", class: "error msg" });
-          var editing = quick.goal != null;
-          select.value = tune.role;
-          var goalHelp=el("p",{class:"bracket-help",text:"Only swaps that improve both early access and checklist quality. "+accessWords+" "+bracketHelp});
-          goalHelp.hidden=select.value!=="strength";
-          select.addEventListener("change",function(){ goalHelp.hidden=select.value!=="strength"; });
-          if (quick.cap != null) limit.value = (quick.cap / 100).toFixed(2);
-          var start = glowButton(editing ? "Apply" : "Start tuning", function () {
-            var value = limit.value.trim().replace(",", ".");
-            var cap = cents(value);
-            if (value && cap == null) {
-              note.textContent = "Enter a USD amount like 15 or 12.50.";
-              limit.focus();
-              return;
-            }
-            if (cap != null && roundSwaps().some(function (x) { return x.cost == null; })) {
-              note.textContent = "A swap has no price. Leave this blank or start a new round with a budget.";
-              limit.focus();
-              return;
-            }
-            if (cap != null && cap < roundSpend()) {
-              note.textContent = "Your swaps already total " + usd(roundSpend()) + ". Raise the budget or undo a swap.";
-              limit.focus();
-              return;
-            }
-            quick.cap = cap;
-            quick.goal = select.options[select.selectedIndex].textContent;
-            tune.role = select.value;
-            resumeRound();
-          }, "primary round-start");
-          box.replaceChildren(el("section", { class: "round-panel" }, [
-            el("h2", { text: editing ? "Change goal or budget" : "Tune with a goal" }),
-            el("p", { text: editing ? "Keep your swaps and review history." : "Review as many swaps as you like. Open your recap anytime." }),
-            el("p", { class: "muted", text: sampleMode ? "Sample changes reset on exit or reload."
-              : "Swaps change your deck as you go. You can undo them. Your recap lasts for this visit." }),
-            el("label", { for: select.id, text: "Tuning goal" }), select, goalHelp,
-            el("label", { for: limit.id, text: "Budget for additions (USD, optional)" }), limit,
-            el("p", { id: "roundHint", class: "muted small",
-              text: "Applies to additions this round. Cuts give no credit. Uses Scryfall nonfoil prices and skips unpriced cards under a budget." }),
-            note, el("div", { class: "round-controls" }, [start,
-              editing ? glowButton("Cancel", resumeRound) : null, browseButton()])
-          ]));
-        }
         function roundProgress(box) {
-          box.appendChild(el("div", { class: "round-bar round-head" }, [
-            el("h2", null, [el("span", { text: tune.role ? quick.goal : "Tune Deck" }),
-              el("small", { text: quick.items.length ? quick.items.length + " reviewed" : "New round" })]),
-            glowButton("Goal & budget", changeGoal, "round-launch round-restart"),
-            glowButton("Recap", seeRecap, "round-finish")
-          ]));
+          var bar=el("div",{class:"round-bar round-head"},[
+            el("h2",{text:tune.role ? quick.goal : "Tune Deck"}),
+            browseButton(),
+            quick.items.length ? glowButton("Recap",seeRecap,"round-finish") : null
+          ]);
+          box.appendChild(bar);
         }
         function roundSummary(box) {
           var swaps = roundSwaps();
@@ -20326,28 +20554,28 @@
               el("b", { text: "In  " + x.name + (quick.cap == null ? "" : "   " + usd(x.cost)) })]);
           }));
           var panel = el("section", { class: "round-panel", id: "roundRecap" }, [
-            el("h2", { text: swaps.length ? "Your swaps" : "Your review" }),
+            el("h2", { text: swaps.length ? "Your Swaps" : "Your Review" }),
             el("p", { class: "round-info", text: (n ? n + " reviewed this round" : "New round") + CS.DOT + "Current goal: " + quick.goal }),
             el("div", { class: "round-controls" }, [
-              glowButton("Continue tuning", resumeRound, "primary round-resume"),
-              glowButton("Change goal", changeGoal, "round-restart")
+              glowButton("Continue Tuning", resumeRound, "primary round-resume"),
+              browseButton()
             ]),
             el("p", { text: swaps.length + (swaps.length === 1 ? " active swap" : " active swaps") + CS.DOT + count("skip") + " kept" + CS.DOT + count("maybe") + " skipped in Tune" }),
             quick.cap == null ? null : el("p", { text: usd(roundSpend()) + " of " + usd(quick.cap) + " estimated" }),
             rows, last ? null : el("p", { class: "muted", text: "No swaps from this round are in your deck." }),
-            last ? glowButton("Undo swap" + CS.DOT + last.name, function () { undoRoundSwap(); }, "undo-pair") : null,
+            last ? glowButton("Undo Swap" + CS.DOT + last.name, function () { undoRoundSwap(); }, "undo-pair") : null,
             last ? shareSwaps(swaps) : null
           ]);
           var skipped = quick.items.filter(function (x) { return x.choice !== "add"; });
           if (skipped.length) panel.appendChild(el("details", { class: "round-share" }, [
-            el("summary", { text: "Kept and skipped" }),
+            el("summary", { text: "Kept and Skipped" }),
             el("p", { class: "muted", text: "Tune skips last for this visit. Changes shows skips from Add Cards." }),
             el("ul", null, skipped.map(function (x) {
               return el("li", { text: x.choice === "skip" ? "Kept " + x.out : "Skipped " + x.name });
             }))
           ]));
           panel.appendChild(el("div", { class: "round-controls" }, [
-            glowButton("Review deck", function () {
+            glowButton("Review Deck", function () {
               // On desktop Cards sits beside the recap. Keep the recap in place.
               if (isNarrow()) goHome("deck");
               setSideTab("deck");
@@ -20355,7 +20583,7 @@
               else document.querySelector("#app .side").scrollTop = 0;
               $("sideTabDeck").focus({ preventScroll: true });
             }),
-            glowButton("New round", openQuickTune)
+            glowButton("New Round", openQuickTune)
           ]));
           box.replaceChildren(panel);
         }
@@ -20435,21 +20663,21 @@
           var waiting = S.detailsLoading || (any && any.loading);
           var error = !waiting && any && any.error && !any.loaded;
           var goal = tune.role ? tuneGoals().find(function (r) { return r.key === tune.role; }).label : "";
-          var title = goal ? "No more " + goal + " swaps" : "No more swaps here";
+          var title = goal ? "No More Swaps" + CS.DOT + goal : "No More Swaps";
           var message, actions = [];
           if (waiting) {
-            title = "Looking for swaps...";
+            title = "Looking for Swaps…";
             message = "Waiting for card details.";
           } else if (error) {
-            title = "Some cards could not load";
+            title = "Some Cards Couldn’t Load";
             message = "Scryfall did not return the full list. Retry the lookup or change your choices.";
-            actions.push(glowButton("Retry card lookup", function () {
+            actions.push(glowButton("Retry Card Lookup", function () {
               loadAnyForRanking();
               renderTune();
             }, "primary round-retry"));
           } else if (tried) {
             message = compareName ? "No available match for " + compareName + ". Clear the comparison to try other cards."
-              : "No supported swap for the remaining cards. Kept, pinned and newly swapped cards stay in your deck.";
+              : "No matches left. Protected cards and recent swaps stay in your deck.";
           } else if (budget) {
             message = "No more quoted cards in budget. You have " + usd(quick.cap - roundSpend()) + " left.";
           } else if (seen) {
@@ -20461,18 +20689,17 @@
               : goal ? "No other available cards in the loaded list match this goal." : "No more available cards in the loaded list.";
           }
           if (!waiting && !error && tune.role==="strength") {
-            title="No early access improvement found";
+            title="No Match for More Consistent Starts";
             var snapshot=readAssessment();
             message=(!snapshot.ok ? snapshot.reason : !snapshot.comboReady ? "Combo checks are unavailable. Try another goal." :
-              tried ? "No pair passed the current filters and bracket checks while improving both estimates. Try another goal." : message)+" "+bracketHelp;
+              tried ? "No pair passed the current filters and bracket checks while improving both estimates. Try another goal." : message);
           }
           if (quick) {
-            if (!waiting && tune.role) actions.push(glowButton("Browse all roles", browseRound, "primary round-browse"));
-            actions.push(glowButton("Change goal or budget", changeGoal, "round-launch round-restart"));
-            if (quick.items.length) actions.push(glowButton("See results", seeRecap, "round-finish"));
-            if (browse) actions.push(browseButton());
+            if (!waiting && tune.role) actions.push(glowButton("Browse All Roles", browseRound, "primary round-browse"));
+            actions.push(browseButton());
+            if (quick.items.length) actions.push(glowButton("Recap", seeRecap, "round-finish"));
           }
-          if (!waiting && passed.length) actions.push(glowButton("Review skipped cards", function () {
+          if (!waiting && passed.length) actions.push(glowButton("Review Skipped Cards", function () {
             passed.forEach(function (id) { delete tune.seen[id]; });
             renderTune();
           }, "round-revisit"));
@@ -20480,8 +20707,8 @@
           if (quick) {
             var current = roundSwaps().pop();
             var prior = activePairs().pop();
-            if (current) actions.push(glowButton("Undo swap" + CS.DOT + current.name + " to " + current.out, undoRoundSwap, "undo-pair"));
-            else if (prior) actions.push(glowButton("Undo prior swap" + CS.DOT + prior.name + " to " + prior.out, function () {
+            if (current) actions.push(glowButton("Undo Swap" + CS.DOT + current.name + " to " + current.out, undoRoundSwap, "undo-pair"));
+            else if (prior) actions.push(glowButton("Undo Prior Swap" + CS.DOT + prior.name + " to " + prior.out, function () {
               undoPair(prior);
             }, "undo-pair"));
           }
@@ -20501,10 +20728,6 @@
           var total = deckTotals().total;
           tune.pair = null;
           if (quick && quick.deck !== S.deckId) quick = null;
-          if (quick && quick.stage === "goal" && total === 100 && !incompleteImport()) {
-            roundStart(box);
-            return;
-          }
           if (quick && quick.stage === "results" && total === 100 && !incompleteImport()) {
             roundSummary(box);
             return;
@@ -20517,7 +20740,7 @@
           }
           if (total !== 100) {
             var recentPair = activePairs().pop();
-            if (recentPair) box.appendChild(glowButton("Undo swap" + CS.DOT + recentPair.name + " to " + recentPair.out,
+            if (recentPair) box.appendChild(glowButton("Undo Swap" + CS.DOT + recentPair.name + " to " + recentPair.out,
               function () { undoPair(recentPair); }, "linkbtn undo-pair"));
             box.appendChild(el("p", { text: total < 100 ? "Add " + (100 - total) + " to reach 100 before swapping cards."
               : "Cut " + (total - 100) + " to get back to 100 before swapping cards." }));
@@ -20530,7 +20753,7 @@
           }
           // One continuous review for ordinary Tune, the sample, and Compare.
           // Only an explicit New round clears its recap and spending limit.
-          if (!quick) quick = { deck: S.deckId, stage: "play", goal: "Explore any role", items: [], cap: null };
+          if (!quick) quick = { deck: S.deckId, stage: "play", goal: "Any Role", items: [], cap: null };
           box.replaceChildren();
           var pile = pileByKey("fit") || pileByKey(bestKey());
           // Loading a fallback or role pile while Add Cards has a different pile
@@ -20587,7 +20810,6 @@
           });
           if (tune.pair) {
             roundProgress(box);
-            if (browse) box.appendChild(browseButton());
             var pair = tune.pair;
             var grid = el("div", { class: "tune-pair", role:"group", "aria-label":"Proposed swap. Out, "+pair.out.name+". In, "+pair.add.name+"." });
             [{ label: "Out", card: pair.out }, { label: "In", card: pair.add }].forEach(function (x) {
@@ -20599,7 +20821,7 @@
             grid.addEventListener("pointerdown", function (e) { swiped = false; start = [e.clientX, e.clientY]; });
             grid.addEventListener("pointercancel", function () { start = null; });
             grid.addEventListener("pointerup", function (e) {
-              if (!start) return;
+              if (!start || tune.pair!==pair || !grid.isConnected) return;
               var dx = e.clientX - start[0], dy = e.clientY - start[1];
               start = null;
               if (Math.max(Math.abs(dx), -dy) < 55) return;
@@ -20617,54 +20839,58 @@
               var note = reverseSummary(card), path = reversePath(card), parts = printedParts(card);
               if (parts && (!path || path.faces)) {
                 var open = grid.querySelectorAll(".glow-card")[i];
-                open.appendChild(el("span", { class: "change-label", text: parts.both ? "See back" : "See rules" }));
+                open.appendChild(el("span", { class: "change-label", text: parts.both ? "See Back" : "See Rules" }));
                 open.setAttribute("aria-label", open.title + (parts.both ? ". See back and rules" : ". " + partsLabel(card)));
               }
               if (note) box.appendChild(note);
             });
-          box.appendChild(renderTrade(pair, swapInfo));
+            box.appendChild(renderTrade(pair, swapInfo));
             function decision(label, hint, explanation, cls, choice) {
               return el("button",{type:"button",class:cls,"aria-label":label+". "+explanation,
                 onclick:function(){
                   var focused=document.activeElement===this && this.matches(":focus-visible");
+                  if (tune.pair!==pair || !this.isConnected) return;
                   tuneAct(choice);
                   if (focused && !this.isConnected && curTab==="tune") box.focus({preventScroll:true});
                 }},[label,el("small",{text:hint})]);
             }
-            box.appendChild(el("div", { class: "tune-actions" }, [
-              decision("Keep card","No cut ideas","Protect "+pair.out.name+" from cut suggestions and skip "+pair.add.name+".","tune-keep","skip"),
-              decision("Skip add","Just for now","Skip "+pair.add.name+" for now. "+pair.out.name+" can still be suggested for a cut.","tune-pass","maybe"),
-              decision("Swap","Replace now","Remove "+pair.out.name+" and add "+pair.add.name+" now.","tune-swap","add")
-            ]));
-            box.appendChild(impactView(pair.impact));
-            if (tune.role==="strength") box.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
-            swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
-          if (reversePath(pair.add) || reversePath(pair.out)) swapInfo.notes.unshift(reverseLimit);
-            var details = el("details", { class: "swap-more-info" }, [
-              el("summary", { text: "Rules & trade-offs" })
+            var decisions=el("div", { class: "tune-actions" }, [
+              decision("Keep Card","Avoid Cuts","Protect "+pair.out.name+" from cut suggestions and skip "+pair.add.name+".","tune-keep","skip"),
+              decision("Skip","For Now","Skip "+pair.add.name+" for now. "+pair.out.name+" can still be suggested for a cut.","tune-pass","maybe"),
+              decision("Swap","Replace Now","Remove "+pair.out.name+" and add "+pair.add.name+" now.","tune-swap","add")
             ]);
+            grid.after(decisions);
+            var preview=impactView(pair.impact);
+            if (pair.impact && pair.impact.diff.power<0) {
+              box.appendChild(el("p",{class:"tune-loss",text:"Early draw estimate falls from "+accessPercent(pair.impact.before.power)+"% to "+accessPercent(pair.impact.after.power)+"%."}));
+            }
+            swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
+            if (reversePath(pair.add) || reversePath(pair.out)) swapInfo.notes.unshift(reverseLimit);
+            var details = el("div", { class: "swap-more-info" });
             [pair.out, pair.add].forEach(function (card, i) {
               var cost = !card.faces && readableCost(card.manaCost);
               details.appendChild(el("p", { class: "trade-card" }, [
                 el("strong", { text: (i ? "In · " : "Out · ") + card.name }),
-                cost ? el("span", { class: "tune-cost", text: "Casting cost: " + cost }) : "\n",
+                cost ? el("span", { class: "tune-cost", text: "Printed Mana Cost: " + cost }) : "\n",
                 printedRules(card) || "Rules text unavailable."
               ]));
             });
             if (swapInfo.notes.length) details.appendChild(el("ul", null,
               swapInfo.notes.map(function (r) { return el("li", { text: r }); })));
-            details.appendChild(el("p", { class: "small muted", text: "Keep card protects " + pair.out.name + " from cut ideas for this commander. Skip add sets " + pair.add.name + " aside without protecting the current card." }));
+            details.appendChild(el("p", { class: "small muted", text: "Keep Card stops suggesting cuts of " + pair.out.name + " for this commander. Skip passes on " + pair.add.name + " for now." }));
             var facts = browseStats(pair.add);
             if (facts) details.appendChild(facts);
             details.appendChild(feedbackButton("Tune Deck", pair.add.name));
             var last = activePairs().pop();
-            var undo = last ? glowButton("Undo last swap", function () { undoPair(last); }, "linkbtn undo-pair") : null;
+            var undo = last ? glowButton("Undo Swap", function () { if (this.isConnected) undoPair(last); }, "linkbtn undo-pair") : null;
             if (undo) {
               undo.title = "Restore " + last.out + " and remove " + last.name;
               undo.setAttribute("aria-label", "Undo last swap. " + undo.title);
             }
-            box.appendChild(el("div", { class: "tune-tools" }, [details, undo]));
-            box.appendChild(el("p", { class: "small muted focus-keys", text: "Left protects the Out card. Up skips the In card. Right swaps. Z undoes the last swap." }));
+            if (undo) decisions.after(undo);
+            preview.appendChild(details);
+            box.appendChild(preview);
+            box.appendChild(el("p", { class: "vh focus-keys", text: "Left protects the Out card. Up skips the In card. Right swaps. Z undoes the last swap." }));
           } else {
             tuneEmpty(box, pile, tried, seen, budget, passed);
             return;

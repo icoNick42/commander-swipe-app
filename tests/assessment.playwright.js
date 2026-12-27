@@ -132,14 +132,20 @@ async function journey(browser,width,height,scenario){
       const value=data[k];
       assert.ok(value&&Number.isFinite(+value)&&+value>=0&&+value<=100,k+"="+value);
     }
-    const shown=await info.locator("strong").allTextContents();
+    assert.equal(await p.innerText("#swapImpact > summary"),"Compare Changes");
+    assert.equal(await info.locator(".impact-values").isVisible(),false);
+    await click("#swapImpact > summary");await fit();
+    assert.ok(await info.locator(".impact-values").isVisible());
+    const shown=await info.locator(".impact-values strong").allInnerTexts();
+    assert.equal(shown.length,2);
     for(const [index,key] of ["quality","power"].entries()){
       const values=shown[index].match(/\d+(?:\.\d+)?/g).map(Number);
       assert.equal(values[0],+data[key+"Before"]);
       assert.equal(values.at(-1),+data[key+"After"]);
     }
-    assert.match(await info.innerText(),/Early access.*%/);
-    assert.doesNotMatch(await info.innerText(),/strength/i);
+    assert.match(await info.locator(".impact-values").innerText(),/Checklist.*Early Draw Estimate.*%/is);
+    assert.doesNotMatch(await info.locator(".impact-values").innerText(),/strength/i);
+    await click("#swapImpact > summary");
     assert.deepEqual([+data.qualityBefore,+data.powerBefore],expected);
     return [+data.qualityAfter,+data.powerAfter];
   }
@@ -151,25 +157,32 @@ async function journey(browser,width,height,scenario){
   async function goal(start){
     if(extra)await click("#increaseStrength");
     else{
-      await click("#tuneView .round-launch");
-      assert.equal(await p.locator('#roundGoal option[value="strength"]').count(),1);
-      await p.selectOption("#roundGoal","strength");
-      assert.match(await p.locator("#roundGoal option:checked").textContent(),/Improve early access/i);
-      assert.match(await p.innerText("#tuneView"),/first 10 cards before mulligans/i);
-      await click(".round-start");
+      await click("#tuneView .round-restart");
+      const choice='#filterSheet[open] [data-goal="strength"]';
+      assert.equal(await p.locator(choice).count(),1);
+      await click(choice);
+      assert.equal(await p.inputValue("#roundGoal"),"strength");
+      assert.match(await p.innerText(choice),/More Consistent Starts/);
+      await click("#filterDone");
     }
     await p.waitForSelector(".tune-swap,.round-empty .round-restart");await fit();
-    assert.match(await p.innerText("#tuneView"),/no power floor or ceiling/i);
+    await click("#tuneView .round-restart");
+    assert.equal(await p.inputValue("#roundGoal"),"strength");
+    await click("#goalHelp summary");
+    assert.match(await p.innerText("#goalHelp"),/first 10 cards before mulligans/i);
+    assert.match(await p.innerText("#goalHelp"),/no power floor or ceiling/i);
+    await click("#filterSheetClose");
     assert.equal(await p.isVisible(".tune-swap"),extra,"expected a controlled upgrade only in the ramp case");
     if(await p.isVisible(".tune-swap")){
-      await click("#tuneView .round-restart");
+      await click("#tuneView .round-restart");await click("#fShowPrice");
       await p.fill("#roundBudget","0.01");
-      await click(".round-start");
+      await click("#filterDone");
       await p.waitForSelector(".round-empty .round-restart");
       assert.equal(await p.isVisible(".tune-swap"),false);
-      await click("#tuneView .round-restart");
+      await click("#tuneView .round-restart");await click("#fShowPrice");
+      assert.equal(+await p.inputValue("#roundBudget"),0.01);
       await p.fill("#roundBudget","");
-      await click(".round-start");
+      await click("#filterDone");
       const after=await preview(start);
       assert.doesNotMatch(await p.innerText(".trade-lines"),/check the full rules/i);
       const cut=await p.locator(".tune-pair .glow-card").first().getAttribute("aria-label");
@@ -180,9 +193,10 @@ async function journey(browser,width,height,scenario){
       await mode("Tune");await click("#tuneView .undo-pair");
     }else{
       assert.equal(await p.locator("#swapImpact,.round-retry").count(),0);
-      assert.match(await p.innerText("#tuneView"),/no early access improvement found/i);
-      await click("#tuneView .round-restart");await p.selectOption("#roundGoal","");
-      await click(".round-start");
+      assert.match(await p.innerText("#tuneView"),/No Match for More Consistent Starts/);
+      await click("#tuneView .round-restart");await click('#filterSheet[open] [data-goal=""]');
+      assert.equal(await p.inputValue("#roundGoal"),"");
+      await click("#filterDone");
       await p.waitForSelector(".tune-swap,.round-empty .round-restart");
       if(!extra||await p.isVisible(".tune-swap"))await preview(start);
       console.log(width,scenario,"early access abstention and goal recovery");
@@ -274,11 +288,11 @@ async function journey(browser,width,height,scenario){
       await mode("Add");await click("#undoBtn");assert.deepEqual(await score(),start);
       await mode("Tune");
       const after=await preview(start);
-      await p.locator("#swapImpact summary").evaluate(el=>el.scrollIntoView({block:"center"}));
+      await p.locator("#swapImpact > summary").evaluate(el=>el.scrollIntoView({block:"center"}));
       await screenshot("preview");
-      await click("#swapImpact summary");
+      await click("#swapImpact > summary");
       assert.match(await p.innerText("#swapImpact"),/first 10 cards before mulligans/i);
-      await click("#swapImpact summary");
+      await click("#swapImpact > summary");
       assert.equal(await p.locator(".tune-pair .glow-card").last().getAttribute("aria-label"),yarus.name);
       await click(".tune-swap");assert.deepEqual(await score(),after);
       await p.emulateMedia({colorScheme:light?"dark":"light"});
@@ -291,6 +305,7 @@ async function journey(browser,width,height,scenario){
       await click(".score-step button");await p.waitForSelector("#tuneView .round-restart");
       await click("#tuneView .round-restart");
       assert.equal(await p.inputValue("#roundGoal"),"protection");
+      await click("#filterSheetClose");
       assert.deepEqual(await score(),start,"reviewing a goal leaves deck intact");
       console.log(width,"99/101, preview",start,"to",after,"reload, undo and early access goal passed");
     }

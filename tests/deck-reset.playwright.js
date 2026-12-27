@@ -148,7 +148,11 @@ async function check(browser,width,height,build,isolation=false){
       await mode("Add");await press("add");
     }else{
       await load(original);
-      assert.equal(await total(),100);await mode("Tune");await click(".tune-keep");await click(".tune-swap");
+      assert.equal(await total(),100);await mode("Tune");
+      await p.waitForSelector("#tuneView .tune-swap");
+      assert.equal(await p.isVisible("#tuneView .round-finish"),false);
+      await click(".tune-keep");await p.waitForSelector("#tuneView .round-finish");
+      await click(".tune-swap");
       assert.equal(await total(),100);await mode("Add");
     }
     await press("maybe");await press("skip");

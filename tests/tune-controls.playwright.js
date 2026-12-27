@@ -62,19 +62,20 @@ async function run(browser,width,height,scheme){
     assert.ok(out&&inc&&out!==inc);
     const labels=await p.locator(".tune-actions button").evaluateAll(xs=>xs.map(el=>[el.innerText,el.getAttribute("aria-label")]));
     assert.equal(labels.length,3);
-    for(const [i,title,names] of [[0,"Keep card",[out]],[1,"Skip add",[inc]],[2,"Swap",[out,inc]]]){
+    for(const [i,title,names] of [[0,"Keep Card",[out]],[1,"Skip",[inc]],[2,"Swap",[out,inc]]]){
       const [shown,label]=labels[i];
-      assert.ok(shown.includes(title)&&label.startsWith(title),title+" visible and accessible");
+      assert.ok(shown.includes(title)&&label.toLowerCase().startsWith(title.toLowerCase()),title+" visible and accessible");
       for(const name of names)assert.ok(label.includes(name),label+" missing "+name);
     }
-    assert.match(await p.innerText(".tune-actions"),/protect|cut/i);
-    assert.match(await p.innerText(".tune-actions"),/for now|this time|later|no change|no lock|next/i);
+    assert.match(labels[0][0],/Avoid Cuts/);
+    assert.match(labels[1][0],/For Now/);
+    assert.match(labels[2][0],/Replace Now/);
     assert.deepEqual(await p.locator(".tune-pair h3").allInnerTexts(),["Out","In"]);
     assert.equal(await p.isVisible(".trade-card"),false);
     const costs=await p.locator(".trade-card .tune-cost").allTextContents();
     assert.equal(costs.length,2);
-    for(const text of costs)assert.match(text,/^Casting cost: [^{}]+$/);
-    assert.match(await p.innerText("#swapImpact"),/Swap preview/i);
+    for(const text of costs)assert.match(text,/^Printed Mana Cost: [^{}]+$/);
+    assert.equal(await p.innerText("#swapImpact > summary"),"Compare Changes");
     return {out,inc};
   }
   async function act(sel,key,...names){
@@ -93,10 +94,10 @@ async function run(browser,width,height,scheme){
     if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");
     await mode("Tune");const skipped=await pair();
-    await click("#swapImpact summary");await fit();
+    await click("#swapImpact > summary");await fit();
     assert.match(await p.innerText("#swapImpact"),/checklist|target/i);
     assert.match(await p.innerText("#swapImpact"),/first ten|draws|first 10/i);
-    await click("#swapImpact summary");
+    await click("#swapImpact > summary");
     await act(".tune-pass","ArrowUp",skipped.inc);
     assert.deepEqual(await kept(),[]);
     const protectedPair=await pair();
@@ -145,8 +146,9 @@ async function run(browser,width,height,scheme){
     assert.deepEqual(later,{out:"Mentor of the Meek",inc:protectedPair.inc});
     assert.notEqual(later.out,protectedPair.out);
     assert.equal(await p.locator(".trade-lines dd").last().innerText(),gain);
-    const rules=p.locator(".swap-more-info summary");
+    const rules=p.locator("#swapImpact > summary");
     await rules.focus();await p.keyboard.press("Enter");
+    await p.waitForSelector("#swapImpact[open] .swap-more-info .trade-card");
     const [mentor,kor]=await p.locator(".tune-cost").allInnerTexts();
     const ruleCards=await p.locator(".trade-card").allInnerTexts();
     assert.match(ruleCards[0],/Mentor of the Meek.*Whenever another creature/s);
@@ -155,10 +157,11 @@ async function run(browser,width,height,scheme){
     assert.equal(await p.isVisible(".trade-card"),false);
     assert.match(mentor,/2 generic.*white/i);assert.match(kor,/1 generic.*red.*white.*black/i);
     assert.match(await p.locator(".trade-lines dd").first().innerText(),/power 2 or less.*pay 1 mana.*draw/i);
-    await click("#swapImpact summary");
-    assert.match(await p.innerText("#swapImpact"),/lowers average early access/i);
+    const {powerBefore,powerAfter}=await p.locator("#swapImpact").evaluate(el=>({...el.dataset}));
+    assert.ok(+powerAfter < +powerBefore);
+    assert.equal(await p.innerText(".tune-loss"),"Early draw estimate falls from "+powerBefore+"% to "+powerAfter+"%.");
     await click("#tuneView .round-finish");
-    const review=p.getByRole("button",{name:"Review deck",exact:true});
+    const review=p.getByRole("button",{name:/^Review Deck$/i});
     if(mobile){
       await review.tap();
       assert.equal(await p.getAttribute("#tabDeck","aria-current"),"page");
@@ -173,7 +176,7 @@ async function run(browser,width,height,scheme){
     assert.ok((await p.innerText("#deckEditor")).includes(later.out));
     await full();
     assert.deepEqual(errors,[]);
-    console.log(width,scheme,mobile?"touch":"keyboard","Skip add, Keep card, Swap, preview, recap, re-entry, exact undo and Review deck passed");
+    console.log(width,scheme,mobile?"touch":"keyboard","Skip, Keep Card, Swap, preview, recap, re-entry, exact undo and Review Deck passed");
   }catch(e){
     console.error(width,errors,(await p.innerText("#tuneView")).slice(0,720));throw e;
   }finally{await ctx.close();}

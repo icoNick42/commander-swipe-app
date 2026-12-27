@@ -482,6 +482,59 @@
     });
   };
 
+  /**
+   * How many cards sit outside a commander team's colors. Cards without a known identity don't count: missing data
+   * is never proof of a conflict.
+   */
+  CS.outsideColors = function (team, slims) {
+    var colors = CS.teamColors(team);
+    return (slims || []).reduce(function (n, s) {
+      var off = s && s.identityKnown === true && (s.colorIdentity || []).some(function (c) {
+        return colors.indexOf(c) === -1;
+      });
+      return n + (off ? s.copies || 1 : 0);
+    }, 0);
+  };
+
+  /**
+   * Which legends in a list to offer as its commander. A legend is offered when, alone or with a partner from the
+   * list, it leaves no more cards outside its colors than the best choice does. Cards Commander doesn't allow are
+   * left out. `keep` (a named, saved or listed commander) always stays, even if the list needs repairs.
+   * Returns {best, choices}, both in list order. Colors and legality only: this never judges which legend is stronger.
+   */
+  CS.commanderChoices = function (candidates, slims, keep) {
+    var rows = (candidates || []).map(function (c) {
+      var least = CS.pairOptions(c, slims).filter(playable).reduce(function (n, p) {
+        return Math.min(n, CS.outsideColors([c, p], slims));
+      }, CS.outsideColors([c], slims));
+      return { card: c, outside: least, ok: playable(c) };
+    });
+    var open = rows.filter(function (r) { return r.ok; });
+    if (!open.length) open = rows;
+    var fewest = open.reduce(function (n, r) { return Math.min(n, r.outside); }, Infinity);
+    var fits = open.filter(function (r) { return r.outside === fewest; });
+    return {
+      best: fits.length ? fits[0].card : null,
+      choices: rows.filter(function (r) {
+        return fits.indexOf(r) !== -1 || (keep && r.card.id === keep.id);
+      }).map(function (r) { return r.card; }),
+    };
+  };
+  /**
+   * Some exports put the commander on the first line, ahead of an alphabetical list, with no heading. Returns that
+   * legend when the first line breaks the alphabetical order, or null when the order says nothing.
+   */
+  CS.commanderListedFirst = function (lines, candidates) {
+    var main = (lines || []).filter(function (l) { return l && !l.side; });
+    if (main.length < 2 || !(CS.nameKey(main[0].name) > CS.nameKey(main[1].name))) return null;
+    return (candidates || []).filter(function (c) {
+      return CS.nameKey(c.name) === CS.nameKey(main[0].name);
+    })[0] || null;
+  };
+  function playable(s) {
+    return s.commanderLegality !== "banned" && s.commanderLegality !== "not_legal";
+  }
+
   /** Cycle 43: both commanders' color identities, in WUBRG order. */
   CS.teamColors = function (cards) {
     var have = {};

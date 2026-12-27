@@ -194,8 +194,12 @@ async function edgeCases(browser) {
     await p.click("#deckEditor .restore");
     await count(p,100);
     await mode(p,"Tune");
-    await p.click(".round-launch");
-    await p.click(".round-start");
+    await p.waitForSelector("#tuneView .tune-swap");
+    await p.tap("#tuneView .round-restart");
+    await p.tap('#filterSheet[open] [data-goal=""]');
+    assert.equal(await p.inputValue("#roundGoal"),"");
+    await p.tap("#filterDone");
+    await p.waitForSelector("#filterSheet",{state:"hidden"});
     const first=p.locator(pair).first();
     const side=await first.getAttribute("aria-label");
     await q.evaluate(([id,side])=>{
@@ -205,7 +209,7 @@ async function edgeCases(browser) {
     },[id,side]);
     await p.waitForFunction(([s,n])=>document.querySelector(s)?.getAttribute("aria-label")!==n,[pair,side]);
     await count(p,100);
-    // Simulate another write before a storage event can reach an on-screen Make Swap.
+    // Simulate another write before a storage event can reach an on-screen Swap.
     const other=await first.getAttribute("aria-label");
     const before=await allElse(p);
     await p.evaluate(([id,n])=>{
@@ -216,7 +220,7 @@ async function edgeCases(browser) {
     await p.waitForFunction(([s,n])=>document.querySelector(s)?.getAttribute("aria-label")!==n,[pair,other]);
     await count(p,100);
     assert.deepEqual(await allElse(p),before);
-    console.log(browserName,"cross-tab pins, duplicate basics, round and stale Make Swap passed");
+    console.log(browserName,"cross-tab pins, duplicate basics, filters and stale Swap passed");
   } finally { await p.context().close(); }
   for(const state of ["future","invalid","full","blocked"]) {
     const setup=state==="blocked"?()=>{

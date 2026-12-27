@@ -48,7 +48,7 @@ async function check(browser,width,height){
   const click=(sel,page=p)=>phone?page.tap(sel):page.click(sel);
   const storage=page=>page.evaluate(()=>[Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()]);
   const ready=async page=>{
-    await page.waitForSelector("#roundGoal");
+    await page.waitForSelector("#tuneView .round-restart");
     assert.equal(await page.innerText("#sampleDeckName"),leader);
     assert.equal(await page.textContent("#deckTotal"),"100");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

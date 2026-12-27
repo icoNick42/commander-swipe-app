@@ -120,10 +120,11 @@ async function check(browser,width,height,colorScheme,restore){
     await jump("importHead");await visible("#importHead");
     const saved=await snapshot();
     await require("./kaust-sample")(p);
-    await click("#sampleBtn");await p.waitForSelector("#roundGoal");
+    await click("#sampleBtn");await p.waitForSelector(".tune-swap");
+    assert.equal(await p.locator("#filterSheet[open],.round-start,#roundGoal:visible").count(),0);
     assert.equal(await p.innerText("#sampleDeckName"),stock.cards[0].card.name);
     assert.doesNotMatch(await p.innerText("#tuneView"),/Browse swaps/);
-    await click(".round-start");await p.waitForSelector(".tune-swap");await view("tune");
+    await view("tune");
     if(!mobile){
       assert.match(await p.innerText("#listSwitch"),/switch to Add/);
       assert.equal(await p.locator('#glowLists [aria-pressed=true]').count(),0);
@@ -138,15 +139,18 @@ async function check(browser,width,height,colorScheme,restore){
     // Nothing commits on Close, or if a later field fails to validate.
     assert.equal(await p.isVisible("#filtersBadge"),false);
     const type='#fTypes [data-type=creature]';
-    await click("#filtersBtn");await click(type);await click("#fGameChangers");
-    await click("#browseOptions summary");await p.fill("#fPrice","bad");await click("#filterDone");
+    await click("#filtersBtn");await click("#fShowTypes");await click(type);
+    await click("#fShowDiscover");await click("#fGameChangers");
+    await click("#fShowPrice");await p.fill("#fPrice","bad");await click("#filterDone");
     assert.ok(await p.isVisible("#fError"));
     await click("#filterSheetClose");
-    await click("#filtersBtn");
+    await click("#filtersBtn");await click("#fShowTypes");
     assert.equal(await p.getAttribute(type,"aria-pressed"),"false");
+    await click(type);await click("#fShowDiscover");
     assert.equal(await p.isChecked("#fGameChangers"),true);
-    await click(type);await click("#fGameChangers");await click("#filterDone");
-    await click("#filtersBtn");await selected(type);
+    await click("#fGameChangers");await click("#filterDone");
+    await click("#filtersBtn");await click("#fShowTypes");await selected(type);
+    await click("#fShowDiscover");
     assert.equal(await p.isChecked("#fGameChangers"),false);
     await click("#filterReset");await click("#fGems");await click("#filterDone");
     await p.waitForSelector("#stage .browse-stats");
