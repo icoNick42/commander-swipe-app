@@ -1995,13 +1995,6 @@
       .meta .namerow {
         flex-wrap: wrap;
       }
-      .meta.noimg .namerow .cardname.vh {
-        position: static !important;
-        width: auto;
-        height: auto;
-        clip: auto;
-        flex-basis: 100%;
-      }
       .sheet {
         position: fixed;
         top: auto;
@@ -4425,7 +4418,6 @@
       .planask select { max-width: 100%; }
         #planAsk #useDeckRead, #planAsk #reviewOlderPlan { min-height: 44px; padding: 8px 10px; white-space: normal; }
       .planask .row { position: sticky; bottom: 0; background: var(--panel); padding-block: 6px; }
-      #app .swipecol:has(#planAsk) :is(#actions, #keysLine) { display: none; }
       #clearTypes { color: var(--gold); max-width: 100%; overflow-wrap: anywhere; font-size: .82rem; }
       @media (min-width: 900px) {
         .inapp #app .deckbar { z-index: 31; }
@@ -5225,6 +5217,31 @@
         #app #stage .meta:has(.why[open]) .reverse-hint { display:none; }
         #app #stage:has(.part-view) .whybody { max-height: min(94px,14vh); }
       }
+      /* The draft-building Add workflow stays card-first until the deck is complete. Decks holds New Deck
+         and Reset Choices; Your Deck holds roles and land tools; All Lists keeps discovery controls.
+         The commander's backdrop leaves with its credit, so it is never uncredited. */
+      @media (max-width:899px) {
+        body.tab-add #app.draft-add-flow :is(.deck-action, #artCredit, #deckStrip, #basicJump) { display:none !important; }
+        body.tab-add.has-art:has(#app.draft-add-flow)::before { display:none; }
+        body.tab-add #app.draft-add-flow #deckBtn #stripCount { flex:none; width:auto; min-width:0; margin:0; font-size:.90rem; white-space:nowrap; font-variant-numeric:tabular-nums; margin-inline-start:auto; }
+        body.tab-add #app.draft-add-flow #quickLists:has(button:not([hidden])) { margin-bottom:6px; }
+        #app #quickLists #activePlanBtn { border:1px solid var(--gold); color:var(--gold); white-space:nowrap; }
+        body.tab-add #app.draft-add-flow #quickLists:not(:has(button:not([hidden]))) { display:none; }
+        body.inapp.tab-add #app.draft-add-flow:has(#stage .card) { display:flex; flex-direction:column; min-height:calc(100dvh - var(--tab-height,68px) - 25px); }
+        body.inapp.tab-add #app.draft-add-flow:has(#stage .card) :is(.layout,.swipecol) { display:flex; flex-direction:column; flex:1 0 auto; min-height:0; }
+        body.inapp.tab-add #app.draft-add-flow:has(#stage .card) #stage { flex:1 0 auto; justify-content:center; padding-block:8px; }
+        body.inapp.tab-add #app.draft-add-flow.cut-stage-scroll #stage { flex:1 1 auto; min-height:0; max-height:var(--cut-stage-limit); overflow-y:auto; overscroll-behavior:contain; justify-content:flex-start; }
+        body.inapp.tab-add #app.draft-add-flow.cut-stage-scroll #stage > * { flex:none; }
+        body.tab-add #app.draft-add-flow #stage .card { max-width:100cqw; }
+        body.tab-add #app.draft-add-flow #lookingAt:empty { display:none; }
+        body.tab-add #app.draft-add-flow #actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1.08fr) 48px; gap:4px; max-width:480px; width:100%; margin:8px auto 0; }
+        body.tab-add #app.draft-add-flow #actions button { min-height:56px; min-width:0; gap:2px; padding:6px 3px; white-space:normal; line-height:1.16; }
+        body.tab-add #app.draft-add-flow #actions #undoBtn { min-width:48px; font-size:0; }
+        body.tab-add #app.draft-add-flow #deckPop { display:none!important; }
+      }
+      body.tab-add #app.draft-add-flow #keysLine { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:0!important; overflow:hidden; clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap; }
+      #app.draft-add-flow #stage .starter-meta-only { position:absolute!important; width:1px!important; height:1px!important; margin:0!important; padding:0!important; overflow:hidden; clip-path:inset(50%); }
+      #app.draft-add-flow #stage .starter-reason { margin:0; font-size:.88rem; text-align:center; line-height:1.25; }
       @media (max-width:400px) {
         #app #stripMeters:has(.wipe-tags) { grid-template-columns:minmax(58px,1.15fr) repeat(2,minmax(44px,1fr)) minmax(63px,1.15fr); }
       /* Mobile finish: share a comfortable deck header, and let Cut use the
@@ -5561,6 +5578,7 @@
               <button type="button" data-feature="best">Ideas</button>
               <button type="button" data-feature="closers" hidden>Closers</button>
               <button type="button" data-feature="combos" hidden>Combos</button>
+              <button type="button" id="activePlanBtn" hidden aria-haspopup="dialog" aria-controls="planSheet">Plan Active</button>
             </div>
             <!-- cycle 82: Best, then the deck's jobs as tiles (have / usual and a bar); a tap opens that job's pile -->
             <div class="rolerow" id="roleRow" role="group" aria-label="Piles by job"></div>
@@ -6108,10 +6126,8 @@
           buildSaveFailed: false, // cycle 47 (repeat review S1): the last build save didn't stick
           sortView: null, // cycle 17: {key, cards} the last sorted copy of a pile
           planAnswer: null, // cycle 34: the player's plan answer for this commander (CS.cleanPlanAnswer), or null
-          planAsk: false, // cycle 34: show the plan check in the card's place
-          planDraft: null, // cycle 34: {runs, wins} while the plan check is open
+          planDraft: null, // cycle 34: {runs, wins} while the plan sheet is open
           planLocked: false, // cycle 34: the plan save is from a newer version (left alone)
-          planFocused: false, // cycle 34: focus went to the check once
           build: null, // cycle 47: {id, rec, saved, locked} while the deck is a build (openBuild), else null
           loadBuildId: null, // cycle 47: the build id the load in progress opens (the commander search or the builds list)
           readIds: {}, // cycle 47: pick ids the last read of a build took in
@@ -6147,7 +6163,6 @@
               lands: S.pageInfo && typeof S.pageInfo.land === "number" ? S.pageInfo.land : null,
             });
             if (!S.commander || !S.deckSlimList || !S.deckSlimList.length) return;
-            if (S.planAsk) S.planDraft = S.planDraft && S.planDraft.touched ? S.planDraft : null; // an untouched check follows the new read
             rebuildProfile();
           })
           .catch(function (e) {
@@ -6867,6 +6882,7 @@
         }
 
         function loadDeck(preferCommander, buildId, intent, newDraft) {
+          cancelCardGesture();
           if (!sampleMode) askLasting(); // cycle 71
           var text = sampleMode ? sampleText : $("exportText").value;
           setupError("");
@@ -7196,6 +7212,7 @@
          * that save moves to the new id (Start fresh puts it back).
          */
         function openDeckState(cmd,carryFrom) {
+          cancelCardGesture();
           var keys = CS.deckKeys(S.parsed.cards);
           var slug = CS.commanderSlug(cmd.name);
           S.carried = null;
@@ -7483,9 +7500,7 @@
           S.comboNote = "";
           var slims = deckSlims();
           S.deckSlimList = slims;
-          loadOwnedPlan(cmd, priorPlan);
-          S.planAsk = !sampleMode && !S.planAnswer && !S.planLocked;
-          S.planFocused = false;
+          loadOwnedPlan(cmd, priorPlan); // never asked for or inferred on entry. Your Deck has Check Plan
           S.planDraft = null;
           if (!keepDeck) {
             loadKeep(cmd); // cycle 35
@@ -9550,12 +9565,12 @@
           $("bracketLabel").scrollIntoView({ block: "center" });
         }
 
-        // Only prefill the editable first-run form. No scoring input until a player confirms.
+        // Ideas to read before choosing. They set no plan and never reach the scoring.
         var featured = [
-          ["Doctor Doom, King of Latveria","https://cards.scryfall.io/small/front/9/1/91a7f124-79af-45c2-a43d-7004bbda3045.jpg?1797456290","Jorge Molina","Discard lands to drain the table","","drain"],
-          ["Aesi, Tyrant of Gyre Strait","https://cards.scryfall.io/small/front/6/7/673c21f8-02b6-4ac4-b2fc-df065b4ac662.jpg?1783909597","Viktor Titov","Play extra lands and draw cards","lands"],
-          ["Giada, Font of Hope","https://cards.scryfall.io/small/front/8/a/8ae6fc26-cfad-4da8-98d9-49c27c24d293.jpg?1783909085","Kai Carpenter","Grow an army of Angels","kindred"],
-          ["Henzie \"Toolbox\" Torre","https://cards.scryfall.io/small/front/e/e/ee228dcc-3170-4c24-80bc-28bcee07cb43.jpg?1783923381","Johannes Voss","Blitz big creatures","","big"]
+          ["Doctor Doom, King of Latveria","https://cards.scryfall.io/small/front/9/1/91a7f124-79af-45c2-a43d-7004bbda3045.jpg?1797456290","Jorge Molina","Discard lands to drain the table"],
+          ["Aesi, Tyrant of Gyre Strait","https://cards.scryfall.io/small/front/6/7/673c21f8-02b6-4ac4-b2fc-df065b4ac662.jpg?1783909597","Viktor Titov","Play extra lands and draw cards"],
+          ["Giada, Font of Hope","https://cards.scryfall.io/small/front/8/a/8ae6fc26-cfad-4da8-98d9-49c27c24d293.jpg?1783909085","Kai Carpenter","Grow an army of Angels"],
+          ["Henzie \"Toolbox\" Torre","https://cards.scryfall.io/small/front/e/e/ee228dcc-3170-4c24-80bc-28bcee07cb43.jpg?1783923381","Johannes Voss","Blitz big creatures"]
         ];
         featured.forEach(function (row) {
           var name = row[0];
@@ -9673,7 +9688,8 @@
         function renderBuildStart() {
           var m = cmdPick.main;
           var suggested = m && cmdPick.idea;
-          $("ideaNote").textContent = suggested ? "Starting idea for " + m.name + " \u00b7 " + suggested[3] + ". You can change the plan in Your Deck." : "";
+          $("ideaNote").textContent = suggested ? "One way to play " + m.name + " is to " +
+            suggested[3].charAt(0).toLowerCase() + suggested[3].slice(1) + ". You can set a plan later in Your Deck." : "";
           Array.from($("starterGrid").children).forEach(function (b,i) {
             b.setAttribute("aria-pressed", String(!!m && featured[i][0] === m.name));
           });
@@ -9742,9 +9758,6 @@
             },
             now,
           );
-          // The starter is only a suggestion in this draft's editable first-run form.
-          // A stored commander plan always takes precedence.
-          cmdPick.pending = cmdPick.idea ? { id: id, idea: cmdPick.idea } : null;
           // Keep the draft provisional until its lookup succeeds for this request.
           $("exportText").value = text;
           S.fromLoad = true;
@@ -10410,27 +10423,16 @@
           return CS.planWord(k, r); // cycle 48: "Voltron" only for a deck that suits up one creature
         }
 
-        /** Cycle 34: the plan check (a short questionnaire first, so the recs make sense). */
-        /** Cycle 61: the plan check's draft (from the saved answer, else the read) and the read in words. */
+        /** Cycle 61: the plan sheet's draft (from the saved answer, else the read) and the read in words. */
         function planDraftNow() {
           var read = CS.planRead(S.profile && S.profile.route);
           if (!S.planDraft) {
-            var a = S.planAnswer && !S.planAnswer.skipped && (S.planAnswer.runs.length || S.planAnswer.wins) ? S.planAnswer : read;
-            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false, open: !!S.planOpenFull };
-            S.planOpenFull = false;
+            var a = hasChosenPlan() ? S.planAnswer : read;
+            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false };
           }
           var words = read.runs.map(planWord).join(" and ");
           if (read.wins) words += (words ? ", winning by " : "winning by ") + planWord(read.wins);
           return { read: read, dr: S.planDraft, words: words };
-        }
-
-        /**
-         * Cycle 61 (UI panel Should 6: the chips filled the phone and hid the first card): the check is one line under
-         * the card (Yes / Change); the chips replace the card only after Change, from Your deck, or with no read.
-         */
-        function planFull() {
-          var p = planDraftNow();
-          return !!(p.dr.open || !p.words);
         }
 
         /** Cycle 61: "Deck done" at 100 (cycle 83: the plan check's one line under the card is gone; Your Deck has Check Plan). */
@@ -10454,26 +10456,20 @@
               return /^(?:(?:\{[\w/]+\},? *)+: Create |When(?:ever)? [^.,]+, (?:[^.,]+, then |you may pay (?:\{[\w/]+\})+\. If you do, )?create )[^.]+ creature tokens?\b[^.]*\.(?: It gains haste until end of turn\.)?$/.test(line) &&
                 !/\bunder .* control\b/.test(line);
             });
-          var starter = !planContext && cmdPick.pending && cmdPick.pending.id === S.deckId && cmdPick.pending.idea;
-          if (starter && !dr.touched && !dr.custom && !dr.runs.length && !dr.wins) {
-            dr.runs = starter[4] ? [starter[4]] : [];
-            dr.wins = starter[5] || null;
-          }
           var idea = tokenRule && !dr.custom && !dr.runs.length && !dr.wins;
           box.classList.add("starter-plan");
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1",
             text: idea ? "Go wide with " + name + "?" : "How do you want to play " + name + "?" }));
           if (idea) box.appendChild(el("p", { text: readableRules(tokenRule).replace(/^tap: Create /, "Tap to create ") }));
           box.appendChild(el("p", { class: "muted", text: idea ?
-            "Your plan guides picks for this deck. Change it in Your Deck." : starter ? "You could " + starter[3].slice(0,1).toLowerCase() + starter[3].slice(1) + ". Change it or skip for now." : "Pick a plan or decide later." }));
+            "Your plan guides picks for this deck. Change it in Your Deck." : "Pick a plan or decide later." }));
           var use = el("button", { type: "button", id: "planUseBtn", class: "primary",
             text: idea ? "Go wide with tokens" : "Use this plan",
             onclick: function () {
               if (idea) dr.runs = ["go-wide"];
               savePlanAnswer();
             } });
-          var skip = el("button", { type: "button", id: "planSkipBtn",
-            text: planContext ? "Cancel" : "Skip", onclick: planContext ? cancelPlanEdit : skipPlanAnswer });
+          var skip = el("button", { type: "button", id: "planSkipBtn", text: "Cancel", onclick: closePlanAsk });
           if (idea) {
             box.appendChild(use);
             box.appendChild(el("div", { class: "row" }, [
@@ -10632,11 +10628,11 @@
           var same = CS.samePlan(dr, read);
           var empty = !dr.runs.length && !dr.wins;
           var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: same ? "Looks right" : "Use this plan", onclick: savePlanAnswer });
-          use.disabled = empty && !same; // nothing picked: Skip says that better
+          use.disabled = empty && !same; // nothing picked: Cancel says that better
           box.appendChild(
             el("div", { class: "row" }, [
               use,
-              el("button", { type: "button", id: "planSkipBtn", text: planContext || S.planAnswer ? "Cancel" : "Skip", onclick: planContext ? cancelPlanEdit : skipPlanAnswer }),
+              el("button", { type: "button", id: "planSkipBtn", text: "Cancel", onclick: closePlanAsk }),
             ]),
           );
           if (dr.focusKey) {
@@ -10725,7 +10721,7 @@
             onclick: function () {
               dr.runs = offer.earlier.runs.slice();
               dr.wins = offer.earlier.wins;
-              dr.custom = dr.reviewed = dr.open = true;
+              dr.custom = dr.reviewed = true;
               redraw();
             }
           }));
@@ -10737,7 +10733,7 @@
           var current = store.get(owner.key, null);
           if (JSON.stringify(current) !== S.planSnapshot ||
               (current === null && store.keys().indexOf(owner.key) !== -1)) {
-            // An edit in another tab must not be lost to a stale save or skip.
+            // An edit in another tab must not be lost to a stale save.
             loadOwnedPlan(S.commander);
             closePlanAsk();
             rebuildProfile();
@@ -10781,48 +10777,23 @@
           status("Goal saved for this deck.");
         }
 
-        function skipPlanAnswer() {
-          // Cancel keeps an earlier answer; Skip for now remembers the skip, so the check doesn't come back each visit
-          if (!S.planAnswer) {
-            if (!storePlan({ v: 1, skipped: true, updated: Date.now() })) return;
-          }
-          closePlanAsk();
-          render();
-        }
-
-        var planContext = null;
+        // The plan opens only on request, in its sheet. Closing it saves nothing.
         function closePlanAsk() {
-          S.planAsk = false;
           S.planDraft = null;
-          if (planContext) {
-            planContext = null;
-            closeDialog($("planSheet"));
-            $("planSheet").replaceChildren();
-          }
+          closeDialog($("planSheet"));
+          $("planSheet").replaceChildren();
         }
 
-        function cancelPlanEdit() {
-          var old = planContext;
-          if (!old) return;
-          closePlanAsk();
-          S.planAsk = old.ask;
-          S.planDraft = old.draft;
-          if (old.inline) renderStage();
-        }
-
+        $("activePlanBtn").addEventListener("click", openPlanAsk);
         $("planSheet").addEventListener("cancel", function (e) {
           e.preventDefault();
-          cancelPlanEdit();
+          closePlanAsk();
         });
 
         function openPlanAsk() {
-          if (S.planLocked || planContext) return;
-          var inline = $("planAsk");
-          planContext = { ask: S.planAsk, draft: S.planDraft, inline: !!inline };
-          if (inline) inline.remove();
-          S.planAsk = false;
-          S.planDraft = null;
           var sheet = $("planSheet");
+          if (S.planLocked || sheet.open) return;
+          S.planDraft = null;
           sheet.replaceChildren(planAskBox());
           sheet.showModal();
           sheet.scrollTop = 0;
@@ -11411,6 +11382,8 @@
 
         // A swipe whose fly-off animation hasn't finished: {timer, commit}.
         var pending = null;
+        var activeCardGesture = null;
+        function cancelCardGesture() { if (activeCardGesture) activeCardGesture(); }
 
         /** Finishes an animating swipe right away (another swipe, undo or a deck change came in). */
         function flushPending() {
@@ -11462,7 +11435,6 @@
           var rec = S.shown; // the card on screen, even if another tab changed the pile
           if (!rec || !S.state) return;
           S.popNext = true; // cycle 60
-          if (S.planAsk && !planFull()) closePlanAsk(); // cycle 61: swiping on is "not now" (asked again next visit; Your deck has it)
           // Save first, animate after, so a swipe is never lost to a quick
           // deck change or a closed tab.
           var rev = isReview(); // cycle 47: Filled for you keeps or drops what Fill added
@@ -11817,8 +11789,9 @@
             dragSample(start.pts, e);
           }
           card.addEventListener("pointerdown", function (e) {
-            if (S.busy || (e.pointerType === "mouse" && e.button !== 0)) return;
+            if (S.busy || S.dragging || start || (e.pointerType === "mouse" && e.button !== 0)) return;
             start = { x: e.clientX, y: e.clientY, id: e.pointerId, pts: [], moved: false, crossed: false, tilt: 1 };
+            activeCardGesture = function () { if (start) end({ pointerId: start.id, clientX: start.x, clientY: start.y }, true); };
             sample(e);
             var box = card.parentNode;
             start.under = !reduceMotion && box ? box.querySelector(".undercard") : null;
@@ -11871,7 +11844,9 @@
               tilt = start.tilt,
               under = start.under;
             start = null;
+            activeCardGesture = null;
             S.dragging = false;
+            if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId);
             armButton(null);
             var choice = null;
             if (!cancelled && moved) {
@@ -11893,8 +11868,8 @@
               under.style.opacity = "";
             }
             showHint(card, null, 0);
-            if (S.needsRender) render(); // another tab changed things mid-drag
-            if (onTap && !cancelled && !moved) onTap();
+            if (onTap && !cancelled && !moved) onTap(); // preserve the actual tapped card before a late-data redraw
+            if (S.needsRender) render(); // flush exactly once after the gesture ends
           }
           card.addEventListener("pointerup", function (e) {
             end(e, false);
@@ -11902,6 +11877,7 @@
           card.addEventListener("pointercancel", function (e) {
             end(e, true);
           });
+          card.addEventListener("lostpointercapture", function (e) { end(e, true); });
         }
 
         // ------------------------------------------------------------ rendering
@@ -11914,6 +11890,9 @@
         }
 
         function render() {
+          // A data refresh can arrive during a held card or its fly-off. Never replace that actual
+          // pointer target until the existing gesture/animation completion renders the updated model.
+          if (S.dragging || (S.busy && pending)) { S.needsRender = true; return; }
           S.needsRender = false;
           if (!S.state) return;
           fillSort(); // cycle 65: the names follow the commander
@@ -12362,6 +12341,7 @@
         }
 
         function setMode(m, fromHome) {
+          cancelCardGesture();
           if (!fromHome) paintHome(m);
           if (m === S.mode || !S.state) return;
           flushPending();
@@ -12377,8 +12357,19 @@
           render();
         }
 
+        // Keep the same card-first surface throughout an unfinished draft, not only its initial commander.
+        // A full deck or the explicit Fill review keeps its existing completion/review affordances.
+        function draftAddFlow() {
+          return !!(S.build && S.parsed && S.commander && deckTotals().total < 100 && !isReview());
+        }
+
         function renderMode() {
           var cut = S.mode === "cut";
+          $("app").classList.toggle("draft-add-flow", draftAddFlow());
+          var activePlan = $("activePlanBtn");
+          activePlan.hidden = !(draftAddFlow() && hasChosenPlan());
+          if (!activePlan.hidden) activePlan.setAttribute("aria-label", "Active plan: " + planDescription(S.planAnswer) + ". Change Plan");
+          document.querySelector('#actions [data-choice="maybe"] .w-add').textContent = draftAddFlow() ? "Not Sure" : "Maybe";
           $("app").classList.toggle("cutmode", cut);
           $("app").classList.toggle("revmode", isReview()); // cycle 47
           if (curTab !== "deck" && curTab !== "tune") paintHome(cut ? "cut" : "add");
@@ -12881,17 +12872,22 @@
         // ------------------------------------------- cycle 57: the phone's pile pill and pile sheet
 
         /** The pile pill names the open pile (or cut mode); the commander pill shows the card count. */
+        function displayPileLabel(p) {
+          return p && p.key === bestKey() && draftAddFlow() ? (deckTotals().total === (S.commander && S.commander.partner ? 2 : 1) ? "Starter Picks" : "Draft Picks") : p ? p.label : "";
+        }
         function renderPileBtn() {
           var p = pileByKey(S.current);
           // cycle 60: the main piles are chips again, so this is More, or names a role, theme or cut mode when one is open
           // cycle 82: Best and the four job tiles light up themselves; More names any other open pile (a type, job or theme)
           var extra = !!p && !tileKey(p.key);
           var on = S.mode === "cut" || extra;
-          var name = S.mode === "cut" ? "Cut Cards" : extra ? p.label : "More";
-          $("pileBtnText").textContent = "All Lists";
+          var name = S.mode === "cut" ? "Cut Cards" : extra ? displayPileLabel(p) : "More";
+          var starterList = draftAddFlow() && curTab === "add" && p && p.key === bestKey();
+          var draftLabel = displayPileLabel(p);
+          $("pileBtnText").textContent = starterList ? draftLabel : "All Lists";
           $("pileBtn").hidden = false;
           $("pileBtn").classList.toggle("on", on);
-          $("pileBtn").setAttribute("aria-label", "All Lists" + (on ? ". Current list: " + name : ""));
+          $("pileBtn").setAttribute("aria-label", starterList ? "Browse all lists. Current list: " + draftLabel : "All Lists" + (on ? ". Current list: " + name : ""));
 
           // A first name alone can identify several different commanders.
           var full = S.commander ? [S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : [])
@@ -12936,7 +12932,7 @@
                         pickFromSheet(p.key);
                       },
                     },
-                    [el("span", { text: p.label }), el("span", { class: "count", text: cnt })],
+                    [el("span", { text: displayPileLabel(p) }), el("span", { class: "count", text: cnt })],
                   ),
                 ]),
               );
@@ -13103,6 +13099,14 @@
           return String(url || "").replace("/normal/", "/small/").replace("/large/", "/small/");
         }
 
+        function syncStarterCount() {
+          var sc = $("stripCount"), btn = $("deckBtn"), box = $("deckStrip");
+          var first = isNarrow() && curTab === "add" && $("app").classList.contains("draft-add-flow");
+          if (first && sc.parentNode !== btn) btn.insertBefore(sc, btn.querySelector("svg.chev"));
+          if (!first && sc.parentNode !== box) box.insertBefore(sc, $("stripMeters"));
+          if (S.commander) btn.setAttribute("aria-label", ["Your Decks", $("cmdFull").textContent, $("curDeckMana").textContent, first ? deckTotals().total + " cards of 100" : ""].filter(Boolean).join(CS.DOT));
+          layoutDeckHeader();
+        }
         function renderStrip() {
           var box = $("deckStrip");
           if (!S.state || !S.parsed) {
@@ -13117,6 +13121,7 @@
           sc.appendChild(document.createTextNode(String(now.total)));
           sc.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
           sc.appendChild(el("span", { class: "vh", text: " cards of 100" }));
+          syncStarterCount();
           // cycle 83 (round 5: the meters are back): the four role meters, here again (cycle 82 had them on the job tiles)
           var conditional = now.roles.wipes && slimsNow().some(reversePath);
           var ul = $("stripMeters");
@@ -13402,6 +13407,7 @@
          * loaded, so Back returns to it as it was; loading another paste replaces it.
          */
         function showSetup(fresh) {
+          cancelCardGesture();
           flushPending();
           if (!$("app").hidden) deckReturn = {
             id: S.deckId, y: window.scrollY, side: document.querySelector("#app .side").scrollTop,
@@ -13450,7 +13456,7 @@
           S.resumePile = view.pile;
           S.resumeHome = document.body.classList.contains("inapp") ? null : view.home;
           S.listAll = {};
-          S.whyOpen = S.planOpenFull = false;
+          S.whyOpen = false;
           cutListOpen = false;
           clearTimeout(glowSwipeTimer);
           delete $("lookingAt").dataset.confirmation;
@@ -13489,9 +13495,12 @@
         }
         function fitCutCard() {
           var app = $("app"), stage = $("stage"), card = stage.querySelector(".card");
-          if (!isNarrow() || curTab !== "cut" || cutListOpen || !card || !card.getClientRects().length) {
+          // An unfinished draft uses the same measured fit throughout Add Cards.
+          var first = curTab === "add" && app.classList.contains("draft-add-flow");
+          if (!isNarrow() || (!first && (curTab !== "cut" || cutListOpen)) || !card || !card.getClientRects().length) {
             app.classList.remove("cut-stage-scroll");
             app.style.removeProperty("--cut-stage-limit");
+            if (first && card) card.style.removeProperty("width");
             return;
           }
           var action = $("actions"), nav = $("tabBar").getBoundingClientRect();
@@ -13539,7 +13548,8 @@
         }
 
         function paintHome(home) {
-          if (curTab !== home) status("");
+          var moved = curTab !== home;
+          if (moved) status("");
           if (home !== "tune") compareName = "";
           curTab = home;
           ["add", "cut", "tune", "deck"].forEach(function (key) {
@@ -13559,16 +13569,21 @@
             b.setAttribute("aria-pressed", String(home === "add" && b.dataset.pile === S.current));
           });
           if (home !== "add") closeSheet();
+          syncStarterCount(); // the one visible total travels with the active view
           whyRoom();
         }
 
         function goHome(home, keepScroll) {
+          cancelCardGesture();
           if (!S.state) return;
+          var previousHome = curTab, previousMode = S.mode;
           if (home === "cut" && S.mode !== "cut") cutListOpen = false;
           paintHome(home);
           if (home !== "deck") {
             setMode(home === "cut" ? "cut" : "add", true);
           }
+          // Returning to the same underlying Add mode still needs its current surface and labels.
+          if (home === "add" && previousHome !== home && previousMode === "add" && draftAddFlow()) render();
           renderGlowCutList();
           renderTune();
           if (!keepScroll) {
@@ -13842,11 +13857,6 @@
 
         function renderStage() {
           var stage = $("stage");
-          // cycle 34: a redraw of the plan check keeps focus where it was
-          var act = document.activeElement;
-          var planFocus = act && $("planAsk") && $("planAsk").contains(act)
-            ? act.id ? "#" + act.id : act.hasAttribute("data-run") ? '[data-run="' + act.getAttribute("data-run") + '"]' : act.hasAttribute("data-win") ? '[data-win="' + act.getAttribute("data-win") + '"]' : null
-            : null;
           stage.textContent = "";
           S.shown = null;
           var pile = pileByKey(S.current);
@@ -13859,18 +13869,6 @@
           syncUndoControl();
           if (S.mode === "cut") {
             renderCutStage(stage, setButtons); // cycle 35
-            return;
-          }
-          if (S.planAsk && S.profile && S.commander && planFull()) {
-            setButtons(false);
-            stage.appendChild(planAskBox());
-            var back = planFocus && $("planAsk").querySelector(planFocus);
-            if (back) back.focus({ preventScroll: true });
-            else if (!S.planFocused) {
-              S.planFocused = true; // review Should 6: screen readers hear the check once, when it first shows
-              var h = $("planAskHead");
-              if (h) h.focus({ preventScroll: true });
-            }
             return;
           }
           if (!pile) {
@@ -13997,29 +13995,32 @@
           var rec = next[0];
           S.shown = rec;
           var info = S.cardInfo[rec.id];
+          // A render while Your Deck is open must still prepare the same Add-card surface.
+          var firstCard = draftAddFlow() && !rev;
+          function textFace() {
+            return el("div", { class: "textface" }, [
+              el("div", { class: "name", text: info.name }),
+              el("div", {
+                class: "muted",
+                text: [info.manaCost && readableCost(info.manaCost), info.typeLine]
+                  .filter(Boolean)
+                  .join("  "),
+              }),
+              el("div", { class: "oracle", text: printedRules(info) }),
+            ]);
+          }
           var face = info.image
             ? el("img", {
                 src: info.image,
                 alt: cardAlt(info),
                 draggable: "false",
                 onerror: function () {
-                  // cycle 57: no image, so the name under the card shows again
-                  if (!this.isConnected) return;
-                  var m = document.querySelector("#stage .meta");
-                  if (m) m.classList.add("noimg");
+                  // A two-sided card's panel sets its own onerror and shows the text of the side that failed.
+                  if (this.isConnected && !this.onerror) this.replaceWith(textFace());
                 },
               })
-            : el("div", { class: "textface" }, [
-                el("div", { class: "name", text: info.name }),
-                el("div", {
-                  class: "muted",
-                  text: [info.manaCost && readableCost(info.manaCost), info.typeLine]
-                    .filter(Boolean)
-                    .join("  "),
-                }),
-                el("div", { class: "oracle", text: printedRules(info) }),
-              ]);
-          var card = el("div", { class: "card" }, [
+            : textFace();
+          var card = el("div", firstCard ? { class: "card", role: "button", tabindex: "0", "aria-label": "Inspect " + info.name, "aria-haspopup": "dialog" } : { class: "card" }, [
             face,
             el("div", {
               class: "hint add",
@@ -14037,7 +14038,17 @@
               "aria-hidden": "true",
             }),
           ]);
-          attachDrag(card);
+          function inspectStarter() {
+            if (!firstCard || curTab !== "add" || !card.isConnected || S.shown !== rec || S.busy) return;
+            showCard(info, true);
+            var fd = fitDetails(info);
+            fd.querySelector(".whybody").appendChild(feedbackButton("Add Cards", info.name));
+            $("cardViewActions").appendChild(fd);
+          }
+          attachDrag(card, firstCard ? inspectStarter : null);
+          if (firstCard) card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); inspectStarter(); }
+          });
           var under = null;
           var nextInfo = next[1] && S.cardInfo[next[1].id];
           if (nextInfo && nextInfo.image)
@@ -14074,7 +14085,7 @@
               { class: "namerow" + (f ? " badgesonly" : "") },
               [el("div", { class: "cardname vh", text: info.name })].concat(
                 badges,
-                f
+                f || firstCard
                   ? []
                   : [
                       el("div", {
@@ -14085,15 +14096,19 @@
               ),
             ),
           ];
-          if (facts) bits.push(facts);
-          if (f || printedParts(info)) {
+          if (facts) bits.push(facts); // actual radar, hidden-gem or active-budget evidence is not generic copy
+          if (!firstCard && (f || printedParts(info))) {
             var fd = fitDetails(info);
             fd.querySelector(".whybody").appendChild(feedbackButton("Add Cards", info.name));
             bits.push(fd);
           }
           addReverse(bits, info, face);
           if (comboBox) bits.splice(1,0,comboBox);
-          stage.appendChild(el("div", { class: "meta" }, bits));
+          // Only a directly verified commander ability earns a short explanation here. This is presentation, not ranking.
+          if (firstCard && !S.commander.partner && /^Each creature spell you cast with mana value 4 or greater has blitz\./m.test(S.commander.oracle || "") &&
+              info.layout === "normal" && /\bCreature\b/.test(info.frontType) && typeof info.cmc === "number" && info.cmc >= 4 && !/\{X\}/.test(info.manaCost || ""))
+            bits.push(el("p", { class: "starter-reason", text: "With " + CS.shortCommander(S.commander.name) + " in play, you may blitz this." }));
+          stage.appendChild(el("div", { class: "meta" + (firstCard && bits.length === 1 && !badges.length ? " starter-meta-only" : "") }, bits));
           whyRoom(); // cycle 71
 
           // Load the next two images ahead.
@@ -18415,13 +18430,16 @@
             return st;
           }
           var style = getComputedStyle(bar), deckStyle = getComputedStyle($("deckBtn"));
-          var room = bar.clientWidth - num(style.paddingLeft) - num(style.paddingRight) - 2 * num(style.columnGap);
-          ["newDeckQuick", "resetQuick"].forEach(function (id) {
-            var b = $(id), st = useFont(b);
+          // Only the actions on screen take room. A draft-add-flow Add screen has none.
+          var actions = [$("newDeckQuick"), $("resetQuick")].filter(function (b) { return b.getClientRects().length; });
+          var room = bar.clientWidth - num(style.paddingLeft) - num(style.paddingRight) - actions.length * num(style.columnGap);
+          actions.forEach(function (b) {
+            var st = useFont(b);
             var word = Math.max.apply(null, b.textContent.trim().split(/\s+/).map(function (w) { return ctx.measureText(w).width; }));
             room -= Math.max(68, Math.min(innerWidth * .22, 94), word + num(st.paddingLeft) + num(st.paddingRight) + 3);
           });
           room -= num(deckStyle.paddingLeft) + num(deckStyle.paddingRight) + num(deckStyle.columnGap) + 18;
+          if ($("stripCount").parentNode === $("deckBtn")) room -= $("stripCount").offsetWidth + num(deckStyle.columnGap);
           useFont(label);
           var lines = 1, used = 0, tooWide = room <= 0, space = ctx.measureText(" ").width;
           label.textContent.trim().split(/\s+/).forEach(function (word) {
@@ -18488,6 +18506,7 @@
           }
           // On wide screens the deck is beside the working tab, not a replacement for it.
           if (!narrow && curTab === "deck" && !$("app").hidden) goHome(S.mode);
+          if (S.state && !$("app").hidden) { syncStarterCount(); scheduleCutFit(); }
         }
         document.querySelectorAll("#app .layout > *").forEach(function (pane) {
           pane.addEventListener("scroll", function () {
@@ -18637,8 +18656,9 @@
           // Only a deliberately focused, visible card region owns swipe keys.
           // Buttons, page focus, dialogs, list rows and search fields stay native.
           var tuning = curTab === "tune";
-          if (e.repeat || t !== $(tuning ? "tuneView" : "stage") || !t.getClientRects().length ||
-              (isNarrow() && curTab === "deck") || (S.planAsk && planFull() && S.mode !== "cut")) return;
+          var focusedCard = !tuning && t.matches && t.matches("#stage .card[role=button]");
+          if (e.repeat || (t !== $(tuning ? "tuneView" : "stage") && !focusedCard) || !t.getClientRects().length ||
+              (isNarrow() && curTab === "deck")) return;
           var action = { ArrowRight: "add", ArrowLeft: "skip", ArrowUp: "maybe", z: "undo", Z: "undo" }[e.key];
           if (!action) return;
           e.preventDefault();
@@ -18792,8 +18812,8 @@
         }
 
         function showListCaption() {
-          var p = pileByKey(S.current), label = p ? p.label : "";
-          if (p && p.key === bestKey() && S.shown) label = "";
+          var p = pileByKey(S.current), label = displayPileLabel(p);
+          if (p && p.key === bestKey() && (S.shown || $("app").classList.contains("draft-add-flow"))) label = "";
           if (p && p.key === "radar") label = "New Set Radar" + CS.DOT + "First printings in your colors, last 90 days";
           if (browse && p && p.kind !== "review") label = [label].concat(browse.labels).filter(Boolean).join(CS.DOT);
           $("lookingAt").textContent = $("lookingAt").dataset.confirmation || label;
@@ -18808,7 +18828,7 @@
             if (group.head !== "Best for Your Deck") nav.appendChild(el("h3", { text: group.head }));
             group.keys.forEach(function (key) {
               var p = pileByKey(key);
-              var b = glowButton(p.label, function () { goHome("add"); openPile(key); });
+              var b = glowButton(displayPileLabel(p), function () { goHome("add"); openPile(key); });
               b.dataset.pile = key;
               b.setAttribute("aria-describedby", "listSwitch");
               b.setAttribute("aria-pressed", String(curTab === "add" && S.current === key));
@@ -18819,9 +18839,11 @@
             });
           });
           showListCaption();
+          // Draft Add keeps its own ideas front and center. Other lists retain the way back.
+          var plain = $("app").classList.contains("draft-add-flow") && (!S.current || S.current === bestKey());
           $("quickLists").querySelectorAll("button[data-feature]").forEach(function (btn) {
             var key = btn.dataset.feature === "best" ? bestKey() : btn.dataset.feature;
-            btn.hidden = !pileByKey(key);
+            btn.hidden = plain || !pileByKey(key);
             btn.setAttribute("aria-pressed", String(key === S.current));
           });
         }

@@ -136,7 +136,16 @@ async function check(browser,width,height,build,isolation=false){
     }
     if(build){
       await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await click("#buildBtn");await ready();
-      assert.equal(await total(),1);await press("add");
+      assert.equal(await total(),1);
+      // Entry sets no plan. Choose one so the reset has a real goal to protect.
+      assert.equal(Object.keys(await entries("deckPlan:")).length,0);
+      await mode("Deck");await click('[data-side="analysis"]');await click("#planChangeBtn");
+      await p.waitForSelector("#planSheet[open] #planAsk");
+      if(await p.isVisible("#planOptions"))await click("#planOptions");
+      if(await p.isVisible("#planFinish"))await p.selectOption("#planFinish","drain");
+      else await click('#planAsk [data-win="drain"]');
+      await click("#planUseBtn");await p.waitForSelector("#planSheet",{state:"hidden"});
+      await mode("Add");await press("add");
     }else{
       await load(original);
       assert.equal(await total(),100);await mode("Tune");await click(".tune-keep");await click(".tune-swap");
@@ -162,7 +171,7 @@ async function check(browser,width,height,build,isolation=false){
       for(const id of ["segMaybe","segSkip"])assert.equal(await p.textContent("#"+id),yes?"1":"0",id);
     };
     const openReset=async(menu=false)=>{
-      if(menu){await click("#deckBtn");await button("#resetChoices");await click("#resetChoices");}
+      if(menu||!await p.isVisible("#resetQuick")){await click("#deckBtn");await button("#resetChoices");await click("#resetChoices");}
       else{
         await button("#resetQuick");await button("#newDeckQuick");
         assert.match(await p.getAttribute("#resetQuick","aria-label"),/Reset choices/i);

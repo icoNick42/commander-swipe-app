@@ -16,13 +16,13 @@ function card(name,i){
 }
 // Check the selection and draft boundary, with minimal identity fixtures.
 const featured=[
-  ["Doctor Doom, King of Latveria","UBR","","drain"],
-  ["Aesi, Tyrant of Gyre Strait","GU","lands",""],
-  ["Giada, Font of Hope","W","kindred",""],
-  ['Henzie "Toolbox" Torre',"BRG","","big"]
+  ["Doctor Doom, King of Latveria","UBR"],
+  ["Aesi, Tyrant of Gyre Strait","GU"],
+  ["Giada, Font of Hope","W"],
+  ['Henzie "Toolbox" Torre',"BRG"]
 ];
 async function starters(browser,w,h){
-  for(const [i,[n,colors,theme,win]] of featured.entries()){
+  for(const [i,[n]] of featured.entries()){
     const {p}=await start(browser,w,h);
     const original=CS.newBuild({commander:n,text:"1 "+n,bracket:2,search:true},900);
     const id="cs:build:build-previous-"+i;
@@ -41,13 +41,23 @@ async function starters(browser,w,h){
     await activate(p.locator("#bracketPick button").nth(2));
     assert.match(await p.innerText("#bracketNote"),/3 Game Changers, none from Permanent Fast Mana/);
     assert.deepEqual(await storage(),before);
-    await activate(p.locator("#buildBtn"));await p.waitForSelector("#planSkipBtn");
+    // The idea is only something to read. It never opens a form or becomes a plan.
+    const note=await p.innerText("#ideaNote");
+    assert.ok(note.includes(n)&&/set a plan later in Your Deck/.test(note),note);
+    await activate(p.locator("#buildBtn"));await p.waitForSelector("#app");
     assert.equal(await p.textContent("#deckTotal"),"1");
     assert.equal(await p.textContent("#cmdFull"),n);
-    assert.equal(await p.inputValue("#planTheme"),theme);
-    assert.equal(await p.inputValue("#planFinish"),win);
+    assert.equal(await p.locator("#planAsk").count(),0);
+    assert.ok(!(await storage()).some(([key])=>/^cs:(?:deckPlan|plan):/.test(key)),"no plan from an idea");
+    // Your Deck still opens an optional plan, empty until the player picks. Cancel saves nothing.
+    if(w<900)await activate(p.locator("#tabDeck"));
+    await activate(p.locator('[data-side="analysis"]'));await activate(p.locator("#planChangeBtn"));
+    await p.waitForSelector("#planSheet[open] #planTheme");
+    assert.equal(await p.inputValue("#planTheme"),"");
+    assert.equal(await p.inputValue("#planFinish"),"");
     await p.selectOption("#planTheme","lands");
-    await activate(p.locator("#planSkipBtn"));
+    await activate(p.locator("#planSkipBtn"));await p.waitForSelector("#planSheet",{state:"hidden"});
+    assert.ok(!(await storage()).some(([key])=>/^cs:(?:deckPlan|plan):/.test(key)),"Cancel saves no plan");
     const saved=(await storage()).filter(([key])=>key.startsWith("cs:build:"));
     assert.equal(saved.length,2);
     assert.equal(saved.find(([key])=>key===id)[1],JSON.stringify(original));
@@ -58,7 +68,7 @@ async function starters(browser,w,h){
     assert.equal(await p.textContent("#deckTotal"),"1");
     await p.context().close();
   }
-  console.log(engine,w,"four new separate drafts, editable plan, table, reload and previous builds preserved");
+  console.log(engine,w,"four new separate drafts, optional plan, table, reload and previous builds preserved");
 }
 const all=names.map(card).concat(featured.map(([n,colors],i)=>({...card(n,i+4),color_identity:[...colors],oracle_text:""})));
 const errors=[];

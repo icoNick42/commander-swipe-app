@@ -53,22 +53,27 @@ async function run(browser,width,height,mode){
     return record.answer;
   },commander.name);
   const total=async n=>assert.equal(+(await p.textContent("#deckTotal")),n);
+  // The plan is optional. It opens from Your Deck, never in the card's place.
+  const openPlan=async()=>{
+    if(mobile)await click("#tabDeck");
+    await click('[data-side="analysis"]');await click("#planChangeBtn");await p.waitForSelector("#planSheet[open] #planAsk");
+  };
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
     if(mode==="full"){
       await p.fill("#exportText",original);await click("#loadBtn");
-      await p.waitForSelector("#planSkipBtn,#stage .card");
-      if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
       await p.waitForSelector("#stage .card");await total(100);
-      if(mobile)await click("#tabDeck");
-      await click('[data-side="analysis"]');await click("#planChangeBtn");
+      assert.equal(await p.locator("#planAsk").count(),0);
+      await openPlan();
       assert.ok(await p.isVisible("#planAsk [data-run]"));
       assert.ok(await p.isVisible("#planAsk [data-win]"));
       assert.equal(await p.locator(".starter-plan").count(),0);
       await click("#planSkipBtn");await total(100);
     }else{
       await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await click("#buildBtn");
-      await p.waitForSelector("#planAsk");await p.waitForLoadState("networkidle");await total(1);
+      await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");await total(1);
+      assert.equal(await p.locator("#planAsk").count(),0);assert.equal(await plan(),null);
+      await openPlan();
       const fit=async()=>{
         await p.evaluate(()=>document.fonts.ready);
         const bad=await p.evaluate(()=>[...document.querySelectorAll("#planAsk,#planAsk button,#planAsk select")].filter(el=>{
@@ -90,7 +95,9 @@ async function run(browser,width,height,mode){
         assert.match(await p.innerText("#planAsk"),mode==="custom"?/Whenever Krenko attacks,.*then create.*Krenko's power/:/Goblin creature tokens.*Goblins you control/);
         assert.match(await p.innerText("#planUseBtn"),/Go wide with tokens/);
         assert.equal(await p.locator("#planAsk [aria-pressed=true]").count(),0);
-        if(mobile)assert.ok(await p.evaluate(()=>document.querySelector("#planSkipBtn").getBoundingClientRect().bottom<=document.querySelector("#tabBar").getBoundingClientRect().top));
+        // The sheet is modal, so its last button must clear the screen edge rather than the covered tab bar.
+        if(mobile)assert.ok(await p.evaluate(()=>{const b=document.querySelector("#planSkipBtn"),r=b.getBoundingClientRect();
+          return r.bottom<=innerHeight&&b.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-3));}));
         if(mode==="skip"||mode==="custom"){
           await click("#planOptions");
           assert.ok(await p.isHidden("#planTheme2"));
@@ -99,10 +106,11 @@ async function run(browser,width,height,mode){
           await fit();assert.equal(await plan(),null);
           if(process.env.SHOTS)await p.screenshot({path:"options-"+width+".png"});
           if(mode==="skip"){
-            await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#planOptions");
+            await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");
             assert.equal(await plan(),null);
-            await click("#planSkipBtn");assert.equal((await plan()).skipped,true);
-            assert.deepEqual((await plan()).runs,[]);assert.equal((await plan()).wins,null);
+            // An abandoned draft is gone, and Cancel records no choice.
+            await openPlan();await p.waitForSelector("#planOptions");
+            await click("#planSkipBtn");assert.equal(await plan(),null);
           }else{
             await click("#planUseBtn");
             assert.deepEqual((await plan()).runs,["artifacts","counters"]);assert.equal((await plan()).wins,"aggro");
@@ -111,6 +119,8 @@ async function run(browser,width,height,mode){
           await click("#planUseBtn");
           assert.deepEqual((await plan()).runs,["go-wide"]);assert.equal((await plan()).wins,null);
         }
+        await p.waitForSelector("#planSheet",{state:"hidden"});
+        if(mobile)await click("#tabAdd");
         await p.waitForSelector("#stage .card");
         const stored=await plan();
         await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");

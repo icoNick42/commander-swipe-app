@@ -136,7 +136,8 @@ async function check(browser,width,height,fill=false){
     console.log(width,"full header, readable reset, list controls and restored deck",contrast.toFixed(1));
   }
   async function choose(route){
-    await target("#newDeckQuick");await click("#newDeckQuick");
+    if(await p.isVisible("#newDeckQuick")){await target("#newDeckQuick");await click("#newDeckQuick");}
+    else{await target("#deckBtn");await click("#deckBtn");await target("#newDeckFromSheet");await click("#newDeckFromSheet");}
     await p.waitForSelector("#newDeckDialog[open]");
     if(!route&&process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-new.png"});
     await target("#quickImport");await target("#quickBuild");
@@ -323,7 +324,7 @@ async function check(browser,width,height,fill=false){
       await choose("Import");
       const seed="1 "+chief.name+"\n1 Forest\n1 Plains\n1 Mountain";
       await p.fill("#exportText",seed);await click("#loadBtn");await ready(chief.name,4);
-      if(mobile)await click("#basicJump");
+      if(mobile){if(await p.isVisible("#basicJump"))await click("#basicJump");else{await mode("Deck");await click("#sideTabDeck");}}
       await click("#basicDetails summary");await p.fill("#basicAmount","8");
       await click("#addBasics");await total(12);
       const copied=await whole();assert.equal(quantity(copied.split("\n")),12);
