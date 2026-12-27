@@ -9704,7 +9704,7 @@
 
           // The normal store deliberately treats an unreadable key as absent. This
           // adapter counts reads and makes each write create-only, even after preview.
-          function snapshot() {
+          function snapshot(allowPartialBackup) {
             check(ready() && storageAvailable);
             var disk = window.localStorage, n = disk.length, seen = 0;
             var fresh = CS.makeStore({
@@ -9728,7 +9728,11 @@
               if (!build && !k.startsWith("recent:")) return;
               if (!build) room--;
               var d = build ? CS.cleanBuild(store.get(k, null)) : CS.cleanRecent(store.get(k, null));
-              check(d && !d.newer);
+              // Downloads can omit unknown records; restores still require the complete conflict view.
+              if (!d || d.newer) {
+                check(allowPartialBackup === true);
+                return;
+              }
               if (!build || !d.search) local.push({ id: k.slice(build ? 6 : 7), record: d, draft: build });
             });
             return { keys: keys, fresh: fresh, room: Math.max(0, room), local: local };
@@ -9764,7 +9768,7 @@
           function saveFile(legacy) {
             clear();
             try {
-              var snap = snapshot();
+              var snap = snapshot(true);
               var decks = [];
               var skipped = 0;
               snap.keys.forEach(function (k) {
@@ -9814,6 +9818,7 @@
               message.textContent = "Backup prepared for " + decks.length + (decks.length === 1 ? " list." : " lists.") +
                 (legacy ? " This v1 copy leaves out deck goals." : version === 2 ? " This v2 copy includes deck goals." : " This is a v1 backup.") +
                 (skipped ? " Incomplete backup. " + skipped + " unreadable or unsupported. Keep this browser's data." : " Keep the file somewhere safe.");
+              if (skipped) message.scrollIntoView({ block: "center", behavior: "instant" });
             } catch (err) {
               message.textContent = "Could not make a backup. Check storage access and your saved lists. Keep the originals.";
             }
