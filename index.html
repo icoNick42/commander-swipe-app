@@ -7452,6 +7452,8 @@
         function selectCommander(cmd, partnerOnly, carryFrom) {
           var priorPlan = carryFrom && carryFrom === S.deckId ? { owner: S.planOwner, answer: S.planAnswer } : null;
           flushPending(); // save a swipe still animating to the deck it belongs to
+          discardDraftViews();
+          clearTimeout(rereadTimer);
           var token = ++S.token;
           var base = cmd.base || cmd; // cycle 43: the main commander
           // review M1: changing only the second commander keeps this deck's state as it is on screen
@@ -7874,6 +7876,7 @@
 
         /** Cycle 47: notes which picks the deck read just took in. */
         function markRead() {
+          discardDraftViews();
           S.readIds = {};
           S.readN = 0;
           S.haveMemo = null;
@@ -7891,8 +7894,8 @@
          * Cycle 47 (the plan: "rebuild the profile after every 5 adds, and when leaving a stack"): reads a build again once
          * 5 picks came or went since the last read (`any`: once 1 did), after a swipe's animation is done.
          */
-        function scheduleReread(any) {
-          if (!S.build || !S.state || !S.profile) return;
+        function unreadDraftChanges() {
+          if (!S.build || !S.state || !S.profile) return 0;
           var fresh = 0;
           var still = 0;
           deckTotals().pending.forEach(function (id) {
@@ -7900,9 +7903,15 @@
             if (S.readIds[id]) still++;
             else fresh++;
           });
-          if (fresh + (S.readN - still) < (any ? 1 : 5)) return;
+          return fresh + (S.readN - still);
+        }
+
+        function scheduleReread(any) {
+          if (unreadDraftChanges() < (any ? 1 : 5)) return;
           clearTimeout(rereadTimer);
+          var token = S.token;
           rereadTimer = setTimeout(function () {
+            if (token !== S.token) return;
             rereadTimer = null;
             if (!S.build) return;
             if (S.busy || S.dragging) {
@@ -8685,6 +8694,7 @@
          * for your deck or Fill. Swipes are saved as in any pile (no new key).
          */
         function syncCloserPile() {
+          if (draftViews) return;
           if (!S.state || !S.commander || !S.profile) return;
           var check = closeCheck();
           var key = [S.token, S.detailsLoading ? 1 : 0, S.table ? 1 : 0, blendModel ? 1 : 0, CS.hasClosers() ? 1 : 0, S.closerGot, check ? check.types.join(",") + (check.combat ? "+" : "") + (check.cmd ? ":" + check.cmd.type : "") : "-"].join("|");
@@ -10386,7 +10396,11 @@
 
         /** Cycle 34: reads the deck again with the plan answer, then reorders Best for your deck. */
         function rebuildProfile() {
-          if (!S.commander || !S.deckSlimList) return;
+          if (refreshProfile()) render();
+        }
+
+        function refreshProfile(fromCut) {
+          if (!S.commander || !S.deckSlimList) return false;
           clearTimeout(rereadTimer); // cycle 47 (review note 7): this read is the one scheduled
           var readNow = readList(); // cycle 47: a build's picks too
           S.profile = CS.deckProfile(readNow, teamNames(), S.planAnswer); // cycle 43
@@ -10396,13 +10410,68 @@
           S.sortView = null;
           S.deckFit = CS.deckSynergy(S.profile, readNow);
           markRead();
-          var fit = pileByKey("fit");
-          var fitFresh = !!(fit && fit.loaded && !S.detailsLoading);
-          if (fitFresh) rebuildFitPile(fit);
-          var bp = pileByKey("build"); // cycle 47
-          if (bp && bp.loaded && !S.detailsLoading) rebuildBuildPile(bp, fitFresh);
+          // The narrow Cut view needs the updated cards and roles now. No Add
+          // list or Analysis panel is visible. Keep the original read order
+          // when details are pending or previous cuts affect role counts.
+          if (fromCut && curTab === "cut" && isNarrow() && !S.detailsLoading &&
+              !S.comboPending && !Object.keys(S.state.cuts || {}).length) {
+            liveSync();
+            draftViews = { token: S.token, profile: S.profile, step: 0 };
+            // Start the delay after the first frame. A timer started during
+            // this long read can otherwise run before the card is painted.
+            var job = draftViews;
+            requestAnimationFrame(function () {
+              if (job === draftViews) queueDraftView(job);
+            });
+          } else {
+            refreshOtherViews({});
+          }
+          return true;
+        }
+
+        // A job owns exactly one deck read. It never deals cards, renders the
+        // swipe stage or persists decisions. Navigation drains it before use.
+        var draftViews = null;
+        function discardDraftViews() {
+          if (draftViews) clearTimeout(draftViews.timer);
+          draftViews = null;
+        }
+        function queueDraftView(job) {
+          job.timer = setTimeout(function () {
+            if (job !== draftViews) return;
+            if (job.token !== S.token || job.profile !== S.profile) return discardDraftViews();
+            if (S.busy || S.dragging || pending) return queueDraftView(job);
+            refreshOtherViews(job, true);
+          }, 48);
+        }
+        function refreshOtherViews(job, background) {
+          if (!job) return;
+          if (job.token != null && (job.token !== S.token || job.profile !== S.profile)) return discardDraftViews();
+          // A completed cut or an Undo can change the live roles without
+          // replacing the profile. Never combine two revisions of the piles.
+          if (job.step && job.signature !== S.deckFit.liveSig) job.step = 0;
+          if (!job.step) {
+            job.signature = S.deckFit.liveSig;
+            var fit = pileByKey("fit");
+            job.fitFresh = !!(fit && fit.loaded && !S.detailsLoading);
+            if (job.fitFresh) rebuildFitPile(fit);
+            job.step = 1;
+            if (background) return queueDraftView(job);
+          }
+          if (job.step === 1) {
+            var bp = pileByKey("build");
+            if (bp && bp.loaded && !S.detailsLoading) rebuildBuildPile(bp, job.fitFresh);
+            job.step = 2;
+            if (background) return queueDraftView(job);
+          }
+          var deferred = job === draftViews;
+          if (deferred) discardDraftViews();
           renderDeckFit();
-          render();
+          if (deferred) {
+            S.sortView = null;
+            renderPiles();
+            renderBuild();
+          }
         }
 
         /** Cycle 34: a creature type's plural for the plan check ("warrior" -> "Warriors", "fox" -> "Foxes"). */
@@ -11194,7 +11263,14 @@
           var token = S.token;
           return loadCardInfo(Object.keys(S.state.decisions)).then(function () {
             if (token === S.token) syncBuildNames(); // cycle 47 (repeat review S2)
-            if (token === S.token) renderLists();
+            if (token === S.token) {
+              if (S.mode === "cut" && unreadDraftChanges()) {
+                // Keep pointer capture and the current decision intact while
+                // another tab's changes or newly resolved picks arrive.
+                if (S.dragging || S.busy || pending) S.needsRender = true;
+                else render();
+              } else renderLists();
+            }
             if (token === S.token) scheduleReread(true); // cycle 47: a build's picks, now with their details
           });
         }
@@ -11895,15 +11971,20 @@
           if (S.dragging || (S.busy && pending)) { S.needsRender = true; return; }
           S.needsRender = false;
           if (!S.state) return;
+          // Add batches draft reads. Cut must include each available pick, including
+          // a card moved into Added from Changes without changing the active mode.
+          if (S.mode === "cut" && S.build && unreadDraftChanges()) refreshProfile(true);
           fillSort(); // cycle 65: the names follow the commander
           renderMode(); // cycle 35
           renderNotices();
-          syncCloserPile(); // cycle 89 (worked out again only when what it reads changed)
-          renderPiles();
+          if (!draftViews) {
+            syncCloserPile();
+            renderPiles();
+          }
           renderStage();
           if (curTab === "add") showListCaption();
           renderLists();
-          renderBuild(); // cycle 47
+          if (!draftViews) renderBuild(); // cycle 47
           maybeLoadMore();
         }
 
@@ -13548,6 +13629,8 @@
         }
 
         function paintHome(home) {
+          // Your Deck may leave S.mode set to Cut and skip setMode entirely.
+          if (home !== "cut") refreshOtherViews(draftViews);
           var moved = curTab !== home;
           if (moved) status("");
           if (home !== "tune") compareName = "";
@@ -16786,6 +16869,7 @@
         }
 
         function renderDeckFit() {
+          if (draftViews) return;
           liveSync(); // cycle 61
           syncCloserPile(); // cycle 89: the check names the Closers pile's best cards
           var d = S.deckFit;
@@ -18494,6 +18578,7 @@
         var midMQ = window.matchMedia ? window.matchMedia("(min-width: 900px) and (max-width: 1199px)") : null; // cycle 67
         function placeControls() {
           var narrow = isNarrow();
+          if (!narrow) refreshOtherViews(draftViews);
           var bar = document.querySelector("#app .deckbar");
           var tools = $("pileTools");
           $("quickLists").appendChild($("pileBtn"));
