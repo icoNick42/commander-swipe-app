@@ -5145,6 +5145,43 @@
         #starterGrid button img { width: 77px; align-self: center; }
         #setup #sampleBtn { width: 100%; }
       }
+      #stage img[hidden], #discoverCard img[hidden], #cardView img[hidden], #mapEvidence img[hidden] { display:none; }
+      #cardView:has(.face-switch):not(:has(.reverse-hint)) #cardViewImg { width:min(488px,90vw,max(130px,(100dvh - 284px)*.7176)); }
+      #discoverCard:has(.discover-parts) #discoverBox { width:min(100%,346px,max(135px,(100dvh - 382px)*.7176)); }
+      #discoverCard:has(.face-switch) #discoverName { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+      .discover-parts details { text-align:left; }
+      .discover-parts summary { cursor:pointer; color:var(--gold); line-height:44px; }
+      .discover-parts .effect-note { white-space:pre-line; max-height:28dvh; overflow:auto; }
+      .reverse-row > div { min-width:0; }
+      #synergyMap #mapEvidence .face-switch { width:auto; }
+      .list li button.thumb.rules-thumb { min-width:44px; font-size:.8rem; line-height:1; }
+      .card .textface:has(img), #discoverFace .discover-text:has(img) { padding:0; }
+      #stage .card .textface { white-space:pre-line; }
+      .reverse-path, .reverse-note { font-size:.9rem; line-height:1.3; text-align:left; overflow-wrap:anywhere; margin:4px auto; max-width:460px; }
+      .reverse-row { display:flex; gap:6px; align-items:center; justify-content:space-between; font-weight:650; color:var(--gold); }
+      .reverse-row small { display:block; text-wrap:balance; font-size:.83rem; }
+      .reverse-row .face-switch { min-height:44px; padding:6px 10px; flex:none; border-radius:10px; background:#30293c; color:#fff; border:1px solid #a695bf; }
+      .face-switch:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+      #app #stage:has(.part-view) .card { --card-min:96px; }
+      #cardView .reverse-path { padding-inline:10px; }
+      #cardView:has(.reverse-path) #cardViewImg { width:min(400px,90vw,max(140px,(100dvh - 423px)*.7176)); }
+      #app .cut-info .reverse-note { margin:5px 0; }
+      #app #stage .meta:has(.reverse-path) { width:100%; }
+      #app #stage:has(.part-view) .whybody { max-height:min(135px, 17vh); overflow:auto; }
+      @media (max-width:359px) {
+        #app .reverse-path, #app .reverse-note { font-size:.83rem; }
+        #app #stage .reverse-row small { font-size:.79rem; }
+      }
+      #app #stage .meta:has(.face-switch) .namerow .cardname { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+      #app .tune-pair .glow-card:has(.change-label) { position:relative; }
+      #app .tune-pair .change-label { position:absolute; bottom:3px; left:5%; width:90%; padding:4px 0; font-weight:650; background:#221a2e; color:#ffe19a; border-radius:7px; }
+      @media (max-height:770px) {
+        #app #stage .meta:has(.why[open]) .reverse-hint { display:none; }
+        #app #stage:has(.part-view) .whybody { max-height: min(94px,14vh); }
+      }
+      @media (max-width:400px) {
+        #app #stripMeters:has(.wipe-tags) { grid-template-columns:minmax(58px,1.15fr) repeat(2,minmax(44px,1fr)) minmax(63px,1.15fr); }
+      }
     </style>
   </head>
   <body>
@@ -6106,6 +6143,7 @@
                   err.status = res.status;
                   throw err;
                 }
+                (Array.isArray(data.data) ? data.data : [data]).forEach(rememberReverse);
                 // Scryfall prices are optional display constraints, kept out of scoring inputs.
                 if (Array.isArray(data.data)) data.data.forEach(function (card) {
                   if (!card || !card.id) return;
@@ -9133,16 +9171,26 @@
             msg.textContent = "";
             retry.hidden = true;
             $("discoverCard").hidden = false;
+            var old = $("discoverCard").querySelector(".discover-parts");
+            if (old) old.remove();
             $("discoverName").textContent = c.front;
             hint();
             $("discoverBack").disabled = !at;
             face.replaceChildren();
             var fallback = function () {
-              if (current === c) face.replaceChildren(el("div", { class: "discover-text", text: cardAlt(c) }));
+              if (current === c && !$("discoverCard").querySelector(".face-switch")) face.replaceChildren(el("div", { class: "discover-text", text: cardAlt(c) }));
             };
             if (art(c))
               face.appendChild(el("img", { src: c.image, alt: cardAlt(c), draggable: "false", decoding: "sync", onerror: fallback }));
             else fallback();
+            var viewer = reversePanel(c, face.querySelector("img") || face.firstChild);
+            if (viewer || printedParts(c)) {
+              var rules = printedParts(c) ? el("details", { class:"fold" }, [
+                el("summary", { text:partsLabel(c) }),
+                el("div", { class:"effect-note", tabindex:"0", text:printedRules(c) })
+              ]) : null;
+              $("discoverName").after(el("div", { class:"discover-parts" }, [viewer, rules]));
+            }
             rest(true);
             lay(page[at + 1]);
           }
@@ -10596,7 +10644,167 @@
 
         // Describe the card, keeping a complete rules line when no specific explanation applies.
         // Long rules belong in the detail view, never clipped mid-condition in a list.
+        // Presentation only. A role tag alone cannot establish a reverse-face ability.
+        // MH3 release notes, Ajani. Bind the reviewed route to both Oracle faces, never the front name.
+        var reversePrints = new Map();
+        var reviewedReverse = "2588f348-d7a3-46c8-9ace-dca53ed5ef99";
+        var reverseLimit = "Wipe counts and Quality include conditional effects. A wipe tag doesn’t guarantee a board clear.";
+        // Print metadata for the viewer only. Never infer a reverse URL from the front.
+        var physicalLayouts = ["transform", "modal_dfc", "double_faced_token", "reversible_card"];
+        var combinedLayouts = ["split", "adventure", "flip", "aftermath", "prepare"];
+        function faceURL(sc, part, side) {
+          var urls = part.image_uris || {};
+          var dir = "/" + side + "/" + sc.id[0] + "/" + sc.id[1] + "/" + sc.id + ".jpg";
+          for (var size of ["normal", "large", "small"]) {
+            var url = urls[size];
+            if (typeof url === "string" && url.split("?")[0] === "https://cards.scryfall.io/" + size + dir) return url;
+          }
+          return "";
+        }
+        function rememberReverse(sc) {
+          if (!sc || !sc.id) return;
+          var previous = reversePrints.get(sc.id);
+          reversePrints.delete(sc.id);
+          var both = physicalLayouts.includes(sc.layout);
+          if (!both && !combinedLayouts.includes(sc.layout)) return;
+          if (!sc.oracle_id || !Array.isArray(sc.card_faces) || sc.card_faces.length !== 2 ||
+              !sc.card_faces.every(function (f) { return f && f.name && f.type_line; }) ||
+              sc.card_faces.map(function (f) { return f.name; }).join(" // ") !== sc.name) return;
+          var faces = sc.card_faces.map(function (f, i) {
+            return { name:f.name, type:f.type_line, cost:f.mana_cost || "", loyalty:f.loyalty, defense:f.defense,
+              power:f.power, toughness:f.toughness, rules:f.oracle_text,
+              image:both ? faceURL(sc, f, i ? "back" : "front") : "" };
+          });
+          var print = { id:sc.oracle_id, name:sc.name, layout:sc.layout, both:both, faces:faces };
+          reversePrints.set(sc.id, previous && JSON.stringify(previous) === JSON.stringify(print) ? previous : print);
+        }
+        function printedParts(card) {
+          var rec = card && reversePrints.get(card.id);
+          if (!rec || rec.id !== card.oracleId || rec.name !== card.name || rec.layout !== card.layout) return null;
+          var f = rec.faces[0];
+          if ((rec.both && card.manaCost !== f.cost) || card.frontType !== f.type || card.oracle !== (f.rules || "") ||
+              card.text !== rec.faces.map(function (x) { return x.rules || ""; }).join("\n")) return null;
+          return rec;
+        }
+        function partRules(f) {
+          var facts = [f.name, f.cost && readableCost(f.cost), f.type];
+          if (f.power != null && f.toughness != null) facts.push(f.power + "/" + f.toughness);
+          if (f.loyalty != null) facts.push("Loyalty " + f.loyalty);
+          if (f.defense != null) facts.push("Defense " + f.defense);
+          var text = typeof f.rules !== "string" ? "Rules unavailable." : readableRules(f.rules) || "No rules text.";
+          return facts.filter(Boolean).join(" · ") + "\n" + text;
+        }
+        function partsLabel(card) {
+          var rec = printedParts(card);
+          if (!rec) return "";
+          if (rec.both) return "Rules for both sides";
+          if (rec.layout === "adventure") return "Card and Adventure";
+          if (rec.layout === "prepare") return "Card and prepared spell";
+          if (rec.layout === "flip") return "Both orientations";
+          return "Both halves";
+        }
+        function faceNote(card) {
+          if (!card) return "";
+          if (card.layout === "meld") return "Meld card · Other images unavailable";
+          if (physicalLayouts.includes(card.layout) && !printedParts(card)) return "Other face unavailable";
+          if (combinedLayouts.includes(card.layout) && !printedParts(card)) return "Other rules unavailable";
+          return "";
+        }
+        function reversePath(card) {
+          if (!card || card.oracleId !== reviewedReverse) return null;
+          var rec = printedParts(card);
+          var unknown = { summary: "Back face unverified. Don’t rely on this wipe tag." };
+          if (!rec || card.layout !== "transform") return unknown;
+          var a = rec.faces[0], b = rec.faces[1];
+          if (!a || !b || a.name + " // " + b.name !== card.name || a.name !== "Ajani, Nacatl Pariah" ||
+              b.name !== "Ajani, Nacatl Avenger" || a.cost !== "{1}{W}" || b.cost !== "" || b.loyalty !== "3" ||
+              a.type !== "Legendary Creature — Cat Warrior" || b.type !== "Legendary Planeswalker — Ajani" ||
+              card.manaCost !== a.cost || a.type !== card.frontType || a.rules !== card.oracle || a.rules + "\n" + b.rules !== card.text ||
+              a.rules !== "When Ajani enters, create a 2/1 white Cat Warrior creature token.\nWhenever one or more other Cats you control die, you may exile Ajani, then return him to the battlefield transformed under his owner's control." ||
+              b.rules !== "+2: Put a +1/+1 counter on each Cat you control.\n0: Create a 2/1 white Cat Warrior creature token. When you do, if you control a red permanent other than Ajani, he deals damage equal to the number of creatures you control to any target.\n−4: Each opponent chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then sacrifices the rest.") return unknown;
+          return { faces: rec.faces, summary: "When another Cat you control dies, you may exile Ajani and return him transformed under his owner’s control with 3 loyalty. " +
+            "At 4+ loyalty, his −4 makes each opponent choose a nonland artifact, creature, enchantment and planeswalker if able, then sacrifice the other nonlands. Lands stay." };
+        }
+        function reverseSummary(card, counts) {
+          var path = reversePath(card);
+          if (!path) return null;
+          var title = path.faces ? path.faces[1].name + " · Back · Conditional partial wipe (−4). " : "";
+          return el("div", { class: "reverse-note", text: title + path.summary + (counts ? " " + reverseLimit : "") });
+        }
+        function reversePanel(card, image) {
+          var path = reversePath(card), rec = printedParts(card);
+          var missing = path && !path.faces ? path.summary : faceNote(card);
+          if (missing) return el("div", { class:"reverse-path", text:missing });
+          if (!rec || !rec.both) return null;
+          var faces = rec.faces, side, fallback, box = el("div", { class:"reverse-path" });
+          var state = el("span", { role:"status", "aria-atomic":"true" });
+          var caption = el("small");
+          var button = glowButton("", function () {
+            show(1 - side);
+            if (box.closest("#stage")) whyRoom();
+          }, "face-switch");
+          function show(i) {
+            if (printedParts(card) !== rec) {
+              button.disabled = true;
+              image.hidden = true;
+              if (fallback) fallback.remove();
+              box.replaceChildren(state);
+              state.textContent = "Card data changed. Reopen the card.";
+              return;
+            }
+            if (fallback) fallback.remove();
+            side = i;
+            var face = faces[i], direction = i ? "Back" : "Front";
+            state.textContent = face.name;
+            caption.textContent = path ? (i ? "Back · Conditional partial wipe · -4" : "Front · Partial wipe on back (-4)") :
+              direction + (rec.layout === "modal_dfc" ? " · Choose a side to play" : "");
+            button.textContent = i ? "Show front" : "Show back";
+            button.setAttribute("aria-label", button.textContent + " · " + faces[1-i].name);
+            function unavailable() {
+              if (side !== i || (box.parentNode && !box.isConnected)) return;
+              state.textContent = face.name + " · Art unavailable";
+              if (image.tagName === "IMG") {
+                image.alt = "";
+                image.hidden = true;
+                image.removeAttribute("src");
+                if (image.closest(".card, #discoverFace")) {
+                  fallback = el("div", {class:image.closest(".card") ? "textface" : "discover-text", text:partRules(face)});
+                  image.after(fallback);
+                }
+              } else image.textContent = partRules(face);
+              if (box.closest("#stage")) whyRoom();
+            }
+            if (!face.image) { unavailable(); return; }
+            if (image.tagName !== "IMG") {
+              image.replaceChildren(el("img", { src:face.image, alt:partRules(face), draggable:"false", onerror:unavailable }));
+              return;
+            }
+            image.onerror = function () { if (box.isConnected && image.getAttribute("src") === face.image) unavailable(); };
+            image.hidden = false;
+            image.alt = partRules(face);
+            if (image.getAttribute("src") !== face.image) image.src = face.image;
+          }
+          box.appendChild(el("div", { class:"reverse-row" }, [el("div", null, [state, caption]), button]));
+          if (path) box.appendChild(el("div", { class:"reverse-hint", text:path.summary }));
+          show(path ? 1 : 0);
+          return box;
+        }
+        function addReverse(bits, info, face) {
+          if (printedParts(info)) bits.forEach(function (bit) {
+            var body = bit && bit.querySelector(".whybody");
+            if (body) body.tabIndex = 0;
+          });
+          var panel = reversePanel(info, face);
+          if (!panel && !printedParts(info)) return;
+          bits[0].classList.add("part-view");
+          if (panel) bits.splice(1, 0, panel);
+          // Review can paint the card while Cut is still in list mode. Measure once visible.
+          requestAnimationFrame(function () { if (bits[0].isConnected) whyRoom(); });
+        }
+
         function printedRules(card) {
+          var path = reversePath(card), rec = printedParts(card);
+          if (rec && (!path || path.faces)) return rec.faces.map(partRules).join("\n\n");
           if (!card.faces || card.faces.length < 2) return readableRules(card.oracle);
           return card.faces.map(function (face) {
             var cost = readableCost(face.manaCost);
@@ -10606,7 +10814,7 @@
         }
         function cardEffect(info) {
           if (!info) return "";
-          return info.faces ? printedRules(info) : (info.oracle && playerCardText(info)) || printedRules(info);
+          return info.faces || printedParts(info) || reversePath(info) ? printedRules(info) : (info.oracle && playerCardText(info)) || printedRules(info);
         }
 
         function cutContext(x, info) {
@@ -10631,6 +10839,7 @@
           return el("div", { class: "cut-info" }, [
             el("strong", { text: x.name }),
             note ? el("span", { class: "why", text: note }) : null,
+            reverseSummary(info),
             effect.length > 165 ? el("details", { class: "fold fns" }, [
               el("summary", { text: "What you lose" }), effect,
             ]) : el("span", { class: "fns" }, effect ? [
@@ -10641,6 +10850,8 @@
 
         function effectDetails(info, more) {
           var lines = [cardEffect(info)].concat(info.oracle ? cardContextNotes(info) : [], more || []);
+          var path = reversePath(info);
+          if (path && path.faces) lines.push("Usually you can activate one loyalty ability per planeswalker each turn, during your main phase with an empty stack. A permanent can satisfy multiple choices. An opponent might sacrifice nothing.");
           return lines.filter(function (line, i) { return line && lines.indexOf(line) === i; })
             .map(function (line) { return el("div", { class: "effect-note", text: line }); });
         }
@@ -12196,8 +12407,10 @@
             ]),
             cutWhy,
           ];
+          addReverse(bits, info, face);
           if (S.keepAsk) bits.push(keepWhyRow(S.keepAsk));
           stage.appendChild(el("div", { class: "meta" }, bits));
+          whyRoom();
         }
 
         /** After keeping a cut idea: one tap to say why (optional). */
@@ -12703,19 +12916,21 @@
           sc.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
           sc.appendChild(el("span", { class: "vh", text: " cards of 100" }));
           // cycle 83 (round 5: the meters are back): the four role meters, here again (cycle 82 had them on the job tiles)
+          var conditional = now.roles.wipes && slimsNow().some(reversePath);
           var ul = $("stripMeters");
           ul.textContent = "";
           STRIP_ROLES.forEach(function (r) {
             var have = now.roles[r.key];
             var want = gaugeTarget(r.key);
             var bar = el("i");
+            var tagged = r.key === "wipes" && conditional;
             bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
             ul.appendChild(
               el("li", { class: have < want ? "short" : "" }, [el("button", {
                 type: "button", onclick: function () { glowRole(r.key); },
-                "aria-label": "Find " + r.label + " Cards. " + have + " cards. "+(gaugeGoals.has(S.deckId)?"Your goal is ":"Guide is ") + want + "."
+                "aria-label": "Find " + r.label + " Cards. " + have + " cards. " + (tagged ? reverseLimit + " " : "") + (gaugeGoals.has(S.deckId)?"Your goal is ":"Guide is ") + want + "."
               }, [
-                el("span", { class: "lbl", text: r.label }),
+                el("span", { class: tagged ? "lbl wipe-tags" : "lbl", text: tagged ? "Wipe tags" : r.label }),
                 el("span", { class: "row" }, [
                   el("span", { class: "num", "aria-hidden": "true", text: have + "/" + want }),
                   el("span", { class: "vh", text: " " + have + " of about " + want }),
@@ -13061,8 +13276,19 @@
         function whyRoom() {
           var b = (curTab === "add" || curTab === "cut") ? document.querySelector("#stage .meta > details.why[open] > .whybody") : null;
           var h = b ? b.offsetHeight + 4 : 0;
+          var reverse = document.querySelector("#stage .reverse-path");
+          if (reverse) h += reverse.offsetHeight + (curTab === "cut" ? 44 : 12);
           document.body.classList.toggle("whyroom", h > 0);
           document.body.style.setProperty("--x-why", h + "px");
+          // A wrapped caption or open rules can leave less room than the default card budget.
+          // Shrink only the current multi-part card and leave the controls and meters intact.
+          if ((curTab === "add" || curTab === "cut") && document.querySelector("#stage .part-view")) {
+            var bar = $("tabBar").getBoundingClientRect(), meters = $("stripMeters").getBoundingClientRect();
+            if (bar.height && meters.height) {
+              var extra = Math.ceil(meters.bottom + window.scrollY + 4 - bar.top);
+              if (extra > 0) document.body.style.setProperty("--x-why", (h + extra) + "px");
+            }
+          }
         }
 
         function paintHome(home) {
@@ -13608,11 +13834,12 @@
             ),
           ];
           if (facts) bits.push(facts);
-          if (f) {
+          if (f || printedParts(info)) {
             var fd = fitDetails(info);
             fd.querySelector(".whybody").appendChild(feedbackButton("Add Cards", info.name));
             bits.push(fd);
           }
+          addReverse(bits, info, face);
           if (comboBox) bits.splice(1,0,comboBox);
           stage.appendChild(el("div", { class: "meta" }, bits));
           whyRoom(); // cycle 71
@@ -15939,7 +16166,7 @@
           if (!notes.length) notes.push(el("div", { text: "No rules text is available for this card." }));
           var d = el("details", { class: "why" }, [
             el("summary", null, [
-              el("span", { class: "action-reason", text: lead || "How this card works" }),
+              el("span", { class: "action-reason", text: partsLabel(info) || lead || "How this card works" }),
               icon("chev", "whychev"),
             ]),
             el("div", { class: "whybody" }, notes),
@@ -16209,6 +16436,7 @@
             var t=deckTotals(), a=readAssessment(id);
             var view=t.total===101 && t.pending.includes(id) ? previewSwap(a,S.cardInfo[id],out) : null;
             var body=el("div",null,[el("p",{text:"Before this addition → after the cut"}),impactView(view,true)]);
+            if (view && (reversePath(S.cardInfo[id]) || reversePath(out))) body.appendChild(el("p", {text: reverseLimit}));
             if (view) body.appendChild(el("p",{text:impactNotes(view).join(" ")}));
             panel.replaceChildren(panel.firstElementChild,body);
           });
@@ -16306,6 +16534,7 @@
           }
           // Incomplete decks have live tags, but no fresh full-deck assessment.
           var rc = (S.profile && S.profile.liveRoles) || d.roleCount || {};
+          var conditional = rc.wipes && slimsNow().some(reversePath);
           var shownGame = d.game && Object.assign({}, d.game, {
             ramp: rc.ramp || 0, removal: rc.removal || 0, wipes: rc.wipes || 0
           });
@@ -16404,6 +16633,7 @@
           );
           ro.appendChild(el("p",{class:"dknote",text:"Cards / goal, including your commander. These goals are separate from Quality."}));
           var rlist = el("ul", { class: "dk-list", id: "roleRows" });
+          if (conditional) ro.appendChild(el("p", { class: "dknote", text: reverseLimit }));
           CS.SYN_ROLES.forEach(function (r) {
             var have = rc[r.key] || 0;
             var tgt = gaugeTarget(r.key);
@@ -16415,7 +16645,7 @@
               el("button",{type:"button",class:"chip short","data-pile":key,
                 "aria-label":"Find "+r.label.toLowerCase()+" cards in Add Cards",text:"Find",
                 onclick:function () {glowRole(r.key);}}) :
-              el("span",{class:"chip "+kind,text:kind==="short" ? (tgt-have)+" short" : "Met"});
+              el("span",{class:"chip "+kind,text:kind==="short" ? (tgt-have)+" short" : r.key === "wipes" && conditional ? "Tagged" : "Met"});
             rlist.appendChild(
               el("li", { class: "rrow " + kind, "data-role": r.key }, [
                 el("span", { class: "rn", text: label }),
@@ -16951,7 +17181,11 @@
 
         /** Cycle 14: a small card image for a list row; tap it to see the whole card. */
         function thumbFor(info) {
-          if (!info || !info.image) return null;
+          if (!info) return null;
+          if (!info.image) return printedParts(info) || faceNote(info) ? el("button", {
+            type:"button", class:"thumb rules-thumb", text:"Rules", "aria-label":"Show rules for " + info.name,
+            onclick:function () { showCard(info); }
+          }) : null;
           return el(
             "button",
             {
@@ -16985,6 +17219,11 @@
           else $("cardViewImg").removeAttribute("src");
           $("cardViewImg").alt = cardAlt(info);
           $("cardViewName").textContent = info.name;
+          var previous = dlg.querySelector(".reverse-path");
+          if (previous) previous.remove();
+          $("cardViewImg").onerror = null;
+          var panel = reversePanel(info, $("cardViewImg"));
+          if (panel) $("cardViewActions").before(panel);
           var actions = $("cardViewActions");
           actions.replaceChildren();
           var name = info.name;
@@ -17024,8 +17263,8 @@
           var details = effectDetails(info);
           if (details.length) {
             var fold = el("details", { class: "fold effect-details" }, [
-              el("summary", { text: "How this card works" }),
-              el("div", null, details),
+              el("summary", { text: partsLabel(info) || "How this card works" }),
+              el("div", printedParts(info) ? { tabindex:"0" } : null, details),
             ]);
             fold.addEventListener("toggle", function () {
               if (dlg.open && fold.open) dlg.scrollTop = dlg.scrollHeight;
@@ -18133,7 +18372,7 @@
           var title = (label || name) + (pinned ? CS.DOT + "Pinned" : "");
           return el("button", {
             type: "button", class: "glow-card " + (state || "") + (pinned ? " is-pinned" : ""),
-            "aria-label": title, title: title, onclick: action
+            "aria-label": title + (partsLabel(card) ? ". " + partsLabel(card) : ""), title: title, onclick: action
           }, [face, state ? el("span", { class: "change-label", text: state }) : null,
             pinned ? el("span", { class: "pin-badge", text: "Pinned" }) : null]);
         }
@@ -19038,20 +19277,24 @@
           if (c.frontType || c.typeLine) facts.append(document.createTextNode(c.frontType||c.typeLine));
           if (c.manaCost) facts.append(el("div",{text:"Mana cost" + CS.DOT + readableCost(c.manaCost)}));
           if (facts.childNodes.length) panel.append(facts);
-          if (c.oracle) panel.append(el("blockquote",{text:printedRules(c)}));
+          if (c.oracle || printedParts(c)) panel.append(el("blockquote",{text:printedRules(c)}));
           else if (c.fromFill) panel.append(el("p",{text:"Added by Fill. The map uses its basic land type, without assuming a printing."}));
           else if (c.id) panel.append(el("p",{text:"Full rules unavailable."}));
           // Do not request a single image until the player asks to see that printing.
-          if (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image)) {
-            var art=el("details",{class:"map-printing"},[el("summary",{text:"View card image"})]);
+          var pair = printedParts(c);
+          if ((pair && pair.both) || (c.image && /^https:\/\/cards\.scryfall\.io\/normal\//.test(c.image))) {
+            var art=el("details",{class:"map-printing"},[el("summary",{text:pair && pair.both ? "View both sides" : "View card image"})]);
             art.addEventListener("toggle",function () {
               if (!art.open || !art.isConnected) return;
               if (art.childElementCount===1) {
-                var img=el("img",{class:"map-print",alt:c.name,src:c.image,onerror:function () {
-                  this.replaceWith(el("p",{text:"The card image couldn't load."}));
+                var img=el("img",{class:"map-print",alt:c.name,onerror:function () {
+                  if (!art.querySelector(".face-switch")) this.replaceWith(el("p",{text:"The card image couldn't load."}));
                 }});
                 img.onload=function () {if (art.open && art.isConnected) panel.scrollTop=panel.scrollHeight;};
                 art.append(img);
+                var viewer = reversePanel(c, img);
+                if (viewer) art.append(viewer);
+                if (!art.querySelector(".face-switch") && c.image) img.src = c.image;
               }
               panel.scrollTop=panel.scrollHeight;
             });
@@ -19412,7 +19655,8 @@
             return { role: r, have: now.roles[r.key], want: gaugeTarget(r.key),
               team: cards.filter(function (c) { return rolesFor(c)[r.key]; }).slice(0, 4) };
           });
-          var signature = S.deckId+"|"+JSON.stringify(rows.map(function (r) {
+          var conditional = now.roles.wipes && cards.find(reversePath);
+          var signature = S.deckId+"|"+(conditional && conditional.id + reversePath(conditional).summary)+"|"+JSON.stringify(rows.map(function (r) {
             return [r.role.key, r.have, r.want, r.team.map(function (c) { return [c.id, c.image]; })];
           }));
           if (box.dataset.signature === signature) return;
@@ -19433,6 +19677,7 @@
               el("div", null, [el("strong", { text: r.role.label }), el("small", { text: r.have + " of " + r.want })]),
               slots
             ]));
+            if (conditional && r.role.key === "wipes") box.appendChild(reverseSummary(conditional, true));
           });
           adjustGauges(box);
         }
@@ -19898,7 +20143,16 @@
             var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
             if (pair.exchange) box.appendChild(el("p", { class: "round-info", text: pair.exchange.split(". ")[0] +
               (abilityFacts(pair.add).land ? " to help hit land drops." : " to gain acceleration.") }));
-            box.appendChild(renderTrade(pair, swapInfo));
+            [pair.out, pair.add].forEach(function (card, i) {
+              var note = reverseSummary(card), path = reversePath(card), parts = printedParts(card);
+              if (parts && (!path || path.faces)) {
+                var open = grid.querySelectorAll(".glow-card")[i];
+                open.appendChild(el("span", { class: "change-label", text: parts.both ? "See back" : "See rules" }));
+                open.setAttribute("aria-label", open.title + (parts.both ? ". See back and rules" : ". " + partsLabel(card)));
+              }
+              if (note) box.appendChild(note);
+            });
+          box.appendChild(renderTrade(pair, swapInfo));
             function decision(label, hint, explanation, cls, choice) {
               return el("button",{type:"button",class:cls,"aria-label":label+". "+explanation,
                 onclick:function(){
@@ -19915,6 +20169,7 @@
             box.appendChild(impactView(pair.impact));
             if (tune.role==="strength") box.appendChild(el("p",{class:"bracket-help",text:bracketHelp}));
             swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
+          if (reversePath(pair.add) || reversePath(pair.out)) swapInfo.notes.unshift(reverseLimit);
             var details = el("details", { class: "swap-more-info" }, [
               el("summary", { text: "Rules & trade-offs" })
             ]);
