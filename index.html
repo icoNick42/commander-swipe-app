@@ -11312,6 +11312,7 @@
             }
           }
           feedback(choice, !!fromDrag);
+          syncUndoControl();
           var card = document.querySelector("#stage .card");
           if (!card || reduceMotion) {
             render();
@@ -12556,6 +12557,7 @@
             S.cutCounts.later++;
           }
           S.cutHist.push({ choice: choice, name: d.name, exportName: e.name, before: before, session: !!d.deep, pairId: forPick });
+          syncUndoControl();
           var total = deckTotals().total;
           status(
             (choice === "skip" ? "Cut: " : choice === "add" ? "Kept: " : "Not sure, later: ") + d.name +
@@ -13583,6 +13585,24 @@
           );
         }
 
+        function syncUndoControl() {
+          var lastId = S.state.history[S.state.history.length - 1];
+          var pair = lastUndoPair();
+          var undoLabel = S.mode === "cut" ? "Undo cut action" : pair ? "Undo swap" :
+            isReview() ? "Undo review" : "Undo";
+          $("undoBtn").disabled = isReview() && !pair ? !S.revHist.length : !lastId;
+          $("undoBtn").lastChild.nodeValue = undoLabel === "Undo swap" ? undoLabel : "Undo";
+          $("undoBtn").setAttribute("aria-label", undoLabel);
+          var swapUndo = undoLabel === "Undo swap";
+          $("undoEffect").hidden = !swapUndo;
+          $("keysLine").classList.toggle("has-undo",swapUndo);
+          $("undoEffect").textContent = swapUndo ? "Undo restores "+pair.out+" and removes "+pair.name+"." : "";
+          if (swapUndo) $("undoBtn").setAttribute("aria-describedby","undoEffect");
+          else $("undoBtn").removeAttribute("aria-describedby");
+          $("undoBtn").title = swapUndo ? $("undoEffect").textContent : undoLabel;
+          if (S.mode === "cut") $("undoBtn").disabled = !S.cutHist.length;
+        }
+
         function renderStage() {
           var stage = $("stage");
           // cycle 34: a redraw of the plan check keeps focus where it was
@@ -13599,20 +13619,7 @@
               b.disabled = !on;
             });
           };
-          var lastId = S.state.history[S.state.history.length - 1];
-          var pair = lastUndoPair();
-          var undoLabel = S.mode === "cut" ? "Undo cut action" : pair ? "Undo swap" :
-            isReview() ? "Undo review" : "Undo";
-          $("undoBtn").disabled = isReview() && !pair ? !S.revHist.length : !lastId;
-          $("undoBtn").lastChild.nodeValue = undoLabel === "Undo swap" ? undoLabel : "Undo";
-          $("undoBtn").setAttribute("aria-label", undoLabel);
-          var swapUndo = undoLabel === "Undo swap";
-          $("undoEffect").hidden = !swapUndo;
-          $("keysLine").classList.toggle("has-undo",swapUndo);
-          $("undoEffect").textContent = swapUndo ? "Undo restores "+pair.out+" and removes "+pair.name+"." : "";
-          if (swapUndo) $("undoBtn").setAttribute("aria-describedby","undoEffect");
-          else $("undoBtn").removeAttribute("aria-describedby");
-          $("undoBtn").title = swapUndo ? $("undoEffect").textContent : undoLabel;
+          syncUndoControl();
           if (S.mode === "cut") {
             renderCutStage(stage, setButtons); // cycle 35
             return;
