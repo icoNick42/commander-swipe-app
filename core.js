@@ -497,10 +497,11 @@
   };
 
   /**
-   * Which legends in a list to offer as its commander. A legend is offered when, alone or with a partner from the
-   * list, it leaves no more cards outside its colors than the best choice does. Cards Commander doesn't allow are
-   * left out. `keep` (a named, saved or listed commander) always stays, even if the list needs repairs.
-   * Returns {best, choices}, both in list order. Colors and legality only: this never judges which legend is stronger.
+   * Which legends in a list to offer as its commander. `choices` are those that, alone or with a partner from the
+   * list, leave no more cards outside their colors than the best one does, plus `keep` (a named, saved or listed
+   * commander). `others` leave more outside, fewest first. They stay reachable because one stray legend with wider
+   * colors can beat the real commander. Cards Commander doesn't allow are left out of both.
+   * Colors and legality only: this never judges which legend is stronger.
    */
   CS.commanderChoices = function (candidates, slims, keep) {
     var rows = (candidates || []).map(function (c) {
@@ -513,24 +514,40 @@
     if (!open.length) open = rows;
     var fewest = open.reduce(function (n, r) { return Math.min(n, r.outside); }, Infinity);
     var fits = open.filter(function (r) { return r.outside === fewest; });
+    var shown = rows.filter(function (r) {
+      return fits.indexOf(r) !== -1 || (keep && r.card.id === keep.id);
+    });
+    var card = function (r) { return r.card; };
     return {
       best: fits.length ? fits[0].card : null,
-      choices: rows.filter(function (r) {
-        return fits.indexOf(r) !== -1 || (keep && r.card.id === keep.id);
-      }).map(function (r) { return r.card; }),
+      choices: shown.map(card),
+      others: open.filter(function (r) { return shown.indexOf(r) === -1; })
+        .sort(function (a, b) { return a.outside - b.outside; }).map(card),
     };
   };
+
   /**
-   * Some exports put the commander on the first line, ahead of an alphabetical list, with no heading. Returns that
-   * legend when the first line breaks the alphabetical order, or null when the order says nothing.
+   * Some exports put the commander, or both partners, ahead of an alphabetical list with no heading. Returns the first
+   * legend when every line after them is in order and the first line isn't. A shuffled or short list says nothing: null.
    */
   CS.commanderListedFirst = function (lines, candidates) {
-    var main = (lines || []).filter(function (l) { return l && !l.side; });
-    if (main.length < 2 || !(CS.nameKey(main[0].name) > CS.nameKey(main[1].name))) return null;
-    return (candidates || []).filter(function (c) {
-      return CS.nameKey(c.name) === CS.nameKey(main[0].name);
-    })[0] || null;
+    var names = (lines || []).filter(function (l) { return l && !l.side; }).map(function (l) { return l.name; });
+    var legend = function (name) {
+      return (candidates || []).filter(function (c) { return CS.nameKey(c.name) === CS.nameKey(name); })[0] || null;
+    };
+    var inOrder = function (a, b) {
+      return CS.nameKey(a) <= CS.nameKey(b) || String(a).localeCompare(String(b), "en") <= 0;
+    };
+    var first = names.length ? legend(names[0]) : null;
+    if (!first) return null;
+    var found = [1, 2].some(function (start) {
+      var rest = names.slice(start);
+      return rest.length >= 8 && !inOrder(names[0], rest[0]) && (start === 1 || legend(names[1])) &&
+        rest.every(function (name, i) { return !i || inOrder(rest[i - 1], name); });
+    });
+    return found ? first : null;
   };
+
   function playable(s) {
     return s.commanderLegality !== "banned" && s.commanderLegality !== "not_legal";
   }

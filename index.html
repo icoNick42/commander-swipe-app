@@ -6655,34 +6655,36 @@
           return true;
         }
 
-        /** Saves this deck's swipes; shows a notice if saving stops working. */
-        // What the saved deck looked like when saving last stopped working. Unsaved choices build on this copy, so
-        // they may only be written while it is still the saved one.
+        // The saved deck and draft record as they were when saving stopped working. Unsaved choices build on these
+        // copies, so they may only be written while they are still the saved ones.
         var saveBase = null;
-        function savedDeckText() {
-          try { return window.localStorage.getItem("cs:" + CS.deckKey(S.deckId)); } catch (_) { return null; }
+        function savedText(key) {
+          try { return window.localStorage.getItem("cs:" + key); } catch (_) { return null; }
         }
+        /** Call when a save fails, before setting its flag. */
         function holdSaveBase() {
-          if (!sampleMode && !(saveBase && saveBase.id === S.deckId)) saveBase = { id: S.deckId, text: savedDeckText(), conflict: false };
+          if (sampleMode || !S.deckId) return;
+          if (!saveBase || saveBase.id !== S.deckId)
+            saveBase = { id: S.deckId, deck: savedText(CS.deckKey(S.deckId)), build: savedText(CS.buildKey(S.deckId)) };
+          else if (!S.saveFailed) saveBase.deck = savedText(CS.deckKey(S.deckId)); // only the draft record was failing
         }
-        /** True once another tab saved this deck while this one couldn't. A cleared save leaves nothing to overwrite. */
+        /** True while another tab's save is newer than the copy this tab builds on. A cleared save leaves nothing to overwrite. */
         function saveConflict() {
           if (!saveBase || saveBase.id !== S.deckId) return false;
-          var now = savedDeckText();
-          if (now !== null && now !== saveBase.text) saveBase.conflict = true;
-          return saveBase.conflict;
+          var deck = savedText(CS.deckKey(S.deckId)), build = savedText(CS.buildKey(S.deckId));
+          return S.saveFailed && deck !== null && deck !== saveBase.deck || build !== null && build !== saveBase.build;
         }
 
+        /** Saves this deck's swipes; shows a notice if saving stops working. */
         function persist() {
           if (!S.deckId || !S.state) return;
           S.haveMemo = null; // cycle 47
           scheduleReread(false); // cycle 47: every 5 picks, a build is read again
-          syncBuildNames(); // cycle 47 (review S2)
-          if (S.saveFailed && saveConflict()) {
+          if (saveConflict()) {
             renderNotices();
             return;
           }
-          var before = savedDeckText();
+          syncBuildNames(); // cycle 47 (review S2)
           var previous = S.pairsSaved;
           var ok = savePairs() && CS.saveDeckState(store, S.deckId, S.state);
           if (!ok && previous !== S.pairsSaved) {
@@ -6693,8 +6695,8 @@
             else store.remove(key);
             S.pairsSaved = previous;
           }
-          if (ok) saveBase = null;
-          else if (!sampleMode && !(saveBase && saveBase.id === S.deckId)) saveBase = { id: S.deckId, text: before, conflict: false };
+          if (!ok) holdSaveBase();
+          else if (!S.buildSaveFailed) saveBase = null;
           if (ok !== S.saveFailed) return;
           S.saveFailed = !ok;
           renderNotices();
@@ -6706,7 +6708,7 @@
          * otherwise the copy in memory.
          */
         function latestState() {
-          if (!S.deckId || !storageAvailable || S.saveFailed) return S.state;
+          if (!S.deckId || !storageAvailable || S.saveFailed || saveConflict()) return S.state;
           return (
             CS.readDeckState(store, S.deckId) || S.state
           );
@@ -6799,6 +6801,10 @@
           }
           if (S.build && e.key === "cs:" + CS.buildKey(S.build.id)) {
             // cycle 47 (review M2): another tab changed this build's record (a fill, the bracket, basics)
+            if (saveConflict()) {
+              renderNotices(); // unsaved choices here: keep this tab's draft as it is on screen
+              return;
+            }
             var other = CS.cleanBuild(store.get(CS.buildKey(S.build.id), null));
             if (!other || other.newer || !sameSource(other.text, S.text) ||
                 JSON.stringify(other.basics) !== JSON.stringify(S.build.rec.basics)) {
@@ -6832,10 +6838,8 @@
             S.deckId &&
             e.key === "cs:" + CS.deckKey(S.deckId)
           ) {
-            if (S.saveFailed) {
-              if (saveConflict()) renderNotices();
-              return;
-            }
+            if (saveConflict()) renderNotices();
+            if (S.saveFailed || saveConflict()) return;
             // another tab's version; if the save is gone, keep what's on screen
             var theirs = CS.readDeckState(store, S.deckId);
             if (!theirs) return;
@@ -6962,6 +6966,7 @@
           closeDialog($("deckSheet"));
           var safe = canLeaveDeck();
           $("newDeckStatus").textContent = S.fillBusy ? "Wait for the draft to finish filling, then try again." : safe ? $("cmdFull").textContent + " is saved. Return anytime in Decks." :
+            saveConflict() ? "This deck changed in another tab. Use Copy Whole Deck to keep this version, then reload before switching." :
             "This browser couldn't save your changes. Keep this deck open and check storage before switching.";
           $("quickImport").disabled = $("quickBuild").disabled = !safe;
           openDialog($("newDeckDialog"));
@@ -7112,15 +7117,16 @@
               });
               var sel = $("commanderSelect");
               sel.textContent = "";
-              // Never offer a legend whose colors can't lead this list
-              var leaders = CS.commanderChoices(candidates, listed, first).choices;
-              leaders.forEach(function (c) {
-                sel.appendChild(el("option", { value: c.id, text: c.name }));
-              });
+              // Legends whose colors fit the list come first. The rest stay reachable under their own label.
+              var leaders = CS.commanderChoices(candidates, listed, first);
+              var option = function (c) { return el("option", { value: c.id, text: c.name }); };
+              leaders.choices.forEach(function (c) { sel.appendChild(option(c)); });
+              if (leaders.others.length)
+                sel.appendChild(el("optgroup", { label: "Colors Don't Fit This Deck" }, leaders.others.map(option)));
               var pick = first;
               sel.value = pick.id;
-              sel.disabled = leaders.length < 2; // cycle 14
-              sel.classList.toggle("single", leaders.length < 2);
+              sel.disabled = sel.options.length < 2; // cycle 14
+              sel.classList.toggle("single", sel.options.length < 2);
               $("setup").hidden = true;
               $("app").hidden = false;
               setupMsg("");
@@ -7639,7 +7645,7 @@
           if (!keepDeck) {
             saveBase = null;
             openDeckState(base,carryFrom);
-            if (S.saveFailed) holdSaveBase();
+            if (S.saveFailed || S.buildSaveFailed) holdSaveBase();
             openBuild(base); // cycle 47
             fillFilters(); // cycle 47 (review note 1)
           }
@@ -7963,10 +7969,18 @@
         /** Cycle 47: saves the build record (never over a newer page's). True when it stuck. */
         function saveBuild() {
           if (!S.build || S.build.locked) return false;
+          S.haveMemo = null;
+          var open = S.build.id === S.deckId;
+          if (open && saveConflict()) {
+            renderNotices();
+            return false;
+          }
           S.build.rec.updated = Date.now();
           if (!S.build.rec.text) S.build.rec.text = S.text;
           S.build.saved = store.set(CS.buildKey(S.build.id), S.build.rec);
-          S.haveMemo = null;
+          if (open && !S.build.saved) holdSaveBase();
+          else if (open && !S.saveFailed) saveBase = null;
+          else if (open && saveBase) saveBase.build = savedText(CS.buildKey(S.deckId));
           if (S.build.saved === S.buildSaveFailed) {
             // review S3, repeat review S1: its own flag, so the deck save right after can't hide the notice
             S.buildSaveFailed = !S.build.saved;
@@ -12154,7 +12168,7 @@
           box.textContent = "";
           if (temporaryPins.has(S.deckId))
             box.appendChild(el("div", { class: "notice", text: "Pins can't be saved for this deck. Changes last for this visit only." }));
-          if (S.saveFailed && saveConflict()) {
+          if (saveConflict()) {
             box.appendChild(el("div", { class: "notice", role: "alert",
               text: "This deck changed in another tab while saving wasn't working here. The saved version is untouched. Use Copy Whole Deck to keep this one, then reload to open the saved deck." }));
           } else if (!storageAvailable || S.saveFailed || S.buildSaveFailed) {
@@ -20861,6 +20875,8 @@
             ]);
             grid.after(decisions);
             var preview=impactView(pair.impact);
+            if (pair.impact && pair.impact.diff.quality<0)
+              box.appendChild(el("p",{class:"tune-loss",text:"Deck checklist falls from "+pair.impact.before.quality+" to "+pair.impact.after.quality+" out of 100."}));
             if (pair.impact && pair.impact.diff.power<0) {
               box.appendChild(el("p",{class:"tune-loss",text:"Early draw estimate falls from "+accessPercent(pair.impact.before.power)+"% to "+accessPercent(pair.impact.after.power)+"%."}));
             }

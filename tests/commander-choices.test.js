@@ -15,23 +15,28 @@ function choices(cards, keep) {
   const m = rows(cards);
   const candidates = CS.commanderCandidates(m);
   const r = CS.commanderChoices(candidates, CS.deckSlimsFrom(m), keep && candidates.find((c) => c.name === keep));
-  return { best: r.best && r.best.name, names: r.choices.map((c) => c.name) };
+  return { best: r.best && r.best.name, names: r.choices.map((c) => c.name), others: r.others.map((c) => c.name) };
 }
 
-test("a legend that can't cover the list's colors is neither the default nor offered", () => {
+test("a legend that can't cover the list's colors is kept apart from the ones that can", () => {
   const r = choices([legend("Aaa Mono", "G"), card("Bolt", "R"), card("Bear", "G"), legend("Zed Pair", "RG")]);
-  assert.deepEqual(r, { best: "Zed Pair", names: ["Zed Pair"] });
+  assert.deepEqual(r, { best: "Zed Pair", names: ["Zed Pair"], others: ["Aaa Mono"] });
 });
 
 test("every legend that fits equally well stays, in list order", () => {
   const r = choices([legend("First", "RG"), legend("Second", "RG"), legend("Third", "R"), card("Bear", "G"), card("Bolt", "R")]);
-  assert.deepEqual(r, { best: "First", names: ["First", "Second"] });
+  assert.deepEqual(r, { best: "First", names: ["First", "Second"], others: ["Third"] });
 });
 
 test("a legend is a card in the list too, so its own colors count against the others", () => {
   const r = choices([legend("First", "RG"), legend("Wider", "RGW"), card("Bear", "G")]);
   assert.deepEqual(r.names, ["Wider"]);
   assert.deepEqual(choices([legend("First", "RG"), legend("Wider", "RGW"), card("Bear", "G")], "First").names, ["First", "Wider"]);
+});
+
+test("a stray legend with wider colors never makes the real commander unreachable", () => {
+  const r = choices([legend("Far", "U"), legend("Real", "RG"), legend("Stray", "RGWB"), card("Bolt", "R"), card("Bear", "G")]);
+  assert.deepEqual(r, { best: "Stray", names: ["Stray"], others: ["Real", "Far"] });
 });
 
 test("partners are judged as a pair, and cards that can't pair are not", () => {
@@ -41,12 +46,12 @@ test("partners are judged as a pair, and cards that can't pair are not", () => {
 
 test("a named or listed commander is always kept, even when the list needs repairs", () => {
   const r = choices([legend("Chosen", "G"), legend("Fits", "RG"), card("Bolt", "R")], "Chosen");
-  assert.deepEqual(r, { best: "Fits", names: ["Chosen", "Fits"] });
+  assert.deepEqual(r, { best: "Fits", names: ["Chosen", "Fits"], others: [] });
 });
 
 test("one misplaced card doesn't hide the commander that fits the rest", () => {
   const r = choices([legend("Off", "U"), legend("Real", "RG"), card("Bolt", "R", { qty: 1 }), card("Bear", "G"), card("Stray", "B")]);
-  assert.deepEqual(r, { best: "Real", names: ["Real"] });
+  assert.deepEqual(r, { best: "Real", names: ["Real"], others: ["Off"] });
 });
 
 test("copies count, so basic lands help decide", () => {
@@ -57,22 +62,31 @@ test("copies count, so basic lands help decide", () => {
 test("banned legends are not offered, and unknown colors are not treated as a conflict", () => {
   const banned = choices([legend("Gone", "RG", "", { legalities: { commander: "banned" } }), legend("Here", "RG"), card("Bolt", "R")]);
   assert.deepEqual(banned.names, ["Here"]);
+  assert.deepEqual(banned.others, []);
   const unknown = card("Mystery", "");
   delete unknown.color_identity;
   assert.deepEqual(choices([legend("Mono", "G"), unknown]).names, ["Mono"]);
   const only = choices([legend("Gone", "RG", "", { legalities: { commander: "banned" } }), card("Bolt", "R")]);
-  assert.deepEqual(only, { best: "Gone", names: ["Gone"] });
+  assert.deepEqual(only, { best: "Gone", names: ["Gone"], others: [] });
 });
 
 test("an empty list has no choice", () => {
-  assert.deepEqual(CS.commanderChoices([], []), { best: null, choices: [] });
+  assert.deepEqual(CS.commanderChoices([], []), { best: null, choices: [], others: [] });
 });
 
-test("a commander on the first line of an alphabetical export counts as named", () => {
-  const candidates = [legend("Zed", "G"), legend("Mid", "RG")].map(CS.slimCard);
-  const lines = (names) => names.map((name) => ({ name, qty: 1 }));
-  assert.equal(CS.commanderListedFirst(lines(["Zed", "Arbor", "Bolt", "Mid"]), candidates).name, "Zed");
-  assert.equal(CS.commanderListedFirst(lines(["Arbor", "Bolt", "Mid", "Zed"]), candidates), null);
-  assert.equal(CS.commanderListedFirst(lines(["Mid", "Zed"]), candidates), null);
-  assert.equal(CS.commanderListedFirst([], candidates), null);
+test("only an alphabetical list makes the first line a named commander", () => {
+  const candidates = [legend("Zed", "G"), legend("Mid", "RG"), legend("Yan", "G")].map(CS.slimCard);
+  const rest = ["Arbor", "Bolt", "Cultivate", "Dive", "Elk", "Forest", "Growth", "Mid"];
+  const first = (names) => {
+    const found = CS.commanderListedFirst(names.map((name) => ({ name, qty: 1 })), candidates);
+    return found && found.name;
+  };
+  assert.equal(first(["Zed", ...rest]), "Zed");
+  assert.equal(first(["Yan", "Zed", ...rest]), "Yan", "two partners ahead of the list");
+  assert.equal(first([...rest, "Zed"]), null, "fully alphabetical");
+  assert.equal(first(["Zed", "Growth", "Arbor", "Mid", "Bolt", "Forest", "Dive", "Elk", "Cultivate"]), null, "shuffled");
+  assert.equal(first(["Zed", ...rest.slice(0, 7), "Aaa"]), null, "one line out of order");
+  assert.equal(first(["Zed", "Arbor", "Bolt"]), null, "too short to tell");
+  assert.equal(first(["Yarrow", ...rest]), null, "not a legend");
+  assert.equal(first([]), null);
 });
