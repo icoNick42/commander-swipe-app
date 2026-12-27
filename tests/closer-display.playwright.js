@@ -96,7 +96,7 @@ async function check(browser,width,height,partners=false) {
       assert.equal(await odds(100,10),before);
       await mode("Add");await click("#actions [data-choice=add]");
       await odds(101);
-      await mode("Cut");await click("#cutShowList");
+      await mode("Cut");if(mobile)await mode("Deck");await click("#sideTabDeck");await click("#cutShowList");
       // Avoid tying the test to a specific card ranking. Replace a non-finisher.
       const choices=p.locator("#cutListView .cut");
       await choices.first().waitFor();

@@ -40,7 +40,7 @@ async function check(browser,width,height,bottom,offline=false){
       for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));
       const el=s=>document.querySelector(s),rect=s=>el(s).getBoundingClientRect();
       const bar=rect("#tabBar"),card=el("#stage .card"),style=getComputedStyle(el("#app"));
-      return {bar:bar.height,gap:bar.top-rect("#deckStrip").bottom,actions:rect("#actions").bottom,
+      return {bar:bar.height,gap:bar.top-rect("#actions").bottom,actions:rect("#actions").bottom,
         card:card.getBoundingClientRect().width,min:parseFloat(getComputedStyle(card).getPropertyValue("--card-min")),
         open:el("#stage details.why").open,notice:parseFloat(style.getPropertyValue("--notice-room"))||0,
         height:parseFloat(style.getPropertyValue("--tab-height")),overflow:document.documentElement.scrollWidth-innerWidth};
@@ -60,7 +60,15 @@ async function check(browser,width,height,bottom,offline=false){
     await p.tap("#loadBtn");await p.waitForSelector("#app");
     if(await p.isVisible("#planSkipBtn"))await p.tap("#planSkipBtn");
     await p.waitForFunction(()=>document.querySelector("#deckTotal")?.textContent.trim()==="101");
-    await p.tap("#tabCut");await p.waitForSelector(why);assert.equal(await p.isVisible("#cutScope"),false);
+    await p.tap("#tabCut");await p.waitForSelector("#stage .card");assert.equal(await p.isVisible("#cutScope"),false);
+    // A card with no deck-specific reason or extra rules need not repeat its
+    // printed text. Advance to a card that actually has a useful disclosure.
+    for(let i=0;i<16&&!await p.isVisible(why);i++){
+      const name=await p.locator("#stage .cardname").textContent();
+      await p.locator("#actions [data-choice=maybe]").press("Enter");
+      await p.waitForFunction(old=>document.querySelector("#stage .cardname")?.textContent!==old,name);
+    }
+    await p.waitForSelector(why);
     if(offline)await p.waitForSelector("#notices .rec-notice");
     // Set the simulated safe-area input and let the real bar observer measure the result.
     await p.evaluate(b=>document.documentElement.style.setProperty("--tab-bottom",b+"px"),bottom);
@@ -76,7 +84,9 @@ async function check(browser,width,height,bottom,offline=false){
       assert.equal(m.bar,53+Math.max(15,bottom+5));assert.equal(m.bar,m.height);
       assert.equal(m.notice,offline?48:0);assert.ok(m.overflow<=0&&m.card>=m.min-.02);
     }
-    await tap(meter);await p.waitForSelector("#tabAdd[aria-current=page]");
+    assert.equal(await p.isVisible("#deckStrip"),false);
+    await p.tap("#tabAdd");await p.waitForSelector("#tabAdd[aria-current=page]");
+    await p.locator(meter).scrollIntoViewIfNeeded();await tap(meter);
     assert.equal((await p.textContent("#deckTotal")).trim(),"101");assert.deepEqual(errors,[]);
     return end.gap>=-1&&(width!==390||(closed.gap>=0&&open.gap>=0&&open.card>open.min+1&&
       Math.abs(shift)<=3&&Math.abs(open.actions-closed.actions)<=3));

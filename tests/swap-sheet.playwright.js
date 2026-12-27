@@ -97,7 +97,7 @@ async function check(browser,w,h,two){
     await mode("Cut");
     await p.waitForSelector("#cutScope");
     assert.ok((await p.getAttribute("#cutScope","aria-label")).includes(two?other.name:yarus.name));
-    await click("#cutShowList");
+    if(mobile)await mode("Deck");await click("#sideTabDeck");await click("#cutShowList");
     if(two){
       await resolve(neheb,"Sakura-Tribe Elder",101);
       assert.ok((await p.getAttribute("#cutScope","aria-label")).includes(yarus.name));

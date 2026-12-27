@@ -85,7 +85,7 @@ async function check(browser,width,height,variant){
     else assert.match(after,/Exquisite Blood/);
     await total(108);
     const list=async()=>{
-      await mode("Cut");await click("#cutShowList");
+      await mode("Cut");if(mobile)await mode("Deck");await click("#sideTabDeck");await click("#cutShowList");
       if(await p.isVisible("#cutExpand"))await click("#cutExpand");
       return p.innerText("#cutListView");
     };

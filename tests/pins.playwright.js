@@ -115,6 +115,8 @@ async function check(browser,w,h){
     assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
     await mode(p,"Cut");
     const cut="Cut "+await p.innerText("#stage .cardname");
+    if(p.viewportSize().width<900)await p.click("#tabDeck");
+    await p.click("#sideTabDeck");
     await p.click("#cutShowList");
     assert.equal(await p.locator(item+" .cut").first().getAttribute("aria-label"),cut);
     await p.locator(item+" .thumb").first().click();

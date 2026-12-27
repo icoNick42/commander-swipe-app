@@ -4096,6 +4096,45 @@
       body.tab-tune #app :is(#stage, #actions, #keysLine, #deckStrip),
       body.tab-cut.cut-as-list #app :is(#stage, #actions, #keysLine),
       body.tab-cut.no-cuts-needed #app :is(#actions, #keysLine) { display: none; }
+      body.tab-cut #keysLine { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); margin: 0; }
+      #app .cut-name:not(.part-view) { margin: 0; min-height: 0; }
+      body.tab-cut #app #deckStrip { display: none !important; }
+      body.tab-cut.no-cuts-needed #deckPop { display: none !important; }
+      body:not(.tab-cut) #cutHeading,
+      body:not([data-deck-view="deck"]) #app #cutShowList { display: none; }
+      #app #cutShowList, #app #cutShowSwipe { min-height: 44px; }
+      #app #cutShowList { width: 100%; margin: 0 0 8px; }
+      @media (max-width: 899px) {
+        body.tab-cut #app:has(#stage .card):not(:has(#stage details.why)):has(#cutChoices[hidden]) {
+          --chrome: calc(226px + var(--notice-room, 0px) + var(--tab-height, 68px));
+        }
+        body:not(.tab-deck) #app #cutShowList { display: none; }
+      }
+      @media (max-width: 359px) {
+        body.tab-cut #app:has(#stage .card):has(#cutChoices[hidden]) {
+          --chrome: calc(226px + var(--notice-room, 0px) + var(--tab-height, 68px));
+        }
+        body.tab-cut #app:has(#stage .card):not(:has(#stage details.why)):has(#cutChoices[hidden]) {
+          --chrome: calc(178px + var(--notice-room, 0px) + var(--tab-height, 68px));
+        }
+      }
+      #stage .card[role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+      #cardView.inspect-only[open] { display: flex; flex-direction: column; align-items: center; background: var(--bg); border-radius: 12px; }
+      #cardView.inspect-only .viewbar { order: -1; width: 100%; position: sticky; top: 0; z-index: 1; background: var(--bg); }
+      #cardView.inspect-only .viewbar button { min-height: 44px; margin-left: auto; }
+      #cardView.inspect-only:has(#cardViewImg:not([hidden])) #cardViewName {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
+      }
+      #cardView.inspect-only #cardViewActions { padding: 4px 12px; text-align: left; }
+      #app .cutend h2 { font-size: 1.125rem; line-height: 1.35; margin: 0 0 12px; }
+      #app .cutend .row { flex-direction: column; align-items: center; gap: 8px; }
+      #app .cutend button { width: min(100%, 20rem); min-height: 44px; overflow-wrap: anywhere; }
+      #app .cutend .undo-cut { white-space: normal; }
+      #app .cutend .cut-total { display: none; }
+      body.tab-cut.no-cuts-needed #stripCount { display: none; }
+      @media (max-width: 899px) {
+        #app .cutend .cut-total { display: block; font-size: 1.5rem; font-weight: 750; line-height: 1.25; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+      }
       #app #cutHeading:empty { display: none; }
       .cut-clear, #tuneView { text-align: center; }
       .cut-clear { padding: 34px 14px; }
@@ -5188,6 +5227,143 @@
       }
       @media (max-width:400px) {
         #app #stripMeters:has(.wipe-tags) { grid-template-columns:minmax(58px,1.15fr) repeat(2,minmax(44px,1fr)) minmax(63px,1.15fr); }
+      /* Mobile finish: share a comfortable deck header, and let Cut use the
+         available viewport height rather than stacking every control at the
+         top. The card still keeps its original aspect ratio and can scroll
+         with long evidence or enlarged text when it does not fit. */
+      @media (max-width: 899px) {
+        body.inapp #app .deckbar {
+          gap: 6px;
+          align-items: stretch;
+        }
+        body.inapp #app .deckbar #deckBtn {
+          flex: 1 1 0;
+          min-width: 0;
+          min-height: 64px;
+          padding: 8px 9px;
+        }
+        body.inapp #app .deckbar .deck-action {
+          flex: 0 1 clamp(68px, 22vw, 94px);
+          min-height: 64px;
+          min-width: min-content;
+          padding: 7px 6px;
+          font-size: 1rem;
+          font-weight: 650;
+          line-height: 1.16;
+          white-space: normal;
+        }
+        #app #deckBtn .deck-id small { font-size: .86rem; }
+        #app .deckbar #deckBtn :is(.cmdname,.cmdfull) { font-size: 1.02rem; line-height: 1.18; }
+        body.inapp #app .deckbar.deckbar-stacked {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        #app .deckbar.deckbar-stacked #deckBtn,
+        #app .deckbar.deckbar-stacked > .piletools { grid-column: 1 / -1; }
+
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) {
+          display: flex;
+          flex-direction: column;
+          min-height: calc(100vh - var(--tab-height, 68px) - 25px);
+          min-height: calc(100dvh - var(--tab-height, 68px) - 25px);
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) .layout,
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) .swipecol {
+          display: flex;
+          flex-direction: column;
+          flex: 1 0 auto;
+          min-height: 0;
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) #stage {
+          flex: 1 0 auto;
+          justify-content: center;
+          padding-block: 8px;
+          background: radial-gradient(ellipse at center, #30273d28, transparent 72%);
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app.cut-stage-scroll #stage {
+          flex: 1 1 auto;
+          min-height: 0;
+          max-height: var(--cut-stage-limit);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          justify-content: flex-start;
+        }
+        body.inapp.tab-cut #app.cut-stage-scroll #stage > * { flex: none; }
+        body.inapp.tab-cut #app #stage .card { max-width: 100cqw; }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) #actions {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 1fr) minmax(48px, .62fr);
+          align-items: stretch;
+          gap: 6px;
+          width: 100%;
+          max-width: 480px;
+          margin: 8px auto 0;
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) #actions button {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          min-height: 56px;
+          min-width: 0;
+          padding: 6px 4px;
+          font-size: 1rem;
+          line-height: 1.16;
+          white-space: normal;
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) #actions #undoBtn {
+          min-width: 48px;
+          font-size: 0;
+        }
+        body.tab-cut #app:has(#stage .card):not(:has(#stage details.why)):has(#cutChoices[hidden]) {
+          --chrome: calc(var(--deck-header, 72px) + var(--tab-height, 68px) + var(--notice-room, 0px) + 88px);
+        }
+        body.tab-cut #app:has(#stage .card):not(:has(#stage details.why)):has(#cutChoices[hidden]) #stage .card {
+          width: clamp(var(--card-min, 170px), min(100cqw, 94vw, calc((100vh - var(--chrome)) * .7176)), 488px);
+          width: clamp(var(--card-min, 170px), min(100cqw, 94vw, calc((100dvh - var(--chrome)) * .7176)), 488px);
+          max-width: 100cqw;
+        }
+        /* Completion should have a balanced resting place too, without
+           introducing another item to fill the available space. */
+        body.inapp.tab-cut.no-cuts-needed #app:has(.cutend) {
+          display: flex;
+          flex-direction: column;
+          min-height: calc(100vh - var(--tab-height, 68px) - 25px);
+          min-height: calc(100dvh - var(--tab-height, 68px) - 25px);
+        }
+        body.inapp.tab-cut.no-cuts-needed #app:has(.cutend) .layout,
+        body.inapp.tab-cut.no-cuts-needed #app:has(.cutend) .swipecol {
+          display: flex;
+          flex-direction: column;
+          flex: 1 0 auto;
+          min-height: 0;
+        }
+        body.inapp.tab-cut.no-cuts-needed #app :is(#stage,#cutListView):has(.cutend) {
+          flex: 1 0 auto;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background: radial-gradient(ellipse at center, #30273d30, transparent 68%);
+        }
+        body.inapp.tab-cut.no-cuts-needed #app .cutend { width: min(100%, 360px); }
+        body.inapp.tab-cut.no-cuts-needed #app .cutend .cut-total { font-size: 1.75rem; }
+        body.inapp.tab-cut.no-cuts-needed #app .cutend button { min-height: 52px; font-size: 1rem; }
+      }
+      @media (max-width: 359px) {
+        body.tab-cut #app:has(#stage .card):not(:has(#stage details.why)):has(#cutChoices[hidden]) {
+          --chrome: calc(var(--deck-header, 72px) + var(--tab-height, 68px) + var(--notice-room, 0px) + 114px);
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) #actions {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.08fr) 48px;
+          gap: 4px;
+        }
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app:has(#stage .card) #actions button {
+          gap: 2px;
+          padding-inline: 3px;
+        }
+      }
       }
     </style>
   </head>
@@ -5217,7 +5393,7 @@
         </nav>
         <div class="backbar" id="backBar" hidden>
           <button id="newDeckBtn" type="button">Deck collection</button>
-          <button id="startOverBtn" type="button">Reset choices</button>
+          <button id="startOverBtn" type="button">Reset Choices</button>
         </div>
         <section class="import-deck" aria-labelledby="importHead">
           <h2 id="importHead" tabindex="-1"><label for="exportText">Import your deck</label></h2>
@@ -5354,8 +5530,8 @@
           <button type="button" id="deckBtn" class="deckbtn" aria-haspopup="dialog" aria-controls="deckSheet">
             <span class="deck-id"><small>Decks</small><span class="cmdname" id="cmdName"></span><span class="cmdfull" id="cmdFull"></span></span><span id="deckMana" hidden></span><span class="pips" id="deckPips" hidden></span><svg class="ico chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
           </button>
-          <button id="newDeckQuick" class="deck-action" type="button" aria-haspopup="dialog" aria-controls="newDeckDialog">New deck</button>
-          <button id="resetQuick" class="deck-action" type="button" aria-label="Reset choices" aria-haspopup="dialog" aria-controls="resetDialog">Reset<span class="reset-suffix"> choices</span></button>
+          <button id="newDeckQuick" class="deck-action" type="button" aria-haspopup="dialog" aria-controls="newDeckDialog">New Deck</button>
+          <button id="resetQuick" class="deck-action" type="button" aria-label="Reset Choices" aria-haspopup="dialog" aria-controls="resetDialog">Reset<span class="reset-suffix"> Choices</span></button>
           <div class="piletools" id="pileTools">
             <label class="sortbox" for="sortSelect"
               ><span class="sortlbl">Sort</span> <select id="sortSelect" aria-describedby="sortHint"></select
@@ -5402,13 +5578,10 @@
               </span>
             </nav>
             <p id="lookingAt" class="small muted"></p>
-            <div id="cutChoices">
-              <h2 id="cutHeading"></h2>
+            <h2 id="cutHeading" class="vh" aria-live="polite" aria-atomic="true">Cut Cards</h2>
+            <div id="cutChoices" hidden>
               <button type="button" id="cutScope" hidden></button>
-              <div class="cut-views" role="group" aria-label="Cut view">
-                <button type="button" id="cutShowSwipe" aria-pressed="true">Swipe</button>
-                <button type="button" id="cutShowList" aria-pressed="false">List</button>
-              </div>
+              <button type="button" id="cutShowSwipe" aria-controls="stage" hidden>Back to Card</button>
             </div>
             <div id="cutListView" hidden></div>
             <div id="tuneView" role="group" tabindex="0" aria-label="Swap controls" hidden></div>
@@ -5434,10 +5607,10 @@
                 &uarr; maybe, Z undo.</span
               ><span class="touch w-add"
                 >Swipe right to add, left to skip, up for maybe.</span
-              ><span class="mouse w-cut"
+              ><span class="mouse w-cut vh"
                 >Drag, or focus the card for keys: &larr; cut, &rarr; keep,
                 &uarr; not sure, Z undo.</span
-              ><span class="touch w-cut"
+              ><span class="touch w-cut vh"
                 >Swipe left to cut, right to keep, up to defer.</span
               ><span class="mouse w-rev"
                 >Drag, or focus the card for keys: &rarr; keep, &larr; drop
@@ -5490,6 +5663,7 @@
                 <button type="button" id="cardsListBtn" aria-pressed="false">List</button>
               </div>
             </div>
+            <button type="button" id="cutShowList" aria-controls="cutListView" hidden>Review Cut List</button>
             <div id="deckEditor" class="allcards" hidden></div>
             <h3 id="changesHead" hidden>Your Changes</h3>
             <div id="changeCards"></div>
@@ -5701,19 +5875,19 @@
       <!-- cycle 82: Your decks (the deck button): the open deck with Update list and Commander, the other decks, New deck.
            A sheet from the bottom on a phone, a panel under the button on wide screens -->
       <dialog id="newDeckDialog" class="sheet deck-dialog" aria-labelledby="newDeckTitle">
-        <div class="sheethead"><h2 id="newDeckTitle">New deck</h2><button id="newDeckCancel" type="button">Cancel</button></div>
+        <div class="sheethead"><h2 id="newDeckTitle">New Deck</h2><button id="newDeckCancel" type="button">Cancel</button></div>
         <p id="newDeckStatus" class="muted" role="status"></p>
         <button id="quickImport" type="button" class="primary">Import a deck list</button>
         <button id="quickBuild" type="button">Build from a commander</button>
       </dialog>
       <dialog id="resetDialog" class="sheet deck-dialog" aria-labelledby="resetTitle" aria-describedby="resetName resetSummary resetScope">
-        <div class="sheethead"><h2 id="resetTitle">Reset choices?</h2><button type="button" id="resetCancel">Cancel</button></div>
+        <div class="sheethead"><h2 id="resetTitle">Reset Choices?</h2><button type="button" id="resetCancel">Cancel</button></div>
         <p id="resetName" class="muted"></p>
         <label id="resetOption"><input type="checkbox" id="resetList"><span id="resetOptionText"></span></label>
         <p id="resetSummary"></p>
         <p id="resetScope" class="muted"></p>
         <p id="resetError" role="alert" hidden></p>
-        <button type="button" id="resetConfirm" class="danger">Reset choices</button>
+        <button type="button" id="resetConfirm" class="danger">Reset Choices</button>
         <button type="button" id="previousReset" hidden>Undo last reset</button>
       </dialog>
       <dialog id="deckSheet" class="sheet decksheet" aria-labelledby="deckSheetHead">
@@ -5726,8 +5900,8 @@
           <div class="curtop"><b id="curDeckName"></b><svg class="ico ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></div>
           <div id="curDeckMana" class="muted small"></div>
           <div id="quickDeckActions">
-            <button id="newDeckFromSheet" type="button">New deck</button>
-            <button id="resetChoices" type="button">Reset choices</button>
+            <button id="newDeckFromSheet" type="button">New Deck</button>
+            <button id="resetChoices" type="button">Reset Choices</button>
           </div>
         </div>
         <button type="button" class="newdeck" id="newDeckSheetBtn">All decks &amp; backups</button>
@@ -10854,10 +11028,8 @@
             note ? el("span", { class: "why", text: note }) : null,
             reverseSummary(info),
             effect.length > 165 ? el("details", { class: "fold fns" }, [
-              el("summary", { text: "What you lose" }), effect,
-            ]) : el("span", { class: "fns" }, effect ? [
-              el("strong", { text: "What you lose" }), effect,
-            ] : ["Rules text unavailable."]),
+              el("summary", { text: "Card Rules" }), effect,
+            ]) : el("span", { class: "fns" }, [effect || "Rules text unavailable."]),
           ]);
         }
 
@@ -11639,7 +11811,7 @@
           return d > limit || (v >= FEEL.flingV && d >= w * FEEL.flingMin) || (v > 0 && d + v * FEEL.projectMs > limit);
         }
 
-        function attachDrag(card) {
+        function attachDrag(card, onTap) {
           var start = null;
           function sample(e) {
             dragSample(start.pts, e);
@@ -11722,6 +11894,7 @@
             }
             showHint(card, null, 0);
             if (S.needsRender) render(); // another tab changed things mid-drag
+            if (onTap && !cancelled && !moved) onTap();
           }
           card.addEventListener("pointerup", function (e) {
             end(e, false);
@@ -11912,8 +12085,8 @@
             (resetPrompt.undo ? "" : action ? (b ? " This replaces your previous undo. You'll have 30 minutes to undo this reset." :
             " Undo for 30 minutes, even after reopening.") : "");
           $("resetConfirm").disabled = !action;
-          $("resetConfirm").textContent = resetPrompt.undo ? "Restore previous choices" :
-            full && S.build && edits ? "Restart draft" : "Reset choices";
+          $("resetConfirm").textContent = resetPrompt.undo ? "Restore Previous Choices" :
+            full && S.build && edits ? "Restart Draft" : "Reset Choices";
           $("previousReset").hidden = !!resetPrompt.undo || !b;
         }
 
@@ -11932,7 +12105,7 @@
           if (undo && !b) { renderNotices(); return; }
           var saved = savedChoices();
           resetPrompt={id:S.deckId,undo:undo,back:b,stamp:choiceStamp()};
-          $("resetTitle").textContent = undo ? "Undo reset?" : "Reset choices?";
+          $("resetTitle").textContent = undo ? "Undo Reset?" : "Reset Choices?";
           $("resetName").textContent = (S.build ? "Draft" + CS.DOT : "") + $("cmdFull").textContent + " only";
           $("resetError").hidden=true;
           $("resetList").disabled=$("previousReset").disabled=false;
@@ -12301,7 +12474,7 @@
           cutListOpen = false;
           S.cutReview = key;
           render();
-          $("cutShowSwipe").focus();
+          $("stage").focus({ preventScroll: true });
         }
 
         function renderDeferredCuts(box) {
@@ -12335,14 +12508,7 @@
               stage.appendChild(cutEndBox(true));
               return;
             }
-            stage.appendChild(el("div", { class: "empty cut-clear" }, [
-              el("h2", { text: "No cuts needed" }),
-              el("p", { text: deckTotals().total === 100 ? "Your deck has 100 cards." : "Add " + (100 - deckTotals().total) + " to reach 100 cards." }),
-              glowButton("Edit list · cut without replacing", function () { openCardEditor(); }),
-              glowButton(deckTotals().total === 100 ? "Tune Deck" : "Add Cards", function () {
-                goHome(deckTotals().total === 100 ? "tune" : "add");
-              }, "primary")
-            ]));
+            stage.appendChild(cutEndBox(false));
             return;
           }
           S.shown = null;
@@ -12367,20 +12533,42 @@
           var d = deal[0];
           S.shownCut = d;
           var info = S.cardInfo[d.id] || infoByName(d.name) || { name: d.name };
+          function textFace() {
+            return el("div", { class: "textface" }, [
+              el("div", { class: "name", text: info.name }),
+              el("div", { class: "muted", text: [info.manaCost && readableCost(info.manaCost), info.typeLine].filter(Boolean).join("  ") }),
+              el("div", { class: "oracle", text: printedRules(info) || "Rules text unavailable." }),
+            ]);
+          }
           var face = info.image
-            ? el("img", { src: info.image, alt: cardAlt(info), draggable: "false" })
-            : el("div", { class: "textface" }, [
-                el("div", { class: "name", text: info.name }),
-                el("div", { class: "muted", text: [info.manaCost && readableCost(info.manaCost), info.typeLine].filter(Boolean).join("  ") }),
-                el("div", { class: "oracle", text: printedRules(info) }),
-              ]);
-          var card = el("div", { class: "card" }, [
+            ? el("img", { src: info.image, alt: cardAlt(info), draggable: "false", onerror: function () {
+                if (this.isConnected) {
+                  var host = this.closest(".card");
+                  if (host) {
+                    ["role", "tabindex", "aria-label", "aria-haspopup"].forEach(function (key) { host.removeAttribute(key); });
+                  }
+                  this.replaceWith(textFace());
+                }
+              } })
+            : textFace();
+          var card = el("div", info.image ? { class: "card", role: "button", tabindex: "0", "aria-label": "Inspect " + info.name, "aria-haspopup": "dialog" } : { class: "card" }, [
             face,
             el("div", { class: "hint add", text: "KEEP", "aria-hidden": "true" }),
             el("div", { class: "hint skip", text: "CUT", "aria-hidden": "true" }),
             el("div", { class: "hint maybe", text: "NOT SURE", "aria-hidden": "true" }),
           ]);
-          attachDrag(card);
+          function inspectCurrent() {
+            if (curTab === "cut" && S.shownCut === d && card.isConnected && card.hasAttribute("role") && !S.busy)
+              showCard(info, true);
+          }
+          attachDrag(card, inspectCurrent);
+          card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              inspectCurrent();
+            }
+          });
           if (!S.justSwiped && !reduceMotion) card.classList.add("enter");
           S.justSwiped = false;
           var under = null;
@@ -12391,10 +12579,24 @@
             ]);
           stage.appendChild(el("div", { class: "cardbox" }, under ? [under, card] : [card]));
           var incoming = d.forId && S.cardInfo[d.forId];
-          var notes = [el("h3", { text: "What you lose" })].concat(effectDetails(info));
-          if (notes.length === 1) notes.push(el("div", { text: "Check the card before cutting. No rules text is available." }));
-          var context = cutContext(d.x || d, info);
-          var summary = context || (d.deep ? "Review before cutting" : "What would you lose?");
+          var notes = effectDetails(info);
+          if (!notes.length) notes.push(el("div", { text: "Rules text unavailable. Review the card before cutting." }));
+          var x = d.x || d;
+          var context = cutContext(x, info);
+          // A review-only candidate is not evidence of a bad card. Retain a
+          // meaningful role warning if the candidate's role is genuinely
+          // at/below the existing deck target; otherwise avoid generic copy.
+          var caution = "";
+          if (d.deep && x.locked && S.profile && S.profile.liveRoles) {
+            var scarce = CS.SYN_ROLES.find(function (r) {
+              return (x.roles || []).indexOf(r.key) !== -1 &&
+                typeof S.profile.liveRoles[r.key] === "number" &&
+                S.profile.liveRoles[r.key] <= CS.roleTarget(S.profile, r.key);
+            });
+            if (scarce) caution = scarce.label + " is at or below its target.";
+          }
+          var summary = context || caution ||
+            (notes.length > 1 || printedParts(info) ? "Card Details" : "");
           if (incoming) {
             var lead = swapExplanation({ add: incoming, out: info, exchange: d.exchange }, null, S.profile, slimsNow()).lead;
             if (d.exchange) notes.unshift(el("p", {text: d.exchange}));
@@ -12411,16 +12613,14 @@
             el("div", { class: "whybody cutnotes" }, notes),
           ]);
           cutWhy.addEventListener("toggle", whyRoom);
+          // The art or its text fallback already identifies the card. Retain
+          // the accessible name and multipart anchor without visual duplication.
           var bits = [
-            el("div", { class: "namerow" }, [
-              el("div", { class: "cardname", text: info.name }),
-              el("span", {
-                class: "badge" + (d.kind === "idea" ? " idea" : ""),
-                text: d.deep ? "Review only" : d.kind === "idea" ? "Cut idea" : "Possible cut",
-              }),
+            el("div", { class: "namerow cut-name" }, [
+              el("div", { class: "cardname vh", text: info.name }),
             ]),
-            cutWhy,
           ];
+          if (summary) bits.push(cutWhy);
           addReverse(bits, info, face);
           if (S.keepAsk) bits.push(keepWhyRow(S.keepAsk));
           stage.appendChild(el("div", { class: "meta" }, bits));
@@ -12452,64 +12652,51 @@
         }
 
         function cutEndBox(back) {
-          var c = S.cutCounts;
           var t = deckTotals();
           var notes = CS.keepNotes(S.keep, S.commander ? S.commander.name : "");
           var msg = el("p", { class: "muted small" });
           var box = el("textarea", { class: "copybox", readonly: "", rows: "4", hidden: "" });
+          var last = S.cutHist[S.cutHist.length - 1];
+          var finished = t.total === 100;
+          var title = t.total < 100 ? "Add " + (100 - t.total) + " to reach 100 cards." :
+            finished ? (last && last.choice === "skip" ? "Cuts Complete" : "No Cuts Needed") : "No more suggested cuts";
           var kids = [
-            el("p", { text: t.total < 100 ? "Add " + (100 - t.total) + " to reach 100 cards." :
-              t.total === 100 ? "Your deck is at 100 cards." : "You've reviewed the available cuts." }),
-            el("p", {
-              class: "muted",
-              text:
-                "This visit: " + c.cut + (c.cut === 1 ? " cut, " : " cuts, ") +
-                c.keep + " kept, " + c.later + " not sure. Deck total: " + t.total +
-                (t.total === 100 ? " (right on 100)." : t.total > 100 ? " (" + (t.total - 100) + " over 100)." : " (" + (100 - t.total) + " under 100)."),
-            }),
+            t.total <= 100 ? el("p", { class: "cut-total" }, [
+              el("span", { "aria-hidden": "true", text: t.total + "/100" }),
+              el("span", { class: "vh", text: t.total + " cards of 100" }),
+            ]) : null,
+            el("h2", { text: title }),
           ];
           var row = [];
-          var last = S.cutHist[S.cutHist.length - 1];
+          if (finished) {
+            // A removed pending addition has no imported cut row. In that
+            // case, show the deck; for a saved cut open its nonempty Cuts list.
+            var canReview = last && last.choice === "skip" && !last.before.pick &&
+              (S.state.cuts[last.exportName] || 0) > last.before.cuts;
+            row.push(glowButton(canReview ? "Review Changes" : "View Your Deck", function () {
+              if (canReview) { S.listTab = "cuts"; renderLists(); }
+              goHome("deck");
+              setSideTab(canReview ? "picks" : "deck");
+            }, "primary"));
+          } else if (t.total < 100) {
+            row.push(glowButton("Add Cards", function () { goHome("add"); }, "primary"));
+          } else {
+            var laterCount = S.cutLater.filter(function (key) { return !deckPins.has(key); }).length;
+            if (laterCount) row.push(glowButton("Review Deferred Cards (" + laterCount + ")", function () {
+              S.cutLater = [];
+              render();
+            }, "primary"));
+            row.push(glowButton("Edit Cards", function () { openCardEditor(); }, laterCount ? "" : "primary"));
+          }
           if (last && last.choice === "skip")
-            row.push(glowButton("Undo cut" + CS.DOT + last.name, cutUndo, "undo-cut"));
-          if (t.total === 100) row.push(glowButton("Tune Deck", function () { goHome("tune"); }));
-          if (t.total <= 100) row.push(glowButton("Edit list · cut without replacing", function () { openCardEditor(); }));
-          if (t.total > 100 && deckPins.size) row.push(glowButton("Edit cards", function () { openCardEditor(); }));
-          var laterCount = S.cutLater.filter(function (key) { return !deckPins.has(key); }).length;
-          if (t.total > 100 && laterCount)
-            row.push(
-              el("button", {
-                type: "button",
-                text: "Look at the " + laterCount + " not-sure " + (laterCount === 1 ? "card" : "cards") + " again",
-                onclick: function () {
-                  S.cutLater = [];
-                  render();
-                },
-              }),
-            );
-          if (notes)
-            row.push(
-              el("button", {
-                type: "button",
-                text: "Copy Keep Notes",
-                onclick: function () {
-                  copyOut(notes, box, msg, "Keep notes copied.");
-                },
-              }),
-            );
-          row.push(
-            el("button", {
-              type: "button",
-              class: "primary",
-              text: "Back to Adding Cards",
-              onclick: function () {
-                setMode("add");
-              },
-            }),
-          );
+            row.push(glowButton("Undo Cut" + CS.DOT + last.name, cutUndo, "undo-cut"));
+          if (notes) row.push(glowButton("Copy Keep Notes", function () {
+            copyOut(notes, box, msg, "Keep notes copied.");
+          }));
           kids.push(el("div", { class: "row" }, row), msg, box);
           return el("div", { class: "cutend" }, kids);
         }
+
 
         function cutDecide(choice, fromDrag, selected) {
           if (deckTotals().total <= 100) return;
@@ -13169,7 +13356,7 @@
           $("otherDecksHead").hidden = !(decks.length || drafts.length);
           $("currentSettings").hidden = $("otherDecksHead").hidden;
           $("currentSettings").textContent = "Current deck settings";
-          $("resetChoices").textContent = "Reset choices";
+          $("resetChoices").textContent = "Reset Choices";
           drafts.slice(0, 8).forEach(function (b) {
             var name = savedTeamName(b.rec);
             list.appendChild(el("li", null, [el("button", { type: "button", class: "deckrow", onclick: function () {
@@ -13288,6 +13475,49 @@
          * Cycle 71 (review, Dec 8: with the reasons open, Skip / Maybe / Add slid under the tab bar on every card): on a
          * phone's Swipe tab the open Fit reasons take their height from the card (--x-why), so the buttons stay put.
          */
+        // Fit the real card into measured remaining space, rather than a
+        // guessed chrome budget. Long headers, notices, paired scope,
+        // optional rules, larger text and safe areas all occupy real rows.
+        // The decision row stays above the fixed bottom navigation.
+        var cutFitFrame = 0;
+        function scheduleCutFit() {
+          if (cutFitFrame) return;
+          cutFitFrame = requestAnimationFrame(function () {
+            cutFitFrame = 0;
+            fitCutCard();
+          });
+        }
+        function fitCutCard() {
+          var app = $("app"), stage = $("stage"), card = stage.querySelector(".card");
+          if (!isNarrow() || curTab !== "cut" || cutListOpen || !card || !card.getClientRects().length) {
+            app.classList.remove("cut-stage-scroll");
+            app.style.removeProperty("--cut-stage-limit");
+            return;
+          }
+          var action = $("actions"), nav = $("tabBar").getBoundingClientRect();
+          if (!nav.height || !action.offsetHeight) return;
+          var num = function (v) { return parseFloat(v) || 0; };
+          var actionStyle = getComputedStyle(action), stageStyle = getComputedStyle(stage);
+          var stageTop = stage.getBoundingClientRect().top + window.scrollY;
+          var stageLimit = nav.top - 17 - stageTop - action.offsetHeight -
+            num(actionStyle.marginTop) - num(actionStyle.marginBottom);
+          var occupied = num(stageStyle.paddingTop) + num(stageStyle.paddingBottom);
+          Array.prototype.forEach.call(stage.children, function (child) {
+            if (!child.getClientRects().length) return;
+            var style = getComputedStyle(child);
+            occupied += num(style.marginTop) + num(style.marginBottom);
+            if (!child.classList.contains("cardbox")) occupied += child.offsetHeight;
+          });
+          var height = Math.floor(stageLimit - occupied) - 2;
+          var paneWidth = document.querySelector("#app .swipecol").clientWidth;
+          var minCard = innerWidth < 360 ? 120 : 170;
+          var width = Math.max(Math.min(minCard, paneWidth), Math.floor(Math.min(paneWidth, 488, height * 488 / 680)));
+          var needsScroll = height < Math.ceil(Math.min(minCard, paneWidth) * 680 / 488) && stageLimit >= 76;
+          app.classList.toggle("cut-stage-scroll", needsScroll);
+          if (needsScroll) app.style.setProperty("--cut-stage-limit", Math.floor(stageLimit) + "px");
+          else app.style.removeProperty("--cut-stage-limit");
+          if (card.style.width !== width + "px") card.style.width = width + "px";
+        }
         function whyRoom() {
           var b = (curTab === "add" || curTab === "cut") ? document.querySelector("#stage .meta > details.why[open] > .whybody") : null;
           var h = b ? b.offsetHeight + 4 : 0;
@@ -13304,6 +13534,8 @@
               if (extra > 0) document.body.style.setProperty("--x-why", (h + extra) + "px");
             }
           }
+          fitCutCard();
+          scheduleCutFit();
         }
 
         function paintHome(home) {
@@ -17228,12 +17460,13 @@
           );
         }
 
-        function showCard(info) {
+        function showCard(info, inspectOnly) {
           var dlg = $("cardView");
           if (!dlg || typeof dlg.showModal !== "function") {
             window.open(info.image, "_blank", "noopener");
             return;
           }
+          dlg.classList.toggle("inspect-only", !!inspectOnly);
           $("cardViewImg").hidden = !info.image;
           if (info.image) $("cardViewImg").src = info.image;
           else $("cardViewImg").removeAttribute("src");
@@ -17246,6 +17479,17 @@
           if (panel) $("cardViewActions").before(panel);
           var actions = $("cardViewActions");
           actions.replaceChildren();
+          if (inspectOnly) {
+            // This is a read-only magnification of the candidate, not a
+            // second set of deck editing actions. Rules remain readable
+            // even when the scan fails or the player's display is small.
+            if (!panel) $("cardViewImg").onerror = function () { this.hidden = true; };
+            actions.appendChild(el("div", { class: "effect-note", text:
+              printedRules(info) || "Rules text unavailable." }));
+            dlg.scrollTop = 0;
+            dlg.showModal();
+            return;
+          }
           var name = info.name;
           var matched = S.matched.find(function (m) { return !m.line.side && m.card && m.card.id === info.id; });
           if (matched) name = matched.line.name;
@@ -18153,6 +18397,44 @@
             }
           });
         });
+        // Keep long names whole at enlarged text. Estimate the *single-row*
+        // fit from current fonts, so switching to two rows cannot oscillate
+        // when the label is given more room.
+        function layoutDeckHeader() {
+          var bar = document.querySelector("#app .deckbar"), label = $("cmdName");
+          if (!isNarrow() || !bar.clientWidth || !label.getClientRects().length) {
+            bar.classList.remove("deckbar-stacked");
+            return;
+          }
+          var ctx = document.createElement("canvas").getContext("2d");
+          if (!ctx) return;
+          var num = function (v) { return parseFloat(v) || 0; };
+          function useFont(node) {
+            var st = getComputedStyle(node);
+            ctx.font = st.fontWeight + " " + st.fontSize + " " + st.fontFamily;
+            return st;
+          }
+          var style = getComputedStyle(bar), deckStyle = getComputedStyle($("deckBtn"));
+          var room = bar.clientWidth - num(style.paddingLeft) - num(style.paddingRight) - 2 * num(style.columnGap);
+          ["newDeckQuick", "resetQuick"].forEach(function (id) {
+            var b = $(id), st = useFont(b);
+            var word = Math.max.apply(null, b.textContent.trim().split(/\s+/).map(function (w) { return ctx.measureText(w).width; }));
+            room -= Math.max(68, Math.min(innerWidth * .22, 94), word + num(st.paddingLeft) + num(st.paddingRight) + 3);
+          });
+          room -= num(deckStyle.paddingLeft) + num(deckStyle.paddingRight) + num(deckStyle.columnGap) + 18;
+          useFont(label);
+          var lines = 1, used = 0, tooWide = room <= 0, space = ctx.measureText(" ").width;
+          label.textContent.trim().split(/\s+/).forEach(function (word) {
+            var w = ctx.measureText(word).width;
+            if (w > room) tooWide = true;
+            if (used && used + space + w > room) { lines++; used = w; }
+            else used += (used ? space : 0) + w;
+          });
+          bar.classList.toggle("deckbar-stacked", tooWide || lines > 3);
+        }
+        window.addEventListener("resize", layoutDeckHeader);
+        if (window.MutationObserver)
+          new MutationObserver(layoutDeckHeader).observe($("cmdName"), { childList: true, characterData: true, subtree: true });
         // Large text can wrap a label. Reserve the visible bar's full height for scrolling.
         if (window.ResizeObserver) {
           new ResizeObserver(function () {
@@ -18160,15 +18442,23 @@
             if (h) document.documentElement.style.setProperty("--tab-height", h + "px");
             // An inset change can resize open rules without firing window.resize.
             if (h && curTab === "cut" && document.querySelector("#stage .part-view")) requestAnimationFrame(whyRoom);
+            scheduleCutFit();
           }).observe($("tabBar"), { box: "border-box" });
           // The deck header can wrap independently of the card/analysis tabs.
           [ [".deckbar","--deck-header"], [".deck-side-head","--side-header"] ].forEach(function (pair) {
             var bar=document.querySelector("#app " + pair[0]);
             new ResizeObserver(function () {
+              if (pair[0] === ".deckbar") layoutDeckHeader();
               if (bar.offsetHeight) document.documentElement.style.setProperty(pair[1],bar.offsetHeight+"px");
+              scheduleCutFit();
             }).observe(bar,{box:"border-box"});
           });
+          ["notices","importIssues","cutChoices","actions"].forEach(function (id) {
+            new ResizeObserver(scheduleCutFit).observe($(id), {box:"border-box"});
+          });
         }
+        window.addEventListener("resize", scheduleCutFit);
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleCutFit);
         Array.prototype.forEach.call(document.querySelectorAll("#tabBar [data-tab]"), function (b) {
           b.addEventListener("click", function () {
             setTab(b.getAttribute("data-tab")); // cycle 58
@@ -18215,8 +18505,17 @@
         });
         $("discardBuildNo").addEventListener("click", function () { closeDialog($("discardBuildDialog")); });
         $("modeTune").addEventListener("click", function () { goHome("tune"); });
-        $("cutShowSwipe").addEventListener("click", function () { cutListOpen = false; renderGlowCutList(); });
-        $("cutShowList").addEventListener("click", function () { cutListOpen = true; renderGlowCutList(); });
+        $("cutShowSwipe").addEventListener("click", function () {
+          cutListOpen = false;
+          renderGlowCutList();
+          $("stage").focus({ preventScroll: true });
+        });
+        $("cutShowList").addEventListener("click", function () {
+          goHome("cut");
+          cutListOpen = true;
+          renderGlowCutList();
+          $("cutShowSwipe").focus({ preventScroll: true });
+        });
         document.querySelectorAll("#quickLists [data-feature]").forEach(function (button) {
           button.addEventListener("click", function () {
             openPile(button.dataset.feature === "best" ? bestKey() : button.dataset.feature);
@@ -18540,9 +18839,12 @@
           }
           $("totalSec").hidden = false;
           $("deckNext").hidden = !S.build || S.build.locked || step.over >= 0 || incompleteImport();
+          $("cutShowList").hidden = step.over <= 0;
+          var progress = "Cut Cards. " + t.total + " cards of 100." +
+            (step.over > 0 ? " " + step.over + " to cut." : "");
+          if ($("cutHeading").textContent !== progress) $("cutHeading").textContent = progress;
           $("deckTotal").classList.toggle("ready", !step.over && !reviewLeft().length);
-          $("cutHeading").textContent = step.over > 0 ? "Cut to 100" + CS.DOT + step.over + " to go"
-            : step.over < 0 ? "Your deck has " + t.total + " cards" : "Your deck is at 100 cards";
+
           if (incompleteImport()) $("deckTotal").classList.remove("ready");
           if (S.glowCount && S.glowCount.total !== t.total && t.total !== 100) {
             clearTimeout(glowReadyTimer);
@@ -18596,13 +18898,13 @@
             return;
           }
           var t = deckTotals();
-          $("cutChoices").hidden = t.total <= 100;
+          $("cutChoices").hidden = t.total <= 100 || (!cutListOpen && !S.swap);
+          $("cutShowSwipe").hidden = !cutListOpen || t.total <= 100;
           view.hidden = !cutListOpen;
-          $("cutShowSwipe").setAttribute("aria-pressed", String(!cutListOpen));
-          $("cutShowList").setAttribute("aria-pressed", String(cutListOpen));
           document.body.classList.toggle("cut-as-list", cutListOpen);
+          scheduleCutFit();
           var scope = $("cutScope");
-          scope.hidden = !S.swap;
+          scope.hidden = !S.swap || t.total <= 100;
           if (S.swap) {
             scope.textContent = S.cutWhole || S.cutReview
               ? "Make room for " + S.swap.forName
@@ -18625,11 +18927,11 @@
             var cards = cutQueue();
             var n = cards.length;
             var shown = S.cutShowAll ? n : Math.min(6, n);
-            view.appendChild(el("p", {
-              text: (shown < n ? "Top " + shown + " of " : "") + n + (n === 1 ? " candidate" : " candidates")
-            }));
+            if (!n) {
+              view.appendChild(cutEndBox(false));
+              return;
+            }
             if (S.cutLater.length) renderDeferredCuts(view);
-            if (!n) view.appendChild(cutEndBox(false));
             if (n > 6) {
               var expand = glowButton(S.cutShowAll ? "Top 6" : "Show all " + n, function () {
                 S.cutShowAll = !S.cutShowAll;

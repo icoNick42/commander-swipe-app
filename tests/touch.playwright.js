@@ -126,6 +126,10 @@ async function check(browser,width,height){
       assert.equal(await p.textContent("#tabPicksCount"),"1");
       assert.equal((await hit("#tabCut")).length,1);
     }
+    if(stage==="cut"){
+      assert.equal(await p.isVisible("#deckStrip"),false);
+      await p.tap("#tabAdd");await p.waitForSelector("#tabAdd[aria-current=page]");
+    }
     const buttons=await hit(roles);
     assert.equal(buttons.length,4);
     const ramp=buttons.find(b=>/Ramp/.test(b.name));

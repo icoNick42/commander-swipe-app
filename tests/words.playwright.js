@@ -94,6 +94,8 @@ async function check(browser,w,h) {
     await mode(p,"Cut");
     const cut="Cut "+await p.innerText("#stage .cardname");
     assert.ok((await p.getAttribute("#cutScope","aria-label")).includes(added.name));
+    if(p.viewportSize().width<900)await p.click("#tabDeck");
+    await p.click("#sideTabDeck");
     await p.click("#cutShowList");
     await audit(p,"#cutListView .cutideas");
     assert.equal(await p.getAttribute("#cutListView li .cut","aria-label"),cut);
@@ -123,7 +125,7 @@ async function check(browser,w,h) {
     await p.click(why+" summary");
     await audit(p,why);
     await audit(p,"#stage .card");
-    assert.match(await p.textContent(why+" .whybody"),/What you lose/);
+    assert.ok((await p.textContent(why+" .whybody")).length>20); assert.doesNotMatch(await p.textContent(why+" .whybody"),/What you lose/);
     assert.ok((await p.getAttribute("#stage .card img","alt")).startsWith(cut.slice(4)));
     await snap("cut");
     await p.click(why+" summary");

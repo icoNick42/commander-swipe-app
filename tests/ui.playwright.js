@@ -128,6 +128,8 @@ async function check(browser,w,h){
     assert.match(await p.innerText("#copyDeckMsg"),/draft/);
     await choose("Cut");
     const first="Cut "+await p.innerText("#stage .cardname");
+    if(p.viewportSize().width<900)await p.click("#tabDeck");
+    await p.click("#sideTabDeck");
     await p.click("#cutShowList");
     assert.equal(await p.locator("#cutListView .cut").first().getAttribute("aria-label"),first);
     if(await p.isVisible("#cutExpand")){
@@ -142,7 +144,7 @@ async function check(browser,w,h){
     await p.click("#cutShowSwipe");
     await press("skip");
     await cardCount(100);
-    assert.equal(await p.innerText("#stage .undo-cut"),"Undo cut \u00b7 "+first.slice(4));
+    assert.equal(await p.innerText("#stage .undo-cut"),"Undo Cut \u00b7 "+first.slice(4));
     if(mobile) await choose("Deck");
     await p.click("#sideTabDeck");
     const name = first.endsWith("Arcane Signet") ? "Dark Ritual" : "Arcane Signet";
