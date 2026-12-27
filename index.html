@@ -19007,8 +19007,10 @@
           var t = deckTotals();
           $("cutChoices").hidden = t.total <= 100 || (!cutListOpen && !S.swap);
           $("cutShowSwipe").hidden = !cutListOpen || t.total <= 100;
-          view.hidden = !cutListOpen;
-          document.body.classList.toggle("cut-as-list", cutListOpen);
+          // Completion belongs to the card stage. Remember the list preference for Undo.
+          var showRows = cutListOpen && t.total > 100;
+          view.hidden = !showRows;
+          document.body.classList.toggle("cut-as-list", showRows);
           scheduleCutFit();
           var scope = $("cutScope");
           scope.hidden = !S.swap || t.total <= 100;
@@ -19026,7 +19028,7 @@
             };
           }
           view.replaceChildren();
-          if (cutListOpen && t.total > 100) {
+          if (showRows) {
             if (S.comboPending) {
               view.appendChild(el("p", { role: "status", text: checkingCuts }));
               return;
@@ -19069,8 +19071,6 @@
               ]);
             });
             view.appendChild(el("ul", { class: "list cutideas" }, rows));
-          } else if (cutListOpen) {
-            view.appendChild(cutEndBox(true));
           }
         }
 

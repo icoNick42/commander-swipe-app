@@ -137,6 +137,17 @@ async function check(browser,width,height,broken=false){
     assert.equal(await p.locator("#cutShowSwipe").innerText(),"Back to Card");
     assert.doesNotMatch(await p.locator("#cutListView").innerText(),/What you lose|Top \d+ of \d+ candidates/);
     await capture("list");
+    // A cut from the list finishes once, with one accessible reversal.
+    const listCut = p.locator("#cutListView .cutideas button.cut").first();
+    const removed = (await listCut.getAttribute("aria-label")).replace(/^Cut /, "");
+    await listCut.tap();await count(100);await p.waitForSelector("#stage .cutend");
+    assert.equal(await p.getByRole("heading",{name:"Cuts Complete",exact:true}).count(),1);
+    assert.equal(await p.getByRole("button",{name:/^Undo Cut/}).count(),1);
+    assert.equal(await p.locator(".cutend").count(),1);
+    assert.ok((await p.locator("#stage .undo-cut").innerText()).includes(removed));
+    await capture("list-finished");
+    await tap("#stage .undo-cut");await count(101);await p.waitForSelector("#cutListView .cutideas");
+    assert.equal(await listCut.getAttribute("aria-label"),"Cut "+removed);
     await tap("#cutShowSwipe");await p.waitForSelector("#stage .card");
     await tap("#actions [data-choice=skip]");await count(100);
     await p.waitForSelector("#stage .cutend");
