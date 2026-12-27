@@ -5787,7 +5787,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=103"></script>
+    <script src="core.js?v=104"></script>
     <script>
       (function () {
         "use strict";
@@ -7744,16 +7744,15 @@
 
         /** Cycle 47: the filters piles use: the saved ones, with a build's bracket on top (CS.buildFilters). */
         function filt() {
-          var identity=S.commander && S.commander.colorIdentity;
-          if (!S.build || !S.state || !S.profile) return Object.assign({},settings,{deckColors:identity});
+          var identity = CS.offerIdentity(S.commander, S.matched);
+          if (!S.build || !S.state || !S.profile) return Object.assign({}, settings, identity);
           var h = buildHave();
           var active=CS.buildFilters(settings, S.build.rec.bracket, {
             gc: h.gc,
             fast: h.fast, // cycle 92
             extra: h.extra,
           });
-          active.deckColors=identity;
-          return active;
+          return Object.assign(active, identity);
         }
 
         // Include cards chosen since the last profile read, without changing ranking or the saved profile.
@@ -7937,6 +7936,7 @@
 
         /** Cycle 47: what Fill the rest and its refills work from (CS.fillBuild's argument). */
         function fillArgs() {
+          var identity = CS.offerIdentity(S.commander, S.matched);
           var read = slimsNow();
           var inDeck = {};
           read.forEach(function (s) {
@@ -7951,7 +7951,7 @@
             if (
               !s ||
               S.state.decisions[id] ||
-              !CS.passesFilters(s, { deckColors: S.commander.colorIdentity }) ||
+              !CS.passesFilters(s, identity) ||
               inDeck[CS.nameKey(s.name)] ||
               S.deckNames[CS.nameKey(s.name)]
             )

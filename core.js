@@ -7168,6 +7168,26 @@
     });
   };
 
+  // Empty identity on a slim alone can also mean missing data. Require every
+  // commander in the resolved import, including a partner, before ruling out mana.
+  CS.offerIdentity = function (cmd, matched) {
+    var identity = cmd && cmd.colorIdentity;
+    var filter = { deckColors: identity };
+    if (!Array.isArray(identity) || identity.length || !Array.isArray(matched)) return filter;
+    var team = cmd.partner ? [cmd.base, cmd.partner] : [cmd];
+    filter.noCommanderColors = team.every(function (leader) {
+      if (!leader || !leader.id) return false;
+      return matched.some(function (m) {
+        var c = m && m.card;
+        return c && c.id === leader.id && !(m.line && m.line.side) &&
+          Array.isArray(c.color_identity) && !c.color_identity.length &&
+          typeof c.oracle_text === "string" && c.oracle_text.trim() !== "" &&
+          !/choose a color before the game/i.test(c.oracle_text);
+      });
+    });
+    return filter;
+  };
+
   /**
    * Whether a card passes the filters. An empty type list means every type.
    * Cycle 29: price never filters. `maxPrice` stays in the settings format
@@ -7180,6 +7200,11 @@
     // Check the resolved identity at draw time, including both partners' colors.
     if (Array.isArray(s.deckColors) && Array.isArray(slim.colorIdentity) &&
         !slim.colorIdentity.every(function (c) { return s.deckColors.includes(c); })) return false;
+    // A colorless identity offers no color to choose. Only withhold the
+    // standalone mana job. Keep cards with other abilities available.
+    if (s.noCommanderColors && Array.isArray(s.deckColors) && !s.deckColors.length &&
+        slim.layout === "normal" && (slim.frontType === "Artifact" || slim.frontType === "Land") &&
+        (CS.simpleMana(slim) || {}).identity) return false;
     if (s.hideGameChangers && CS.gameChangerFlag(slim)) return false;
     // cycle 47: a build's bracket (CS.buildFilters; never saved)
     if (s.hideMld || s.hideExtraTurns || s.hideFastMana) {
