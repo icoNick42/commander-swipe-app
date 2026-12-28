@@ -221,7 +221,8 @@ async function check(browser,width,height){
       await t.press("skip");
       assert.equal(await t.total(),1);
       if(phone){
-        assert.equal(await p.innerText("#lookingAt"),"Skipped: "+first);
+        assert.equal(await p.textContent("#status"),"Skipped: "+first);
+        assert.doesNotMatch(await p.innerText("#lookingAt"),/^Skipped:/);
         assert.equal(await p.isVisible("#stripMeters"),false);
         assert.ok(Math.abs((await fits(t)).actions.bottom-m.actions.bottom)<=2,"the decision row stays put");
       }

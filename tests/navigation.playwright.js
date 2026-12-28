@@ -164,7 +164,8 @@ async function check(browser,width,height,colorScheme,restore){
     await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
     await p.waitForSelector("#stage .card");await fit(mobile?"#tabBar button":".modeswitch button");
     await click("#actions [data-choice=add]");await total(101);
-    assert.match(await p.innerText("#lookingAt"),/^Added: .+/);
+    assert.match(await p.textContent(mobile?"#status":"#lookingAt"),/^Added: .+/);
+    if(mobile)assert.doesNotMatch(await p.innerText("#lookingAt"),/^Added: .+/);
     await mode("Cut");await view("cut");await mode("Add");await click("#undoBtn");await total(100);
     await mode("Cut");await openDeck();await fit("#sideTabs button,#openMap");await view("cards");
     assert.match(await p.innerText("#deckGallery"),/Includes commander/);

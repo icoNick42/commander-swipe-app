@@ -5339,8 +5339,8 @@
            controls. Do not expose the next card before its own review. */
         body.inapp.tab-add #app.card-first #stage { overflow:hidden; overflow:clip; }
         body.inapp.tab-add #app #stage .undercard { visibility:hidden; }
-        body.inapp.tab-add #app #actions button.armed { outline:2px solid currentColor; outline-offset:-4px; }
-        /* This line keeps its height, so "Added" and "Let Go to Add" never nudge the card. */
+        body.inapp.tab-add #app #actions button:is(.armed,.pressed) { outline:2px solid currentColor; outline-offset:-4px; }
+        /* Keep the actual list caption stable during mobile Add decisions. */
         body.tab-add #app.card-first #lookingAt { margin:2px 0; min-height:1.35em; line-height:1.35; font-size:.86rem; }
         body.tab-add #app.card-first #actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.2fr) 48px; gap:6px; max-width:480px; width:100%; margin:2px auto 4px; }
         body.tab-add #app.card-first #actions button { min-height:54px; min-width:0; gap:4px; padding:6px 3px; font-size:1rem; font-weight:700; white-space:normal; line-height:1.16; }
@@ -12177,7 +12177,7 @@
           if (!rev) {
             var confirmation = VERB[choice] + ": " + (info ? info.name : rec.name);
             status(confirmation, choice);
-            if (curTab === "add") {
+            if (curTab === "add" && !isNarrow()) {
               clearTimeout(glowSwipeTimer);
               $("lookingAt").dataset.confirmation = confirmation;
               $("lookingAt").textContent = confirmation;
@@ -12219,7 +12219,7 @@
           try {
             if (navigator.vibrate) navigator.vibrate(choice === "add" ? 15 : 8);
           } catch (e) {}
-          if (!fromDrag) {
+          if (!fromDrag || (curTab === "add" && isNarrow())) {
             var b = document.querySelector('#actions [data-choice="' + choice + '"]');
             if (b) {
               b.classList.add("pressed");
@@ -12230,7 +12230,7 @@
           }
           if (reduceMotion) return;
           // cycle 36: a +1 floats up from Add
-          if (choice === "add" && S.mode !== "cut") {
+          if (choice === "add" && S.mode !== "cut" && !(curTab === "add" && isNarrow())) {
             var ab = document.querySelector('#actions [data-choice="add"]');
             if (ab) {
               var plus = document.createElement("span");
