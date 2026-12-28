@@ -4211,6 +4211,9 @@
       #app #drawSources > summary, #app #roleRows button { min-height: 44px; padding-block: 10px; }
       .score-guide { margin-top: 12px; text-align: left; }
       .score-guide h4 { margin: 0 0 5px; font-size: 1rem; }
+      .theme-counts { display:grid; gap:4px; margin:4px 0; grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr)); }
+      .theme-count { display:flex; align-items:center; justify-content:space-between; gap:7px; padding:6px 8px; background:var(--soft); border-radius:6px; font-size:.84rem; overflow-wrap:anywhere; }
+      .theme-count b { white-space:nowrap; color:var(--title); font-variant-numeric:tabular-nums; }
       .score-guide .score-head {
         display: flex; justify-content: space-between; gap: 10px;
         margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
@@ -11740,7 +11743,7 @@
         // MH3 release notes, Ajani. Bind the reviewed route to both Oracle faces, never the front name.
         var reversePrints = new Map();
         var reviewedReverse = "2588f348-d7a3-46c8-9ace-dca53ed5ef99";
-        var reverseLimit = "Wipe counts and Quality include conditional effects. A wipe tag doesn’t guarantee a board clear.";
+        var reverseLimit = "Wipe counts and checklist points include conditional effects. A wipe tag doesn’t guarantee a board clear.";
         // Print metadata for the viewer only. Never infer a reverse URL from the front.
         var physicalLayouts = ["transform", "modal_dfc", "double_faced_token", "reversible_card"];
         var combinedLayouts = ["split", "adventure", "flip", "aftermath", "prepare"];
@@ -17817,7 +17820,17 @@
           var oddsRows=el("div",{class:"early-role-odds",role:"group","aria-label":"First 10 cards: 3 or more lands and one qualifying card by role"});
           a.power.rows.forEach(function(row){var bar=el("i");bar.style.width=(row.chance*100)+"%";oddsRows.appendChild(el("div",{class:"odds-row"},[el("span",{text:row.label}),el("b",{text:(100*row.chance).toFixed(1)+"%"}),el("span",{class:"odds-track","aria-hidden":"true"},[bar])]));});
           block.appendChild(oddsRows);
-          block.appendChild(el("p",{class:"metric-scope",text:"First 10 cards, before mulligans: each row needs 3+ lands and one qualifying role card. These are draw estimates, not cast odds or deck power. Checklist points reflect guideline targets, not deck quality."}));
+          block.appendChild(el("p",{class:"metric-scope",text:"First 10 cards, before mulligans: each row needs 3+ lands and one qualifying role card. These are draw estimates, not cast odds or deck power. Checklist points reflect fixed guideline targets, not deck quality. Changing your plan alone cannot change those points."}));
+          if (a.themes && a.themes.length) {
+            block.appendChild(el("h4",{text:"Cards Supporting Your Selected Themes"}));
+            block.appendChild(el("div",{class:"theme-counts",role:"group","aria-label":"Selected theme counts, not checklist points"},a.themes.map(function(t){
+              return el("span",{class:"theme-count","data-theme":t.key,"data-have":t.have},[
+                el("span",{text:CS.titleCase(t.label)}),
+                el("b",{text:t.have+(t.have===1 ? " card" : " cards")})
+              ]);
+            })));
+            block.appendChild(el("p",{class:"metric-scope",text:"Current engine matches; these counts can overlap and do not add checklist points."}));
+          }
           block.appendChild(el("h4",{text:gaps.length ? "Checklist gaps" : "All checklist targets met"}));
           var actions=new Set();
           gaps.forEach(function (part) {
@@ -17876,7 +17889,7 @@
             else guide.appendChild(row);
           });
           guide.appendChild(el("p",{text:"100 means every checklist target was met. Points use each row's goal fraction, rounded down and capped. Different strategies may need different targets; this is not a deck-quality score."}));
-          guide.appendChild(el("p",{text:"Land odds use natural draws. Other rows count nonland cards outside the command zone, including conditional effects. A card can count in several rows. Your chosen engines share the last 20 points. If you haven't chosen any, we check protection instead."}));
+          guide.appendChild(el("p",{text:"Land odds use natural draws. Other rows count nonland cards outside the command zone, including conditional effects. A card can count in several rows. Protection always accounts for the final 20 possible points. Selected themes are shown separately as counts, not scores or proof of card value."}));
           guide.appendChild(el("h4",{class:"score-head",text:"First 10 draw odds"}));
           guide.appendChild(el("p",{text:"Your first 10 cards are your opening seven and three draws. Each row needs at least three lands and at least one listed card. Open a row to see which cards count."}));
           a.power.rows.forEach(function(row){
@@ -17916,7 +17929,7 @@
           var attrs={"data-quality-before":a.quality,"data-quality-after":b.quality,
             "data-power-before":accessPercent(a.power),"data-power-after":accessPercent(b.power)};
           var values=[
-            metric(inline?"Quality":"Checklist",a.quality,b.quality),metric(inline?"Early access":"Early Draw Estimate",accessPercent(a.power),accessPercent(b.power),"%"),
+            metric("Checklist",a.quality,b.quality),metric("First 10 draw average",accessPercent(a.power),accessPercent(b.power),"%"),
             v.diff.bracket ? el("span",{text:"Est. bracket "+a.bracket.n+" → "+b.bracket.n}) : null
           ];
           if (inline) return el("div",Object.assign({class:"projected"},attrs),values);
@@ -17935,17 +17948,22 @@
           if (!a || !b) return false;
           return ["before","after"].every(function(k) {
             return a[k].quality===b[k].quality && a[k].power.ten===b[k].power.ten &&
-              a[k].bracket.n===b[k].bracket.n;
+              a[k].bracket.n===b[k].bracket.n &&
+              JSON.stringify((a[k].themes||[]).map(function(t){return [t.key,t.have];}))===
+                JSON.stringify((b[k].themes||[]).map(function(t){return [t.key,t.have];}));
           });
         }
         function impactNotes(v) {
           if (!v) return [];
           var d=v.diff,a=v.before,b=v.after,lines=[];
-          if (!d.power && !d.quality) lines.push("Sidegrade on both scales. Decide from the cards and your plan.");
-          else if (d.quality>0 && !d.power) lines.push("Closer to the checklist targets. Early access stays the same.");
+          if (!d.power && !d.quality) lines.push("Checklist and draw-average estimates are unchanged. Decide from the cards and your plan.");
+          else if (d.quality>0 && !d.power) lines.push("Closer to checklist targets; the first 10 draw average stays the same.");
           else if (d.quality<0 || d.power<0) lines.push("Check the trade-off before swapping.");
           d.changes.filter(function (c) { return c.delta; }).forEach(function (c) {
-            lines.push(c.label+" "+(c.delta>0?"+":"")+c.delta+" quality points.");
+            lines.push(c.label+" "+(c.delta>0?"+":"")+c.delta+" checklist points.");
+          });
+          (d.themes || []).filter(function(t){return t.from!==t.to;}).forEach(function(t){
+            lines.push(t.label+": "+t.from+" to "+t.to+" matching cards (not checklist points).");
           });
           if (d.bracket) lines.push("Estimated bracket "+a.bracket.n+" → "+b.bracket.n+". Check your table’s limits.");
           b.power.rows.forEach(function(row,i) {
