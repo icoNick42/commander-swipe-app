@@ -5302,6 +5302,7 @@
         body.tab-add #app.card-first #actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.2fr) 48px; gap:6px; max-width:480px; width:100%; margin:2px auto 4px; }
         body.tab-add #app.card-first #actions button { min-height:54px; min-width:0; gap:4px; padding:6px 3px; font-size:1rem; font-weight:700; white-space:normal; line-height:1.16; }
         body.tab-add #app.card-first #actions #undoBtn { min-width:48px; font-size:0; }
+        body.tab-add #app.card-first #actions #undoBtn svg { display:block; }
         body.tab-add #app.card-first #deckStrip { width:100%; max-width:480px; margin-top:5px; }
         body.tab-add #app.card-first #deckStrip #stripMeters { flex:1; min-width:0; }
 
@@ -11828,10 +11829,10 @@
         }
 
         /**
-         * A decision that changes the deck or protects a card counts only once that card has been on top for half a
-         * second. The next card takes the same place, so a quick second tap would otherwise decide a card nobody saw.
+         * A tap on a choice counts only once that card has been on top for half a second. The next card takes the
+         * same place, so a quick second tap would otherwise decide a card nobody saw.
          * When the last card flies off first, that time counts too, but the new card is always up for 0.3 seconds.
-         * A swipe is made on the card itself and never waits. Setting a card aside never waits either.
+         * A swipe is made on the card itself and never waits. Keys that set a card aside never wait either.
          */
         var LOOK_MS = 500, SHOWN_MS = 300;
         function lookTimer() {
@@ -11860,7 +11861,7 @@
         }
         var stageLook = lookTimer(), tuneLook = lookTimer();
 
-        /** The choices on the card stage that wait: Add, both sides of Cut, and dropping a filled card. */
+        /** The choices that wait even from the keyboard: Add, both sides of Cut, and dropping a filled card. */
         function waitsForLook(choice) {
           return S.mode === "cut" ? choice !== "maybe" : isReview() ? choice !== "add" : choice === "add";
         }
@@ -11869,15 +11870,13 @@
         function stageLeaves() {
           stageLeft = performance.now();
           document.querySelectorAll("#actions [data-choice]").forEach(function (b) {
-            if (waitsForLook(b.getAttribute("data-choice"))) setWait(b, "look");
+            setWait(b, "look");
           });
         }
         function stageShows(id) {
           var all = Array.from(document.querySelectorAll("#actions [data-choice]"));
           all.forEach(function (b) { if (b.dataset.wait === "look") setWait(b, ""); });
-          stageLook.show([S.deckId, S.mode, S.current, id].join("|"), all.filter(function (b) {
-            return waitsForLook(b.getAttribute("data-choice"));
-          }), stageLeft);
+          stageLook.show([S.deckId, S.mode, S.current, id].join("|"), all, stageLeft);
         }
 
         /**
@@ -12416,7 +12415,8 @@
               under.style.opacity = "";
             }
             showHint(card, null, 0);
-            if (onTap && !cancelled && !moved) onTap(); // preserve the actual tapped card before a late-data redraw
+            // The rest of a double tap on a button can land here once the card has grown. It opens nothing.
+            if (onTap && !cancelled && !moved && !tapWait(card, e.clientX, e.clientY)) onTap(); // preserve the actual tapped card before a late-data redraw
             if (S.needsRender) render(); // flush exactly once after the gesture ends
           }
           card.addEventListener("pointerup", function (e) {
@@ -17239,7 +17239,7 @@
           var kinds=new Set();
           (game && game.engine || []).forEach(function (e) {
             if (kinds.size>=2) return;
-            var kind=e.kinds.find(function(k) { return !kinds.has(k); });
+            var kind=e.kinds.find(function(k) { return k!=="doubling" && !kinds.has(k); }); // a clone is no engine by itself
             var card=kind && a.cards.find(function(c){return c.id===e.id;});
             if (!card) return;
             kinds.add(kind);
@@ -17586,7 +17586,7 @@
               return x.gives + x.wants;
             })));
             var like = function (names) {
-              return names && names.length ? names.map(shortName).join(" and ") : "";
+              return names && names.length ? names.map(shortName).join(", ").replace(/, ([^,]*)$/, " and $1") : "";
             };
             th.appendChild(
               el("p", { class: "dklegend", "aria-hidden": "true" }, [el("i", { class: "mk1" }), "Make It Happen", el("i", { class: "mk2" }), "Reward It"]),
@@ -17602,8 +17602,10 @@
                   var r = el("span", { class: "mk2" });
                   r.style.width = Math.round((x.wants / tmax) * 100) + "%";
                   var why = [];
-                  if (like(x.giveNames)) why.push("Makers: " + like(x.giveNames));
-                  if (like(x.wantNames)) why.push("Rewards: " + like(x.wantNames));
+                  var both = x.giveWords === x.wantWords; // attacking: the same words fit either side, so say them once
+                  var named = both ? Array.from(new Set((x.giveNames || []).concat(x.wantNames || []))) : x.giveNames;
+                  if (like(named)) why.push(x.giveWords + ": " + like(named));
+                  if (!both && like(x.wantNames)) why.push(x.wantWords + ": " + like(x.wantNames));
                   return el("li", { class: "trow" }, [
                     el("span", { class: "tn", text: name }),
                     el("span", { class: "tv", "aria-hidden": "true", text: x.gives + CS.DOT + x.wants }),
@@ -19350,8 +19352,12 @@
         $("cardViewClose").addEventListener("click", function () {
           $("cardView").close();
         });
+        // A tap outside the card closes it. The tap that opened it also ends here when the card sits off to one side.
+        var outsideTap = false;
+        $("cardView").addEventListener("pointerdown", function (e) { outsideTap = e.target === this; });
         $("cardView").addEventListener("click", function (e) {
-          if (e.target === this) this.close(); // a tap outside the card
+          if (e.target === this && outsideTap) this.close();
+          outsideTap = false;
         });
 
         document.addEventListener("keydown", function (e) {
@@ -21215,7 +21221,7 @@
             ]);
             grid.after(decisions);
             tuneLook.show([S.deckId, pair.add.id, pair.name].join("|"),
-              Array.from(decisions.querySelectorAll(".tune-keep, .tune-swap")));
+              Array.from(decisions.querySelectorAll("button")));
             var preview=impactView(pair.impact);
             if (pair.impact && pair.impact.diff.quality<0)
               box.appendChild(el("p",{class:"tune-loss",text:"Deck checklist falls from "+pair.impact.before.quality+" to "+pair.impact.after.quality+" out of 100."}));

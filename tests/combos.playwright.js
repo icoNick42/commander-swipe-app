@@ -110,7 +110,8 @@ async function journey(browser,width,height,extra){
     assert.match(await family.innerText(),/Umbral Mantle/);
     assert.equal(await family.locator(".recipe-card img").count(),extra?3:2);
     assert.match(await family.innerText(),/Bracket 4\+/);
-    if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+"/"+width+"-"+scenario+"-"+(await panel.getAttribute("id") || "deck")+"-recipe.png",fullPage:true});
+    // A full-page picture briefly makes a desktop page narrow, which redraws the card and closes the list.
+    if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+"/"+width+"-"+scenario+"-"+(await panel.getAttribute("id") || "deck")+"-recipe.png",fullPage:mobile});
     assert.match(await family.innerText(),/\+2\/\+2/);
     assert.match(await family.innerText(),/no (?:net |extra )?mana|0 net mana|mana (?:left|gained):? 0/i);
     assert.equal(await family.locator("details[open]").count(),0);

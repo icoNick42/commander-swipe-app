@@ -2487,7 +2487,7 @@ test("cycle 37: the game plan as short heads, the full lines behind a tap", () =
   const lines = CS.gamePlanLines(g, 1);
   assert.deepEqual(items.map((x) => x.key), ["plan", "engine", "protection", "tutors", "mana", "wins"]);
   assert.equal(items[0].head, "Your plan: going wide + sacrificing creatures; wins by attacking with the team");
-  assert.equal(items[1].head, "Engine: 20 cards \u00b7 2 feed the commander \u00b7 1 doubler");
+  assert.equal(items[1].head, "Engine: 20 cards \u00b7 2 feed the commander \u00b7 1 copier or doubler");
   assert.equal(items[2].head, "Protection: 2");
   assert.equal(items[3].head, "Tutors: 0");
   assert.equal(items[3].why, null); // nothing to show behind a 0
@@ -6178,6 +6178,10 @@ test("cycle 89: closers from the finisher rules, the owner propensity and Tagger
     );
     assert.equal(goad.type, "goad");
     assert.equal(goad.main, false, "forced attacks are backup");
+    const forces = (text) => CS.closerOf(c89mk("Goad Card", "Artifact", text), prof);
+    assert.equal(forces("{2}, Sacrifice this artifact: Choose one \u2014\n\u2022 Goad target creature.\n\u2022 Draw a card."), null, "one goad, once, closes nothing");
+    ["Goad all creatures you don't control.", "Whenever a creature you control attacks, goad target creature.", "Goad up to two target creatures."].forEach((text) =>
+      assert.equal(forces(text).type, "goad", text));
     // a small drain the rules call backup is main when owners file it as a finisher often enough
     const ping = c89mk(
       "Small Ping",

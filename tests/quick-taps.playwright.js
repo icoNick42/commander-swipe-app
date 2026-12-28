@@ -72,18 +72,17 @@ async function run(browser,[width,height,motion,gap],journey){
     await press(".tune-swap");assert.equal((await saved()).adds,2);
     await twice(".tune-keep","kept",1);
     const reviewed=()=>p.evaluate(()=>document.querySelector(".tune-pair").getAttribute("aria-label"));
-    // Skip takes the next tap after a quarter second. Only a faster repeat is one tap.
+    // Skip waits like the rest, however slow the double tap, and then takes the next one.
     const first=await reviewed();await press(".tune-pass");const second=await reviewed();
-    await p.waitForTimeout(280);await press(".tune-pass");const third=await reviewed();
-    assert.equal(new Set([first,second,third]).size,3,"Skip stays fast");
-    await p.waitForTimeout(300);const skip=await p.locator(".tune-pass").boundingBox(),spot=[skip.x+skip.width/2,skip.y+skip.height/2];
-    await at(spot);const fourth=await reviewed();await at(spot);assert.equal(await reviewed(),fourth,"a double tap on Skip is one skip");
+    await p.waitForTimeout(550);await press(".tune-pass");const third=await reviewed();
+    assert.equal(new Set([first,second,third]).size,3,"Skip works again after half a second");
+    await p.waitForTimeout(550);const skip=await p.locator(".tune-pass").boundingBox(),spot=[skip.x+skip.width/2,skip.y+skip.height/2];
+    await at(spot);const fourth=await reviewed();await p.waitForTimeout(350);await at(spot);assert.equal(await reviewed(),fourth,"a double tap on Skip is one skip");
     await mode("Add");
     await twice("#actions [data-choice=add]","adds",1);
     await press("#actions [data-choice=add]");await p.waitForTimeout(400);assert.equal((await saved()).adds,4);
-    await p.waitForTimeout(400);const skips=(await saved()).skips;
-    await press("#actions [data-choice=skip]");await p.waitForTimeout(280);await press("#actions [data-choice=skip]");
-    await p.waitForTimeout(400);assert.equal((await saved()).skips,skips+2,"Skip stays fast in Add Cards");
+    await p.waitForTimeout(700);await twice("#actions [data-choice=skip]","skips",1,350);
+    await p.waitForTimeout(700);await press("#actions [data-choice=skip]");await p.waitForTimeout(700);
     // Playwright presses a button as soon as it looks ready. Even while a card flies off, such a press must count.
     const adds=(await saved()).adds;
     await press("#actions [data-choice=add]");await press("#actions [data-choice=add]");

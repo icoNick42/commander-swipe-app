@@ -103,6 +103,12 @@ async function check(browser,width,height){
         });
         assert.ok(side.card.width>=110&&side.card.right<=side.choices.left&&side.card.top>=side.head&&side.card.bottom<=side.foot&&
           side.choices.top>=side.head&&side.choices.bottom<=side.foot,t.id+" sideways "+JSON.stringify(side));
+        if(t.id==="tabAdd"){
+          // The card sits off to one side, so the tap that opens its details must not also count as a tap outside them.
+          await p.touchscreen.tap((side.card.left+side.card.right)/2,(side.card.top+side.card.bottom)/2);await p.waitForTimeout(400);
+          assert.ok(await p.isVisible("#cardView"),"card details open sideways");
+          await p.touchscreen.tap(4,h/2);await p.waitForSelector("#cardView",{state:"hidden"});
+        }
       }
       if(t.id==="tabDeck"){
         // The last shelf's first card. Every card is on its shelf, with no fold to open.

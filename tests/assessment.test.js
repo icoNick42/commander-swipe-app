@@ -271,7 +271,13 @@ test("the Themes panel names only cards whose own words make the theme happen", 
     const syn = CS.deckSynergy(CS.deckProfile(slims,commanders[0]),slims);
     for (const t of syn.themes) {
       assert.ok(t.gives>0 && t.wants>0 && t.giveNames.length && t.wantNames.length);
-      const same = syn.plan.find(p => p.label===t.label);
+      const same = syn.plan.find(p => p.label===t.label), words = CS.SYN_LABELS[t.label];
+      assert.deepEqual([t.giveWords,t.wantWords].sort(),[words.g,words.w].sort());
+      if (t.label==="big") {
+        // The card that puts others into play makes it happen. The big cards are what it's for.
+        assert.deepEqual([t.gives,t.wants,t.giveWords],[same.wants,same.gives,words.w]);
+        continue;
+      }
       assert.ok(t.gives<=same.gives && t.wants===same.wants);
       if (t.label!=="untap" && t.label!=="blink") assert.equal(t.gives,same.gives);
     }

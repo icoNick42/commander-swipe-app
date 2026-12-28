@@ -3980,6 +3980,9 @@
     });
   };
 
+  // In these themes the "wants" card is the one that acts: it cheats in, casts, animates or doubles the other side's cards.
+  var THEME_DOERS = { big: true, cast: true, animate: true, dietrig: true, oneturn: true };
+
   /**
    * Whether the Themes panel may say a card makes theme `l` happen. Scoring uses wider labels on purpose: a card that
    * untaps only creatures and a clone each help some of the same decks. Neither untaps a mana rock or blinks anything.
@@ -4110,7 +4113,14 @@
     return {
       score: scoredN ? Math.round(sum / scoredN) : 0,
       plan: themeList(function () { return true; }),
-      themes: themeList(CS.themeShown), // for the Themes panel only: every card counted there must do what its bar says
+      // for the Themes panel only: every card counted there must do what its bar says
+      themes: themeList(CS.themeShown).map(function (x) {
+        var words = CS.SYN_LABELS[x.label];
+        x.giveWords = words.g;
+        x.wantWords = words.w;
+        if (!THEME_DOERS[x.label]) return x;
+        return { label: x.label, noun: x.noun, gives: x.wants, wants: x.gives, giveNames: x.wantNames, wantNames: x.giveNames, giveWords: words.w, wantWords: words.g };
+      }),
       weakest: scored.slice(0, 5),
       staples: staples,
       scored: scored.length,
@@ -5343,7 +5353,7 @@
       if ((g.kinds[k] || []).length) parts.push(KIND_WORDS[k] + " (" + two(g.kinds[k]) + ")");
     });
     var eng = "Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards") + (parts.length ? CS.DOT + "making " + parts.join(", ") : "");
-    if (g.kinds.doubling.length) eng += CS.DOT + g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " doubler (" : " doublers (") + two(g.kinds.doubling) + ")";
+    if (g.kinds.doubling.length) eng += CS.DOT + g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " copier or doubler (" : " copiers or doublers (") + two(g.kinds.doubling) + ")";
     // cycle 19: cards that make the commander's own ability go (Exploration for Zimone)
     if (g.kinds.fuel && g.kinds.fuel.length) eng += CS.DOT + g.kinds.fuel.length + " feed the commander (" + two(g.kinds.fuel) + ")";
     lines.push(eng);
@@ -5755,7 +5765,7 @@
     if (g.route && g.route.kind) items.push({ key: "plan", head: (g.route.answered ? "Your plan: " : "Plan: ") + CS.planShort(g.route), why: lines[i++] });
     var eng = ["Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards")];
     if (g.kinds.fuel && g.kinds.fuel.length) eng.push(g.kinds.fuel.length + " feed the commander");
-    if (g.kinds.doubling.length) eng.push(g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " doubler" : " doublers"));
+    if (g.kinds.doubling.length) eng.push(g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " copier or doubler" : " copiers or doublers"));
     items.push({ key: "engine", head: eng.join(" \u00b7 "), why: lines[i++] });
     items.push({ key: "protection", head: "Protection: " + g.protection.length, why: g.protection.length ? lines[i] : null });
     i++;
@@ -11168,6 +11178,15 @@
       (CMDR_TRAMPLE.test(bare) && CMDR_GROW.test(bare))
     );
   }
+  /** A forced attack helps close only when it can catch several creatures or keeps coming. One goad, once, doesn't. */
+  function forcesOnce(t) {
+    var lines = String(t.text || "").replace(/\([^)]*\)/g, "").toLowerCase().split("\n").filter(function (s) {
+      return /\bgoad(s|ed)?\b|\battacks?\b[^.]*\bif able\b/.test(s);
+    });
+    return lines.length > 0 && lines.every(function (s) {
+      return !/\b(whenever|at the beginning|all|each|every|creatures|any number)\b|\b(equipped|enchanted) (creature|player)\b/.test(s.replace(/\beach (combat|turn)\b/g, ""));
+    });
+  }
   /** Cycle 89: a deck that wins in combat with its team: 20+ creatures and token makers (Tagger's team-swing tags count there). */
   CS.closeCombat = function (profile, slims) {
     var byId = {};
@@ -11237,7 +11256,7 @@
       var combat = opts.combat != null ? opts.combat : CS.closeCombat(profile);
       info.tags.some(function (tag) {
         var d = CLOSER_TAG[tag];
-        if (!d || (d[3] && !combat) || (d[0] === "mill" && !millOut)) return false;
+        if (!d || (d[3] && !combat) || (d[0] === "mill" && !millOut) || (tag === "force-attacker" && forcesOnce(t))) return false;
         hit = { type: d[0], why: d[1], main: d[2], tag: true };
         return true;
       });
