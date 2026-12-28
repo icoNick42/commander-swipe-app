@@ -105,6 +105,7 @@ async function journey(browser,width,height,extra){
     assert.doesNotMatch(await panel.textContent(),unsupported);
     const family=panel.locator("li.combo-family");
     assert.equal(await family.count(),1,"Show the two- and three-piece variants together");
+    const deckMode=await panel.evaluate(e=>e.classList.contains("dk-combos"));
     const variants=family.locator("details");
     assert.equal(await variants.count(),expected.length);
     assert.match(await family.innerText(),/Umbral Mantle/);
@@ -120,7 +121,7 @@ async function journey(browser,width,height,extra){
       const row=variants.nth(i),summary=row.locator("summary");
       await p.waitForTimeout(550); // a player's pace: opening one fold moves the next
       await press(summary);
-      const link=row.locator('a[href*="commanderspellbook.com/combo/"]');
+      const link=(deckMode?family.locator(".combo-variant").nth(i):row).locator('a[href*="commanderspellbook.com/combo/"]');
       await link.waitFor();
       const href=await link.getAttribute("href"),text=await row.innerText();
       seen.push(href);
@@ -131,7 +132,7 @@ async function journey(browser,width,height,extra){
         assert.match(text,/(?:\+1|1 extra|one extra|1 net|one net) green/i);
       }
       assert.ok(await row.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
-      await press(summary);assert.equal(await link.isVisible(),false);
+      await press(summary);assert.equal(await link.isVisible(),deckMode);
     }
     assert.deepEqual(seen.sort(),[...expected].sort());
   }
@@ -191,7 +192,7 @@ async function journey(browser,width,height,extra){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
-    for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]])
+    for(const [w,h] of process.env.GAMEPLAN_ONLY?[[440,956]]:apple?[[320,568],[390,844]]:[[1363,936]])
       for(const extra of [false,true])await journey(browser,w,h,extra);
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

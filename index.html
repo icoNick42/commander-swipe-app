@@ -3626,7 +3626,7 @@
         min-width: 0;
       }
       .dk-plan .k {
-        color: var(--muted);
+        color: var(--text);
         font-size: 0.72rem;
         font-weight: 800;
         letter-spacing: 0.06em;
@@ -3634,10 +3634,27 @@
       }
       .dk-plan #planText,
       .dk-plan #bracketText {
+        color: var(--text);
         margin-top: 2px;
         font-size: 0.9rem;
         line-height: 1.3;
       }
+      #planRow { border: 1px solid var(--line); }
+      #planRow .own-plan-notes { display:grid; gap:5px; margin-top:8px; overflow-wrap:anywhere; }
+      #planRow .own-plan-notes p { color:var(--text); margin:0; font-size:.85rem; }
+      #planAsk .own-plan-input { display:grid; gap:6px; margin:10px 0; }
+      #planAsk .own-plan-input textarea { width:100%; min-height:58px; resize:vertical; padding:8px; box-sizing:border-box;
+        background:var(--soft); border:1px solid var(--line); border-radius:8px; color:var(--text); font:inherit; }
+      #planAsk .own-plan-input label { color:var(--text); font-weight:700; }
+      #planAsk .own-plan-input p { margin:0; }
+      #app #interactionLine .ix-stats { display:flex; gap:5px 12px; flex-wrap:wrap; color:var(--text); }
+      #app #interactionLine .ix-details { margin-top:7px; padding:0; list-style:none; color:var(--text); display:grid; gap:6px; }
+      #app .dk-game:not(.more) #interactionLine .ix-details { display:none; }
+      #app #interactionLine .ix-details li { font-size:.84rem; overflow-wrap:anywhere; }
+      #app .dk-combos .combo-source { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+      #app .dk-combos .combo-source a { display:inline-flex; align-items:center; }
+      #app .dk-combos .combo-source small { color:var(--text); }
+      #app .dk-combos .combo-variant details summary { text-align:left; }
       .dk-plan button {
         flex: none;
         min-height: 40px;
@@ -11074,7 +11091,7 @@
           var read = CS.planRead(S.profile && S.profile.route);
           if (!S.planDraft) {
             var a = hasChosenPlan() ? S.planAnswer : read;
-            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false };
+            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false, notes: currentPlanNotes() };
           }
           var words = read.runs.map(planWord).join(" and ");
           if (read.wins) words += (words ? ", winning by " : "winning by ") + planWord(read.wins);
@@ -11273,8 +11290,27 @@
           box.appendChild(el("fieldset", null, [el("legend", { text: "How you want to win" }), wins]));
           var same = CS.samePlan(dr, read);
           var empty = !dr.runs.length && !dr.wins;
+          var notes = el("div", { class:"own-plan-input" });
+          notes.appendChild(el("p", {class:"small", text:"Missing a theme or win approach? Save your own notes for this list. These do not affect card suggestions."}));
+          [["themes","Missing themes"],["wins","Your win approach"]].forEach(function (field) {
+            var id = "planNote-" + field[0];
+            notes.appendChild(el("label", {for:id,text:field[1]}));
+            var input = el("textarea", {id:id,maxlength:"240",rows:"2"});
+            input.value = dr.notes[field[0]];
+            input.addEventListener("input",function () {
+              dr.notes[field[0]] = input.value;
+              refreshSave();
+            });
+            notes.appendChild(input);
+          });
+          box.appendChild(notes);
+          var noteChanged = function () { return JSON.stringify(dr.notes) !== JSON.stringify(currentPlanNotes()); };
           var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: same ? "Looks right" : "Use this plan", onclick: savePlanAnswer });
-          use.disabled = empty && !same; // nothing picked: Cancel says that better
+          function refreshSave() {
+            use.textContent = noteChanged() ? (dr.touched ? "Save goal & notes" : "Save notes") : same ? "Looks right" : "Use this plan";
+            use.disabled = empty && !same && !noteChanged();
+          }
+          refreshSave();
           box.appendChild(
             el("div", { class: "row" }, [
               use,
@@ -11309,8 +11345,20 @@
           return planOwner(id, rec.commander, rec.partner, CS.parseExport(rec.text).cards);
         }
 
+        function validPlanNotes(notes) {
+          return notes && typeof notes === "object" && Object.keys(notes).length === 2 &&
+            typeof notes.themes === "string" && notes.themes.length <= 240 &&
+            typeof notes.wins === "string" && notes.wins.length <= 240;
+        }
+        function currentPlanNotes() {
+          var record;
+          try { record = JSON.parse(S.planSnapshot || "null"); } catch (_) { record = null; }
+          var notes = record && record.notes;
+          return validPlanNotes(notes) ? {themes:notes.themes,wins:notes.wins} : {themes:"",wins:""};
+        }
         function readOwnedPlan(owner, data) {
-          if (!data || data.v !== 1 || data.revision !== owner.revision) return null;
+          if (!data || data.v !== 1 || data.revision !== owner.revision ||
+              (Object.prototype.hasOwnProperty.call(data,"notes") && !validPlanNotes(data.notes))) return null;
           var ans = CS.cleanPlanAnswer(data.answer);
           return ans && JSON.stringify(ans) === JSON.stringify(data.answer) ? ans : null;
         }
@@ -11373,7 +11421,7 @@
           }));
         }
 
-        function storePlan(ans) {
+        function storePlan(ans, notes) {
           if (S.planLocked || !S.planOwner) return false;
           var owner = S.planOwner;
           var current = store.get(owner.key, null);
@@ -11387,6 +11435,8 @@
             return false;
           }
           var record = { v: 1, revision: owner.revision, answer: CS.cleanPlanAnswer(ans) };
+          notes = notes || currentPlanNotes();
+          if (validPlanNotes(notes) && (notes.themes || notes.wins)) record.notes = {themes:notes.themes,wins:notes.wins};
           if (!store.set(owner.key, record)) {
             holdSaveBase();
             S.saveFailed = true;
@@ -11418,10 +11468,14 @@
           var dr = S.planDraft || { runs: [], wins: null };
           // review Must 1: keep the read the player saw, so a later read of an edited deck is steered only by the change
           var ans = { v: 1, runs: dr.runs.slice(), wins: dr.wins || null, read: CS.planRead(S.profile && S.profile.route), updated: Date.now() };
-          if (!storePlan(ans)) return;
+          var notes = dr.notes || currentPlanNotes();
+          var notesChanged = JSON.stringify(notes) !== JSON.stringify(currentPlanNotes());
+          // A personal note alone never confirms a suggested structured plan.
+          if (notesChanged && !dr.touched) ans = S.planAnswer || {v:1,skipped:true,updated:Date.now()};
+          if (!storePlan(ans, notes)) return;
           closePlanAsk();
           rebuildProfile();
-          status("Goal saved for this deck.");
+          status(notesChanged ? "Notes saved for this deck." : "Goal saved for this deck.");
         }
 
         // The plan opens only on request, in its sheet. Closing it saves nothing.
@@ -15032,7 +15086,7 @@
         }
         // Read resolved Oracle data only for the displayed pieces. The archive
         // identifies cards, not positions on a battlefield or player intent.
-        function comboLine(c, cards, base, candidate) {
+        function comboLine(c, cards, base, candidate, deckMode) {
           var loop=CS.untapLoop(c,cards);
           var pieces=c.others.slice(), row=[], body=[];
           var extra=base && base.cards.length<c.cards.length ? pieces.filter(function (n) {
@@ -15056,7 +15110,7 @@
             if (support) body.push("With "+support.name+" in play, count only the creature's own mana for its first trigger each turn. Further taps add no more counters from this ability.");
           } else {
             label="Possible effect "+CS.DOT+readableRules(CS.comboResult(c));
-            body.push("Check the starting position and costs on Spellbook. Its saved list may omit setup.");
+            if (!deckMode) body.push("Check the starting position and costs on Spellbook. Its saved list may omit setup.");
             if (c.note) body.push(readableRules(c.note));
             if (c.examples && c.examples.length) body.push("Possible fit in your deck: " + c.examples.join(", "));
             if (c.produces && c.produces.length>1)
@@ -15066,9 +15120,23 @@
           if (need.length) row.push(el("div",{text:"Also needs "+need.join(" + ")}));
           if (c.commanderOnly && c.commanderOnly.length)
             row.push(el("div",{text:"Commander required: "+c.commanderOnly.join(", ")}));
-          if (!need.length && CS.noteNeedsCard(c.note)) row.push(el("div",{text:"Requires more than these cards. Check setup."}));
+          if (!need.length && CS.noteNeedsCard(c.note)) row.push(el("div",{text:deckMode ? "Needs more than these cards." : "Requires more than these cards. Check setup."}));
           var detail=el("details",null,[el("summary",{"aria-label":summary+" for "+c.cards.join(" + "),text:summary})]);
+          body = Array.from(new Set(body.filter(Boolean)));
           body.forEach(function (line) {detail.appendChild(el("p",{text:line}));});
+          if (deckMode) {
+            // The source is always accessible; only substantial setup notes need a fold.
+            if (body.length) {
+              detail.querySelector("summary").textContent = loop ? "Setup & steps" : "Setup notes";
+              row.push(detail);
+            }
+            row.push(el("div",{class:"combo-source"},[
+              el("a",{href:CS.comboLink(c.id),target:"_blank",rel:"noopener noreferrer",
+                "aria-label":"Open Spellbook for "+c.cards.join(" + "),text:"Open Spellbook"}),
+              el("small",{text:"Spellbook tag"+(c.made?" ("+c.made+")":"")+CS.DOT+source.label})
+            ]));
+            return el("div",{class:"combo-variant"+(extra.length?" is-extra":"")},row);
+          }
           detail.appendChild(el("p",{class:"muted small",text:"Spellbook tag"+(c.made?" ("+c.made+")":"")+
             CS.DOT+source.label+". This describes a combo, not your deck."}));
           detail.appendChild(el("a",{href:CS.comboLink(c.id),target:"_blank",rel:"noopener noreferrer",
@@ -15077,13 +15145,13 @@
           return el("div",{class:"combo-variant"+(extra.length?" is-extra":"")},row);
         }
 
-        function comboRows(groups, limit, candidate) {
+        function comboRows(groups, limit, candidate, deckMode) {
           var cards=new Map();
           slimsNow().forEach(function (s) { cards.set(CS.nameKey(s.name),s); });
           if (candidate) cards.set(CS.nameKey(candidate.name),candidate);
           function lines(rows) {
             return el("ul",{class:"combos"},rows.map(function (g) {
-              var children=g.rows.map(function (c,i) {return comboLine(c,cards,i?g.rows[0]:null,candidate);});
+              var children=g.rows.map(function (c,i) {return comboLine(c,cards,i?g.rows[0]:null,candidate,deckMode);});
               if (g.rows.some(function (c) {return CS.isTwoCardCombo(c) || CS.untapLoop(c,cards);}))
                 children.push(el("div",{class:"combo-intent",text:
                   "Playing the pair on purpose? Discuss Bracket 4+."}));
@@ -15143,7 +15211,7 @@
             ]),
           );
           body.appendChild(el("p", { class: "muted small", text:
-            "Matched by name. Related versions share a row. Check setup before playing." }));
+            "Matched by name; related versions share a row. Spellbook has full setup and costs." }));
           if (d.oneAway.length && pileByKey("combos"))
             body.appendChild(
               el("button", {
@@ -15157,11 +15225,11 @@
                 },
               }),
             );
-          if (families.length) body.appendChild(comboRows(families, 3));
+          if (families.length) body.appendChild(comboRows(families, 3, null, true));
           if (d.needsPiece.length) {
             body.appendChild(el("p", { class: "small", text:
               d.needsPiece.length + (d.needsPiece.length === 1 ? " match needs" : " matches need") + " another kind of card" }));
-            body.appendChild(comboRows(CS.comboFamilies(d.needsPiece), 3));
+            body.appendChild(comboRows(CS.comboFamilies(d.needsPiece), 3, null, true));
           }
           if (d.historical.length) {
             var history=el("details",{class:"combo-history"},[
@@ -17717,6 +17785,12 @@
                 el("span", { class: "k", text: planView.label }),
                 el("p", { id: "planText", text: planView.text }),
                 planView.note ? el("p", { class: "small muted", id: "planEvidence", text: planView.note }) : null,
+                !S.planLocked && (currentPlanNotes().themes || currentPlanNotes().wins) ?
+                  el("div",{class:"own-plan-notes",id:"ownPlanNotes"},[
+                    currentPlanNotes().themes ? el("p",null,[el("b",{text:"My themes: "}),currentPlanNotes().themes]) : null,
+                    currentPlanNotes().wins ? el("p",null,[el("b",{text:"My win approach: "}),currentPlanNotes().wins]) : null,
+                    el("p",{class:"small",text:"Your notes; not used in recommendations."})
+                  ]) : null,
               ]),
               S.planLocked
                 ? null
@@ -17845,19 +17919,20 @@
               glist.appendChild(
                 el("li", { class: "grow", id: "interactionLine", "data-key": "interaction" }, [
                   el("span", { class: "gk", text: "Interaction" }),
-                  el("span", { class: "gv" }, [
-                    ixd.answers + (ixd.answers===1 ? " answer" : " answers") + CS.DOT + ixd.recursion + " with recursion",
-                    el("small", { class:"more-only",
-                      text: [
-                        "Board " + ixd.board + CS.DOT + "stack " + ixd.stack + CS.DOT + "plan protection " + ixd.protection + stackNote(ixd),
-                        "Usual: answers ~" + ixt.answers + ", plan protection ~" + ixt.protection + ", recursion ~" + ixt.recursion,
-                        ixNames("Answers", ixd.names.answers),
-                        ixNames("Plan protection", ixd.names.protection),
-                        ixNames("Recursion", ixd.names.recursion),
-                      ]
-                        .filter(Boolean)
-                        .join(CS.DOT),
-                    }),
+                  el("div", { class:"gv" }, [
+                    el("div",{class:"ix-stats"},[
+                      el("span",{text:ixd.answers+(ixd.answers===1?" answer":" answers")}),
+                      el("span",{text:ixd.protection+" protection"}),
+                      el("span",{text:ixd.recursion+" recursion"})
+                    ]),
+                    el("ul",{class:"ix-details more-only"},[
+                      el("li",{text:"Answers: "+ixd.board+" board / "+ixd.stack+" stack"}),
+                      ixd.defensiveCounters ? el("li",{text:ixd.defensiveCounters+" protection counters on the stack"}) : null,
+                      el("li",{text:"Usual: "+ixt.answers+" answers, "+ixt.protection+" protection, "+ixt.recursion+" recursion"}),
+                      ixNames("Answers",ixd.names.answers),
+                      ixNames("Plan protection",ixd.names.protection),
+                      ixNames("Recursion",ixd.names.recursion)
+                    ].filter(Boolean).map(function (item) {return typeof item === "string" ? el("li",{text:item}) : item;}))
                   ]),
                 ]),
               );
