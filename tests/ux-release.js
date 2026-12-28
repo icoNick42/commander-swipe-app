@@ -9,7 +9,7 @@ process.chdir(root);
 const [mode,folder,...requested]=process.argv.slice(2);
 const groups={
   core:["navigation","touch","hakbal"],
-  decks:["card-first-start","commander-picker","deck-start","deck-reset","discovery"],
+  decks:["card-first-start","commander-picker","deck-start","deck-reset","deck-removal","discovery"],
   tune:["tune-controls","tune-end","quick-taps","list-taps","swap-sheet"],
   analysis:["assessment"],
   combos:["combos","combo-cuts"],
