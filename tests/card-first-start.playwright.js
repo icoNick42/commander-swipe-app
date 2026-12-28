@@ -117,6 +117,7 @@ async function open(browser,width,height,broken=false,holdTags=false){
   }
   async function undo(want){
     await pace();
+    await p.waitForSelector("#undoBtn:not([aria-disabled])"); // a repeated Undo waits half a second
     if(phone&&await p.locator("#app.draft-add-flow").count())await edgeTap("#undoBtn");else await click("#undoBtn");
     tapped=Date.now();
     await p.waitForFunction(w=>{const x=document.querySelector("#stage .cardname");return x&&x.textContent===w;},want);

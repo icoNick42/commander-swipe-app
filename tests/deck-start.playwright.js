@@ -217,6 +217,7 @@ async function check(browser,width,height,fill=false){
     assert.ok(previous.commander.includes(name));
     for(const [tab,route] of [["Add","Build"],["Cut","Import"],["Tune","Build"],["Deck","Import"]]){
       await mode(tab);await p.waitForLoadState("networkidle");
+      if(!mobile)await p.evaluate(()=>window.scrollTo(0,0)); // on a busy computer the test's own click can scroll the page
       const screen=await deckIdentity(),state=await saved();
       await choose();
       assert.deepEqual(await deckIdentity(),screen,tab+" dialog cancel");

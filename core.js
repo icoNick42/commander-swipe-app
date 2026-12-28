@@ -80,7 +80,8 @@
 
   /**
    * Reads a Moxfield Export.
-   * Returns {cards: [{qty, name, set, number, lineNo, side}], unread: [{lineNo, text}]}.
+   * Returns {cards: [{qty, name, set, number, lineNo, side}], unread: [{lineNo, text}]}. `cmdSection` is set on
+   * either kind when the line sits under a Commander heading.
    * Blank lines, // comments and section headers ("SIDEBOARD:") are skipped
    * quietly; any other line that isn't a card goes in `unread`. `side` is
    * true for cards under a sideboard, maybeboard, considering or tokens
@@ -117,7 +118,9 @@
           cmdSec = /^commanders?$/i.test(bare);
           return;
         }
-        unread.push({ lineNo: i + 1, text: raw });
+        var skipped = { lineNo: i + 1, text: raw };
+        if (cmdSec) skipped.cmdSection = true;
+        unread.push(skipped);
       });
     return { cards: cards, unread: unread };
   };
@@ -568,6 +571,27 @@
       return run >= 8 && run * 2 > rest.length && !inOrder(names[0], rest[0]) && (start === 1 || legend(names[1]));
     });
     return found ? first : null;
+  };
+
+  /**
+   * What a list says under its Commander heading, or null without one. `leader` is the legend named there. When it is
+   * null the list names a commander we can't use: `line` is that line, and `found` tells a card that can't lead from a
+   * name nobody knows. Then only the player can say who leads. Another legend in the list is never the answer.
+   * A deck has one commander or two. More lines than that mean no later heading ended the section, so only the first
+   * one names the commander.
+   */
+  CS.headedCommander = function (parsed, matched, candidates) {
+    var rows = (matched || []).filter(function (m) { return m.line.cmdSection; }).map(function (m) {
+      return { at: m.line.lineNo, line: m.line.name, found: !!m.card, leader: m.card && (candidates || []).filter(function (c) {
+        return c.name === m.card.name;
+      })[0] || null };
+    }).concat(((parsed && parsed.unread) || []).filter(function (u) { return u.cmdSection; }).map(function (u) {
+      return { at: u.lineNo, line: u.text.trim(), found: false, leader: null };
+    })).sort(function (a, b) { return a.at - b.at; });
+    if (!rows.length) return null;
+    if (rows.length > 2) rows = rows.slice(0, 1);
+    var named = rows.filter(function (r) { return r.leader; })[0];
+    return { leader: named ? named.leader : null, line: rows[0].line, found: rows[0].found };
   };
 
   function playable(s) {

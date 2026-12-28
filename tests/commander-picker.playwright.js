@@ -16,6 +16,7 @@ if(want.ask){
   await p.waitForSelector('#leaderDialog[open]');
   const asked=await p.evaluate(()=>[...document.querySelectorAll('#leaderChoices button,#leaderChoices h3')].map(x=>x.textContent));
   assert.deepEqual(asked,want.ask);
+  assert.ok((await p.innerText('#leaderNote')).startsWith(want.note||'Your list doesn’t say.'),await p.innerText('#leaderNote'));
   const decks=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/^cs:(deck2|recent|build):/.test(k)).length);
   // Cancel keeps the pasted list and saves nothing.
   await p.tap('#leaderCancel');await p.waitForSelector('#loadBtn:enabled');
@@ -51,6 +52,10 @@ const cases=[
   ['1 Aardvark Green\\n1 Middle Three\\n1 Conundrum Sphinx\\n97 Plains',{ask:['Middle Three','Colors Don’t Fit This Deck','Aardvark Green'],main:{pick:'Aardvark Green',names:['Aardvark Green','Middle Three']}}],
   // One possible commander, or one ahead of an alphabetical list, opens without a question.
   ['1 Conundrum Sphinx\\n1 Middle Three\\n98 Plains',{main:{pick:'Middle Three',names:['Middle Three']}}],
+  // A commander the list names but we can't use is always asked about, even with one other legend.
+  ['Commander\\n1 Riku of Two Refelctions\\nDeck\\n1 Middle Three\\n1 Conundrum Sphinx\\n98 Plains',{ask:['Middle Three'],note:'We couldn’t find Riku of Two Refelctions.',main:{pick:'Middle Three',names:['Middle Three']}}],
+  ['Commander\\n1 Riku of Two Refelctions\\n\\n1 Middle Three\\n1 Conundrum Sphinx\\n98 Plains',{ask:['Middle Three'],note:'We couldn’t find Riku of Two Refelctions.',main:{pick:'Middle Three',names:['Middle Three']}}],
+  ['Commander\\n1 Conundrum Sphinx\\nDeck\\n1 Middle Three\\n98 Plains',{ask:['Middle Three'],note:'Conundrum Sphinx can’t be a commander.',main:{pick:'Middle Three',names:['Middle Three']}}],
   // A listed commander stays, even when the deck needs repairs.
   ['Commander\\n1 Aardvark Green\\nDeck\\n1 Middle Three\\n1 Conundrum Sphinx\\n97 Plains',{main:{pick:'Aardvark Green',names:['Aardvark Green','Middle Three']}}],
   // An unlisted partner joins only when the deck's colors need both.

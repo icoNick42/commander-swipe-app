@@ -6221,7 +6221,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=108"></script>
+    <script src="core.js?v=110"></script>
     <script>
       (function () {
         "use strict";
@@ -7118,10 +7118,16 @@
           return true;
         }
 
-        /** Asks which legend leads a list that doesn't say. Nothing is saved or replaced until a choice is made. */
-        function askCommander(leaders) {
+        /**
+         * Asks which legend leads a list that doesn't say, or that names a commander we can't use (`headed`).
+         * Nothing is saved or replaced until a choice is made.
+         */
+        function askCommander(leaders, headed) {
           return new Promise(function (resolve) {
             var dialog = $("leaderDialog"), choice = null;
+            $("leaderNote").textContent = !headed ? "Your list doesn’t say. Choose the card that leads this deck." :
+              headed.found ? headed.line + " can’t be a commander. Choose the card that leads this deck, or cancel and change your list." :
+              "We couldn’t find " + headed.line + ". Choose the card that leads this deck, or cancel and fix the name.";
             function grid(cards) {
               return el("div", { class: "leader-grid" }, cards.map(function (c) {
                 return el("button", { type: "button", onclick: function () { choice = c; closeDialog(dialog); } }, [
@@ -7193,8 +7199,10 @@
                 setupError("Sample unavailable");
                 return;
               }
+              var headed = CS.headedCommander(parsed, matched, candidates);
               if (!candidates.length) {
-                setupError(
+                setupError(headed && !headed.found ?
+                  "We couldn't find " + headed.line + ", and no other card in this list can be the commander. Fix the name and try again." :
                   "No legendary creature found in this list, so there's no commander to pick. Is the commander in the export?",
                 );
                 return;
@@ -7202,13 +7210,13 @@
               var listed = CS.deckSlimsFrom(matched);
               var now = intent==="update" && S.commander ? (S.commander.base || S.commander).name : "";
               var named = candidates.find(function (c) { return c.name===preferCommander; }) ||
-                candidates.find(function (c) {
-                  return matched.some(function (m) { return m.line.cmdSection && m.card && m.card.name === c.name; });
-                }) || candidates.find(function (c) { return c.name===now; }) || CS.commanderListedFirst(parsed.cards, candidates);
+                (headed ? headed.leader : candidates.find(function (c) { return c.name===now; }) ||
+                  CS.commanderListedFirst(parsed.cards, candidates));
               var leaders = CS.commanderChoices(candidates, listed, named);
-              if (named || leaders.choices.length + leaders.others.length < 2) return openWith(named || leaders.best);
+              // A commander named in the list but not usable is always asked about, even with one other legend.
+              if (named || !headed && leaders.choices.length + leaders.others.length < 2) return openWith(named || leaders.best);
               setupMsg("Choose your commander.");
-              return askCommander(leaders).then(function (choice) {
+              return askCommander(leaders, headed).then(function (choice) {
                 if (choice && token === loadSeq) openWith(choice);
               });
 
@@ -11806,16 +11814,22 @@
         /**
          * A decision that changes the deck or protects a card counts only once that card has been on top for half a
          * second. The next card takes the same place, so a quick second tap would otherwise decide a card nobody saw.
+         * When the last card flies off first, that time counts too, but the new card is always up for 0.3 seconds.
          * A swipe is made on the card itself and never waits. Setting a card aside never waits either.
          */
-        var LOOK_MS = 500, STAGE_LOOK_MS = 250; // the stage's fly-off already takes about as long again
-        function lookTimer(ms) {
-          var key = null, at = -ms;
-          function left() { return at + ms - performance.now(); } // a changed clock can't lock it
+        var LOOK_MS = 500, SHOWN_MS = 300;
+        function lookTimer() {
+          var key = null, ready = 0;
+          function left() { return ready - performance.now(); } // a changed clock can't lock it
           return {
             tooSoon: function () { return left() > 0; },
-            show: function (next, buttons) {
-              if (next !== key) { key = next; at = performance.now(); }
+            /** `decided`: when the card before this one was decided, if it has just flown off. */
+            show: function (next, buttons, decided) {
+              if (next !== key) {
+                key = next;
+                var now = performance.now();
+                ready = decided ? Math.max(decided + LOOK_MS, now + SHOWN_MS) : now + LOOK_MS;
+              }
               (function update() {
                 if (next !== key) return;
                 var wait = left();
@@ -11828,14 +11842,16 @@
             }
           };
         }
-        var stageLook = lookTimer(STAGE_LOOK_MS), tuneLook = lookTimer(LOOK_MS);
+        var stageLook = lookTimer(), tuneLook = lookTimer();
 
         /** The choices on the card stage that wait: Add, both sides of Cut, and dropping a filled card. */
         function waitsForLook(choice) {
           return S.mode === "cut" ? choice !== "maybe" : isReview() ? choice !== "add" : choice === "add";
         }
         /** The decided card is still flying off. The next one isn't on top yet, so the same buttons wait already. */
+        var stageLeft = 0;
         function stageLeaves() {
+          stageLeft = performance.now();
           document.querySelectorAll("#actions [data-choice]").forEach(function (b) {
             if (waitsForLook(b.getAttribute("data-choice"))) setWait(b, "look");
           });
@@ -11845,14 +11861,15 @@
           all.forEach(function (b) { if (b.dataset.wait === "look") setWait(b, ""); });
           stageLook.show([S.deckId, S.mode, S.current, id].join("|"), all.filter(function (b) {
             return waitsForLook(b.getAttribute("data-choice"));
-          }));
+          }), stageLeft);
         }
 
         /**
          * One rule for every button, link and fold: a tap counts only on something that was already there. When a tap
          * redraws the page, whatever is new or changed under the finger waits half a second, so a double tap can't cut
          * the next row, press a button on a screen that just opened, or undo what it just did. A quick repeat of the
-         * same decision waits a quarter second. Typing keys and swipes are not taps.
+         * same decision waits a quarter second. A repeated Undo waits the full half second, because it would take back
+         * a decision the player hasn't been told about. Typing keys and swipes are not taps.
          */
         var REPEAT_MS = 250, TAP_REACH = 30;
         var lastTap = null, tapWaits = [];
@@ -11866,7 +11883,7 @@
         }
         /** Decisions a player may repeat on purpose. The same name means the same decision. */
         function repeatName(c) {
-          return c.id === "undoBtn" ? "undo" : c.matches("#actions [data-choice]") ? "stage " + c.getAttribute("data-choice") :
+          return c.matches("#undoBtn, #undoChange, .undo-pair, .undo-cut, .undo-row") ? "undo" : c.matches("#actions [data-choice]") ? "stage " + c.getAttribute("data-choice") :
             c.matches(".tune-pass") ? "pass" : c.matches(".cut, .restore, .rowbtn, .toadd") ? c.getAttribute("aria-label") || "" : "";
         }
         /** Every control within a finger's reach of a point, with a place where it was found. */
@@ -11879,13 +11896,13 @@
             }
           return found;
         }
-        /** "long" for something new under the finger, "short" for a repeat of the same decision, or "". */
+        /** "long" for something new under the finger or a repeated Undo, "short" for another repeat, or "". */
         function tapWait(c, x, y) {
           // Until the tap's own work is done the time stands at zero, however long the redraw takes.
           var since = !lastTap ? Infinity : lastTap.drawn ? performance.now() - lastTap.drawn : 0;
           if (since >= LOOK_MS || Math.abs(x - lastTap.x) > TAP_REACH || Math.abs(y - lastTap.y) > TAP_REACH) return "";
           var name = repeatName(c);
-          if (name && name === lastTap.name) return since < REPEAT_MS ? "short" : "";
+          if (name && name === lastTap.name) return name === "undo" ? "long" : since < REPEAT_MS ? "short" : "";
           return lastTap.near.some(function (n) {
             return (n.el === c && n.text === c.textContent || n.label && n.label === c.getAttribute("aria-label")) &&
               x >= n.box.left - 1 && x <= n.box.right + 1 && y >= n.box.top - 1 && y <= n.box.bottom + 1;
@@ -11982,6 +11999,7 @@
             S.busy = false;
             S.justSwiped = true;
             render();
+            stageLeft = 0;
           };
           S.busy = true;
           stageLeaves();
@@ -13292,6 +13310,7 @@
             S.busy = false;
             S.justSwiped = true;
             render();
+            stageLeft = 0;
           };
           S.busy = true;
           stageLeaves();
