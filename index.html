@@ -5740,6 +5740,33 @@
       #app #tuneView .tune-actions button.tune-keep {border-color:#bd71694f}
       #app #tuneView .tune-actions button.tune-swap {grid-column:1/-1;min-height:50px}
       @media(max-width:899px) and (min-height:750px) {body.tab-tune #app #tuneView .tune-pair {max-width:100%}}
+      /* A user-selected pair stays inside the existing deck and card flow. No recommendation rank. */
+      #whatOutDialog { width:min(680px,calc(100% - 16px)); max-height:calc(100dvh - 16px); padding:12px; margin:auto; border:1px solid var(--craft-line); border-radius:16px; background:#211e2d; color:var(--ink,#f7f0e9); overflow-y:auto; overscroll-behavior:contain; }
+      #whatOutDialog::backdrop { background:#100e19cf; }
+      #whatOutDialog .what-head { display:flex; justify-content:space-between; gap:8px; align-items:center; margin:0 0 10px; }
+      #whatOutDialog .what-head h2 { font-size:1.2rem; margin:0; }
+      #whatOutDialog :is(button,input) { min-height:44px; }
+      #whatOutDialog .what-search { display:flex; gap:6px; align-items:center; }
+      #whatOutDialog .what-search input { flex:1; min-width:0; width:100%; }
+      #whatOutDialog label { display:block; font-weight:650; margin:10px 0 4px; }
+      #whatOutDialog p { line-height:1.38; margin:7px 0; }
+      #whatOutDialog .what-row { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; padding:7px 9px; }
+      #whatOutDialog .what-results { display:grid; gap:5px; max-height:240px; overflow-y:auto; }
+      #whatOutDialog .what-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin:10px 0; }
+      #whatOutDialog .what-grid > div { min-width:0; text-align:center; }
+      #whatOutDialog .what-grid h3 { font-size:.92rem; color:var(--gold); margin:3px 0 6px; }
+      #whatOutDialog .what-card { width:100%; padding:0; background:#302a40; border:0; border-radius:9px; aspect-ratio:488/680; overflow:hidden; cursor:pointer; }
+      #whatOutDialog .what-card img { width:100%; height:100%; object-fit:contain; display:block; }
+      #whatOutDialog .what-name { font-weight:750; margin:5px 0; font-size:.94rem; overflow-wrap:anywhere; }
+      #whatOutDialog .what-role { display:inline-block; border:1px solid #8d786477; background:#332e40; color:#f1dfb6; border-radius:7px; padding:3px 6px; margin:2px; font-size:.8rem; }
+      #whatOutDialog .what-fact { margin:6px 0; padding:9px; background:#191725; border:1px solid #464052; border-radius:9px; }
+      #whatOutDialog .what-fact b { display:block; font-size:.86rem; margin-bottom:4px; }
+      #whatOutDialog .what-fact p { font-size:.82rem; margin:4px 0; }
+      #whatOutDialog .what-action { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:10px 0 0; }
+      #whatOutDialog .what-action .what-swap { grid-column:1/-1; background:linear-gradient(170deg,#ffe7ad,#efb966); color:#24170b; font-weight:800; min-height:50px; }
+      #whatOutDialog #whatOutFeedback { min-height:1.2em; color:var(--gold); font-size:.85rem; }
+      #whatOutBtn { width:100%; min-height:44px; margin-bottom:10px; }
+      #tuneView .what-open { display:block; margin:4px auto 8px; min-height:44px; }
     </style>
   </head>
   <body>
@@ -6049,6 +6076,7 @@
                 <button type="button" id="cardsListBtn" aria-pressed="false">List</button>
               </div>
             </div>
+            <button type="button" id="whatOutBtn" aria-haspopup="dialog" aria-controls="whatOutDialog">What comes out?</button>
             <button type="button" id="cutShowList" aria-controls="cutListView" hidden>Review Cut List</button>
             <div id="deckEditor" class="allcards" hidden></div>
             <h3 id="changesHead" hidden>Your Changes</h3>
@@ -6249,6 +6277,11 @@
           <button type="button" id="cardViewClose" autofocus>Close</button>
         </div>
         <div id="cardViewActions"></div>
+      </dialog>
+      <dialog id="whatOutDialog" aria-labelledby="whatOutHead">
+        <div class="what-head"><h2 id="whatOutHead">What comes out?</h2><button type="button" id="whatOutClose">Close</button></div>
+        <div id="whatOutBody"></div>
+        <p id="whatOutFeedback" role="status" aria-live="polite"></p>
       </dialog>
       <!-- cycle 57: the phone's pile list, as a sheet from the bottom -->
       <dialog id="pileSheet" class="sheet" aria-labelledby="pileSheetHead">
@@ -18105,6 +18138,137 @@
           return cards;
         }
 
+        // What comes out? A player selects both cards; existing deck pairing owns commit/undo.
+        // The facts below are the same role reader and limited interaction evidence as Tune/the Map.
+        var whatOut = null;
+        function whatOutReady() {
+          return !!(S.state && S.profile && S.commander && S.parsed && !S.build && !incompleteImport() && deckTotals().total===100);
+        }
+        function whatOutFeedback(text) { $("whatOutFeedback").textContent=text||""; }
+        function whatOutCandidateReason(c) {
+          if (!c || !c.id || !c.name || !c.identityKnown || !c.rulesTextKnown || c.commanderLegality!=="legal") return "Commander legality or card rules could not be confirmed.";
+          if (/\b(Token|Emblem)\b/.test(c.frontType||"") || c.layout==="art_series") return "This is not a playable Commander card.";
+          var leader=S.commander, main=leader.base||leader, colors=new Set((main.colorIdentity||[]).concat(leader.partner?leader.partner.colorIdentity||[]:[]));
+          if (!c.colorIdentity.every(function(x){return colors.has(x);})) return "Outside this commander's color identity.";
+          var key=CS.nameKey(c.name);
+          if (S.exportNames[key] || slimsNow().some(function(x){return CS.nameKey(x.name)===key || (c.oracleId && c.oracleId===x.oracleId);})) return "Already in your imported or current list. Choose a different card.";
+          if (Object.keys(S.state.decisions||{}).some(function(id){var x=S.cardInfo[id];return id===c.id || x && (CS.nameKey(x.name)===key || (c.oracleId&&x.oracleId===c.oracleId));})) return "This card already has an Add, Skip or Maybe choice. Clear that choice first to preserve its history.";
+          return "";
+        }
+        function whatOutCutReason(name) {
+          var entry=cutEntry(name), info=infoByName(name), key=CS.nameKey(name);
+          if (teamNames().some(function(n){return CS.nameKey(n)===key || info && CS.nameKey(n)===CS.nameKey(info.name);})) return "Commander cannot be removed.";
+          if (!entry || entry.pick || !S.exportNames[key]) return "Only an available imported card can be paired safely in this prototype; previously added cards remain editable in Changes.";
+          if (!info || !info.identityKnown || !info.rulesTextKnown) return "Card facts are unavailable.";
+          if (isPinned(name) || keptKeys()[key]) return "Protected card. Remove protection before choosing it.";
+          if (activePairs().some(function(p){return CS.nameKey(p.out)===key;})) return "Already part of an active swap. Undo that swap before cutting another copy.";
+          return "";
+        }
+        function whatOutSnapshot() { return tuneState(S.state); }
+        function openWhatOut(candidate) {
+          flushPending();
+          whatOut={ deck:S.deckId, stamp:S.state?whatOutSnapshot():null, candidate:null, out:null, seq:0, pair:null };
+          if (candidate && whatOutReady() && !whatOutCandidateReason(candidate)) whatOut.candidate=candidate;
+          renderWhatOut();
+          openDialog($("whatOutDialog"));
+          if (!whatOut.candidate && $("whatOutFind")) $("whatOutFind").focus({preventScroll:true});
+        }
+        function whatOutCurrent(m) {return m && m===whatOut && m.deck===S.deckId && whatOutReady() && m.stamp===whatOutSnapshot();}
+        function whatOutLookup(name) {
+          var m=whatOut, key=CS.nameKey(name.trim()), seq=++m.seq;
+          if (!key || !whatOutCurrent(m)) {whatOutFeedback("Enter a card name on a complete 100-card imported deck.");return;}
+          var c=Object.values(S.cardInfo).find(function(x){return CS.nameKey(x.name)===key || CS.nameKey(x.front||"")===key;});
+          whatOutFeedback("Finding card facts…");
+          var work=c?Promise.resolve(c):scryfall("/cards/named?exact="+encodeURIComponent(name.trim())).then(function(sc){return CS.slimCard(sc);});
+          work.then(function(info){
+            if (m!==whatOut || seq!==m.seq || !$("whatOutDialog").open) return;
+            if (!whatOutCurrent(m)) {whatOutFeedback("Deck changed. Close and open the comparison again.");return;}
+            var why=whatOutCandidateReason(info); if(why){whatOutFeedback(why);return;}
+            m.candidate=info;m.out=null;renderWhatOut();
+          }).catch(function(e){ if(m===whatOut && seq===m.seq && $("whatOutDialog").open) whatOutFeedback(e.status===404?"Card not found. Check its exact printed name.":"Card lookup unavailable. Try again, or choose a card already loaded."); });
+        }
+        function whatOutRoles(c) {return CS.cardFunctions(c,S.profile,S.deckFit?S.deckFit.plan:null);}
+        function whatOutCard(c,label) {
+          var mana=el("div",{class:"tune-mana"});(c.faces||[c]).map(costTokens).filter(function(t){return t.length;}).forEach(function(t,i){if(i)mana.append(" / ");mana.append(manaGlyphs(t));});
+          var roles=whatOutRoles(c);
+          var img=c.image?el("img",{src:c.image,alt:c.name,onerror:function(){this.replaceWith(el("span",{text:c.name}));}}):el("span",{text:c.name});
+          return el("div",null,[el("h3",{text:label}),el("button",{type:"button",class:"what-card","aria-label":"Inspect "+c.name,onclick:function(){showCard(c,true);}},img),el("div",{class:"what-name",text:c.name}),mana,el("span",{class:"muted small",text:c.frontType||c.typeLine||"Type unavailable"}),el("div",null,roles.length?roles.map(function(r){return el("span",{class:"what-role",text:CS.titleCase(r.word)});}):[el("small",{text:"No recognized role"})])]);
+        }
+        function whatOutCandidates(m,q,box) {
+          var needle=CS.nameKey(q), entries=Object.values(S.exportNames).filter(function(e){return !needle||CS.nameKey(e.name).includes(needle);}).sort(function(a,b){return a.name.localeCompare(b.name);});
+          box.replaceChildren();
+          if (!entries.length) {box.append(el("p",{text:"No matching imported card."}));return;}
+          entries.slice(0,8).forEach(function(e){var why=whatOutCutReason(e.name);box.append(el("button",{type:"button",class:"what-row",disabled:why?"":null,onclick:function(){if(!whatOutCurrent(m)||whatOutCutReason(e.name))return; m.out=e.name;renderWhatOut();}},[el("span",{text:e.name}),el("small",{text:why||"Compare →"})]));});
+          // el() applies attributes; force booleans so disabled never depends on a false-looking string.
+          Array.from(box.querySelectorAll("button")).forEach(function(b,i){b.disabled=!!whatOutCutReason(entries[i].name);});
+          if(entries.length>8)box.append(el("p",{class:"muted small",text:"Type the card name to narrow this alphabetical list."}));
+        }
+        function whatOutFact(title,text) {return el("section",{class:"what-fact"},[el("b",{text:title}),el("p",{text:text})]);}
+        function whatOutRelationshipCards(cards,card) {
+          var key=CS.nameKey(card.name), facts=[];
+          verifiedLinks(cards,currentLeader()).forEach(function(edge){
+            [edge].concat(edge.also||[]).forEach(function(e){if(CS.nameKey(e.from.name)===key||CS.nameKey(e.to.name)===key)facts.push(e);});
+          });
+          return facts;
+        }
+        function whatOutRelationships(title,edges) {
+          var box=el("section",{class:"what-fact"},[el("b",{text:title})]);
+          if(!edges.length)box.append(el("p",{text:"No supported direct relationship recognized. This is not evidence that none exists."}));
+          else {
+            var distinct=new Set();edges.forEach(function(e){var why=detailReason(e), key=why+"|"+e.condition;if(distinct.size>=2||distinct.has(key))return;distinct.add(key);box.append(el("p",{text:mapTitle(e)+": "+why+(e.condition?" When: "+e.condition:"")}));});
+            if(edges.length>distinct.size)box.append(el("p",{class:"muted small",text:"Examples only. Other recognized facts may exist; see Synergy Map after editing."}));
+          }
+          return box;
+        }
+        function renderWhatOut() {
+          var box=$("whatOutBody"),m=whatOut;box.replaceChildren();whatOutFeedback("");
+          if(!whatOutReady()){box.append(el("p",{text:"Open a complete 100-card imported deck to compare and swap a single card. No deck changes were made."}));return;}
+          if(m.pair){
+            box.append(whatOutFact("Swap made",m.pair.out+" → "+m.pair.name+". Deck: "+deckTotals().total+"/100."),el("div",{class:"what-action"},[
+              glowButton("Undo swap",function(){var p=m.pair;if(!activePairs().some(function(x){return x.id===p.id;})){whatOutFeedback("This swap has changed; check Changes.");return;}undoPair(p);if(!activePairs().some(function(x){return x.id===p.id;})){m.pair=null;m.stamp=whatOutSnapshot();renderWhatOut();whatOutFeedback("Swap undone.");}},"undo-pair"),
+              glowButton("Deck & export",function(){closeDialog($("whatOutDialog"));goHome("deck");setSideTab("deck");})
+            ]));return;
+          }
+          var form=el("form",{class:"what-search",onsubmit:function(e){e.preventDefault();whatOutLookup($("whatOutFind").value);}},[el("input",{id:"whatOutFind",type:"search",placeholder:"Exact card name",value:m.candidate?m.candidate.name:"",autocomplete:"off","aria-label":"Card to add"}),el("button",{type:"submit",text:"Find card"})]);
+          box.append(el("label",{for:"whatOutFind",text:"Card to add"}),form);
+          if(!m.candidate){box.append(el("p",{class:"muted small",text:"Choose a card by name. Nothing is added or suggested automatically."}));return;}
+          if(!m.out){
+            box.append(el("div",{class:"what-grid"},[el("div",null,[el("h3",{text:"Out"}),el("p",{text:"Choose an imported card below."})]),whatOutCard(m.candidate,"In")]));
+            var list=el("div",{class:"what-results",id:"whatOutChoices"});var input=el("input",{id:"whatOutCutSearch",type:"search",placeholder:"Find in your deck",autocomplete:"off","aria-label":"Card to remove",oninput:function(){whatOutCandidates(m,this.value,list);}});
+            box.append(el("label",{for:"whatOutCutSearch",text:"What comes out?"}),input,list);whatOutCandidates(m,"",list);
+          } else {
+            var out=infoByName(m.out),inc=m.candidate;
+            if(!out){whatOutFeedback("Card details unavailable. Reopen comparison.");return;}
+            box.append(el("div",{class:"what-grid"},[whatOutCard(out,"Out"),whatOutCard(inc,"In")]),glowButton("Choose a different Out card",function(){m.out=null;renderWhatOut();},"linkbtn"));
+            var old=whatOutRoles(out),fresh=whatOutRoles(inc),gain=fresh.filter(function(x){return !old.some(function(y){return y.key===x.key;});}),loss=old.filter(function(x){return !fresh.some(function(y){return y.key===x.key;});});
+            if(gain.length||loss.length)box.append(whatOutFact("Recognized roles that change",[gain.length?"In: "+gain.map(function(r){return r.word;}).join(", "):null,loss.length?"Out: "+loss.map(function(r){return r.word;}).join(", "):null].filter(Boolean).join(". ")+". Role labels can be incomplete."));
+            if(typeof out.cmc==="number"&&typeof inc.cmc==="number")box.append(whatOutFact("Mana value",out.cmc+" → "+inc.cmc+". "+(inc.cmc===out.cmc?"Same mana value.":inc.cmc<out.cmc?"Lower printed mana value.":"Higher printed mana value.")+(out.frontType.includes("Land")!==inc.frontType.includes("Land")?" This also changes the number of land cards.":"")));
+            try{var live=slimsNow(),remain=live.filter(function(c){return CS.nameKey(c.name)!==CS.nameKey(out.name);}),entry=cutEntry(m.out),otherCopies=entry&&entry.qty-(S.state.cuts[entry.name]||0)>1;if(otherCopies)remain=live.slice();
+              box.append(whatOutRelationships(otherCopies?"Outgoing card still has another copy":"Recognized connections of the outgoing card",whatOutRelationshipCards(live,out)),whatOutRelationships("Recognized connections of the incoming card",whatOutRelationshipCards(remain.concat([inc]),inc)));
+            }catch(e){box.append(whatOutFact("Connections","Could not assess direct relationships for this pair."));}
+            box.append(el("p",{class:"muted small",text:"You choose the trade. No net improvement has been verified."}));
+          }
+          var actions=el("div",{class:"what-action"},[glowButton("Keep deck unchanged",function(){closeDialog($("whatOutDialog"));})]);
+          if(m.out)actions.append(glowButton("Make Swap",function(){whatOutCommit(m);},"what-swap"));
+          box.append(actions);
+        }
+        function whatOutCommit(m) {
+          flushPending();
+          if(!whatOutCurrent(m)||m.pair||S.saveFailed||saveConflict()||tuneState(latestState())!==m.stamp){whatOutFeedback("Deck or save changed. Reopen the comparison before swapping.");return;}
+          var why=whatOutCandidateReason(m.candidate)||whatOutCutReason(m.out);
+          if(why||pinStops(m.out)){whatOutFeedback(why||"Card protection changed. Reopen the comparison.");return;}
+          var entry=cutEntry(m.out),before=S.state,inc=m.candidate,cut=applyCut(before,entry);
+          if(CS.cutCount(cut.cuts)!==CS.cutCount(before.cuts)+1){whatOutFeedback("Could not cut the selected copy. Nothing changed.");return;}
+          var next=CS.decide(cut,inc.id,"add",Date.now(),null);
+          if(next.decisions[inc.id]!=="add"){whatOutFeedback("Could not record the incoming card. Nothing changed.");return;}
+          S.cardInfo[inc.id]=inc;S.state=next;recordPair(inc.id,entry,before);
+          m.pair=activePairs().find(function(p){return p.id===inc.id;});
+          if(!m.pair || deckTotals().total!==100){S.state=before;S.pairs=S.pairs.filter(function(p){return p.id!==inc.id;});delete S.swapPaired[inc.id];m.pair=null;whatOutFeedback("Swap could not be recorded safely. No deck change was saved.");return;}
+          persist();noteChange();render();renderWhatOut();if(S.saveFailed)whatOutFeedback("Swap is in this tab but could not be saved. Undo or restore storage access before leaving.");
+        }
+        $("whatOutBtn").onclick=function(){openWhatOut();};
+        $("whatOutClose").onclick=function(){closeDialog($("whatOutDialog"));};
+        $("whatOutDialog").addEventListener("close",function(){if(whatOut)whatOut.seq++;whatOut=null;});
         function cutEntry(name) {
           var key = CS.nameKey(name);
           var e = S.exportNames[key];
@@ -18593,6 +18757,9 @@
           if (!item.restore && !item.remove && (choice === "skip" || choice === "maybe")) {
             addAction("Add", function () { moveToAdd(info.id); }, "restore");
             addAction(choice === "skip" ? "Put Back" : "Remove", function () { removePick(info.id); });
+          }
+          if (!item.remove && !item.restore && !item.isCmd && whatOutReady() && !whatOutCandidateReason(info)) {
+            addAction("What comes out?", function () { openWhatOut(info); }, "what-card-action");
           }
           var details = effectDetails(info);
           if (details.length) {
@@ -21403,6 +21570,7 @@
             quick.items.length ? glowButton("Recap",seeRecap,"round-finish") : null
           ]);
           box.appendChild(bar);
+          box.appendChild(glowButton("Choose a card to add",function(){openWhatOut();},"linkbtn what-open"));
         }
         function roundSummary(box) {
           var swaps = roundSwaps();
@@ -21576,6 +21744,7 @@
               undoPair(prior);
             }, "undo-pair"));
           }
+          actions.push(glowButton("Choose a card to add",function(){openWhatOut();},"what-open"));
           box.appendChild(el("section", { class: "round-panel round-empty" }, [
             el("h2", { text: title }),
             quick && quick.items.length ? el("p", { class: "round-info", text: quick.items.length + " reviewed this round" }) : null,
