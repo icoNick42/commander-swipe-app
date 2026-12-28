@@ -3981,6 +3981,23 @@
   };
 
   /**
+   * Whether the Themes panel may say a card makes theme `l` happen. Scoring uses wider labels on purpose: a card that
+   * untaps only creatures and a clone each help some of the same decks. Neither untaps a mana rock or blinks anything.
+   */
+  CS.themeShown = function (c, side, l) {
+    if (side !== "gives" || (l !== "untap" && l !== "blink")) return true;
+    var text = String(c.text || "").replace(/\([^)]*\)/g, "").toLowerCase();
+    if (!text) return true;
+    if (l === "blink")
+      return /\bexiles?\b[^\n]*\breturns?\b[^.\n]*\bto the battlefield\b|\breturns? [^.\n]*\byou (control|own)\b[^.\n]*\bto (its owner's|their owner's|their owners'|your) hands?\b/.test(text);
+    var untaps = text.match(/\buntap (?!step|during|phase|symbol)[^.;\n]*/g) || [];
+    return !untaps.length || untaps.some(function (u) {
+      var what = u.split(/\band (after|there|if|you|until|that|gain|it)\b|,/)[0];
+      return !/\bcreatures?\b/.test(what) || /\b(permanents?|artifacts?|lands?)\b/.test(what);
+    });
+  };
+
+  /**
    * The deck's own synergy: each nonland card scored against the rest
    * (commander included, not scored itself). Cards that are mostly a role
    * (ramp, draw, removal...) and tie in to little (Fit under 50) are
@@ -4027,69 +4044,73 @@
     var scoredN = scored.reduce(function (a, x) {
       return a + x.n;
     }, 0);
-    var plan = {};
-    profile.cards.forEach(function (c) {
-      Object.keys(c.gives).forEach(function (l) {
-        plan[l] = plan[l] || { gives: 0, wants: 0 };
-        plan[l].gives += c.copies > 1 ? c.copies : 1; // cycle 42
-      });
-      Object.keys(c.wants).forEach(function (l) {
-        plan[l] = plan[l] || { gives: 0, wants: 0 };
-        plan[l].wants += c.copies > 1 ? c.copies : 1; // cycle 42
-      });
-    });
-    var planList = Object.keys(plan)
-      .filter(function (l) {
-        // copying abilities supports any plan; it isn't one (cycle 15)
-        return plan[l].gives > 0 && plan[l].wants > 0 && l !== "copyab";
-      })
-      .map(function (l) {
-        return {
-          label: l,
-          noun: CS.SYN_LABELS[l].short,
-          gives: plan[l].gives,
-          wants: plan[l].wants,
-        };
-      })
-      .sort(function (a, b) {
-        // cycle 11: the commander's own plan first (Tergrid: opponents
-        // sacrificing), then the deck's biggest two-sided plans
-        var cw = profile.commander ? profile.commander.wants : {};
-        return (cw[b.label] ? 1 : 0) - (cw[a.label] ? 1 : 0) ||
-          Math.min(b.gives, b.wants) - Math.min(a.gives, a.wants) ||
-          b.gives + b.wants - (a.gives + a.wants);
-      });
-    // cycle 16 (the panel needs context): two named examples on each side
-    // of each plan: the best tie-ins, not the commander (it's in most plans;
-    // named only when it's the one card on that side) and, where possible,
-    // not a card already named for an earlier plan.
-    var named = {};
-    planList.forEach(function (x) {
-      ["gives", "wants"].forEach(function (side) {
-        var pool = profile.cards
-          .filter(function (c) {
-            return c[side][x.label] && !c.land;
-          })
-          .sort(function (a, b) {
-            return (a.commander ? 1 : 0) - (b.commander ? 1 : 0) || (named[a.id] ? 1 : 0) - (named[b.id] ? 1 : 0) || (fits[b.id] || 0) - (fits[a.id] || 0);
+    // `shows` can hold back a label a card's own words don't support.
+    var themeList = function (shows) {
+      var plan = {};
+      profile.cards.forEach(function (c) {
+        ["gives", "wants"].forEach(function (side) {
+          Object.keys(c[side]).forEach(function (l) {
+            if (!shows(c, side, l)) return;
+            plan[l] = plan[l] || { gives: 0, wants: 0 };
+            plan[l][side] += c.copies > 1 ? c.copies : 1; // cycle 42
           });
-        pool = pool.filter(function (c) {
-          return !c.commander || pool.length === 1;
-        }).slice(0, 2);
-        pool.forEach(function (c) {
-          named[c.id] = true;
-        });
-        x[side === "gives" ? "giveNames" : "wantNames"] = pool.map(function (c) {
-          return CS.frontName(c.name);
         });
       });
-    });
+      var list = Object.keys(plan)
+        .filter(function (l) {
+          // copying abilities supports any plan; it isn't one (cycle 15)
+          return plan[l].gives > 0 && plan[l].wants > 0 && l !== "copyab";
+        })
+        .map(function (l) {
+          return {
+            label: l,
+            noun: CS.SYN_LABELS[l].short,
+            gives: plan[l].gives,
+            wants: plan[l].wants,
+          };
+        })
+        .sort(function (a, b) {
+          // cycle 11: the commander's own plan first (Tergrid: opponents
+          // sacrificing), then the deck's biggest two-sided plans
+          var cw = profile.commander ? profile.commander.wants : {};
+          return (cw[b.label] ? 1 : 0) - (cw[a.label] ? 1 : 0) ||
+            Math.min(b.gives, b.wants) - Math.min(a.gives, a.wants) ||
+            b.gives + b.wants - (a.gives + a.wants);
+        });
+      // cycle 16 (the panel needs context): two named examples on each side
+      // of each plan: the best tie-ins, not the commander (it's in most plans;
+      // named only when it's the one card on that side) and, where possible,
+      // not a card already named for an earlier plan.
+      var named = {};
+      list.forEach(function (x) {
+        ["gives", "wants"].forEach(function (side) {
+          var pool = profile.cards
+            .filter(function (c) {
+              return c[side][x.label] && !c.land && shows(c, side, x.label);
+            })
+            .sort(function (a, b) {
+              return (a.commander ? 1 : 0) - (b.commander ? 1 : 0) || (named[a.id] ? 1 : 0) - (named[b.id] ? 1 : 0) || (fits[b.id] || 0) - (fits[a.id] || 0);
+            });
+          pool = pool.filter(function (c) {
+            return !c.commander || pool.length === 1;
+          }).slice(0, 2);
+          pool.forEach(function (c) {
+            named[c.id] = true;
+          });
+          x[side === "gives" ? "giveNames" : "wantNames"] = pool.map(function (c) {
+            return CS.frontName(c.name);
+          });
+        });
+      });
+      return list;
+    };
     scored.sort(function (a, b) {
       return a.score - b.score;
     });
     return {
       score: scoredN ? Math.round(sum / scoredN) : 0,
-      plan: planList,
+      plan: themeList(function () { return true; }),
+      themes: themeList(CS.themeShown), // for the Themes panel only: every card counted there must do what its bar says
       weakest: scored.slice(0, 5),
       staples: staples,
       scored: scored.length,

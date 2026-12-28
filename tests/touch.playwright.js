@@ -93,6 +93,17 @@ async function check(browser,width,height){
     for(const t of bar.tabs.slice().reverse()){
       await p.touchscreen.tap(t.x,t.y);
       await p.waitForSelector("#"+t.id+"[aria-current=page]",{timeout:3000});
+      if(w>h&&/Add|Cut/.test(t.id)){
+        // A phone on its side shows the whole card and its choices together, so nobody has to scroll over the card.
+        await p.waitForSelector("#stage .card");await p.waitForTimeout(100);
+        const side=await p.evaluate(()=>{
+          window.scrollTo(0,0);
+          const box=s=>{const {left,top,right,bottom,width}=document.querySelector(s).getBoundingClientRect();return {left,top,right,bottom,width};};
+          return {card:box("#stage .card"),choices:box("#actions"),head:box("#app .deckbar").bottom,foot:box("#tabBar").top};
+        });
+        assert.ok(side.card.width>=110&&side.card.right<=side.choices.left&&side.card.top>=side.head&&side.card.bottom<=side.foot&&
+          side.choices.top>=side.head&&side.choices.bottom<=side.foot,t.id+" sideways "+JSON.stringify(side));
+      }
       if(t.id==="tabDeck"){
         // The last shelf's first card. Every card is on its shelf, with no fold to open.
         assert.equal(await p.locator("#deckGallery details").count(),0);

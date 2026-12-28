@@ -245,3 +245,35 @@ test("direct low-cost effects never erase printed restrictions or invent a role"
     }
   }
 });
+
+test("the Themes panel names only cards whose own words make the theme happen", () => {
+  const card = text => ({text});
+  const yes = (l,text) => assert.equal(CS.themeShown(card(text),"gives",l),true,text);
+  const no = (l,text) => assert.equal(CS.themeShown(card(text),"gives",l),false,text);
+  yes("untap","Untap all permanents you control during each other player's untap step.");
+  yes("untap","{T}: Untap another target artifact.");
+  yes("untap","Untap target artifact, creature, or land.");
+  yes("untap","Untap up to two target artifacts and/or creatures.");
+  yes("untap","Untap all creatures you control. Untap target land.");
+  no("untap","Untap all other creatures you control and after this phase, there is an additional combat phase.");
+  no("untap","Untap all creatures that attacked this turn. After this main phase, there is an additional combat phase.");
+  no("untap","Untap target creature you control. (Its lands stay tapped.)");
+  yes("blink","Exile target creature you control, then return it to the battlefield under its owner's control.");
+  yes("blink","Exile any number of target nonland permanents you control. Return those cards to the battlefield at the beginning of the next end step.");
+  yes("blink","Return target creature you control to its owner's hand.");
+  no("blink","You may have this creature enter as a copy of a creature card in a graveyard.");
+  no("blink","Return target creature card from your graveyard to the battlefield.");
+  // A reward side and every other theme stay as they were.
+  assert.equal(CS.themeShown(card("When this creature enters, draw a card."),"wants","blink"),true);
+  assert.equal(CS.themeShown(card("Create a 1/1 white Soldier creature token."),"gives","bodies"),true);
+  for (const {cards,commanders} of set) {
+    const slims = cards.map(({card,qty}) => ({...CS.slimCard(card),copies:qty}));
+    const syn = CS.deckSynergy(CS.deckProfile(slims,commanders[0]),slims);
+    for (const t of syn.themes) {
+      assert.ok(t.gives>0 && t.wants>0 && t.giveNames.length && t.wantNames.length);
+      const same = syn.plan.find(p => p.label===t.label);
+      assert.ok(t.gives<=same.gives && t.wants===same.wants);
+      if (t.label!=="untap" && t.label!=="blink") assert.equal(t.gives,same.gives);
+    }
+  }
+});

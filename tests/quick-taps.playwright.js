@@ -99,6 +99,25 @@ async function run(browser,[width,height,motion,gap],journey){
     await p.waitForTimeout(700);if(await p.isVisible("#cutShowSwipe"))await press("#cutShowSwipe");
     await p.waitForTimeout(700);await brisk("skip");await p.waitForTimeout(700);
     await twice("#undoBtn","cuts",-1,350);
+    if(mobile){
+      // With several saved decks, Reset Choices sits where its dialog puts the tick box. The second tap must not flip it.
+      const middle=async s=>{const b=await p.locator(s).boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
+      const decksSheet=async()=>{await p.waitForTimeout(550);if(!await p.isVisible("#deckSheet"))await press("#deckBtn");await p.waitForTimeout(550);};
+      await decksSheet();await press("#resetChoices");const box=(await middle("#resetOption"))[1];await p.keyboard.press("Escape");
+      await decksSheet();const low=(await middle("#resetChoices"))[1];
+      await p.locator("#deckSheet").evaluate((e,up)=>{e.style.transform="translateY("+up+"px)";},box-low);
+      const spot=await middle("#resetChoices");assert.ok(Math.abs(spot[1]-box)<3,"button and tick box share a place");
+      await at(spot);await p.waitForSelector("#resetList");const whole=await p.isChecked("#resetList");
+      if(gap)await p.waitForTimeout(gap);await at(spot);await p.waitForTimeout(100);
+      assert.equal(await p.isChecked("#resetList"),whole,"a double tap on Reset Choices leaves its tick box alone");
+      await p.waitForTimeout(550);await press("#resetOption");assert.equal(await p.isChecked("#resetList"),!whole,"then the tick box works");
+      await p.keyboard.press("Escape");await p.locator("#deckSheet").evaluate(e=>{e.style.transform="";});
+      // Your Decks opens at the top, wherever it was scrolled to before.
+      const sheetTop=()=>p.locator("#deckSheet").evaluate(e=>e.scrollTop);
+      await p.waitForTimeout(550);if(!await p.isVisible("#deckSheet"))await press("#deckBtn");
+      await p.locator("#deckSheet").evaluate(e=>{e.scrollTop=400;});await p.keyboard.press("Escape");
+      await p.waitForTimeout(550);await press("#deckBtn");assert.equal(await sheetTop(),0,"Your Decks opens at the top");
+    }
     assert.deepEqual(errors,[]);
     console.log(apple?"webkit":"chromium",width+"x"+height,motion,gap+" ms",JSON.stringify(await saved()));
   }finally{await ctx.close();}

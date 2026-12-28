@@ -147,6 +147,12 @@ async function journey(browser,width,height,extra){
     await badge.waitFor();
     assert.equal(await badge.getAttribute("aria-expanded"),"false");
     assert.doesNotMatch(await badge.innerText(),/bracket/i);
+    // Late card details redraw the card, which closes this list. Wait until the same button has stayed for a while.
+    await p.waitForFunction(()=>{
+      const b=document.querySelector('button[aria-controls="comboList"]');
+      if(!b||b!==window.lastBadge){window.lastBadge=b;window.badgeAt=performance.now();return false;}
+      return performance.now()-window.badgeAt>1000;
+    });
     assert.ok(await badge.evaluate(b=>{
       b.scrollIntoView({block:"center",behavior:"instant"});
       const r=b.getBoundingClientRect();

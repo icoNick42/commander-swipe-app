@@ -135,6 +135,7 @@ async function check(browser,w,h){
     await p.keyboard.press("Escape");
     await p.waitForSelector(dialog,{state:"detached"});
     assert.equal(await p.evaluate(()=>document.activeElement.classList.contains("feedback-trigger")),true);
+    await p.waitForTimeout(550); // a player's pace: the button is where the last tap was
     await click(button);
     assert.equal(await p.inputValue("#feedbackPreview"),first);
     await click(dialog+" .sheethead button");
