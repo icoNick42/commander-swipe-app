@@ -230,8 +230,36 @@ async function check(browser, width, height) {
   const box = await button.boundingBox();
   assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1);
   assert.ok(await mixed.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  // The copy must not hand the wrong printing to the next app. Other lines keep theirs.
+  const copied = async (p) => {
+    await p.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { window.copied = t; } } });
+      document.getElementById("copyDeckBtn").click();
+    });
+    await p.waitForFunction(() => window.copied);
+    return p.evaluate(() => window.copied.split("\n"));
+  };
+  const out = await copied(mixed.p);
+  assert.ok(out.includes("1 Swords to Plowshares") && out.includes("1 Cats of Truth (TST) 2"), out.slice(-3).join("\n"));
+  assert.ok(!out.some((l) => /\(TST\) 1$/.test(l)));
+  assert.match(await mixed.p.locator("#totalSec .copyhint").textContent(), /by name only/);
   assert.deepEqual(mixed.errors, []);
   await mixed.ctx.close();
+  // A name nobody knows, or a second lookup that fails, leaves only the set and number to go by. The page says that too.
+  for (const [row, used, fail] of [["1 Swrods to Plowshares (TST) 1", "Emeritus of Truce", false], ["1 Swords to Plowshares (TST) 1", "Emeritus of Truce", true]]) {
+    const list = named(lines.concat(row, "1 Cats of Truth (TST) 2")),
+      name = row.slice(2, -8);
+    const odd = await open(browser, width, height, list, fail);
+    assert.equal(+(await odd.p.textContent("#deckTotal")), count + 2);
+    const said = await odd.p.locator("#importIssues").innerText();
+    const want = "Line " + (list.split("\n").indexOf(row) + 1) + " says " + name + ". We couldn't find that name, so we used its set and number: " + used + ".";
+    assert.ok(said.includes(want), said);
+    assert.doesNotMatch(said, /Cats of Truth/);
+    if (process.env.UX_VIEWS && !fail) await odd.p.screenshot({ path: process.env.UX_VIEWS + "/" + width + "-unknown-name.png" });
+    assert.ok((await copied(odd.p)).includes(row), "the printing is all this line has, so the copy keeps it");
+    assert.deepEqual(odd.errors, []);
+    await odd.ctx.close();
+  }
   console.log(
     width,
     "a card sharing a name with another card's second half loads, misses stay honest",

@@ -6936,12 +6936,12 @@
                   return { data: r.data.concat(r2.data), notFound: r2.notFound };
                 })
                 .catch(function () {
-                  return r; // the first answer still loads the deck
+                  return { data: r.data, notFound: r.notFound, failed: true }; // the first answer still loads the deck
                 });
             })
             .then(function (r) {
               if (token !== loadSeq) return;
-              var matched = CS.matchCollection(parsed.cards, r.data);
+              var matched = CS.matchCollection(parsed.cards, r.data, r.failed);
               var candidates = CS.commanderCandidates(matched);
               if (sampleMode && (CS.importCounts(matched).resolved !== 100 ||
                   !candidates.some(function (c) { return c.name === preferCommander; }))) {
@@ -7019,11 +7019,15 @@
           });
           var issue = $("importIssues");
           var counts = S.importCounts;
-          // The name and the set and number are different cards. The name was used (CS.matchCollection).
-          var mixed = S.matched.filter(function (m) { return m.other; }).map(function (m) {
-            return "Line " + m.line.lineNo + " says " + m.line.name + ", but its set and number are " +
-              CS.frontName(m.other.name) + ". We used " + CS.frontName(m.card.name) + ".";
+          // The name and the set and number are different cards, or no card has that name (CS.matchCollection).
+          var mixed = S.matched.filter(function (m) { return m.other || m.unnamed; }).map(function (m) {
+            var says = "Line " + m.line.lineNo + " says " + m.line.name, used = CS.frontName(m.card.name);
+            return m.other
+              ? says + ", but its set and number are " + CS.frontName(m.other.name) + ". We used " + used + "."
+              : says + ". We couldn't find that name, so we used its set and number: " + used + ".";
           });
+          if (!sampleMode) document.querySelector("#totalSec .copyhint").textContent = "Keeps your imported printings" +
+            (wrongPrintings().length ? ". Mismatched lines copy by name only." : "");
           issue.hidden = !notFound.length && !S.parsed.unread.length && !mixed.length;
           issue.replaceChildren();
           if (!issue.hidden) {
@@ -17960,6 +17964,11 @@
           $("doneCopyBtn").classList.remove("copied");
         }
 
+        /** Import lines whose set and number are some other card than the one named. */
+        function wrongPrintings() {
+          return S.matched.filter(function (m) { return m.other; }).map(function (m) { return m.line.lineNo; });
+        }
+
         function exportTextFor(t) {
           if (t.pending.some(function (id) { return !S.cardInfo[id]; })) return null;
           return CS.updatedDeckText(
@@ -17969,6 +17978,7 @@
               return S.cardInfo[id].name;
             }),
             S.build ? S.build.rec.basics : null, // cycle 47
+            wrongPrintings(),
           );
         }
 

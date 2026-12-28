@@ -8131,8 +8131,8 @@ test("When a line's name and its printing are different cards, the name wins and
   assert.deepEqual(CS.retryIdentifiers(cards, [ring]), [{ name: "Quick Spark" }]);
   const m = CS.matchCollection(cards, [ring, bolt]);
   assert.deepEqual(m.map(x => [x.card.id, x.other ? x.other.id : null]), [["bolt", "ring"], ["ring", null]]);
-  // With no other card to point to (the name is unknown or the second lookup failed), the printing stands.
-  assert.deepEqual(CS.matchCollection(cards, [ring]).map(x => [x.card.id, !!x.other]), [["ring", false], ["ring", false]]);
+  // With no other card to point to (the name is unknown or the second lookup failed), the printing stands, and the line says so.
+  assert.deepEqual(CS.matchCollection(cards, [ring]).map(x => [x.card.id, !!x.other, !!x.unnamed]), [["ring", false, true], ["ring", false, false]]);
   // A reversible printing has its identity on its halves only.
   const both = { name: "Bird // Bird", set: "abc", collector_number: "9", id: "both", card_faces: [{ name: "Bird", oracle_id: "bird" }, { name: "Bird", oracle_id: "bird" }] };
   const [wrong, right] = CS.matchCollection(CS.parseExport("1 Quick Spark (ABC) 9\n1 Bird (ABC) 9").cards, [both, bolt]);
@@ -8158,9 +8158,21 @@ test("A printing's own names never count as a different card", () => {
   assert.deepEqual(CS.retryIdentifiers([half], [two]), [{ name: "Older House" }]);
   assert.deepEqual(CS.matchCollection([half], [two, two])[0], { line: half, card: two });
   assert.deepEqual(CS.matchCollection([half], [two, own])[0], { line: half, card: own, other: two });
+  // A token or a pack insert with that name is not the card the list means.
+  for (const type_line of ["Token Artifact \u2014 House", "Card // Card", "Card"])
+    assert.deepEqual(CS.matchCollection([half], [two, { ...own, type_line }])[0], { line: half, card: two });
+  // If the second lookup failed, nobody checked whether another card owns that name.
+  assert.deepEqual(CS.matchCollection([half], [two], true)[0], { line: half, card: two, unnamed: true });
   // The same card found again by name keeps the printing the player chose.
   const line = { name: "Unlisted Name", set: "abc", number: "7", qty: 1 };
   assert.equal(CS.matchCollection([line], [renamed, { name: "Unlisted Name", oracle_id: "r", id: "again" }])[0].card, renamed);
+});
+test("Copying the deck leaves the wrong set and number off the reported lines only", () => {
+  const text = "Deck\n2 Quick Spark (ABC) 263 *F*\n1 Plain Ring (ABC) 263\n1 Quick (Odd) Name (P1) 4p\n\nSideboard\n1 Quick Spark (ABC) 263";
+  const copy = (lines, cuts) => CS.updatedDeckText(text, cuts || {}, [], null, lines).split("\n");
+  assert.equal(copy([]).join("\n"), text);
+  assert.deepEqual(copy([2, 4, 7]), ["Deck", "2 Quick Spark *F*", "1 Plain Ring (ABC) 263", "1 Quick (Odd) Name", "", "Sideboard", "1 Quick Spark"]);
+  assert.equal(copy([2], { "Quick Spark": 1 })[1], "1 Quick Spark *F*");
 });
 test("Updating draft quantities absorbs generated copies once and rejects ambiguous increments", () => {
   const start = "1 Forest\n1 Island";
