@@ -11748,6 +11748,12 @@
         function waitsForLook(choice) {
           return S.mode === "cut" ? choice !== "maybe" : isReview() ? choice !== "add" : choice === "add";
         }
+        /** The decided card is still flying off. The next one isn't on top yet, so the same buttons wait already. */
+        function stageLeaves() {
+          document.querySelectorAll("#actions [data-choice]").forEach(function (b) {
+            if (waitsForLook(b.getAttribute("data-choice"))) b.setAttribute("aria-disabled", "true");
+          });
+        }
         function stageShows(id) {
           var all = Array.from(document.querySelectorAll("#actions [data-choice]"));
           all.forEach(function (b) { b.removeAttribute("aria-disabled"); });
@@ -11816,6 +11822,7 @@
             render();
           };
           S.busy = true;
+          stageLeaves();
           showHint(card, choice, 1);
           var ms = flyOut(card, choice, fromDrag); // cycle 59
           pending = { timer: setTimeout(finish, ms), commit: finish };
@@ -13119,6 +13126,7 @@
             render();
           };
           S.busy = true;
+          stageLeaves();
           pending = { timer: setTimeout(finish, ms), commit: finish };
         }
 

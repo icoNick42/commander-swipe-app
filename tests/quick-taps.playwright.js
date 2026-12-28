@@ -56,8 +56,10 @@ async function run(browser,[width,height,motion,gap]){
     await p.waitForTimeout(400);const skips=(await saved()).skips;
     await press("#actions [data-choice=skip]");await press("#actions [data-choice=skip]");
     await p.waitForTimeout(400);assert.equal((await saved()).skips,skips+2,"Skip never waits in Add Cards");
-    await press("#actions [data-choice=add]");await p.waitForTimeout(700);
-    await press("#actions [data-choice=add]");await p.waitForTimeout(700);
+    // Playwright presses a button as soon as it looks ready. Even while a card flies off, such a press must count.
+    const adds=(await saved()).adds;
+    await press("#actions [data-choice=add]");await press("#actions [data-choice=add]");
+    assert.equal((await saved()).adds,adds+2,"a button that looks ready is never ignored");await p.waitForTimeout(700);
     await mode("Cut");
     await p.waitForSelector("#cutListView .cut,#actions [data-choice=skip]");
     if(await p.locator("#cutListView .cut").first().isVisible()){
