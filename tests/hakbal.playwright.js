@@ -64,7 +64,8 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
-    assert.equal((await p.innerText("#sampleBtn")).trim(),"Try Y\u2019shtola\u2019s precon (Scions & Spellcraft)");
+    assert.equal((await p.innerText("#sampleBtn")).trim(),"Try a Sample Deck");
+    assert.match(await p.innerText(".sample-offer"),/Y\u2019shtola\u2019s Scions & Spellcraft precon/);
     assert.doesNotMatch(await p.innerText(".sample-offer"),/noncreature|drain/i);
     assert.equal(await p.innerText(".sample-offer p a"),"View decklist");
     assert.equal(await p.getAttribute(".sample-offer p a","href"),"https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists");

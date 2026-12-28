@@ -67,16 +67,20 @@ async function check(browser,w,h) {
   try {
     await mode(p,"Add");
     const why="#stage .meta .why";
-    await p.click(why+" summary");
-    await audit(p,why);
+    // On a phone the card is the way in: a tap opens it large with its details.
+    const phone=w<900,addWhy=phone?"#cardViewActions .why":why;
+    if(phone){assert.equal(await p.locator(why).count(),0);await p.click("#stage .card");await p.waitForSelector("#cardView[open]");}
+    await p.click(addWhy+" summary");
+    await audit(p,addWhy);
     await audit(p,"#stage .card");
     const addAlt=await p.getAttribute("#stage .card img","alt");
     const added=all.find(c=>addAlt.startsWith(c.name+". "));
     assert.ok(added && added.oracle_text,"expected a known card with rules");
     assert.ok(addAlt.includes(added.type_line),"preserve the type in accessible text");
-    assert.ok((await p.textContent(why+" .whybody")).length>15);
+    assert.ok((await p.textContent(addWhy+" .whybody")).length>15);
     await snap("add");
-    await p.click(why+" summary");
+    if(phone){await p.click("#cardViewClose");await p.waitForSelector("#cardView",{state:"hidden"});}
+    else await p.click(why+" summary");
     await p.click('#actions [data-choice="add"]');
     assert.equal(await total(p),101);
     assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);

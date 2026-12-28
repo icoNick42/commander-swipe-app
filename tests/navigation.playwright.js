@@ -63,7 +63,11 @@ async function check(browser,width,height,colorScheme,restore){
       return r.height>=43&&r.width>=43&&r.left>=-1&&r.right<=innerWidth+1;
     })),selector+" targets");
   }
-  const jump=id=>click('#setupNav [aria-controls="'+id+'"]');
+  // The jump links appear once something is saved. A first visit is short enough without them.
+  const jump=async id=>{
+    if(await p.isVisible("#setupNav"))return click('#setupNav [aria-controls="'+id+'"]');
+    await p.locator("#"+id).evaluate(e=>e.scrollIntoView({block:"start"}));
+  };
   const visible=async sel=>assert.ok(await p.locator(sel).evaluate(el=>{
     const r=el.getBoundingClientRect();
     return r.top>=-1&&r.bottom<=innerHeight+1&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(el.tagName)===el;
@@ -81,7 +85,7 @@ async function check(browser,width,height,colorScheme,restore){
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
     await p.evaluate(()=>document.fonts.ready);
-    await fit("#setupNav button:visible");
+    await fit();assert.equal(await p.isVisible("#setupNav"),false,"nothing saved to jump to");
     if(restore){
       await click("#deckBackup > summary");
       const chooser=p.waitForEvent("filechooser");

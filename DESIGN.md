@@ -14,6 +14,11 @@ The look and layout rules for `index.html`. Written in PM cycle 4 (2026-11-17). 
 - Add Cards and Cut Cards share the card stage. Add keeps the quick lists, filters, and sort. Cut offers a swipe or list view for trimming to 100.
 - Tune Deck pairs a card from the current deck with a recommendation at 100 cards. Keep, Pass, Swap, and Undo use the current deck state and card ranking. The pair comes first at every width. One Filters button holds every optional control, and the lines under the pair never repeat the rules printed on the cards.
 - Your Deck opens to art, the live count and copy action, recent changes, role cards, and type groups. Changes retains the existing decision lists. Analysis brings together the existing game plan, bracket, role counts, and combos.
+- **One phone layout for every deck** (under 900 px, `#app.card-first`). A 48 px deck bar holds the deck's name and its count and opens Your Decks, which has New Deck, Reset Choices, switching and updating. Under it come one row of list buttons that scrolls sideways, the card, its choices, and the role meters above the tabs. A draft and a full deck use the same rows. `fitCutCard()` gives the card whatever height the other rows leave, so add a row only when it is worth making the card smaller.
+- **Details are a tap on the card** on a phone, never a fold beneath it. The swipe hint goes away after three choices.
+- **The deck answers in place.** The count in the bar and the role meter that grew move for half a second. Nothing pops up over the card, and the line above the card keeps its height so the card never shifts.
+- **Commander art and its credit appear together,** on Your Deck only. Your Deck opens on the commander, the count and Copy side by side, then one sideways shelf of whole cards per type.
+- **The start page shows cards early.** Import stays short until something is pasted. Commander ideas are a sideways shelf. The chosen commander replaces the ideas, so the card, the table choice and Start Building fit on one screen.
 - The phone uses four bottom tabs. Desktop shows lists at left, the card stage in the middle, and Your Deck at right. Artwork uses the full card frame and has no stamps or color filters. Commander colors are used for light around the card. Reduced motion follows the device setting.
 
 ## Principles

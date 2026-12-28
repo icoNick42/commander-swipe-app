@@ -68,8 +68,7 @@ async function check(browser,width,height,broken=false){
     }));
     assert.ok(chrome.name<=1&&chrome.heading<=1&&chrome.keys<=1&&chrome.overflow===0,JSON.stringify(chrome));
     assert.deepEqual(chrome.actions,["Cut","Not Sure","Keep"]);
-    assert.equal(await p.locator("#newDeckQuick").innerText(),"New Deck");
-    assert.equal(await p.locator("#resetQuick").getAttribute("aria-label"),"Reset Choices");
+    for(const id of ["#newDeckQuick","#resetQuick"])assert.equal(await p.isVisible(id),false,id+" lives inside Your Decks on a phone");
     assert.doesNotMatch(chrome.visibleStageText,/What would you lose\?|Possible cut|Cut idea/);
     if(broken){await p.waitForSelector("#stage .textface");assert.match(await p.locator("#stage .textface").innerText(),new RegExp(title.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&")));}
     assert.equal(await p.locator("#stage .cut-compact-rules").count(),0);
@@ -80,12 +79,12 @@ async function check(browser,width,height,broken=false){
       const rect=s=>document.querySelector(s).getBoundingClientRect();
       const card=rect("#stage .card"),bar=rect("#tabBar"),actions=rect("#actions");
       return {artWidth:card.width,artHeight:card.height,gap:bar.top-actions.bottom,
-        heading:["#deckBtn","#newDeckQuick","#resetQuick"].map(s=>({width:rect(s).width,height:rect(s).height})),
+        heading:["#deckBtn"].map(s=>({width:rect(s).width,height:rect(s).height})),
         choices:[...document.querySelectorAll("#actions button")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))};
     });
     assert.ok(Math.abs(layout.artWidth/layout.artHeight-488/680)<.02,JSON.stringify(layout));
     assert.ok(layout.gap>=4&&layout.gap<=38,"Decision row should be safely near the bottom: "+JSON.stringify(layout));
-    assert.ok(layout.heading.every(b=>b.width>=44&&b.height>=64)&&layout.choices.every(b=>b.width>=44&&b.height>=56),JSON.stringify(layout));
+    assert.ok(layout.heading.every(b=>b.width>=width-24&&b.height>=44&&b.height<=60)&&layout.choices.every(b=>b.width>=44&&b.height>=56),JSON.stringify(layout));
     if(!broken)assert.ok(layout.artWidth>=(width>=390?350:195),"Use the available space: "+JSON.stringify(layout));
     await capture("cut");
     if(width===320&&!broken){
@@ -99,9 +98,9 @@ async function check(browser,width,height,broken=false){
         const label=document.getElementById("cmdName");
         return {label:label.textContent,headerHeight:document.querySelector("#app .deckbar").offsetHeight,stacked:document.querySelector("#app .deckbar").classList.contains("deckbar-stacked"),labelWidth:label.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth,
           fits:label.clientWidth>0&&label.clientHeight>0&&label.scrollWidth<=label.clientWidth+1&&label.scrollHeight<=label.clientHeight+1,
-          header:["#deckBtn","#newDeckQuick","#resetQuick"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {w:r.width,h:r.height,fits:document.querySelector(s).scrollWidth<=document.querySelector(s).clientWidth+1}}), actions:[...document.querySelectorAll("#actions button")].map(e=>e.scrollWidth<=e.clientWidth+1)};
+          header:["#deckBtn"].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return {w:r.width,h:r.height,fits:document.querySelector(s).scrollWidth<=document.querySelector(s).clientWidth+1}}), actions:[...document.querySelectorAll("#actions button")].map(e=>e.scrollWidth<=e.clientWidth+1)};
       });
-      assert.equal(enlarged.label,long);assert.ok(enlarged.overflow===0&&enlarged.fits&&enlarged.stacked&&enlarged.headerHeight<200&&enlarged.labelWidth>=220&&enlarged.header.every(r=>r.w>=44&&r.h>=64&&r.fits)&&enlarged.actions.every(Boolean),JSON.stringify(enlarged));
+      assert.equal(enlarged.label,long);assert.ok(enlarged.overflow===0&&enlarged.fits&&enlarged.headerHeight<140&&enlarged.labelWidth>=170&&enlarged.header.every(r=>r.w>=44&&r.h>=44&&r.fits)&&enlarged.actions.every(Boolean),JSON.stringify(enlarged));
       await capture("125-percent-long-header-stress");
       const decision=p.locator("#actions [data-choice=skip]");await decision.scrollIntoViewIfNeeded();
       const reachable=await decision.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return r.width>=44&&r.height>=44&&e.contains(document.elementFromPoint(x,y))});
@@ -170,7 +169,7 @@ async function check(browser,width,height,broken=false){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
-    for(const args of [[390,844],[320,568],[390,844,true]])await check(browser,...args);
+    for(const args of [[390,844],[320,568],[430,739],[390,844,true]])await check(browser,...args);
     console.log("Cut clarity, completion, text fallback and persistence passed");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

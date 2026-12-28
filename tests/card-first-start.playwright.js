@@ -90,7 +90,9 @@ async function open(browser,width,height,broken=false,holdTags=false){
     if(tile){
       const button=p.locator("#starterGrid button").filter({hasText:leader});
       if(phone)await button.tap();else await button.click();
-      await p.waitForSelector('#starterGrid button[aria-pressed="true"]');
+      // The chosen commander takes the ideas' place, so it stays on screen with the table choice.
+      await p.waitForSelector("#chosenCmd");
+      assert.equal(await p.isVisible("#starterGrid"),false);assert.ok(await p.isVisible("#buildBtn"));
       const note=await p.innerText("#ideaNote");
       assert.ok(note.includes(leader));assert.match(note,/can set a plan later in Your Deck/);
       assert.doesNotMatch(note,/change the plan/i,"no plan exists yet");
@@ -251,10 +253,16 @@ async function check(browser,width,height){
       await t.click("#quickLists [data-feature=best]");await t.settle(GIADA,1);
       assert.equal(await t.name(),first);
       assert.equal(await p.isVisible("#quickLists [data-feature=best]"),false);
-      // The other tabs keep their header.
-      for(const name of ["Cut","Tune","Deck"]){
-        await t.tab(name);assert.ok(await p.isVisible("#newDeckQuick")&&await p.isVisible("#resetQuick"),name);
+      // Every tab has the same slim deck bar. New Deck and Reset Choices are one tap inside it.
+      const bars=[];
+      for(const name of ["Cut","Tune","Deck","Add"]){
+        await t.tab(name);bars.push(await p.locator("#app .deckbar").evaluate(e=>e.offsetHeight));
+        assert.equal(await p.isVisible("#newDeckQuick")||await p.isVisible("#resetQuick"),false,name);
+        await t.click("#deckBtn");await p.waitForSelector("#deckSheet[open]");
+        assert.ok(await p.isVisible("#newDeckFromSheet")&&await p.isVisible("#resetChoices"),name);
+        await p.keyboard.press("Escape");await p.waitForSelector("#deckSheet",{state:"hidden"});
       }
+      assert.ok(bars.every(h=>h===bars[0]&&h<=60),"one bar height on every tab: "+bars);
       await t.tab("Add");await fits(t);
       await enlarged(t);
     }
@@ -362,7 +370,15 @@ async function imported(t){
   await t.click("#quickImport");await p.fill("#exportText",list);await t.click("#loadBtn");
   await t.settle("Zurgo Stormrender",100);
   assert.equal(await p.locator("#planAsk").count(),0);
-  if(t.phone)for(const s of ["#stripMeters","#newDeckQuick","#resetQuick","#quickLists [data-feature=best]"])assert.ok(await p.isVisible(s),s+" at 100");
+  if(t.phone){
+    // A full deck gets the same phone layout as a draft, plus its role meters and lists.
+    for(const s of ["#stripMeters","#deckBtn","#stripCount","#quickLists [data-feature=best]"])assert.ok(await p.isVisible(s),s+" at 100");
+    for(const s of ["#newDeckQuick","#resetQuick","#artCredit","#deckPop"])assert.equal(await p.isVisible(s),false,s+" at 100");
+    const box=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();
+      return {card:r("#stage .card"),actions:r("#actions").bottom,meters:r("#stripMeters").bottom,bar:r("#tabBar").top,page:document.documentElement.scrollHeight-innerHeight,h:innerHeight,w:innerWidth};});
+    assert.ok(box.meters<=box.bar&&box.actions<=box.bar&&box.page<=1,"choices and meters clear the tabs: "+JSON.stringify(box));
+    if(box.w<=430&&box.h>=660)assert.ok(box.card.height>=box.h*.5,"the card leads the screen: "+JSON.stringify(box));
+  }
   await t.press("maybe");await t.press("add");assert.equal(await t.total(),101);
   const text=await t.exported(),now=await t.stored("^cs:(deckPlan|plan|deck2|pins|keep|swapUndo):");
   assert.ok(text.startsWith(list+"\n1 "));
@@ -440,7 +456,7 @@ async function lateGesture(browser,mode){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
   try{
-    for(const [w,h] of apple?[[320,568],[390,844],[390,664]]:[[1363,936],[320,568],[390,844]])await check(browser,w,h);
+    for(const [w,h] of apple?[[320,568],[390,844],[390,664]]:[[1363,936],[320,568],[390,844],[390,664]])await check(browser,w,h);
     await noArt(browser,320,568);
     for(const [w,h] of [[320,568],[320,667],[390,844]])await draftResume(browser,w,h);
     for(const mode of ["commit","cancel","navigate","tap"])await lateGesture(browser,mode);

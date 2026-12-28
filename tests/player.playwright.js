@@ -57,9 +57,9 @@ async function check(browser,w,h){
     assert.equal(r.method(),"GET");
     if(u.href.startsWith(app.href))
       assert.match(u.href.slice(app.href.length),/^(?:(?:index\.html|core\.js|manifest\.webmanifest|(?:icons|fonts|data|combos)\/[\w.-]+)(?:\?v=\d+)?)?$/);
-    else assert.match(u.href,/^https:\/\/(?:cards\.scryfall\.io\/small\/front\/[a-f\d]\/[a-f\d]\/[a-f\d-]{36}\.jpg\?\d+|api\.scryfall\.com\/cards\/(?:search\?q=|named\?exact=)[^&]+|json\.edhrec\.com\/pages\/commanders\/[\w-]+\.json|iconick42\.github\.io\/commander-swipe-data\/t\/[\w-]+\.json)$/);
+    else assert.match(u.href,/^https:\/\/(?:cards\.scryfall\.io\/normal\/front\/[a-f\d]\/[a-f\d]\/[a-f\d-]{36}\.jpg\?\d+|api\.scryfall\.com\/cards\/(?:search\?q=|named\?exact=)[^&]+|json\.edhrec\.com\/pages\/commanders\/[\w-]+\.json|iconick42\.github\.io\/commander-swipe-data\/t\/[\w-]+\.json)$/);
   }
-  await ctx.route("https://cards.scryfall.io/small/front/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
+  await ctx.route("https://cards.scryfall.io/normal/front/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
   let fail=false;
   const radar=[];
   await ctx.route("https://api.scryfall.com/**",r=>{
@@ -86,7 +86,7 @@ async function check(browser,w,h){
   const fit=async()=>assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+1),w+" overflow");
   const total=async n=>assert.equal(Number(await p.textContent("#deckTotal")),n);
   async function feedback(tune) {
-    const area=tune?"#tuneView .swap-more-info":"#stage .meta .why";
+    const area=tune?"#tuneView .swap-more-info":phone?"#cardViewActions .why":"#stage .meta .why";
     const card=tune?await p.locator("#tuneView .tune-pair .glow-card").last().getAttribute("aria-label"):
       await p.textContent("#stage .meta .cardname");
     const title="Not right for my deck", where=tune?"Tune Deck":"Add Cards";
@@ -100,6 +100,7 @@ async function check(browser,w,h){
       window.open=(...args)=>window.drafts.push(args);
       window.copied=undefined;
     });
+    if(!tune&&phone){await click("#stage .card");await p.waitForSelector("#cardView[open]");}
     await click(disclosure);
     await p.locator(button).scrollIntoViewIfNeeded();await p.waitForTimeout(550);
     await click(button);
@@ -141,6 +142,7 @@ async function check(browser,w,h){
     assert.equal(await storage(p),before);
     await total(100);
     await click(disclosure);
+    if(!tune&&phone){await click("#cardViewClose");await p.waitForSelector("#cardView",{state:"hidden"});}
     if(tune)await p.evaluate(()=>navigator.clipboard.writeText=async text=>{window.copied=text;});
   }
   async function browsing() {
