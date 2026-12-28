@@ -98,7 +98,7 @@ async function run(browser,width,height,mode){
       if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/initial-"+width+"-"+mode+".png"});
       // All recognized themes/wins remain discoverable at the cap; no new keys.
       const options=await p.evaluate(()=>({
-        runs:[...document.querySelectorAll("#planAsk [data-run],#planMore option")].map(e=>e.dataset.run||e.value).filter(Boolean).sort(),
+        runs:[...document.querySelectorAll("#planAsk [data-run]")].map(e=>e.dataset.run||e.value).filter(Boolean).sort(),
         wins:[...document.querySelectorAll("#planAsk [data-win]")].map(e=>e.dataset.win).filter(Boolean).sort(),
         knownRuns:CS.PLAN_RUNS.slice().sort(), knownWins:CS.PLAN_WINS.slice().sort()
       }));
@@ -107,12 +107,24 @@ async function run(browser,width,height,mode){
       const selected=p.locator('#planAsk [data-run][aria-pressed="true"]');
       while(await selected.count())await selected.first().click();
       await click('#planAsk [data-run="artifacts"]');
-      await p.selectOption("#planMore","enchantments");
-      await click("#planMoreAdd");await click('#planAsk [data-win="drain"]');
+      assert.equal(await p.locator("#planMoreAdd,#planMore").count(),0);
+      assert.equal(await p.locator("#planMoreThemes").getAttribute("aria-expanded"),"false");
+      await click("#planMoreThemes");await p.waitForSelector("#planMoreThemes[aria-expanded=true]");
+      assert.equal((await records()).length,0);
+      await click('#planAsk [data-run="enchantments"]');
+      await p.waitForSelector('#planAsk [data-run="enchantments"][aria-pressed=true]');
+      await click("#planMoreThemes");await p.waitForSelector("#planMoreThemes[aria-expanded=false]");
+      assert.ok(await p.isVisible('#planAsk [data-run="enchantments"]'));
+      await click('#planAsk [data-win="drain"]');
       assert.equal(await selected.count(),2);
       assert.match(await p.locator("#planAsk legend").first().innerText(),/Max 2/i);
-      assert.ok(await p.isDisabled("#planMoreAdd"));
       assert.ok(await p.isDisabled('#planAsk [data-run="blink"]'));
+      assert.equal(await p.locator('#planAsk [data-win][aria-pressed=true]').count(),1);
+      assert.match(await p.locator('#planAsk [data-win="drain"]').innerText(),/Drain or Direct Damage/);
+      assert.match(await p.locator('#planAsk [data-run="combats"]').innerText(),/Extra Combats/);
+      assert.match(await p.locator('#planAsk [data-run="pillowfort"]').innerText(),/Pillow Fort/);
+      assert.match(await p.locator('#planAsk [data-run="stax"]').innerText(),/Stax/);
+      assert.doesNotMatch(await p.innerText("#planAsk"),/why ask|turn down|how you want to win/i);
       await fit();
       if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/selected-"+width+"-"+mode+".png"});
       await click("#planUseBtn");await total(initial);await p.waitForSelector("#planSheet",{state:"hidden"});

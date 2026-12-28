@@ -3641,7 +3641,7 @@
       }
       #planRow { border: 1px solid var(--line); }
       #planAsk .goal-choices {
-        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
       }
       #planAsk .goal-choices button {
         display:flex; align-items:center; justify-content:space-between; gap:6px;
@@ -3655,12 +3655,21 @@
       #planAsk .goal-choices button[aria-pressed="true"]::after {
         content:"✓"; flex:none; font-size:1rem; font-weight:800;
       }
-      #planAsk .goal-choices .more-themes {
-        grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) auto;
-        align-items:stretch; gap:7px;
+      #planAsk .goal-more {
+        display:block; width:100%; margin-top:8px; text-align:center;
+        border:1px solid var(--line); border-radius:9px; color:var(--text);
+        min-height:44px; padding:8px 10px;
       }
-      #planAsk .goal-choices .more-themes select {
-        min-width:0; width:100%; border:1px solid var(--line); border-radius:9px;
+      #planAsk .goal-more[aria-expanded="true"] { border-color:var(--accent-line); }
+      #planAsk .goal-extra[hidden] { display:none; }
+      #planAsk .goal-extra { margin-top:8px; }
+      #planAsk .goal-estimate { color:var(--text); margin-bottom:7px; }
+      #planAsk .goal-purpose { color:var(--text); line-height:1.4; margin-bottom:14px; }
+      #planAsk .goal-limit { margin-inline-start:8px; font-weight:500; color:var(--muted); font-size:.87em; }
+      #planAsk.goal-editor .row { margin-top:14px; }
+      @media (min-width:900px) {
+        #planSheet:has(.goal-editor) { width:min(680px,calc(100vw - 48px)); max-width:680px; }
+        #planAsk.goal-editor .goal-choices { grid-template-columns:repeat(3,minmax(0,1fr)); }
       }
       #app #interactionLine .ix-stats { display:flex; gap:5px 12px; flex-wrap:wrap; color:var(--text); }
       #app #interactionLine .ix-details { margin-top:7px; padding:0; list-style:none; color:var(--text); display:grid; gap:6px; }
@@ -11222,7 +11231,14 @@
 
         // Presentation only: keep the engine's plan keys and natural sentence wording unchanged.
         function planLabel(k) {
-          return planWord(k).replace(/(^|\s)([a-z])/g, function (_, space, letter) {
+          // Existing keys only. The drain route already includes drain and burn.
+          var words = {
+            "go-wide":"Go Wide", aristocrats:"Creature Sacrifice", spells:"Instants & Sorceries",
+            lands:"Lands & Landfall", graveyard:"Graveyard", lifegain:"Lifegain",
+            aggro:"Team Combat", drain:"Drain or Direct Damage", combo:"Combo",
+            mill:"Mill", fights:"Forced Combat", pump:"Team Buffs", theft:"Play Opponents' Cards"
+          };
+          return words[k] || planWord(k).replace(/(^|\s)([a-z])/g, function (_, space, letter) {
             return space + letter.toUpperCase();
           });
         }
@@ -11324,24 +11340,18 @@
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           if (S.build && !S.commander.partner && !readWords && !S.importCounts.unresolved &&
               S.importCounts.resolved === 1 && deckTotals().total === 1) return starterPlan(box, dr, name);
-          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Check your game plan" }));
-          // cycle 37 (shorter text): the read in one line; why it matters behind a tap
-          box.appendChild(
-            el("p", {
-              class: "small",
-              text: readWords ? "Looks like: " + readWords + ". Right?" : "How would you like to play " + name + "?",
-            }),
-          );
+          box.classList.add("goal-editor");
+          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Game Plan" }));
+          if (readWords) box.appendChild(el("p", { class: "goal-estimate small" }, [
+            el("b", { text: "Deck estimate: " }), planDescription(read)
+          ]));
+          box.appendChild(el("p", { class: "goal-purpose small", text:
+            "Choose a focus, not every way your deck can win. Changing suggested choices can affect adds and cuts."
+          }));
           if (S.state && S.profile && playContext(slimsNow(), currentLeader()).facePlan)
             box.appendChild(el("p", { class: "small", text: "Your commander supports face-down play. Morph and disguise have no separate theme here. You can leave the theme open." }));
-          box.appendChild(
-            tip(
-              "Cards for the plan you pick move up. Cards that only serve a plan you turn down can become cut ideas. You can change it later from Your Deck.",
-              "Why ask?",
-            ),
-          );
-          var redraw = function () {
-            dr.touched = true;
+          var redraw = function (markTouched) {
+            if (markTouched !== false) dr.touched = true;
             var old = $("planAsk");
             if (old) old.replaceWith(planAskBox());
             var f = $("planAsk") && $("planAsk").querySelector("[data-focus]");
@@ -11351,7 +11361,7 @@
           if (dr.reviewed) box.appendChild(el("p", { class: "small", text: "Check these choices before saving them to this deck." }));
           // runs on: the common plans, plus the read and the draft
           appendPlanReset(box);
-          var runKeys = CS.PLAN_COMMON.slice();
+          var runKeys = CS.PLAN_COMMON.concat(["combats", "pillowfort", "stax"]);
           if (S.profile && S.profile.route && S.profile.route.topType) runKeys.push("kindred");
           // cycle 69: what the commander itself does is always a chip (Mothman: mill as fuel)
           CS.commanderPlans(S.profile).forEach(function (k) {
@@ -11361,61 +11371,64 @@
             if (runKeys.indexOf(k) === -1) runKeys.push(k);
           });
           var full = dr.runs.length >= 2;
-          // Keep positions stable as a player taps choices. Moving selected
-          // buttons to the front can move another target underneath the finger.
-          if (!dr.runOrder) dr.runOrder = dr.runs.concat(runKeys.filter(function (k) {
-            return dr.runs.indexOf(k) === -1;
-          }));
-          runKeys.forEach(function (k) {
-            if (dr.runOrder.indexOf(k) === -1) dr.runOrder.push(k);
+          // Stable layout and direct choices. Expanding the extra group doesn't
+          // change a draft, and an already-selected extra remains visible.
+          if (!dr.runOrder) {
+            dr.primaryRuns = dr.runs.concat(runKeys.filter(function (k) {
+              return dr.runs.indexOf(k) === -1;
+            }));
+            dr.runOrder = dr.primaryRuns.concat(CS.PLAN_RUNS.filter(function (k) {
+              return dr.primaryRuns.indexOf(k) === -1;
+            }));
+          }
+          var primary = dr.runOrder.filter(function (k) {
+            return dr.primaryRuns.indexOf(k) !== -1 || (!dr.moreThemes && dr.runs.indexOf(k) !== -1);
           });
-          runKeys = dr.runOrder.slice();
-          var runs = el("div", { class: "chips goal-choices" });
-          runKeys.forEach(function (k) {
+          var rest = dr.runOrder.filter(function (k) { return primary.indexOf(k) === -1; });
+          function themeButton(k) {
             var on = dr.runs.indexOf(k) !== -1;
-            runs.appendChild(
-              el("button", {
-                type: "button",
-                "aria-pressed": on ? "true" : "false",
-                "data-run": k,
-                text: planLabel(k) + (read.runs.indexOf(k) !== -1 ? " (Suggested)" : ""),
-                onclick: function () {
-                  var i = dr.runs.indexOf(k);
-                  if (i !== -1) dr.runs.splice(i, 1);
-                  else if (!full) dr.runs.push(k);
-                  dr.focusKey = "run:" + k;
-                  redraw();
-                },
-              }),
-            );
-          });
-          var rest = CS.PLAN_RUNS.filter(function (k) {
-            return runKeys.indexOf(k) === -1;
-          });
-          if (full) runs.querySelectorAll('[aria-pressed="false"]').forEach(function (b) { b.disabled = true; });
-          if (rest.length) {
-            var more = el("select", { id: "planMore", "aria-label": "More Themes" }, [el("option", { value: "", text: "More Themes…" })].concat(
-              rest.map(function (k) {
-                return el("option", { value: k, text: planLabel(k) });
-              }),
-            ));
-            // review Should 4: arrowing through a closed list fires change on each press, so adding waits for a button
-            var addTheme = el("button", {
+            var b = el("button", {
               type: "button",
-              id: "planMoreAdd",
-              text: "Add Theme",
+              "aria-pressed": on ? "true" : "false",
+              "data-run": k,
+              text: planLabel(k),
+              "aria-label": planLabel(k) + (read.runs.indexOf(k) !== -1 ? " (Deck estimate)" : ""),
               onclick: function () {
-                var k = more.value;
-                if (!k || dr.runs.length >= 2) return;
-                if (dr.runs.indexOf(k) === -1) dr.runs.push(k);
+                var i = dr.runs.indexOf(k);
+                if (i !== -1) dr.runs.splice(i, 1);
+                else if (dr.runs.length < 2) dr.runs.push(k);
                 dr.focusKey = "run:" + k;
                 redraw();
-              },
+              }
             });
-            addTheme.disabled = full;
-            runs.appendChild(el("div", { class: "more-themes" }, [more, addTheme]));
+            b.disabled = full && !on;
+            return b;
           }
-          box.appendChild(el("fieldset", null, [el("legend", { text: "Themes" + CS.DOT + dr.runs.length + " Selected (Max 2)" }), runs]));
+          var runs = el("div", { class: "chips goal-choices" }, primary.map(themeButton));
+          var themeField = el("fieldset", null, [
+            el("legend", null, [
+              "Theme Focus", el("span", { class: "goal-limit", text: dr.runs.length + " Selected (Max 2)" })
+            ]), runs
+          ]);
+          if (rest.length) {
+            var more = el("button", {
+              type: "button", id: "planMoreThemes", class: "goal-more",
+              "aria-expanded": dr.moreThemes ? "true" : "false",
+              "aria-controls": "planExtraThemes", "data-theme-more": "toggle",
+              text: dr.moreThemes ? "Fewer Themes" : "More Themes",
+              onclick: function () {
+                dr.moreThemes = !dr.moreThemes;
+                dr.focusKey = "theme-more:toggle";
+                redraw(false);
+              }
+            });
+            var extra = el("div", { id: "planExtraThemes", class: "chips goal-choices goal-extra" },
+              rest.map(themeButton));
+            extra.hidden = !dr.moreThemes;
+            themeField.appendChild(more);
+            themeField.appendChild(extra);
+          }
+          box.appendChild(themeField);
           var wins = el("div", { class: "chips goal-choices" });
           CS.PLAN_WINS.concat([null]).forEach(function (k) {
             var on = (dr.wins || null) === k;
@@ -11424,7 +11437,8 @@
                 type: "button",
                 "aria-pressed": on ? "true" : "false",
                 "data-win": k || "",
-                text: (k ? planLabel(k) : "Not Sure") + (k && read.wins === k ? " (Suggested)" : ""),
+                text: k ? planLabel(k) : "No Win Preference",
+                "aria-label": (k ? planLabel(k) : "No Win Preference") + (k && read.wins === k ? " (Deck estimate)" : ""),
                 onclick: function () {
                   dr.wins = k;
                   dr.focusKey = "win:" + (k || "");
@@ -11433,10 +11447,10 @@
               }),
             );
           });
-          box.appendChild(el("fieldset", null, [el("legend", { text: "How You Want to Win · Choose One" }), wins]));
+          box.appendChild(el("fieldset", null, [el("legend", { text: "Win Focus (Choose One)" }), wins]));
           var same = CS.samePlan(dr, read);
           var empty = !dr.runs.length && !dr.wins;
-          var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: same ? "Looks right" : "Use this plan", onclick: savePlanAnswer });
+          var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: "Save Focus", onclick: savePlanAnswer });
           use.disabled = empty && !same;
           box.appendChild(
             el("div", { class: "row" }, [

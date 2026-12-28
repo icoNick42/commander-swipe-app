@@ -341,7 +341,7 @@ async function plan(t,neutral){
   await p.selectOption("#planTheme","graveyard");await p.selectOption("#planFinish","drain");await t.click("#planUseBtn");
   await p.waitForSelector("#planSheet",{state:"hidden"});
   assert.equal(await p.innerText("#planChangeBtn"),"Change Plan");
-  assert.match(await p.innerText("#planText"),/graveyard.*draining the table/i);
+  assert.match(await p.innerText("#planText"),/graveyard.*drain or direct damage/i);
   const saved=await t.plans(),record=JSON.parse(saved[key]);
   assert.deepEqual(Object.keys(saved),[key]);
   assert.deepEqual([record.answer.runs,record.answer.wins,record.answer.skipped,record.revision],[["graveyard"],"drain",false,revision]);
