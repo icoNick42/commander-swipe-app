@@ -1,4 +1,5 @@
 const {chromium,webkit,devices}=require("playwright"),assert=require("node:assert/strict"),fs=require("node:fs");
+const answeringContext=require("./answer-commander.js");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const stock=decks.find(d=>d.name==="Federation Fleet");
 const all=decks.flatMap(d=>d.cards.map(c=>({...c.card,oracle_id:c.card.id,legalities:{commander:"legal"},prices:{usd:"1.25"},image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.card.id+".jpg"}})));
@@ -6,7 +7,7 @@ const list=stock.cards.map(c=>c.qty+" "+c.card.name).join("\n")+"\n1 Island";
 const url=process.argv[2]||"http://127.0.0.1:8657/",apple=process.argv[3]==="webkit";
 (async()=>{const b=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});try{
 for(const [inset,zoom] of [[0,100],[34,100],[0,200],[34,200]]){
-const ctx=await b.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width:320,height:568},deviceScaleFactor:2,colorScheme:"dark",reducedMotion:"reduce",hasTouch:true,isMobile:true,serviceWorkers:"block"});
+const ctx=await answeringContext(b,{...(apple?devices["iPhone 13"]:{}),viewport:{width:320,height:568},deviceScaleFactor:2,colorScheme:"dark",reducedMotion:"reduce",hasTouch:true,isMobile:true,serviceWorkers:"block"});
 await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#394052"/></svg>'}));
 await ctx.route("https://api.scryfall.com/**",r=>{const u=new URL(r.request().url());if(u.pathname==="/cards/named")return r.fulfill({json:all.find(c=>c.name===u.searchParams.get("exact"))||all[0]});const ids=r.request().postDataJSON()?.identifiers;const cards=ids?ids.map(x=>all.find(c=>c.id===x.id||c.name===x.name||c.name.split(" // ")[0]===x.name)).filter(Boolean):all.filter(c=>stock.cards.some(s=>s.card.name===c.name));return r.fulfill({json:{data:cards,has_more:false}})});
 await ctx.route("https://json.edhrec.com/**",r=>r.abort());await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));

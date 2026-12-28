@@ -2,6 +2,7 @@
 // Use actual import, editor and Tune controls with a finite public-card feed.
 "use strict";
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const oracle=require("./fixtures/tune-oracle.json");
@@ -25,7 +26,7 @@ const url=process.argv[2],base=new URL(".",url).href,apple=process.argv[3]==="we
 const svg='<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>';
 async function journey(browser,width,height,scenario){
   const mobile=width<900,light=width===320;
-  const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},hasTouch:mobile,isMobile:mobile,
     serviceWorkers:"block",colorScheme:light?"light":"dark",reducedMotion:"reduce"});
   const extra=scenario==="ramp", mana=scenario==="mana", over=scenario==="over";
   // Deliberately fail both opening-hand targets to check the shared action.

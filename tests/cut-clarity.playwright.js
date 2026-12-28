@@ -1,6 +1,7 @@
 // 101-card import with no pending addition. Use the same stock fixture as navigation.playwright.js.
 "use strict";
 const {chromium,webkit,devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const stock=decks.find(d=>d.name==="Deadly Disguise");
@@ -15,7 +16,7 @@ const url=process.argv[2]||"http://127.0.0.1:8622/";
 const apple=process.argv[3]==="webkit";
 async function check(browser,width,height,broken=false){
   const mobile=width<900;
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},deviceScaleFactor:1,
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},deviceScaleFactor:1,
     colorScheme:"dark",reducedMotion:"reduce",hasTouch:mobile,isMobile:mobile,serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");

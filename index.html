@@ -4175,6 +4175,7 @@
       #app .reset-note .reset-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
       #app .reset-note button { margin: 0; min-height: 44px; }
       #app .reset-note p { margin: 0 0 8px; }
+      body.tab-tune #filtersBtn { display: none !important; } /* Tune has its own */
       body.tab-tune #status[data-kind="tune"] { color: var(--muted); font-size: .86rem; max-width: 492px; margin: 2px auto 0; overflow-wrap: anywhere; }
       #swapImpact .gain { color: #8fe1a9; }
       #swapImpact .cost { color: var(--gold); }
@@ -4500,7 +4501,8 @@
       #tuneView .round-panel button { max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
       #tuneView .round-controls .undo-pair { grid-column: 1 / -1; }
       @media (max-width: 420px) {
-        #tuneView .round-panel .round-controls > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+        #tuneView .round-panel .round-controls > :last-child:nth-child(odd):not(.undo-pair ~ *),
+        #tuneView .round-panel .round-controls > .undo-pair ~ :last-child:nth-child(even) { grid-column: 1 / -1; }
       }
       #tuneView .round-panel .undo-pair { width: 100%; text-align: center; }
       #tuneView > .undo-pair { margin-block: 6px; min-height: 44px; }
@@ -4934,6 +4936,11 @@
       .deck-dialog .sheethead h2 { font-size: 1.08rem; }
       .deck-dialog button { margin: 0; font-size: .93rem; }
       .deck-dialog > button { display: block; width: 100%; margin-top: 8px; }
+      #leaderDialog .sheethead { position: sticky; top: 0; z-index: 1; background: inherit; }
+      .leader-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .leader-grid button { display: flex; flex-direction: column; gap: 6px; padding: 6px; text-align: center; overflow-wrap: anywhere; }
+      .leader-grid img { width: 100%; aspect-ratio: 488 / 680; border-radius: 9px; }
+      #leaderChoices h3 { font-size: 1rem; margin: 16px 0 8px; }
       .deck-dialog label { display:flex; align-items:center; gap:10px; min-height:44px; font-size:.93rem; }
       .deck-dialog input { width:20px; height:20px; flex:none; accent-color:var(--gold); }
       #resetSummary { font-weight: 650; }
@@ -5988,6 +5995,11 @@
         <button id="quickImport" type="button" class="primary">Import a deck list</button>
         <button id="quickBuild" type="button">Build from a commander</button>
       </dialog>
+      <dialog id="leaderDialog" class="sheet deck-dialog" aria-labelledby="leaderTitle" aria-describedby="leaderNote">
+        <div class="sheethead"><h2 id="leaderTitle">Who’s Your Commander?</h2><button id="leaderCancel" type="button">Cancel</button></div>
+        <p id="leaderNote" class="muted">Your list doesn’t say. Choose the card that leads this deck.</p>
+        <div id="leaderChoices"></div>
+      </dialog>
       <dialog id="resetDialog" class="sheet deck-dialog" aria-labelledby="resetTitle" aria-describedby="resetName resetSummary resetScope">
         <div class="sheethead"><h2 id="resetTitle">Reset Choices?</h2><button type="button" id="resetCancel">Cancel</button></div>
         <p id="resetName" class="muted"></p>
@@ -6974,8 +6986,7 @@
 
         // Names identify a list. Only Update List can change the original quantities or printings.
         function sameSource(a,b) {
-          function normalize(s) { return String(s).replace(/\r\n?/g,"\n").trim(); }
-          return normalize(a)===normalize(b);
+          return CS.sameList(a,b);
         }
 
         function prepareImport(commander, parsed, text, matched, update) {
@@ -7031,6 +7042,26 @@
           }
           return true;
         }
+
+        /** Asks which legend leads a list that doesn't say. Nothing is saved or replaced until a choice is made. */
+        function askCommander(leaders) {
+          return new Promise(function (resolve) {
+            var dialog = $("leaderDialog"), choice = null;
+            function grid(cards) {
+              return el("div", { class: "leader-grid" }, cards.map(function (c) {
+                return el("button", { type: "button", onclick: function () { choice = c; closeDialog(dialog); } }, [
+                  c.image ? el("img", { src: c.image, alt: "", loading: "lazy" }) : null, el("span", { text: c.name })]);
+              }));
+            }
+            $("leaderChoices").replaceChildren(grid(leaders.choices));
+            if (leaders.others.length)
+              $("leaderChoices").append(el("h3", { text: "Colors Don’t Fit This Deck" }), grid(leaders.others));
+            dialog.addEventListener("close", function () { resolve(choice); }, { once: true });
+            openDialog(dialog);
+            dialog.scrollTop = 0;
+          });
+        }
+        $("leaderCancel").addEventListener("click", function () { closeDialog($("leaderDialog")); });
 
         function loadDeck(preferCommander, buildId, intent, newDraft) {
           cancelCardGesture();
@@ -7094,10 +7125,19 @@
                 return;
               }
               var listed = CS.deckSlimsFrom(matched);
-              var first = candidates.find(function (c) { return c.name===preferCommander; }) ||
+              var now = intent==="update" && S.commander ? (S.commander.base || S.commander).name : "";
+              var named = candidates.find(function (c) { return c.name===preferCommander; }) ||
                 candidates.find(function (c) {
-                  return parsed.cards.some(function (line) { return line.cmdSection && CS.nameKey(line.name) === CS.nameKey(c.name); });
-                }) || CS.commanderListedFirst(parsed.cards, candidates) || CS.commanderChoices(candidates, listed).best;
+                  return matched.some(function (m) { return m.line.cmdSection && m.card && m.card.name === c.name; });
+                }) || candidates.find(function (c) { return c.name===now; }) || CS.commanderListedFirst(parsed.cards, candidates);
+              var leaders = CS.commanderChoices(candidates, listed, named);
+              if (named || leaders.choices.length + leaders.others.length < 2) return openWith(named || leaders.best);
+              setupMsg("Choose your commander.");
+              return askCommander(leaders).then(function (choice) {
+                if (choice && token === loadSeq) openWith(choice);
+              });
+
+              function openWith(first) {
               if (newDraft && (first.name!==newDraft.commander || store.get(CS.buildKey(buildId),null) ||
                   (storageAvailable ? !store.set(CS.buildKey(buildId),newDraft) : S.state))) {
                 setupError("Couldn't save a new draft. Your other decks are unchanged.");
@@ -7118,7 +7158,7 @@
               var sel = $("commanderSelect");
               sel.textContent = "";
               // Legends whose colors fit the list come first. The rest stay reachable under their own label.
-              var leaders = CS.commanderChoices(candidates, listed, first);
+              leaders = CS.commanderChoices(candidates, listed, first);
               var option = function (c) { return el("option", { value: c.id, text: c.name }); };
               leaders.choices.forEach(function (c) { sel.appendChild(option(c)); });
               if (leaders.others.length)
@@ -7138,6 +7178,7 @@
                 $("deckBtn").before(el("strong",{id:"sampleDeckName",text:$("cmdFull").textContent}), $("sampleExit"));
                 document.querySelector("#totalSec .copyhint").textContent = "Sample only. Copy before exiting or reloading.";
                 if (typeof openQuickTune === "function") openQuickTune();
+              }
               }
             })
             .catch(function (err) {
@@ -18122,14 +18163,18 @@
 
         function exportTextFor(t) {
           if (t.pending.some(function (id) { return !S.cardInfo[id]; })) return null;
-          return CS.updatedDeckText(
+          return CS.commanderFirst(CS.updatedDeckText(
             S.text,
             S.state.cuts,
             t.pending.map(function (id) {
               return S.cardInfo[id].name;
             }),
             S.build ? S.build.rec.basics : null, // cycle 47
-          );
+          ), [].concat(teamNames()).map(function (name) {
+            // The list may use another printed name for the same card.
+            var m = S.matched.find(function (x) { return x.card && !x.line.side && x.card.name === name; });
+            return m ? m.line.name : name;
+          }));
         }
 
         function updateCopyReceipt(t) {
@@ -20721,18 +20766,26 @@
           if (quick) {
             var current = roundSwaps().pop();
             var prior = activePairs().pop();
-            if (current) actions.push(glowButton("Undo Swap" + CS.DOT + current.name + " to " + current.out, undoRoundSwap, "undo-pair"));
-            else if (prior) actions.push(glowButton("Undo Prior Swap" + CS.DOT + prior.name + " to " + prior.out, function () {
+            // First, well above where Skip was: one more tap there must never undo a swap.
+            if (current) actions.unshift(glowButton("Undo Swap" + CS.DOT + current.name + " to " + current.out, undoRoundSwap, "undo-pair"));
+            else if (prior) actions.unshift(glowButton("Undo Prior Swap" + CS.DOT + prior.name + " to " + prior.out, function () {
               undoPair(prior);
             }, "undo-pair"));
           }
-          box.appendChild(el("section", { class: "round-panel round-empty" }, [
+          var panel = el("section", { class: "round-panel round-empty" }, [
             el("h2", { text: title }),
             quick && quick.items.length ? el("p", { class: "round-info", text: quick.items.length + " reviewed this round" }) : null,
             el("p", { role: "status", text: message }),
             !waiting && !error && S.edhrecNote ? el("p", { class: "muted small", text: "EDHREC suggestions are unavailable this visit." }) : null,
             el("div", { class: "round-controls" }, actions)
-          ]));
+          ]);
+          // This screen can replace the cards mid-tap. A quick extra tap on Skip must not press anything here.
+          var settle = (tune.acted || 0) + 700 - Date.now();
+          if (settle > 0) {
+            panel.inert = true;
+            setTimeout(function () { panel.inert = false; }, settle);
+          }
+          box.appendChild(panel);
         }
 
         function renderTune() {
@@ -20923,6 +20976,7 @@
 
         function tuneAct(choice) {
           if (curTab !== "tune" || tune.id !== S.deckId) return;
+          tune.acted = Date.now();
           if (quick && quick.stage === "results" && choice === "undo") return undoRoundSwap();
           if (quick && quick.stage !== "play") return;
           var latest = latestState();

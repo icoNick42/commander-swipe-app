@@ -2,6 +2,7 @@
 // Fresh profiles. Only synthetic edits to public card lists. No external card or clipboard requests.
 "use strict";
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const {decks}=require("./fixtures/scryfall_2026-11-30_decks.json");
 const url=process.argv[2],apple=process.argv[3]==="webkit";
@@ -16,7 +17,7 @@ const picks=all.filter(c=>!original.includes(c.name)&&!c.type_line.includes("Lan
 const cardviews=picks.map((c,i)=>({name:c.name,id:c.id,inclusion:100-i,num_decks:200,synergy:.1}));
 async function check(browser,width,height,build,isolation=false){
   const mobile=width<900,errors=[];
-  const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},isMobile:mobile,hasTouch:mobile,
     colorScheme:width===320?"light":"dark",serviceWorkers:"block",reducedMotion:"reduce"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async s=>{window.copied=s;}}}));
   await ctx.route("**/*",r=>{

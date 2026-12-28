@@ -38,6 +38,8 @@ Coverage counts distinct resolved cards on supported links or routes. For basics
 
 **Undo reset** lasts 30 minutes on this browser, including after closing the tab. A second reset of that deck replaces its previous undo. The local recovery copy includes that list and choices. It expires automatically and is removed when the app checks it. Portable backups omit it.
 
+**Naming the commander.** A list with a Commander heading, or with the commander ahead of an alphabetical list, opens right away. When several cards could lead and the list doesn't say, the app asks before it saves anything. **Update List** keeps the current commander while the new list still has it. **Copy Whole Deck** puts the commander first, or under the Commander heading if your list has one.
+
 **Switching lists.** Use **New deck** to import a different list or build from a commander. **Decks** shows the current deck and lets you resume saved lists and drafts. **All decks & backups** opens the collection. If the same card names already belong to a saved list, use **Update List** to change its quantities or printings. The sample resets on exit or reload.
 
 **Cut mode.** The **Cut cards** switch deals your deck's own cards, the app's cut ideas first, then the weakest others: left cuts, right keeps, up is "not sure". A card the deck clearly wants (a tie-in of 75 or more, a high keep score, an engine piece, a finisher, a card that feeds your commander, or a cheap piece of a fast combo deck) isn't one of the weakest others; it's dealt only to get the deck back to 100. A weakest-other card with no specific reason to cut it says so. While the deck is over 100 it keeps dealing, through the whole deck if it has to, until the deck is back to 100.

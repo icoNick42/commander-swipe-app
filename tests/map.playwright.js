@@ -3,6 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {chromium,webkit,devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const stock=require("./fixtures/manafold_precons_c80.json").decks.find(d=>d.name==="Deadly Disguise");
 const {cards,power}=require("./fixtures/tune-oracle.json");
 const picks=[cards["Yarus, Roar of the Old Gods"],cards["Pyrotechnic Performer"]].map(c=>({...c,layout:"normal",prices:{usd:"1.25"}}));
@@ -23,7 +24,7 @@ const cardviews=picks.map(c=>({id:c.id,name:c.name,num_decks:30,potential_decks:
 const url=process.argv[2]||"http://127.0.0.1:8572/", base=new URL(".",url).href, apple=process.argv[3]==="webkit";
 async function check(browser,width,height,colorScheme){
   const mobile=width<900, errors=[], external=[];
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
     deviceScaleFactor:1,colorScheme,hasTouch:mobile,isMobile:mobile,reducedMotion:colorScheme==="light"?"reduce":"no-preference",serviceWorkers:"block"});
   const fixture=colorScheme==="light"?all:all.map(c=>({...c,image_uris:{
     normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg",

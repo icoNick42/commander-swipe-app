@@ -4,6 +4,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const {speed}=require("./fixtures/scryfall_2026-11-20_decks.json");
 const {shroofus}=require("./fixtures/scryfall_2026-11-23_decks.json");
 const {decks}=require("./fixtures/scryfall_2026-11-30_c43.json");
@@ -22,7 +23,7 @@ async function check(browser,width,height,variant){
   const mobile=width<900,complete=variant!=="solo";
   const partner=variant==="shared"?reservoir:vito;
   const lines=["1 "+tyvar.name,"1 "+blood,"1 Llanowar Elves",complete?"1 "+partner:"","50 Forest",(complete?53:54)+" Swamp"].filter(Boolean);
-  const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},hasTouch:mobile,isMobile:mobile,
     colorScheme:width===320?"light":"dark",reducedMotion:"reduce",serviceWorkers:"block"});
   const errors=[];
   let release;

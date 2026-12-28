@@ -2,6 +2,7 @@
 // Exercise real deck, goal and swap controls against a finite public-card feed.
 "use strict";
 const {chromium, webkit, devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const CS=require("../core.js");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
@@ -34,7 +35,7 @@ async function run(browser,w,h,scenario="round") {
   const fallback=scenario==="fallback";
   const picks=scenario==="png"?extended:scenario==="basics"?offDeck.filter(c=>c.type_line.includes("Land")):finite;
   const phone=w<900;
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width:w,height:h},
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width:w,height:h},
     colorScheme:w===320?"light":"dark",deviceScaleFactor:1,hasTouch:phone,isMobile:phone,reducedMotion:"reduce",serviceWorkers:"block"});
   let failSearch=fallback;
   const feed=picks.map((c,i)=>({id:c.id,name:c.name,num_decks:i%3?3:30,potential_decks:100,synergy:.1}));

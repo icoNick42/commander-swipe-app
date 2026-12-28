@@ -3,6 +3,7 @@
 // are stubbed. Both combo files, including the pool, must come from the site.
 "use strict";
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const {decks}=require("./fixtures/manafold_precons_c80.json");
 const url=process.argv[2],base=new URL(".",url).href,apple=process.argv[3]==="webkit";
@@ -63,7 +64,7 @@ async function journey(browser,width,height,extra){
   assert.equal(new Set(names).size,72);
   const list=names.map(n=>"1 "+n).concat("18 Forest","10 Swamp").join("\n");
   const mobile=width<900,errors=[],files=new Set(),scenario=extra?"both":"pair";
-  const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},hasTouch:mobile,isMobile:mobile,
     colorScheme:width===320?"light":"dark",reducedMotion:"reduce",serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   await ctx.route("**/*",r=>{

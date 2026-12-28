@@ -528,7 +528,8 @@
 
   /**
    * Some exports put the commander, or both partners, ahead of an alphabetical list with no heading. Returns the first
-   * legend when every line after them is in order and the first line isn't. A shuffled or short list says nothing: null.
+   * legend when the first line is out of order and the lines after it run in order through most of the list. Cards added
+   * at the end, as in our own copies, don't hide it. A shuffled or short list says nothing: null.
    */
   CS.commanderListedFirst = function (lines, candidates) {
     var names = (lines || []).filter(function (l) { return l && !l.side; }).map(function (l) { return l.name; });
@@ -541,9 +542,9 @@
     var first = names.length ? legend(names[0]) : null;
     if (!first) return null;
     var found = [1, 2].some(function (start) {
-      var rest = names.slice(start);
-      return rest.length >= 8 && !inOrder(names[0], rest[0]) && (start === 1 || legend(names[1])) &&
-        rest.every(function (name, i) { return !i || inOrder(rest[i - 1], name); });
+      var rest = names.slice(start), run = 1;
+      while (run < rest.length && inOrder(rest[run - 1], rest[run])) run++;
+      return run >= 8 && run * 2 > rest.length && !inOrder(names[0], rest[0]) && (start === 1 || legend(names[1]));
     });
     return found ? first : null;
   };
@@ -7940,6 +7941,45 @@
     }
     while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
     return lines.join("\n");
+  };
+
+  /**
+   * The same deck text with its commander, or both partners, on the first lines, so a pasted copy says who leads.
+   * It adds no heading, because a deck site may not accept one. A Commander heading already in the text keeps its
+   * place and gets these names. Every line stays as written; only the order changes.
+   */
+  CS.commanderFirst = function (text, names) {
+    var lines = String(text || "").split(/\r?\n/);
+    var main = CS.parseExport(text).cards.filter(function (c) { return !c.side; });
+    var team = (names || []).map(function (n) {
+      return main.filter(function (c) { return CS.nameKey(c.name) === CS.nameKey(n); })[0];
+    });
+    if (!team.length || team.some(function (c) { return !c; })) return String(text || "");
+    var headed = main.filter(function (c) { return c.cmdSection; });
+    // With no later heading every card reads as headed. Then only the first lines name the commander.
+    var out = headed.length > 2 ? [] : headed.filter(function (c) { return team.indexOf(c) === -1; });
+    var start = (headed[0] || main[0]).lineNo - 1;
+    var rest = main.filter(function (c) { return headed.indexOf(c) === -1; });
+    var end = (rest.length ? rest : main).slice(-1)[0].lineNo - 1;
+    var text1 = function (c) { return lines[c.lineNo - 1]; };
+    var moved = team.concat(out).map(function (c) { return c.lineNo - 1; });
+    var result = [];
+    lines.forEach(function (line, i) {
+      if (i === start) result = result.concat(team.map(text1));
+      if (moved.indexOf(i) === -1) result.push(line);
+      if (i === end) result = result.concat(out.map(text1));
+    });
+    return result.join("\n");
+  };
+
+  /** True when two lists hold the same lines in the same sections. Order and a Commander heading don't matter. */
+  CS.sameList = function (a, b) {
+    function lines(text) {
+      var raw = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/), read = CS.parseExport(text);
+      return read.cards.map(function (c) { return (c.side ? "side " : "main ") + raw[c.lineNo - 1].trim(); })
+        .concat(read.unread.map(function (u) { return "unread " + u.text.trim(); })).sort().join("\n");
+    }
+    return lines(a) === lines(b);
   };
 
   // ---------------------------------------------------------------- cycle 93: places, counts and lists

@@ -3,6 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {webkit,chromium}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const CS=require("../core.js");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const cardsOf=d=>d.cards.map(x=>x.qty+" "+x.card.name).join("\n");
@@ -23,7 +24,7 @@ async function check(browser,width,height,fill=false){
   const chief=cards.find(c=>c.name==="Kaust, Eyes of the Glade");
   const foreign=cards.find(c=>c.type_line.includes("Creature")&&c.color_identity.some(k=>!chief.color_identity.includes(k)));
   const feed=fill?cardviews.concat({name:foreign.name,id:foreign.id,num_decks:100,potential_decks:100,synergy:.5}):cardviews;
-  const ctx=await browser.newContext({viewport:{width,height},colorScheme:width===320?"light":"dark",
+  const ctx=await answeringContext(browser,{viewport:{width,height},colorScheme:width===320?"light":"dark",
     hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   await ctx.route("**/*",r=>{

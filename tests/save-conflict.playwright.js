@@ -2,6 +2,7 @@
 // A failed save in one tab must never overwrite newer choices from another tab.
 "use strict";
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const deck=decks.find(d=>d.name==="Deadly Disguise");
@@ -13,7 +14,7 @@ const url=process.argv[2]||"http://127.0.0.1:8000/", apple=process.argv[3]==="we
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
   try{
-    const ctx=await browser.newContext({viewport:{width:1200,height:900},reducedMotion:"reduce",serviceWorkers:"block"});
+    const ctx=await answeringContext(browser,{viewport:{width:1200,height:900},reducedMotion:"reduce",serviceWorkers:"block"});
     await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg"/>'}));
     await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));
     await ctx.route("https://json.edhrec.com/**",r=>r.fulfill({json:{container:{json_dict:{cardlists:[{tag:"top",

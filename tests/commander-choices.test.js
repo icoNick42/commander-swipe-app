@@ -86,6 +86,8 @@ test("only an alphabetical list makes the first line a named commander", () => {
   assert.equal(first([...rest, "Zed"]), null, "fully alphabetical");
   assert.equal(first(["Zed", "Growth", "Arbor", "Mid", "Bolt", "Forest", "Dive", "Elk", "Cultivate"]), null, "shuffled");
   assert.equal(first(["Zed", ...rest.slice(0, 7), "Aaa"]), null, "one line out of order");
+  assert.equal(first(["Zed", ...rest, "Aaa", "Lotus", "Card"]), "Zed", "cards added after the list");
+  assert.equal(first(["Zed", ...rest, "D", "C", "B", "A", "I", "H", "G", "F"]), null, "mostly out of order");
   assert.equal(first(["Zed", "Arbor", "Bolt"]), null, "too short to tell");
   assert.equal(first(["Yarrow", ...rest]), null, "not a legend");
   assert.equal(first([]), null);

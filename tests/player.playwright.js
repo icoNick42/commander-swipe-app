@@ -2,6 +2,7 @@
 // All app code comes from the provided URL. Card feeds use public stock fixtures.
 "use strict";
 const {chromium, webkit, devices} = require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert = require("node:assert/strict");
 const CS = require("../core.js");
 const precons = require("./fixtures/manafold_precons_c80.json").decks;
@@ -20,7 +21,7 @@ const errors = [];
 const storage = p=>p.evaluate(()=>JSON.stringify([Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()]));
 async function check(browser,w,h){
   const phone = w<900;
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width:w,height:h},deviceScaleFactor:1,
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width:w,height:h},deviceScaleFactor:1,
     reducedMotion:"reduce",hasTouch:phone,isMobile:phone,serviceWorkers:"block"});
   await ctx.addInitScript(()=>{
     Object.defineProperty(navigator,"clipboard",{value:{

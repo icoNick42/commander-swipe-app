@@ -3,6 +3,7 @@
 // Fixture feeds set the order for a repeatable review. The app chooses all cuts.
 "use strict";
 const {webkit,chromium}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path");
 const deckText=fs.readFileSync(path.join(__dirname,"fixtures/zurgo_export.txt"),"utf8").trim();
@@ -26,7 +27,7 @@ const rocks=[recs.find(c=>c.name==="Arcane Signet")];
 const svg='<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>';
 async function journey(browser,width,height,picks){
   const mobile=width<900;
-  const ctx=await browser.newContext({viewport:{width,height},colorScheme:width===320?"light":"dark",
+  const ctx=await answeringContext(browser,{viewport:{width,height},colorScheme:width===320?"light":"dark",
     hasTouch:mobile,isMobile:mobile,serviceWorkers:"block",reducedMotion:"reduce"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   const reverse=picks===rocks,original=reverse?heavyText:deckText;
