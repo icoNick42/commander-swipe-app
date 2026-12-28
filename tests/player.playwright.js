@@ -101,6 +101,7 @@ async function check(browser,w,h){
       window.copied=undefined;
     });
     await click(disclosure);
+    await p.locator(button).scrollIntoViewIfNeeded();await p.waitForTimeout(550);
     await click(button);
     await p.waitForSelector(dialog+"[open]");
     assert.equal(await p.inputValue("#feedbackPreview"),first);

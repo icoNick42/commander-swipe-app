@@ -273,7 +273,7 @@ async function journey(browser,width,height,scenario){
       assert.match(await role.locator("summary").ariaSnapshot(),/4 of 20 points/);
       assert.match(await p.innerText("#qualityGuide"),/met goal of 10/);
       for(const detail of [role,p.locator(".power-cards").first()]){
-        const summary=detail.locator("summary");
+        const summary=detail.locator("summary");await summary.scrollIntoViewIfNeeded();await p.waitForTimeout(550);
         if(mobile)await summary.tap();else await summary.click();
         assert.ok(await detail.locator("p").isVisible()&&(await detail.locator("p").innerText()).length>0,"supporting card names");
         await fit();
@@ -290,7 +290,7 @@ async function journey(browser,width,height,scenario){
       await mode("Tune");
       const after=await preview(start);
       await p.locator("#swapImpact > summary").evaluate(el=>el.scrollIntoView({block:"center"}));
-      await screenshot("preview");
+      await screenshot("preview");await p.waitForTimeout(550);
       await click("#swapImpact > summary");
       assert.match(await p.innerText("#swapImpact"),/first 10 cards before mulligans/i);
       await click("#swapImpact > summary");

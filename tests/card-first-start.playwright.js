@@ -97,6 +97,9 @@ async function open(browser,width,height,broken=false,holdTags=false){
     }else{await p.fill("#cmdSearch",leader);await click("#cmdResults button");}
     await click("#buildBtn");await settle(leader,1);
   }
+  /** A player's pace: the app ignores a repeat within a quarter second as a double tap. */
+  let tapped=0;
+  const pace=async()=>{const left=tapped+300-Date.now();if(left>0)await p.waitForTimeout(left);};
   async function edgeTap(selector){
     const r=await p.locator(selector).evaluate(el=>{const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.bottom-2;return {x,y,clear:el.contains(document.elementFromPoint(x,y)),w:q.width,h:q.height};});
     assert.ok(r.clear&&r.w>=44&&r.h>=44,selector+" lower edge "+JSON.stringify(r));
@@ -104,12 +107,16 @@ async function open(browser,width,height,broken=false,holdTags=false){
   }
   async function press(choice){
     const before=await name(),sel="#actions [data-choice="+choice+"]";
+    await pace();
     await p.waitForSelector(sel+":not([aria-disabled])");
     if(phone&&await p.locator("#app.draft-add-flow").count())await edgeTap(sel);else await click(sel);
+    tapped=Date.now();
     await p.waitForFunction(b=>{const x=document.querySelector("#stage .cardname");return x&&x.textContent!==b;},before);
   }
   async function undo(want){
+    await pace();
     if(phone&&await p.locator("#app.draft-add-flow").count())await edgeTap("#undoBtn");else await click("#undoBtn");
+    tapped=Date.now();
     await p.waitForFunction(w=>{const x=document.querySelector("#stage .cardname");return x&&x.textContent===w;},want);
   }
   /** The next `n` cards in order. Undo returns the deck as it was. */

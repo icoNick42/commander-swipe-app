@@ -54,7 +54,7 @@ const total = async p=>Number(await p.textContent("#deckTotal"));
 const fs=require("node:fs/promises");
 const snapshot=p=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
 const home=async p=>{await p.click("#deckBtn");await p.click("#newDeckSheetBtn");await p.waitForSelector("#setup");};
-const openPanel=async p=>{if(!await p.isVisible("#backupSave"))await p.click("#deckBackup summary");};
+const openPanel=async p=>{await p.waitForTimeout(550);if(!await p.isVisible("#backupSave"))await p.click("#deckBackup summary");};
 const status=async (p,needle)=>p.waitForFunction(n=>document.querySelector("#backupMessage").textContent.includes(n),needle);
 const attach=async(p,file,needle="selected")=>{
  const chooser=p.waitForEvent("filechooser");
@@ -247,6 +247,7 @@ async function verify(browser,w,h){
  for(const [k,v] of Object.entries(fullBefore)) assert.equal(fullAfter[k],v);
  assert.equal(await d.locator(".recentopen").count(),10);
  assert.equal(await d.locator(".draft-open").count(),8);
+ await d.waitForTimeout(550); // a player's pace: the list has just been redrawn
  await d.click("#allDrafts");
  assert.equal(await d.locator(".draft-open").count(),9);
  assert.equal(await d.evaluate(()=>document.body.scrollWidth<=innerWidth+1),true);

@@ -117,6 +117,7 @@ async function journey(browser,width,height,extra){
     const seen=[];
     for(let i=0;i<expected.length;i++){
       const row=variants.nth(i),summary=row.locator("summary");
+      await p.waitForTimeout(550); // a player's pace: opening one fold moves the next
       await press(summary);
       const link=row.locator('a[href*="commanderspellbook.com/combo/"]');
       await link.waitFor();

@@ -10,7 +10,7 @@ const [mode,folder,...requested]=process.argv.slice(2);
 const groups={
   core:["navigation","touch","hakbal"],
   decks:["card-first-start","commander-picker","deck-start","deck-reset","discovery"],
-  tune:["tune-controls","tune-end","quick-taps","swap-sheet"],
+  tune:["tune-controls","tune-end","quick-taps","list-taps","swap-sheet"],
   analysis:["assessment"],
   combos:["combos","combo-cuts"],
   map:["map"]

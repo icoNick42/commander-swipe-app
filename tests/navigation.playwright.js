@@ -215,7 +215,9 @@ async function check(browser,width,height,colorScheme,restore){
     await entry();assert.equal(await p.innerText("#importHead"),"Import your deck");
     const order=await p.evaluate(()=>["loadBtn","recentBox"].map(id=>document.getElementById(id).getBoundingClientRect().top));
     assert.ok(order[0]<order[1],"import comes before saved decks");
+    await p.waitForTimeout(550); // a player's pace: the screen, then the fold, has just opened
     await click("#deckBackup > summary");await visible("#backBtn");
+    await p.waitForTimeout(550);
     const result=p.waitForEvent("download");
     await click("#backupSave");
     const backup=await require("node:fs/promises").readFile(await (await result).path());

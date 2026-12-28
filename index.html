@@ -4175,6 +4175,7 @@
       #app .reset-note .reset-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
       #app .reset-note button { margin: 0; min-height: 44px; }
       #app .reset-note p { margin: 0 0 8px; }
+      button:is([data-wait="look"], [data-wait="long"]):not(:has(img)) { opacity: .55; }
       body.tab-tune #filtersBtn { display: none !important; } /* Tune has its own */
       body.tab-tune #status[data-kind="tune"] { color: var(--muted); font-size: .86rem; max-width: 492px; margin: 2px auto 0; overflow-wrap: anywhere; }
       #swapImpact .gain { color: #8fe1a9; }
@@ -11734,10 +11735,10 @@
                 if (next !== key) return;
                 var wait = left();
                 buttons.forEach(function (b) {
-                  if (wait > 0) b.setAttribute("aria-disabled", "true");
-                  else b.removeAttribute("aria-disabled");
+                  setWait(b, wait > 0 ? "look" : "");
                 });
                 if (wait > 0) setTimeout(update, wait);
+                else if (lastTap) showWaits(lastTap); // the last tap may still hold one of them
               })();
             }
           };
@@ -11751,25 +11752,101 @@
         /** The decided card is still flying off. The next one isn't on top yet, so the same buttons wait already. */
         function stageLeaves() {
           document.querySelectorAll("#actions [data-choice]").forEach(function (b) {
-            if (waitsForLook(b.getAttribute("data-choice"))) b.setAttribute("aria-disabled", "true");
+            if (waitsForLook(b.getAttribute("data-choice"))) setWait(b, "look");
           });
         }
         function stageShows(id) {
           var all = Array.from(document.querySelectorAll("#actions [data-choice]"));
-          all.forEach(function (b) { b.removeAttribute("aria-disabled"); });
+          all.forEach(function (b) { if (b.dataset.wait === "look") setWait(b, ""); });
           stageLook.show([S.deckId, S.mode, S.current, id].join("|"), all.filter(function (b) {
             return waitsForLook(b.getAttribute("data-choice"));
           }));
         }
 
-        /** The same rule for rows: the next row slides into the place of the one just used. */
-        var rowTap = { at: -LOOK_MS, x: 0, y: 0 };
-        function repeatedTap(e) {
-          var now = performance.now(), again = e.detail > 0 && now - rowTap.at < LOOK_MS &&
-            Math.abs(e.clientX - rowTap.x) < 24 && Math.abs(e.clientY - rowTap.y) < 24;
-          if (!again) rowTap = { at: now, x: e.clientX, y: e.clientY };
-          return again;
+        /**
+         * One rule for every button, link and fold: a tap counts only on something that was already there. When a tap
+         * redraws the page, whatever is new or changed under the finger waits half a second, so a double tap can't cut
+         * the next row, press a button on a screen that just opened, or undo what it just did. A quick repeat of the
+         * same decision waits a quarter second. Typing keys and swipes are not taps.
+         */
+        var REPEAT_MS = 250, TAP_REACH = 30;
+        var lastTap = null, tapWaits = [];
+        function setWait(b, wait) {
+          if (wait) { b.setAttribute("aria-disabled", "true"); b.dataset.wait = wait; }
+          else { b.removeAttribute("aria-disabled"); delete b.dataset.wait; }
         }
+        function controlAt(x, y) {
+          var hit = document.elementFromPoint(x, y);
+          return hit && hit.closest("button, a, summary, [role=button]");
+        }
+        /** Decisions a player may repeat on purpose. The same name means the same decision. */
+        function repeatName(c) {
+          return c.id === "undoBtn" ? "undo" : c.matches("#actions [data-choice]") ? "stage " + c.getAttribute("data-choice") :
+            c.matches(".tune-pass") ? "pass" : c.matches(".cut, .restore, .rowbtn, .toadd") ? c.getAttribute("aria-label") || "" : "";
+        }
+        /** Every control within a finger's reach of a point, with a place where it was found. */
+        function controlsNear(x, y) {
+          var found = [];
+          for (var dx = -TAP_REACH; dx <= TAP_REACH; dx += TAP_REACH / 2)
+            for (var dy = -TAP_REACH; dy <= TAP_REACH; dy += TAP_REACH / 2) {
+              var c = controlAt(x + dx, y + dy);
+              if (c) found.push({ el: c, x: x + dx, y: y + dy });
+            }
+          return found;
+        }
+        /** "long" for something new under the finger, "short" for a repeat of the same decision, or "". */
+        function tapWait(c, x, y) {
+          // Until the tap's own work is done the time stands at zero, however long the redraw takes.
+          var since = !lastTap ? Infinity : lastTap.drawn ? performance.now() - lastTap.drawn : 0;
+          if (since >= LOOK_MS || Math.abs(x - lastTap.x) > TAP_REACH || Math.abs(y - lastTap.y) > TAP_REACH) return "";
+          var name = repeatName(c);
+          if (name && name === lastTap.name) return since < REPEAT_MS ? "short" : "";
+          return lastTap.near.some(function (n) {
+            return (n.el === c && n.text === c.textContent || n.label && n.label === c.getAttribute("aria-label")) &&
+              x >= n.box.left - 1 && x <= n.box.right + 1 && y >= n.box.top - 1 && y <= n.box.bottom + 1;
+          }) ? "" : "long";
+        }
+        /** Shows which buttons the last tap holds back. A button on its own timer already shows that it waits. */
+        function showWaits(tap) {
+          var waiting = new Map();
+          controlsNear(tap.x, tap.y).forEach(function (n) {
+            var wait = tapWait(n.el, n.x, n.y);
+            if (wait) waiting.set(n.el, wait);
+          });
+          tapWaits.forEach(function (b) { if (!waiting.has(b) && b.dataset.wait !== "look") setWait(b, ""); });
+          tapWaits = Array.from(waiting.keys()).filter(function (b) { return b.dataset.wait !== "look"; });
+          tapWaits.forEach(function (b) { setWait(b, waiting.get(b)); });
+        }
+        /** Keeps those marks up to date until nothing waits. */
+        function markWaits(tap) {
+          if (tap !== lastTap) return;
+          if (!tap.drawn) tap.drawn = performance.now();
+          showWaits(tap);
+          // Go on while anything is marked, even if the time ran out during this pass, or it would stay locked.
+          if (tapWaits.length || performance.now() - tap.drawn < LOOK_MS) setTimeout(markWaits, 40, tap);
+        }
+        window.addEventListener("click", function (e) {
+          if (!e.detail) return; // a key or a script, not a tap
+          var c = e.target.closest && e.target.closest("button, a, summary, [role=button]");
+          if (c && (c.dataset.wait === "look" || tapWait(c, e.clientX, e.clientY))) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+          }
+          lastTap = { drawn: 0, x: e.clientX, y: e.clientY, name: c ? repeatName(c) : "",
+            near: controlsNear(e.clientX, e.clientY).map(function (n) {
+              return { el: n.el, text: n.el.textContent, label: n.el.getAttribute("aria-label"), box: n.el.getBoundingClientRect() };
+            }) };
+          setTimeout(markWaits, 0, lastTap);
+        }, true);
+        // Typing, or scrolling by hand, shows the player has moved on. (A touch that becomes a scroll is cancelled.)
+        ["input", "wheel", "pointercancel"].forEach(function (type) {
+          window.addEventListener(type, function () {
+            lastTap = null;
+            tapWaits.forEach(function (b) { if (b.dataset.wait !== "look") setWait(b, ""); });
+            tapWaits = [];
+          }, { capture: true, passive: true });
+        });
 
         function decide(choice, fromDrag) {
           flushPending();
@@ -17992,8 +18069,8 @@
                         "aria-label": "Add " + name,
                         title: "Move it to Added",
                         text: "Add",
-                        onclick: function (ev) {
-                          if (!repeatedTap(ev)) moveToAdd(id);
+                        onclick: function () {
+                          moveToAdd(id);
                         },
                       })
                     : null,
@@ -18003,8 +18080,8 @@
                     "aria-label": (choice === "skip" ? "Put back " : "Remove ") + name,
                     title: "Remove (it can come back in its pile)",
                     text: choice === "skip" ? "Put Back" : "Remove", // cycle 82: words, not an x
-                    onclick: function (ev) {
-                      if (!repeatedTap(ev)) removePick(id);
+                    onclick: function () {
+                      removePick(id);
                     },
                   }),
                 ]),
@@ -19464,8 +19541,8 @@
                 el("button", {
                   type: "button", class: review ? "rowbtn" : "cut",
                   "aria-label": action + " " + d.name, text: action,
-                  onclick: function (ev) {
-                    if (!this.isConnected || curTab !== "cut" || !cutListOpen || repeatedTap(ev)) return;
+                  onclick: function () {
+                    if (!this.isConnected || curTab !== "cut" || !cutListOpen) return;
                     if (review) reviewCut(d);
                     else cutDecide("skip", false, d);
                   },
@@ -20825,26 +20902,19 @@
           if (quick) {
             var current = roundSwaps().pop();
             var prior = activePairs().pop();
-            // First, well above where Skip was: one more tap there must never undo a swap.
+            // First, well above where Skip was.
             if (current) actions.unshift(glowButton("Undo Swap" + CS.DOT + current.name + " to " + current.out, undoRoundSwap, "undo-pair"));
             else if (prior) actions.unshift(glowButton("Undo Prior Swap" + CS.DOT + prior.name + " to " + prior.out, function () {
               undoPair(prior);
             }, "undo-pair"));
           }
-          var panel = el("section", { class: "round-panel round-empty" }, [
+          box.appendChild(el("section", { class: "round-panel round-empty" }, [
             el("h2", { text: title }),
             quick && quick.items.length ? el("p", { class: "round-info", text: quick.items.length + " reviewed this round" }) : null,
             el("p", { role: "status", text: message }),
             !waiting && !error && S.edhrecNote ? el("p", { class: "muted small", text: "EDHREC suggestions are unavailable this visit." }) : null,
             el("div", { class: "round-controls" }, actions)
-          ]);
-          // This screen can replace the cards mid-tap. A quick extra tap on Skip must not press anything here.
-          var settle = tune.acted ? tune.acted + 700 - performance.now() : 0;
-          if (settle > 0) {
-            panel.inert = true;
-            setTimeout(function () { panel.inert = false; }, settle);
-          }
-          box.appendChild(panel);
+          ]));
         }
 
         function renderTune() {
@@ -21047,7 +21117,6 @@
           }
           var pair = tune.pair;
           if (pair && !fromDrag && choice !== "maybe" && tuneLook.tooSoon()) return;
-          tune.acted = performance.now();
           if (!pair || pinStops(pair.name) || keptKeys()[CS.nameKey(pair.name)]) return;
           if (activePairs().some(function (p) { return CS.nameKey(p.name) === CS.nameKey(pair.name); })) {
             renderTune();

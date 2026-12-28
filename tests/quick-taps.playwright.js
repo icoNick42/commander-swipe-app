@@ -12,7 +12,7 @@ const cards=decks.flatMap(d=>d.cards.map(c=>({...c.card,oracle_id:c.card.id,lega
 const picks=[...new Map(cards.filter(c=>!list.includes(c.name)&&!c.type_line.includes("Land")&&
   c.color_identity.every(x=>"RGW".includes(x))).map(c=>[c.name,c])).values()].slice(0,30);
 const url=process.argv[2]||"http://127.0.0.1:8000/", apple=process.argv[3]==="webkit";
-async function run(browser,[width,height,motion,gap]){
+async function run(browser,[width,height,motion,gap],journey){
   const mobile=width<900,ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,reducedMotion:motion,serviceWorkers:"block"});
   await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>'}));
   await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));
@@ -43,19 +43,24 @@ async function run(browser,[width,height,motion,gap]){
     await p.goto(url);await p.fill("#exportText",list);await press("#loadBtn");
     await p.waitForSelector("#planSkipBtn,#stage .card");
     if(await p.isVisible("#planSkipBtn"))await press("#planSkipBtn");
+    if(journey)return await journey({p,press,at,mode,saved,twice,gap,mobile,errors,label:width+"x"+height+" "+gap+" ms"});
     await mode("Tune");
     const swap=await twice(".tune-swap","adds",1);assert.equal((await saved()).cuts,1);
     await press(".tune-swap");assert.equal((await saved()).adds,2,"Swap works again once the pair has been seen");
     await twice(".tune-keep","kept",1);
     const reviewed=()=>p.evaluate(()=>document.querySelector(".tune-pair").getAttribute("aria-label"));
-    const first=await reviewed();await press(".tune-pass");const second=await reviewed();await press(".tune-pass");
-    assert.equal(new Set([first,second,await reviewed()]).size,3,"Skip never waits");
+    // Skip takes the next tap after a quarter second. Only a faster repeat is one tap.
+    const first=await reviewed();await press(".tune-pass");const second=await reviewed();
+    await p.waitForTimeout(280);await press(".tune-pass");const third=await reviewed();
+    assert.equal(new Set([first,second,third]).size,3,"Skip stays fast");
+    await p.waitForTimeout(300);const skip=await p.locator(".tune-pass").boundingBox(),spot=[skip.x+skip.width/2,skip.y+skip.height/2];
+    await at(spot);const fourth=await reviewed();await at(spot);assert.equal(await reviewed(),fourth,"a double tap on Skip is one skip");
     await mode("Add");
     await twice("#actions [data-choice=add]","adds",1);
     await press("#actions [data-choice=add]");await p.waitForTimeout(400);assert.equal((await saved()).adds,4);
     await p.waitForTimeout(400);const skips=(await saved()).skips;
-    await press("#actions [data-choice=skip]");await press("#actions [data-choice=skip]");
-    await p.waitForTimeout(400);assert.equal((await saved()).skips,skips+2,"Skip never waits in Add Cards");
+    await press("#actions [data-choice=skip]");await p.waitForTimeout(280);await press("#actions [data-choice=skip]");
+    await p.waitForTimeout(400);assert.equal((await saved()).skips,skips+2,"Skip stays fast in Add Cards");
     // Playwright presses a button as soon as it looks ready. Even while a card flies off, such a press must count.
     const adds=(await saved()).adds;
     await press("#actions [data-choice=add]");await press("#actions [data-choice=add]");
@@ -69,7 +74,8 @@ async function run(browser,[width,height,motion,gap]){
     console.log(apple?"webkit":"chromium",width+"x"+height,motion,gap+" ms",JSON.stringify(await saved()));
   }finally{await ctx.close();}
 }
-(async()=>{
+if(require.main!==module)module.exports=run;
+else (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
   try{for(const c of [[390,760,"reduce",200],[390,760,"no-preference",300],[320,568,"no-preference",0],[1363,936,"no-preference",150]])await run(browser,c);}
   finally{await browser.close();}
