@@ -2,6 +2,7 @@
 // Fresh profiles. Only synthetic edits to public card lists. No external card or clipboard requests.
 "use strict";
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const {decks}=require("./fixtures/scryfall_2026-11-30_decks.json");
 const url=process.argv[2],apple=process.argv[3]==="webkit";
@@ -16,7 +17,7 @@ const picks=all.filter(c=>!original.includes(c.name)&&!c.type_line.includes("Lan
 const cardviews=picks.map((c,i)=>({name:c.name,id:c.id,inclusion:100-i,num_decks:200,synergy:.1}));
 async function check(browser,width,height,build,isolation=false){
   const mobile=width<900,errors=[];
-  const ctx=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},isMobile:mobile,hasTouch:mobile,
     colorScheme:width===320?"light":"dark",serviceWorkers:"block",reducedMotion:"reduce"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async s=>{window.copied=s;}}}));
   await ctx.route("**/*",r=>{
@@ -42,6 +43,8 @@ async function check(browser,width,height,build,isolation=false){
   const mode=async name=>{if(name!=="Deck"||mobile)await click((mobile?"#tab":"#mode")+name);else await click("#sideTabDeck");};
   const total=()=>p.evaluate(()=>+document.querySelector("#deckTotal").textContent);
   const press=choice=>click("#actions [data-choice="+choice+"]");
+  // On a phone New Deck and Reset Choices are inside the deck menu.
+  const deckAction=async(quick,menu)=>{if(await p.isVisible(quick))await click(quick);else{await click("#deckBtn");await click(menu);}};
   const load=async text=>{await p.fill("#exportText",text);await click("#loadBtn");await ready();};
   const ready=async()=>{
     await p.waitForSelector("#planSkipBtn,#stage .card");
@@ -60,7 +63,7 @@ async function check(browser,width,height,build,isolation=false){
       // A second, almost identical deck must never seed an untouched first list.
       await load(original);
       const fresh=async text=>{
-        await click("#newDeckQuick");await click("#quickImport");
+        await deckAction("#newDeckQuick","#newDeckFromSheet");await click("#quickImport");
         await p.fill("#exportText",text);await click("#loadBtn");
         await p.waitForSelector("#app");await p.waitForLoadState("networkidle");
         if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
@@ -104,7 +107,7 @@ async function check(browser,width,height,build,isolation=false){
         assert.match(await p.innerText("#setupError"),/90 cards/);assert.equal(await total(),99);
         assert.equal(Object.keys(await entries("build:")).length,0,"duplicate across the draft threshold");
         await p.fill("#exportText",original);await click("#loadBtn");await p.waitForSelector("#app");assert.equal(await total(),100);
-        await click("#newDeckQuick");await click("#quickImport");
+        await deckAction("#newDeckQuick","#newDeckFromSheet");await click("#quickImport");
       }
       const draft="1 Marrow-Gnawer\n20 Swamp\n1 Arcane Signet";
       const updated=draft.replace("20 Swamp","28 Swamp");
@@ -148,7 +151,11 @@ async function check(browser,width,height,build,isolation=false){
       await mode("Add");await press("add");
     }else{
       await load(original);
-      assert.equal(await total(),100);await mode("Tune");await click(".tune-keep");await click(".tune-swap");
+      assert.equal(await total(),100);await mode("Tune");
+      await p.waitForSelector("#tuneView .tune-swap");
+      assert.equal(await p.isVisible("#tuneView .round-finish"),false);
+      await click(".tune-keep");await p.waitForSelector("#tuneView .round-finish");
+      await click(".tune-swap");
       assert.equal(await total(),100);await mode("Add");
     }
     await press("maybe");await press("skip");
@@ -322,7 +329,7 @@ async function check(browser,width,height,build,isolation=false){
         const key=Object.keys(latest).find(k=>!(k in oldRecords)).replace("cs:deck2:","cs:choiceReset:");
         const future=JSON.stringify({v:2,source:"unknown"});
         await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,future]);
-        await click("#resetQuick");await p.waitForSelector("#resetError");
+        await deckAction("#resetQuick","#resetChoices");await p.waitForSelector("#resetError");
         assert.ok(await p.isDisabled("#resetConfirm"));
         assert.ok(await p.isDisabled("#resetList"));
         await p.dispatchEvent("#resetList","change");

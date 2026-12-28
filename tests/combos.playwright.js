@@ -3,6 +3,7 @@
 // are stubbed. Both combo files, including the pool, must come from the site.
 "use strict";
 const {chromium,webkit}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const {decks}=require("./fixtures/manafold_precons_c80.json");
 const url=process.argv[2],base=new URL(".",url).href,apple=process.argv[3]==="webkit";
@@ -63,7 +64,7 @@ async function journey(browser,width,height,extra){
   assert.equal(new Set(names).size,72);
   const list=names.map(n=>"1 "+n).concat("18 Forest","10 Swamp").join("\n");
   const mobile=width<900,errors=[],files=new Set(),scenario=extra?"both":"pair";
-  const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},hasTouch:mobile,isMobile:mobile,
     colorScheme:width===320?"light":"dark",reducedMotion:"reduce",serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   await ctx.route("**/*",r=>{
@@ -109,13 +110,15 @@ async function journey(browser,width,height,extra){
     assert.match(await family.innerText(),/Umbral Mantle/);
     assert.equal(await family.locator(".recipe-card img").count(),extra?3:2);
     assert.match(await family.innerText(),/Bracket 4\+/);
-    if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+"/"+width+"-"+scenario+"-"+(await panel.getAttribute("id") || "deck")+"-recipe.png",fullPage:true});
+    // A full-page picture briefly makes a desktop page narrow, which redraws the card and closes the list.
+    if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+"/"+width+"-"+scenario+"-"+(await panel.getAttribute("id") || "deck")+"-recipe.png",fullPage:mobile});
     assert.match(await family.innerText(),/\+2\/\+2/);
     assert.match(await family.innerText(),/no (?:net |extra )?mana|0 net mana|mana (?:left|gained):? 0/i);
     assert.equal(await family.locator("details[open]").count(),0);
     const seen=[];
     for(let i=0;i<expected.length;i++){
       const row=variants.nth(i),summary=row.locator("summary");
+      await p.waitForTimeout(550); // a player's pace: opening one fold moves the next
       await press(summary);
       const link=row.locator('a[href*="commanderspellbook.com/combo/"]');
       await link.waitFor();
@@ -145,6 +148,12 @@ async function journey(browser,width,height,extra){
     await badge.waitFor();
     assert.equal(await badge.getAttribute("aria-expanded"),"false");
     assert.doesNotMatch(await badge.innerText(),/bracket/i);
+    // Late card details redraw the card, which closes this list. Wait until the same button has stayed for a while.
+    await p.waitForFunction(()=>{
+      const b=document.querySelector('button[aria-controls="comboList"]');
+      if(!b||b!==window.lastBadge){window.lastBadge=b;window.badgeAt=performance.now();return false;}
+      return performance.now()-window.badgeAt>1000;
+    });
     assert.ok(await badge.evaluate(b=>{
       b.scrollIntoView({block:"center",behavior:"instant"});
       const r=b.getBoundingClientRect();

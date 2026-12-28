@@ -1,6 +1,7 @@
 // Usage: node tests/navigation.playwright.js URL [chromium|webkit]. Fresh profiles and fixture card feeds.
 "use strict";
 const {chromium,webkit,devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const stock=decks.find(d=>d.name==="Deadly Disguise");
@@ -15,7 +16,7 @@ const url=process.argv[2]||"http://127.0.0.1:8622/";
 const apple=process.argv[3]==="webkit";
 async function check(browser,width,height,colorScheme,restore){
   const mobile=width<900;
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},deviceScaleFactor:1,
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},deviceScaleFactor:1,
     colorScheme,reducedMotion:"reduce",hasTouch:mobile,isMobile:mobile,serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#394052"/></svg>'}));
@@ -62,7 +63,11 @@ async function check(browser,width,height,colorScheme,restore){
       return r.height>=43&&r.width>=43&&r.left>=-1&&r.right<=innerWidth+1;
     })),selector+" targets");
   }
-  const jump=id=>click('#setupNav [aria-controls="'+id+'"]');
+  // The jump links appear once something is saved. A first visit is short enough without them.
+  const jump=async id=>{
+    if(await p.isVisible("#setupNav"))return click('#setupNav [aria-controls="'+id+'"]');
+    await p.locator("#"+id).evaluate(e=>e.scrollIntoView({block:"start"}));
+  };
   const visible=async sel=>assert.ok(await p.locator(sel).evaluate(el=>{
     const r=el.getBoundingClientRect();
     return r.top>=-1&&r.bottom<=innerHeight+1&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(el.tagName)===el;
@@ -80,7 +85,7 @@ async function check(browser,width,height,colorScheme,restore){
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
     await p.evaluate(()=>document.fonts.ready);
-    await fit("#setupNav button:visible");
+    await fit();assert.equal(await p.isVisible("#setupNav"),false,"nothing saved to jump to");
     if(restore){
       await click("#deckBackup > summary");
       const chooser=p.waitForEvent("filechooser");
@@ -120,10 +125,11 @@ async function check(browser,width,height,colorScheme,restore){
     await jump("importHead");await visible("#importHead");
     const saved=await snapshot();
     await require("./kaust-sample")(p);
-    await click("#sampleBtn");await p.waitForSelector("#roundGoal");
+    await click("#sampleBtn");await p.waitForSelector(".tune-swap");
+    assert.equal(await p.locator("#filterSheet[open],.round-start,#roundGoal:visible").count(),0);
     assert.equal(await p.innerText("#sampleDeckName"),stock.cards[0].card.name);
     assert.doesNotMatch(await p.innerText("#tuneView"),/Browse swaps/);
-    await click(".round-start");await p.waitForSelector(".tune-swap");await view("tune");
+    await view("tune");
     if(!mobile){
       assert.match(await p.innerText("#listSwitch"),/switch to Add/);
       assert.equal(await p.locator('#glowLists [aria-pressed=true]').count(),0);
@@ -138,15 +144,18 @@ async function check(browser,width,height,colorScheme,restore){
     // Nothing commits on Close, or if a later field fails to validate.
     assert.equal(await p.isVisible("#filtersBadge"),false);
     const type='#fTypes [data-type=creature]';
-    await click("#filtersBtn");await click(type);await click("#fGameChangers");
-    await click("#browseOptions summary");await p.fill("#fPrice","bad");await click("#filterDone");
+    await click("#filtersBtn");await click("#fShowTypes");await click(type);
+    await click("#fShowDiscover");await click("#fGameChangers");
+    await click("#fShowPrice");await p.fill("#fPrice","bad");await click("#filterDone");
     assert.ok(await p.isVisible("#fError"));
     await click("#filterSheetClose");
-    await click("#filtersBtn");
+    await click("#filtersBtn");await click("#fShowTypes");
     assert.equal(await p.getAttribute(type,"aria-pressed"),"false");
+    await click(type);await click("#fShowDiscover");
     assert.equal(await p.isChecked("#fGameChangers"),true);
-    await click(type);await click("#fGameChangers");await click("#filterDone");
-    await click("#filtersBtn");await selected(type);
+    await click("#fGameChangers");await click("#filterDone");
+    await click("#filtersBtn");await click("#fShowTypes");await selected(type);
+    await click("#fShowDiscover");
     assert.equal(await p.isChecked("#fGameChangers"),false);
     await click("#filterReset");await click("#fGems");await click("#filterDone");
     await p.waitForSelector("#stage .browse-stats");
@@ -210,7 +219,9 @@ async function check(browser,width,height,colorScheme,restore){
     await entry();assert.equal(await p.innerText("#importHead"),"Import your deck");
     const order=await p.evaluate(()=>["loadBtn","recentBox"].map(id=>document.getElementById(id).getBoundingClientRect().top));
     assert.ok(order[0]<order[1],"import comes before saved decks");
+    await p.waitForTimeout(550); // a player's pace: the screen, then the fold, has just opened
     await click("#deckBackup > summary");await visible("#backBtn");
+    await p.waitForTimeout(550);
     const result=p.waitForEvent("download");
     await click("#backupSave");
     const backup=await require("node:fs/promises").readFile(await (await result).path());

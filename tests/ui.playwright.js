@@ -2,6 +2,7 @@
 // The app and its own assets load unchanged. Only upstream card feeds use fixtures.
 "use strict";
 const { chromium } = require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert = require("node:assert/strict");
 const { decks } = require("./fixtures/scryfall_2026-11-30_decks.json");
 const CS = require("../core.js");
@@ -15,7 +16,7 @@ const picks = all.filter(c => !deck.includes(c.name) && !c.type_line.includes("L
 const cardviews = picks.map((c,i) => ({name:c.name, id:c.id, inclusion:100-i, num_decks:200, synergy:0.1}));
 const errors = [];
 async function start(browser, width, height) {
-  const ctx = await browser.newContext({viewport:{width,height}, permissions:["clipboard-read","clipboard-write"],
+  const ctx = await answeringContext(browser,{viewport:{width,height}, permissions:["clipboard-read","clipboard-write"],
     reducedMotion:"reduce", serviceWorkers:"block", hasTouch:width<900, isMobile:width<900});
   const p = await ctx.newPage();
   p.setDefaultTimeout(url.startsWith("https://") ? 30000 : 6500);

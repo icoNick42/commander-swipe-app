@@ -3,6 +3,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {chromium,webkit} = require("playwright");
+const answeringContext=require("./answer-commander.js");
 const decks = require("./fixtures/manafold_precons_c80.json").decks;
 const stock = decks.find(d=>d.name==="Deadly Disguise").cards.map(x=>x.card);
 const add = decks.find(d=>d.name==="Klingon Fury").cards.find(x=>x.card.name==="Combat Celebrant").card;
@@ -18,7 +19,7 @@ function chance(hits,size) {
 }
 async function check(browser,width,height,partners=false) {
   const mobile=width<900;
-  const ctx=await browser.newContext({viewport:{width,height},hasTouch:mobile,isMobile:mobile,
+  const ctx=await answeringContext(browser,{viewport:{width,height},hasTouch:mobile,isMobile:mobile,
     serviceWorkers:"block",reducedMotion:"reduce",colorScheme:width===320?"light":"dark"});
   const cards=stock.concat(add,pair.map(name=>partnerCards[name])).map(c=>({...c,power:power[c.name]??c.power,
     legalities:c.legalities||{commander:"legal"},image_uris:{normal:"https://cards.scryfall.io/normal/front/"+c.id+".jpg"}}));
@@ -79,7 +80,7 @@ async function check(browser,width,height,partners=false) {
       if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
     }else{
       await require("./kaust-sample")(p);
-      await click("#sampleBtn");await p.waitForSelector("#roundGoal");
+      await click("#sampleBtn");await p.waitForSelector("#tuneView .round-restart");
     }
     await p.waitForSelector("#app");await p.waitForLoadState("networkidle");
     if(partners){

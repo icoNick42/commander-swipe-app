@@ -48,7 +48,7 @@ async function check(browser,width,height){
   const click=(sel,page=p)=>phone?page.tap(sel):page.click(sel);
   const storage=page=>page.evaluate(()=>[Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()]);
   const ready=async page=>{
-    await page.waitForSelector("#roundGoal");
+    await page.waitForSelector("#tuneView .round-restart");
     assert.equal(await page.innerText("#sampleDeckName"),leader);
     assert.equal(await page.textContent("#deckTotal"),"100");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -64,7 +64,8 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
-    assert.equal((await p.innerText("#sampleBtn")).trim(),"Try Y\u2019shtola\u2019s precon (Scions & Spellcraft)");
+    assert.equal((await p.innerText("#sampleBtn")).trim(),"Try a Sample Deck");
+    assert.match(await p.innerText(".sample-offer"),/Y\u2019shtola\u2019s Scions & Spellcraft precon/);
     assert.doesNotMatch(await p.innerText(".sample-offer"),/noncreature|drain/i);
     assert.equal(await p.innerText(".sample-offer p a"),"View decklist");
     assert.equal(await p.getAttribute(".sample-offer p a","href"),"https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists");

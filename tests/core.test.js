@@ -2487,7 +2487,7 @@ test("cycle 37: the game plan as short heads, the full lines behind a tap", () =
   const lines = CS.gamePlanLines(g, 1);
   assert.deepEqual(items.map((x) => x.key), ["plan", "engine", "protection", "tutors", "mana", "wins"]);
   assert.equal(items[0].head, "Your plan: going wide + sacrificing creatures; wins by attacking with the team");
-  assert.equal(items[1].head, "Engine: 20 cards \u00b7 2 feed the commander \u00b7 1 doubler");
+  assert.equal(items[1].head, "Engine: 20 cards \u00b7 2 feed the commander \u00b7 1 copier or doubler");
   assert.equal(items[2].head, "Protection: 2");
   assert.equal(items[3].head, "Tutors: 0");
   assert.equal(items[3].why, null); // nothing to show behind a 0
@@ -6178,6 +6178,10 @@ test("cycle 89: closers from the finisher rules, the owner propensity and Tagger
     );
     assert.equal(goad.type, "goad");
     assert.equal(goad.main, false, "forced attacks are backup");
+    const forces = (text) => CS.closerOf(c89mk("Goad Card", "Artifact", text), prof);
+    assert.equal(forces("{2}, Sacrifice this artifact: Choose one \u2014\n\u2022 Goad target creature.\n\u2022 Draw a card."), null, "one goad, once, closes nothing");
+    ["Goad all creatures you don't control.", "Whenever a creature you control attacks, goad target creature.", "Goad up to two target creatures."].forEach((text) =>
+      assert.equal(forces(text).type, "goad", text));
     // a small drain the rules call backup is main when owners file it as a finisher often enough
     const ping = c89mk(
       "Small Ping",
@@ -6820,6 +6824,22 @@ test("cycle 90 permanents: a payoff for any player's noncreature spell that grow
   assert.ok(CS.cardTraits(med).wants.spells);
   assert.ok(!c90pT("Levy", "Enchantment", "Whenever a player casts a noncreature spell, put a collection counter on this enchantment.").wants.spells, "a counter that isn't growth");
   assert.ok(!c90pT("Taxer", "Creature - Human", "Noncreature spells cost {1} more to cast.").wants.spells);
+});
+
+test("a job named beside a card is one its printed words show", () => {
+  const card = (name, type, text) => CS.slimCard({ id: "job-" + name, name, type_line: type, oracle_text: text, cmc: 3, mana_cost: "{3}", color_identity: [], legalities: { commander: "legal" } });
+  const jobs = c => CS.printedRoles(c).map(r => r.key);
+  CS.setCardTags({ v: 1, codes: { r: "removal", t: "tutors" }, cards: { "polite aura": "rr", "land eater": "rt" } });
+  try {
+    const aura = card("Polite Aura", "Enchantment - Aura", "Enchant creature\nEnchanted creature gets +2/+2 and can't attack you or planeswalkers you control.");
+    assert.ok(CS.buildRoles(aura).removal, "the tag still counts in the deck");
+    assert.deepEqual(jobs(aura), [], "the creature stays in play");
+    assert.deepEqual(jobs(card("Land Eater", "Creature - Beast", "When this creature enters, you may search your library for any number of land cards, exile them, then shuffle.")), []);
+  } finally { CS.setCardTags(null); }
+  assert.deepEqual(jobs(card("Jail Aura", "Enchantment - Aura", "Enchant creature\nEnchanted creature can't attack or block.")), ["removal"]);
+  assert.deepEqual(jobs(card("Color Prism", "Artifact", "When this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color.")), ["draw"], "one mana for one paid");
+  assert.deepEqual(jobs(card("Color Seal", "Artifact", "{1}, {T}: Add {G}{U}.")), ["ramp"], "two mana for one paid");
+  assert.deepEqual(jobs(card("Plain Rock", "Artifact", "{T}: Add one mana of any color.\n{2}, {T}: Draw a card.")), ["ramp", "draw"]);
 });
 
 // ---------------------------------------------------------------- cycle 90 wrongreads: wrong plan reads

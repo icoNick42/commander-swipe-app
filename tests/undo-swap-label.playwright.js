@@ -9,7 +9,7 @@ async function press(sel){const point=await p.locator(sel).evaluate(el=>{const r
 try{
 await p.goto(url,{waitUntil:"domcontentloaded"});await p.fill("#exportText",original);await click("#loadBtn");await p.waitForSelector("#planSkipBtn,#stage .card");if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");await p.waitForSelector("#stage .card");await mode("Tune");await p.waitForSelector(".tune-swap");await click(".tune-swap");await p.waitForSelector("#tuneView .undo-pair");await full();
 const swapped=await exported();assert.notEqual(swapped,original);await mode("Add");await p.waitForSelector("#stage .card");assert.equal(await p.getAttribute("#undoBtn","aria-label"),"Undo swap");
-await press('#actions [data-choice="add"]');await p.waitForTimeout(25);const label=await p.getAttribute("#undoBtn","aria-label");const title=await p.getAttribute("#undoBtn","title");await press("#undoBtn");await p.waitForTimeout(650);
+await p.waitForTimeout(550);await press('#actions [data-choice="add"]');await p.waitForTimeout(25);const label=await p.getAttribute("#undoBtn","aria-label");const title=await p.getAttribute("#undoBtn","title");await press("#undoBtn");await p.waitForTimeout(650);
 assert.equal(+(await p.textContent("#deckTotal")),100);assert.equal(await exported(),swapped,"only Add undone, original swap preserved");
 if(process.env.UNDO_BASE_HTML)assert.equal(label,"Undo swap");else{assert.equal(label,"Undo");assert.equal(title,"Undo");}
 assert.deepEqual(errors,[]);console.log(apple?"webkit":"chromium","baseline",!!process.env.UNDO_BASE_HTML,"immediate label",label,"exact preserved swap PASS");

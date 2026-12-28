@@ -3,6 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {webkit,chromium}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const CS=require("../core.js");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const cardsOf=d=>d.cards.map(x=>x.qty+" "+x.card.name).join("\n");
@@ -23,7 +24,7 @@ async function check(browser,width,height,fill=false){
   const chief=cards.find(c=>c.name==="Kaust, Eyes of the Glade");
   const foreign=cards.find(c=>c.type_line.includes("Creature")&&c.color_identity.some(k=>!chief.color_identity.includes(k)));
   const feed=fill?cardviews.concat({name:foreign.name,id:foreign.id,num_decks:100,potential_decks:100,synergy:.5}):cardviews;
-  const ctx=await browser.newContext({viewport:{width,height},colorScheme:width===320?"light":"dark",
+  const ctx=await answeringContext(browser,{viewport:{width,height},colorScheme:width===320?"light":"dark",
     hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce",serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
   await ctx.route("**/*",r=>{
@@ -63,6 +64,7 @@ async function check(browser,width,height,fill=false){
   }
   async function add(n){
     await mode("Add");await p.waitForSelector("#stage .card");
+    await p.waitForSelector("#actions [data-choice=add]:not([aria-disabled=true])"); // retried clicks scroll the page
     await click("#actions [data-choice=add]");
     await p.waitForFunction(n=>+document.getElementById("deckTotal").textContent===n,n);
   }
@@ -99,18 +101,22 @@ async function check(browser,width,height,fill=false){
     assert.equal(await label.innerText(),full);
     assert.ok((await p.getAttribute("#deckBtn","aria-label")).includes(full));
     assert.doesNotMatch(await p.innerText("#lookingAt"),/\d+ left\b|best for/i);
+    // The art and its credit always appear together. On a phone both belong to Your Deck.
+    if(mobile){assert.equal(await p.isVisible("#artCredit"),false);await mode("Deck");}
     await p.waitForSelector("#artCredit");
     assert.ok(await p.locator("#artCredit").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    const contrast=await p.locator("#resetQuick").evaluate(el=>{
+    if(mobile){await mode("Add");await p.waitForSelector("#stage .card");}
+    const contrast=await p.locator(mobile?"#deckBtn":"#resetQuick").evaluate(el=>{
       const s=getComputedStyle(el);
       const lum=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((l,c,i)=>{
         const x=+c/255;
         return l+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
       },0);
-      return s.backgroundColor.startsWith("rgb(")?(lum(s.color)+.05)/(lum(s.backgroundColor)+.05):0;
+      const ground=getComputedStyle(el.id==="deckBtn"?el.parentNode:el).backgroundColor,alpha=+(ground.match(/[\d.]+/g)[3]||1);
+      return alpha>=.9?(lum(s.color)+.05)/(lum(ground)+.05):0;
     });
-    assert.ok(contrast>=7,"Use a readable opaque Reset choices control");
-    for(const id of ["#deckBtn","#newDeckQuick","#resetQuick","#filtersBtn","#sortSelect"])await target(id);
+    assert.ok(contrast>=7,"Use a readable opaque header control");
+    for(const id of ["#deckBtn",...(mobile?[]:["#newDeckQuick","#resetQuick"]),"#filtersBtn","#sortSelect"])await target(id);
     await click("#filtersBtn");await p.waitForSelector("#filterSheet[open]");await click("#filterSheetClose");
     if(mobile){
       await p.evaluate(()=>{
@@ -122,11 +128,11 @@ async function check(browser,width,height,fill=false){
         window.scrollTo({top:600,behavior:"instant"});
         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
       });
-      for(const id of ["#deckBtn","#newDeckQuick","#resetQuick","#sideTabDeck","#sideTabPicks","#openMap"])await target(id);
+      for(const id of ["#deckBtn","#sideTabDeck","#sideTabPicks","#openMap"])await target(id);
       assert.ok(await label.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().top>=44));
       assert.ok(await p.evaluate(()=>document.querySelector(".deck-side-head").getBoundingClientRect().top>=
         document.querySelector(".deckbar").getBoundingClientRect().bottom-1),"stacked headers overlap");
-      await click("#resetQuick");await p.waitForSelector("#resetDialog[open]");await click("#resetCancel");
+      await click("#deckBtn");await target("#resetChoices");await click("#resetChoices");await p.waitForSelector("#resetDialog[open]");await click("#resetCancel");
       await p.evaluate(()=>{
         const s=document.documentElement.style;
         s.removeProperty("--tab-top");s.fontSize="";
@@ -211,6 +217,7 @@ async function check(browser,width,height,fill=false){
     assert.ok(previous.commander.includes(name));
     for(const [tab,route] of [["Add","Build"],["Cut","Import"],["Tune","Build"],["Deck","Import"]]){
       await mode(tab);await p.waitForLoadState("networkidle");
+      if(!mobile)await p.evaluate(()=>window.scrollTo(0,0)); // on a busy computer the test's own click can scroll the page
       const screen=await deckIdentity(),state=await saved();
       await choose();
       assert.deepEqual(await deckIdentity(),screen,tab+" dialog cancel");

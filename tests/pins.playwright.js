@@ -2,6 +2,7 @@
 // The app and its own assets load unchanged. Only upstream card feeds use fixtures.
 "use strict";
 const { chromium, webkit } = require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert = require("node:assert/strict");
 const { decks } = require("./fixtures/scryfall_2026-11-30_decks.json");
 const url = process.argv[2] || "http://127.0.0.1:8725/";
@@ -14,7 +15,7 @@ const picks = all.filter(c => !deck.includes(c.name) && !c.type_line.includes("L
 const cardviews = picks.map((c,i) => ({name:c.name, id:c.id, inclusion:100-i, num_decks:200, synergy:0.1}));
 const errors = [];
 async function start(browser, width, height, existing, setup) {
-  const ctx = existing || await browser.newContext({viewport:{width,height},
+  const ctx = existing || await answeringContext(browser,{viewport:{width,height},
     reducedMotion:"reduce", serviceWorkers:"block", hasTouch:width<900, isMobile:width<900});
   const p = await ctx.newPage();
   p.setDefaultTimeout(url.startsWith("https://") ? 30000 : 6500);
@@ -145,7 +146,10 @@ async function check(browser,w,h){
     await pinned(p,cut.slice(4));
     await count(p,100);
     await p.click("#cardsGalleryBtn");
-    for(const group of await p.locator("#deckGallery details summary").all()) await group.click();
+    for(const group of await p.locator("#deckGallery details summary").all()) {
+      await p.waitForTimeout(550); // a player's pace: the gallery, then the fold above, has just opened
+      await group.click();
+    }
     await p.waitForSelector("#deckGallery .is-pinned");
     await p.locator("#deckGallery .is-pinned").first().scrollIntoViewIfNeeded();
     await picture(p,"gallery");
@@ -194,8 +198,12 @@ async function edgeCases(browser) {
     await p.click("#deckEditor .restore");
     await count(p,100);
     await mode(p,"Tune");
-    await p.click(".round-launch");
-    await p.click(".round-start");
+    await p.waitForSelector("#tuneView .tune-swap");
+    await p.tap("#tuneView .round-restart");
+    await p.tap('#filterSheet[open] [data-goal=""]');
+    assert.equal(await p.inputValue("#roundGoal"),"");
+    await p.tap("#filterDone");
+    await p.waitForSelector("#filterSheet",{state:"hidden"});
     const first=p.locator(pair).first();
     const side=await first.getAttribute("aria-label");
     await q.evaluate(([id,side])=>{
@@ -205,9 +213,10 @@ async function edgeCases(browser) {
     },[id,side]);
     await p.waitForFunction(([s,n])=>document.querySelector(s)?.getAttribute("aria-label")!==n,[pair,side]);
     await count(p,100);
-    // Simulate another write before a storage event can reach an on-screen Make Swap.
+    // Simulate another write before a storage event can reach an on-screen Swap.
     const other=await first.getAttribute("aria-label");
     const before=await allElse(p);
+    await p.waitForSelector(".tune-swap:not([aria-disabled])");
     await p.evaluate(([id,n])=>{
       const rec=JSON.parse(localStorage[id]); rec.names.push(n);
       localStorage[id]=JSON.stringify(rec);
@@ -216,7 +225,7 @@ async function edgeCases(browser) {
     await p.waitForFunction(([s,n])=>document.querySelector(s)?.getAttribute("aria-label")!==n,[pair,other]);
     await count(p,100);
     assert.deepEqual(await allElse(p),before);
-    console.log(browserName,"cross-tab pins, duplicate basics, round and stale Make Swap passed");
+    console.log(browserName,"cross-tab pins, duplicate basics, filters and stale Swap passed");
   } finally { await p.context().close(); }
   for(const state of ["future","invalid","full","blocked"]) {
     const setup=state==="blocked"?()=>{

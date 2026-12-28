@@ -70,7 +70,7 @@ async function run(browser,width,height,mode){
       assert.equal(await p.locator(".starter-plan").count(),0);
       await click("#planSkipBtn");await total(100);
     }else{
-      await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await click("#buildBtn");
+      await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await p.waitForTimeout(550);await click("#buildBtn");
       await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");await total(1);
       assert.equal(await p.locator("#planAsk").count(),0);assert.equal(await plan(),null);
       await openPlan();

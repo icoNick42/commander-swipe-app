@@ -2,6 +2,7 @@
 // Usage: node tests/portable.playwright.js URL [chromium|webkit]. Uses fresh profiles and synthetic storage.
 "use strict";
 const { chromium, webkit } = require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert = require("node:assert/strict");
 const { decks } = require("./fixtures/scryfall_2026-11-30_decks.json");
 const CS = require("../core.js");
@@ -16,7 +17,7 @@ const picks = all.filter(c => !deck.includes(c.name) && !c.type_line.includes("L
 const cardviews = picks.map((c,i) => ({name:c.name, id:c.id, inclusion:100-i, num_decks:200, synergy:0.1}));
 const errors = [];
 async function start(browser, width, height, initial={}) {
-  const ctx = await browser.newContext({viewport:{width,height}, acceptDownloads:true,
+  const ctx = await answeringContext(browser,{viewport:{width,height}, acceptDownloads:true,
     reducedMotion:"reduce", serviceWorkers:"block", hasTouch:width<900, isMobile:width<900});
   const p = await ctx.newPage();
   await p.addInitScript(data=>{for(const [k,v] of Object.entries(data))localStorage.setItem(k,v)},initial);
@@ -53,7 +54,7 @@ const total = async p=>Number(await p.textContent("#deckTotal"));
 const fs=require("node:fs/promises");
 const snapshot=p=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
 const home=async p=>{await p.click("#deckBtn");await p.click("#newDeckSheetBtn");await p.waitForSelector("#setup");};
-const openPanel=async p=>{if(!await p.isVisible("#backupSave"))await p.click("#deckBackup summary");};
+const openPanel=async p=>{await p.waitForTimeout(550);if(!await p.isVisible("#backupSave"))await p.click("#deckBackup summary");};
 const status=async (p,needle)=>p.waitForFunction(n=>document.querySelector("#backupMessage").textContent.includes(n),needle);
 const attach=async(p,file,needle="selected")=>{
  const chooser=p.waitForEvent("filechooser");
@@ -246,6 +247,7 @@ async function verify(browser,w,h){
  for(const [k,v] of Object.entries(fullBefore)) assert.equal(fullAfter[k],v);
  assert.equal(await d.locator(".recentopen").count(),10);
  assert.equal(await d.locator(".draft-open").count(),8);
+ await d.waitForTimeout(550); // a player's pace: the list has just been redrawn
  await d.click("#allDrafts");
  assert.equal(await d.locator(".draft-open").count(),9);
  assert.equal(await d.evaluate(()=>document.body.scrollWidth<=innerWidth+1),true);

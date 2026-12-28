@@ -36,19 +36,19 @@ async function check(browser,width,height){
   const best="#quickLists [data-feature=best]";
   // A locator tap can silently scroll the target out from behind the tab bar.
   // Use the document's real scroll limit, then tap the measured coordinates.
-  async function hit(selector){
+  async function hit(selector,tall=false){
     await p.waitForSelector(selector);
     await p.evaluate(async()=>{
       await document.fonts.ready;
       window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     });
-    const boxes=await p.locator(selector).evaluateAll(nodes=>nodes.map(node=>{
+    const boxes=await p.locator(selector).evaluateAll((nodes,tall)=>nodes.map(node=>{
       const {left,top,right,bottom,width,height}=node.getBoundingClientRect();
       const x=Math.round((left+right)/2),y=Math.round((top+bottom)/2);
-      const clear=[top+2,y,bottom-2].every(py=>node.contains(document.elementFromPoint(x,py)));
+      const clear=(tall?[y,bottom-2]:[top+2,y,bottom-2]).every(py=>node.contains(document.elementFromPoint(x,py)));
       return {name:node.getAttribute("aria-label")||node.innerText,x,y,width,height,clear};
-    }));
+    }),tall);
     for(const b of boxes){
       assert.ok(b.width>=44&&b.height>=44&&b.clear,width+" "+selector+" "+JSON.stringify(b));
     }
@@ -93,9 +93,27 @@ async function check(browser,width,height){
     for(const t of bar.tabs.slice().reverse()){
       await p.touchscreen.tap(t.x,t.y);
       await p.waitForSelector("#"+t.id+"[aria-current=page]",{timeout:3000});
+      if(w>h&&/Add|Cut/.test(t.id)){
+        // A phone on its side shows the whole card and its choices together, so nobody has to scroll over the card.
+        await p.waitForSelector("#stage .card");await p.waitForTimeout(100);
+        const side=await p.evaluate(()=>{
+          window.scrollTo(0,0);
+          const box=s=>{const {left,top,right,bottom,width}=document.querySelector(s).getBoundingClientRect();return {left,top,right,bottom,width};};
+          return {card:box("#stage .card"),choices:box("#actions"),head:box("#app .deckbar").bottom,foot:box("#tabBar").top};
+        });
+        assert.ok(side.card.width>=110&&side.card.right<=side.choices.left&&side.card.top>=side.head&&side.card.bottom<=side.foot&&
+          side.choices.top>=side.head&&side.choices.bottom<=side.foot,t.id+" sideways "+JSON.stringify(side));
+        if(t.id==="tabAdd"){
+          // The card sits off to one side, so the tap that opens its details must not also count as a tap outside them.
+          await p.touchscreen.tap((side.card.left+side.card.right)/2,(side.card.top+side.card.bottom)/2);await p.waitForTimeout(400);
+          assert.ok(await p.isVisible("#cardView"),"card details open sideways");
+          await p.touchscreen.tap(4,h/2);await p.waitForSelector("#cardView",{state:"hidden"});
+        }
+      }
       if(t.id==="tabDeck"){
-        const last="#deckGallery .gallery-group:last-child summary";
-        const [target]=await hit(last);
+        // The last shelf's first card. Every card is on its shelf, with no fold to open.
+        assert.equal(await p.locator("#deckGallery details").count(),0);
+        const [target]=await hit("#deckGallery .gallery-group:last-child .deck-shelf > .glow-card:first-child",h<500); // a sideways phone is shorter than a card and its bars
         assert.ok(target.y+target.height/2<bar.top,info);
         // After a long scroll, the card/analysis tabs must not disappear under the deck header.
         const commands=await p.locator("#sideTabs button:visible,#openMap:visible").evaluateAll(items=>items.map(node=>{
@@ -105,8 +123,8 @@ async function check(browser,width,height){
         assert.ok(commands.length===4&&commands.every(b=>b.width>=44&&b.height>=44&&b.clear),JSON.stringify(commands));
         if(process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+process.argv[3]+"-"+w+"x"+h+"-"+bottom+(large?"-large":"")+"-foot.png"});
         await p.touchscreen.tap(target.x,target.y);
-        await p.waitForSelector("#deckGallery .gallery-group:last-child details[open]",{timeout:3000});
-        await p.tap(last);
+        await p.waitForSelector("#cardView[open]",{timeout:3000});
+        await p.tap("#cardViewClose");await p.waitForSelector("#cardView",{state:"hidden"});
       }
     }
     assert.equal(+(await p.textContent("#deckTotal")),101);
@@ -115,12 +133,21 @@ async function check(browser,width,height){
   async function inspect(stage,n){
     await p.waitForLoadState("networkidle");
     assert.equal(+(await p.textContent("#deckTotal")),n);
-    const [reason]=await hit(why);
-    await p.touchscreen.tap(reason.x,reason.y);
-    await p.waitForSelector("#stage details.why[open]");
-    await p.tap(why);
-    // Wait for the disclosure's toggle handler to restore the card height.
-    await p.waitForSelector("body:not(.whyroom) #stage details.why:not([open])");
+    if(stage==="cut"){
+      const [reason]=await hit(why);
+      await p.touchscreen.tap(reason.x,reason.y);
+      await p.waitForSelector("#stage details.why[open]");
+      await p.tap(why);
+      // Wait for the disclosure's toggle handler to restore the card height.
+      await p.waitForSelector("body:not(.whyroom) #stage details.why:not([open])");
+    }else{
+      // Add Cards has no fold under the card. A tap on the card opens it large with its details.
+      assert.equal(await p.locator("#stage details.why").count(),0);
+      const [card]=await hit("#stage .card");
+      await p.touchscreen.tap(card.x,card.y);
+      await p.waitForSelector("#cardView[open] #cardViewActions .why");
+      await p.tap("#cardViewClose");await p.waitForSelector("#cardView",{state:"hidden"});
+    }
     if(stage==="pending"){
       assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
       assert.equal(await p.textContent("#tabPicksCount"),"1");
@@ -142,7 +169,7 @@ async function check(browser,width,height){
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
     await require("./kaust-sample")(p);
-    await p.tap("#sampleBtn");await p.waitForSelector("#roundGoal");
+    await p.tap("#sampleBtn");await p.waitForSelector("#tuneView .tune-swap");
     await p.tap("#tabAdd");await p.waitForSelector("#stage .card");
     await inspect("add",100);
     await p.tap(best);await p.waitForSelector("#stage .card");
