@@ -18244,6 +18244,15 @@
             var old=whatOutRoles(out),fresh=whatOutRoles(inc),gain=fresh.filter(function(x){return !old.some(function(y){return y.key===x.key;});}),loss=old.filter(function(x){return !fresh.some(function(y){return y.key===x.key;});});
             if(gain.length||loss.length)box.append(whatOutFact("Recognized roles that change",[gain.length?"In: "+gain.map(function(r){return r.word;}).join(", "):null,loss.length?"Out: "+loss.map(function(r){return r.word;}).join(", "):null].filter(Boolean).join(". ")+". Role labels can be incomplete."));
             if(typeof out.cmc==="number"&&typeof inc.cmc==="number")box.append(whatOutFact("Mana value",out.cmc+" → "+inc.cmc+". "+(inc.cmc===out.cmc?"Same mana value.":inc.cmc<out.cmc?"Lower printed mana value.":"Higher printed mana value.")+(out.frontType.includes("Land")!==inc.frontType.includes("Land")?" This also changes the number of land cards.":"")));
+            // Exact land-search timing is already modeled independently of role rank.
+            [out,inc].forEach(function(card,i){
+              var search=CS.searchInventory(card,slimsNow(),S.commander.colorIdentity||[]);
+              if(search.status==="none")return;
+              if(!search.rule){if(/\bsearch\b/i.test(card.oracle||""))box.append(whatOutFact((i?"In: ":"Out: ")+card.name,"Search details not resolved by the engine."));return;}
+              var arrival=search.rule.arrival==="tapped"?"Land arrives tapped.":search.rule.arrival==="as printed"?"The land enters as printed; its own entry conditions still apply.":search.rule.arrival==="conditional"?"Land entry timing is conditional.":"";
+              var names=Array.from(new Set((search.targets||[]).map(function(t){return t.name;}))).slice(0,4);
+              box.append(whatOutFact((i?"In: ":"Out: ")+card.name,search.rule.clause+" "+arrival+(names.length?" Possible land targets in this deck include "+names.join(", ")+".":" No supported target in this deck.")));
+            });
             try{var live=slimsNow(),remain=live.filter(function(c){return CS.nameKey(c.name)!==CS.nameKey(out.name);}),entry=cutEntry(m.out),otherCopies=entry&&entry.qty-(S.state.cuts[entry.name]||0)>1;if(otherCopies)remain=live.slice();
               box.append(whatOutRelationships(otherCopies?"Outgoing card still has another copy":"Recognized connections of the outgoing card",whatOutRelationshipCards(live,out)),whatOutRelationships("Recognized connections of the incoming card",whatOutRelationshipCards(remain.concat([inc]),inc)));
             }catch(e){box.append(whatOutFact("Connections","Could not assess direct relationships for this pair."));}
