@@ -21894,7 +21894,7 @@
             title="No Match for More Consistent Starts";
             var snapshot=readAssessment();
             message=(!snapshot.ok ? snapshot.reason : !snapshot.comboReady ? "Combo checks are unavailable. Try another goal." :
-              tried ? "No pair passed the current filters and bracket checks while improving both estimates. Try another goal." : message);
+              tried ? "No pair met the current filters, consistency checks and bracket limit. Try another goal." : message);
           }
           if (!waiting && !error && goal && tune.role !== "strength") {
             message = "No eligible " + goal.toLowerCase() + " swaps match the current list and filters. This does not mean there are no " + goal.toLowerCase() + " cards to explore.";
@@ -22024,7 +22024,7 @@
           if (tune.pair) {
             roundProgress(box);
             var pair = tune.pair;
-            var grid = el("div", { class: "tune-pair", role:"group", "aria-label":"Proposed swap. Out, "+pair.out.name+". In, "+pair.add.name+"." });
+            var grid = el("div", { class: "tune-pair", role:"group", "aria-label":"Swap idea. Out, "+pair.out.name+". In, "+pair.add.name+"." });
             // Use the exact card-function data consulted by swapSuggestions, not a second role classifier.
             var addLine = CS.functionLine(pair.addFunctions, 2);
             [{ label: "Out", card: pair.out, functions: pair.outFunctions },
@@ -22094,7 +22094,7 @@
             });
             if (needRows.length) box.appendChild(el("div", {class:"tune-needs"}, [el("b",{text:"Deck needs"}), el("div",null,needRows.slice(0,3))]));
             // The current engine proposes a pair; it does not establish a net strategic improvement.
-            box.appendChild(el("p",{class:"tune-context",text:pair.exchange ? pair.exchange + " Net upgrade not verified." : "Net upgrade not verified."}));
+            box.appendChild(el("p",{class:"tune-context",text:pair.exchange ? pair.exchange + " Net upgrade not verified." : "Swap idea. Net upgrade not verified."}));
             box.appendChild(decisions);
             tuneLook.show([S.deckId, pair.add.id, pair.name].join("|"),
               Array.from(decisions.querySelectorAll("button")));
