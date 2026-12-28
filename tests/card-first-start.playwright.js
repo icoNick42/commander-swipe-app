@@ -104,6 +104,7 @@ async function open(browser,width,height,broken=false,holdTags=false){
   }
   async function press(choice){
     const before=await name(),sel="#actions [data-choice="+choice+"]";
+    await p.waitForSelector(sel+":not([aria-disabled])");
     if(phone&&await p.locator("#app.draft-add-flow").count())await edgeTap(sel);else await click(sel);
     await p.waitForFunction(b=>{const x=document.querySelector("#stage .cardname");return x&&x.textContent!==b;},before);
   }

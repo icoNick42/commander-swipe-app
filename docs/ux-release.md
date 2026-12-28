@@ -30,7 +30,7 @@ Use the full run for changes across the app. For a bounded change pass the affec
 | --- | --- |
 | core | Home, sample, discovery, import, filters, Add/Cut/Tune, Changes, export, fresh restore, mobile bars and scroll limits |
 | decks | New import, naming the commander when the list doesn't, draft, switching and canceling, per-list reset, reopen, undo, quota and stale data |
-| tune | Predictable Keep, Skip, Swap, repeated taps when swaps run out, preview, recap, paired undo and one cut per pending add in Cut Cards |
+| tune | Predictable Keep, Skip, Swap, quick double taps, repeated taps when swaps run out, preview, recap, paired undo and one cut per pending add in Cut Cards |
 | analysis | Actionable gaps, odds, score boundaries, 99/100/101, actual post-swap values, undo and abstention |
 | combos | Illustrated recipes, named pieces, conditional results, paired cuts, failed list loads and 108-card recovery |
 | map | Whole-deck exploration, evidence, card focus, zoom, access, conflicts, return and edits |

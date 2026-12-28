@@ -11717,8 +11717,57 @@
           return null;
         }
 
+        /**
+         * A decision that changes the deck or protects a card counts only once that card has been on top for half a
+         * second. The next card takes the same place, so a quick second tap would otherwise decide a card nobody saw.
+         * A swipe is made on the card itself and never waits. Setting a card aside never waits either.
+         */
+        var LOOK_MS = 500;
+        function lookTimer() {
+          var key = null, at = -LOOK_MS;
+          function left() { return at + LOOK_MS - performance.now(); } // a changed clock can't lock it
+          return {
+            tooSoon: function () { return left() > 0; },
+            show: function (next, buttons) {
+              if (next !== key) { key = next; at = performance.now(); }
+              (function update() {
+                if (next !== key) return;
+                var wait = left();
+                buttons.forEach(function (b) {
+                  if (wait > 0) b.setAttribute("aria-disabled", "true");
+                  else b.removeAttribute("aria-disabled");
+                });
+                if (wait > 0) setTimeout(update, wait);
+              })();
+            }
+          };
+        }
+        var stageLook = lookTimer(), tuneLook = lookTimer();
+
+        /** The choices on the card stage that wait: Add, both sides of Cut, and dropping a filled card. */
+        function waitsForLook(choice) {
+          return S.mode === "cut" ? choice !== "maybe" : isReview() ? choice !== "add" : choice === "add";
+        }
+        function stageShows(id) {
+          var all = Array.from(document.querySelectorAll("#actions [data-choice]"));
+          all.forEach(function (b) { b.removeAttribute("aria-disabled"); });
+          stageLook.show([S.deckId, S.mode, S.current, id].join("|"), all.filter(function (b) {
+            return waitsForLook(b.getAttribute("data-choice"));
+          }));
+        }
+
+        /** The same rule for rows: the next row slides into the place of the one just used. */
+        var rowTap = { at: -LOOK_MS, x: 0, y: 0 };
+        function repeatedTap(e) {
+          var now = performance.now(), again = e.detail > 0 && now - rowTap.at < LOOK_MS &&
+            Math.abs(e.clientX - rowTap.x) < 24 && Math.abs(e.clientY - rowTap.y) < 24;
+          if (!again) rowTap = { at: now, x: e.clientX, y: e.clientY };
+          return again;
+        }
+
         function decide(choice, fromDrag) {
           flushPending();
+          if (!fromDrag && waitsForLook(choice) && stageLook.tooSoon()) return;
           if (S.mode === "cut") {
             cutDecide(choice, fromDrag); // cycle 35
             return;
@@ -12823,6 +12872,7 @@
           setButtons(true);
           var d = deal[0];
           S.shownCut = d;
+          stageShows(d.name);
           var info = S.cardInfo[d.id] || infoByName(d.name) || { name: d.name };
           function textFace() {
             return el("div", { class: "textface" }, [
@@ -14296,6 +14346,7 @@
           }
           var rec = next[0];
           S.shown = rec;
+          stageShows(rec.id);
           var info = S.cardInfo[rec.id];
           // A render while Your Deck is open must still prepare the same Add-card surface.
           var firstCard = draftAddFlow() && !rev;
@@ -17331,7 +17382,7 @@
             );
           }
 
-          renderDeckCombos(dkCard(body, "combos", "Combos", "", "Commander Spellbook lists possible outcomes. A match can make resources without winning. How it works shows the steps."));
+          renderDeckCombos(dkCard(body, "combos", "Combos", "", "Commander Spellbook lists possible outcomes. A match can make resources without winning."));
           var edit = glowButton("Show All " + (t ? t.total : 0) + " Cards", function () { openCardEditor(); }, "dkgo");
           edit.id = "showAllCards";
           body.appendChild(edit);
@@ -17933,8 +17984,8 @@
                         "aria-label": "Add " + name,
                         title: "Move it to Added",
                         text: "Add",
-                        onclick: function () {
-                          moveToAdd(id);
+                        onclick: function (ev) {
+                          if (!repeatedTap(ev)) moveToAdd(id);
                         },
                       })
                     : null,
@@ -17944,8 +17995,8 @@
                     "aria-label": (choice === "skip" ? "Put back " : "Remove ") + name,
                     title: "Remove (it can come back in its pile)",
                     text: choice === "skip" ? "Put Back" : "Remove", // cycle 82: words, not an x
-                    onclick: function () {
-                      removePick(id);
+                    onclick: function (ev) {
+                      if (!repeatedTap(ev)) removePick(id);
                     },
                   }),
                 ]),
@@ -19405,8 +19456,8 @@
                 el("button", {
                   type: "button", class: review ? "rowbtn" : "cut",
                   "aria-label": action + " " + d.name, text: action,
-                  onclick: function () {
-                    if (!this.isConnected || curTab !== "cut" || !cutListOpen) return;
+                  onclick: function (ev) {
+                    if (!this.isConnected || curTab !== "cut" || !cutListOpen || repeatedTap(ev)) return;
                     if (review) reviewCut(d);
                     else cutDecide("skip", false, d);
                   },
@@ -20780,7 +20831,7 @@
             el("div", { class: "round-controls" }, actions)
           ]);
           // This screen can replace the cards mid-tap. A quick extra tap on Skip must not press anything here.
-          var settle = (tune.acted || 0) + 700 - Date.now();
+          var settle = tune.acted ? tune.acted + 700 - performance.now() : 0;
           if (settle > 0) {
             panel.inert = true;
             setTimeout(function () { panel.inert = false; }, settle);
@@ -20893,7 +20944,7 @@
               start = null;
               if (Math.max(Math.abs(dx), -dy) < 55) return;
               swiped = true;
-              tuneAct(Math.abs(dx) >= -dy ? (dx > 0 ? "add" : "skip") : "maybe");
+              tuneAct(Math.abs(dx) >= -dy ? (dx > 0 ? "add" : "skip") : "maybe", true);
             });
             grid.addEventListener("click", function (e) { if (swiped) e.stopPropagation(); }, true);
             box.appendChild(grid);
@@ -20927,6 +20978,8 @@
               decision("Swap","Replace Now","Remove "+pair.out.name+" and add "+pair.add.name+" now.","tune-swap","add")
             ]);
             grid.after(decisions);
+            tuneLook.show([S.deckId, pair.add.id, pair.name].join("|"),
+              Array.from(decisions.querySelectorAll(".tune-keep, .tune-swap")));
             var preview=impactView(pair.impact);
             if (pair.impact && pair.impact.diff.quality<0)
               box.appendChild(el("p",{class:"tune-loss",text:"Deck checklist falls from "+pair.impact.before.quality+" to "+pair.impact.after.quality+" out of 100."}));
@@ -20974,9 +21027,8 @@
           return JSON.stringify([state.history, state.decisions, state.cuts, state.ctx]);
         }
 
-        function tuneAct(choice) {
+        function tuneAct(choice, fromDrag) {
           if (curTab !== "tune" || tune.id !== S.deckId) return;
-          tune.acted = Date.now();
           if (quick && quick.stage === "results" && choice === "undo") return undoRoundSwap();
           if (quick && quick.stage !== "play") return;
           var latest = latestState();
@@ -20986,6 +21038,8 @@
             return;
           }
           var pair = tune.pair;
+          if (pair && !fromDrag && choice !== "maybe" && tuneLook.tooSoon()) return;
+          tune.acted = performance.now();
           if (!pair || pinStops(pair.name) || keptKeys()[CS.nameKey(pair.name)]) return;
           if (activePairs().some(function (p) { return CS.nameKey(p.name) === CS.nameKey(pair.name); })) {
             renderTune();

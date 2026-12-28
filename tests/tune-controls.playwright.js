@@ -79,6 +79,7 @@ async function run(browser,width,height,scheme){
     return {out,inc};
   }
   async function act(sel,key,...names){
+    await p.waitForSelector(sel+":not([aria-disabled])");
     if(mobile)await click(sel);
     else {await p.focus("#tuneView");await p.keyboard.press(key);}
     await full();

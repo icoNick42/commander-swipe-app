@@ -213,6 +213,7 @@ async function edgeCases(browser) {
     // Simulate another write before a storage event can reach an on-screen Swap.
     const other=await first.getAttribute("aria-label");
     const before=await allElse(p);
+    await p.waitForSelector(".tune-swap:not([aria-disabled])");
     await p.evaluate(([id,n])=>{
       const rec=JSON.parse(localStorage[id]); rec.names.push(n);
       localStorage[id]=JSON.stringify(rec);
