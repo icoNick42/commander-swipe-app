@@ -98,6 +98,42 @@ test("every picked win counts, not only the first", () => {
   for (const k of ["drain", "mill"]) CS.closeTypesFor(d.profile({ v: 2, runs: ["spells"], wins: [k] }).route, null, []).forEach((t) => assert.ok(both.includes(t), k + " " + t));
 });
 
+test("picking Drain keeps the read's Team Combat closers unless Team Combat is turned down", () => {
+  // the public sample list (tests/fixtures/zurgo_export.txt), read as winning by attacking
+  const cards = require("./fixtures/scryfall_deck.json").data;
+  const text = require("node:fs").readFileSync(require("node:path").join(__dirname, "fixtures/zurgo_export.txt"), "utf8");
+  const slims = CS.deckSlimsFrom(CS.parseExport(text).cards.map((line) => ({ line, card: cards.find((c) => CS.nameKey(c.name) === CS.nameKey(line.name)) })));
+  const route = (ans) => CS.deckProfile(slims, "Zurgo Stormrender", ans ? CS.cleanPlanAnswer(ans) : null).route;
+  const types = (r) => CS.closeTypesFor(r, null, []);
+  const base = route(null), read = CS.planReadAll(base);
+  assert.deepEqual(read.wins, ["aggro"]);
+  assert.deepEqual(types(base), ["swing"]);
+
+  // left alone: Drain is added, Team Combat still finds closers but is never worded as the player's pick
+  const add = route({ v: 2, runs: read.runs, wins: ["drain"], off: [], read });
+  assert.deepEqual(add.steer.dropped, []);
+  assert.deepEqual(types(add), ["drain", "burn", "swing"]);
+  assert.deepEqual(add.chosenWins, ["drain"]);
+  assert.match(CS.planShort(add), /; wins by draining the table$/);
+
+  // an explicit no is the only thing that removes it
+  const no = route({ v: 2, runs: read.runs, wins: ["drain"], off: ["aggro"], read });
+  assert.deepEqual(no.steer.dropped, ["aggro"]);
+  assert.deepEqual(types(no), ["drain", "burn"]);
+
+  // no win picked: closers as with no answer at all, and the plan line claims no win as the player's
+  const none = route({ v: 2, runs: read.runs, wins: [], off: [], read });
+  assert.deepEqual(types(none), types(base));
+  assert.deepEqual(none.chosenWins, []);
+  assert.doesNotMatch(CS.planShort(none), /wins by/);
+
+  // version 1 keeps its own rule: another win replaces the suggested one, and "not sure" keeps it
+  const seen = CS.planRead(base);
+  assert.deepEqual(types(route({ v: 1, runs: seen.runs, wins: "drain", read: seen })), ["drain", "burn"]);
+  assert.deepEqual(types(route({ v: 1, runs: seen.runs, wins: null, read: seen })), ["swing"]);
+  assert.match(CS.planShort(route({ v: 1, runs: seen.runs, wins: null, read: seen })), /; wins by attacking with the team$/);
+});
+
 test("the plan line names only what the player picked as theirs", () => {
   const d = built[0], base = d.profile(null);
   assert.ok(kinds(base.route).includes("aristocrats"));

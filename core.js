@@ -5014,22 +5014,33 @@
     });
   };
 
-  /** Version 2: which plans in the route the player picked (the rest are only the app's read), and the picked wins. */
-  function markChosen(route, answer, kinds) {
+  /** The win plan the app's read follows: its first one, or none. */
+  function readWins(ks) {
+    return ks.filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    }).slice(0, 1);
+  }
+
+  /**
+   * Version 2: which plans in the route the player picked (the rest are only the app's read), for display: `chosen` and
+   * `chosenWins`. `followWins` is what finds closers: the picked wins, then the win the read follows (`kept`: the read
+   * without the plans the player said no to), so picking one win never drops another the player left alone.
+   */
+  function markChosen(route, answer, kinds, kept) {
     var inPlay = function (k) {
       return kinds.indexOf(k) !== -1;
     };
     route.chosen = answer.runs.concat(answer.wins).filter(inPlay);
     route.chosenWins = answer.wins.filter(inPlay);
+    route.followWins = route.chosenWins.concat(readWins(kept).filter(function (k) {
+      return route.chosenWins.indexOf(k) === -1;
+    }));
   }
 
-  /** The ways to win a route follows: the player's picks when there are any, else the read's first win plan. */
+  /** The ways to win a route follows when finding closers. Not for display: see CS.planShort for what the player picked. */
   function routeWins(route) {
     if (!route) return [];
-    if (route.chosenWins && route.chosenWins.length) return route.chosenWins;
-    return [route.kind].concat(route.also || []).filter(function (k) {
-      return CS.PLAN_WINS.indexOf(k) !== -1;
-    }).slice(0, 1);
+    return route.followWins || readWins([route.kind].concat(route.also || []));
   }
 
   function answerRoute(route, answer, cards, slims) {
@@ -5055,7 +5066,7 @@
         same[k] = route[k];
       });
       same.answered = true;
-      if (v2) markChosen(same, answer, cur);
+      if (v2) markChosen(same, answer, cur, cur);
       return same;
     }
     var kinds = cur.filter(function (k) {
@@ -5083,7 +5094,9 @@
       read: cur,
       steer: { added: added, dropped: dropped, picked: kinds },
     };
-    if (v2) markChosen(out, answer, kinds);
+    if (v2) markChosen(out, answer, kinds, cur.filter(function (k) {
+      return dropped.indexOf(k) === -1;
+    }));
     if (route && route.topTypes) out.topTypes = route.topTypes; // cycle 43
     if (route && route.topType) out.topType = route.topType;
     else {
@@ -5866,7 +5879,8 @@
     if (route.chosen && route.chosen.length) runs = ks.filter(function (k) {
       return CS.PLAN_WINS.indexOf(k) === -1 && route.chosen.indexOf(k) !== -1;
     }).map(w);
-    var wins = routeWins(route).map(w);
+    // under "Your plan", only the wins the player picked; a win the app reads is never worded as theirs
+    var wins = (route.chosen && route.chosen.length ? route.chosenWins : readWins(ks)).map(w);
     return runs.join(" + ") + (wins.length ? (runs.length ? "; wins by " : "wins by ") + CS.listWords(wins) : "");
   };
 
