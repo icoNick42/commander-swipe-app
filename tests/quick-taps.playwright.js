@@ -99,18 +99,26 @@ async function run(browser,[width,height,motion,gap],journey){
     await p.waitForTimeout(700);await brisk("skip");await p.waitForTimeout(700);
     await twice("#undoBtn","cuts",-1,350);
     if(mobile){
-      // With several saved decks, Reset Choices sits where its dialog puts the tick box. The second tap must not flip it.
+      // The imported reset no longer has a partial-reset checkbox. Align a
+      // repeated tap with the destructive confirmation instead: it must not
+      // silently reset the list; a deliberate later confirmation must work.
       const middle=async s=>{const b=await p.locator(s).boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
       const decksSheet=async()=>{await p.waitForTimeout(550);if(!await p.isVisible("#deckSheet"))await press("#deckBtn");await p.waitForTimeout(550);};
-      await decksSheet();await press("#resetChoices");const box=(await middle("#resetOption"))[1];await p.keyboard.press("Escape");
+      const beforeReset=await saved();
+      await decksSheet();await press("#resetChoices");
+      assert.equal(await p.isVisible("#resetOption"),false);
+      const box=(await middle("#resetConfirm"))[1];await p.keyboard.press("Escape");
       await decksSheet();const low=(await middle("#resetChoices"))[1];
       await p.locator("#deckSheet").evaluate((e,up)=>{e.style.transform="translateY("+up+"px)";},box-low);
-      const spot=await middle("#resetChoices");assert.ok(Math.abs(spot[1]-box)<3,"button and tick box share a place");
-      await at(spot);await p.waitForSelector("#resetList");const whole=await p.isChecked("#resetList");
+      const spot=await middle("#resetChoices");assert.ok(Math.abs(spot[1]-box)<3,"button and confirm share a place");
+      await at(spot);await p.waitForSelector("#resetDialog[open] #resetConfirm");
       if(gap)await p.waitForTimeout(gap);await at(spot);await p.waitForTimeout(100);
-      assert.equal(await p.isChecked("#resetList"),whole,"a double tap on Reset Choices leaves its tick box alone");
-      await p.waitForTimeout(550);await press("#resetOption");assert.equal(await p.isChecked("#resetList"),!whole,"then the tick box works");
-      await p.keyboard.press("Escape");await p.locator("#deckSheet").evaluate(e=>{e.style.transform="";});
+      assert.ok(await p.isVisible("#resetDialog"),"a double tap leaves reset awaiting confirmation");
+      assert.deepEqual(await saved(),beforeReset,"a double tap on Reset Choices cannot erase decisions");
+      await p.waitForTimeout(550);await press("#resetConfirm");
+      await p.waitForSelector("#resetDialog",{state:"hidden"});
+      assert.deepEqual(await saved(),{adds:0,skips:0,cuts:0,kept:beforeReset.kept},"deliberate imported reset restores the deck");
+      await p.locator("#deckSheet").evaluate(e=>{e.style.transform="";});
       // Your Decks opens at the top, wherever it was scrolled to before.
       const sheetTop=()=>p.locator("#deckSheet").evaluate(e=>e.scrollTop);
       await p.waitForTimeout(550);if(!await p.isVisible("#deckSheet"))await press("#deckBtn");
