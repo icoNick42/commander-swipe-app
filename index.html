@@ -4008,6 +4008,11 @@
         border-radius: 5px; background: linear-gradient(155deg, #725477, #282038); color: var(--gold); font-weight: 800;
       }
       .collection-face img { width: 100%; border-radius: inherit; }
+      /* No button takes the place of the × that was just tapped. */
+      :is(.recentlist, #buildList) > .removed-row { gap: 12px; padding-right: 60px; }
+      .removed-row .collection-face { opacity: .45; }
+      .removed-row .removed-text { flex: 1; min-width: 0; }
+      .removed-row .removed-undo { flex: none; min-width: 52px; min-height: 44px; }
       .discard-draft { min-height: 40px; flex-shrink: 0; color: #ffc6bd; font-size: .76rem; }
       .recentx { flex: 0 0 auto; min-width: 40px; min-height: 40px; }
 
@@ -4559,7 +4564,7 @@
       #setupNav #backBtn { min-width: 0; flex: 1.6; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
       #setup :is(button, summary, input, textarea, [tabindex="-1"]) { scroll-margin-block: 64px 12px; }
       #setup.updating :is(#setupNav button:not(#backBtn), .sample-offer, #recentBox, #recentMsg, #buildListBox, .buildstart, #deckBackup),
-      #setupMsg:empty, #recentMsg:empty { display: none; }
+      #setupMsg:empty { display: none; }
       #setup:not(:has(#recentBox:not([hidden]), #buildListBox:not([hidden]))) #savedJump { display: none; }
       #setup #importHead { font-size: clamp(1.6rem, 5vw, 2.25rem); }
       #setup :is(#recentHead, #draftHead, #buildStartHead) { font-size: 1.24rem; }
@@ -5648,7 +5653,7 @@
           <h2 id="recentHead" tabindex="-1">Your Decks</h2>
           <ul class="recentlist" id="recentList"></ul>
         </section>
-        <p id="recentMsg" class="muted small" role="status" aria-live="polite"></p>
+        <p id="recentMsg" class="sr-only" role="status" aria-live="polite"></p>
         <section class="drafts" id="buildListBox" aria-labelledby="draftHead" hidden>
           <h2 id="draftHead" tabindex="-1">Builds in Progress</h2>
           <ul class="buildlist" id="buildList"></ul>
@@ -10592,10 +10597,84 @@
             (recoveryFor(b.id) ? CS.DOT + "Undo reset available" : "");
         }
 
-        function renderBuildList() {
+        /**
+         * A removed deck or draft leaves a row with its own Undo in its place. The rows below stay where they are, so a
+         * second tap can't reach another deck, and removing one more never takes away an earlier Undo. The copies stay in
+         * this tab for as long as a reset can be undone: [{key, raw, at, height}].
+         */
+        var removedSaves = null;
+        function removedList() {
+          if (!removedSaves) {
+            var kept = tabStore.get("removed", null);
+            removedSaves = Array.isArray(kept) ? kept : [];
+          }
+          removedSaves = removedSaves.filter(function (r) {
+            return r && /^(recent|build):./.test(r.key) && CS.startOverUndoLeft(r, Date.now()) && store.get(r.key, null) === null;
+          });
+          return removedSaves;
+        }
+        function keepRemoved(all) {
+          removedSaves = all;
+          if (all.length) tabStore.set("removed", all);
+          else tabStore.remove("removed");
+        }
+        /** The saved entries and the removed ones, in the order the list had. */
+        function withRemoved(saved, prefix, clean, order) {
+          return saved.concat(removedList().filter(function (r) {
+            return r.key.indexOf(prefix) === 0;
+          }).map(function (r) {
+            return { id: r.key.slice(prefix.length), rec: clean(r.raw), removed: r };
+          }).filter(function (e) {
+            return e.rec && !e.rec.newer;
+          })).sort(order);
+        }
+        function removeSaved(key, raw, row) {
+          var before = removedList();
+          keepRemoved(before.concat({ key: key, raw: raw, at: Date.now(), height: row ? row.getBoundingClientRect().height : 0 }));
+          if (store.remove(key)) return true;
+          keepRemoved(before);
+          return false;
+        }
+        /** Puts a removed entry back. Returns what went wrong, or "". */
+        function bringBack(r) {
+          if (store.get(r.key, null) === null) {
+            if (r.key.indexOf("recent:") === 0 && CS.savedRecents(store).length >= CS.RECENT_MAX)
+              return "Your Decks is full. Remove another deck, then try Undo again.";
+            if (!store.set(r.key, r.raw)) return "Could not save it. Check storage access, then try Undo again.";
+          }
+          keepRemoved(removedList());
+          return "";
+        }
+        /** `redraw` draws the list again and moves focus to the row at a place. */
+        function removedRow(e, label, redraw, detail) {
+          var until = new Date(Date.now() + CS.startOverUndoLeft(e.removed, Date.now()))
+            .toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0");
+          var note = el("span", { class: "recentmeta muted small",
+            text: ["Removed", detail, "Undo until " + until].filter(Boolean).join(CS.DOT) });
+          var undo = glowButton("Undo", function () {
+            var at = Array.prototype.indexOf.call(row.parentNode.children, row);
+            var problem = bringBack(e.removed);
+            $("recentMsg").textContent = problem || label + " is back.";
+            if (problem) note.textContent = problem;
+            else redraw(at);
+          }, "removed-undo");
+          undo.setAttribute("aria-label", "Undo removing " + label);
+          var row = el("li", { class: "removed-row" }, [collectionFace(e.rec.commander),
+            el("span", { class: "removed-text" }, [el("span", { class: "recentname", text: savedTeamName(e.rec) }), note]), undo]);
+          if (e.removed.height > 0) row.style.minHeight = e.removed.height + "px";
+          return row;
+        }
+        function focusRow(list, at) {
+          var row = list.children[Math.min(at, list.children.length - 1)];
+          if (row) row.querySelector("button").focus({ preventScroll: true });
+        }
+
+        function renderBuildList(focusAt) {
           var list = $("buildList");
           list.textContent = "";
-          var builds = CS.savedBuilds(store);
+          var builds = withRemoved(CS.savedBuilds(store), "build:", CS.cleanBuild, function (a, b) {
+            return (b.rec.updated || 0) - (a.rec.updated || 0);
+          });
           $("allDrafts").hidden = builds.length <= 8;
           $("allDrafts").textContent = showDrafts ? "Show Recent Drafts" : "Show All Drafts (" + builds.length + ")";
           $("allDrafts").setAttribute("aria-expanded", String(showDrafts));
@@ -10603,6 +10682,7 @@
           $("buildListBox").hidden = !builds.length;
           builds.forEach(function (b) {
             var name = savedTeamName(b.rec);
+            if (b.removed) return list.appendChild(removedRow(b, name, renderBuildList));
             var button = el("button", { type: "button", class: "draft-open", onclick: function () {
               openDraft(b);
             } }, [collectionFace(b.rec.commander), el("span", null, [
@@ -10613,6 +10693,7 @@
             // Keep Back bound to the active draft until the player switches.
             list.appendChild(el("li", null, b.id===S.deckId ? [button] : [button,discard]));
           });
+          if (typeof focusAt === "number") focusRow(list, focusAt);
         }
 
         function savedEdits(state) {
@@ -10667,7 +10748,9 @@
           S.recentBusy = false;
           var list = $("recentList");
           list.textContent = "";
-          var decks = CS.savedRecents(store);
+          var decks = withRemoved(CS.savedRecents(store), "recent:", CS.cleanRecent, function (a, b) {
+            return (b.rec.opened || 0) - (a.rec.opened || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+          });
           $("recentBox").hidden = !decks.length;
           var info = recentDetails(decks), nameOf = info.name, byName = info.groups, detailOf = info.detail;
           decks.forEach(function (d) {
@@ -10688,6 +10771,7 @@
               .filter(Boolean)
               .join(CS.DOT);
             var label = name + (detail ? " (" + detail + ")" : "");
+            if (d.removed) return list.appendChild(removedRow(d, label, renderRecentList, detail));
             var metaEl = meta ? el("span", { class: "recentmeta muted small", text: meta }) : null;
             list.appendChild(
               el("li", null, [
@@ -10711,20 +10795,18 @@
                   title: "Remove from Your Decks",
                   text: "\u00d7",
                   onclick: function () {
-                    var at = Array.prototype.indexOf.call(list.children, this.parentNode);
-                    if (!CS.forgetDeck(store, d.id)) return;
+                    var row = this.parentNode, at = Array.prototype.indexOf.call(list.children, row);
+                    var key = CS.recentKey(d.id), raw = store.get(key, null), rec = CS.cleanRecent(raw);
+                    if (rec && rec.newer) return;
+                    if (rec && !removeSaved(key, raw, row)) return;
                     renderRecentList(at);
-                    recentRemoved(d, label);
+                    if (rec) $("recentMsg").textContent = "Removed " + label + ". Its choices stay saved. Undo is in its place.";
                   },
                 }),
               ]),
             );
           });
-          if (typeof focusAt === "number") {
-            // review note 4: focus goes to the row now in the same place, or the last row
-            var opens = list.querySelectorAll(".recentopen");
-            if (opens.length) opens[Math.min(focusAt, opens.length - 1)].focus();
-          }
+          if (typeof focusAt === "number") focusRow(list, focusAt);
         }
 
         /** Opens a deck from Your decks (cycle 52; cycle 82: the Your decks sheet too). False while a load is on its way. */
@@ -10739,27 +10821,6 @@
           S.fromLoad = false; // review note 7: reopening isn't a fresh paste (no "swiped this list before" report)
           loadDeck(d.rec.commander);
           return true;
-        }
-
-        /** Cycle 52 (review S3): a removed deck can come back with Undo, right under the list. */
-        function recentRemoved(d, label) {
-          var box = $("recentMsg");
-          box.textContent = "";
-          var undo = el("button", {
-            type: "button",
-            class: "linkbtn",
-            text: "Undo",
-            onclick: function () {
-              if (!CS.cleanRecent(store.get(CS.recentKey(d.id), null))) store.set(CS.recentKey(d.id), d.rec);
-              box.textContent = "";
-              renderRecentList();
-              var back = $("recentList").querySelector(".recentopen");
-              (back || $("exportText")).focus();
-            },
-          });
-          box.appendChild(document.createTextNode("Removed " + label + " (its swipes stay saved). "));
-          box.appendChild(undo);
-          if ($("recentBox").hidden) undo.focus(); // the list is empty: Undo is the nearest thing
         }
 
         /** Good in any deck's first page, loaded to rank with the rest (Best for your deck, For your build). */
@@ -19663,26 +19724,18 @@
             var key = CS.buildKey(id);
             var raw = store.get(key, null);
             var record = CS.cleanBuild(raw);
-            if (id===S.deckId || !record || record.newer || !store.remove(key)) {
+            var row = trigger && trigger.parentNode, at = row && row.parentNode ? Array.prototype.indexOf.call(row.parentNode.children, row) : 0;
+            if (id===S.deckId || !record || record.newer || !removeSaved(key, raw, row)) {
               $("discardBuildText").textContent = "The draft could not be removed. It may have changed in another tab.";
               return;
             }
             closeDialog(dialog);
-            renderBuildList();
-            var msg = $("recentMsg");
-            msg.replaceChildren(document.createTextNode("Build discarded. "), glowButton("Restore Draft", function () {
-              if (store.get(key, null) || !store.set(key, raw)) {
-                msg.textContent = "Could not restore the draft. Check Builds in Progress.";
-                return;
-              }
-              msg.textContent = "Draft restored.";
-              renderBuildList();
-            }, "linkbtn"));
-            msg.querySelector("button").focus();
+            renderBuildList(at);
+            $("recentMsg").textContent = "Discarded the draft for " + name + ". Undo is in its place.";
           };
           openDialog(dialog, trigger);
           dialog.addEventListener("close", function () {
-            if (trigger && trigger.isConnected && !$("recentMsg").contains(document.activeElement)) trigger.focus();
+            if (trigger && trigger.isConnected) trigger.focus();
           }, { once: true });
           $("discardBuildNo").focus();
         }
