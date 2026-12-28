@@ -8105,6 +8105,25 @@ test("Art cards cannot displace game cards, exact printings survive and Oracle c
   assert.deepEqual(CS.deckSlimsFrom(m).map(c=>[c.oracleId,c.id,c.copies]), [["forest","b",6]]);
   assert.equal(CS.matchCollection([line], [card,{ ...other, oracle_id:"ambiguous" }])[0].card, null);
 });
+test("A name the card service answered with another card is asked again, and only that name", () => {
+  const two = { name: "Aged Scholar // Small Spark", oracle_id: "two", id: "two" };
+  const one = { name: "Small Spark", oracle_id: "one", id: "one" };
+  const cards = CS.parseExport("1 Aged Scholar\n1 Small Spark\n1 Mispelled").cards;
+  const asked = CS.deckIdentifiers(cards), missing = [{ name: "Mispelled" }];
+  // Scryfall can answer both names with the two-part card.
+  assert.deepEqual(CS.unansweredNames(asked, [two, two], missing), [{ name: "Small Spark" }]);
+  assert.deepEqual(CS.unansweredNames(asked, [two, one], missing), []);
+  assert.deepEqual(CS.matchCollection(cards, [two, two, one]).map(m => m.card && m.card.id), ["two", "one", null]);
+  // Printings and ids are exact, a name counts once, and spelling differences the app already reads still match.
+  assert.deepEqual(CS.unansweredNames([{ set: "abc", collector_number: "1" }, { id: "x" }], [], []), []);
+  assert.deepEqual(CS.unansweredNames([{ name: "Small Spark" }, { name: "small  spark" }], [two], []), [{ name: "Small Spark" }]);
+  assert.deepEqual(CS.unansweredNames([{ name: "Lim-Dul" }, { name: "Aged Scholar / Small Spark" }],
+    [{ name: "Lim-D\u00fbl" }, two], []), []);
+  // An art card is not the card, and an empty answer is safe.
+  assert.deepEqual(CS.unansweredNames([{ name: "Small Spark" }],
+    [{ name: "Small Spark // Small Spark", layout: "art_series" }], []), [{ name: "Small Spark" }]);
+  assert.deepEqual(CS.unansweredNames(null, null, null), []);
+});
 test("Updating draft quantities absorbs generated copies once and rejects ambiguous increments", () => {
   const start = "1 Forest\n1 Island";
   const b = Object.freeze({Forest:2, Island:3});

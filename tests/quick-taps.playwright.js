@@ -31,13 +31,33 @@ async function run(browser,[width,height,motion,gap],journey){
     return {adds:Object.values(d.decisions).filter(x=>x==="add").length,skips:Object.values(d.decisions).filter(x=>x==="skip").length,
       cuts:Object.values(d.cuts).reduce((a,b)=>a+b,0),kept:kept[0]||0};});
   // Two real taps on one spot, then a third after the next card has been up for a while.
-  async function twice(selector,field,step){
+  async function twice(selector,field,step,wait=gap){
     await p.waitForSelector(selector+":not([aria-disabled])");
     const b=await p.locator(selector).first().boundingBox(),spot=[b.x+b.width/2,b.y+b.height/2],before=(await saved())[field];
-    await at(spot);if(gap)await p.waitForTimeout(gap);await at(spot);
+    await at(spot);if(wait)await p.waitForTimeout(wait);await at(spot);
     await p.waitForTimeout(100);
     assert.equal((await saved())[field],before+step,selector+" double tap");
     return {spot,before};
+  }
+  // After a card flies off, the button is ready 0.3 seconds after the next card shows, and never within half a second.
+  async function brisk(choice){
+    const waits=[];
+    for(let i=0;i<3;i++){
+      const sel="#actions [data-choice="+choice+"]";
+      await p.waitForSelector(sel+":not([aria-disabled])");
+      waits.push(await p.evaluate(sel=>new Promise((ok,no)=>{
+        const old=document.querySelector("#stage .card"),t=performance.now();let shown=0;
+        const watch=new MutationObserver(()=>{
+          const card=document.querySelector("#stage .card"),now=performance.now()-t;
+          if(!shown&&card&&card!==old)shown=now;
+          if(shown&&!document.querySelector(sel).hasAttribute("aria-disabled")){watch.disconnect();ok({ready:now,seen:now-shown});}
+        });
+        watch.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-disabled"]});
+        document.querySelector(sel).click();setTimeout(()=>no(Error("never ready")),5000);
+      }),sel));
+    }
+    for(const w of waits)assert.ok(w.ready>=490&&w.seen>=250,choice+" waits "+JSON.stringify(waits));
+    if(motion!=="reduce")assert.ok(Math.min(...waits.map(w=>w.seen))<420,choice+" is ready soon after the card shows "+JSON.stringify(waits));
   }
   try{
     await p.goto(url);await p.fill("#exportText",list);await press("#loadBtn");
@@ -47,6 +67,9 @@ async function run(browser,[width,height,motion,gap],journey){
     await mode("Tune");
     const swap=await twice(".tune-swap","adds",1);assert.equal((await saved()).cuts,1);
     await press(".tune-swap");assert.equal((await saved()).adds,2,"Swap works again once the pair has been seen");
+    // A repeated Undo waits half a second, however slow the double tap. Then it works again.
+    await p.waitForTimeout(550);await twice("#tuneView .undo-pair:visible","adds",-1,350);
+    await press(".tune-swap");assert.equal((await saved()).adds,2);
     await twice(".tune-keep","kept",1);
     const reviewed=()=>p.evaluate(()=>document.querySelector(".tune-pair").getAttribute("aria-label"));
     // Skip takes the next tap after a quarter second. Only a faster repeat is one tap.
@@ -65,11 +88,17 @@ async function run(browser,[width,height,motion,gap],journey){
     const adds=(await saved()).adds;
     await press("#actions [data-choice=add]");await press("#actions [data-choice=add]");
     assert.equal((await saved()).adds,adds+2,"a button that looks ready is never ignored");await p.waitForTimeout(700);
+    await twice("#undoBtn","adds",-1,350);await p.waitForTimeout(550);
+    await twice("#undoBtn","adds",-1,350);await p.waitForTimeout(550);
+    await brisk("add");await p.waitForTimeout(700);
     await mode("Cut");
     await p.waitForSelector("#cutListView .cut,#actions [data-choice=skip]");
     if(await p.locator("#cutListView .cut").first().isVisible()){
       await twice("#cutListView .cut","cuts",1);
     }else await twice("#actions [data-choice=skip]","cuts",1);
+    await p.waitForTimeout(700);if(await p.isVisible("#cutShowSwipe"))await press("#cutShowSwipe");
+    await p.waitForTimeout(700);await brisk("skip");await p.waitForTimeout(700);
+    await twice("#undoBtn","cuts",-1,350);
     assert.deepEqual(errors,[]);
     console.log(apple?"webkit":"chromium",width+"x"+height,motion,gap+" ms",JSON.stringify(await saved()));
   }finally{await ctx.close();}

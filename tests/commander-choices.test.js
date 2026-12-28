@@ -74,6 +74,23 @@ test("an empty list has no choice", () => {
   assert.deepEqual(CS.commanderChoices([], []), { best: null, choices: [], others: [] });
 });
 
+test("a Commander heading that names no usable card never falls back to another legend", () => {
+  const cards = [legend("Real One", "G"), legend("Other One", "G"), card("Bear", "G"), card("Elk", "G")];
+  const headed = (text) => {
+    const parsed = CS.parseExport(text), matched = CS.matchCollection(parsed.cards, cards);
+    const r = CS.headedCommander(parsed, matched, CS.commanderCandidates(matched));
+    return r && [r.leader && r.leader.name, r.line, r.found];
+  };
+  assert.deepEqual(headed("Commander\n1 Real One\nDeck\n1 Other One\n1 Bear"), ["Real One", "Real One", true]);
+  assert.deepEqual(headed("Commander\n1 Rael One\nDeck\n1 Other One\n1 Bear"), [null, "Rael One", false], "misspelled");
+  assert.deepEqual(headed("Commander\n1 Bear\nDeck\n1 Other One\n1 Elk"), [null, "Bear", true], "a card that can't lead");
+  assert.deepEqual(headed("Commander:\nRael One\nDeck\n1 Other One\n1 Bear"), [null, "Rael One", false], "no quantity");
+  assert.deepEqual(headed("Commander\n1 Rael One\n\n1 Other One\n1 Bear\n1 Elk"), [null, "Rael One", false], "no later heading");
+  assert.deepEqual(headed("Commander\n1 Real One\n\n1 Other One\n1 Bear\n1 Elk"), ["Real One", "Real One", true], "no later heading");
+  assert.deepEqual(headed("Commanders\n1 Rael One\n1 Other One\nDeck\n1 Bear"), ["Other One", "Rael One", false], "one of two partners");
+  assert.equal(headed("1 Rael One\n1 Other One\n1 Bear"), null, "no heading");
+});
+
 test("only an alphabetical list makes the first line a named commander", () => {
   const candidates = [legend("Zed", "G"), legend("Mid", "RG"), legend("Yan", "G")].map(CS.slimCard);
   const rest = ["Arbor", "Bolt", "Cultivate", "Dive", "Elk", "Forest", "Growth", "Mid"];

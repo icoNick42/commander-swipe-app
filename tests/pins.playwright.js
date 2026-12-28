@@ -146,7 +146,10 @@ async function check(browser,w,h){
     await pinned(p,cut.slice(4));
     await count(p,100);
     await p.click("#cardsGalleryBtn");
-    for(const group of await p.locator("#deckGallery details summary").all()) await group.click();
+    for(const group of await p.locator("#deckGallery details summary").all()) {
+      await p.waitForTimeout(550); // a player's pace: the gallery, then the fold above, has just opened
+      await group.click();
+    }
     await p.waitForSelector("#deckGallery .is-pinned");
     await p.locator("#deckGallery .is-pinned").first().scrollIntoViewIfNeeded();
     await picture(p,"gallery");

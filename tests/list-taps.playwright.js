@@ -35,7 +35,7 @@ async function journey({p,press,at,mode,saved,gap,mobile,errors,label}){
     assert.equal((await state())[key],i,choice+" double tap");
   }
   const undo=await p.locator("#undoBtn").boundingBox();await p.waitForTimeout(700);
-  await at([undo.x+undo.width/2,undo.y+undo.height/2]);await p.waitForTimeout(Math.min(gap,150));await at([undo.x+undo.width/2,undo.y+undo.height/2]);
+  await at([undo.x+undo.width/2,undo.y+undo.height/2]);await p.waitForTimeout(gap===200?350:gap);await at([undo.x+undo.width/2,undo.y+undo.height/2]);
   await p.waitForTimeout(700);assert.equal((await state()).adds,3,"a double tap on Undo is one undo");
   await side("#sideTabPicks");
   await list("add");await row("#addedList .rowbtn",{adds:-1});

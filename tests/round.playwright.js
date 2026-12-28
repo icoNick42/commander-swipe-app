@@ -57,6 +57,7 @@ async function run(browser,w,h,scenario="round") {
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"layout overflow");
   const filters=async()=>{await click("#tuneView .round-restart");await p.waitForSelector("#filterSheet[open]");};
   const chooseGoal=async key=>{
+    await p.waitForTimeout(550); // a player's pace: the sheet has just opened
     await click('#filterSheet[open] [data-goal="'+key+'"]');
     assert.equal(await p.inputValue("#roundGoal"),key);
   };
