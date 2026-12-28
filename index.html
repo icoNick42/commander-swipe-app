@@ -6024,7 +6024,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=105"></script>
+    <script src="core.js?v=107"></script>
     <script>
       (function () {
         "use strict";
@@ -6359,8 +6359,11 @@
           });
         }
 
-        /** /cards/collection in chunks of 75. Returns {data, notFound}. */
-        function collection(identifiers) {
+        /**
+         * /cards/collection in chunks of 75. Returns {data, notFound}. A name answered with another card is asked
+         * once more on its own (CS.unansweredNames). If that fails, the first answer stands.
+         */
+        function collection(identifiers, again) {
           var out = { data: [], notFound: [] };
           return CS.chunk(identifiers, 75)
             .reduce(function (p, part) {
@@ -6374,7 +6377,13 @@
               });
             }, Promise.resolve())
             .then(function () {
-              return out;
+              var lost = again ? [] : CS.unansweredNames(identifiers, out.data, out.notFound);
+              if (!lost.length) return out;
+              return collection(lost, true).then(function (r) {
+                return { data: out.data.concat(r.data), notFound: out.notFound.concat(r.notFound) };
+              }, function () {
+                return out;
+              });
             });
         }
 
