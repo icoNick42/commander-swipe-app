@@ -4150,12 +4150,12 @@
       body:not(.tab-cut) #cutChoices, body:not(.tab-cut) #cutListView,
       body:not(.tab-add) #lookingAt, body:not(.tab-add) #quickLists,
       body:not(.tab-add) #app #pileTools,
-      body.tab-tune #app :is(#stage, #actions, #keysLine, #deckStrip),
+      body.tab-tune #app :is(#stage, #actions, #keysLine),
       body.tab-cut.cut-as-list #app :is(#stage, #actions, #keysLine),
       body.tab-cut.no-cuts-needed #app :is(#actions, #keysLine) { display: none; }
       body.tab-cut #keysLine { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); margin: 0; }
       #app .cut-name:not(.part-view) { margin: 0; min-height: 0; }
-      body.tab-cut #app #deckStrip { display: none !important; }
+
       body.tab-cut.no-cuts-needed #deckPop { display: none !important; }
       body:not(.tab-cut) #cutHeading,
       body:not([data-deck-view="deck"]) #app #cutShowList { display: none; }
@@ -5405,7 +5405,7 @@
         body.tab-add #app #quickLists > *, body.tab-add #app #quickLists #pileTools > * { flex:none; }
         #app #quickLists #activePlanBtn { border:1px solid var(--gold); color:var(--gold); white-space:nowrap; }
         body.tab-add #app.draft-add-flow #quickLists:not(:has(button:not([hidden]))) { display:none; }
-        body.tab-add #app.draft-add-flow :is(#deckStrip, #basicJump) { display:none !important; }
+        body.tab-add #app.draft-add-flow #basicJump { display:none !important; }
 
         body.inapp.tab-add #app.card-first:has(#stage :is(.card,.dealing)) { display:flex; flex-direction:column; min-height:calc(100dvh - var(--tab-height,68px) - 25px); }
         body.inapp.tab-add #app.card-first:has(#stage :is(.card,.dealing)) :is(.layout,.swipecol) { display:flex; flex-direction:column; flex:1 0 auto; min-height:0; }
@@ -5752,6 +5752,26 @@
       }
 
       /* Tune: the art, exact engine functions and actual deck counts carry the decision. */
+      /* Keep the same live deck-role reader on all three play surfaces. */
+      @media (max-width: 899px) {
+        body.inapp:is(.tab-add,.tab-cut,.tab-tune) #app #deckStrip:not([hidden]) {
+          display:flex; flex-wrap:wrap; height:auto; min-height:44px; width:100%; max-width:480px;
+          padding:2px 4px; margin:5px auto 0; gap:4px 8px; align-items:center;
+          background:var(--panel); border:1px solid var(--line-soft); border-radius:10px;
+        }
+        body.inapp:is(.tab-add,.tab-cut,.tab-tune) #app #deckStrip #stripMeters {
+          display:grid; flex:1 1 100%; min-width:0; gap:8px;
+          grid-template-columns:repeat(4,minmax(0,1fr));
+        }
+        body.inapp:is(.tab-add,.tab-cut,.tab-tune) #app #deckStrip #stripMeters button { min-height:44px; }
+        body.inapp.tab-tune #app #deckStrip:not([hidden]) {
+          position:sticky; bottom:calc(var(--tab-height,68px) + 5px); z-index:30;
+        }
+        body.inapp:is(.tab-add,.tab-cut,.tab-tune) #app #deckStrip.isdone #stripMeters { display:grid; }
+        body.inapp:is(.tab-cut,.tab-tune) #app #deckStrip :is(#stripDone,#doneCopyBtn) { display:none; }
+        body.inapp:is(.tab-add,.tab-cut,.tab-tune) #app #deckStrip #doneCopyBtn:not([hidden]) { margin-inline-start:auto; }
+        body.inapp.tab-cut #app:has(#stage .card) #stage { min-height:0; }
+      }
       #app #tuneView .tune-name {font-size:var(--ui-label);font-weight:750;line-height:1.2;margin:5px 0 3px;overflow-wrap:anywhere}
       #app #tuneView .tune-mana {min-height:20px;margin-bottom:4px}
       #app #tuneView .tune-role-tags {display:flex;justify-content:center;flex-wrap:wrap;gap:4px;line-height:1.25;font-size:var(--ui-caption)}
@@ -14676,7 +14696,7 @@
             if (!child.classList.contains("cardbox") && child !== card) occupied += child.offsetHeight;
           });
           // Add Cards keeps the swipe hint and the role meters under its choices.
-          if (first && !side) ["keysLine", "deckStrip", "basicJump"].forEach(function (id) {
+          if (!side) (first ? ["keysLine", "deckStrip", "basicJump"] : ["deckStrip"]).forEach(function (id) {
             var row = $(id), style = getComputedStyle(row);
             if (row.getClientRects().length && style.position !== "absolute") {
               // These are outside the stage: reserve their space in the stage
@@ -17850,7 +17870,7 @@
             });
             button.setAttribute("aria-label",action+" for "+part.label.toLowerCase());
             block.appendChild(el("div",{class:"score-step"},[
-              el("span",null,[label,el("small",{text:opening ? partProgress(part) : part.have+" of "+part.target+" for full points"})]),button
+              el("span",null,[label,el("small",{text:opening ? partProgress(part) : part.have+" cards · Guide: "+part.target})]),button
             ]));
           });
           // Show actual current cards. One example per kind, no strength ranking.
