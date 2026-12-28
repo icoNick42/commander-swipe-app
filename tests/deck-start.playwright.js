@@ -335,7 +335,7 @@ async function check(browser,width,height,fill=false){
       await click("#basicDetails summary");await p.fill("#basicAmount","8");
       await click("#addBasics");await total(12);
       const copied=await whole();assert.equal(quantity(copied.split("\n")),12);
-      await click("#deckBtn");await click("#changeDeckBtn");
+      await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
       await p.fill("#exportText",copied);await click("#loadBtn");await ready(chief.name,12);
       assert.equal(await whole(),copied);assert.deepEqual(errors,[]);
       console.log(width,"updated draft retains the exact 12 cards including repeated basics");

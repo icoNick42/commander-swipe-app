@@ -94,14 +94,14 @@ async function check(browser,width,height,build,isolation=false){
         const stale=p;
         await load(original);
         p=await ctx.newPage();observe();await p.goto(url,{waitUntil:"domcontentloaded"});
-        await load(original);await click("#deckBtn");await click("#changeDeckBtn");
+        await load(original);await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
         const changed=original.replace("28 Swamp","27 Swamp");
         await load(changed);assert.equal(await total(),99);
         await p.close();p=stale;
         await p.reload({waitUntil:"domcontentloaded"});await ready();
         assert.equal(await copy(),changed);assert.equal(await total(),99);
         assert.ok(Object.values(await entries("recent:")).some(x=>JSON.parse(x).text===changed));
-        await click("#deckBtn");await click("#changeDeckBtn");
+        await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
         const trimmed=original.replace("28 Swamp","17 Swamp");
         await p.fill("#exportText",trimmed);await click("#loadBtn");await p.waitForSelector("#setupError:not(:empty)");
         assert.match(await p.innerText("#setupError"),/90 cards/);assert.equal(await total(),99);
@@ -112,7 +112,7 @@ async function check(browser,width,height,build,isolation=false){
       const draft="1 Marrow-Gnawer\n20 Swamp\n1 Arcane Signet";
       const updated=draft.replace("20 Swamp","28 Swamp");
       await load(draft);assert.equal(await total(),22);
-      await click("#deckBtn");await click("#changeDeckBtn");await load(updated);
+      await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");await load(updated);
       assert.equal(await total(),30);
       await click("#deckBtn");await click("#newDeckSheetBtn");
       assert.equal(await p.locator(".discard-draft:visible").count(),0);
@@ -128,7 +128,7 @@ async function check(browser,width,height,build,isolation=false){
         const near=revised.replace(/^1 Arcane Signet.*\n/m,"").replace("29 Swamp","30 Swamp");
         const another=original.replace(/^1 Arcane Signet.*\n/m,"").replace("28 Swamp","29 Swamp");
         await fresh(near);await p.waitForLoadState("networkidle");
-        await click("#deckBtn");await click("#changeDeckBtn");
+        await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
         await p.fill("#exportText",another);await click("#loadBtn");await p.waitForSelector("#app");
         const stored=Object.values(await entries("recent:")).map(x=>JSON.parse(x).text);
         assert.ok(stored.includes(near)&&stored.includes(another),"quantity edit pruned an independent version");
@@ -208,7 +208,7 @@ async function check(browser,width,height,build,isolation=false){
       oldList=await copy();assert.notEqual(oldList,original);
       oldRecords={...await entries("deck2:"),...await entries("swapUndo:")};
       assert.equal(Object.keys(oldRecords).length,2);
-      await click("#deckBtn");await click("#changeDeckBtn");await load(revised);
+      await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");await load(revised);
       assert.equal(Object.keys(await entries("deck2:")).length,2);
       assert.equal(Object.keys(await entries("swapUndo:")).length,2);
       await mode("Deck");await click("#sideTabDeck");

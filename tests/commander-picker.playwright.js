@@ -1,5 +1,5 @@
 // node tests/commander-picker.playwright.js URL [webkit]
-// The commander picker leads with legends the deck's colors allow and labels the rest.
+// Import allows deliberate repair choices; the active sheet shows only compatible leaders.
 const fs=require('fs'),src=fs.readFileSync(__dirname+'/navigation.playwright.js','utf8');
 const head=src.slice(0,src.indexOf('async function check('));
 const setup=src.slice(src.indexOf('  const mobile=width<900;'),src.indexOf('  const p=await ctx.newPage(),errors=[];')).replace('answeringContext(browser,','browser.newContext(');
@@ -38,7 +38,7 @@ const copy=(await p.evaluate(()=>window.copied)).split('\\n').filter(x=>!/^(Comm
 assert.equal(copy[0],'1 '+want.main.pick);if(want.partner&&want.partner!=='no second commander')assert.equal(copy[1],'1 '+want.partner);
 if(want.update){
   // Update List keeps the current commander without asking, even when another legend is listed first.
-  await p.tap('#deckBtn');await p.locator('button:visible',{hasText:'Update List'}).first().tap();
+  await p.tap('#deckBtn');await p.tap('#newDeckSheetBtn');await p.tap('#changeDeckBtn');
   await p.fill('#exportText',want.update);await p.tap('#loadBtn');await p.waitForSelector('#app:not([hidden])');
   await p.waitForFunction(()=>/\\b100\\b/.test(document.querySelector('#deckTotal').textContent));
   assert.equal(await p.isVisible('#leaderDialog'),false);
@@ -47,9 +47,9 @@ if(want.update){
 assert.equal(errs.length,0);}finally{await ctx.close();}}
 const cases=[
   // The first legend can't lead a blue deck, so it isn't picked and sits under its own label.
-  ['1 Aardvark Green\\n1 Middle Three\\n1 Other Three\\n1 Conundrum Sphinx\\n96 Plains',{update:'1 Aardvark Green\\n1 Middle Three\\n1 Other Three\\n1 Conundrum Sphinx\\n1 Swamp\\n95 Plains',ask:['Middle Three','Other Three','Colors Don’t Fit This Deck','Aardvark Green'],main:{pick:'Other Three',names:['Middle Three','Other Three'],others:["Colors Don't Fit This Deck",'Aardvark Green']}}],
+  ['1 Aardvark Green\\n1 Middle Three\\n1 Other Three\\n1 Conundrum Sphinx\\n96 Plains',{update:'1 Aardvark Green\\n1 Middle Three\\n1 Other Three\\n1 Conundrum Sphinx\\n1 Swamp\\n95 Plains',ask:['Middle Three','Other Three','Colors Don’t Fit This Deck','Aardvark Green'],main:{pick:'Other Three',names:['Middle Three','Other Three']}}],
   // Choosing a legend the colors don't fit is allowed. It then leads the menu.
-  ['1 Aardvark Green\\n1 Middle Three\\n1 Conundrum Sphinx\\n97 Plains',{ask:['Middle Three','Colors Don’t Fit This Deck','Aardvark Green'],main:{pick:'Aardvark Green',names:['Aardvark Green','Middle Three']}}],
+  ['1 Aardvark Green\\n1 Middle Three\\n1 Conundrum Sphinx\\n97 Plains',{ask:['Middle Three','Colors Don’t Fit This Deck','Aardvark Green'],main:{pick:'Aardvark Green',names:['Aardvark Green']}}],
   // One possible commander, or one ahead of an alphabetical list, opens without a question.
   ['1 Conundrum Sphinx\\n1 Middle Three\\n98 Plains',{main:{pick:'Middle Three',names:['Middle Three']}}],
   // A commander the list names but we can't use is always asked about, even with one other legend.
@@ -57,7 +57,7 @@ const cases=[
   ['Commander\\n1 Riku of Two Refelctions\\n\\n1 Middle Three\\n1 Conundrum Sphinx\\n98 Plains',{ask:['Middle Three'],note:'We couldn’t find Riku of Two Refelctions.',main:{pick:'Middle Three',names:['Middle Three']}}],
   ['Commander\\n1 Conundrum Sphinx\\nDeck\\n1 Middle Three\\n98 Plains',{ask:['Middle Three'],note:'Conundrum Sphinx can’t be a commander.',main:{pick:'Middle Three',names:['Middle Three']}}],
   // A listed commander stays, even when the deck needs repairs.
-  ['Commander\\n1 Aardvark Green\\nDeck\\n1 Middle Three\\n1 Conundrum Sphinx\\n97 Plains',{main:{pick:'Aardvark Green',names:['Aardvark Green','Middle Three']}}],
+  ['Commander\\n1 Aardvark Green\\nDeck\\n1 Middle Three\\n1 Conundrum Sphinx\\n97 Plains',{main:{pick:'Aardvark Green',names:['Aardvark Green']}}],
   // An unlisted partner joins only when the deck's colors need both.
   ['Commander\\n1 West Partner\\nDeck\\n1 Small Partner\\n98 Plains',{main:{pick:'West Partner',names:['West Partner','Small Partner']},partner:'no second commander'}],
   ['Commander\\n1 West Partner\\nDeck\\n1 East Partner\\n1 Conundrum Sphinx\\n97 Plains',{main:{pick:'West Partner',names:['West Partner','East Partner']},partner:'East Partner'}],

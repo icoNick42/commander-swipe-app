@@ -201,7 +201,7 @@ async function check(browser,width,height,colorScheme,restore){
     assert.match(await p.innerText("#planAsk"),/face-down play/);
     await fit("#planAsk .chips button:visible, #planAsk .row button:visible");
     await click("#planSkipBtn");
-    await click("#deckBtn");await click("#changeDeckBtn");
+    await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
     await visible("#backBtn");await visible("#loadBtn");assert.equal(await p.isVisible("#sampleBtn"),false);
     await click("#backBtn");await selected("[data-side=analysis]");
     await entry();await visible("#backBtn");await fit("#setupNav button:visible");

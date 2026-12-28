@@ -181,6 +181,7 @@ async function check(browser,w,h){
     await choose("Tune");
     await p.click(".tune-swap");
     await p.click("#deckBtn");
+    await p.click("#newDeckSheetBtn");
     await p.click("#changeDeckBtn");
     await p.click("#startOverBtn");
     await p.click("#resetConfirm");
@@ -194,6 +195,7 @@ async function check(browser,w,h){
     await choose("Tune");
     await p.click(".tune-swap");
     await p.click("#deckBtn");
+    await p.click("#newDeckSheetBtn");
     await p.click("#changeDeckBtn");
     const revised = deck.replace("1 Mirror Box\n","").replace("28 Swamp","29 Swamp");
     await p.fill("#exportText",revised);
