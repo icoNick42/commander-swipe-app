@@ -5709,6 +5709,20 @@
         #deckSheetHandle::before { content:""; width:42px; height:4px; border-radius:4px; background:var(--muted); }
       }
 
+      /* Tune: the art, exact engine functions and actual deck counts carry the decision. */
+      #app #tuneView .tune-name {font-size:var(--ui-label);font-weight:750;line-height:1.2;margin:5px 0 3px;overflow-wrap:anywhere}
+      #app #tuneView .tune-mana {min-height:20px;margin-bottom:4px}
+      #app #tuneView .tune-role-tags {display:flex;justify-content:center;flex-wrap:wrap;gap:4px;line-height:1.25;font-size:var(--ui-caption)}
+      #app #tuneView .tune-role-tag {border:1px solid #c8a46a4d;background:#332d3b;color:#f1dfb6;border-radius:8px;padding:3px 6px;font-weight:650}
+      #app #tuneView .tune-needs {background:#221e2d;border:1px solid #ffffff12;border-radius:9px;padding:6px 9px;margin:3px 0;text-align:left;font-size:var(--ui-caption)}
+      #app #tuneView .tune-needs b {display:block;color:var(--muted);font-size:.78rem;margin-bottom:3px}
+      #app #tuneView .tune-needs>div {display:flex;gap:6px 12px;flex-wrap:wrap}
+      #app #tuneView .tune-context {font-size:var(--ui-caption);margin:3px 0 6px;color:var(--muted)}
+      #app #tuneView .tune-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+      #app #tuneView .tune-actions button {min-height:44px}
+      #app #tuneView .tune-actions button.tune-keep {border-color:#bd71694f}
+      #app #tuneView .tune-actions button.tune-swap {grid-column:1/-1;min-height:50px}
+      @media(max-width:899px) and (min-height:750px) {body.tab-tune #app #tuneView .tune-pair {max-width:100%}}
     </style>
   </head>
   <body>
@@ -21659,16 +21673,30 @@
             if (!swap) return false;
             var out = infoByName(swap.name);
             if (!out) return false;
-            tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why, exchange: swap.exchange, impact:previewSwap(before,add,out) };
+            tune.pair = { add: add, out: out, rec: rec, name: swap.name, why: swap.why, exchange: swap.exchange, outFunctions: swap.fns, addFunctions: CS.cardFunctions(add, S.profile, opts.plan), impact:previewSwap(before,add,out) };
             return true;
           });
           if (tune.pair) {
             roundProgress(box);
             var pair = tune.pair;
             var grid = el("div", { class: "tune-pair", role:"group", "aria-label":"Proposed swap. Out, "+pair.out.name+". In, "+pair.add.name+"." });
-            [{ label: "Out", card: pair.out }, { label: "In", card: pair.add }].forEach(function (x) {
+            // Use the exact card-function data consulted by swapSuggestions, not a second role classifier.
+            var addLine = CS.functionLine(pair.addFunctions, 2);
+            [{ label: "Out", card: pair.out, functions: pair.outFunctions },
+              { label: "In", card: pair.add, functions: addLine }].forEach(function (x) {
+              var cost = el("div", { class: "tune-mana" });
+              (x.card.faces || [x.card]).map(costTokens).filter(function (tokens) {return tokens.length;}).forEach(function (tokens, i) {
+                if (i) cost.appendChild(document.createTextNode(" / "));
+                cost.appendChild(manaGlyphs(tokens));
+              });
+              var roleTags = el("div", { class: "tune-role-tags" });
+              if (x.functions) x.functions.split(CS.DOT).forEach(function (word) {
+                roleTags.appendChild(el("span", { class: "tune-role-tag",text: CS.titleCase(word) }));
+              });
+              else roleTags.setAttribute("aria-label", "No role provided by the recommendation engine");
               grid.appendChild(el("div", null, [el("h3", { text: x.label }),
-                glowCard(x.card, function () { showCard(x.card); }, x.card.name)]));
+                glowCard(x.card, function () { showCard(x.card); }, x.card.name),
+                el("div", { class: "tune-name", text: x.card.name }), cost, roleTags]));
             });
             var start;
             var swiped = false;
@@ -21686,9 +21714,6 @@
             box.appendChild(grid);
             if (quick && quick.cap != null) box.appendChild(el("p", { class: "round-info",
               text: usd(quotes.get(pair.add.id)) + " to add" + CS.DOT + usd(quick.cap - roundSpend()) + " left" }));
-            var swapInfo = swapExplanation(pair, null, S.profile, slimsNow());
-            if (pair.exchange) box.appendChild(el("p", { class: "round-info", text: pair.exchange.split(". ")[0] +
-              (abilityFacts(pair.add).land ? " to help hit land drops." : " to gain acceleration.") }));
             [pair.out, pair.add].forEach(function (card, i) {
               var note = reverseSummary(card), path = reversePath(card), parts = printedParts(card);
               if (parts && (!path || path.faces)) {
@@ -21696,56 +21721,44 @@
                 open.appendChild(el("span", { class: "change-label", text: parts.both ? "See Back" : "See Rules" }));
                 open.setAttribute("aria-label", open.title + (parts.both ? ". See back and rules" : ". " + partsLabel(card)));
               }
-              if (note) box.appendChild(note);
+              if (note) grid.children[i].appendChild(note);
             });
-            box.appendChild(renderTrade(pair, swapInfo));
-            function decision(label, hint, explanation, cls, choice) {
+
+            function decision(label, explanation, cls, choice) {
               return el("button",{type:"button",class:cls,"aria-label":label+". "+explanation,
                 onclick:function(){
                   var focused=document.activeElement===this && this.matches(":focus-visible");
                   if (tune.pair!==pair || !this.isConnected) return;
                   tuneAct(choice);
                   if (focused && !this.isConnected && curTab==="tune") box.focus({preventScroll:true});
-                }},[label,el("small",{text:hint})]);
+                }},[label]);
             }
             var decisions=el("div", { class: "tune-actions" }, [
-              decision("Keep Card","Avoid Cuts","Protect "+pair.out.name+" from cut suggestions and skip "+pair.add.name+".","tune-keep","skip"),
-              decision("Skip","For Now","Skip "+pair.add.name+" for now. "+pair.out.name+" can still be suggested for a cut.","tune-pass","maybe"),
-              decision("Swap","Replace Now","Remove "+pair.out.name+" and add "+pair.add.name+" now.","tune-swap","add")
+              decision("Protect Out Card","Protect "+pair.out.name+" from cut suggestions and skip "+pair.add.name+".","tune-keep","skip"),
+              decision("Skip Suggestion","Skip "+pair.add.name+" for now. "+pair.out.name+" can still be suggested for a cut.","tune-pass","maybe"),
+              decision("Make Swap","Remove "+pair.out.name+" and add "+pair.add.name+" now.","tune-swap","add")
             ]);
-            grid.after(decisions);
+            // Role counts come directly from the live deck snapshot used by the engine.
+            var needRows = [], liveRoles = S.profile.liveRoles || {};
+            CS.SYN_ROLES.forEach(function (r) {
+              if (!Object.prototype.hasOwnProperty.call(liveRoles, r.key)) return;
+              var relevant = pair.addFunctions.some(function (f) {return f.key === r.key;}) ||
+                (pair.outFunctions || "").split(CS.DOT).indexOf(CS.FUNCTION_WORDS[r.key]) !== -1;
+              if (!relevant) return;
+              needRows.push(el("span", {text: CS.titleCase(r.label) + ": " + (liveRoles[r.key] || 0) + " in deck / target ~" + CS.roleTarget(S.profile,r.key)}));
+            });
+            if (needRows.length) box.appendChild(el("div", {class:"tune-needs"}, [el("b",{text:"Deck needs"}), el("div",null,needRows.slice(0,3))]));
+            // The current engine proposes a pair; it does not establish a net strategic improvement.
+            box.appendChild(el("p",{class:"tune-context",text:pair.exchange ? pair.exchange + " Net upgrade not verified." : "Net upgrade not verified."}));
+            box.appendChild(decisions);
             tuneLook.show([S.deckId, pair.add.id, pair.name].join("|"),
               Array.from(decisions.querySelectorAll("button")));
-            var preview=impactView(pair.impact);
-            if (pair.impact && pair.impact.diff.quality<0)
-              box.appendChild(el("p",{class:"tune-loss",text:"Deck checklist falls from "+pair.impact.before.quality+" to "+pair.impact.after.quality+" out of 100."}));
-            if (pair.impact && pair.impact.diff.power<0) {
-              box.appendChild(el("p",{class:"tune-loss",text:"Early draw estimate falls from "+accessPercent(pair.impact.before.power)+"% to "+accessPercent(pair.impact.after.power)+"%."}));
-            }
-            swapInfo.notes=impactNotes(pair.impact).concat(swapInfo.notes);
-            if (reversePath(pair.add) || reversePath(pair.out)) swapInfo.notes.unshift(reverseLimit);
-            var details = el("div", { class: "swap-more-info" });
-            [pair.out, pair.add].forEach(function (card, i) {
-              var cost = !card.faces && readableCost(card.manaCost);
-              details.appendChild(el("p", { class: "trade-card" }, [
-                el("strong", { text: (i ? "In · " : "Out · ") + card.name }),
-                cost ? el("span", { class: "tune-cost", text: "Printed Mana Cost: " + cost }) : "\n",
-                printedRules(card) || "Rules text unavailable."
-              ]));
-            });
-            if (swapInfo.notes.length) details.appendChild(el("ul", null,
-              swapInfo.notes.map(function (r) { return el("li", { text: r }); })));
-            details.appendChild(el("p", { class: "small muted", text: "Keep Card stops suggesting cuts of " + pair.out.name + " for this commander. Skip passes on " + pair.add.name + " for now." }));
-            var facts = browseStats(pair.add);
-            if (facts) details.appendChild(facts);
-            details.appendChild(feedbackButton("Tune Deck", pair.add.name));
             var last = activePairs().pop();
             // An add and a cut made on their own screens pair up too, so say what comes back instead of "swap".
             var restore = last && "Restore " + last.out + " and remove " + last.name;
             var undo = last ? glowButton("Undo" + CS.DOT + restore, function () { if (this.isConnected) undoPair(last); }, "linkbtn undo-pair") : null;
             if (undo) decisions.after(undo);
-            preview.appendChild(details);
-            box.appendChild(preview);
+
             box.appendChild(el("p", { class: "vh focus-keys", text: "Left protects the Out card. Up skips the In card. Right swaps. Z undoes the last swap." }));
           } else {
             tuneEmpty(box, pile, tried, seen, budget, passed);
