@@ -69,6 +69,15 @@ const extra = [
     oracle_text: exile,
   },
 ];
+extra[0].set = "tst";
+extra[0].collector_number = "1";
+extra.push({
+  ...extra[0],
+  id: "c5b1a5c0-0000-4000-8000-000000000002",
+  oracle_id: extra[0].id,
+  collector_number: "2",
+  card_faces: extra[0].card_faces.map((f, i) => ({ ...f, flavor_name: i ? "Swords of Truth" : "Cats of Truth" })),
+});
 const cards = extra
   .concat(
     decks
@@ -77,7 +86,7 @@ const cards = extra
   )
   .map((c) => ({
     ...c,
-    oracle_id: c.id,
+    oracle_id: c.oracle_id || c.id,
     legalities: { commander: "legal" },
     prices: {},
     artist: "Test artist",
@@ -90,6 +99,10 @@ function answer(ids) {
   const data = [],
     not_found = [];
   ids.forEach((x) => {
+    if (x.set) {
+      const c = cards.find((c) => c.set === x.set && c.collector_number === x.collector_number);
+      return c ? data.push(c) : not_found.push(x);
+    }
     const c = x.id
       ? cards.find((c) => c.id === x.id)
       : data.find((c) => c.name.split(" // ").includes(x.name)) ||
@@ -203,6 +216,22 @@ async function check(browser, width, height) {
   );
   assert.deepEqual(down.errors, []);
   await down.ctx.close();
+  // The name and the printing are different cards: the name is used and the player is told which line to check.
+  const text = named(lines.concat("1 Swords to Plowshares (TST) 1", "1 Cats of Truth (TST) 2"));
+  const mixed = await open(browser, width, height, text);
+  assert.equal(+(await mixed.p.textContent("#deckTotal")), count + 2);
+  const note = await mixed.p.locator("#importIssues").innerText();
+  const at = text.split("\n").indexOf("1 Swords to Plowshares (TST) 1") + 1;
+  assert.ok(note.includes("Line " + at + " says Swords to Plowshares, but its set and number are Emeritus of Truce. We used Swords to Plowshares."), note);
+  assert.doesNotMatch(note, /Cats of Truth/, "a printing's own name is not a mistake");
+  assert.doesNotMatch(note, /not counted/);
+  if (process.env.UX_VIEWS) await mixed.p.screenshot({ path: process.env.UX_VIEWS + "/" + width + "-import-name.png" });
+  const button = mixed.p.locator("#importIssues").getByRole("button", { name: "Update List" });
+  const box = await button.boundingBox();
+  assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1);
+  assert.ok(await mixed.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.deepEqual(mixed.errors, []);
+  await mixed.ctx.close();
   console.log(
     width,
     "a card sharing a name with another card's second half loads, misses stay honest",

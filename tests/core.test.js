@@ -8124,6 +8124,44 @@ test("A name the card service answered with another card is asked again, and onl
     [{ name: "Small Spark // Small Spark", layout: "art_series" }], []), [{ name: "Small Spark" }]);
   assert.deepEqual(CS.unansweredNames(null, null, null), []);
 });
+test("When a line's name and its printing are different cards, the name wins and the line says so", () => {
+  const ring = { name: "Plain Ring", oracle_id: "ring", id: "ring", set: "abc", collector_number: "263" };
+  const bolt = { name: "Quick Spark", oracle_id: "bolt", id: "bolt", set: "def", collector_number: "1" };
+  const cards = CS.parseExport("1 Quick Spark (ABC) 263\n1 Plain Ring (ABC) 263").cards;
+  assert.deepEqual(CS.retryIdentifiers(cards, [ring]), [{ name: "Quick Spark" }]);
+  const m = CS.matchCollection(cards, [ring, bolt]);
+  assert.deepEqual(m.map(x => [x.card.id, x.other ? x.other.id : null]), [["bolt", "ring"], ["ring", null]]);
+  // With no other card to point to (the name is unknown or the second lookup failed), the printing stands.
+  assert.deepEqual(CS.matchCollection(cards, [ring]).map(x => [x.card.id, !!x.other]), [["ring", false], ["ring", false]]);
+  // A reversible printing has its identity on its halves only.
+  const both = { name: "Bird // Bird", set: "abc", collector_number: "9", id: "both", card_faces: [{ name: "Bird", oracle_id: "bird" }, { name: "Bird", oracle_id: "bird" }] };
+  const [wrong, right] = CS.matchCollection(CS.parseExport("1 Quick Spark (ABC) 9\n1 Bird (ABC) 9").cards, [both, bolt]);
+  assert.deepEqual([wrong.card.id, wrong.other.id, right.card.id, right.other], ["bolt", "both", "both", undefined]);
+  // Two cards that answer to the written name are never guessed between.
+  assert.equal(CS.matchCollection(cards, [ring, bolt, { ...bolt, id: "b2", oracle_id: "b2", collector_number: "2" }])[0].card.id, "ring");
+});
+test("A printing's own names never count as a different card", () => {
+  const at = { set: "abc", collector_number: "7" };
+  const renamed = { ...at, name: "Plain Ring", flavor_name: "Ring of the Movie", printed_name: "Anillo", oracle_id: "r" };
+  const two = { ...at, name: "Old House // Older House", oracle_id: "h", card_faces: [
+    { name: "Old House", flavor_name: "Casa" }, { name: "Older House", printed_name: "Casa Vieja" }] };
+  for (const [sc, names] of [[renamed, ["Plain Ring", "Ring of the Movie", "ring of the movie", "Anillo"]],
+    [two, ["Old House", "Old House / Older House", "Old House // Older House", "Casa", "Casa Vieja"]]])
+    for (const name of names) {
+      const line = { name, set: "abc", number: "7", qty: 1 };
+      assert.deepEqual(CS.retryIdentifiers([line], [sc]), [], name);
+      // Even beside another card that really has that name, the exact printing is right.
+      assert.equal(CS.matchCollection([line], [sc, { name, oracle_id: "x", id: "x" }])[0].other, undefined, name);
+    }
+  // A second half's name can belong to another card, so it is looked up. With no such card the printing stands.
+  const half = { name: "Older House", set: "abc", number: "7", qty: 1 }, own = { name: "Older House", oracle_id: "x", id: "x" };
+  assert.deepEqual(CS.retryIdentifiers([half], [two]), [{ name: "Older House" }]);
+  assert.deepEqual(CS.matchCollection([half], [two, two])[0], { line: half, card: two });
+  assert.deepEqual(CS.matchCollection([half], [two, own])[0], { line: half, card: own, other: two });
+  // The same card found again by name keeps the printing the player chose.
+  const line = { name: "Unlisted Name", set: "abc", number: "7", qty: 1 };
+  assert.equal(CS.matchCollection([line], [renamed, { name: "Unlisted Name", oracle_id: "r", id: "again" }])[0].card, renamed);
+});
 test("Updating draft quantities absorbs generated copies once and rejects ambiguous increments", () => {
   const start = "1 Forest\n1 Island";
   const b = Object.freeze({Forest:2, Island:3});

@@ -4562,6 +4562,8 @@
       #app #sideTabs button, #app #listSeg button, #app .cutend button, #app #copyDeckBtn, #app #doneCopyBtn, #app #copyBtn,
       #app #quickLists button, #app .cut-views button, #stripMeters button { min-height: 44px; }
       #deckSheet #deckSummary { padding-block: 12px; min-height: 44px; }
+      #app #importIssues :is(button, summary) { min-height: 44px; }
+      #app #importIssues summary { padding-block: 12px; cursor: pointer; }
       #deckSheet #newDeckSheetBtn { background: var(--gold); color: #221807; }
       #app #cutScope, #app .cut-clear button, #app #planChangeBtn { min-height: 44px; }
       #app .cut-clear button { display: block; width: min(100%, 17rem); margin: 8px auto; }
@@ -6024,7 +6026,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=107"></script>
+    <script src="core.js?v=108"></script>
     <script>
       (function () {
         "use strict";
@@ -6926,6 +6928,7 @@
             .then(function (r) {
               // A printing Scryfall doesn't know by set and number (Moxfield's
               // own numbering, like "(PLIST) 789") gets a second try by name.
+              // So does a line whose set and number are some other card.
               var retry = CS.retryIdentifiers(parsed.cards, r.data);
               if (!retry.length || token !== loadSeq) return r;
               return collection(retry)
@@ -7016,26 +7019,36 @@
           });
           var issue = $("importIssues");
           var counts = S.importCounts;
-          issue.hidden = !notFound.length && !S.parsed.unread.length;
+          // The name and the set and number are different cards. The name was used (CS.matchCollection).
+          var mixed = S.matched.filter(function (m) { return m.other; }).map(function (m) {
+            return "Line " + m.line.lineNo + " says " + m.line.name + ", but its set and number are " +
+              CS.frontName(m.other.name) + ". We used " + CS.frontName(m.card.name) + ".";
+          });
+          issue.hidden = !notFound.length && !S.parsed.unread.length && !mixed.length;
           issue.replaceChildren();
           if (!issue.hidden) {
             var lines = notFound.map(function (m) {
               return (m.line.side ? "Sideboard " : "") + (m.line.qty || 1) + " " + m.line.name;
             }).concat(S.parsed.unread.map(function (u) { return "Line " + u.lineNo + " " + u.text; }));
+            var all = lines.concat(mixed);
             var detail = el("details", null, [
-              el("summary", { text: "Review " + lines.length + (lines.length === 1 ? " line" : " lines") }),
-              el("ul", null, lines.map(function (n) { return el("li", { text: n }); })),
+              el("summary", { text: "Review " + all.length + (all.length === 1 ? " line" : " lines") }),
+              el("ul", null, all.map(function (n) { return el("li", { text: n }); })),
             ]);
-            issue.append(
+            if (lines.length) issue.append(
               el("p", { text: counts.resolved + " cards recognized in your list. " +
                 (counts.unresolved ? counts.unresolved + " not counted. " : "") +
                 "Check " + lines[0] + (lines.length > 1 ? " and " + (lines.length - 1) + " more." : ".") }),
-              detail,
-              glowButton("Update List", function () { $("changeDeckBtn").click(); }),
             );
+            if (mixed.length) issue.append(
+              el("p", { text: mixed[0] + (mixed.length > 1 ? " " + (mixed.length - 1) + " more like this." : "") }),
+            );
+            // One mixed-up line is already told in full above.
+            if (all.length > 1 || lines.length) issue.append(detail);
+            issue.append(glowButton("Update List", function () { $("changeDeckBtn").click(); }));
           }
           // The current count is already next to the deck name. Show only actionable details.
-          var parts = [], misses = S.parsed.unread.length + notFound.length;
+          var parts = [], misses = S.parsed.unread.length + notFound.length + mixed.length;
           if (misses) parts.push("Check " + misses + (misses === 1 ? " import line" : " import lines"));
           if (S.carried) parts.push("Choices kept from your earlier list");
           if (S.pairCut && S.pairCut.length) parts.push("Second commander cut");
@@ -7078,6 +7091,8 @@
               ),
             );
           }
+          if (mixed.length)
+            box.appendChild(el("ul", null, mixed.map(function (n) { return el("li", { text: n }); })));
           if (notFound.length) {
             box.appendChild(
               el("p", {
