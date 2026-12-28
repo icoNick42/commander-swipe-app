@@ -5597,6 +5597,61 @@
       }
       @media(max-height:470px){#filterSheet .sheethead{position:static}}
 
+      /* Phone Cards and Changes: separate deck overview, browsing and the selected changes list. */
+      @media (max-width:899px) {
+        body.inapp.tab-deck:is([data-deck-view="deck"],[data-deck-view="picks"]) #app .deck-side-head {
+          gap:8px; margin-block:4px 8px; padding-block:4px 8px;
+        }
+        body.inapp.tab-deck:is([data-deck-view="deck"],[data-deck-view="picks"]) #app .side > #totalSec {
+          grid-template-columns:minmax(82px,30%) minmax(0,1fr); gap:7px 14px;
+          padding:12px; margin-block:12px 18px; border:1px solid var(--craft-line);
+          border-radius:14px; background:var(--craft-wash);
+        }
+        body.inapp.tab-deck:is([data-deck-view="deck"],[data-deck-view="picks"]) #app #totalSec .copyhint {
+          text-align:left; line-height:1.35;
+        }
+        body.inapp.tab-deck:is([data-deck-view="deck"],[data-deck-view="picks"]) #app #totalSec #copyDeckBtn {
+          margin:0;
+        }
+        body.inapp.tab-deck[data-deck-view="deck"] #app #cardTools {
+          gap:8px; margin-block:0 16px;
+        }
+        body.inapp.tab-deck[data-deck-view="deck"] #app #cardTools :is(button,input) {
+          min-height:48px;
+        }
+        body.inapp.tab-deck[data-deck-view="deck"] #app #changesHead {
+          margin-block:14px 8px;
+        }
+        body.inapp.tab-deck[data-deck-view="deck"] #app #changeCards {
+          gap:10px; padding-block:4px 12px;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app .side > #listSeg {
+          display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+          gap:6px; margin-block:0 12px; padding:0; border:0; background:none;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app #listSeg button {
+          min-width:0; min-height:56px; padding:8px 2px;
+          border:1px solid var(--craft-line); border-radius:10px;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app #listSeg button[aria-pressed="true"] {
+          border-color:var(--gold);
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app .side > .listsec:not([hidden]) {
+          display:block; padding:0 0 4px; margin-block:0 16px;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app .listsec > .listhead {
+          margin:0 0 8px;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app .listsec .list > li {
+          gap:8px; padding-block:8px;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app .listsec .list > li > span {
+          min-width:0; line-height:1.35; overflow-wrap:anywhere;
+        }
+        body.inapp.tab-deck[data-deck-view="picks"] #app .listsec .list > li button:not(.thumb) {
+          min-height:44px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -5651,7 +5706,7 @@
         <p id="lookupHint" class="muted small">Decks save in this browser. Scryfall receives card names or printing IDs. EDHREC receives the commander name.</p>
           <div class="sample-offer">
             <a href="#sample" id="sampleBtn" target="_blank" rel="noopener noreferrer">Try a Sample Deck</a>
-            <p class="muted small">Y&rsquo;shtola&rsquo;s Scions &amp; Spellcraft precon. Changes reset on exit or reload. <a href="https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists" target="_blank" rel="noopener noreferrer" aria-label="View decklist for Scions &amp; Spellcraft on the Wizards site">View decklist</a> <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
+            <p class="muted small">Y&rsquo;shtola&rsquo;s Scions &amp; Spellcraft precon. Changes reset on exit or reload. <a href="https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists#FFXIV" target="_blank" rel="noopener noreferrer" aria-label="View decklist for Scions &amp; Spellcraft on the Wizards site">View decklist</a> <span id="sampleTabNote" hidden>Opens a new tab to protect your work.</span></p>
           </div>
         </section>
         <section id="recentBox" class="recentbox" aria-labelledby="recentHead" hidden>
