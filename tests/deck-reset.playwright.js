@@ -189,6 +189,8 @@ async function check(browser,width,height,build,isolation=false){
       assert.ok(await p.locator("#resetDialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await button("#resetConfirm");await button("#resetCancel");
       assert.equal(await p.isChecked("#resetList"),!build);
+      if(!build)assert.equal(await p.isVisible("#resetOption"),false);
+      await p.waitForFunction(()=>!document.querySelector("#resetConfirm").disabled);
     };
     const confirm=async()=>{
       await click("#resetConfirm");await button("#notices #undoChoices");
@@ -280,13 +282,22 @@ async function check(browser,width,height,build,isolation=false){
       await click("#undoChoices");await count(n);
       assert.equal(await copy(),saved);await edited(true);
     }else{
-      // A player can keep the swap and only clear the review decisions.
-      await mode("Cut");await openReset();await click("#resetOption");
-      assert.equal(await p.isChecked("#resetList"),false);await confirm();
-      await edited(false);await count(100);assert.equal(await copy(),saved);
-      await click("#undoChoices");await edited(true);
+      // Imported Reset Choices always restores the original list, with no
+      // optional partial-reset control. A hidden checkbox cannot bypass it.
+      await mode("Cut");await openReset();
+      assert.equal(await p.isVisible("#resetOption"),false);
+      await p.evaluate(()=>{document.querySelector("#resetList").checked=false;});
+      await p.dispatchEvent("#resetList","change");
+      await confirm();
+      await edited(false);await count(100);assert.equal(await copy(),revised);
+      await click("#undoChoices");await edited(true);assert.equal(await copy(),saved);
       await mode("Tune");await click("#tuneView .undo-pair");
       assert.equal(await copy(),revised);await count(100);
+      // No actual list edits: reset still clears choices, and the deck stays unchanged.
+      await mode("Add");await openReset();
+      assert.match(await p.innerText("#resetSummary"),/Deck unchanged/);
+      await confirm();await edited(false);await count(100);assert.equal(await copy(),revised);
+      await click("#undoChoices");await edited(true);assert.equal(await copy(),revised);
 
       if(!mobile){
         // Undo after a new addition also needs explicit confirmation.
