@@ -4307,6 +4307,11 @@
       body:not([data-deck-view="analysis"]) #deckFit { display: none !important; }
       body:not([data-deck-view="deck"]) :is(#changesHead, #changeCards, #deckRoles, #deckGallery) { display: none; }
       body[data-deck-view="analysis"] #app .side > #deckFit { display: block; }
+      #tabBar .browse-nav-short { display:none; }
+      @media (max-width:899px) {
+        #tabBar .browse-nav-full { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+        #tabBar .browse-nav-short { display:inline; }
+      }
       /* Analysis reports current choices rather than repeating the deck total. */
       #analysisActivity { display:none; margin:0; font-size:.86rem; color:var(--text); line-height:1.3; overflow-wrap:anywhere; }
       body[data-deck-view="analysis"] #totalNote { display:none; }
@@ -6333,19 +6338,19 @@
       <nav id="tabBar" class="tabbar" aria-label="Sections">
         <button type="button" data-tab="add" id="tabAdd" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 12h8m-4-4v8"/></svg>
-          <span>Add Cards</span>
+          <span class="browse-nav-full">Add Cards</span><span class="browse-nav-short" aria-hidden="true">Add</span>
         </button>
         <button type="button" data-tab="cut" id="tabCut">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="m9 8 11 11M9 16 20 5"/></svg>
-          <span>Cut Cards</span><span class="tabbadge" id="tabPicksCount" aria-hidden="true" hidden></span><span class="vh" id="tabPicksSr"></span>
+          <span class="browse-nav-full">Cut Cards</span><span class="browse-nav-short" aria-hidden="true">Cut</span><span class="tabbadge" id="tabPicksCount" aria-hidden="true" hidden></span><span class="vh" id="tabPicksSr"></span>
         </button>
         <button type="button" data-tab="tune" id="tabTune">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="7" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
-          <span>Tune Deck</span>
+          <span class="browse-nav-full">Tune Deck</span><span class="browse-nav-short" aria-hidden="true">Tune</span>
         </button>
         <button type="button" data-tab="deck" id="tabDeck">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M4 6v13a2 2 0 0 0 2 2h9"/></svg>
-          <span>Your Deck</span>
+          <span class="browse-nav-full">Your Deck</span><span class="browse-nav-short" aria-hidden="true">Deck</span>
         </button>
       </nav>
     </main>
