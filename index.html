@@ -6276,7 +6276,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=111"></script>
+    <script src="core.js?v=112"></script>
     <script>
       (function () {
         "use strict";
@@ -14480,42 +14480,41 @@
         /**
          * Cycle 62 (UI panel Must 3): while a strip meter is short (the live count, cycle 61), Best for your deck puts a
          * card for it in every third place (CS.gapQueue), best-ranked first; when the meters fill, it's the plain order
-         * again. A layer on the swipe pile only: the ranking (recScore, the benchmark) is unchanged.
+         * again. A card whose every job the deck already has plenty of waits its turn (CS.needOrder), and fitDetails says
+         * so from the same counts. A layer on the swipe pile only: the ranking (recScore, the benchmark) is unchanged.
          */
         function gapPile(pile) {
           if (pile.kind !== "fit" || S.build || S.mode === "cut" || !S.profile || !S.profile.liveRoles || S.detailsLoading) return pile;
           var live = S.profile.liveRoles;
           var targets = {};
-          var short = [];
-          STRIP_ROLES.forEach(function (r) {
+          CS.SYN_ROLES.forEach(function (r) {
             targets[r.key] = CS.roleTarget(S.profile, r.key);
-            if ((live[r.key] || 0) < targets[r.key]) short.push(r.key + ":" + (live[r.key] || 0) + "/" + targets[r.key]);
           });
-          if (!short.length) return pile;
-          var key = [pile.cards.length, short.join(","), Object.keys(S.cardInfo).length].join("|");
-          if (!S.gapView || S.gapView.key !== key || S.gapView.pile !== pile) {
+          var key = [pile.cards.length, JSON.stringify([live, targets]), Object.keys(S.cardInfo).length].join("|");
+          if (!S.gapView || S.gapView.key !== key || S.gapView.pile !== pile || S.gapView.profile !== S.profile) {
             var byId = {};
             pile.cards.forEach(function (c) {
               byId[c.id] = c;
             });
-            var ids = CS.gapQueue(
+            var order = CS.needOrder(
               pile.cards.map(function (c) {
-                return { id: c.id, slim: S.cardInfo[c.id] };
+                var f = fitFor(c.id);
+                return { id: c.id, slim: S.cardInfo[c.id], plan: f && f.plan };
               }),
               {
+                profile: S.profile,
                 roles: live,
                 targets: targets,
-                keys: STRIP_ROLES.map(function (r) {
-                  return r.key;
-                }),
-                rolesOf: rolesFor,
+                keys: CS.NEED_ROLES,
               },
             );
             S.gapView = {
               key: key,
               pile: pile,
-              cards: ids.map(function (id) {
-                return byId[id];
+              profile: S.profile,
+              order: order,
+              cards: order.map(function (x) {
+                return byId[x.id];
               }),
             };
           }
@@ -17220,19 +17219,46 @@
           return el("div", { class: "trade-lines" }, [rows]);
         }
 
+        /**
+         * CS.addReason for a card in Add, against the deck as it stands and the cards still waiting in the open list,
+         * plus `order`: {rank, place, moved, role} (CS.needOrder), or null when another list or sort set the order.
+         */
+        function addReason(info) {
+          var f = fitFor(info.id);
+          var pile = pileByKey(S.current);
+          var view = pile && pile.kind !== "review" ? sortedPile(pile) : null;
+          var dealt = view && S.sort === "rec" && S.gapView && S.gapView.cards === view.cards ? S.gapView.order : null;
+          var r = CS.addReason(info, S.profile, {
+            plan: f && f.plan,
+            tieIn: f ? f.tieIn : null,
+            commander: S.commander && !S.commander.partner ? CS.frontName(S.commander.name).split(",")[0] : "",
+            others: view ? browseCards(view, 60).map(function (c) { return S.cardInfo[c.id]; }) : [],
+          });
+          r.order = dealt && dealt.filter(function (x) { return x.id === info.id; })[0] || null;
+          return r;
+        }
+
         function fitDetails(info) {
           // Only keep explicit, rules-based examples. Fit inputs can describe popularity
           // or a keyword match, neither of which explains how a play works.
           var pick = explainPick(info, null, S.profile, slimsNow());
+          var need = S.build ? null : addReason(info);
           var notes = effectDetails(info, pick.notes.map(function (line) { return readableRules(line); }));
           var short = notes.length ? notes[0].textContent : "";
-          var lead = pick.lead || (short && short.length <= 80 ? short : "");
+          // What the deck needs now comes first. It uses the counts and jobs that set the order (CS.addReason).
+          var lead = (need && need.lead) || pick.lead || (short && short.length <= 80 ? short : "");
           if (lead && notes.length && notes[0].textContent === lead) {
             notes.shift();
             if (!notes.length) notes.push(el("div", { class: "effect-note",
               text: [info.manaCost && readableCost(info.manaCost), info.typeLine].filter(Boolean).join(CS.DOT) }));
           }
           if (!notes.length) notes.push(el("div", { text: "No rules text is available for this card." }));
+          if (need && need.lead) {
+            // A two-sided card's summary names its faces, so its reason is the first line inside.
+            notes = (partsLabel(info) ? [need.lead + "."] : []).concat(need.notes).map(function (line) {
+              return el("div", { class: "effect-note need-note", text: line });
+            }).concat(notes);
+          }
           var d = el("details", { class: "why" }, [
             el("summary", null, [
               el("span", { class: "action-reason", text: partsLabel(info) || lead || "How this card works" }),

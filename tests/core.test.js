@@ -5246,7 +5246,9 @@ test("cycle 62: the gap layer puts a short role's best card in every third place
   const rolesOf = (s) => { const c = ranked.find((x) => x.id === s.id); return c.role ? { [c.role]: true } : {}; };
   const o = { roles: { removal: 3, wipes: 1, ramp: 10, draw: 12 }, targets: { removal: 6, wipes: 2, ramp: 10, draw: 8 }, rolesOf };
   const q = CS.gapQueue(ranked, o);
-  assert.deepEqual(q.slice(0, 6), ["a", "r1", "b", "c", "w1", "d"]); // removal (3/6) first, then wipes (1/2), in turn
+  // removal is 3 short and wipes 1 short, so removal gets the first two places and wipes a later one
+  assert.deepEqual(q.slice(0, 6), ["a", "r1", "b", "c", "r2", "d"]);
+  assert.ok(q.indexOf("w1") > q.indexOf("r2"));
   assert.equal(new Set(q).size, ranked.length);
   // every role at its target: the plain order
   assert.deepEqual(CS.gapQueue(ranked, Object.assign({}, o, { roles: { removal: 6, wipes: 2, ramp: 10, draw: 12 } })), ranked.map((c) => c.id));
