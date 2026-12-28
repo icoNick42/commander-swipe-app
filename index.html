@@ -18319,18 +18319,15 @@
           var m=whatOut,key=CS.nameKey(name.trim()),seq=++m.seq;
           if (!key || !whatOutCurrent(m)) {whatOutFeedback("Enter a card name on a complete 100-card imported deck.");return;}
           var c=Object.values(S.cardInfo).find(function(x){return CS.nameKey(x.name)===key || CS.nameKey(x.front||"")===key;});
-          var archived=(window.CC_REVIEW_DATA&&window.CC_REVIEW_DATA.cards||[]).find(function(x){return CS.nameKey(x.name)===key;});
           whatOutFeedback("Finding card facts.");
-          if(!c&&!archived&&typeof window.CC_REVIEW_ALLOW_EXACT==="function")window.CC_REVIEW_ALLOW_EXACT(name.trim());
-          var work=c?Promise.resolve(c):archived?Promise.resolve(CS.slimCard(archived)):scryfall("/cards/named?exact="+encodeURIComponent(name.trim())).then(function(sc){return CS.slimCard(sc);});
+          var work=c?Promise.resolve(c):scryfall("/cards/named?exact="+encodeURIComponent(name.trim())).then(function(sc){return CS.slimCard(sc);});
           work.then(function(info){if(whatOutActive(m)&&seq===m.seq)whatOutAccept(m,info);}).catch(function(e){
-            if(whatOutActive(m)&&seq===m.seq)whatOutFeedback(e.status===404?"Card not found in available facts. Check the printed name or retry the exact lookup.":"Card lookup unavailable. Your deck is unchanged; try again or choose a matching archived card.");
+            if(whatOutActive(m)&&seq===m.seq)whatOutFeedback(e.status===404?"Card not found in available facts. Check the printed name or retry the exact lookup.":"Card lookup unavailable. Your deck is unchanged; try again or choose a matching known card.");
           });
         }
         // Alphabetical facts-only search, no recommendation ranking.
         function whatOutFindMatches(m,q,box) {
           var needle=CS.nameKey(q.trim()), all=Object.values(S.cardInfo), unique=new Map();
-          (window.CC_REVIEW_DATA&&window.CC_REVIEW_DATA.cards||[]).forEach(function(c){try{all.push(CS.slimCard(c));}catch(e){}});
           all.forEach(function(c){if(c&&c.name&&!unique.has(CS.nameKey(c.name)))unique.set(CS.nameKey(c.name),c);});
           box.replaceChildren(); if(needle.length===1)return;
           var matches=Array.from(unique.values()).filter(function(c){return (!needle||CS.nameKey(c.name).includes(needle)||whatOutRoles(c).some(function(r){return CS.nameKey(r.word).includes(needle);}))&&!whatOutCandidateReason(c);}).sort(function(a,b){return a.name.localeCompare(b.name);});
