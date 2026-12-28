@@ -260,6 +260,53 @@ async function check(browser, width, height) {
     assert.deepEqual(odd.errors, []);
     await odd.ctx.close();
   }
+  // Over 100 with bad lines, Cut Cards still shows the whole card to cut. The notice waits on one line.
+  const over = named(lines.concat("1 Swrods to Plowshares (TST) 1", "1 Swords to Plowshares (TST) 1", "1 Not A Card", "4 Plains"));
+  for (const high of width < 900 ? [844, 760] : [height]) {
+    const cut = await open(browser, width, high, over);
+    const p = cut.p, tap = (l) => (width < 900 ? l.tap() : l.click());
+    await tap(p.locator(width < 900 ? "#tabCut" : "#modeCut"));
+    await p.waitForSelector("#stage .card");
+    const line = p.locator("#importIssues .issue-line");
+    const seen = () => p.evaluate(() => {
+      const card = document.querySelector("#stage .card"), stage = document.getElementById("stage");
+      stage.scrollTop = 0;
+      const c = card.getBoundingClientRect(), s = stage.getBoundingClientRect(), a = document.getElementById("actions").getBoundingClientRect();
+      const n = document.getElementById("importIssues").getBoundingClientRect();
+      return { above: s.top - c.top, below: c.bottom - Math.min(s.bottom, a.top), notice: n.height };
+    });
+    for (let i = 0; i < 3; i++) {
+      await p.waitForTimeout(700);
+      const at = await seen();
+      if (width < 900) {
+        assert.ok(at.above <= 1 && at.below <= 1, "the whole card shows: " + width + "x" + high + " " + JSON.stringify(at));
+        assert.ok(at.notice <= 60, "the notice is one line: " + at.notice);
+        assert.equal(await line.innerText(), "Check 3 import lines");
+      } else assert.equal(await line.isVisible(), false);
+      if (i < 2) await tap(p.locator("#actions [data-choice=add]"));
+    }
+    if (process.env.UX_VIEWS) await p.screenshot({ path: process.env.UX_VIEWS + "/" + width + "x" + high + "-cut-notice.png" });
+    if (width < 900) {
+      assert.ok((await line.boundingBox()).height >= 44);
+      await tap(line);
+      await p.waitForTimeout(400);
+      assert.equal(await line.getAttribute("aria-expanded"), "true");
+      assert.ok(await p.locator("#importIssues").getByRole("button", { name: "Update List" }).isVisible());
+      assert.ok((await seen()).above <= 1, "with the notice open the top of the card can still be reached");
+      await tap(line);
+      assert.equal(await p.locator("#importIssues").getByRole("button", { name: "Update List" }).isVisible(), false);
+    }
+    // Your Deck names the card that is in the deck, not the misspelled line.
+    await p.evaluate(() => {
+      document.getElementById("tabDeck").click();
+      document.getElementById("cardsListBtn").click();
+    });
+    const rows = await p.locator("#allCardsList li span:not(.grpn)").allInnerTexts();
+    assert.ok(rows.includes("Emeritus of Truce") && !rows.some((r) => /Swrods/.test(r)), rows.join());
+    assert.match(await p.locator("#totalSec .copyhint").textContent(), /not found.*as written/);
+    assert.deepEqual(cut.errors, []);
+    await cut.ctx.close();
+  }
   console.log(
     width,
     "a card sharing a name with another card's second half loads, misses stay honest",
