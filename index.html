@@ -18158,7 +18158,7 @@
         }
         function whatOutCutReason(name) {
           var entry=cutEntry(name), info=infoByName(name), key=CS.nameKey(name);
-          if (teamNames().some(function(n){return CS.nameKey(n)===key || info && CS.nameKey(n)===CS.nameKey(info.name);})) return "Commander cannot be removed.";
+          if ([].concat(teamNames()).some(function(n){return CS.nameKey(n)===key || info && CS.nameKey(n)===CS.nameKey(info.name);})) return "Commander cannot be removed.";
           if (!entry || entry.pick || !S.exportNames[key]) return "Only an available imported card can be paired safely in this prototype; previously added cards remain editable in Changes.";
           if (!info || !info.identityKnown || !info.rulesTextKnown) return "Card facts are unavailable.";
           if (isPinned(name) || keptKeys()[key]) return "Protected card. Remove protection before choosing it.";
