@@ -5801,8 +5801,8 @@
       #tuneView .what-manual .what-action { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:10px 0 0; }
       #tuneView .what-manual .what-action .what-swap { grid-column:1/-1; background:linear-gradient(170deg,#ffe7ad,#efb966); color:#24170b; font-weight:800; min-height:50px; }
       #tuneView .what-manual #whatOutFeedback { min-height:1.2em; color:var(--gold); font-size:.85rem; }
-      #whatOutBtn { width:100%; min-height:44px; margin-bottom:10px; }
-      body:not([data-deck-view="deck"]) #app #whatOutBtn { display:none; }
+      #deckTuneBtn { width:100%; min-height:44px; margin-bottom:10px; }
+      body:not([data-deck-view="deck"]) #app #deckTuneBtn { display:none; }
       #tuneView .what-open { display:block; margin:4px auto 8px; min-height:44px; }
 
       /* Analysis/Cards: the actual role evidence is the first glance, not a dashboard wall. */
@@ -6187,7 +6187,7 @@
                 <button type="button" id="cardsListBtn" aria-pressed="false">List</button>
               </div>
             </div>
-            <button type="button" id="whatOutBtn">Tune: Compare Cards</button>
+            <button type="button" id="deckTuneBtn">Tune Deck</button>
             <button type="button" id="cutShowList" aria-controls="cutListView" hidden>Review Cut List</button>
             <div id="deckEditor" class="allcards" hidden></div>
             <h3 id="changesHead" hidden>Your Changes</h3>
@@ -14745,9 +14745,10 @@
           whyRoom();
         }
 
-        function goHome(home, keepScroll) {
+        function goHome(home, keepScroll, preserveManual) {
           cancelCardGesture();
           if (!S.state) return;
+          if (home === "tune" && !preserveManual && whatOut) { whatOut.seq++; whatOut = null; }
           var previousHome = curTab, previousMode = S.mode;
           if (home === "cut" && S.mode !== "cut") cutListOpen = false;
           paintHome(home);
@@ -18303,7 +18304,7 @@
         function openWhatOut(candidate) {
           whatOut=createWhatOut(candidate);
           if(quick && quick.deck===S.deckId) quick.stage="play";
-          goHome("tune");
+          goHome("tune", false, true);
           renderWhatOutSurface($("tuneView"));
           if(!whatOut.candidate && $("whatOutFind")) $("whatOutFind").focus({preventScroll:true});
         }
@@ -18441,7 +18442,7 @@
           if(!m.pair || deckTotals().total!==100){S.state=before;S.pairs=S.pairs.filter(function(p){return p.id!==inc.id;});delete S.swapPaired[inc.id];m.pair=null;whatOutFeedback("Swap could not be recorded safely. No deck change was saved.");return;}
           persist();noteChange();render();renderWhatOut();if(S.saveFailed)whatOutFeedback("Swap is in this tab but could not be saved. Undo or restore storage access before leaving.");
         }
-        $("whatOutBtn").onclick=function(){openWhatOut();};
+        $("deckTuneBtn").onclick=function(){goHome("tune");};
         function cutEntry(name) {
           var key = CS.nameKey(name);
           var e = S.exportNames[key];
@@ -21741,7 +21742,6 @@
             quick.items.length ? glowButton("Recap",seeRecap,"round-finish") : null
           ]);
           box.appendChild(bar);
-          box.appendChild(glowButton("Choose a card to add",function(){openWhatOut();},"linkbtn what-open"));
         }
         function roundSummary(box) {
           var swaps = roundSwaps();
@@ -21865,7 +21865,7 @@
           var waiting = S.detailsLoading || (any && any.loading);
           var error = !waiting && any && any.error && !any.loaded;
           var goal = tune.role ? tuneGoals().find(function (r) { return r.key === tune.role; }).label : "";
-          var title = goal ? "No More Swaps" + CS.DOT + goal : "No More Swaps";
+          var title = goal ? "No Swap Ideas Match This Filter" : "No More Swaps";
           var message, actions = [];
           if (waiting) {
             title = "Looking for Swaps…";
@@ -21896,16 +21896,23 @@
             message=(!snapshot.ok ? snapshot.reason : !snapshot.comboReady ? "Combo checks are unavailable. Try another goal." :
               tried ? "No pair passed the current filters and bracket checks while improving both estimates. Try another goal." : message);
           }
+          if (!waiting && !error && goal && tune.role !== "strength") {
+            message = "No eligible " + goal.toLowerCase() + " swaps match the current list and filters. This does not mean there are no " + goal.toLowerCase() + " cards to explore.";
+          }
+          var rolePile = tune.role && pileByKey("role:" + tune.role);
           if (quick) {
-            if (!waiting && tune.role) actions.push(glowButton("Browse All Roles", browseRound, "primary round-browse"));
-            actions.push(browseButton());
+            if (!waiting && tune.role) actions.push(glowButton("Browse All Roles", browseRound, "round-browse"));
+            var filters = browseButton();
+            if (!waiting && tune.role && !rolePile && !error) filters.classList.add("primary");
+            actions.push(filters);
             if (quick.items.length) actions.push(glowButton("Recap", seeRecap, "round-finish"));
           }
           if (!waiting && passed.length) actions.push(glowButton("Review Skipped Cards", function () {
             passed.forEach(function (id) { delete tune.seen[id]; });
             renderTune();
           }, "round-revisit"));
-          if (!waiting) actions.push(glowButton("Go to Add Cards", function () { goHome("add"); }));
+          if (!waiting && rolePile) actions.unshift(glowButton("Find " + goal + " Cards", function () { glowRole(tune.role); }, error ? "" : "primary"));
+          else if (!waiting) actions.push(glowButton("Browse Cards to Add", function () { goHome("add"); }, (!error && !tune.role) ? "primary" : ""));
           if (quick) {
             var current = roundSwaps().pop();
             var prior = activePairs().pop();
@@ -21915,7 +21922,7 @@
               undoPair(prior);
             }, "undo-pair"));
           }
-          actions.unshift(glowButton("Compare Cards",function(){openWhatOut();},"what-open primary"));
+          if (!waiting) actions.push(glowButton("Compare a Specific Card",function(){openWhatOut();},"linkbtn what-open"));
           box.appendChild(el("section", { class: "round-panel round-empty" }, [
             el("h2", { text: title }),
             quick && quick.items.length ? el("p", { class: "round-info", text: quick.items.length + " reviewed this round" }) : null,
@@ -21960,7 +21967,7 @@
           // One continuous review for ordinary Tune, the sample, and Compare.
           // Only an explicit New round clears its recap and spending limit.
           if (!quick) quick = { deck: S.deckId, stage: "play", goal: "Any Role", items: [], cap: null };
-          box.replaceChildren(glowButton("Compare Cards",function(){openWhatOut();},"what-open"));
+          box.replaceChildren();
           var pile = pileByKey("fit") || pileByKey(bestKey());
           // Loading a fallback or role pile while Add Cards has a different pile
           // selected must still make those cards available to Tune.
@@ -22097,6 +22104,7 @@
             var undo = last ? glowButton("Undo" + CS.DOT + restore, function () { if (this.isConnected) undoPair(last); }, "linkbtn undo-pair") : null;
             if (undo) decisions.after(undo);
 
+            box.appendChild(glowButton("Compare a Specific Card",function(){openWhatOut();},"linkbtn what-open"));
             box.appendChild(el("p", { class: "vh focus-keys", text: "Left protects the Out card. Up skips the In card. Right swaps. Z undoes the last swap." }));
           } else {
             box.replaceChildren();

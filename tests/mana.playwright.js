@@ -67,7 +67,7 @@ async function journey(browser,width,height,picks){
   }
   const seen=new Set();
   async function next(){
-    await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):has-text(\"No More Swaps\")");
+    await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):is(:has-text(\"No More Swaps\"),:has-text(\"No Swap Ideas Match This Filter\"))");
     await total();
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"width overflow");
     const [out,inc]=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
@@ -113,7 +113,7 @@ async function journey(browser,width,height,picks){
       else{
         await p.waitForSelector(".round-empty");
         if(!seen.size)assert.match(await body(),/No matches left\. Protected cards and recent swaps stay in your deck\./);
-        const more=p.getByRole("button",{name:"Go to Add Cards",exact:true});
+        const more=p.getByRole("button",{name:"Browse Cards to Add",exact:true});
         if(mobile)await more.tap();else await more.click();
         await p.waitForSelector("#stage .card");
         await total();
