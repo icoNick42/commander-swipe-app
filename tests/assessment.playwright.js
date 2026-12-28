@@ -103,7 +103,7 @@ async function journey(browser,width,height,scenario){
       const rows=points.map(x=>x.split("/").map(Number));
       assert.equal(rows.reduce((sum,[n])=>sum+n,0),+tiles[0][0],"quality breakdown");
       assert.equal(rows.reduce((sum,[,cap])=>sum+cap,0),100);
-      assert.match(await p.innerText("#stPower"),/%[\s\S]*Early access[\s\S]*Role average/i);
+      assert.match(await p.innerText("#stPower"),/%[\s\S]*First 10 draw average[\s\S]*Mean of 3 role odds/i);
       assert.equal(await p.locator("#qualityGuide").evaluate(el=>el.open),false);
       assert.match(await p.innerText(".dk-opening"),/opening seven and three draws, before mulligans/);
       assert.equal(await p.locator("#interactionLine small").isVisible(),false);
@@ -115,7 +115,7 @@ async function journey(browser,width,height,scenario){
       assert.ok(steps.filter(s=>s.includes("Check mana")).length<=1,"duplicate mana action");
       assert.ok(steps.filter(s=>s.includes("Check plan")).length<=1,"duplicate plan action");
       assert.equal(await p.textContent("#qualityGuide > summary"),"How this is calculated");
-      assert.match(await p.innerText(".score-guide"),/3\+ lands.*ramp, draw or interaction.*first 10 cards before mulligans.*draws only/i);
+      assert.match(await p.innerText(".score-guide"),/First 10 cards, before mulligans.*3\+ lands.*qualifying role card.*draw estimates, not cast odds or deck power/i);
       const odds=await p.locator("#qualityGuide .power-cards > summary").allTextContents();
       assert.equal(odds.length,3);
       const mean=odds.map(x=>Number(x.match(/(\d+\.\d)%$/)[1])).reduce((a,b)=>a+b,0)/odds.length;
@@ -258,7 +258,7 @@ async function journey(browser,width,height,scenario){
       const step=p.locator(".score-step");
       assert.equal(await step.count(),1);
       assert.match(await step.textContent(),/Protection.*1 of 5 for full points/);
-      assert.match(await p.innerText(".dk-roles"),/including your commander.*separate from Quality/);
+      assert.match(await p.innerText(".dk-roles"),/Includes commander.*Goals are guides/i);
       assert.equal(await step.getByRole("button",{name:"Tune for protection"}).count(),1);
       await step.locator("button").evaluate(btn=>btn.scrollIntoView({block:"center"}));
       assert.ok(await step.locator("button").evaluate(btn=>{

@@ -169,7 +169,7 @@ async function check(browser,width,height,colorScheme,restore){
     await mode("Cut");await view("cut");await mode("Add");await click("#undoBtn");await total(100);
     await mode("Cut");await openDeck();await fit("#sideTabs button,#openMap");await view("cards");
     assert.match(await p.innerText("#deckGallery"),/Includes commander/);
-    await click("#deckRoles > summary");await p.waitForSelector("#deckRoles .deck-role");
+    await p.waitForSelector("#deckRoles .deck-role");
     assert.equal(await p.locator("#deckRoles .deck-role").count(),4);
     const target="#stripMeters li:nth-child(2) .num";
     const priorGoal=await p.textContent(target);
@@ -179,8 +179,8 @@ async function check(browser,width,height,colorScheme,restore){
     assert.match(await p.textContent('#roleRows [data-role="ramp"] .rv'),/31/);
     await click("#gaugeGoals summary");await click("#gaugeGoals button[type=button]");
     assert.equal(await p.textContent(target),priorGoal);
-    await click("#deckRoles > summary");
     await p.fill("#deckSearch","Dusk");
+    await p.waitForSelector("#deckRoles",{state:"hidden"});
     await click('#deckEditor .thumb[aria-label*="Dusk // Dawn"]');await click("#cardView .effect-details summary");
     const both=await p.innerText("#cardView .effect-details");
     assert.match(both,/Dusk.*2 generic.*white.*white.*power 3 or greater.*Dawn.*3 generic.*Aftermath.*only from your graveyard.*power 2 or less/s);
