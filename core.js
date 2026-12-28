@@ -2044,9 +2044,16 @@
   ];
 
   /**
+   * How many of each job one unlisted card on a commander's EDHREC page does, on average. Fitted on 23 commanders by
+   * comparing the page's cards with whole decks in the public tables (August 2025), then checked on 21 others. Refit
+   * when the tables are refreshed.
+   */
+  var UNLISTED_ROLE_RATE = { ramp: 0.121, draw: 0.142, removal: 0.112, wipes: 0.036, tutors: 0.033, protection: 0.073 };
+  /**
    * Cycle 44 (tester run; cycle 42's pick): role targets from the commander's own EDHREC decks. Each card on the
    * page counts toward its roles by how many of the commander's decks run it (inclusion). The page lists most of
-   * what those decks run, not all of it, so the sums are scaled up to a whole deck's nonland cards (at most 2x).
+   * what those decks run, not all of it. The unlisted places are added at the rate those rarer cards do each job
+   * (UNLISTED_ROLE_RATE), not at the listed cards' rate: the listed staples hold far more ramp than the rest.
    * `edhrecMap`: CS.edhrecById; `cardInfo`: slim cards by id; `o.lands`: the page's average land count, if known.
    * Returns {ramp: n, draw: n, ...}, or null when the page is too thin to say (then the fixed targets stand).
    */
@@ -2080,15 +2087,18 @@
     if (n < 40 || total < 20) return null;
     var lands = typeof opts.lands === "number" && opts.lands >= 25 && opts.lands <= 45 ? opts.lands : 37;
     var scale = Math.min(2, Math.max(1, (99 - lands) / total));
-    function targets(row) {
+    var unlisted = Math.max(0, 99 - lands - total);
+    function targets(row, trained) {
       var out = {};
       CS.SYN_ROLES.forEach(function (r) {
-        out[r.key] = Math.max(1, Math.round((row[r.key] || 0) * scale));
+        var listed = row[r.key] || 0;
+        out[r.key] = Math.max(1, Math.round(trained ? listed * scale : listed + unlisted * UNLISTED_ROLE_RATE[r.key]));
       });
       return out;
     }
-    var current = targets(sums);
-    if (!opts.blendV1) trainedPageTargets.set(current, targets(frozen));
+    // The trained order learned from the whole-page scaling, so its own copy keeps it.
+    var current = targets(sums, !!opts.blendV1);
+    if (!opts.blendV1) trainedPageTargets.set(current, targets(frozen, true));
     return current;
   };
 
@@ -9175,10 +9185,13 @@
   /**
    * Cycle 62 (UI panel Must 3: the meters showed removal 3/6 but Best for your deck never offered removal): the
    * swipe pile's order with a card for a short role in every `every`th place (from `offset`), taken in the
-   * ranked order. Roles are short while `roles[k]` (the deck's live count) is under `targets[k]`; the most short
-   * (by share) goes first, then the next, in turn. With no role short it's the ranked order. Lands keep their
-   * places. This is a layer on the swipe pile only: the ranking itself (recScore, the benchmark) is untouched.
-   * `ranked`: [{id, slim}]; `o`: {roles, targets, keys (role keys), every (3), offset (1), rolesOf}. Returns ids.
+   * ranked order. Roles are short while `roles[k]` (the deck's live count) is under `targets[k]`. Each place goes to the
+   * role with the most cards still missing per card already dealt for it, so a role 4 short gets about four places for
+   * each one of a role 1 short (they used to take equal turns). With no role short it's the ranked order. Lands keep
+   * their places. This is a layer on the swipe pile only: the ranking itself (recScore, the benchmark) is untouched.
+   * `ranked`: [{id, slim}]; `o`: {roles, targets, keys (role keys), every (3), offset (1), rolesOf, beats,
+   * onGap(id, role): told of each card dealt for a short role}.
+   * `beats(a, b, role)`: true when card a does b's job strictly better; such an a still waiting takes b's place. Returns ids.
    */
   CS.gapQueue = function (ranked, o) {
     var opts = o || {};
@@ -9214,19 +9227,40 @@
     });
     var used = {};
     var out = [];
-    var turn = 0;
     var bi = 0;
+    var dealt = {};
+    var slimOf = {};
+    list.forEach(function (c) {
+      slimOf[c.id] = c.slim;
+    });
     var takeGap = function () {
-      for (var n = 0; n < keys.length; n++) {
-        var k = keys[(turn + n) % keys.length];
-        var p = pool[k];
-        while (p.length && used[p[0]]) p.shift();
-        if (p.length) {
-          turn = (turn + n + 1) % keys.length;
-          return p.shift();
+      var k = null;
+      var most = 0;
+      keys.forEach(function (x) {
+        pool[x] = pool[x].filter(function (id) {
+          return !used[id];
+        });
+        if (!pool[x].length) return;
+        var v = (opts.targets[x] - ((opts.roles || {})[x] || 0)) / ((dealt[x] || 0) + 1);
+        if (v > most + 1e-9) {
+          most = v;
+          k = x;
+        }
+      });
+      if (!k) return null;
+      dealt[k] = (dealt[k] || 0) + 1;
+      var id = pool[k][0];
+      if (opts.beats) {
+        // "strictly better" can't go in a circle, so this ends at a card nothing waiting beats
+        for (var next = id; next; ) {
+          id = next;
+          next = pool[k].filter(function (o2) {
+            return o2 !== id && opts.beats(slimOf[o2], slimOf[id], k);
+          })[0];
         }
       }
-      return null;
+      if (opts.onGap) opts.onGap(id, k);
+      return id;
     };
     while (out.length < list.length) {
       var id = null;
@@ -9239,6 +9273,397 @@
       used[id] = true;
       out.push(id);
     }
+    return out;
+  };
+
+  // ------------------------------------------------ general fit and what the deck needs now
+  // Three separate questions about a suggestion: does it suit this deck (Fit, the ranking), does the deck still need
+  // its job (the live counts against the usual ones), and how well does it do that job (its printed words). The
+  // ranking answers only the first. Everything here reads counts and Oracle text, never a name, price or play rate.
+
+  // Loose wording that can back a community tag. A tag with none of it (an Aura that only keeps a creature off you) is
+  // not proof of the job, so it can't fill a gap or carry a reason.
+  var JOB_WORDS = {
+    removal: /\b(destroy|exile|sacrifices?|fights?|damage|blights?|stun counter|loses? all|colorless (forest )?land|owner's (hand|library)|can't attack or block)\b|-(\d+|x)\/-(\d+|x)|\bbase power and toughness 0\/\d/,
+    wipes: /\b(each|all|every|creatures (that|you|your)|overload|the rest|a different one)\b/,
+    ramp: /\badds?\b|\bcosts? [^.]*less\b|\bland\b|\btreasure\b|\buntap\b|\bmana\b/,
+    draw: /\bdraws?\b|\binto your hand\b|\bmonarch\b|\bmay (play|cast)\b|\binvestigates?\b|\bonto the battlefield\b/,
+  };
+  // An effect aimed at your own card (blinking a creature, a counter put on one you control) answers nothing.
+  var OWN_TARGET = /\b(?:destroy|exile|sacrifice|return|put [^.]*? counters? on|deals? [^.]*? damage to) (?:(?:up to [a-z]+|any number of|another|each of|other) )*target (?:(?!\btarget\b|\bopponents?\b|\bdon't\b)[^.,;])*?\byou (?:control|own)\b(?:,? (?:then|and) return [^.]*)?/g;
+  /** The jobs a card can be offered for: CS.buildRoles, each one backed by the card's own words. Lands have none. */
+  CS.needRoles = function (slim) {
+    var out = {};
+    if (!slim || isLandSlim(slim)) return out;
+    var roles = rolesOf(slim);
+    var text = CS.synText(slim).replace(/\([^)]*\)/g, "");
+    var at = text.replace(OWN_TARGET, "");
+    CS.SYN_ROLES.forEach(function (r) {
+      var read = r.key === "removal" ? at : text;
+      if (roles[r.key] && (r.re.test(read) || !JOB_WORDS[r.key] || JOB_WORDS[r.key].test(read))) out[r.key] = true;
+    });
+    return out;
+  };
+
+  CS.NEED_ROLES = ["removal", "ramp", "draw", "wipes"]; // the jobs with a meter in Add, and the ones CS.gapQueue deals
+  /**
+   * What the deck needs from a card now: {state, role, label, have, spells, target, times} or null when it has no counted job.
+   * Only jobs with a meter count (CS.NEED_ROLES): as in cuts, a deck never has "too much" protection or too many tutors.
+   * "short": it does a job the deck has fewer of than usual (the furthest short one is named). "covered": every job it
+   * does is past CS.roleOver, so the deck has plenty of all of them. "usual": anything else. Never covered: a job the
+   * commander pays off (draw for a commander that rewards drawing, land ramp for one that rewards lands), or a card
+   * for a plan the player picked (`plan` 1). `have` is the meter's count. The usual counts leave out commanders and
+   * lands, so "covered" is tested without them (`spells`). `times`: spells over usual, for the job with least to spare.
+   */
+  CS.deckNeed = function (slim, profile, plan) {
+    var live = profile && (profile.liveRoles || profile.roleCount);
+    if (!live) return null;
+    var backed = CS.needRoles(slim);
+    var keys = Object.keys(backed);
+    if (!keys.length) return null;
+    var wants = (profile.commander && profile.commander.wants) || {};
+    var pays = { draw: wants.drawing, ramp: wants.landfall || wants.landhand };
+    var extra = {};
+    (profile.cards || []).forEach(function (c) {
+      if (c.commander || c.land)
+        Object.keys(c.roles || {}).forEach(function (k) {
+          if ((c.land && k === "draw") || (k === "removal" && c.roles.wipes)) return;
+          extra[k] = (extra[k] || 0) + (c.copies > 1 ? c.copies : 1);
+        });
+    });
+    var short = null;
+    var spare = null;
+    var covered = plan !== 1;
+    CS.SYN_ROLES.forEach(function (r) {
+      if (!backed[r.key]) return;
+      var target = CS.roleTarget(profile, r.key);
+      var have = live[r.key] || 0;
+      if (!(target > 0) || CS.NEED_ROLES.indexOf(r.key) < 0) {
+        covered = false;
+        return;
+      }
+      var spells = Math.max(0, have - (extra[r.key] || 0));
+      var row = { role: r.key, label: r.label, have: have, spells: spells, target: target, times: spells / target };
+      if (have < target && (!short || have / target < short.have / short.target)) short = row;
+      if (spells <= CS.roleOver(target) || pays[r.key]) covered = false;
+      if (!spare || row.times < spare.times) spare = row;
+    });
+    var out = short || spare;
+    if (!out) return null;
+    out.state = short ? "short" : covered ? "covered" : "usual";
+    return out;
+  };
+
+  /**
+   * Best for your deck's order for the deck as it stands. A card whose every job is already well covered waits: its
+   * place is multiplied by how many times the usual count the deck has (14 of ~8 draw: place 20 becomes 35). It is
+   * never dropped, and a card at the very top stays near it. Then CS.gapQueue deals the short roles. A layer over the
+   * ranking, which is unchanged. `ranked`: [{id, slim, plan}]; `o`: as CS.gapQueue, plus profile. Returns
+   * [{id, rank, place, moved, role}], counted from 1: `moved` is "gap" (dealt early for a short role), "covered"
+   * (waits, its jobs are well covered) or "" (the ranking's own order).
+   */
+  CS.needOrder = function (ranked, o) {
+    var opts = Object.assign({ rolesOf: CS.needRoles, beats: CS.betterRemoval }, o);
+    var list = (ranked || []).filter(function (c) {
+      return c && c.id;
+    });
+    var at = {};
+    list.forEach(function (c, i) {
+      var need = c.slim && CS.deckNeed(c.slim, opts.profile, c.plan);
+      at[c.id] = (i + 1) * (need && need.state === "covered" ? need.times : 1);
+    });
+    var place = {};
+    list.forEach(function (c, i) {
+      place[c.id] = i;
+    });
+    var why = {};
+    opts.onGap = function (id, role) {
+      why[id] = role;
+    };
+    return CS.gapQueue(list.slice().sort(function (a, b) {
+      return at[a.id] - at[b.id] || place[a.id] - place[b.id];
+    }), opts).map(function (id, i) {
+      var rank = place[id] + 1;
+      var early = why[id] && i + 1 < rank;
+      return { id: id, rank: rank, place: i + 1, moved: early ? "gap" : at[id] > rank ? "covered" : "", role: early ? why[id] : null };
+    });
+  };
+
+  var HIT_TYPES = ["creature", "artifact", "enchantment", "planeswalker", "battle", "land"];
+  /**
+   * Whose permanents a target phrase allows: {ctrl, own, rest: the phrase without those words}, each "any", "you" or
+   * "opp" (in a free-for-all "you don't control" and "an opponent controls" are the same permanents). Null when any
+   * other word about a player or a condition is left ("that player controls", "if you control"): not understood.
+   */
+  function targetScope(words) {
+    var out = { ctrl: "any", own: "any", rest: "" };
+    out.rest = words.replace(/^((?:(?!\b(?:with|that|than|of)\b).)*?) (?:that )?(you don't|you|an opponent|your opponents|opponents) (control|own)s?(?= with\b|$)/, function (_, what, who, verb) {
+      out[verb === "own" ? "own" : "ctrl"] = who === "you" ? "you" : "opp";
+      return what;
+    });
+    return /\b(controls?|controlled|owns?|owned|you|your|opponents?|players?|if|unless)\b/.test(out.rest) ? null : out;
+  }
+  function inScope(a, b) { // everything `b` may target by controller and owner, `a` may too
+    return (a.ctrl === "any" || a.ctrl === b.ctrl) && (a.own === "any" || a.own === b.own);
+  }
+
+  /**
+   * "nonland permanent an opponent controls" as {hits: [types], limit: words left over, or "", scope}; null when
+   * unread. `damage`: the phrase may name a player too.
+   */
+  function removalTarget(words, damage) {
+    if (/\b(then|return|until|and)\b/.test(words)) return null; // more than one instruction
+    var player = damage && /(^|[ ,])player(?=[ ,]|$)/.test(words);
+    var scope = targetScope(player ? words.replace(/(^|[ ,])player(?=[ ,]|$)/, "$1") : words);
+    if (!scope || (player && scope.ctrl + scope.own !== "anyany")) return null;
+    var w = " " + scope.rest + " ";
+    var hits = [];
+    if (/ nonland permanents? /.test(w)) hits = HIT_TYPES.slice(0, 5);
+    else if (/ permanents? /.test(w)) hits = HIT_TYPES.slice();
+    else
+      HIT_TYPES.forEach(function (t) {
+        if (new RegExp("[ ,]" + t + "s?[ ,]").test(w)) hits.push(t);
+      });
+    // "noncreature permanent" can't hit creatures
+    if (/ permanents? /.test(w)) hits = hits.filter(function (t) { return !new RegExp("\\bnon-?" + t + "\\b").test(w); });
+    if (player) hits.push("player");
+    if (!hits.length) return null;
+    var limit = w.replace(/\b(\d+) or (less|greater|more|fewer)\b/g, "$1-or-$2").replace(/\b(nonland permanents?|permanents?|creatures?|artifacts?|enchantments?|planeswalkers?|battles?|lands?|(?<!-)or(?!-)|and\/or)\b|,/g, " ").replace(/(\d)-or-/g, "$1 or ").replace(/\s+/g, " ").trim();
+    return { hits: hits, limit: limit, scope: { ctrl: scope.ctrl, own: scope.own } };
+  }
+
+  /**
+   * What an instant or sorcery that removes one thing says it does, or null when it isn't one: {how ("exile",
+   * "destroy" or "damage"), amount, hits, limit, scope: {ctrl, own} (targetScope), instant, mv, free (with your commander out), pips, price: {key, words} or null, extra: [sentences that
+   * only help you], full: false when a sentence wasn't understood}. A card that isn't read in full is never compared.
+   */
+  var removalReads = new WeakMap();
+  CS.removalRead = function (slim) {
+    if (!slim) return null;
+    if (removalReads.has(slim)) return removalReads.get(slim);
+    var out = readRemoval(slim);
+    removalReads.set(slim, out);
+    return out;
+  };
+  function readRemoval(slim) {
+    var type = String(slim.frontType || slim.typeLine || "");
+    if (!/\b(Instant|Sorcery)\b/.test(type) || (slim.faces && slim.faces.length > 1) || typeof slim.cmc !== "number" || /\{X\}/.test(slim.manaCost || "")) return null;
+    var out = { how: null, amount: 0, hits: [], limit: "", scope: { ctrl: "any", own: "any" }, free: false, instant: /\bInstant\b/.test(type) || /(^|\n)flash\b/i.test(slim.oracle || ""), mv: slim.cmc,
+      pips: (String(slim.manaCost || "").match(/\{[^}]*[WUBRG][^}]*\}/g) || []).length, price: null, extra: [], full: true };
+    var price = function (key, words) {
+      if (out.price) out.full = false; // two prices at once aren't weighed
+      out.price = { key: key, words: words };
+    };
+    CS.synText(slim).replace(/\([^)]*\)/g, "").split(/\n|(?<=\.) /).forEach(function (raw) {
+      var s = raw.trim().replace(/\.$/, "");
+      if (!s) return;
+      var m = /^(destroy|exile) target ([a-z ,/'0-9-]+)$/.exec(s);
+      var d = /^~ deals (\d+) damage to (any target|target [a-z ,/'-]+)$/.exec(s);
+      if ((m || d) && !out.how) {
+        var t = d && d[2] === "any target" ? { hits: ["creature", "planeswalker", "battle", "player"], limit: "", scope: { ctrl: "any", own: "any" } } :
+          removalTarget(m ? m[2] : d[2].slice(7), !!d);
+        if (!t) out.full = false;
+        else {
+          out.how = m ? m[1] : "damage";
+          out.amount = d ? +d[1] : 0;
+          out.hits = t.hits;
+          out.limit = t.limit;
+          out.scope = t.scope;
+        }
+        return;
+      }
+      if (/^(it|they|that creature|a creature destroyed this way) can't be regenerated$/.test(s)) return;
+      if (/^(its|that [a-z]+'s) (controller|owner)\b/.test(s)) {
+        var tok = /\bcreates? (?:a|an|one|two|three) (?:tapped )?(\d+\/\d+)\b/.exec(s);
+        if (tok) price("token " + tok[1], "gives them a " + tok[1] + " token");
+        else if (/\bsearch(es)? their library for a basic land card\b/.test(s)) price("land", "lets them find a basic land");
+        else if (/\bgains? life\b|\bgains? \d+ life\b/.test(s)) price("life", "gives them life");
+        else if (/\bdraws? a card\b/.test(s)) price("card", "gives them a card");
+        else if (/\bcreates? a (treasure|clue|food|map)\b/.test(s)) price(s, "gives them a " + /\b(treasure|clue|food|map)\b/.exec(s)[1].replace(/^./, function (c) { return c.toUpperCase(); }));
+        else if (/\bloses? \d+ life\b/.test(s)) out.extra.push(s);
+        else out.full = false;
+        return;
+      }
+      var lose = /^you lose (\d+) life$/.exec(s);
+      if (lose) return price("lose " + lose[1], "costs you " + lose[1] + " life");
+      if (/^as an additional cost to cast (this spell|~),/.test(s)) return price(s, "has an extra cost to cast");
+      if (/^if you control a commander, you may cast (this spell|~) without paying its mana cost$/.test(s)) {
+        out.free = true;
+        out.extra.push(s);
+        return;
+      }
+      if (/^(you gain \d+ life|draw a card|scry \d+|surveil \d+|(this spell|~) can't be countered|cycling [^.]+|convoke|storm|cascade|flashback [^.]+)$/.test(s)) {
+        out.extra.push(s);
+        return;
+      }
+      out.full = false;
+    });
+    return out.how ? out : null;
+  }
+
+  /**
+   * True when removal spell `a` does everything `b` does and at least one thing better, by printed facts alone: no
+   * more mana, no slower, every target `b` has (by type, controller and owner), destroy or better, and no price `b`
+   * doesn't also have. A trade-off (cheaper but narrower, exile but you lose life) is not "better". Unread text on either card: false.
+   */
+  CS.betterRemoval = function (a, b, role) {
+    if (role && role !== "removal") return false;
+    var x = CS.removalRead(a);
+    var y = CS.removalRead(b);
+    if (!x || !y || !x.full || !y.full) return false;
+    if (x.mv > y.mv || (x.mv === y.mv && x.pips > y.pips) || (y.instant && !x.instant)) return false;
+    if (x.how !== y.how && !(x.how === "exile" && y.how === "destroy")) return false;
+    if (x.amount < y.amount) return false;
+    if (y.hits.some(function (t) { return x.hits.indexOf(t) < 0; }) || !inScope(x.scope, y.scope)) return false;
+    if (x.limit && (x.limit !== y.limit || x.hits.length !== y.hits.length)) return false;
+    if (x.price && (!y.price || x.price.key !== y.price.key)) return false;
+    if (y.extra.some(function (t) { return x.extra.indexOf(t) < 0; })) return false;
+    return x.mv < y.mv || (x.instant && !y.instant) || x.how !== y.how || x.amount > y.amount || x.hits.length > y.hits.length || !inScope(y.scope, x.scope) ||
+      (!!y.limit && !x.limit) || (!!y.price && !x.price) || x.extra.length > y.extra.length;
+  };
+
+  function wordList(list, join) {
+    return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " " + (join || "and") + " " + list[list.length - 1];
+  }
+  /** How removal spell `a` differs from `b`, as {gains: [...], losses: [...]} in words plus
+   * `narrow` (how many kinds of target it misses, by type, controller or owner) and `other` (gains besides whose
+   * permanents it can target), or null when either isn't fully read or they share no target. */
+  CS.removalTrade = function (a, b) {
+    var x = CS.removalRead(a);
+    var y = CS.removalRead(b);
+    if (!x || !y || !x.full || !y.full || (x.how === "damage") !== (y.how === "damage")) return null;
+    var gains = [], losses = [];
+    if (x.free && !y.free) {
+      gains.push("is free while you control a commander");
+      if (x.mv > y.mv) losses.push("costs " + (x.mv - y.mv) + " more mana without one");
+    } else if (y.free && !x.free) losses.push("is never free");
+    else if (x.mv < y.mv) gains.push("costs " + (y.mv - x.mv) + " less mana");
+    else if (x.mv > y.mv) losses.push("costs " + (x.mv - y.mv) + " more mana");
+    if (x.how === "exile" && y.how === "destroy") gains.push("exiles instead of destroying");
+    if (x.how === "destroy" && y.how === "exile") losses.push("destroys instead of exiling");
+    if (x.amount > y.amount) gains.push("deals " + (x.amount - y.amount) + " more damage");
+    if (x.amount < y.amount) losses.push("deals " + (y.amount - x.amount) + " less damage");
+    if (x.instant && !y.instant) gains.push("works at instant speed");
+    if (!x.instant && y.instant) losses.push("works only on your own turn");
+    var wide = x.hits.filter(function (t) { return y.hits.indexOf(t) < 0; });
+    var narrow = y.hits.filter(function (t) { return x.hits.indexOf(t) < 0; });
+    var both = x.hits.filter(function (t) { return y.hits.indexOf(t) >= 0; });
+    var whose = ["ctrl", "own"].filter(function (k) { return x.scope[k] !== y.scope[k]; });
+    if (!both.length || whose.some(function (k) { return x.scope[k] !== "any" && y.scope[k] !== "any"; })) return null; // different jobs
+    var kinds = function (list) { // battles are too rare to list beside other types
+      return (list.length > 1 ? list.filter(function (t) { return t !== "battle"; }) : list).map(function (t) { return t + "s"; });
+    };
+    if (wide.length) gains.push("can also hit " + wordList(kinds(wide)));
+    if (narrow.length) losses.push("can't hit " + wordList(kinds(narrow), "or"));
+    if (x.limit !== y.limit) {
+      if (x.limit) losses.push("has a target limit (" + x.limit + ")");
+      else gains.push("has no target limit");
+    }
+    if ((x.price && x.price.key) !== (y.price && y.price.key)) {
+      if (x.price) losses.push(x.price.words);
+      else gains.push("has no drawback");
+    }
+    var other = gains.length;
+    var missed = narrow.length;
+    whose.forEach(function (k) { // one of the two can target only your side, or only the other side
+      var wider = x.scope[k] === "any";
+      var side = (wider ? y : x).scope[k] === "opp" ? "you " : "opponents ";
+      var words = (both.length === 1 ? both[0] + "s " : "permanents ") + side + (k === "own" ? "own" : "control");
+      if (wider) gains.push("can also target " + words);
+      else {
+        losses.push("can't target " + words);
+        missed++;
+      }
+    });
+    return { gains: gains, losses: losses, narrow: missed, other: other };
+  };
+
+  /**
+   * When a permanent's own draw or removal waits on something else: its printed condition in one sentence, or "" when
+   * it works as it enters, has several ways to do the job, or isn't understood. `role`: "draw" or "removal".
+   */
+  CS.jobWaits = function (slim, role) {
+    if (!slim || (slim.faces && slim.faces.length > 1) || /\b(Instant|Sorcery)\b/.test(String(slim.frontType || slim.typeLine || ""))) return "";
+    var does = role === "draw" ? /\bdraws?\b/ : role === "removal" ? /\b(destroy|exile|sacrifices?|fights?|damage)\b/ : null;
+    if (!does) return "";
+    var verb = role === "draw" ? "draw" : "remove something";
+    var lines = CS.synText(slim).replace(/\([^)]*\)/g, "").split("\n").filter(function (l) {
+      return does.test(l.replace(/^cycling\b.*$/, "draw").replace(/\b(whenever|when|if) (you|an opponent|a player|each opponent) (would )?(draws?|sacrifices?)\b/g, "").replace(/\bsacrifice (~|this [a-z]+)\b[^:]*:/g, ":"));
+    });
+    if (lines.length !== 1) return "";
+    var own = function (t) {
+      return t.replace(/~/g, "this card").trim();
+    };
+    var gate = /\bactivate (?:this ability )?only (if [^.]+?)(?: and only (?:once each turn|as a sorcery|during your turn))?(?:\.|$)/.exec(lines[0]);
+    if (gate) return "It can " + verb + " only " + own(gate[1]) + ".";
+    var trig = /^(?:[a-z' ]+ \u2014 )?whenever ([^,]+), (?:if ([^,]+), )?/.exec(lines[0]);
+    if (trig && !/^~ (enters|attacks|deals)|^you cast (~|this)/.test(trig[1]) && !/\bor another\b/.test(trig[1]))
+      return "It can " + verb + " only when " + own(trig[1]) + (trig[2] ? ", if " + own(trig[2]) : "") + ".";
+    return "";
+  };
+
+  var JOB_NOUNS = { ramp: ["ramp card", "ramp cards", "ramp"], draw: ["draw card", "draw cards", "card draw"],
+    removal: ["removal card", "removal cards", "removal"], wipes: ["board wipe", "board wipes", "board wipes"] };
+
+  /**
+   * The one record of why Add shows a card now, for any screen that explains it. It reads the same counts, targets and
+   * jobs as CS.needOrder, so the words can't disagree with the order. Always an object:
+   *   state      "short", "covered", "usual" (CS.deckNeed) or "none" (no counted job, or no counts yet)
+   *   role, label, have, target   the job the state is about; null for "none"
+   *   source     "commander" (this commander's EDHREC decks) or "general" (the fixed guide)
+   *   counts     what `have` includes besides the other spells: {commander: bool, lands: n}
+   *   roles      jobs the card's own words back; tagOnly: jobs only a community tag gives it (never a reason)
+   *   fit        "strong", "some", "little" or null: general fit, apart from need
+   *   waits      a sentence on what its draw or removal waits for (CS.jobWaits), or ""
+   *   removal    CS.removalRead, or null; compare: {id, name, gains, losses} for the waiting card that does
+   *              something better and gives up least (then the best placed), or null (none, or a card wasn't fully read)
+   *   lead, notes   ready sentences, "" and [] when the counts say nothing worth saying
+   * `o`: {plan, tieIn (fit's), commander (short name), others: slims still waiting, best first}.
+   */
+  CS.addReason = function (slim, profile, o) {
+    var opts = o || {};
+    var need = CS.deckNeed(slim, profile, opts.plan);
+    var backed = CS.needRoles(slim);
+    var tier = CS.fitTier(opts.tieIn);
+    var out = { state: need ? need.state : "none", role: need ? need.role : null, label: need ? need.label : null,
+      have: need ? need.have : null, target: need ? need.target : null,
+      source: profile && profile.roleTargets ? "commander" : "general", counts: { commander: false, lands: 0 },
+      roles: Object.keys(backed), tagOnly: !slim || isLandSlim(slim) ? [] : Object.keys(rolesOf(slim)).filter(function (k) { return !backed[k]; }),
+      fit: tier ? tier.key : null, waits: need ? CS.jobWaits(slim, need.role) : "", removal: backed.removal ? CS.removalRead(slim) : null,
+      compare: null, lead: "", notes: [] };
+    if (!need) return out;
+    (profile.cards || []).forEach(function (c) {
+      if (!c.roles || !c.roles[need.role] || (need.role === "removal" && c.roles.wipes)) return;
+      if (c.commander) out.counts.commander = true;
+      else if (c.land && need.role !== "draw") out.counts.lands += c.copies > 1 ? c.copies : 1;
+    });
+    var least = Infinity;
+    if (out.removal && out.removal.full)
+      (opts.others || []).forEach(function (s) {
+        if (!s || s.id === slim.id || !CS.needRoles(s).removal) return;
+        var t = CS.removalTrade(s, slim);
+        if (!t || !t.other) return; // being able to target your own cards isn't by itself a reason to compare
+        var cost = t.narrow * 10 + t.losses.length; // the closest match first: same targets, then fewest losses
+        if (cost >= least) return;
+        least = cost;
+        out.compare = { id: s.id, name: s.name, gains: t.gains, losses: t.losses };
+      });
+    if (need.state === "usual") return out;
+    var noun = JOB_NOUNS[need.role];
+    var usual = Math.round(need.target);
+    var also = (out.counts.commander ? ["your commander"] : []).concat(out.counts.lands ? [out.counts.lands + (out.counts.lands === 1 ? " land" : " lands")] : []);
+    out.notes.push("Your deck has " + need.have + " " + noun[need.have === 1 ? 0 : 1] + (also.length ? ", counting " + wordList(also) : "") + ". " +
+      "The usual count " + (out.source === "commander" && opts.commander ? "for " + opts.commander + " decks" : "for a deck") + " is about " + usual + ".");
+    if (out.waits) out.notes.push(out.waits);
+    if (need.state === "covered") {
+      out.lead = tier && tier.key === "strong" ? "Fits your deck, but " + noun[2] + (/s$/.test(noun[2]) ? " are" : " is") + " well covered" : "You already have plenty of " + noun[2];
+      out.notes.push("If you want it, think about swapping it for another " + noun[0] + " instead of adding one more.");
+      return out;
+    }
+    // one card under an estimate is not much of a gap
+    out.lead = (need.target - need.have >= 2 ? "Fills a gap: " : "A little under usual: ") + noun[2] + " " + need.have + " of about " + usual;
+    if (need.role === "removal" && out.compare)
+      out.notes.push("Compare " + out.compare.name + ". It " + wordList(out.compare.gains) + (out.compare.losses.length ? ", but it " + wordList(out.compare.losses) : "") + ".");
     return out;
   };
 
