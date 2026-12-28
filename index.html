@@ -5766,6 +5766,7 @@
       #whatOutDialog .what-action .what-swap { grid-column:1/-1; background:linear-gradient(170deg,#ffe7ad,#efb966); color:#24170b; font-weight:800; min-height:50px; }
       #whatOutDialog #whatOutFeedback { min-height:1.2em; color:var(--gold); font-size:.85rem; }
       #whatOutBtn { width:100%; min-height:44px; margin-bottom:10px; }
+      body:not([data-deck-view="deck"]) #app #whatOutBtn { display:none; }
       #tuneView .what-open { display:block; margin:4px auto 8px; min-height:44px; }
     </style>
   </head>
@@ -18192,7 +18193,7 @@
           var mana=el("div",{class:"tune-mana"});(c.faces||[c]).map(costTokens).filter(function(t){return t.length;}).forEach(function(t,i){if(i)mana.append(" / ");mana.append(manaGlyphs(t));});
           var roles=whatOutRoles(c);
           var img=c.image?el("img",{src:c.image,alt:c.name,onerror:function(){this.replaceWith(el("span",{text:c.name}));}}):el("span",{text:c.name});
-          return el("div",null,[el("h3",{text:label}),el("button",{type:"button",class:"what-card","aria-label":"Inspect "+c.name,onclick:function(){showCard(c,true);}},img),el("div",{class:"what-name",text:c.name}),mana,el("span",{class:"muted small",text:c.frontType||c.typeLine||"Type unavailable"}),el("div",null,roles.length?roles.map(function(r){return el("span",{class:"what-role",text:CS.titleCase(r.word)});}):[el("small",{text:"No recognized role"})])]);
+          return el("div",null,[el("h3",{text:label}),el("button",{type:"button",class:"what-card","aria-label":"Inspect "+c.name,onclick:function(){showCard(c,true);}},[img]),el("div",{class:"what-name",text:c.name}),mana,el("span",{class:"muted small",text:c.frontType||c.typeLine||"Type unavailable"}),el("div",null,roles.length?roles.map(function(r){return el("span",{class:"what-role",text:CS.titleCase(r.word)});}):[el("small",{text:"No recognized role"})])]);
         }
         function whatOutCandidates(m,q,box) {
           var needle=CS.nameKey(q), entries=Object.values(S.exportNames).filter(function(e){return !needle||CS.nameKey(e.name).includes(needle);}).sort(function(a,b){return a.name.localeCompare(b.name);});
