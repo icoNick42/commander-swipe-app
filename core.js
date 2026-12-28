@@ -12331,12 +12331,23 @@
     return mana && mana.rock && s.cmc===2 && !mana.colors ? "ramp" : "";
   };
 
+  // More Consistent Starts predates the fixed displayed checklist. Keep its
+  // established eligibility rules until independent recommendation validation.
+  // The legacy theme targets are private to this gate, never UI score or fit.
+  function strengthGateParts(a) {
+    if (!a.selected.length) return a.parts;
+    return a.parts.filter(function(p){return p.key!=="protection";}).concat(a.selected.map(function(k,i){
+      var have=a.counts["plan-"+k],max=Math.floor(20/a.selected.length)+(i<20%a.selected.length?1:0);
+      return {key:"plan-"+k,have:have,points:Math.min(max,Math.floor(max*have/10+1e-8)),max:max};
+    }));
+  }
+
   // Cheap preflight and recheck at acceptance. Avoid evaluating a whole
   // replacement deck for a land, known engine piece or irreplaceable role.
   CS.strengthCandidate = function (before,added,out) {
     var role=CS.strengthRole(added);
     if (!role || !out || !before || !before.ok || !before.comboReady || isLandSlim(out) ||
-        added.cmc>out.cmc || !before.parts.some(function(p){ return p.key===role && p.points<p.max; })) return false;
+        added.cmc>out.cmc || !strengthGateParts(before).some(function(p){ return p.key===role && p.points<p.max; })) return false;
     var prev=before.profile.cards.find(function(c){ return c.id===out.id; });
     if (!prev || prev.commander || Object.keys(prev.roles).length || !fixedSources(added,before.sources)) return false;
     var cmd=before.profile.commander, route=before.profile.route || {};
@@ -12365,11 +12376,13 @@
   CS.supportsStrength = function (before,after,added,out,cap) {
     if (!CS.strengthCandidate(before,added,out)) return false;
     var change=CS.swapImpact(before,after), role=CS.strengthRole(added);
-    if (!change || !after.comboReady || change.power<=0 || change.quality<=0 || change.bracket>0 ||
+    if (!change || !after.comboReady || change.power<=0 || change.bracket>0 ||
         (cap && after.bracket.n>Math.max(2,cap))) return false;
     if (before.combos.some(function(id){ return !after.combos.includes(id); })) return false;
-    if (change.changes.concat(change.themes).some(function(x){ return x.to<x.from; }) ||
-        !change.changes.some(function(x){ return x.key===role && x.delta>0; })) return false;
+    var previous=strengthGateParts(before), projected=strengthGateParts(after);
+    if (previous.length!==projected.length || projected.some(function(p,i){return p.key!==previous[i].key || p.have<previous[i].have;})) return false;
+    if (projected.reduce(function(sum,p,i){return sum+p.points-previous[i].points;},0)<=0 ||
+        !projected.some(function(p,i){return p.key===role && p.points>previous[i].points;})) return false;
     var group=role==="removal" || role==="wipes" || role==="protection" ? "interaction" : role;
     return after.power.rows.some(function(row,i){
       return row.key===group && row.chance>before.power.rows[i].chance && row.names.includes(added.name);
