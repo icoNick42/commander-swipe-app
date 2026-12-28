@@ -58,10 +58,9 @@ async function starters(browser,w,h){
     // Your Deck still opens an optional plan, empty until the player picks. Cancel saves nothing.
     if(w<900)await activate(p.locator("#tabDeck"));
     await activate(p.locator('[data-side="analysis"]'));await activate(p.locator("#planChangeBtn"));
-    await p.waitForSelector("#planSheet[open] #planTheme");
-    assert.equal(await p.inputValue("#planTheme"),"");
-    assert.equal(await p.inputValue("#planFinish"),"");
-    await p.selectOption("#planTheme","lands");
+    await p.waitForSelector("#planSheet[open] .goal-editor");
+    assert.equal(await p.locator("[data-run][data-state=selected],[data-win][data-state=selected]").count(),0);
+    await activate(p.locator('[data-run="lands"]'));
     await activate(p.locator("#planSkipBtn"));await p.waitForSelector("#planSheet",{state:"hidden"});
     assert.ok(!(await storage()).some(([key])=>/^cs:(?:deckPlan|plan):/.test(key)),"Cancel saves no plan");
     const saved=(await storage()).filter(([key])=>key.startsWith("cs:build:"));

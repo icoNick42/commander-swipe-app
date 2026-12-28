@@ -104,56 +104,71 @@ async function run(browser,width,height,mode){
       }));
       assert.deepEqual(options.runs,options.knownRuns);
       assert.deepEqual(options.wins,options.knownWins);
-      const selected=p.locator('#planAsk [data-run][aria-pressed="true"]');
+      const selected=p.locator('#planAsk [data-run][data-state="selected"]');
       while(await selected.count())await selected.first().click();
+      const selectedWins=p.locator('#planAsk [data-win][data-state="selected"]');
+      while(await selectedWins.count())await selectedWins.first().click();
       await click('#planAsk [data-run="artifacts"]');
+      await click('#planAsk [data-run="combats"]');
       assert.equal(await p.locator("#planMoreAdd,#planMore").count(),0);
-      assert.equal(await p.locator("#planMoreThemes").getAttribute("aria-expanded"),"false");
       await click("#planMoreThemes");await p.waitForSelector("#planMoreThemes[aria-expanded=true]");
       assert.equal((await records()).length,0);
       await click('#planAsk [data-run="enchantments"]');
-      await p.waitForSelector('#planAsk [data-run="enchantments"][aria-pressed=true]');
+      await p.waitForSelector('#planAsk [data-run="enchantments"][data-state=selected]');
       await click("#planMoreThemes");await p.waitForSelector("#planMoreThemes[aria-expanded=false]");
       assert.ok(await p.isVisible('#planAsk [data-run="enchantments"]'));
-      await click('#planAsk [data-win="drain"]');
-      assert.equal(await selected.count(),2);
-      assert.match(await p.locator("#planAsk legend").first().innerText(),/Max 2/i);
-      assert.ok(await p.isDisabled('#planAsk [data-run="blink"]'));
-      assert.equal(await p.locator('#planAsk [data-win][aria-pressed=true]').count(),1);
+      await click('#planAsk [data-win="drain"]');await click('#planAsk [data-win="aggro"]');
+      assert.equal(await selected.count(),3);
+      assert.equal(await selectedWins.count(),2);
+      assert.equal(await p.locator('[data-state="off"]').count(),0);
+      assert.match(await p.locator("#planAsk legend").first().innerText(),/3 Selected/i);
+      assert.equal(await p.isDisabled('#planAsk [data-run="blink"]'),false);
       assert.match(await p.locator('#planAsk [data-win="drain"]').innerText(),/Drain or Direct Damage/);
       assert.match(await p.locator('#planAsk [data-run="combats"]').innerText(),/Extra Combats/);
       assert.match(await p.locator('#planAsk [data-run="pillowfort"]').innerText(),/Pillow Fort/);
       assert.match(await p.locator('#planAsk [data-run="stax"]').innerText(),/Stax/);
-      assert.doesNotMatch(await p.innerText("#planAsk"),/why ask|turn down|how you want to win/i);
       await fit();
       if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/selected-"+width+"-"+mode+".png"});
       await click("#planUseBtn");await total(initial);await p.waitForSelector("#planSheet",{state:"hidden"});
       let saved=(await records())[0];assert.ok(saved);
-      assert.deepEqual(saved[1].answer.runs.slice().sort(),["artifacts","enchantments"]);
-      assert.equal(saved[1].answer.wins,"drain");
+      assert.equal(saved[1].answer.v,2);
+      assert.deepEqual(saved[1].answer.runs.slice().sort(),["artifacts","combats","enchantments"]);
+      assert.deepEqual(saved[1].answer.wins.slice().sort(),["aggro","drain"]);assert.deepEqual(saved[1].answer.off,[]);
       assert.equal(Object.hasOwn(saved[1],"notes"),false);
-      // Inject an existing legacy record as it would have been saved by 12342435.
-      // Future plan saving / estimate reset must preserve all note data although hidden.
+      await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");await total(initial);
+      await openPlan();await noNotes();await fit();assert.equal(await selected.count(),3);assert.equal(await selectedWins.count(),2);
+      const snap=await records();
+      await click("#planRejectMode");await p.waitForSelector("#planRejectMode[aria-pressed=true]");
+      await click('[data-run="aristocrats"]');await p.waitForSelector('[data-run="aristocrats"][data-state=off]');
+      await click("#planSkipBtn");assert.deepEqual(await records(),snap);
+      await p.locator("#planChangeBtn").click();await p.waitForSelector("#planSheet[open]");
+      await click("#planRejectMode");await p.waitForSelector("#planRejectMode[aria-pressed=true]");
+      await click('[data-run="aristocrats"]');await p.waitForSelector('[data-run="aristocrats"][data-state=off]');
+      await click("#planRejectMode");await p.waitForSelector("#planRejectMode[aria-pressed=false]");
+      if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/excluded-"+width+"-"+mode+".png"});
+      await click("#planUseBtn");await p.waitForSelector("#planSheet",{state:"hidden"});
+      saved=(await records())[0];assert.deepEqual(saved[1].answer.off,["aristocrats"]);assert.equal(saved[1].answer.runs.length,3);assert.equal(saved[1].answer.wins.length,2);
+      // Inject an earlier v1 goal with implicit drops and legacy note data.
       const legacy={themes:"Artifacts and returning creatures",wins:"Attack with tapped tokens"};
       await p.evaluate(({key,legacy})=>{
         const prior=JSON.parse(localStorage.getItem(key));prior.notes=legacy;
+        prior.answer=CS.cleanPlanAnswer({v:1,runs:["artifacts","enchantments"],wins:"drain",read:{runs:["go-wide","aristocrats"],wins:"aggro"},updated:1});
         localStorage.setItem(key,JSON.stringify(prior));
       },{key:saved[0],legacy});
       await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");await total(initial);
+      const v1=await records();assert.equal(v1[0][1].answer.v,1);
       await openPlan();await noNotes();await fit();
-      assert.equal(await p.locator('#planAsk [data-run="artifacts"]').getAttribute("aria-pressed"),"true");
-      assert.equal(await p.locator('#planAsk [data-run="enchantments"]').getAttribute("aria-pressed"),"true");
-      assert.equal(await p.locator('#planAsk [data-win="drain"]').getAttribute("aria-pressed"),"true");
-      const snapshot=await records();
-      await click('#planAsk [data-run="artifacts"]');await p.waitForSelector('#planAsk [data-run="artifacts"][aria-pressed="false"]');
-      await click('#planAsk [data-run="blink"]');await p.waitForSelector('#planAsk [data-run="blink"][aria-pressed="true"]');
-      await click("#planSkipBtn");assert.deepEqual(await records(),snapshot);
+      assert.match(await p.innerText(".goal-legacy"),/Older saves.*unchecked choices neutral/i);
+      assert.equal(await p.locator('[data-run="artifacts"]').getAttribute("data-state"),"selected");
+      assert.equal(await p.locator('[data-run="aristocrats"]').getAttribute("data-state"),"neutral");
+      assert.equal(await p.locator('[data-win="aggro"]').getAttribute("data-state"),"neutral");
+      assert.equal(await p.locator('[data-state="off"]').count(),0);
+      await click("#planSkipBtn");assert.deepEqual(await records(),v1);
       await p.locator("#planChangeBtn").click();await p.waitForSelector("#planSheet[open]");
-      await click('#planAsk [data-run="artifacts"]');await p.waitForSelector('#planAsk [data-run="artifacts"][aria-pressed="false"]');
-      await click('#planAsk [data-run="blink"]');await p.waitForSelector('#planAsk [data-run="blink"][aria-pressed="true"]');
-      await click("#planUseBtn");await total(initial);await p.waitForSelector("#planSheet",{state:"hidden"});
-      saved=(await records())[0];assert.deepEqual(saved[1].notes,legacy);
-      assert.deepEqual(saved[1].answer.runs.slice().sort(),["blink","enchantments"]);
+      await click("#planUseBtn");await p.waitForSelector("#planSheet",{state:"hidden"});
+      saved=(await records())[0];assert.equal(saved[1].answer.v,2);assert.deepEqual(saved[1].notes,legacy);
+      assert.deepEqual(saved[1].answer.runs.slice().sort(),["artifacts","enchantments"]);
+      assert.deepEqual(saved[1].answer.wins,["drain"]);assert.deepEqual(saved[1].answer.off,[]);
       assert.equal(await p.locator("#ownPlanNotes").count(),0);
       if(process.env.VIEWS)await p.locator("#planRow").screenshot({path:process.env.VIEWS+"/goal-"+width+"-"+mode+".png"});
       await p.locator("#planChangeBtn").click();await p.waitForSelector("#planSheet[open]");
@@ -174,7 +189,7 @@ async function run(browser,width,height,mode){
         assert.deepEqual(bad,[]);
       };
       assert.equal(await plan(),null);
-      assert.ok(await p.isVisible("#planAsk.starter-plan"));
+      assert.ok(await p.isVisible(mode==="control"?"#planAsk.goal-editor":"#planAsk.starter-plan"));
       assert.doesNotMatch(await p.innerText("#planAsk"),/No clear plan|Looks right/i);
       if(process.env.SHOTS)await p.screenshot({path:"starter-"+mode+"-"+width+".png"});
       await fit();
@@ -191,9 +206,10 @@ async function run(browser,width,height,mode){
           return r.bottom<=innerHeight&&b.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-3));}));
         if(mode==="skip"||mode==="custom"){
           await click("#planOptions");
-          assert.ok(await p.isHidden("#planTheme2"));
-          await p.selectOption("#planTheme","artifacts");await p.selectOption("#planTheme2","counters");await p.selectOption("#planFinish","aggro");
-          assert.equal(await p.locator('#planTheme2 option[value=artifacts]').evaluate(o=>o.disabled),true);
+          await click('[data-run="artifacts"]');await click('[data-run="counters"]');await click('[data-run="combats"]');
+          await click('[data-win="aggro"]');await click('[data-win="drain"]');
+          assert.equal(await p.locator('[data-run][data-state="selected"]').count(),3);
+          assert.equal(await p.locator('[data-win][data-state="selected"]').count(),2);
           await fit();assert.equal(await plan(),null);
           if(process.env.SHOTS)await p.screenshot({path:"options-"+width+".png"});
           if(mode==="skip"){
@@ -204,11 +220,11 @@ async function run(browser,width,height,mode){
             await click("#planSkipBtn");assert.equal(await plan(),null);
           }else{
             await click("#planUseBtn");
-            assert.deepEqual((await plan()).runs,["artifacts","counters"]);assert.equal((await plan()).wins,"aggro");
+            assert.deepEqual((await plan()).runs.slice().sort(),["artifacts","combats","counters"]);assert.deepEqual((await plan()).wins.slice().sort(),["aggro","drain"]);
           }
         }else{
           await click("#planUseBtn");
-          assert.deepEqual((await plan()).runs,["go-wide"]);assert.equal((await plan()).wins,null);
+          assert.deepEqual((await plan()).runs,["go-wide"]);assert.deepEqual((await plan()).wins,[]);
         }
         await p.waitForSelector("#planSheet",{state:"hidden"});
         if(mobile)await click("#tabAdd");

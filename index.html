@@ -3649,12 +3649,25 @@
         border:1px solid var(--line); border-radius:9px; padding:8px 10px;
         min-height:44px; min-width:0; line-height:1.25; color:var(--text);
       }
-      #planAsk .goal-choices button[aria-pressed="true"] {
-        border-color:var(--accent-line); color:var(--accent-text);
+      #planAsk .goal-choices button[data-state="selected"] {
+        background:rgba(224,178,90,.16); border-color:var(--accent-line); color:var(--accent-text);
       }
-      #planAsk .goal-choices button[aria-pressed="true"]::after {
+      #planAsk .goal-choices button[data-state="selected"]::after {
         content:"✓"; flex:none; font-size:1rem; font-weight:800;
       }
+      #planAsk .goal-choices button[data-state="off"] {
+        border-style:dashed; border-color:var(--muted); color:var(--text);
+        background:transparent;
+      }
+      #planAsk .goal-choices button[data-state="off"]::after { content:"×"; color:var(--text); }
+      #planAsk .goal-exclude {
+        display:flex; width:100%; align-items:center; justify-content:space-between;
+        min-height:44px; text-align:left; border:1px solid var(--line);
+        border-radius:9px; padding:8px 10px; margin-bottom:8px; color:var(--text);
+      }
+      #planAsk .goal-exclude[aria-pressed="true"] { border:2px dashed var(--accent-line); }
+      #planAsk .goal-clear-win { margin-top:7px; min-height:44px; }
+      #planAsk .goal-legacy { color:var(--text); padding:8px; border:1px solid var(--line); border-radius:9px; }
       #planAsk .goal-more {
         display:block; width:100%; margin-top:8px; text-align:center;
         border:1px solid var(--line); border-radius:9px; color:var(--text);
@@ -5985,7 +5998,7 @@
             <button id="backupChoose" type="button">Restore from backup</button>
             <input type="file" id="backupFile" accept="application/json,.json" hidden />
           </div>
-          <p class="small muted" id="backupVersion">Backups with deck goals use v2. Older versions of Command Craft can only open v1. Keep the full backup to save your goals.</p>
+          <p class="small muted" id="backupVersion">Backups with newer deck goals use v3. Older versions may need a v1 copy without goals. Keep the full backup to save your goals.</p>
           <button id="backupSaveV1" type="button" aria-describedby="backupVersion">Download v1 without goals</button>
           <p class="small muted">Keep your copy private. Only open backups you trust. You'll review them first.</p>
           <details>
@@ -10591,7 +10604,7 @@
             }
             var id = draft && r.search ? CS.newBuildId(r.commander, r.created) : CS.deckId(r.commander, cards);
             if (entry.plan) {
-              fields(entry.plan, "answer revision v");
+              fields(entry.plan, Object.prototype.hasOwnProperty.call(entry.plan,"notes") ? "answer notes revision v" : "answer revision v");
               check(!!readOwnedPlan(savedPlanOwner(id, r), entry.plan));
             }
             check(entry.id === id && st && same(st, CS.migrateDeckState(st)) &&
@@ -10638,11 +10651,12 @@
               return v;
             });
             fields(file, "decks format v");
-            check(file.format === FORMAT && (file.v === 1 || file.v === 2) && Array.isArray(file.decks) &&
+            check(file.format === FORMAT && (file.v === 1 || file.v === 2 || file.v === 3) && Array.isArray(file.decks) &&
               file.decks.length > 0 && file.decks.length <= 100);
             var ids = new Set();
             file.decks.forEach(function (e) {
-              check(file.v === 2 || !e.plan);
+              check(file.v !== 1 || !e.plan);
+              if (file.v === 2 && e.plan) check(e.plan.answer && e.plan.answer.v === 1 && !Object.prototype.hasOwnProperty.call(e.plan,"notes"));
               validate(e);
               check(!ids.has(e.id));
               ids.add(e.id);
@@ -10757,7 +10771,8 @@
                 return;
               }
               if (!decks.length) throw new Error();
-              var version = decks.some(function (d) { return d.plan; }) ? 2 : 1;
+              var version = decks.some(function (d) { return d.plan && (d.plan.answer.v === 2 || Object.prototype.hasOwnProperty.call(d.plan,"notes")); }) ? 3 :
+                decks.some(function (d) { return d.plan; }) ? 2 : 1;
               var text = JSON.stringify({ format: FORMAT, v: version, decks: decks });
               var file = new Blob([text], { type: "application/json" });
               check(file.size <= MAX_BYTES);
@@ -10769,7 +10784,7 @@
               link.remove();
               setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
               message.textContent = "Backup prepared for " + decks.length + (decks.length === 1 ? " list." : " lists.") +
-                (legacy ? " This v1 copy leaves out deck goals." : version === 2 ? " This v2 copy includes deck goals." : " This is a v1 backup.") +
+                (legacy ? " This v1 copy leaves out deck goals." : version > 1 ? " This v"+version+" copy includes deck goals." : " This is a v1 backup.") +
                 (skipped ? " Incomplete backup. " + skipped + " unreadable or unsupported. Keep this browser's data." : " Keep the file somewhere safe.");
               if (skipped) message.scrollIntoView({ block: "center", behavior: "instant" });
             } catch (err) {
@@ -11323,16 +11338,29 @@
           });
         }
 
-        /** Cycle 61: the plan sheet's draft (from the saved answer, else the read) and the read in words. */
+        // A v1 answer stays unchanged on disk until the player explicitly
+        // saves this draft. Never convert an old implicit drop into a v2 off.
+        function planChoices(answer) {
+          return {
+            runs: answer.runs.slice(),
+            wins: [].concat(answer.wins || []),
+            off: answer.v === 2 ? answer.off.slice() : []
+          };
+        }
+        function hasPlanPrefs(answer) {
+          return !!(answer && !answer.skipped &&
+            (answer.runs.length || [].concat(answer.wins || []).length || (answer.v === 2 && answer.off.length)));
+        }
         function planDraftNow() {
-          var read = CS.planRead(S.profile && S.profile.route);
+          var read = CS.planReadAll(S.profile && S.profile.route);
           if (!S.planDraft) {
-            var a = hasChosenPlan() ? S.planAnswer : read;
-            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false };
+            var a = S.planAnswer && !S.planAnswer.skipped ? S.planAnswer : read;
+            var dr = planChoices(a);
+            dr.touched = false;
+            dr.legacy = !!(S.planAnswer && S.planAnswer.v === 1 && !S.planAnswer.skipped);
+            S.planDraft = dr;
           }
-          var words = read.runs.map(planWord).join(" and ");
-          if (read.wins) words += (words ? ", winning by " : "winning by ") + planWord(read.wins);
-          return { read: read, dr: S.planDraft, words: words };
+          return { read: read, dr: S.planDraft, words: planDescription(read) };
         }
 
         /** Cycle 61: "Deck done" at 100 (cycle 83: the plan check's one line under the card is gone; Your Deck has Check Plan). */
@@ -11356,56 +11384,27 @@
               return /^(?:(?:\{[\w/]+\},? *)+: Create |When(?:ever)? [^.,]+, (?:[^.,]+, then |you may pay (?:\{[\w/]+\})+\. If you do, )?create )[^.]+ creature tokens?\b[^.]*\.(?: It gains haste until end of turn\.)?$/.test(line) &&
                 !/\bunder .* control\b/.test(line);
             });
-          var idea = tokenRule && !dr.custom && !dr.runs.length && !dr.wins;
+          var idea = tokenRule && !dr.custom && !dr.runs.length && !dr.wins.length && !dr.off.length;
+          if (!idea) return null;
           box.classList.add("starter-plan");
-          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1",
-            text: idea ? "Go wide with " + name + "?" : "How do you want to play " + name + "?" }));
-          if (idea) box.appendChild(el("p", { text: readableRules(tokenRule).replace(/^tap: Create /, "Tap to create ") }));
-          box.appendChild(el("p", { class: "muted", text: idea ?
-            "Your plan guides picks for this deck. Change it in Your Deck." : "Pick a plan or decide later." }));
-          var use = el("button", { type: "button", id: "planUseBtn", class: "primary",
-            text: idea ? "Go wide with tokens" : "Use this plan",
-            onclick: function () {
-              if (idea) dr.runs = ["go-wide"];
-              savePlanAnswer();
-            } });
-          var skip = el("button", { type: "button", id: "planSkipBtn", text: "Cancel", onclick: closePlanAsk });
-          if (idea) {
-            box.appendChild(use);
-            box.appendChild(el("div", { class: "row" }, [
-              el("button", { type: "button", text: "More options", id: "planOptions", onclick: function () {
-                dr.custom = dr.touched = true;
-                box.replaceWith(planAskBox());
-                $("planTheme").focus();
-              } }), skip
-            ]));
-          } else {
-            function choice(id, label, keys, selected) {
-              var select = el("select", { id: id, onchange: update }, [el("option", { value: "", text: "Not sure yet" })]);
-              keys.forEach(function (k) { select.appendChild(el("option", { value: k, text: planLabel(k) })); });
-              select.value = selected || "";
-              box.appendChild(el("label", null, [label, select]));
-              return select;
-            }
-            function update(event) {
-              if (event) dr.custom = dr.touched = true;
-              dr.runs = [first.value, second.value].filter(Boolean);
-              dr.wins = win.value || null;
-              second.parentNode.hidden = !dr.runs.length;
-              Array.from(second.options).forEach(function (o) { o.disabled = !!first.value && o.value === first.value; });
-              Array.from(first.options).forEach(function (o) { o.disabled = !!second.value && o.value === second.value; });
-              use.disabled = !dr.runs.length && !dr.wins;
-            }
-            var first = choice("planTheme", "Theme", CS.PLAN_RUNS, dr.runs[0]);
-            var second = choice("planTheme2", "Second theme (optional)", CS.PLAN_RUNS, dr.runs[1]);
-            var win = choice("planFinish", "How to win (optional)", CS.PLAN_WINS, dr.wins);
-            update();
-            box.appendChild(el("div", { class: "row" }, [use, skip]));
-          }
+          box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Go wide with " + name + "?" }));
+          box.appendChild(el("p", { text: readableRules(tokenRule).replace(/^tap: Create /, "Tap to create ") }));
+          box.appendChild(el("p", { class: "muted", text: "Your plan guides picks for this deck. Change it in Your Deck." }));
+          box.appendChild(el("button", { type: "button", id: "planUseBtn", class: "primary", text: "Go wide with tokens",
+            onclick: function () { dr.runs = ["go-wide"]; savePlanAnswer(); }
+          }));
+          box.appendChild(el("div", { class: "row" }, [
+            el("button", { type: "button", text: "More options", id: "planOptions", onclick: function () {
+              dr.custom = dr.touched = true;
+              box.replaceWith(planAskBox());
+              $("planAskHead").focus({ preventScroll: true });
+            } }),
+            el("button", { type: "button", id: "planSkipBtn", text: "Cancel", onclick: closePlanAsk })
+          ]));
           earlierPlanButton(box, dr, function () {
             dr.touched = true;
             box.replaceWith(planAskBox());
-            $("planTheme").focus();
+            $("planAskHead").focus({ preventScroll: true });
           });
           appendPlanReset(box);
           return box;
@@ -11419,14 +11418,22 @@
           var name = S.commander.partner ? CS.teamName(teamNames()) : CS.shortCommander ? CS.shortCommander(S.commander.name) : S.commander.name.split(",")[0]; // cycle 43
           var box = el("div", { class: "planask", id: "planAsk", role: "group", "aria-labelledby": "planAskHead" });
           if (S.build && !S.commander.partner && !readWords && !S.importCounts.unresolved &&
-              S.importCounts.resolved === 1 && deckTotals().total === 1) return starterPlan(box, dr, name);
+              S.importCounts.resolved === 1 && deckTotals().total === 1) {
+            var starter = starterPlan(box, dr, name);
+            if (starter) return starter;
+          }
           box.classList.add("goal-editor");
           box.appendChild(el("h2", { id: "planAskHead", tabindex: "-1", text: "Game Plan" }));
           if (readWords) box.appendChild(el("p", { class: "goal-estimate small" }, [
             el("b", { text: "Deck estimate: " }), planDescription(read)
           ]));
           box.appendChild(el("p", { class: "goal-purpose small", text:
-            "Choose a focus, not every way your deck can win. Changing suggested choices can affect adds and cuts."
+            dr.rejectMode
+              ? "Tap choices to mark them Not My Plan. Tap again to remove an exclusion."
+              : "Select any that fit. Unchecked choices stay neutral; only Not My Plan excludes them."
+          }));
+          if (dr.legacy) box.appendChild(el("p", { class:"goal-legacy small", text:
+            "Older saves could treat unchecked choices as exclusions. Save to keep your selected choices and leave unchecked choices neutral."
           }));
           if (S.state && S.profile && playContext(slimsNow(), currentLeader()).facePlan)
             box.appendChild(el("p", { class: "small", text: "Your commander supports face-down play. Morph and disguise have no separate theme here. You can leave the theme open." }));
@@ -11439,18 +11446,27 @@
           };
           earlierPlanButton(box, dr, redraw);
           if (dr.reviewed) box.appendChild(el("p", { class: "small", text: "Check these choices before saving them to this deck." }));
-          // runs on: the common plans, plus the read and the draft
+          // Exclusions require entering an explicitly named mode; a normal
+          // deselection is always neutral. Switching modes doesn't edit choices.
           appendPlanReset(box);
+          box.appendChild(el("button", { type:"button", id:"planRejectMode", class:"goal-exclude",
+            "aria-pressed":dr.rejectMode ? "true":"false", "data-reject-mode":"toggle",
+            text: dr.rejectMode ? "Done Marking Not My Plan" : "Not My Plan" + (dr.off.length ? " (" + dr.off.length + " Excluded)" : ""),
+            onclick:function () {
+              dr.rejectMode = !dr.rejectMode;
+              dr.focusKey = "reject-mode:toggle";
+              redraw(false);
+            }
+          }));
           var runKeys = CS.PLAN_COMMON.concat(["combats", "pillowfort", "stax"]);
           if (S.profile && S.profile.route && S.profile.route.topType) runKeys.push("kindred");
           // cycle 69: what the commander itself does is always a chip (Mothman: mill as fuel)
           CS.commanderPlans(S.profile).forEach(function (k) {
             if (runKeys.indexOf(k) === -1) runKeys.push(k);
           });
-          read.runs.concat(dr.runs).forEach(function (k) {
+          read.runs.concat(dr.runs, dr.off.filter(function (k) { return CS.PLAN_RUNS.indexOf(k) !== -1; })).forEach(function (k) {
             if (runKeys.indexOf(k) === -1) runKeys.push(k);
           });
-          var full = dr.runs.length >= 2;
           // Stable layout and direct choices. Expanding the extra group doesn't
           // change a draft, and an already-selected extra remains visible.
           if (!dr.runOrder) {
@@ -11462,32 +11478,45 @@
             }));
           }
           var primary = dr.runOrder.filter(function (k) {
-            return dr.primaryRuns.indexOf(k) !== -1 || (!dr.moreThemes && dr.runs.indexOf(k) !== -1);
+            return dr.primaryRuns.indexOf(k) !== -1 || (!dr.moreThemes && (dr.runs.indexOf(k) !== -1 || dr.off.indexOf(k) !== -1));
           });
           var rest = dr.runOrder.filter(function (k) { return primary.indexOf(k) === -1; });
-          function themeButton(k) {
-            var on = dr.runs.indexOf(k) !== -1;
-            var b = el("button", {
-              type: "button",
-              "aria-pressed": on ? "true" : "false",
-              "data-run": k,
-              text: planLabel(k),
-              "aria-label": planLabel(k) + (read.runs.indexOf(k) !== -1 ? " (Deck estimate)" : ""),
-              onclick: function () {
-                var i = dr.runs.indexOf(k);
-                if (i !== -1) dr.runs.splice(i, 1);
-                else if (dr.runs.length < 2) dr.runs.push(k);
-                dr.focusKey = "run:" + k;
+          function choiceButton(k, group) {
+            var list = group === "run" ? dr.runs : dr.wins;
+            var estimate = group === "run" ? read.runs : read.wins;
+            var on = list.indexOf(k) !== -1, off = dr.off.indexOf(k) !== -1;
+            var attrs = {
+              type:"button",
+              "aria-pressed": (dr.rejectMode ? off : on) ? "true" : "false",
+              "data-state": on ? "selected" : off ? "off" : "neutral",
+              text: planLabel(k) + (off ? " (Excluded)" : ""),
+              "aria-label": planLabel(k) + (off ? " (Excluded)" : "") + (estimate.indexOf(k) !== -1 ? " (Deck estimate)" : ""),
+              onclick:function () {
+                var i = list.indexOf(k), j = dr.off.indexOf(k);
+                if (dr.rejectMode) {
+                  if (j !== -1) dr.off.splice(j,1);
+                  else {
+                    if (i !== -1) list.splice(i,1);
+                    dr.off.push(k);
+                  }
+                } else if (i !== -1) {
+                  list.splice(i,1);
+                } else {
+                  if (j !== -1) dr.off.splice(j,1);
+                  list.push(k);
+                }
+                dr.focusKey = group + ":" + k;
                 redraw();
               }
-            });
-            b.disabled = full && !on;
-            return b;
+            };
+            attrs["data-" + group] = k;
+            return el("button",attrs);
           }
+          function themeButton(k) { return choiceButton(k,"run"); }
           var runs = el("div", { class: "chips goal-choices" }, primary.map(themeButton));
           var themeField = el("fieldset", null, [
             el("legend", null, [
-              "Theme Focus", el("span", { class: "goal-limit", text: dr.runs.length + " Selected (Max 2)" })
+              "Themes", el("span", { class: "goal-limit", text: dr.runs.length + " Selected" })
             ]), runs
           ]);
           if (rest.length) {
@@ -11509,29 +11538,14 @@
             themeField.appendChild(extra);
           }
           box.appendChild(themeField);
-          var wins = el("div", { class: "chips goal-choices" });
-          CS.PLAN_WINS.concat([null]).forEach(function (k) {
-            var on = (dr.wins || null) === k;
-            wins.appendChild(
-              el("button", {
-                type: "button",
-                "aria-pressed": on ? "true" : "false",
-                "data-win": k || "",
-                text: k ? planLabel(k) : "No Win Preference",
-                "aria-label": (k ? planLabel(k) : "No Win Preference") + (k && read.wins === k ? " (Deck estimate)" : ""),
-                onclick: function () {
-                  dr.wins = k;
-                  dr.focusKey = "win:" + (k || "");
-                  redraw();
-                },
-              }),
-            );
-          });
-          box.appendChild(el("fieldset", null, [el("legend", { text: "Win Focus (Choose One)" }), wins]));
-          var same = CS.samePlan(dr, read);
-          var empty = !dr.runs.length && !dr.wins;
-          var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: "Save Focus", onclick: savePlanAnswer });
-          use.disabled = empty && !same;
+          var wins = el("div", { class: "chips goal-choices" }, CS.PLAN_WINS.map(function(k) { return choiceButton(k,"win"); }));
+          box.appendChild(el("fieldset", null, [
+            el("legend", null, ["Ways to Win", el("span", {class:"goal-limit",text:dr.wins.length+" Selected"})]), wins
+          ]));
+          var empty = !dr.runs.length && !dr.wins.length && !dr.off.length;
+          var use = el("button", { type:"button", class:"primary", id:"planUseBtn", text:"Save Plan", onclick:savePlanAnswer });
+          // Clearing every choice is a valid neutral save when editing a plan.
+          use.disabled = empty && !dr.touched && !dr.legacy && !hasChosenPlan();
           box.appendChild(
             el("div", { class: "row" }, [
               use,
@@ -11592,23 +11606,24 @@
           var previous = prior && prior.owner && prior.owner.revision !== owner.revision &&
             JSON.stringify(prior.owner.team) === JSON.stringify(owner.team) && prior.answer && !prior.answer.skipped;
           var earlier = previous ? prior.answer : CS.cleanPlanAnswer(store.get(CS.planKey(cmd.name), null));
-          if (earlier && !earlier.skipped && (earlier.wins || earlier.runs.length))
+          if (hasPlanPrefs(earlier))
             S.planOffer = { earlier: earlier, update: !!previous };
         }
 
         function hasChosenPlan() {
           var a = S.planAnswer;
-          return !!(a && !a.skipped && (a.runs.length || a.wins));
+          return hasPlanPrefs(a);
         }
 
         function planDescription(answer) {
           var words = answer.runs.map(planLabel);
-          if (answer.wins) words.push(planLabel(answer.wins));
+          [].concat(answer.wins || []).forEach(function(k) { words.push(planLabel(k)); });
+          if (answer.v === 2 && answer.off.length) words.push("Not My Plan: " + answer.off.map(planLabel).join(", "));
           return words.join(CS.DOT);
         }
 
         function planSummary() {
-          var inferred = CS.planRead(S.profile && S.profile.route);
+          var inferred = CS.planReadAll(S.profile && S.profile.route);
           var guess = planDescription(inferred);
           var chosen = hasChosenPlan();
           var text = chosen ? planDescription(S.planAnswer) : guess;
@@ -11628,8 +11643,12 @@
             id: "reviewOlderPlan", type: "button", class: "linkbtn",
             text: offer.update ? "Review the previous list’s goal" : "Review an older plan for this commander",
             onclick: function () {
-              dr.runs = offer.earlier.runs.slice();
-              dr.wins = offer.earlier.wins;
+              var prior = planChoices(offer.earlier);
+              dr.runs = prior.runs;
+              dr.wins = prior.wins;
+              dr.off = prior.off;
+              dr.legacy = offer.earlier.v === 1;
+              dr.runOrder = dr.primaryRuns = null;
               dr.custom = dr.reviewed = true;
               redraw();
             }
@@ -11669,7 +11688,7 @@
         }
 
         function useDeckRead() {
-          if (!storePlan({ v: 1, skipped: true, updated: Date.now() })) return;
+          if (!storePlan({ v: 2, skipped: true, updated: Date.now() })) return;
           closePlanAsk();
           rebuildProfile();
           status("Using the cards in this deck.");
@@ -11682,9 +11701,10 @@
             text: "Use the deck estimate instead", onclick: useDeckRead }));
         }
         function savePlanAnswer() {
-          var dr = S.planDraft || { runs: [], wins: null };
+          var dr = S.planDraft || { runs: [], wins: [], off: [] };
           // review Must 1: keep the read the player saw, so a later read of an edited deck is steered only by the change
-          var ans = { v: 1, runs: dr.runs.slice(), wins: dr.wins || null, read: CS.planRead(S.profile && S.profile.route), updated: Date.now() };
+          var ans = { v: 2, runs: dr.runs.slice(), wins: dr.wins.slice(), off: dr.off.slice(),
+            read: CS.planReadAll(S.profile && S.profile.route), updated: Date.now() };
           if (!storePlan(ans)) return;
           closePlanAsk();
           rebuildProfile();
@@ -18016,7 +18036,7 @@
                 : el("button", {
                     type: "button",
                     id: "planChangeBtn",
-                    text: S.planAnswer && !S.planAnswer.skipped ? "Change Plan" : "Check Plan",
+                    text: hasChosenPlan() ? "Change Plan" : "Check Plan",
                     onclick: openPlanAsk,
                   }),
             ]),

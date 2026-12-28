@@ -145,8 +145,7 @@ async function check(browser,width,height,build,isolation=false){
       await mode("Deck");await click('[data-side="analysis"]');await click("#planChangeBtn");
       await p.waitForSelector("#planSheet[open] #planAsk");
       if(await p.isVisible("#planOptions"))await click("#planOptions");
-      if(await p.isVisible("#planFinish"))await p.selectOption("#planFinish","drain");
-      else await click('#planAsk [data-win="drain"]');
+      await click('#planAsk [data-win="drain"]');
       await click("#planUseBtn");await p.waitForSelector("#planSheet",{state:"hidden"});
       await mode("Add");await press("add");
     }else{

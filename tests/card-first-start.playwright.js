@@ -332,19 +332,19 @@ async function plan(t,neutral){
   assert.deepEqual(await t.order(10),plain,"an old skip and no plan give the same cards");
   assert.deepEqual(await t.plans(),{[key]:skipped});
   // Looking at the plan and leaving saves nothing.
-  await t.sheet();await p.selectOption("#planTheme","lands");await t.click("#planSkipBtn");
+  await t.sheet();await t.click('[data-run="lands"]');await t.click("#planSkipBtn");
   await p.waitForSelector("#planSheet",{state:"hidden"});
   await t.sheet();await p.keyboard.press("Escape");await p.waitForSelector("#planSheet",{state:"hidden"});
   assert.deepEqual(await t.plans(),{[key]:skipped});
   // An explicit choice belongs to this deck and guides its cards.
   await t.sheet();
-  await p.selectOption("#planTheme","graveyard");await p.selectOption("#planFinish","drain");await t.click("#planUseBtn");
+  await t.click('[data-run="graveyard"]');await t.click('[data-win="drain"]');await t.click("#planUseBtn");
   await p.waitForSelector("#planSheet",{state:"hidden"});
   assert.equal(await p.innerText("#planChangeBtn"),"Change Plan");
   assert.match(await p.innerText("#planText"),/graveyard.*drain or direct damage/i);
   const saved=await t.plans(),record=JSON.parse(saved[key]);
   assert.deepEqual(Object.keys(saved),[key]);
-  assert.deepEqual([record.answer.runs,record.answer.wins,record.answer.skipped,record.revision],[["graveyard"],"drain",false,revision]);
+  assert.deepEqual([record.answer.runs,record.answer.wins,record.answer.skipped,record.revision],[["graveyard"],["drain"],false,revision]);
   await t.tab("Add");await t.settle(HENZIE,1);
   assert.equal(await p.locator("#planAsk").count(),0);
   await draftCardFlow(t,HENZIE,await t.name(),1);await fits(t);
