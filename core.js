@@ -3546,7 +3546,7 @@
       });
     });
     var route = CS.deckRoute(cards, deckSlims); // cycle 19: Voltron; cycle 20: every archetype (kind, also, power)
-    if (answer && !answer.skipped && (answer.runs.length || answer.wins)) route = answerRoute(route, answer, cards, deckSlims); // cycle 34
+    if (answer && !answer.skipped && (answer.runs.length || (answer.v === 2 ? answer.wins.length || answer.off.length : answer.wins))) route = answerRoute(route, answer, cards, deckSlims); // cycle 34
     var cmdCard = CS.teamOf(cards); // cycle 43: two commanders read as one team
     // cycle 23 (Shroofus: the pump spells were its top cut ideas): when the deck wins by suiting up the
     // commander, spells that target it and gear feed the commander itself
@@ -4900,8 +4900,51 @@
     };
   };
 
-  /** Checks a saved plan answer. Returns {v: 1, runs, wins, skipped, updated, read?: {runs, wins}} or null. */
+  /** Everything the app reads in the deck, uncapped: {runs: [...], wins: [...]}. CS.planRead keeps its two themes and one win. */
+  CS.planReadAll = function (route) {
+    var ks = route && route.read ? route.read : route && route.kind ? [route.kind].concat(route.also || []) : [];
+    return {
+      runs: CS.PLAN_RUNS.filter(function (k) { return ks.indexOf(k) !== -1; }),
+      wins: CS.PLAN_WINS.filter(function (k) { return ks.indexOf(k) !== -1; }),
+    };
+  };
+
+  /** Known keys once each, in the app's own order, so the order a player tapped them in never matters. */
+  function planKeys(all, list) {
+    var l = Array.isArray(list) ? list : [];
+    return all.filter(function (k) { return l.indexOf(k) !== -1; });
+  }
+
+  /**
+   * A version 2 plan answer: any number of themes and ways to win, and `off`, the plans the player said are not theirs.
+   * A plan in neither list is left as the app read it: leaving a suggestion unpicked never turns it down.
+   */
+  function cleanPlanAnswer2(saved) {
+    var skipped = saved.skipped === true;
+    var out = {
+      v: 2,
+      runs: skipped ? [] : planKeys(CS.PLAN_RUNS, saved.runs),
+      wins: skipped ? [] : planKeys(CS.PLAN_WINS, saved.wins),
+      off: [],
+      skipped: skipped,
+      updated: typeof saved.updated === "number" ? saved.updated : 0,
+    };
+    if (skipped) return out;
+    out.off = planKeys(CS.PLAN_RUNS.concat(CS.PLAN_WINS), saved.off).filter(function (k) {
+      return out.runs.indexOf(k) === -1 && out.wins.indexOf(k) === -1;
+    });
+    var r = saved.read;
+    if (r && typeof r === "object" && !Array.isArray(r))
+      out.read = { runs: planKeys(CS.PLAN_RUNS, r.runs), wins: planKeys(CS.PLAN_WINS, r.wins) };
+    return out;
+  }
+
+  /**
+   * Checks a saved plan answer. Returns {v: 1, runs, wins, skipped, updated, read?: {runs, wins}},
+   * {v: 2, runs, wins: [...], off, skipped, updated, read?} or null.
+   */
   CS.cleanPlanAnswer = function (saved) {
+    if (saved && typeof saved === "object" && !Array.isArray(saved) && saved.v === 2) return cleanPlanAnswer2(saved);
     if (!saved || typeof saved !== "object" || Array.isArray(saved) || saved.v !== 1) return null;
     var runs = Array.isArray(saved.runs)
       ? saved.runs.filter(function (k, i, a) {
@@ -4927,7 +4970,8 @@
   CS.samePlan = function (a, b) {
     if (!a || !b) return false;
     var ra = (a.runs || []).slice().sort().join(","), rb = (b.runs || []).slice().sort().join(",");
-    return ra === rb && (a.wins || null) === (b.wins || null);
+    var wa = [].concat(a.wins || []).sort().join(","), wb = [].concat(b.wins || []).sort().join(",");
+    return ra === rb && wa === wb;
   };
 
   function routeHas(c, sig) {
@@ -4970,18 +5014,37 @@
     });
   };
 
+  /** Version 2: which plans in the route the player picked (the rest are only the app's read), and the picked wins. */
+  function markChosen(route, answer, kinds) {
+    var inPlay = function (k) {
+      return kinds.indexOf(k) !== -1;
+    };
+    route.chosen = answer.runs.concat(answer.wins).filter(inPlay);
+    route.chosenWins = answer.wins.filter(inPlay);
+  }
+
+  /** The ways to win a route follows: the player's picks when there are any, else the read's first win plan. */
+  function routeWins(route) {
+    if (!route) return [];
+    if (route.chosenWins && route.chosenWins.length) return route.chosenWins;
+    return [route.kind].concat(route.also || []).filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) !== -1;
+    }).slice(0, 1);
+  }
+
   function answerRoute(route, answer, cards, slims) {
     var cur = route && route.kind ? [route.kind].concat(route.also || []) : [];
     // review Must 1: an answer is kept per commander, but the read is worked out per deck (and can change with an
     // edit, new tags or a later cycle). Steer only by what the player changed from the read they saw, on top of
     // this deck's read now: a "Looks right" never adds a plan the deck no longer reads.
-    var seen = answer.read || CS.planRead(route);
-    var seenKs = seen.runs.concat(seen.wins ? [seen.wins] : []);
-    var picked = answer.runs.concat(answer.wins ? [answer.wins] : []);
+    var v2 = answer.v === 2;
+    var seen = answer.read || (v2 ? CS.planReadAll(route) : CS.planRead(route));
+    var seenKs = seen.runs.concat(seen.wins || []);
+    var picked = answer.runs.concat(answer.wins || []);
     var added = picked.filter(function (k) {
       return seenKs.indexOf(k) === -1 && cur.indexOf(k) === -1;
     });
-    var dropped = seenKs.filter(function (k) {
+    var dropped = v2 ? answer.off.slice() : seenKs.filter(function (k) {
       if (picked.indexOf(k) !== -1 || cur.indexOf(k) === -1) return false;
       return !(answer.wins == null && CS.PLAN_WINS.indexOf(k) !== -1); // review Must 2: "not sure" keeps the read's win plan
     });
@@ -4992,14 +5055,23 @@
         same[k] = route[k];
       });
       same.answered = true;
+      if (v2) markChosen(same, answer, cur);
       return same;
     }
     var kinds = cur.filter(function (k) {
       return dropped.indexOf(k) === -1;
     }).concat(added);
-    var kind = answer.wins === "voltron" ? "voltron" : picked.filter(function (k) {
+    var sc0 = (route && route.scores) || {};
+    var inPlay = picked.filter(function (k) {
       return kinds.indexOf(k) !== -1;
-    })[0] || kinds[0] || null;
+    });
+    // version 2: the main plan is the picked one the deck supports most, never the one tapped first. Commander damage
+    // leads only when it is the one way to win picked
+    if (v2) inPlay.sort(function (a, b) {
+      return (sc0[b] || 0) - (sc0[a] || 0);
+    });
+    var onlyVoltron = v2 ? answer.wins.length === 1 && answer.wins[0] === "voltron" && kinds.indexOf("voltron") !== -1 : answer.wins === "voltron";
+    var kind = onlyVoltron ? "voltron" : inPlay[0] || kinds[0] || null;
     var out = {
       kind: kind,
       also: kinds.filter(function (k) {
@@ -5011,6 +5083,7 @@
       read: cur,
       steer: { added: added, dropped: dropped, picked: kinds },
     };
+    if (v2) markChosen(out, answer, kinds);
     if (route && route.topTypes) out.topTypes = route.topTypes; // cycle 43
     if (route && route.topType) out.topType = route.topType;
     else {
@@ -5115,9 +5188,7 @@
     ks.forEach(function (k) {
       r[k] = true;
     });
-    var wn = ks.filter(function (k) {
-      return CS.PLAN_WINS.indexOf(k) !== -1;
-    })[0] || null; // cycle 88: the read's win plan
+    var millWin = routeWins(route).indexOf("mill") !== -1; // cycle 88: the read's win plan, or one the player picked
     var g = traits.gives, w = traits.wants;
     var bare = String(traits.text || "").replace(/\([^)]*\)/g, "");
     var hurts = g.drain || g.burn;
@@ -5130,7 +5201,7 @@
     if (r.lands && w.landfall && (hurts || g.bodies)) return "turns land drops into damage or an army";
     if ((r.drain || r.lands || r.artifacts || r["go-wide"]) && /\bdeals? \d+ damage to each opponent\b|\beach opponent loses \d+ life\b/.test(bare) && /\bwhenever\b/.test(bare)) return "hits every opponent again and again";
     // cycle 88: only when milling opponents out is how the deck wins (The Wise Mothman mills to fuel itself)
-    if (wn === "mill" && g.oppmill) return "mills opponents out";
+    if (millWin && g.oppmill) return "mills opponents out";
     // cycle 32 (Archidekt: owners file Aurelia, Aggravated Assault, Karlach and Relentless Assault as finishers)
     if ((r.aggro || r["go-wide"] || r.kindred || r.voltron || r.counters || r.big) && /\badditional combat phases?\b/.test(bare)) return "gives an extra combat";
     // cycle 32 (Archidekt: Kaldra Compleat, Colossus Hammer): gear that makes the commander lethal in a few hits
@@ -5379,9 +5450,18 @@
       };
       var pw = g.route.power;
       // cycle 51: tags, no closing period
-      var plan = (g.route.answered ? "Your plan: " : "Plan: ") + rw(g.route.kind) + (g.route.also && g.route.also.length ? CS.DOT + "also " + g.route.also.map(rw).join(", ") : "");
+      // version 2 answers: only what the player picked is "Your plan"; plans they left alone stay under "my read"
+      var inRoute = [g.route.kind].concat(g.route.also || []);
+      var chosen = g.route.chosen && g.route.chosen.length ? inRoute.filter(function (k) {
+        return g.route.chosen.indexOf(k) !== -1;
+      }) : null;
+      var named = chosen || inRoute;
+      // an answer with only a "not my plan" picks nothing, so what is left is still the app's read
+      var mine = g.route.answered && !(g.route.chosen && !g.route.chosen.length);
+      var plan = (mine ? "Your plan: " : "Plan: ") + rw(named[0]) + (named.length > 1 ? CS.DOT + "also " + named.slice(1).map(rw).join(", ") : "");
       // cycle 34: when the player's answer differs from the app's read, say what the app read
-      if (g.route.read && g.route.read.length) plan += CS.DOT + "my read: " + CS.listWords(g.route.read.map(function (k) {
+      var readKs = g.route.read || (chosen && chosen.length < inRoute.length ? inRoute : null);
+      if (readKs && readKs.length) plan += CS.DOT + "my read: " + CS.listWords(readKs.map(function (k) {
         return CS.planWord(k, g.route);
       }));
       else if (g.route.steer) plan += CS.DOT + "no plan read";
@@ -5783,10 +5863,11 @@
     var runs = ks.filter(function (k) {
       return CS.PLAN_WINS.indexOf(k) === -1;
     }).map(w);
-    var wins = ks.filter(function (k) {
-      return CS.PLAN_WINS.indexOf(k) !== -1;
-    })[0];
-    return runs.join(" + ") + (wins ? (runs.length ? "; wins by " : "wins by ") + w(wins) : "");
+    if (route.chosen && route.chosen.length) runs = ks.filter(function (k) {
+      return CS.PLAN_WINS.indexOf(k) === -1 && route.chosen.indexOf(k) !== -1;
+    }).map(w);
+    var wins = routeWins(route).map(w);
+    return runs.join(" + ") + (wins.length ? (runs.length ? "; wins by " : "wins by ") + CS.listWords(wins) : "");
   };
 
   /**
@@ -5802,7 +5883,7 @@
     };
     var items = [];
     var i = 0;
-    if (g.route && g.route.kind) items.push({ key: "plan", head: (g.route.answered ? "Your plan: " : "Plan: ") + CS.planShort(g.route), why: lines[i++] });
+    if (g.route && g.route.kind) items.push({ key: "plan", head: (g.route.answered && !(g.route.chosen && !g.route.chosen.length) ? "Your plan: " : "Plan: ") + CS.planShort(g.route), why: lines[i++] });
     var eng = ["Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards")];
     if (g.kinds.fuel && g.kinds.fuel.length) eng.push(g.kinds.fuel.length + " feed the commander");
     if (g.kinds.doubling.length) eng.push(g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " copier or doubler" : " copiers or doublers"));
@@ -11279,7 +11360,7 @@
     var p = info ? info.p : null;
     var land = isLandSlim(slim);
     var route = profile && profile.route;
-    var millOut = closeRead(route).wins === "mill";
+    var millOut = routeWins(route).indexOf("mill") !== -1;
     var hit = null;
     if (!opts.rulesDone && !land) {
       var why = CS.gameKinds(t, slim).win[0] || CS.routeWin(t, slim, route);
@@ -11532,7 +11613,8 @@
   CS.CLOSER_HELD = 1; // the main closer types a deck already holds count as its own (1) or not (0); tuned on TUNE
   CS.closeTypesFor = function (route, cmdType, held) {
     var read = closeRead(route); // c89-fix (review S5): the player's answer, as CS.routeWin reads it
-    var plans = read.wins ? [read.wins] : read.runs;
+    var ways = routeWins(route);
+    var plans = ways.length ? ways : read.runs;
     var out = [];
     var add = function (k) {
       if (k && k !== "other" && out.indexOf(k) === -1) out.push(k);
@@ -12187,8 +12269,10 @@
     part("draw","Draw",counts.draw,10,20);
     part("removal","Spot removal",counts.removal,8,16);
     part("wipes","Board wipes",counts.wipes,2,4);
-    if (selected.length) selected.forEach(function (k) {
-      part("plan-"+k,CS.planWord(k,route),counts["plan-"+k],10,20/selected.length);
+    // whole points that always add up to 20, so a deck that meets every target can still reach 100 with three or more themes
+    if (selected.length) selected.forEach(function (k, i) {
+      part("plan-"+k,CS.planWord(k,route),counts["plan-"+k],10,
+        Math.floor(20/selected.length)+(i < 20%selected.length ? 1 : 0));
     });
     else part("protection","Protection",counts.protection,5,20);
     return {

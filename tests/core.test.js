@@ -3227,7 +3227,7 @@ test("cycle 33: a land that tutors counts as a tutor in the game plan, as in Rol
 
 test("cycle 34: a saved plan answer is checked before use", () => {
   assert.equal(CS.cleanPlanAnswer(null), null);
-  assert.equal(CS.cleanPlanAnswer({ v: 2, runs: ["go-wide"] }), null);
+  assert.equal(CS.cleanPlanAnswer({ v: 3, runs: ["go-wide"] }), null); // version 2 is tests/plan-choices.test.js
   assert.equal(CS.cleanPlanAnswer(["go-wide"]), null);
   assert.deepEqual(CS.cleanPlanAnswer({ v: 1, runs: ["go-wide", "nonsense", "go-wide", "spells", "lands"], wins: "voltron", updated: 5 }),
     { v: 1, runs: ["go-wide", "spells"], wins: "voltron", skipped: false, updated: 5 });
