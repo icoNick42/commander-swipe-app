@@ -48,7 +48,7 @@ test("bounded components explain the total across plans and are independent of p
     assert.ok(a.ok && Number.isInteger(a.quality) && a.quality >= 0 && a.quality <= 100);
     assert.ok(Number.isFinite(a.power.ten) && a.power.ten >= 0 && a.power.ten <= 10);
     assert.ok(a.parts.length > 1);
-    if (!plan.skipped) assert.ok(a.parts.some(p => p.key === "plan-go-wide"));
+    assert.deepEqual(a.themes.map(t => t.key),plan.skipped ? [] : ["go-wide"]);
     for (const p of a.parts) {
       assert.ok(p.key && p.label && p.points >= 0 && p.points <= p.max);
     }
@@ -189,6 +189,47 @@ test("joint chance agrees with exact one-hit and two-hit sampling without replac
   assert.equal(drawRow([cost],{Plains:1,Mountain:97}).count,0);
   assert.equal(drawRow([cost],{Plains:2,Mountain:96}).count,1);
   assert.equal(drawRow([{...one,manaCost:"{X}{W}"}],{Plains:98}).count,0);
+});
+
+test("the same 100 cards score the same whichever themes or wins are picked, and themes are counted apart",()=>{
+  let decks=0;
+  for(const d of set){
+    const deck=d.cards.map(({card,qty})=>({...CS.slimCard(card),copies:qty}));
+    const o={commanders:[deck[0].name],colors:deck[0].colorIdentity};
+    const none=read(deck,o);
+    if(!none.ok) continue;
+    decks++;
+    assert.ok(none.parts.some(p=>p.key==="protection" && p.max===20),d.name);
+    assert.deepEqual(none.themes,[]);
+    const plans=CS.PLAN_RUNS.map(k=>({v:1,runs:[k],wins:null}))
+      .concat(CS.PLAN_WINS.map(k=>({v:1,runs:[],wins:k})),
+        {v:1,runs:CS.PLAN_RUNS.slice(0,2),wins:"drain"},
+        {v:2,runs:CS.PLAN_RUNS.slice(0,3),wins:["aggro","drain"],off:["stax"]},
+        {v:2,runs:CS.PLAN_RUNS,wins:CS.PLAN_WINS,off:[]});
+    for(const plan of plans){
+      const a=read(deck,{...o,plan}),label=d.name+" "+JSON.stringify(plan);
+      assert.equal(a.quality,none.quality,label);
+      assert.deepEqual(a.parts,none.parts,label);
+      assert.deepEqual(a.power,none.power,label);
+      assert.equal(a.bracket.n,none.bracket.n,label);
+      assert.deepEqual(a.themes.map(t=>t.key).sort(),plan.runs.slice().sort(),label);
+      a.themes.forEach(t=>assert.ok(Number.isInteger(t.have) && t.have>=t.names.length && t.label && !("points" in t),label));
+    }
+  }
+  assert.ok(decks>=1);
+  console.log("decks scored under every theme: "+decks+" of "+set.length);
+});
+
+test("a swap reports theme counts apart from the score, and only when both sides picked the same themes",()=>{
+  const plan={v:2,runs:["go-wide","lands"],wins:[],off:[]};
+  const before=read(stock,{plan}),wide=before.themes.find(t=>t.key==="go-wide");
+  const out=stock.find(c=>c.name===wide.names[0]);
+  const after=read(stock.map(c=>c===out ? {...CS.slimCard({id:"blank",name:"Blank Body",type_line:"Creature",oracle_text:"",cmc:3,color_identity:[]}),copies:1} : c),{plan});
+  const diff=CS.swapImpact(before,after),row=diff.themes.find(t=>t.key==="go-wide");
+  assert.equal(row.from,wide.have);
+  assert.equal(row.to,wide.have-1);
+  assert.ok(!diff.changes.some(c=>/^plan-/.test(c.key)));
+  assert.equal(CS.swapImpact(before,read(stock)),null);
 });
 
 test("tutors, rituals, metadata and selected goals cannot buy an early strength increase",()=>{

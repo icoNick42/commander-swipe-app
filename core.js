@@ -12283,14 +12283,13 @@
     part("draw","Draw",counts.draw,10,20);
     part("removal","Spot removal",counts.removal,8,16);
     part("wipes","Board wipes",counts.wipes,2,4);
-    // whole points that always add up to 20, so a deck that meets every target can still reach 100 with three or more themes
-    if (selected.length) selected.forEach(function (k, i) {
-      part("plan-"+k,CS.planWord(k,route),counts["plan-"+k],10,
-        Math.floor(20/selected.length)+(i < 20%selected.length ? 1 : 0));
+    // The same cards always score the same: a picked theme is counted next to the checklist, never scored in it
+    part("protection","Protection",counts.protection,5,20);
+    var themes = selected.map(function (k) {
+      return {key:k,label:CS.planWord(k,route),have:counts["plan-"+k],names:lists["plan-"+k] || []};
     });
-    else part("protection","Protection",counts.protection,5,20);
     return {
-      ok:true,quality:quality,parts:parts,counts:counts,draw:draw,selected:selected.slice(),
+      ok:true,quality:quality,parts:parts,themes:themes,counts:counts,draw:draw,selected:selected.slice(),
       power:earlyStrength(draw,groups),sources:sources,bracket:CS.deckBracket(cards,two,zone),
       comboReady:!!(source.pool && source.pool.v===1 && Array.isArray(source.pool.combos)),
       combos:combos.inDeck.map(function (c) { return c.id; }),cards:cards,profile:profile
@@ -12304,7 +12303,13 @@
       return old && old.key===x.key ? {key:x.key,label:x.label,delta:x.points-old.points,from:old.have,to:x.have} : null;
     });
     if (before.parts.length!==changes.length || changes.some(function (x) { return !x; })) return null;
-    return {quality:after.quality-before.quality,power:Math.round((after.power.ten-before.power.ten)*10)/10,
+    // unscored: how many cards serve each picked theme, before and after
+    var themes = (after.themes || []).map(function (x) {
+      var old = (before.themes || []).find(function (y) { return y.key===x.key; });
+      return old ? {key:x.key,label:x.label,from:old.have,to:x.have} : null;
+    });
+    if ((before.themes || []).length!==themes.length || themes.some(function (x) { return !x; })) return null;
+    return {themes:themes,quality:after.quality-before.quality,power:Math.round((after.power.ten-before.power.ten)*10)/10,
       bracket:after.bracket.n-before.bracket.n,changes:changes};
   };
 
@@ -12363,7 +12368,7 @@
     if (!change || !after.comboReady || change.power<=0 || change.quality<=0 || change.bracket>0 ||
         (cap && after.bracket.n>Math.max(2,cap))) return false;
     if (before.combos.some(function(id){ return !after.combos.includes(id); })) return false;
-    if (change.changes.some(function(x){ return x.to<x.from; }) ||
+    if (change.changes.concat(change.themes).some(function(x){ return x.to<x.from; }) ||
         !change.changes.some(function(x){ return x.key===role && x.delta>0; })) return false;
     var group=role==="removal" || role==="wipes" || role==="protection" ? "interaction" : role;
     return after.power.rows.some(function(row,i){
