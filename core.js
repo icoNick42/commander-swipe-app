@@ -9116,6 +9116,16 @@
   CS.buildRoles = rolesOf;
 
   /**
+   * The roles a card's printed words show, for a line that names its job beside the card. A community tag alone
+   * isn't enough (an Aura that only keeps a creature off you), and one mana for one paid is fixing, not ramp.
+   */
+  CS.printedRoles = function (slim) {
+    var roles = rolesOf(slim), text = CS.synText(slim).replace(/\([^)]*\)/g, "");
+    var ramp = CS.rampText(text).replace(/(^|\n)[^\n:]*\{([1-9]\d*|[wubrgc])\}[^\n:]*: add (one mana|\{[wubrgc]\}(?!\{|,| or)|\{[wubrgc]\} or \{[wubrgc]\}(?! or|,))[^\n]*/g, "$1");
+    return CS.SYN_ROLES.filter(function (r) { return roles[r.key] && r.re.test(r.key === "ramp" ? ramp : text); });
+  };
+
+  /**
    * Cycle 62 (UI panel Must 3: the meters showed removal 3/6 but Best for your deck never offered removal): the
    * swipe pile's order with a card for a short role in every `every`th place (from `offset`), taken in the
    * ranked order. Roles are short while `roles[k]` (the deck's live count) is under `targets[k]`; the most short

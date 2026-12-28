@@ -4123,7 +4123,9 @@
       #cardView.inspect-only:has(#cardViewImg:not([hidden])) #cardViewName {
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);
       }
-      #cardView.inspect-only #cardViewActions { padding: 4px 12px; text-align: left; }
+      #cardView.inspect-only #cardViewActions { box-sizing: border-box; max-width: 100%; padding: 4px 12px; text-align: left; }
+      #cardView .why { min-width: 0; }
+      #cardView .why > summary { white-space: normal; }
       #app .cutend h2 { font-size: 1.125rem; line-height: 1.35; margin: 0 0 12px; }
       #app .cutend .row { flex-direction: column; align-items: center; gap: 8px; }
       #app .cutend button { width: min(100%, 20rem); min-height: 44px; overflow-wrap: anywhere; }
@@ -14101,7 +14103,7 @@
           });
           var height = Math.floor(stageLimit - occupied) - 2;
           var paneWidth = side ? stage.clientWidth : pane.clientWidth;
-          var minCard = side || innerWidth < 360 ? 120 : 170;
+          var minCard = side ? 96 : innerWidth < 360 ? 120 : 170;
           var width = Math.max(Math.min(minCard, paneWidth), Math.floor(Math.min(paneWidth, 488, height * 488 / 680)));
           var needsScroll = height < Math.ceil(Math.min(minCard, paneWidth) * 680 / 488) && stageLimit >= 76;
           app.classList.toggle("cut-stage-scroll", needsScroll);
@@ -17004,8 +17006,7 @@
             return face.manaCost && Number.isFinite(face.cmc) ? face.cmc + " mana" : "";
           }).filter(Boolean).join(" or ");
           var size = card.power != null && card.toughness != null ? " " + card.power + "/" + card.toughness : "";
-          var roles = rolesFor(card);
-          var jobs = CS.SYN_ROLES.filter(function (r) { return roles[r.key]; }).map(function (r) { return CS.titleCase(r.label); });
+          var jobs = CS.printedRoles(card).map(function (r) { return CS.titleCase(r.label); });
           return [cost].concat(jobs.length ? jobs : [type && type + size]).filter(Boolean).join(CS.DOT);
         }
         function renderTrade(pair, info) {
@@ -21251,11 +21252,9 @@
             if (facts) details.appendChild(facts);
             details.appendChild(feedbackButton("Tune Deck", pair.add.name));
             var last = activePairs().pop();
-            var undo = last ? glowButton("Undo Swap", function () { if (this.isConnected) undoPair(last); }, "linkbtn undo-pair") : null;
-            if (undo) {
-              undo.title = "Restore " + last.out + " and remove " + last.name;
-              undo.setAttribute("aria-label", "Undo last swap. " + undo.title);
-            }
+            // An add and a cut made on their own screens pair up too, so say what comes back instead of "swap".
+            var restore = last && "Restore " + last.out + " and remove " + last.name;
+            var undo = last ? glowButton("Undo" + CS.DOT + restore, function () { if (this.isConnected) undoPair(last); }, "linkbtn undo-pair") : null;
             if (undo) decisions.after(undo);
             preview.appendChild(details);
             box.appendChild(preview);

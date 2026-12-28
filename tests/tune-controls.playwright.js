@@ -117,8 +117,7 @@ async function run(browser,width,height,scheme){
     const next=await pair();
     assert.ok(![skipped.inc,protectedPair.inc,swap.inc].includes(next.inc));
     assert.notEqual(next.out,protectedPair.out);
-    const undo=await p.getAttribute("#tuneView .undo-pair","aria-label");
-    assert.ok(undo.includes(swap.out)&&undo.includes(swap.inc));
+    assert.equal(await p.innerText("#tuneView .undo-pair"),"Undo · Restore "+swap.out+" and remove "+swap.inc);
     await click("#tuneView .round-finish");await fit();
     const recap=await p.textContent("#roundRecap");
     assert.match(recap,/3 reviewed/);assert.match(recap,/1 active swap/);

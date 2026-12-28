@@ -393,6 +393,13 @@ async function imported(t){
     const swipe=async(dx,dy)=>{const b=await p.locator("#stage .card").boundingBox(),x=b.x+b.width/2,y=b.y+b.height*.7;
       await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:6});await p.mouse.up();await p.waitForTimeout(700);};
     const first=await t.name();await swipe(0,-65);assert.equal(await t.name(),first,"a short push up");assert.equal(await p.isVisible("#cardView"),false);
+    // Card details fit the phone, however long the line that explains the card.
+    await p.locator("#stage .card").tap();await p.waitForSelector("#cardView[open]");
+    const wide=await p.evaluate(()=>{const d=document.querySelector("#cardView"),line=d.querySelector(".why > summary");
+      line.lastElementChild.textContent="Tap for any commander color. Adds mana without using a land. ".repeat(3);
+      return [d.scrollWidth-d.clientWidth,line.scrollWidth-line.clientWidth];});
+    assert.ok(wide.every(x=>x<=1),"card details fit the phone "+wide);
+    await p.keyboard.press("Escape");await p.waitForTimeout(600);
     await swipe(100,-120);assert.equal(await t.total(),102,"a slanted drag adds");
     await swipe(10,-170);assert.equal(await p.textContent("#segMaybe"),"2");assert.equal(await t.total(),102);
   }
