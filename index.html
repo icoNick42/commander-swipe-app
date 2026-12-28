@@ -17971,7 +17971,7 @@
             if (Math.abs(row.chance-old.chance)>=0.001) lines.push(row.label+" with 3+ lands in ten cards, "+
               (100*old.chance).toFixed(1)+"% → "+(100*row.chance).toFixed(1)+"%.");
           });
-          if (v.lift) lines.push("A direct card effect fills a checklist gap while respecting the estimated bracket.");
+          if (v.lift) lines.push("This pair meets the existing consistent-start checks and estimated bracket limit. A net deck improvement is not established.");
           lines.push("These draw estimates cannot predict casts or wins."+
             (b.comboReady?"":" Combo data is incomplete."));
           return lines;
