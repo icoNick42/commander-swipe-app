@@ -5335,6 +5335,11 @@
         body.inapp.tab-add #app.card-first.cut-stage-scroll:has(#stage :is(.card,.dealing)) #stage { flex:1 1 auto; min-height:0; max-height:var(--cut-stage-limit); overflow-y:auto; overscroll-behavior:contain; justify-content:flex-start; }
         body.inapp.tab-add #app.card-first.cut-stage-scroll #stage > * { flex:none; }
         body.tab-add #app.card-first #stage .card { max-width:100cqw; }
+        /* A held card moves inside the review stage, never over the header or
+           controls. Do not expose the next card before its own review. */
+        body.inapp.tab-add #app.card-first #stage { overflow:hidden; overflow:clip; }
+        body.inapp.tab-add #app #stage .undercard { visibility:hidden; }
+        body.inapp.tab-add #app #actions button.armed { outline:2px solid currentColor; outline-offset:-4px; }
         /* This line keeps its height, so "Added" and "Let Go to Add" never nudge the card. */
         body.tab-add #app.card-first #lookingAt { margin:2px 0; min-height:1.35em; line-height:1.35; font-size:.86rem; }
         body.tab-add #app.card-first #actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.2fr) 48px; gap:6px; max-width:480px; width:100%; margin:2px auto 4px; }
@@ -12404,7 +12409,7 @@
         function showHint(card, choice, amount) {
           if (choice && amount > 0.1) card.dataset.glow = choice;
           else delete card.dataset.glow;
-          if (curTab === "add" && choice && amount >= 1 && !$("lookingAt").dataset.confirmation)
+          if (curTab === "add" && !isNarrow() && choice && amount >= 1 && !$("lookingAt").dataset.confirmation)
             $("lookingAt").textContent = "Let Go to " + { add: "Add", skip: "Skip", maybe: "Save for Later" }[choice];
           else if (curTab === "add" && !choice) showListCaption();
           ["add", "skip", "maybe"].forEach(function (c) {
@@ -14298,13 +14303,20 @@
           // Add Cards keeps the swipe hint and the role meters under its choices.
           if (first && !side) ["keysLine", "deckStrip", "basicJump"].forEach(function (id) {
             var row = $(id), style = getComputedStyle(row);
-            if (row.getClientRects().length && style.position !== "absolute") occupied += row.offsetHeight + num(style.marginTop) + num(style.marginBottom);
+            if (row.getClientRects().length && style.position !== "absolute") {
+              // These are outside the stage: reserve their space in the stage
+              // limit, not just in the calculation of the card's own height.
+              stageLimit -= row.offsetHeight + num(style.marginTop) + num(style.marginBottom);
+            }
           });
           var height = Math.floor(stageLimit - occupied) - 2;
           var paneWidth = side ? stage.clientWidth : pane.clientWidth;
-          var minCard = side ? 96 : innerWidth < 360 ? 120 : 170;
+          var minCard = side ? 96 : first || innerWidth < 360 ? 120 : 170;
           var width = Math.max(Math.min(minCard, paneWidth), Math.floor(Math.min(paneWidth, 488, height * 488 / 680)));
-          var needsScroll = height < Math.ceil(Math.min(minCard, paneWidth) * 680 / 488) && stageLimit >= 76;
+          // At very small heights or enlarged text, let the document scroll
+          // to all controls rather than clipping content or trapping a
+          // vertical scroll gesture on the card (which is itself swipeable).
+          var needsScroll = !first && height < Math.ceil(Math.min(minCard, paneWidth) * 680 / 488) && stageLimit >= 76;
           app.classList.toggle("cut-stage-scroll", needsScroll);
           if (needsScroll) app.style.setProperty("--cut-stage-limit", Math.floor(stageLimit) + "px");
           else app.style.removeProperty("--cut-stage-limit");
