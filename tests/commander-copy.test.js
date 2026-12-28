@@ -13,6 +13,12 @@ test("a copied list starts with its commander and keeps every line as written", 
   assert.equal(CS.commanderFirst(copy, ["Real Leader"]), copy);
 });
 
+test("a line copied by name only still leads, and only that line loses its set and number", () => {
+  const text = list("1 Arbor (ABC) 12", "1 Real Leader (XYZ) 7", "1 Forest (ABC) 3");
+  const copy = CS.commanderFirst(CS.updatedDeckText(text, [], ["New Card"], null, [2]), ["Real Leader"]);
+  assert.equal(copy.trim(), list("1 Real Leader", "1 Arbor (ABC) 12", "1 Forest (ABC) 3", "1 New Card"));
+});
+
 test("both partners lead, in the chosen order", () => {
   assert.equal(CS.commanderFirst(list("1 Arbor", "1 East", "1 Forest", "1 West"), ["West", "East"]), list("1 West", "1 East", "1 Arbor", "1 Forest"));
 });

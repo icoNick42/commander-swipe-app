@@ -69,6 +69,15 @@ const extra = [
     oracle_text: exile,
   },
 ];
+extra[0].set = "tst";
+extra[0].collector_number = "1";
+extra.push({
+  ...extra[0],
+  id: "c5b1a5c0-0000-4000-8000-000000000002",
+  oracle_id: extra[0].id,
+  collector_number: "2",
+  card_faces: extra[0].card_faces.map((f, i) => ({ ...f, flavor_name: i ? "Swords of Truth" : "Cats of Truth" })),
+});
 const cards = extra
   .concat(
     decks
@@ -77,7 +86,7 @@ const cards = extra
   )
   .map((c) => ({
     ...c,
-    oracle_id: c.id,
+    oracle_id: c.oracle_id || c.id,
     legalities: { commander: "legal" },
     prices: {},
     artist: "Test artist",
@@ -85,11 +94,18 @@ const cards = extra
       normal: "https://cards.scryfall.io/normal/front/" + c.id + ".jpg",
     },
   }));
+// Cards to suggest on Add Cards: nothing from the pasted list.
+const mine = new Set(deck.cards.map((x) => x.card.name));
+const others = cards.slice(extra.length).filter((c) => !mine.has(c.name) && !/Land/.test(c.type_line)).slice(0, 40);
 /** The service's answer, with its fault: a card already answered also takes any name printed on its other half. */
 function answer(ids) {
   const data = [],
     not_found = [];
   ids.forEach((x) => {
+    if (x.set) {
+      const c = cards.find((c) => c.set === x.set && c.collector_number === x.collector_number);
+      return c ? data.push(c) : not_found.push(x);
+    }
     const c = x.id
       ? cards.find((c) => c.id === x.id)
       : data.find((c) => c.name.split(" // ").includes(x.name)) ||
@@ -129,7 +145,7 @@ async function open(browser, width, height, text, failAgain) {
     if (u.hostname === "iconick42.github.io") return r.fulfill({ json: {} });
     if (u.hostname === "api.scryfall.com") {
       const ids = req.postDataJSON()?.identifiers;
-      if (!ids) return r.fulfill({ json: { data: [], has_more: false } });
+      if (!ids) return r.fulfill({ json: { data: /search/.test(u.pathname) ? others : [], has_more: false } });
       asked.push(ids);
       if (
         failAgain &&
@@ -155,6 +171,24 @@ async function open(browser, width, height, text, failAgain) {
   await p.waitForFunction(() => !document.getElementById("app").hidden);
   await p.waitForLoadState("networkidle");
   return { ctx, p, errors, asked };
+}
+/** On a phone the notice waits on one line and leaves the card and its choices on screen. Returns it opened. */
+async function notice(p, width, count) {
+  const box = p.locator("#importIssues");
+  if (width < 900) {
+    const line = box.locator(".issue-line");
+    assert.equal(await line.innerText(), "Check " + count + (count === 1 ? " import line" : " import lines"));
+    await p.waitForSelector("#stage .card");
+    await p.waitForTimeout(400);
+    const at = await p.evaluate(() => {
+      const box = (q) => document.querySelector(q).getBoundingClientRect();
+      const c = box("#stage .card"), s = box("#stage"), a = box("#actions");
+      return { notice: box("#importIssues").height, wide: c.width, above: s.top - c.top, below: c.bottom - a.top, choices: a.bottom - box("#tabBar").top };
+    });
+    assert.ok(at.notice <= 60 && at.wide >= 250 && at.above <= 1 && at.below <= 1 && at.choices <= 1, JSON.stringify(at));
+    await line.tap();
+  }
+  return box.innerText();
 }
 async function check(browser, width, height) {
   const both = await open(browser, width, height, list);
@@ -203,6 +237,97 @@ async function check(browser, width, height) {
   );
   assert.deepEqual(down.errors, []);
   await down.ctx.close();
+  // The name and the printing are different cards: the name is used and the player is told which line to check.
+  const text = named(lines.concat("1 Swords to Plowshares (TST) 1", "1 Cats of Truth (TST) 2"));
+  const mixed = await open(browser, width, height, text);
+  assert.equal(+(await mixed.p.textContent("#deckTotal")), count + 2);
+  const note = await notice(mixed.p, width, 1);
+  const at = text.split("\n").indexOf("1 Swords to Plowshares (TST) 1") + 1;
+  assert.ok(note.includes("Line " + at + " says Swords to Plowshares, but its set and number are Emeritus of Truce. We used Swords to Plowshares."), note);
+  assert.doesNotMatch(note, /Cats of Truth/, "a printing's own name is not a mistake");
+  assert.doesNotMatch(note, /not counted/);
+  if (process.env.UX_VIEWS) await mixed.p.screenshot({ path: process.env.UX_VIEWS + "/" + width + "-import-name.png" });
+  const button = mixed.p.locator("#importIssues").getByRole("button", { name: "Update List" });
+  const box = await button.boundingBox();
+  assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1);
+  assert.ok(await mixed.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  // The copy must not hand the wrong printing to the next app. Other lines keep theirs.
+  const copied = async (p) => {
+    await p.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { window.copied = t; } } });
+      document.getElementById("copyDeckBtn").click();
+    });
+    await p.waitForFunction(() => window.copied);
+    return p.evaluate(() => window.copied.split("\n"));
+  };
+  const out = await copied(mixed.p);
+  assert.ok(out.includes("1 Swords to Plowshares") && out.includes("1 Cats of Truth (TST) 2"), out.slice(-3).join("\n"));
+  assert.ok(!out.some((l) => /\(TST\) 1$/.test(l)));
+  assert.match(await mixed.p.locator("#totalSec .copyhint").textContent(), /by name only/);
+  assert.deepEqual(mixed.errors, []);
+  await mixed.ctx.close();
+  // A name nobody knows, or a second lookup that fails, leaves only the set and number to go by. The page says that too.
+  for (const [row, used, fail] of [["1 Swrods to Plowshares (TST) 1", "Emeritus of Truce", false], ["1 Swords to Plowshares (TST) 1", "Emeritus of Truce", true]]) {
+    const list = named(lines.concat(row, "1 Cats of Truth (TST) 2")),
+      name = row.slice(2, -8);
+    const odd = await open(browser, width, height, list, fail);
+    assert.equal(+(await odd.p.textContent("#deckTotal")), count + 2);
+    const said = await notice(odd.p, width, 1);
+    const want = "Line " + (list.split("\n").indexOf(row) + 1) + " says " + name + ". We couldn't find that name, so we used its set and number: " + used + ".";
+    assert.ok(said.includes(want), said);
+    assert.doesNotMatch(said, /Cats of Truth/);
+    if (process.env.UX_VIEWS && !fail) await odd.p.screenshot({ path: process.env.UX_VIEWS + "/" + width + "-unknown-name.png" });
+    assert.ok((await copied(odd.p)).includes(row), "the printing is all this line has, so the copy keeps it");
+    assert.deepEqual(odd.errors, []);
+    await odd.ctx.close();
+  }
+  // Over 100 with bad lines, Cut Cards still shows the whole card to cut. The notice waits on one line.
+  const over = named(lines.concat("1 Swrods to Plowshares (TST) 1", "1 Swords to Plowshares (TST) 1", "1 Not A Card", "4 Plains"));
+  for (const high of width < 900 ? [844, 760] : [height]) {
+    const cut = await open(browser, width, high, over);
+    const p = cut.p, tap = (l) => (width < 900 ? l.tap() : l.click());
+    await tap(p.locator(width < 900 ? "#tabCut" : "#modeCut"));
+    await p.waitForSelector("#stage .card");
+    const line = p.locator("#importIssues .issue-line");
+    const seen = () => p.evaluate(() => {
+      const card = document.querySelector("#stage .card"), stage = document.getElementById("stage");
+      stage.scrollTop = 0;
+      const c = card.getBoundingClientRect(), s = stage.getBoundingClientRect(), a = document.getElementById("actions").getBoundingClientRect();
+      const n = document.getElementById("importIssues").getBoundingClientRect();
+      return { above: s.top - c.top, below: c.bottom - Math.min(s.bottom, a.top), notice: n.height };
+    });
+    for (let i = 0; i < 3; i++) {
+      await p.waitForTimeout(700);
+      const at = await seen();
+      if (width < 900) {
+        assert.ok(at.above <= 1 && at.below <= 1, "the whole card shows: " + width + "x" + high + " " + JSON.stringify(at));
+        assert.ok(at.notice <= 60, "the notice is one line: " + at.notice);
+        assert.equal(await line.innerText(), "Check 3 import lines");
+      } else assert.equal(await line.isVisible(), false);
+      if (i < 2) await tap(p.locator("#actions [data-choice=add]"));
+    }
+    if (process.env.UX_VIEWS) await p.screenshot({ path: process.env.UX_VIEWS + "/" + width + "x" + high + "-cut-notice.png" });
+    if (width < 900) {
+      assert.ok((await line.boundingBox()).height >= 44);
+      await tap(line);
+      await p.waitForTimeout(400);
+      assert.equal(await line.getAttribute("aria-expanded"), "true");
+      assert.ok(await p.locator("#importIssues").getByRole("button", { name: "Update List" }).isVisible());
+      assert.ok((await seen()).above <= 1, "with the notice open the top of the card can still be reached");
+      await tap(line);
+      assert.equal(await p.locator("#importIssues").getByRole("button", { name: "Update List" }).isVisible(), false);
+    }
+    // Your Deck names the card that is in the deck, not the misspelled line.
+    await p.evaluate(() => {
+      document.getElementById("tabDeck").click();
+      document.getElementById("cardsListBtn").click();
+    });
+    const rows = await p.locator("#allCardsList li span:not(.grpn)").allInnerTexts();
+    assert.ok(rows.includes("Emeritus of Truce") && !rows.some((r) => /Swrods/.test(r)), rows.join());
+    assert.match(await p.locator("#totalSec .copyhint").textContent(), /not found.*as written/);
+    assert.deepEqual(cut.errors, []);
+    await cut.ctx.close();
+  }
   console.log(
     width,
     "a card sharing a name with another card's second half loads, misses stay honest",

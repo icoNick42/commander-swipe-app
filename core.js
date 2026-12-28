@@ -168,12 +168,42 @@
     });
   };
 
+  /** A card's rules identity. Reversible printings only have it on their halves. */
+  function oracleId(sc) {
+    return sc.oracle_id || face0(sc).oracle_id || null;
+  }
+
+  /**
+   * True when a printing carries the name written on a line: its card name, or a name printed on that version (a
+   * flavor name like "Ya viene el coco", or a translation). The name on a second half doesn't count, because another
+   * card can own it. Those names are looked up instead.
+   */
+  function carriesName(sc, name) {
+    if (!sc.name) return true;
+    var names = [sc.name];
+    [sc].concat(sc.card_faces || []).forEach(function (x) {
+      if (x && x.flavor_name) names.push(x.flavor_name);
+      if (x && x.printed_name) names.push(x.printed_name);
+    });
+    var k = CS.nameKey(name);
+    return names.some(function (n) { return CS.nameKey(n) === k; });
+  }
+
+  function halfNamed(sc, name) {
+    return (sc.card_faces || []).some(function (f) { return f && CS.nameKey(f.name) === CS.nameKey(name); });
+  }
+
   /**
    * Lines the export up with Scryfall's answer. Returns one entry per export
    * line, in export order: {line, card} where card is the Scryfall card or null.
-   * Matches by set + number first, then by name (whole or front face).
+   * Matches by set + number first, then by name (whole or front face). When the
+   * two are different cards, the written name wins and `other` is the card the
+   * set and number belong to, so the page can say so. When the printing has
+   * another name and no card was found under the written one, the printing is
+   * used and `unnamed` is true. `failed`: the second lookup (CS.retryIdentifiers)
+   * got no answer, so a second half's name may still belong to another card.
    */
-  CS.matchCollection = function (cards, scryCards) {
+  CS.matchCollection = function (cards, scryCards, failed) {
     var bySetNum = Object.create(null);
     var byName = Object.create(null);
     (scryCards || []).forEach(function (sc) {
@@ -191,7 +221,14 @@
       var card = null;
       if (line.set && line.number)
         card = bySetNum[line.set + "|" + line.number] || null;
-      if (!card) card = byName[CS.nameKey(line.name)] || null;
+      var named = byName[CS.nameKey(line.name)] || null;
+      if (!card) card = named;
+      else if (!carriesName(card, line.name)) {
+        // A token or a pack insert ("Blood", "Day") never replaces a card from the list.
+        if (!named || /^(?:Token|Card|Emblem)\b/.test(named.type_line || "")) {
+          if (failed || !halfNamed(card, line.name)) return { line: line, card: card, unnamed: true };
+        } else if (!(oracleId(card) && oracleId(card) === oracleId(named))) return { line: line, card: named, other: card };
+      }
       return { line: line, card: card };
     });
   };
@@ -799,19 +836,22 @@
 
   /**
    * Export lines Scryfall didn't find by set and number (Moxfield's own
-   * numbering, like "(PLIST) 789"), as name identifiers for a second
-   * /cards/collection call. Returns [] when every line was found.
+   * numbering, like "(PLIST) 789"), or whose set and number are a card with
+   * another name, as name identifiers for a second /cards/collection call.
+   * Returns [] when every line was found under its own name.
    */
   CS.retryIdentifiers = function (cards, scryCards) {
     var found = {};
     (scryCards || []).forEach(function (sc) {
       if (sc && sc.layout !== "art_series" && sc.set && sc.collector_number)
-        found[sc.set.toLowerCase() + "|" + sc.collector_number] = true;
+        found[sc.set.toLowerCase() + "|" + sc.collector_number] = sc;
     });
     var seen = {};
     var out = [];
     (cards || []).forEach(function (c) {
-      if (!c.set || !c.number || found[c.set + "|" + c.number]) return;
+      if (!c.set || !c.number) return;
+      var sc = found[c.set + "|" + c.number];
+      if (sc && carriesName(sc, c.name)) return;
       var n = lookupName(c.name);
       if (seen[n.toLowerCase()]) return;
       seen[n.toLowerCase()] = true;
@@ -7962,8 +8002,10 @@
    * (before a sideboard or maybeboard section, if there is one).
    * Cycle 47: `basics` ({name: n}, a build's basic lands from Fill) follow the picks as "N Name" lines, so the
    * export's own lines stay as they are.
+   * `byName`: line numbers whose set and number are some other card (CS.matchCollection's `other`). Those lines are
+   * copied by name only, so the next app can't load the wrong card.
    */
-  CS.updatedDeckText = function (exportText, cuts, pickNames, basics) {
+  CS.updatedDeckText = function (exportText, cuts, pickNames, basics, byName) {
     var more = {};
     Object.keys(basics || {}).forEach(function (n) {
       if (basics[n] > 0 && CS.isBasicLand(n)) more[CS.nameKey(n)] = { name: n, n: Math.floor(basics[n]) };
@@ -7979,9 +8021,14 @@
     String(exportText || "")
       .replace(/^\uFEFF/, "")
       .split(/\r?\n/)
-      .forEach(function (raw) {
+      .forEach(function (raw, i) {
         var line = raw.replace(MARKERS, "").trim();
         var m = line && line.indexOf("//") !== 0 ? CARD_LINE.exec(line) : null;
+        if (m && m[3] && (byName || []).indexOf(i + 1) !== -1) {
+          var from = raw.lastIndexOf("(" + m[3] + ")");
+          var to = raw.indexOf(m[4], from + m[3].length + 2) + m[4].length;
+          raw = raw.slice(0, from).replace(/\s+$/, "") + raw.slice(to);
+        }
         if (!m) {
           var bare = line.replace(/:$/, "").trim();
           if (line && (/:$/.test(line) || SECTION_WORDS.test(bare)))

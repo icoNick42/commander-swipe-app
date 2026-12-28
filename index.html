@@ -4575,6 +4575,14 @@
       #app #sideTabs button, #app #listSeg button, #app .cutend button, #app #copyDeckBtn, #app #doneCopyBtn, #app #copyBtn,
       #app #quickLists button, #app .cut-views button, #stripMeters button { min-height: 44px; }
       #deckSheet #deckSummary { padding-block: 12px; min-height: 44px; }
+      #app #importIssues :is(button, summary) { min-height: 44px; }
+      #app #importIssues summary { padding-block: 12px; cursor: pointer; }
+      #app #importIssues .issue-line { display: none; }
+      @media (max-width: 899px) {
+        /* The card needs the room. One line opens the whole notice. */
+        body:is(.tab-add,.tab-cut) #app #importIssues .issue-line { display: block; width: 100%; padding: 4px 10px; font-size: .94rem; }
+        body:is(.tab-add,.tab-cut) #app #importIssues:not(.open) > :not(.issue-line) { display: none; }
+      }
       #deckSheet #newDeckSheetBtn { background: var(--gold); color: #221807; }
       #app #cutScope, #app .cut-clear button, #app #planChangeBtn { min-height: 44px; }
       #app .cut-clear button { display: block; width: min(100%, 17rem); margin: 8px auto; }
@@ -5319,7 +5327,7 @@
         body.inapp.tab-add #app.card-first:has(#stage :is(.card,.dealing)) { display:flex; flex-direction:column; min-height:calc(100dvh - var(--tab-height,68px) - 25px); }
         body.inapp.tab-add #app.card-first:has(#stage :is(.card,.dealing)) :is(.layout,.swipecol) { display:flex; flex-direction:column; flex:1 0 auto; min-height:0; }
         body.inapp.tab-add #app.card-first:has(#stage :is(.card,.dealing)) #stage { flex:1 0 auto; justify-content:center; padding-block:4px 6px; }
-        body.inapp.tab-add #app.card-first.cut-stage-scroll #stage { flex:1 1 auto; min-height:0; max-height:var(--cut-stage-limit); overflow-y:auto; overscroll-behavior:contain; justify-content:flex-start; }
+        body.inapp.tab-add #app.card-first.cut-stage-scroll:has(#stage :is(.card,.dealing)) #stage { flex:1 1 auto; min-height:0; max-height:var(--cut-stage-limit); overflow-y:auto; overscroll-behavior:contain; justify-content:flex-start; }
         body.inapp.tab-add #app.card-first.cut-stage-scroll #stage > * { flex:none; }
         body.tab-add #app.card-first #stage .card { max-width:100cqw; }
         /* This line keeps its height, so "Added" and "Let Go to Add" never nudge the card. */
@@ -5397,7 +5405,7 @@
           padding-block: 8px;
           background: radial-gradient(ellipse at center, #30273d28, transparent 72%);
         }
-        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app.cut-stage-scroll #stage {
+        body.inapp.tab-cut:not(.cut-as-list):not(.no-cuts-needed) #app.cut-stage-scroll:has(#stage .card) #stage {
           flex: 1 1 auto;
           min-height: 0;
           max-height: var(--cut-stage-limit);
@@ -6263,7 +6271,7 @@
       </p>
     </footer>
 
-    <script src="core.js?v=110"></script>
+    <script src="core.js?v=111"></script>
     <script>
       (function () {
         "use strict";
@@ -7222,6 +7230,7 @@
             .then(function (r) {
               // A printing Scryfall doesn't know by set and number (Moxfield's
               // own numbering, like "(PLIST) 789") gets a second try by name.
+              // So does a line whose set and number are some other card.
               var retry = CS.retryIdentifiers(parsed.cards, r.data);
               if (!retry.length || token !== loadSeq) return r;
               return collection(retry)
@@ -7229,12 +7238,12 @@
                   return { data: r.data.concat(r2.data), notFound: r2.notFound };
                 })
                 .catch(function () {
-                  return r; // the first answer still loads the deck
+                  return { data: r.data, notFound: r.notFound, failed: true }; // the first answer still loads the deck
                 });
             })
             .then(function (r) {
               if (token !== loadSeq) return;
-              var matched = CS.matchCollection(parsed.cards, r.data);
+              var matched = CS.matchCollection(parsed.cards, r.data, r.failed);
               var candidates = CS.commanderCandidates(matched);
               if (sampleMode && (CS.importCounts(matched).resolved !== 100 ||
                   !candidates.some(function (c) { return c.name === preferCommander; }))) {
@@ -7329,27 +7338,51 @@
           });
           var issue = $("importIssues");
           var counts = S.importCounts;
-          issue.hidden = !notFound.length && !S.parsed.unread.length;
+          // The name and the set and number are different cards, or no card has that name (CS.matchCollection).
+          var mixed = S.matched.filter(function (m) { return m.other || m.unnamed; }).map(function (m) {
+            var says = "Line " + m.line.lineNo + " says " + m.line.name, used = CS.frontName(m.card.name);
+            return m.other
+              ? says + ", but its set and number are " + CS.frontName(m.other.name) + ". We used " + used + "."
+              : says + ". We couldn't find that name, so we used its set and number: " + used + ".";
+          });
+          var unnamed = S.matched.some(function (m) { return m.unnamed; });
+          if (!sampleMode) document.querySelector("#totalSec .copyhint").textContent = "Keeps your imported printings" +
+            (wrongPrintings().length ? ". Mismatched lines copy by name only" : "") +
+            (unnamed ? ". Names not found copy as written" : "") + (unnamed || wrongPrintings().length ? "." : "");
+          var misses = S.parsed.unread.length + notFound.length + mixed.length;
+          var checkLines = "Check " + misses + (misses === 1 ? " import line" : " import lines");
+          issue.hidden = !misses;
+          issue.classList.remove("open");
           issue.replaceChildren();
           if (!issue.hidden) {
+            var line = glowButton(checkLines, function () {
+              this.setAttribute("aria-expanded", String(issue.classList.toggle("open")));
+            }, "issue-line");
+            line.setAttribute("aria-expanded", "false");
+            issue.append(line);
             var lines = notFound.map(function (m) {
               return (m.line.side ? "Sideboard " : "") + (m.line.qty || 1) + " " + m.line.name;
             }).concat(S.parsed.unread.map(function (u) { return "Line " + u.lineNo + " " + u.text; }));
+            var all = lines.concat(mixed);
             var detail = el("details", null, [
-              el("summary", { text: "Review " + lines.length + (lines.length === 1 ? " line" : " lines") }),
-              el("ul", null, lines.map(function (n) { return el("li", { text: n }); })),
+              el("summary", { text: "Review " + all.length + (all.length === 1 ? " line" : " lines") }),
+              el("ul", null, all.map(function (n) { return el("li", { text: n }); })),
             ]);
-            issue.append(
+            if (lines.length) issue.append(
               el("p", { text: counts.resolved + " cards recognized in your list. " +
                 (counts.unresolved ? counts.unresolved + " not counted. " : "") +
                 "Check " + lines[0] + (lines.length > 1 ? " and " + (lines.length - 1) + " more." : ".") }),
-              detail,
-              glowButton("Update List", function () { $("changeDeckBtn").click(); }),
             );
+            if (mixed.length) issue.append(
+              el("p", { text: mixed[0] + (mixed.length > 1 ? " " + (mixed.length - 1) + " more like this." : "") }),
+            );
+            // One mixed-up line is already told in full above.
+            if (all.length > 1 || lines.length) issue.append(detail);
+            issue.append(glowButton("Update List", function () { $("changeDeckBtn").click(); }));
           }
           // The current count is already next to the deck name. Show only actionable details.
-          var parts = [], misses = S.parsed.unread.length + notFound.length;
-          if (misses) parts.push("Check " + misses + (misses === 1 ? " import line" : " import lines"));
+          var parts = [];
+          if (misses) parts.push(checkLines);
           if (S.carried) parts.push("Choices kept from your earlier list");
           if (S.pairCut && S.pairCut.length) parts.push("Second commander cut");
           $("deckReport").hidden = !parts.length;
@@ -7391,6 +7424,8 @@
               ),
             );
           }
+          if (mixed.length)
+            box.appendChild(el("ul", null, mixed.map(function (n) { return el("li", { text: n }); })));
           if (notFound.length) {
             box.appendChild(
               el("p", {
@@ -17885,7 +17920,7 @@
           renderCutsAll();
           var left = deckTotals().total - 100;
           status(
-            "Cut: " + e.name +
+            "Cut: " + shownName(e.name) +
               (left > 0 ? ". Still " + left + " over 100." : ""),
           );
         }
@@ -17900,7 +17935,7 @@
           persist();
           noteChange();
           renderCutsAll();
-          status("Put back: " + name); // cycle 61
+          status("Put back: " + shownName(name)); // cycle 61
         }
 
         function renderCutsAll() {
@@ -18061,7 +18096,8 @@
           var groupBox = el("div", { class: "allgroups", id: "allCardsList" });
           function rowFor(e, removed) {
             var qty = removed ? e.cut || 1 : e.qty;
-            var label = (qty > 1 ? qty + " " : "") + e.name;
+            var shown = shownName(e.name);
+            var label = (qty > 1 ? qty + " " : "") + shown;
             var edit = removed ? e.restore : e.remove;
             var action = removed ? "Put Back" : e.label;
             return el("li", { class: removed ? "is-cut" : "" }, [
@@ -18070,7 +18106,7 @@
               edit ? el("button", {
                 type: "button",
                 class: removed ? "restore" : "cut",
-                "aria-label": (removed ? "Put back" : action) + " " + e.name,
+                "aria-label": (removed ? "Put back" : action) + " " + shown,
                 text: action,
                 onclick: function () {
                   if (!this.isConnected) return;
@@ -18557,6 +18593,18 @@
           $("doneCopyBtn").classList.remove("copied");
         }
 
+        /** The name to show for a deck line: the card in the deck when no card has the written name. */
+        function shownName(name) {
+          var key = CS.nameKey(name);
+          var m = S.matched.find(function (x) { return x.unnamed && CS.nameKey(x.line.name) === key; });
+          return m ? CS.frontName(m.card.name) : name;
+        }
+
+        /** Import lines whose set and number are some other card than the one named. */
+        function wrongPrintings() {
+          return S.matched.filter(function (m) { return m.other; }).map(function (m) { return m.line.lineNo; });
+        }
+
         function exportTextFor(t) {
           if (t.pending.some(function (id) { return !S.cardInfo[id]; })) return null;
           return CS.commanderFirst(CS.updatedDeckText(
@@ -18566,6 +18614,7 @@
               return S.cardInfo[id].name;
             }),
             S.build ? S.build.rec.basics : null, // cycle 47
+            wrongPrintings()
           ), [].concat(teamNames()).map(function (name) {
             // The list may use another printed name for the same card.
             var m = S.matched.find(function (x) { return x.card && !x.line.side && x.card.name === name; });
