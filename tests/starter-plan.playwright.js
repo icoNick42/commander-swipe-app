@@ -41,7 +41,19 @@ async function run(browser,width,height,mode){
   const p=await ctx.newPage();
   p.on("pageerror",e=>errors.push(e.message));
   p.setDefaultTimeout(11000);
-  const click=s=>mobile?p.tap(s):p.click(s);
+  const click=async s=>{
+    const loc=p.locator(s);
+    if(mobile && await p.locator("#planSheet[open]").count()){
+      // Model a real finger scrolling the sheet before tapping an offscreen item.
+      // WebKit's immediate synthetic tap after an automatic dialog scroll can
+      // miss a moving target; verify a steady visible hit point first.
+      await loc.evaluate(el=>el.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"}));
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      const hit=await loc.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+      assert.ok(hit,"plan tap hit point covered: "+s);
+    }
+    return mobile?loc.tap():loc.click();
+  };
   const plan=()=>p.evaluate(n=>{
     if(localStorage.getItem("cs:"+CS.planKey(n))!==null)throw Error("Commander-wide write");
     const keys=Object.keys(localStorage).filter(k=>k.startsWith("cs:deckPlan:"));
@@ -69,30 +81,73 @@ async function run(browser,width,height,mode){
       assert.ok(await p.isVisible("#planAsk [data-run]"));
       assert.ok(await p.isVisible("#planAsk [data-win]"));
       assert.equal(await p.locator(".starter-plan").count(),0);
-      if(process.env.VIEWS){
-        await p.locator("#planRow").scrollIntoViewIfNeeded();
-        if(!full)await p.locator("#planRow").screenshot({path:process.env.VIEWS+"/current-list-"+width+".png"});
-        await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/plan-before-note-"+width+"-"+mode+".png"});
-      }
-      const before=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("cs:deckPlan:")));
-      assert.equal(before.length,0);
-      const notes=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("cs:deckPlan:")).map(k=>[k,JSON.parse(localStorage.getItem(k))]));
-      await p.locator("#planNote-themes").fill("Artifacts and returning creatures");
-      await p.locator("#planNote-wins").focus();await p.keyboard.type("Attack with tapped tokens");
-      assert.equal(await p.textContent("#planUseBtn"),"Save notes");
-      if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/plan-notes-"+width+"-"+mode+".png"});
-      await click("#planUseBtn");await total(initial);await p.waitForSelector("#ownPlanNotes");
-      assert.match(await p.textContent("#ownPlanNotes"),/Artifacts and returning creatures/);
-      if(process.env.VIEWS&&!full)await p.locator("#planRow").screenshot({path:process.env.VIEWS+"/current-list-"+width+".png"});
-      let saved=await notes();assert.equal(saved.length,1);assert.equal(saved[0][1].answer.skipped,true);
-      assert.deepEqual(saved[0][1].notes,{themes:"Artifacts and returning creatures",wins:"Attack with tapped tokens"});
+      const records=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("cs:deckPlan:")).map(k=>[k,JSON.parse(localStorage.getItem(k))]));
+      const fit=async()=>{
+        const bad=await p.evaluate(()=>[...document.querySelectorAll("#planAsk,#planAsk button,#planAsk select")].filter(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width&&(r.left<0||r.right>innerWidth+1||el.scrollWidth>el.clientWidth+1);
+        }).map(el=>el.id||el.textContent));
+        assert.deepEqual(bad,[]);
+      };
+      const noNotes=async()=>{
+        assert.equal(await p.locator("#planAsk textarea,#ownPlanNotes").count(),0);
+        assert.doesNotMatch(await p.innerText("#planAsk"),/missing themes|your win approach|save notes/i);
+      };
+      await noNotes();await fit();
+      assert.equal((await records()).length,0);
+      if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/initial-"+width+"-"+mode+".png"});
+      // All recognized themes/wins remain discoverable at the cap; no new keys.
+      const options=await p.evaluate(()=>({
+        runs:[...document.querySelectorAll("#planAsk [data-run],#planMore option")].map(e=>e.dataset.run||e.value).filter(Boolean).sort(),
+        wins:[...document.querySelectorAll("#planAsk [data-win]")].map(e=>e.dataset.win).filter(Boolean).sort(),
+        knownRuns:CS.PLAN_RUNS.slice().sort(), knownWins:CS.PLAN_WINS.slice().sort()
+      }));
+      assert.deepEqual(options.runs,options.knownRuns);
+      assert.deepEqual(options.wins,options.knownWins);
+      const selected=p.locator('#planAsk [data-run][aria-pressed="true"]');
+      while(await selected.count())await selected.first().click();
+      await click('#planAsk [data-run="artifacts"]');
+      await p.selectOption("#planMore","enchantments");
+      await click("#planMoreAdd");await click('#planAsk [data-win="drain"]');
+      assert.equal(await selected.count(),2);
+      assert.match(await p.locator("#planAsk legend").first().innerText(),/Max 2/i);
+      assert.ok(await p.isDisabled("#planMoreAdd"));
+      assert.ok(await p.isDisabled('#planAsk [data-run="blink"]'));
+      await fit();
+      if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/selected-"+width+"-"+mode+".png"});
+      await click("#planUseBtn");await total(initial);await p.waitForSelector("#planSheet",{state:"hidden"});
+      let saved=(await records())[0];assert.ok(saved);
+      assert.deepEqual(saved[1].answer.runs.slice().sort(),["artifacts","enchantments"]);
+      assert.equal(saved[1].answer.wins,"drain");
+      assert.equal(Object.hasOwn(saved[1],"notes"),false);
+      // Inject an existing legacy record as it would have been saved by 12342435.
+      // Future plan saving / estimate reset must preserve all note data although hidden.
+      const legacy={themes:"Artifacts and returning creatures",wins:"Attack with tapped tokens"};
+      await p.evaluate(({key,legacy})=>{
+        const prior=JSON.parse(localStorage.getItem(key));prior.notes=legacy;
+        localStorage.setItem(key,JSON.stringify(prior));
+      },{key:saved[0],legacy});
       await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");await total(initial);
-      await openPlan();assert.equal(await p.locator("#planNote-themes").inputValue(),"Artifacts and returning creatures");
-      await p.locator("#planNote-wins").fill("not saved");await click("#planSkipBtn");
-      assert.deepEqual(await notes(),saved);
+      await openPlan();await noNotes();await fit();
+      assert.equal(await p.locator('#planAsk [data-run="artifacts"]').getAttribute("aria-pressed"),"true");
+      assert.equal(await p.locator('#planAsk [data-run="enchantments"]').getAttribute("aria-pressed"),"true");
+      assert.equal(await p.locator('#planAsk [data-win="drain"]').getAttribute("aria-pressed"),"true");
+      const snapshot=await records();
+      await click('#planAsk [data-run="artifacts"]');await p.waitForSelector('#planAsk [data-run="artifacts"][aria-pressed="false"]');
+      await click('#planAsk [data-run="blink"]');await p.waitForSelector('#planAsk [data-run="blink"][aria-pressed="true"]');
+      await click("#planSkipBtn");assert.deepEqual(await records(),snapshot);
       await p.locator("#planChangeBtn").click();await p.waitForSelector("#planSheet[open]");
-      await p.locator("#planNote-themes").fill("");await p.locator("#planNote-wins").fill("");
-      await click("#planUseBtn");assert.equal((await notes())[0][1].notes,undefined);await total(initial);
+      await click('#planAsk [data-run="artifacts"]');await p.waitForSelector('#planAsk [data-run="artifacts"][aria-pressed="false"]');
+      await click('#planAsk [data-run="blink"]');await p.waitForSelector('#planAsk [data-run="blink"][aria-pressed="true"]');
+      await click("#planUseBtn");await total(initial);await p.waitForSelector("#planSheet",{state:"hidden"});
+      saved=(await records())[0];assert.deepEqual(saved[1].notes,legacy);
+      assert.deepEqual(saved[1].answer.runs.slice().sort(),["blink","enchantments"]);
+      assert.equal(await p.locator("#ownPlanNotes").count(),0);
+      if(process.env.VIEWS)await p.locator("#planRow").screenshot({path:process.env.VIEWS+"/goal-"+width+"-"+mode+".png"});
+      await p.locator("#planChangeBtn").click();await p.waitForSelector("#planSheet[open]");
+      await click("#useDeckRead");await p.waitForSelector("#planSheet",{state:"hidden"});
+      saved=(await records())[0];assert.equal(saved[1].answer.skipped,true);assert.deepEqual(saved[1].notes,legacy);
+      await total(initial);
     }else{
       await p.fill("#cmdSearch",commander.name);await click("#cmdResults button");await p.waitForTimeout(550);await click("#buildBtn");
       await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");await total(1);
@@ -161,7 +216,7 @@ async function run(browser,width,height,mode){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
-    for(const [w,h] of process.env.GAMEPLAN_ONLY?[[440,956],[320,568]]:apple?[[320,568],[390,844]]:[[1363,936]]){
+    for(const [w,h] of process.env.GAMEPLAN_ONLY?(apple?[[440,956],[320,568]]:[[440,956],[1363,936]]):apple?[[320,568],[390,844]]:[[1363,936]]){
       for(const mode of process.env.GAMEPLAN_ONLY?["full","partial"]:["skip","accept","control","custom","full"])await run(browser,w,h,mode);
     }
   }finally{await browser.close();}

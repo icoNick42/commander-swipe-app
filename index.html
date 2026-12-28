@@ -3640,13 +3640,28 @@
         line-height: 1.3;
       }
       #planRow { border: 1px solid var(--line); }
-      #planRow .own-plan-notes { display:grid; gap:5px; margin-top:8px; overflow-wrap:anywhere; }
-      #planRow .own-plan-notes p { color:var(--text); margin:0; font-size:.85rem; }
-      #planAsk .own-plan-input { display:grid; gap:6px; margin:10px 0; }
-      #planAsk .own-plan-input textarea { width:100%; min-height:58px; resize:vertical; padding:8px; box-sizing:border-box;
-        background:var(--soft); border:1px solid var(--line); border-radius:8px; color:var(--text); font:inherit; }
-      #planAsk .own-plan-input label { color:var(--text); font-weight:700; }
-      #planAsk .own-plan-input p { margin:0; }
+      #planAsk .goal-choices {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;
+      }
+      #planAsk .goal-choices button {
+        display:flex; align-items:center; justify-content:space-between; gap:6px;
+        text-align:left; white-space:normal; overflow-wrap:anywhere;
+        border:1px solid var(--line); border-radius:9px; padding:8px 10px;
+        min-height:44px; min-width:0; line-height:1.25; color:var(--text);
+      }
+      #planAsk .goal-choices button[aria-pressed="true"] {
+        border-color:var(--accent-line); color:var(--accent-text);
+      }
+      #planAsk .goal-choices button[aria-pressed="true"]::after {
+        content:"✓"; flex:none; font-size:1rem; font-weight:800;
+      }
+      #planAsk .goal-choices .more-themes {
+        grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) auto;
+        align-items:stretch; gap:7px;
+      }
+      #planAsk .goal-choices .more-themes select {
+        min-width:0; width:100%; border:1px solid var(--line); border-radius:9px;
+      }
       #app #interactionLine .ix-stats { display:flex; gap:5px 12px; flex-wrap:wrap; color:var(--text); }
       #app #interactionLine .ix-details { margin-top:7px; padding:0; list-style:none; color:var(--text); display:grid; gap:6px; }
       #app .dk-game:not(.more) #interactionLine .ix-details { display:none; }
@@ -4471,6 +4486,8 @@
       .planask select { max-width: 100%; }
         #planAsk #useDeckRead, #planAsk #reviewOlderPlan { min-height: 44px; padding: 8px 10px; white-space: normal; }
       .planask .row { position: sticky; bottom: 0; background: var(--panel); padding-block: 6px; }
+      /* Keep the review actions from covering theme choices in a short sheet. */
+      #planAsk:not(.starter-plan) > .row { position: static; }
       #clearTypes { color: var(--gold); max-width: 100%; overflow-wrap: anywhere; font-size: .82rem; }
       @media (min-width: 900px) {
         .inapp #app .deckbar { z-index: 31; }
@@ -11169,12 +11186,19 @@
           return CS.planWord(k, r); // cycle 48: "Voltron" only for a deck that suits up one creature
         }
 
+        // Presentation only: keep the engine's plan keys and natural sentence wording unchanged.
+        function planLabel(k) {
+          return planWord(k).replace(/(^|\s)([a-z])/g, function (_, space, letter) {
+            return space + letter.toUpperCase();
+          });
+        }
+
         /** Cycle 61: the plan sheet's draft (from the saved answer, else the read) and the read in words. */
         function planDraftNow() {
           var read = CS.planRead(S.profile && S.profile.route);
           if (!S.planDraft) {
             var a = hasChosenPlan() ? S.planAnswer : read;
-            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false, notes: currentPlanNotes() };
+            S.planDraft = { runs: a.runs.slice(), wins: a.wins || null, touched: false };
           }
           var words = read.runs.map(planWord).join(" and ");
           if (read.wins) words += (words ? ", winning by " : "winning by ") + planWord(read.wins);
@@ -11228,7 +11252,7 @@
           } else {
             function choice(id, label, keys, selected) {
               var select = el("select", { id: id, onchange: update }, [el("option", { value: "", text: "Not sure yet" })]);
-              keys.forEach(function (k) { select.appendChild(el("option", { value: k, text: planWord(k) })); });
+              keys.forEach(function (k) { select.appendChild(el("option", { value: k, text: planLabel(k) })); });
               select.value = selected || "";
               box.appendChild(el("label", null, [label, select]));
               return select;
@@ -11287,7 +11311,7 @@
             var old = $("planAsk");
             if (old) old.replaceWith(planAskBox());
             var f = $("planAsk") && $("planAsk").querySelector("[data-focus]");
-            if (f) f.focus();
+            if (f) f.focus({ preventScroll: true });
           };
           earlierPlanButton(box, dr, redraw);
           if (dr.reviewed) box.appendChild(el("p", { class: "small", text: "Check these choices before saving them to this deck." }));
@@ -11303,8 +11327,16 @@
             if (runKeys.indexOf(k) === -1) runKeys.push(k);
           });
           var full = dr.runs.length >= 2;
-          runKeys = dr.runs.concat(runKeys.filter(function (k) { return dr.runs.indexOf(k) === -1; }));
-          var runs = el("div", { class: "chips" });
+          // Keep positions stable as a player taps choices. Moving selected
+          // buttons to the front can move another target underneath the finger.
+          if (!dr.runOrder) dr.runOrder = dr.runs.concat(runKeys.filter(function (k) {
+            return dr.runs.indexOf(k) === -1;
+          }));
+          runKeys.forEach(function (k) {
+            if (dr.runOrder.indexOf(k) === -1) dr.runOrder.push(k);
+          });
+          runKeys = dr.runOrder.slice();
+          var runs = el("div", { class: "chips goal-choices" });
           runKeys.forEach(function (k) {
             var on = dr.runs.indexOf(k) !== -1;
             runs.appendChild(
@@ -11312,7 +11344,7 @@
                 type: "button",
                 "aria-pressed": on ? "true" : "false",
                 "data-run": k,
-                text: planWord(k) + (read.runs.indexOf(k) !== -1 ? " (my read)" : ""),
+                text: planLabel(k) + (read.runs.indexOf(k) !== -1 ? " (Suggested)" : ""),
                 onclick: function () {
                   var i = dr.runs.indexOf(k);
                   if (i !== -1) dr.runs.splice(i, 1);
@@ -11327,33 +11359,30 @@
             return runKeys.indexOf(k) === -1;
           });
           if (full) runs.querySelectorAll('[aria-pressed="false"]').forEach(function (b) { b.disabled = true; });
-          if (rest.length && !full) {
-            var more = el("select", { id: "planMore", "aria-label": "Something else the deck runs on" }, [el("option", { value: "", text: "Something else..." })].concat(
+          if (rest.length) {
+            var more = el("select", { id: "planMore", "aria-label": "More Themes" }, [el("option", { value: "", text: "More Themes…" })].concat(
               rest.map(function (k) {
-                return el("option", { value: k, text: planWord(k) });
+                return el("option", { value: k, text: planLabel(k) });
               }),
             ));
             // review Should 4: arrowing through a closed list fires change on each press, so adding waits for a button
-            runs.appendChild(more);
-            runs.appendChild(
-              el("button", {
-                type: "button",
-                id: "planMoreAdd",
-                text: "Add Theme",
-                onclick: function () {
-                  var k = more.value;
-                  if (!k) return;
-                  if (dr.runs.indexOf(k) === -1) {
-                    dr.runs.push(k);
-                  }
-                  dr.focusKey = "run:" + k;
-                  redraw();
-                },
-              }),
-            );
+            var addTheme = el("button", {
+              type: "button",
+              id: "planMoreAdd",
+              text: "Add Theme",
+              onclick: function () {
+                var k = more.value;
+                if (!k || dr.runs.length >= 2) return;
+                if (dr.runs.indexOf(k) === -1) dr.runs.push(k);
+                dr.focusKey = "run:" + k;
+                redraw();
+              },
+            });
+            addTheme.disabled = full;
+            runs.appendChild(el("div", { class: "more-themes" }, [more, addTheme]));
           }
-          box.appendChild(el("fieldset", null, [el("legend", { text: "Themes" + CS.DOT + dr.runs.length + " of 2" + (full ? " (remove one to change)" : "") }), runs]));
-          var wins = el("div", { class: "chips" });
+          box.appendChild(el("fieldset", null, [el("legend", { text: "Themes" + CS.DOT + dr.runs.length + " Selected (Max 2)" }), runs]));
+          var wins = el("div", { class: "chips goal-choices" });
           CS.PLAN_WINS.concat([null]).forEach(function (k) {
             var on = (dr.wins || null) === k;
             wins.appendChild(
@@ -11361,7 +11390,7 @@
                 type: "button",
                 "aria-pressed": on ? "true" : "false",
                 "data-win": k || "",
-                text: (k ? planWord(k) : "not sure") + (k && read.wins === k ? " (my read)" : ""),
+                text: (k ? planLabel(k) : "Not Sure") + (k && read.wins === k ? " (Suggested)" : ""),
                 onclick: function () {
                   dr.wins = k;
                   dr.focusKey = "win:" + (k || "");
@@ -11370,30 +11399,11 @@
               }),
             );
           });
-          box.appendChild(el("fieldset", null, [el("legend", { text: "How you want to win" }), wins]));
+          box.appendChild(el("fieldset", null, [el("legend", { text: "How You Want to Win · Choose One" }), wins]));
           var same = CS.samePlan(dr, read);
           var empty = !dr.runs.length && !dr.wins;
-          var notes = el("div", { class:"own-plan-input" });
-          notes.appendChild(el("p", {class:"small", text:"Missing a theme or win approach? Save your own notes for this list. These do not affect card suggestions."}));
-          [["themes","Missing themes"],["wins","Your win approach"]].forEach(function (field) {
-            var id = "planNote-" + field[0];
-            notes.appendChild(el("label", {for:id,text:field[1]}));
-            var input = el("textarea", {id:id,maxlength:"240",rows:"2"});
-            input.value = dr.notes[field[0]];
-            input.addEventListener("input",function () {
-              dr.notes[field[0]] = input.value;
-              refreshSave();
-            });
-            notes.appendChild(input);
-          });
-          box.appendChild(notes);
-          var noteChanged = function () { return JSON.stringify(dr.notes) !== JSON.stringify(currentPlanNotes()); };
           var use = el("button", { type: "button", class: "primary", id: "planUseBtn", text: same ? "Looks right" : "Use this plan", onclick: savePlanAnswer });
-          function refreshSave() {
-            use.textContent = noteChanged() ? (dr.touched ? "Save goal & notes" : "Save notes") : same ? "Looks right" : "Use this plan";
-            use.disabled = empty && !same && !noteChanged();
-          }
-          refreshSave();
+          use.disabled = empty && !same;
           box.appendChild(
             el("div", { class: "row" }, [
               use,
@@ -11433,12 +11443,6 @@
             typeof notes.themes === "string" && notes.themes.length <= 240 &&
             typeof notes.wins === "string" && notes.wins.length <= 240;
         }
-        function currentPlanNotes() {
-          var record;
-          try { record = JSON.parse(S.planSnapshot || "null"); } catch (_) { record = null; }
-          var notes = record && record.notes;
-          return validPlanNotes(notes) ? {themes:notes.themes,wins:notes.wins} : {themes:"",wins:""};
-        }
         function readOwnedPlan(owner, data) {
           if (!data || data.v !== 1 || data.revision !== owner.revision ||
               (Object.prototype.hasOwnProperty.call(data,"notes") && !validPlanNotes(data.notes))) return null;
@@ -11470,8 +11474,8 @@
         }
 
         function planDescription(answer) {
-          var words = answer.runs.map(planWord);
-          if (answer.wins) words.push(planWord(answer.wins));
+          var words = answer.runs.map(planLabel);
+          if (answer.wins) words.push(planLabel(answer.wins));
           return words.join(CS.DOT);
         }
 
@@ -11504,7 +11508,7 @@
           }));
         }
 
-        function storePlan(ans, notes) {
+        function storePlan(ans) {
           if (S.planLocked || !S.planOwner) return false;
           var owner = S.planOwner;
           var current = store.get(owner.key, null);
@@ -11518,8 +11522,10 @@
             return false;
           }
           var record = { v: 1, revision: owner.revision, answer: CS.cleanPlanAnswer(ans) };
-          notes = notes || currentPlanNotes();
-          if (validPlanNotes(notes) && (notes.themes || notes.wins)) record.notes = {themes:notes.themes,wins:notes.wins};
+          // Legacy personal notes are no longer shown or editable. Preserve the
+          // existing field verbatim when saving or resetting the structured goal.
+          if (current && Object.prototype.hasOwnProperty.call(current, "notes"))
+            record.notes = current.notes;
           if (!store.set(owner.key, record)) {
             holdSaveBase();
             S.saveFailed = true;
@@ -11551,14 +11557,10 @@
           var dr = S.planDraft || { runs: [], wins: null };
           // review Must 1: keep the read the player saw, so a later read of an edited deck is steered only by the change
           var ans = { v: 1, runs: dr.runs.slice(), wins: dr.wins || null, read: CS.planRead(S.profile && S.profile.route), updated: Date.now() };
-          var notes = dr.notes || currentPlanNotes();
-          var notesChanged = JSON.stringify(notes) !== JSON.stringify(currentPlanNotes());
-          // A personal note alone never confirms a suggested structured plan.
-          if (notesChanged && !dr.touched) ans = S.planAnswer || {v:1,skipped:true,updated:Date.now()};
-          if (!storePlan(ans, notes)) return;
+          if (!storePlan(ans)) return;
           closePlanAsk();
           rebuildProfile();
-          status(notesChanged ? "Notes saved for this deck." : "Goal saved for this deck.");
+          status("Goal saved for this deck.");
         }
 
         // The plan opens only on request, in its sheet. Closing it saves nothing.
@@ -17884,12 +17886,6 @@
                 el("span", { class: "k", text: planView.label }),
                 el("p", { id: "planText", text: planView.text }),
                 planView.note ? el("p", { class: "small muted", id: "planEvidence", text: planView.note }) : null,
-                !S.planLocked && (currentPlanNotes().themes || currentPlanNotes().wins) ?
-                  el("div",{class:"own-plan-notes",id:"ownPlanNotes"},[
-                    currentPlanNotes().themes ? el("p",null,[el("b",{text:"My themes: "}),currentPlanNotes().themes]) : null,
-                    currentPlanNotes().wins ? el("p",null,[el("b",{text:"My win approach: "}),currentPlanNotes().wins]) : null,
-                    el("p",{class:"small",text:"Your notes; not used in recommendations."})
-                  ]) : null,
               ]),
               S.planLocked
                 ? null
