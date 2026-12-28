@@ -31,11 +31,20 @@ async function run(browser,w,h,options,goal=""){
     const reviewed=new Set();
     await require("./kaust-sample")(p);
     await click("#sampleBtn");
-    await p.waitForSelector("#roundGoal");
-    if(goal)await p.selectOption("#roundGoal",goal);
-    await click(".round-start");
+    await p.waitForSelector("#tuneView .tune-swap");
+    assert.equal(await p.isVisible("#filterSheet"),false);
+    assert.deepEqual(await p.locator("#tuneView .tune-actions button").evaluateAll(buttons=>buttons.map(b=>b.firstChild.textContent)),
+      ["Keep Card","Skip","Swap"]);
+    assert.equal(await p.isVisible("#tuneView .round-finish"),false);
+    if(goal){
+      await click("#tuneView .round-restart");
+      await click('#filterSheet[open] [data-goal="'+goal+'"]');
+      assert.equal(await p.inputValue("#roundGoal"),goal);
+      await click("#filterDone");
+      await p.waitForSelector("#filterSheet",{state:"hidden"});
+    }
     for(let i=0;i<=options.length;i++){
-      await p.waitForSelector(".tune-swap,.round-empty:not(:has(.round-retry))");
+      await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):has-text(\"No More Swaps\")");
       const [out,inc]=await p.locator(".tune-pair button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
       if(!inc){
         const body=await p.innerText("#tuneView");
@@ -45,6 +54,7 @@ async function run(browser,w,h,options,goal=""){
         break;
       }
       const text=await p.innerText("#tuneView");
+      assert.equal(await p.innerText("#swapImpact > summary"),"Compare Changes");
       const fit=await p.evaluate(()=>{
         const swap=document.querySelector(".tune-swap").getBoundingClientRect();
         return [Math.round(swap.bottom),document.querySelector("#tabBar").getBoundingClientRect().top||innerHeight,document.documentElement.scrollWidth<=innerWidth+1];
@@ -53,12 +63,12 @@ async function run(browser,w,h,options,goal=""){
       assert.ok(fit[0]<=fit[1],out+" vs "+inc+" hides Swap "+fit);
       if(mobile&&i===0){
         // Content below the first screen may pass under the fixed tabs while scrolling,
-        // but at the document's scroll limit Rules & trade-offs and the rest of Tune must clear them.
+        // but at the document's scroll limit Compare Changes and the rest of Tune must clear them.
         const end=await p.evaluate(async()=>{
           window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});
           await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
           const bar=document.querySelector("#tabBar").getBoundingClientRect().top;
-          const node=document.querySelector(".swap-more-info > summary"),r=node.getBoundingClientRect();
+          const node=document.querySelector("#swapImpact > summary"),r=node.getBoundingClientRect();
           const x=r.left+r.width/2;
           const result={bar,view:document.querySelector("#tuneView").getBoundingClientRect().bottom,
             top:r.top,bottom:r.bottom,height:r.height,
@@ -75,25 +85,26 @@ async function run(browser,w,h,options,goal=""){
       assert.notEqual(out,"Trail of Mystery");
       if(inc===names[0]){
         assert.match(text,/haste.*face-down/);
-        assert.equal(await p.locator(".tune-cost").last().textContent(),"Casting cost: 2 generic + red + green");
-        await click(".swap-more-info summary");
+        await click("#swapImpact > summary");
+        await p.waitForSelector("#swapImpact[open] .swap-more-info");
+        assert.equal(await p.locator(".tune-cost").last().innerText(),"Printed Mana Cost: 2 generic + red + green");
         assert.match(await p.innerText(".swap-more-info"),/still be face down/);
-        await click(".swap-more-info summary");
+        await click("#swapImpact > summary");
       }
       if(inc===names[1])assert.match(text,/first creature.*flash.*2 generic less/);
       if(inc===names[2])assert.match(text,/face up.*power to each opponent/);
       if(inc===names[3]){
         assert.notEqual(out,"Beast Whisperer");
         assert.match(text,/trample/);
-        await click(".swap-more-info summary");
+        await click("#swapImpact > summary");
         assert.match(await p.innerText(".swap-more-info"),/Turning a creature face up is not an entry/);
-        await click(".swap-more-info summary");
+        await click("#swapImpact > summary");
       }
       if(inc===names[4]){
         assert.notEqual(goal,"draw");
         assert.notEqual(out,"Sacred Peaks");
       }
-      if(inc===names[5]&&out==="Boltbender")assert.match(text,/Turn face up to change targets.*\nAfter\nTurn face up to exile another nonland/);
+      if(inc===names[5]&&out==="Boltbender")assert.match(text,/Turn face up to change targets.*\nIn\n.*\nTurn face up to exile another nonland/);
       if(inc===names[6])assert.match(text,/untap.*hexproof/);
       if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+w+"-"+options[0]+"-"+i+".png"});
       if(inc===names[0]||inc===names[5])await click(".tune-swap");

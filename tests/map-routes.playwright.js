@@ -2,6 +2,7 @@
 // Public cards only. Each browser context starts blank and external feeds are intercepted.
 "use strict";
 const {chromium,webkit,devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert=require("node:assert/strict");
 const decks=require("./fixtures/manafold_precons_c80.json").decks;
 const wins=require("./fixtures/map-victory.json").cards;
@@ -21,7 +22,7 @@ const cardviews=picks.map(c=>({name:c.name,id:c.id,num_decks:30,potential_decks:
 const url=process.argv[2]||"http://127.0.0.1:8574/",base=new URL(".",url).href,apple=process.argv[3]==="webkit";
 async function journey(browser,width,height,colorScheme){
   const mobile=width<900,errors=[],requests=[];
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
     deviceScaleFactor:1,colorScheme,isMobile:mobile,hasTouch:mobile,serviceWorkers:"block",
     reducedMotion:colorScheme==="light"?"reduce":"no-preference"});
   await ctx.route("**/*",r=>{

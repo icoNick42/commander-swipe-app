@@ -90,13 +90,18 @@ async function open(browser,width,height,broken=false,holdTags=false){
     if(tile){
       const button=p.locator("#starterGrid button").filter({hasText:leader});
       if(phone)await button.tap();else await button.click();
-      await p.waitForSelector('#starterGrid button[aria-pressed="true"]');
+      // The chosen commander takes the ideas' place, so it stays on screen with the table choice.
+      await p.waitForSelector("#chosenCmd");
+      assert.equal(await p.isVisible("#starterGrid"),false);assert.ok(await p.isVisible("#buildBtn"));
       const note=await p.innerText("#ideaNote");
       assert.ok(note.includes(leader));assert.match(note,/can set a plan later in Your Deck/);
       assert.doesNotMatch(note,/change the plan/i,"no plan exists yet");
     }else{await p.fill("#cmdSearch",leader);await click("#cmdResults button");}
     await click("#buildBtn");await settle(leader,1);
   }
+  /** A player's pace: the app ignores a repeat within a quarter second as a double tap. */
+  let tapped=0;
+  const pace=async()=>{const left=tapped+300-Date.now();if(left>0)await p.waitForTimeout(left);};
   async function edgeTap(selector){
     const r=await p.locator(selector).evaluate(el=>{const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.bottom-2;return {x,y,clear:el.contains(document.elementFromPoint(x,y)),w:q.width,h:q.height};});
     assert.ok(r.clear&&r.w>=44&&r.h>=44,selector+" lower edge "+JSON.stringify(r));
@@ -104,11 +109,17 @@ async function open(browser,width,height,broken=false,holdTags=false){
   }
   async function press(choice){
     const before=await name(),sel="#actions [data-choice="+choice+"]";
+    await pace();
+    await p.waitForSelector(sel+":not([aria-disabled])");
     if(phone&&await p.locator("#app.draft-add-flow").count())await edgeTap(sel);else await click(sel);
+    tapped=Date.now();
     await p.waitForFunction(b=>{const x=document.querySelector("#stage .cardname");return x&&x.textContent!==b;},before);
   }
   async function undo(want){
+    await pace();
+    await p.waitForSelector("#undoBtn:not([aria-disabled])"); // a repeated Undo waits half a second
     if(phone&&await p.locator("#app.draft-add-flow").count())await edgeTap("#undoBtn");else await click("#undoBtn");
+    tapped=Date.now();
     await p.waitForFunction(w=>{const x=document.querySelector("#stage .cardname");return x&&x.textContent===w;},want);
   }
   /** The next `n` cards in order. Undo returns the deck as it was. */
@@ -243,10 +254,16 @@ async function check(browser,width,height){
       await t.click("#quickLists [data-feature=best]");await t.settle(GIADA,1);
       assert.equal(await t.name(),first);
       assert.equal(await p.isVisible("#quickLists [data-feature=best]"),false);
-      // The other tabs keep their header.
-      for(const name of ["Cut","Tune","Deck"]){
-        await t.tab(name);assert.ok(await p.isVisible("#newDeckQuick")&&await p.isVisible("#resetQuick"),name);
+      // Every tab has the same slim deck bar. New Deck and Reset Choices are one tap inside it.
+      const bars=[];
+      for(const name of ["Cut","Tune","Deck","Add"]){
+        await t.tab(name);bars.push(await p.locator("#app .deckbar").evaluate(e=>e.offsetHeight));
+        assert.equal(await p.isVisible("#newDeckQuick")||await p.isVisible("#resetQuick"),false,name);
+        await t.click("#deckBtn");await p.waitForSelector("#deckSheet[open]");
+        assert.ok(await p.isVisible("#newDeckFromSheet")&&await p.isVisible("#resetChoices"),name);
+        await p.keyboard.press("Escape");await p.waitForSelector("#deckSheet",{state:"hidden"});
       }
+      assert.ok(bars.every(h=>h===bars[0]&&h<=60),"one bar height on every tab: "+bars);
       await t.tab("Add");await fits(t);
       await enlarged(t);
     }
@@ -354,7 +371,15 @@ async function imported(t){
   await t.click("#quickImport");await p.fill("#exportText",list);await t.click("#loadBtn");
   await t.settle("Zurgo Stormrender",100);
   assert.equal(await p.locator("#planAsk").count(),0);
-  if(t.phone)for(const s of ["#stripMeters","#newDeckQuick","#resetQuick","#quickLists [data-feature=best]"])assert.ok(await p.isVisible(s),s+" at 100");
+  if(t.phone){
+    // A full deck gets the same phone layout as a draft, plus its role meters and lists.
+    for(const s of ["#stripMeters","#deckBtn","#stripCount","#quickLists [data-feature=best]"])assert.ok(await p.isVisible(s),s+" at 100");
+    for(const s of ["#newDeckQuick","#resetQuick","#artCredit","#deckPop"])assert.equal(await p.isVisible(s),false,s+" at 100");
+    const box=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();
+      return {card:r("#stage .card"),actions:r("#actions").bottom,meters:r("#stripMeters").bottom,bar:r("#tabBar").top,page:document.documentElement.scrollHeight-innerHeight,h:innerHeight,w:innerWidth};});
+    assert.ok(box.meters<=box.bar&&box.actions<=box.bar&&box.page<=1,"choices and meters clear the tabs: "+JSON.stringify(box));
+    if(box.w<=430&&box.h>=660)assert.ok(box.card.height>=box.h*.5,"the card leads the screen: "+JSON.stringify(box));
+  }
   await t.press("maybe");await t.press("add");assert.equal(await t.total(),101);
   const text=await t.exported(),now=await t.stored("^cs:(deckPlan|plan|deck2|pins|keep|swapUndo):");
   assert.ok(text.startsWith(list+"\n1 "));
@@ -362,6 +387,22 @@ async function imported(t){
   await p.reload({waitUntil:"domcontentloaded"});await t.settle("Zurgo Stormrender",101);
   assert.equal(await t.exported(),text);assert.equal(await p.textContent("#segMaybe"),"1");
   assert.deepEqual(await t.stored("^cs:(deckPlan|plan|deck2|pins|keep|swapUndo):"),now);
+  if(t.phone){
+    // A short push up, as if to scroll, decides nothing. A slanted drag means its side. A full swipe up is Maybe.
+    assert.match(await p.locator("#keysLine .touch.w-add").textContent(),/right to add, left to skip, up for Maybe/);
+    const swipe=async(dx,dy)=>{const b=await p.locator("#stage .card").boundingBox(),x=b.x+b.width/2,y=b.y+b.height*.7;
+      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:6});await p.mouse.up();await p.waitForTimeout(700);};
+    const first=await t.name();await swipe(0,-65);assert.equal(await t.name(),first,"a short push up");assert.equal(await p.isVisible("#cardView"),false);
+    // Card details fit the phone, however long the line that explains the card.
+    await p.locator("#stage .card").tap();await p.waitForSelector("#cardView[open]");
+    const wide=await p.evaluate(()=>{const d=document.querySelector("#cardView"),line=d.querySelector(".why > summary");
+      line.lastElementChild.textContent="Tap for any commander color. Adds mana without using a land. ".repeat(3);
+      return [d.scrollWidth-d.clientWidth,line.scrollWidth-line.clientWidth];});
+    assert.ok(wide.every(x=>x<=1),"card details fit the phone "+wide);
+    await p.keyboard.press("Escape");await p.waitForTimeout(600);
+    await swipe(100,-120);assert.equal(await t.total(),102,"a slanted drag adds");
+    await swipe(10,-170);assert.equal(await p.textContent("#segMaybe"),"2");assert.equal(await t.total(),102);
+  }
 }
 async function noArt(browser,width,height){
   const t=await open(browser,width,height,true),{p}=t;
@@ -432,7 +473,7 @@ async function lateGesture(browser,mode){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:(apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN)||undefined});
   try{
-    for(const [w,h] of apple?[[320,568],[390,844],[390,664]]:[[1363,936],[320,568],[390,844]])await check(browser,w,h);
+    for(const [w,h] of apple?[[320,568],[390,844],[390,664]]:[[1363,936],[320,568],[390,844],[390,664]])await check(browser,w,h);
     await noArt(browser,320,568);
     for(const [w,h] of [[320,568],[320,667],[390,844]])await draftResume(browser,w,h);
     for(const mode of ["commit","cancel","navigate","tap"])await lateGesture(browser,mode);

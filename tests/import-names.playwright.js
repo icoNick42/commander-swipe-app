@@ -94,6 +94,9 @@ const cards = extra
       normal: "https://cards.scryfall.io/normal/front/" + c.id + ".jpg",
     },
   }));
+// Cards to suggest on Add Cards: nothing from the pasted list.
+const mine = new Set(deck.cards.map((x) => x.card.name));
+const others = cards.slice(extra.length).filter((c) => !mine.has(c.name) && !/Land/.test(c.type_line)).slice(0, 40);
 /** The service's answer, with its fault: a card already answered also takes any name printed on its other half. */
 function answer(ids) {
   const data = [],
@@ -142,7 +145,7 @@ async function open(browser, width, height, text, failAgain) {
     if (u.hostname === "iconick42.github.io") return r.fulfill({ json: {} });
     if (u.hostname === "api.scryfall.com") {
       const ids = req.postDataJSON()?.identifiers;
-      if (!ids) return r.fulfill({ json: { data: [], has_more: false } });
+      if (!ids) return r.fulfill({ json: { data: /search/.test(u.pathname) ? others : [], has_more: false } });
       asked.push(ids);
       if (
         failAgain &&
@@ -168,6 +171,24 @@ async function open(browser, width, height, text, failAgain) {
   await p.waitForFunction(() => !document.getElementById("app").hidden);
   await p.waitForLoadState("networkidle");
   return { ctx, p, errors, asked };
+}
+/** On a phone the notice waits on one line and leaves the card and its choices on screen. Returns it opened. */
+async function notice(p, width, count) {
+  const box = p.locator("#importIssues");
+  if (width < 900) {
+    const line = box.locator(".issue-line");
+    assert.equal(await line.innerText(), "Check " + count + (count === 1 ? " import line" : " import lines"));
+    await p.waitForSelector("#stage .card");
+    await p.waitForTimeout(400);
+    const at = await p.evaluate(() => {
+      const box = (q) => document.querySelector(q).getBoundingClientRect();
+      const c = box("#stage .card"), s = box("#stage"), a = box("#actions");
+      return { notice: box("#importIssues").height, wide: c.width, above: s.top - c.top, below: c.bottom - a.top, choices: a.bottom - box("#tabBar").top };
+    });
+    assert.ok(at.notice <= 60 && at.wide >= 250 && at.above <= 1 && at.below <= 1 && at.choices <= 1, JSON.stringify(at));
+    await line.tap();
+  }
+  return box.innerText();
 }
 async function check(browser, width, height) {
   const both = await open(browser, width, height, list);
@@ -220,7 +241,7 @@ async function check(browser, width, height) {
   const text = named(lines.concat("1 Swords to Plowshares (TST) 1", "1 Cats of Truth (TST) 2"));
   const mixed = await open(browser, width, height, text);
   assert.equal(+(await mixed.p.textContent("#deckTotal")), count + 2);
-  const note = await mixed.p.locator("#importIssues").innerText();
+  const note = await notice(mixed.p, width, 1);
   const at = text.split("\n").indexOf("1 Swords to Plowshares (TST) 1") + 1;
   assert.ok(note.includes("Line " + at + " says Swords to Plowshares, but its set and number are Emeritus of Truce. We used Swords to Plowshares."), note);
   assert.doesNotMatch(note, /Cats of Truth/, "a printing's own name is not a mistake");
@@ -251,7 +272,7 @@ async function check(browser, width, height) {
       name = row.slice(2, -8);
     const odd = await open(browser, width, height, list, fail);
     assert.equal(+(await odd.p.textContent("#deckTotal")), count + 2);
-    const said = await odd.p.locator("#importIssues").innerText();
+    const said = await notice(odd.p, width, 1);
     const want = "Line " + (list.split("\n").indexOf(row) + 1) + " says " + name + ". We couldn't find that name, so we used its set and number: " + used + ".";
     assert.ok(said.includes(want), said);
     assert.doesNotMatch(said, /Cats of Truth/);

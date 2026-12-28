@@ -33,11 +33,17 @@ async function starters(browser,w,h){
     const choice=p.locator("#starterGrid button").nth(i);
     assert.equal(await choice.locator("strong").textContent(),n);
     const activate=async b=>w<900?b.tap():b.click();
+    const box=await choice.boundingBox();assert.ok(box.height>=44&&box.width>=44);
     await activate(choice);
-    await p.waitForSelector('#starterGrid button[aria-pressed="true"]');
+    await p.waitForSelector("#chosenCmd");
+    // The choice stays in view with its card, its table options and the button that starts.
+    assert.equal(await p.innerText("#chosenName"),await p.evaluate(x=>CS.teamName([x]),n));
+    assert.equal(await p.locator("#chosenArt img").count(),1);
+    assert.ok(await p.locator("#chosenCmd").evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1}),"chosen commander on screen");
+    await activate(p.locator("#chosenChange"));await p.waitForSelector("#chosenCmd",{state:"hidden"});
+    assert.equal(await p.inputValue("#cmdSearch"),"");await activate(choice);await p.waitForSelector("#chosenCmd");
     assert.equal(await p.inputValue("#cmdSearch"),n);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    const box=await choice.boundingBox();assert.ok(box.height>=44&&box.width>=44);
     await activate(p.locator("#bracketPick button").nth(2));
     assert.match(await p.innerText("#bracketNote"),/3 Game Changers, none from Permanent Fast Mana/);
     assert.deepEqual(await storage(),before);
@@ -177,6 +183,7 @@ async function run(b,w,h){
   assert.deepEqual(await read(p),legacy);
   // Discover randomizes its three legal fixture cards. Rewind before choosing.
   async function findCard(target){
+    if(await p.isVisible("#chosenChange"))await p.click("#chosenChange");
     await press("Open");await expectCard(p);
     for(let i=0;i<2&&!await p.isDisabled("#discoverBack");i++)await press("Back");
     for(let i=0;i<2&&await name(p)!==target;i++)await press("Pass");
@@ -194,7 +201,7 @@ async function run(b,w,h){
   assert.equal(await p.inputValue("#cmdSearch"),example);
   assert.equal(await p.isVisible("#pairBox"),false);
   assert.equal(await p.inputValue("#exportText"),text);
-  assert.equal(await p.innerText("#cmdResults button"),example);
+  assert.equal(await p.innerText("#chosenName"),await p.evaluate(x=>CS.teamName([x]),example));
   assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith("cs:build:")).length),1);
   await p.locator("#bracketPick button").first().click();
   await p.click("#buildBtn");

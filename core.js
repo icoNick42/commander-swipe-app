@@ -80,7 +80,8 @@
 
   /**
    * Reads a Moxfield Export.
-   * Returns {cards: [{qty, name, set, number, lineNo, side}], unread: [{lineNo, text}]}.
+   * Returns {cards: [{qty, name, set, number, lineNo, side}], unread: [{lineNo, text}]}. `cmdSection` is set on
+   * either kind when the line sits under a Commander heading.
    * Blank lines, // comments and section headers ("SIDEBOARD:") are skipped
    * quietly; any other line that isn't a card goes in `unread`. `side` is
    * true for cards under a sideboard, maybeboard, considering or tokens
@@ -117,7 +118,9 @@
           cmdSec = /^commanders?$/i.test(bare);
           return;
         }
-        unread.push({ lineNo: i + 1, text: raw });
+        var skipped = { lineNo: i + 1, text: raw };
+        if (cmdSec) skipped.cmdSection = true;
+        unread.push(skipped);
       });
     return { cards: cards, unread: unread };
   };
@@ -539,6 +542,98 @@
       return true;
     });
   };
+
+  /**
+   * How many cards sit outside a commander team's colors. Cards without a known identity don't count: missing data
+   * is never proof of a conflict.
+   */
+  CS.outsideColors = function (team, slims) {
+    var colors = CS.teamColors(team);
+    return (slims || []).reduce(function (n, s) {
+      var off = s && s.identityKnown === true && (s.colorIdentity || []).some(function (c) {
+        return colors.indexOf(c) === -1;
+      });
+      return n + (off ? s.copies || 1 : 0);
+    }, 0);
+  };
+
+  /**
+   * Which legends in a list to offer as its commander. `choices` are those that, alone or with a partner from the
+   * list, leave no more cards outside their colors than the best one does, plus `keep` (a named, saved or listed
+   * commander). `others` leave more outside, fewest first. They stay reachable because one stray legend with wider
+   * colors can beat the real commander. Cards Commander doesn't allow are left out of both.
+   * Colors and legality only: this never judges which legend is stronger.
+   */
+  CS.commanderChoices = function (candidates, slims, keep) {
+    var rows = (candidates || []).map(function (c) {
+      var least = CS.pairOptions(c, slims).filter(playable).reduce(function (n, p) {
+        return Math.min(n, CS.outsideColors([c, p], slims));
+      }, CS.outsideColors([c], slims));
+      return { card: c, outside: least, ok: playable(c) };
+    });
+    var open = rows.filter(function (r) { return r.ok; });
+    if (!open.length) open = rows;
+    var fewest = open.reduce(function (n, r) { return Math.min(n, r.outside); }, Infinity);
+    var fits = open.filter(function (r) { return r.outside === fewest; });
+    var shown = rows.filter(function (r) {
+      return fits.indexOf(r) !== -1 || (keep && r.card.id === keep.id);
+    });
+    var card = function (r) { return r.card; };
+    return {
+      best: fits.length ? fits[0].card : null,
+      choices: shown.map(card),
+      others: open.filter(function (r) { return shown.indexOf(r) === -1; })
+        .sort(function (a, b) { return a.outside - b.outside; }).map(card),
+    };
+  };
+
+  /**
+   * Some exports put the commander, or both partners, ahead of an alphabetical list with no heading. Returns the first
+   * legend when the first line is out of order and the lines after it run in order through most of the list. Cards added
+   * at the end, as in our own copies, don't hide it. A shuffled or short list says nothing: null.
+   */
+  CS.commanderListedFirst = function (lines, candidates) {
+    var names = (lines || []).filter(function (l) { return l && !l.side; }).map(function (l) { return l.name; });
+    var legend = function (name) {
+      return (candidates || []).filter(function (c) { return CS.nameKey(c.name) === CS.nameKey(name); })[0] || null;
+    };
+    var inOrder = function (a, b) {
+      return CS.nameKey(a) <= CS.nameKey(b) || String(a).localeCompare(String(b), "en") <= 0;
+    };
+    var first = names.length ? legend(names[0]) : null;
+    if (!first) return null;
+    var found = [1, 2].some(function (start) {
+      var rest = names.slice(start), run = 1;
+      while (run < rest.length && inOrder(rest[run - 1], rest[run])) run++;
+      return run >= 8 && run * 2 > rest.length && !inOrder(names[0], rest[0]) && (start === 1 || legend(names[1]));
+    });
+    return found ? first : null;
+  };
+
+  /**
+   * What a list says under its Commander heading, or null without one. `leader` is the legend named there. When it is
+   * null the list names a commander we can't use: `line` is that line, and `found` tells a card that can't lead from a
+   * name nobody knows. Then only the player can say who leads. Another legend in the list is never the answer.
+   * A deck has one commander or two. More lines than that mean no later heading ended the section, so only the first
+   * one names the commander.
+   */
+  CS.headedCommander = function (parsed, matched, candidates) {
+    var rows = (matched || []).filter(function (m) { return m.line.cmdSection; }).map(function (m) {
+      return { at: m.line.lineNo, line: m.line.name, found: !!m.card, leader: m.card && (candidates || []).filter(function (c) {
+        return c.name === m.card.name;
+      })[0] || null };
+    }).concat(((parsed && parsed.unread) || []).filter(function (u) { return u.cmdSection; }).map(function (u) {
+      return { at: u.lineNo, line: u.text.trim(), found: false, leader: null };
+    })).sort(function (a, b) { return a.at - b.at; });
+    if (!rows.length) return null;
+    if (rows.length > 2) rows = rows.slice(0, 1);
+    var named = rows.filter(function (r) { return r.leader; })[0];
+    return { leader: named ? named.leader : null, line: rows[0].line, found: rows[0].found };
+  };
+
+  function playable(s) {
+    return s.commanderLegality !== "banned" && s.commanderLegality !== "not_legal";
+  }
 
   /** Cycle 43: both commanders' color identities, in WUBRG order. */
   CS.teamColors = function (cards) {
@@ -3925,6 +4020,26 @@
     });
   };
 
+  // In these themes the "wants" card is the one that acts: it cheats in, casts, animates or doubles the other side's cards.
+  var THEME_DOERS = { big: true, cast: true, animate: true, dietrig: true, oneturn: true };
+
+  /**
+   * Whether the Themes panel may say a card makes theme `l` happen. Scoring uses wider labels on purpose: a card that
+   * untaps only creatures and a clone each help some of the same decks. Neither untaps a mana rock or blinks anything.
+   */
+  CS.themeShown = function (c, side, l) {
+    if (side !== "gives" || (l !== "untap" && l !== "blink")) return true;
+    var text = String(c.text || "").replace(/\([^)]*\)/g, "").toLowerCase();
+    if (!text) return true;
+    if (l === "blink")
+      return /\bexiles?\b[^\n]*\breturns?\b[^.\n]*\bto the battlefield\b|\breturns? [^.\n]*\byou (control|own)\b[^.\n]*\bto (its owner's|their owner's|their owners'|your) hands?\b/.test(text);
+    var untaps = text.match(/\buntap (?!step|during|phase|symbol)[^.;\n]*/g) || [];
+    return !untaps.length || untaps.some(function (u) {
+      var what = u.split(/\band (after|there|if|you|until|that|gain|it)\b|,/)[0];
+      return !/\bcreatures?\b/.test(what) || /\b(permanents?|artifacts?|lands?)\b/.test(what);
+    });
+  };
+
   /**
    * The deck's own synergy: each nonland card scored against the rest
    * (commander included, not scored itself). Cards that are mostly a role
@@ -3972,69 +4087,80 @@
     var scoredN = scored.reduce(function (a, x) {
       return a + x.n;
     }, 0);
-    var plan = {};
-    profile.cards.forEach(function (c) {
-      Object.keys(c.gives).forEach(function (l) {
-        plan[l] = plan[l] || { gives: 0, wants: 0 };
-        plan[l].gives += c.copies > 1 ? c.copies : 1; // cycle 42
-      });
-      Object.keys(c.wants).forEach(function (l) {
-        plan[l] = plan[l] || { gives: 0, wants: 0 };
-        plan[l].wants += c.copies > 1 ? c.copies : 1; // cycle 42
-      });
-    });
-    var planList = Object.keys(plan)
-      .filter(function (l) {
-        // copying abilities supports any plan; it isn't one (cycle 15)
-        return plan[l].gives > 0 && plan[l].wants > 0 && l !== "copyab";
-      })
-      .map(function (l) {
-        return {
-          label: l,
-          noun: CS.SYN_LABELS[l].short,
-          gives: plan[l].gives,
-          wants: plan[l].wants,
-        };
-      })
-      .sort(function (a, b) {
-        // cycle 11: the commander's own plan first (Tergrid: opponents
-        // sacrificing), then the deck's biggest two-sided plans
-        var cw = profile.commander ? profile.commander.wants : {};
-        return (cw[b.label] ? 1 : 0) - (cw[a.label] ? 1 : 0) ||
-          Math.min(b.gives, b.wants) - Math.min(a.gives, a.wants) ||
-          b.gives + b.wants - (a.gives + a.wants);
-      });
-    // cycle 16 (the panel needs context): two named examples on each side
-    // of each plan: the best tie-ins, not the commander (it's in most plans;
-    // named only when it's the one card on that side) and, where possible,
-    // not a card already named for an earlier plan.
-    var named = {};
-    planList.forEach(function (x) {
-      ["gives", "wants"].forEach(function (side) {
-        var pool = profile.cards
-          .filter(function (c) {
-            return c[side][x.label] && !c.land;
-          })
-          .sort(function (a, b) {
-            return (a.commander ? 1 : 0) - (b.commander ? 1 : 0) || (named[a.id] ? 1 : 0) - (named[b.id] ? 1 : 0) || (fits[b.id] || 0) - (fits[a.id] || 0);
+    // `shows` can hold back a label a card's own words don't support.
+    var themeList = function (shows) {
+      var plan = {};
+      profile.cards.forEach(function (c) {
+        ["gives", "wants"].forEach(function (side) {
+          Object.keys(c[side]).forEach(function (l) {
+            if (!shows(c, side, l)) return;
+            plan[l] = plan[l] || { gives: 0, wants: 0 };
+            plan[l][side] += c.copies > 1 ? c.copies : 1; // cycle 42
           });
-        pool = pool.filter(function (c) {
-          return !c.commander || pool.length === 1;
-        }).slice(0, 2);
-        pool.forEach(function (c) {
-          named[c.id] = true;
-        });
-        x[side === "gives" ? "giveNames" : "wantNames"] = pool.map(function (c) {
-          return CS.frontName(c.name);
         });
       });
-    });
+      var list = Object.keys(plan)
+        .filter(function (l) {
+          // copying abilities supports any plan; it isn't one (cycle 15)
+          return plan[l].gives > 0 && plan[l].wants > 0 && l !== "copyab";
+        })
+        .map(function (l) {
+          return {
+            label: l,
+            noun: CS.SYN_LABELS[l].short,
+            gives: plan[l].gives,
+            wants: plan[l].wants,
+          };
+        })
+        .sort(function (a, b) {
+          // cycle 11: the commander's own plan first (Tergrid: opponents
+          // sacrificing), then the deck's biggest two-sided plans
+          var cw = profile.commander ? profile.commander.wants : {};
+          return (cw[b.label] ? 1 : 0) - (cw[a.label] ? 1 : 0) ||
+            Math.min(b.gives, b.wants) - Math.min(a.gives, a.wants) ||
+            b.gives + b.wants - (a.gives + a.wants);
+        });
+      // cycle 16 (the panel needs context): two named examples on each side
+      // of each plan: the best tie-ins, not the commander (it's in most plans;
+      // named only when it's the one card on that side) and, where possible,
+      // not a card already named for an earlier plan.
+      var named = {};
+      list.forEach(function (x) {
+        ["gives", "wants"].forEach(function (side) {
+          var pool = profile.cards
+            .filter(function (c) {
+              return c[side][x.label] && !c.land && shows(c, side, x.label);
+            })
+            .sort(function (a, b) {
+              return (a.commander ? 1 : 0) - (b.commander ? 1 : 0) || (named[a.id] ? 1 : 0) - (named[b.id] ? 1 : 0) || (fits[b.id] || 0) - (fits[a.id] || 0);
+            });
+          pool = pool.filter(function (c) {
+            return !c.commander || pool.length === 1;
+          }).slice(0, 2);
+          pool.forEach(function (c) {
+            named[c.id] = true;
+          });
+          x[side === "gives" ? "giveNames" : "wantNames"] = pool.map(function (c) {
+            return CS.frontName(c.name);
+          });
+        });
+      });
+      return list;
+    };
     scored.sort(function (a, b) {
       return a.score - b.score;
     });
     return {
       score: scoredN ? Math.round(sum / scoredN) : 0,
-      plan: planList,
+      plan: themeList(function () { return true; }),
+      // for the Themes panel only: every card counted there must do what its bar says
+      themes: themeList(CS.themeShown).map(function (x) {
+        var words = CS.SYN_LABELS[x.label];
+        x.giveWords = words.g;
+        x.wantWords = words.w;
+        if (!THEME_DOERS[x.label]) return x;
+        return { label: x.label, noun: x.noun, gives: x.wants, wants: x.gives, giveNames: x.wantNames, wantNames: x.giveNames, giveWords: words.w, wantWords: words.g };
+      }),
       weakest: scored.slice(0, 5),
       staples: staples,
       scored: scored.length,
@@ -5267,7 +5393,7 @@
       if ((g.kinds[k] || []).length) parts.push(KIND_WORDS[k] + " (" + two(g.kinds[k]) + ")");
     });
     var eng = "Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards") + (parts.length ? CS.DOT + "making " + parts.join(", ") : "");
-    if (g.kinds.doubling.length) eng += CS.DOT + g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " doubler (" : " doublers (") + two(g.kinds.doubling) + ")";
+    if (g.kinds.doubling.length) eng += CS.DOT + g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " copier or doubler (" : " copiers or doublers (") + two(g.kinds.doubling) + ")";
     // cycle 19: cards that make the commander's own ability go (Exploration for Zimone)
     if (g.kinds.fuel && g.kinds.fuel.length) eng += CS.DOT + g.kinds.fuel.length + " feed the commander (" + two(g.kinds.fuel) + ")";
     lines.push(eng);
@@ -5679,7 +5805,7 @@
     if (g.route && g.route.kind) items.push({ key: "plan", head: (g.route.answered ? "Your plan: " : "Plan: ") + CS.planShort(g.route), why: lines[i++] });
     var eng = ["Engine: " + g.engineCount + (g.engineCount === 1 ? " card" : " cards")];
     if (g.kinds.fuel && g.kinds.fuel.length) eng.push(g.kinds.fuel.length + " feed the commander");
-    if (g.kinds.doubling.length) eng.push(g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " doubler" : " doublers"));
+    if (g.kinds.doubling.length) eng.push(g.kinds.doubling.length + (g.kinds.doubling.length === 1 ? " copier or doubler" : " copiers or doublers"));
     items.push({ key: "engine", head: eng.join(" \u00b7 "), why: lines[i++] });
     items.push({ key: "protection", head: "Protection: " + g.protection.length, why: g.protection.length ? lines[i] : null });
     i++;
@@ -7940,6 +8066,45 @@
     return lines.join("\n");
   };
 
+  /**
+   * The same deck text with its commander, or both partners, on the first lines, so a pasted copy says who leads.
+   * It adds no heading, because a deck site may not accept one. A Commander heading already in the text keeps its
+   * place and gets these names. Every line stays as written; only the order changes.
+   */
+  CS.commanderFirst = function (text, names) {
+    var lines = String(text || "").split(/\r?\n/);
+    var main = CS.parseExport(text).cards.filter(function (c) { return !c.side; });
+    var team = (names || []).map(function (n) {
+      return main.filter(function (c) { return CS.nameKey(c.name) === CS.nameKey(n); })[0];
+    });
+    if (!team.length || team.some(function (c) { return !c; })) return String(text || "");
+    var headed = main.filter(function (c) { return c.cmdSection; });
+    // With no later heading every card reads as headed. Then only the first lines name the commander.
+    var out = headed.length > 2 ? [] : headed.filter(function (c) { return team.indexOf(c) === -1; });
+    var start = (headed[0] || main[0]).lineNo - 1;
+    var rest = main.filter(function (c) { return headed.indexOf(c) === -1; });
+    var end = (rest.length ? rest : main).slice(-1)[0].lineNo - 1;
+    var text1 = function (c) { return lines[c.lineNo - 1]; };
+    var moved = team.concat(out).map(function (c) { return c.lineNo - 1; });
+    var result = [];
+    lines.forEach(function (line, i) {
+      if (i === start) result = result.concat(team.map(text1));
+      if (moved.indexOf(i) === -1) result.push(line);
+      if (i === end) result = result.concat(out.map(text1));
+    });
+    return result.join("\n");
+  };
+
+  /** True when two lists hold the same lines in the same sections. Order and a Commander heading don't matter. */
+  CS.sameList = function (a, b) {
+    function lines(text) {
+      var raw = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/), read = CS.parseExport(text);
+      return read.cards.map(function (c) { return (c.side ? "side " : "main ") + raw[c.lineNo - 1].trim(); })
+        .concat(read.unread.map(function (u) { return "unread " + u.text.trim(); })).sort().join("\n");
+    }
+    return lines(a) === lines(b);
+  };
+
   // ---------------------------------------------------------------- cycle 93: places, counts and lists
 
   /**
@@ -8996,6 +9161,16 @@
     return out;
   }
   CS.buildRoles = rolesOf;
+
+  /**
+   * The roles a card's printed words show, for a line that names its job beside the card. A community tag alone
+   * isn't enough (an Aura that only keeps a creature off you), and one mana for one paid is fixing, not ramp.
+   */
+  CS.printedRoles = function (slim) {
+    var roles = rolesOf(slim), text = CS.synText(slim).replace(/\([^)]*\)/g, "");
+    var ramp = CS.rampText(text).replace(/(^|\n)[^\n:]*\{([1-9]\d*|[wubrgc])\}[^\n:]*: add (one mana|\{[wubrgc]\}(?!\{|,| or)|\{[wubrgc]\} or \{[wubrgc]\}(?! or|,))[^\n]*/g, "$1");
+    return CS.SYN_ROLES.filter(function (r) { return roles[r.key] && r.re.test(r.key === "ramp" ? ramp : text); });
+  };
 
   /**
    * Cycle 62 (UI panel Must 3: the meters showed removal 3/6 but Best for your deck never offered removal): the
@@ -11060,6 +11235,15 @@
       (CMDR_TRAMPLE.test(bare) && CMDR_GROW.test(bare))
     );
   }
+  /** A forced attack helps close only when it can catch several creatures or keeps coming. One goad, once, doesn't. */
+  function forcesOnce(t) {
+    var lines = String(t.text || "").replace(/\([^)]*\)/g, "").toLowerCase().split("\n").filter(function (s) {
+      return /\bgoad(s|ed)?\b|\battacks?\b[^.]*\bif able\b/.test(s);
+    });
+    return lines.length > 0 && lines.every(function (s) {
+      return !/\b(whenever|at the beginning|all|each|every|creatures|any number)\b|\b(equipped|enchanted) (creature|player)\b/.test(s.replace(/\beach (combat|turn)\b/g, ""));
+    });
+  }
   /** Cycle 89: a deck that wins in combat with its team: 20+ creatures and token makers (Tagger's team-swing tags count there). */
   CS.closeCombat = function (profile, slims) {
     var byId = {};
@@ -11129,7 +11313,7 @@
       var combat = opts.combat != null ? opts.combat : CS.closeCombat(profile);
       info.tags.some(function (tag) {
         var d = CLOSER_TAG[tag];
-        if (!d || (d[3] && !combat) || (d[0] === "mill" && !millOut)) return false;
+        if (!d || (d[3] && !combat) || (d[0] === "mill" && !millOut) || (tag === "force-attacker" && forcesOnce(t))) return false;
         hit = { type: d[0], why: d[1], main: d[2], tag: true };
         return true;
       });

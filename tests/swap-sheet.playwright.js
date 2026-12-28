@@ -62,7 +62,7 @@ async function check(browser,w,h,two){
     await p.goto(url,{waitUntil:"domcontentloaded"});
     await require("./kaust-sample")(p);
     await click("#sampleBtn");
-    await p.waitForSelector("#roundGoal");
+    await p.waitForSelector("#tuneView .tune-swap");
     await mode("Add");await p.waitForSelector("#stage .card");await p.waitForLoadState("networkidle");
     await total(100);
     assert.equal(await whole(),original);

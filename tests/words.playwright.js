@@ -2,6 +2,7 @@
 // The app and its own assets load unchanged. Only upstream card feeds use fixtures.
 "use strict";
 const { chromium, webkit } = require("playwright");
+const answeringContext=require("./answer-commander.js");
 const assert = require("node:assert/strict");
 const { decks } = require("./fixtures/scryfall_2026-11-30_decks.json");
 const url = process.argv[2] || "http://127.0.0.1:8725/";
@@ -14,7 +15,7 @@ const picks = all.filter(c => !deck.includes(c.name) && !c.type_line.includes("L
 const cardviews = picks.map((c,i) => ({name:c.name, id:c.id, inclusion:100-i, num_decks:200, synergy:0.1}));
 const errors = [];
 async function start(browser, width, height, textOnly=false) {
-  const ctx = await browser.newContext({viewport:{width,height},
+  const ctx = await answeringContext(browser,{viewport:{width,height},
     colorScheme:width===390?"light":"dark", reducedMotion:"reduce", serviceWorkers:"block", hasTouch:width<900, isMobile:width<900});
   const p = await ctx.newPage();
   p.setDefaultTimeout(url.startsWith("https://") ? 30000 : 6500);
@@ -66,16 +67,20 @@ async function check(browser,w,h) {
   try {
     await mode(p,"Add");
     const why="#stage .meta .why";
-    await p.click(why+" summary");
-    await audit(p,why);
+    // On a phone the card is the way in: a tap opens it large with its details.
+    const phone=w<900,addWhy=phone?"#cardViewActions .why":why;
+    if(phone){assert.equal(await p.locator(why).count(),0);await p.click("#stage .card");await p.waitForSelector("#cardView[open]");}
+    await p.click(addWhy+" summary");
+    await audit(p,addWhy);
     await audit(p,"#stage .card");
     const addAlt=await p.getAttribute("#stage .card img","alt");
     const added=all.find(c=>addAlt.startsWith(c.name+". "));
     assert.ok(added && added.oracle_text,"expected a known card with rules");
     assert.ok(addAlt.includes(added.type_line),"preserve the type in accessible text");
-    assert.ok((await p.textContent(why+" .whybody")).length>15);
+    assert.ok((await p.textContent(addWhy+" .whybody")).length>15);
     await snap("add");
-    await p.click(why+" summary");
+    if(phone){await p.click("#cardViewClose");await p.waitForSelector("#cardView",{state:"hidden"});}
+    else await p.click(why+" summary");
     await p.click('#actions [data-choice="add"]');
     assert.equal(await total(p),101);
     assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);

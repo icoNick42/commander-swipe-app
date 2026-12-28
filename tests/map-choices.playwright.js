@@ -3,6 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {chromium,webkit,devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const url=process.argv[2]||"http://127.0.0.1:8578/",base=new URL(".",url).href,apple=process.argv[3]==="webkit";
 const twins=["Soul Warden","Soul's Attendant"], payoff="Ajani's Pridemate";
 const names=["Zurgo Stormrender",...twins,payoff,"Reassembling Skeleton","Torpor Orb","Solemnity",
@@ -13,7 +14,7 @@ const pool=require("./fixtures/scryfall_deck.json").data.concat(
 ).map(c=>({...c,image_uris:undefined,oracle_id:c.oracle_id||c.id,legalities:{commander:"legal"},
   color_identity:c.color_identity||[...new Set(c.mana_cost?.match(/[UBRGW]/g)||[])]}));
 async function journey(browser,width,height){
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
     deviceScaleFactor:1,serviceWorkers:"block",reducedMotion:"reduce",colorScheme:width===320?"light":"dark"});
   const errors=[],requests=[];
   await ctx.route("**/*",r=>{

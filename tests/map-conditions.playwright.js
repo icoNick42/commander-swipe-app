@@ -3,6 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {chromium,webkit,devices}=require("playwright");
+const answeringContext=require("./answer-commander.js");
 const url=process.argv[2]||"http://127.0.0.1:28760/",base=new URL(".",url).href,apple=process.argv[3]==="webkit";
 const basics=["Swamp","Plains","Mountain"];
 const pairs=[
@@ -22,7 +23,7 @@ const cards=names.concat(basics).map(name=>{
   return {...c,image_uris:undefined,layout:c.layout||"normal",oracle_id:c.oracle_id||c.id,legalities:{commander:"legal"}};
 });
 async function journey(browser,width,height){
-  const ctx=await browser.newContext({...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
+  const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},
     deviceScaleFactor:1,serviceWorkers:"block",reducedMotion:"reduce",colorScheme:width===320?"light":"dark"});
   const errors=[],resolved=new Set();
   let audit=false;
