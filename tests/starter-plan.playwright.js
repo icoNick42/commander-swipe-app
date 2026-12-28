@@ -83,6 +83,7 @@ async function run(browser,width,height,mode){
       if(process.env.VIEWS)await p.locator("#planSheet").screenshot({path:process.env.VIEWS+"/plan-notes-"+width+"-"+mode+".png"});
       await click("#planUseBtn");await total(initial);await p.waitForSelector("#ownPlanNotes");
       assert.match(await p.textContent("#ownPlanNotes"),/Artifacts and returning creatures/);
+      if(process.env.VIEWS&&!full)await p.locator("#planRow").screenshot({path:process.env.VIEWS+"/current-list-"+width+".png"});
       let saved=await notes();assert.equal(saved.length,1);assert.equal(saved[0][1].answer.skipped,true);
       assert.deepEqual(saved[0][1].notes,{themes:"Artifacts and returning creatures",wins:"Attack with tapped tokens"});
       await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#stage .card");await total(initial);

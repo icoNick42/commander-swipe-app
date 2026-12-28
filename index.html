@@ -15127,7 +15127,7 @@
             row.push(el("div",{text:"Commander required: "+c.commanderOnly.join(", ")}));
           if (!need.length && CS.noteNeedsCard(c.note)) row.push(el("div",{text:deckMode ? "Needs more than these cards." : "Requires more than these cards. Check setup."}));
           var detail=el("details",null,[el("summary",{"aria-label":summary+" for "+c.cards.join(" + "),text:summary})]);
-          body = Array.from(new Set(body.filter(Boolean)));
+          if (deckMode) body = Array.from(new Set(body.filter(Boolean)));
           body.forEach(function (line) {detail.appendChild(el("p",{text:line}));});
           if (deckMode) {
             // The source is always accessible; only substantial setup notes need a fold.
