@@ -145,6 +145,27 @@
   };
 
   /**
+   * Names Scryfall answered with some other card. Within one request it can give a two-part card for any name on
+   * that card's second half ("Emeritus of Truce" first, then "Swords to Plowshares"). Asked again without the
+   * two-part card, the name finds its own card. Names it reported as not found are left out: asking again won't help.
+   */
+  CS.unansweredNames = function (identifiers, scryCards, notFound) {
+    var done = Object.create(null);
+    (scryCards || []).forEach(function (sc) {
+      if (sc && sc.layout !== "art_series") done[CS.nameKey(sc.name)] = true;
+    });
+    (notFound || []).forEach(function (x) {
+      if (x && x.name) done[CS.nameKey(x.name)] = true;
+    });
+    return (identifiers || []).filter(function (x) {
+      var k = x && x.name ? CS.nameKey(x.name) : "";
+      if (!k || done[k]) return false;
+      done[k] = true;
+      return true;
+    });
+  };
+
+  /**
    * Lines the export up with Scryfall's answer. Returns one entry per export
    * line, in export order: {line, card} where card is the Scryfall card or null.
    * Matches by set + number first, then by name (whole or front face).
