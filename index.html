@@ -17822,14 +17822,14 @@
           block.appendChild(oddsRows);
           block.appendChild(el("p",{class:"metric-scope",text:"First 10 cards, before mulligans: each row needs 3+ lands and one qualifying role card. These are draw estimates, not cast odds or deck power. Checklist points reflect fixed guideline targets, not deck quality. Changing your plan alone cannot change those points."}));
           if (a.themes && a.themes.length) {
-            block.appendChild(el("h4",{text:"Cards Supporting Your Selected Themes"}));
+            block.appendChild(el("h4",{text:"Recognized Cards for Your Selected Themes"}));
             block.appendChild(el("div",{class:"theme-counts",role:"group","aria-label":"Selected theme counts, not checklist points"},a.themes.map(function(t){
               return el("span",{class:"theme-count","data-theme":t.key,"data-have":t.have},[
                 el("span",{text:CS.titleCase(t.label)}),
                 el("b",{text:t.have+(t.have===1 ? " card" : " cards")})
               ]);
             })));
-            block.appendChild(el("p",{class:"metric-scope",text:"Current engine matches; these counts can overlap and do not add checklist points."}));
+            block.appendChild(el("p",{class:"metric-scope",text:"Current engine matches can be incomplete or overlap. A zero count does not rule out a theme. These counts do not add checklist points."}));
           }
           block.appendChild(el("h4",{text:gaps.length ? "Checklist gaps" : "All checklist targets met"}));
           var actions=new Set();
