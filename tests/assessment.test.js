@@ -174,6 +174,24 @@ test("100 quality is attainable, and a high early-access deck has no four-point 
   assert.equal(b.quality,a.quality);
 });
 
+test("fixed checklist protection gain does not expand the selected-plan consistency gate",()=>{
+  // Deliberately artificial but complete list with a known printed direct effect.
+  const body=fixture("plain-out","","Creature","{3}",3);
+  const protect=fixture("shield","Permanents you control gain hexproof and indestructible until end of turn.","Instant");
+  const list=[worf[0],body].concat(Array.from({length:60},(_,i)=>fixture("blank-"+i,"","Creature","{3}",3)));
+  const changed=swap(list,body.name,protect);
+  const opts={...team,basics:{Plains:38}};
+  for (const plan of [options.plan,{v:1,runs:["go-wide"],wins:"aggro"},{v:2,runs:["go-wide","aristocrats","combats"],wins:["aggro","drain"],off:[]}]) {
+    const a=read(list,{...opts,plan}),b=read(changed,{...opts,plan});
+    assert.ok(a.ok&&b.ok);
+    assert.equal(b.quality-a.quality,4);
+    assert.ok(b.power.ten>a.power.ten);
+    // This is an eligibility check, not a claim that the replacement wins games.
+    assert.equal(CS.strengthCandidate(a,protect,body),plan.runs.length===0);
+    assert.equal(CS.supportsStrength(a,b,protect,body,2),plan.runs.length===0);
+  }
+});
+
 test("joint chance agrees with exact one-hit and two-hit sampling without replacement",()=>{
   // With 97 lands the land condition is automatic, including two spell draws.
   const one=fixture("one","Draw two cards."), two=fixture("two","Draw two cards.");
