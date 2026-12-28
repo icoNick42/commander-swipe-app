@@ -2044,9 +2044,16 @@
   ];
 
   /**
+   * How many of each job one unlisted card on a commander's EDHREC page does, on average. Fitted on 23 commanders by
+   * comparing the page's cards with whole decks in the public tables (August 2025), then checked on 21 others. Refit
+   * when the tables are refreshed.
+   */
+  var UNLISTED_ROLE_RATE = { ramp: 0.121, draw: 0.142, removal: 0.112, wipes: 0.036, tutors: 0.033, protection: 0.073 };
+  /**
    * Cycle 44 (tester run; cycle 42's pick): role targets from the commander's own EDHREC decks. Each card on the
    * page counts toward its roles by how many of the commander's decks run it (inclusion). The page lists most of
-   * what those decks run, not all of it, so the sums are scaled up to a whole deck's nonland cards (at most 2x).
+   * what those decks run, not all of it. The unlisted places are added at the rate those rarer cards do each job
+   * (UNLISTED_ROLE_RATE), not at the listed cards' rate: the listed staples hold far more ramp than the rest.
    * `edhrecMap`: CS.edhrecById; `cardInfo`: slim cards by id; `o.lands`: the page's average land count, if known.
    * Returns {ramp: n, draw: n, ...}, or null when the page is too thin to say (then the fixed targets stand).
    */
@@ -2080,15 +2087,18 @@
     if (n < 40 || total < 20) return null;
     var lands = typeof opts.lands === "number" && opts.lands >= 25 && opts.lands <= 45 ? opts.lands : 37;
     var scale = Math.min(2, Math.max(1, (99 - lands) / total));
-    function targets(row) {
+    var unlisted = Math.max(0, 99 - lands - total);
+    function targets(row, trained) {
       var out = {};
       CS.SYN_ROLES.forEach(function (r) {
-        out[r.key] = Math.max(1, Math.round((row[r.key] || 0) * scale));
+        var listed = row[r.key] || 0;
+        out[r.key] = Math.max(1, Math.round(trained ? listed * scale : listed + unlisted * UNLISTED_ROLE_RATE[r.key]));
       });
       return out;
     }
-    var current = targets(sums);
-    if (!opts.blendV1) trainedPageTargets.set(current, targets(frozen));
+    // The trained order learned from the whole-page scaling, so its own copy keeps it.
+    var current = targets(sums, !!opts.blendV1);
+    if (!opts.blendV1) trainedPageTargets.set(current, targets(frozen, true));
     return current;
   };
 

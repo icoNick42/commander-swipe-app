@@ -4050,11 +4050,22 @@ test("cycle 44: role targets from the commander's EDHREC decks", () => {
     info[id] = Object.assign({}, base, { id: id });
     map[id] = { id: id, name: base.name, inclusion: 0.5 };
   }
-  // 25 cards' worth over 62 nonland slots: scaled up, at most 2x
+  // 25 cards' worth over 62 nonland slots: the 37 unlisted places are filled at the unlisted cards' own rates, so a
+  // ramp-heavy page doesn't turn the rest of the deck into ramp
   const t = CS.edhrecRoleTargets(map, info, { lands: 37 });
   assert.equal(t.draw, 10);
-  assert.equal(t.removal, 10);
-  assert.equal(t.ramp, 30);
+  assert.equal(t.removal, 9);
+  assert.equal(t.ramp, 19);
+  // the trained order keeps the whole-page scaling it learned from (at most 2x)
+  const trained = CS.trainedTargets(t);
+  assert.equal(trained.draw, 10);
+  assert.equal(trained.removal, 10);
+  assert.equal(trained.ramp, 30);
+  assert.deepEqual(trained, CS.edhrecRoleTargets(map, info, { lands: 37, blendV1: true }));
+  // a page that already lists a whole deck adds nothing
+  const full = {};
+  Object.keys(map).forEach((id) => (full[id] = Object.assign({}, map[id], { inclusion: 1.3 })));
+  assert.equal(CS.edhrecRoleTargets(full, info, { lands: 37 }).ramp, 39);
   assert.equal(t.wipes, 1, "never below 1");
   // too thin a page keeps the fixed targets
   const thin = {};
@@ -8028,9 +8039,12 @@ test("Page targets keep draw payoffs out of the meter while preserving trained i
   }
   const current = CS.edhrecRoleTargets(page, info, {lands: 37});
   const frozen = CS.edhrecRoleTargets(page, info, {lands: 37, blendV1: true});
-  assert.equal(current.draw, 1);
+  // the payoffs add no draw: the same page with blank cards gives the same count
+  const blank = {};
+  for (const id of Object.keys(info)) blank[id] = Object.assign({}, info[id], {text: "Flying"});
+  assert.equal(current.draw, CS.edhrecRoleTargets(page, blank, {lands: 37}).draw);
   assert.ok(frozen.draw > current.draw);
-  assert.equal(CS.edhrecRoleTargets(page, info).draw, 1);
+  assert.equal(CS.edhrecRoleTargets(page, info).draw, current.draw);
 });
 
 test("Cut context distinguishes keeping lands in hand from drawing extra cards and gifting cards", () => {
