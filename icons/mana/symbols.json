@@ -1,0 +1,238 @@
+{
+  "{0}": [
+    "0.svg",
+    "zero mana"
+  ],
+  "{1000000}": [
+    "1000000.svg",
+    "one million generic mana"
+  ],
+  "{10}": [
+    "10.svg",
+    "ten generic mana"
+  ],
+  "{11}": [
+    "11.svg",
+    "eleven generic mana"
+  ],
+  "{12}": [
+    "12.svg",
+    "twelve generic mana"
+  ],
+  "{13}": [
+    "13.svg",
+    "thirteen generic mana"
+  ],
+  "{14}": [
+    "14.svg",
+    "fourteen generic mana"
+  ],
+  "{15}": [
+    "15.svg",
+    "fifteen generic mana"
+  ],
+  "{16}": [
+    "16.svg",
+    "sixteen generic mana"
+  ],
+  "{1}": [
+    "1.svg",
+    "one generic mana"
+  ],
+  "{2/B}": [
+    "2B.svg",
+    "two generic mana or one black mana"
+  ],
+  "{2/G}": [
+    "2G.svg",
+    "two generic mana or one green mana"
+  ],
+  "{2/R}": [
+    "2R.svg",
+    "two generic mana or one red mana"
+  ],
+  "{2/U}": [
+    "2U.svg",
+    "two generic mana or one blue mana"
+  ],
+  "{2/W}": [
+    "2W.svg",
+    "two generic mana or one white mana"
+  ],
+  "{2}": [
+    "2.svg",
+    "two generic mana"
+  ],
+  "{3}": [
+    "3.svg",
+    "three generic mana"
+  ],
+  "{4}": [
+    "4.svg",
+    "four generic mana"
+  ],
+  "{5}": [
+    "5.svg",
+    "five generic mana"
+  ],
+  "{6}": [
+    "6.svg",
+    "six generic mana"
+  ],
+  "{7}": [
+    "7.svg",
+    "seven generic mana"
+  ],
+  "{8}": [
+    "8.svg",
+    "eight generic mana"
+  ],
+  "{9}": [
+    "9.svg",
+    "nine generic mana"
+  ],
+  "{B/G}": [
+    "BG.svg",
+    "one black or green mana"
+  ],
+  "{B/P}": [
+    "BP.svg",
+    "one black mana or two life"
+  ],
+  "{B/R}": [
+    "BR.svg",
+    "one black or red mana"
+  ],
+  "{B}": [
+    "B.svg",
+    "one black mana"
+  ],
+  "{C/B}": [
+    "CB.svg",
+    "one colorless mana or one black mana"
+  ],
+  "{C/G}": [
+    "CG.svg",
+    "one colorless mana or one green mana"
+  ],
+  "{C/P}": [
+    "CP.svg",
+    "one colorless mana or two life"
+  ],
+  "{C/R}": [
+    "CR.svg",
+    "one colorless mana or one red mana"
+  ],
+  "{C/U}": [
+    "CU.svg",
+    "one colorless mana or one blue mana"
+  ],
+  "{C/W}": [
+    "CW.svg",
+    "one colorless mana or one white mana"
+  ],
+  "{C}": [
+    "C.svg",
+    "one colorless mana"
+  ],
+  "{D}": [
+    "D.svg",
+    "one potential land drop"
+  ],
+  "{G/P}": [
+    "GP.svg",
+    "one green mana or two life"
+  ],
+  "{G/U/P}": [
+    "GUP.svg",
+    "one green mana, one blue mana, or 2 life"
+  ],
+  "{G/U}": [
+    "GU.svg",
+    "one green or blue mana"
+  ],
+  "{G/W/P}": [
+    "GWP.svg",
+    "one green mana, one white mana, or 2 life"
+  ],
+  "{G/W}": [
+    "GW.svg",
+    "one green or white mana"
+  ],
+  "{G}": [
+    "G.svg",
+    "one green mana"
+  ],
+  "{HW}": [
+    "HW.svg",
+    "one-half white mana"
+  ],
+  "{L}": [
+    "L.svg",
+    "one mana from a legendary source"
+  ],
+  "{R/G}": [
+    "RG.svg",
+    "one red or green mana"
+  ],
+  "{R/P}": [
+    "RP.svg",
+    "one red mana or two life"
+  ],
+  "{R/W}": [
+    "RW.svg",
+    "one red or white mana"
+  ],
+  "{R}": [
+    "R.svg",
+    "one red mana"
+  ],
+  "{S}": [
+    "S.svg",
+    "one snow mana"
+  ],
+  "{U/B}": [
+    "UB.svg",
+    "one blue or black mana"
+  ],
+  "{U/P}": [
+    "UP.svg",
+    "one blue mana or two life"
+  ],
+  "{U/R}": [
+    "UR.svg",
+    "one blue or red mana"
+  ],
+  "{U}": [
+    "U.svg",
+    "one blue mana"
+  ],
+  "{W/B}": [
+    "WB.svg",
+    "one white or black mana"
+  ],
+  "{W/P}": [
+    "WP.svg",
+    "one white mana or two life"
+  ],
+  "{W/U}": [
+    "WU.svg",
+    "one white or blue mana"
+  ],
+  "{W}": [
+    "W.svg",
+    "one white mana"
+  ],
+  "{X}": [
+    "X.svg",
+    "X generic mana"
+  ],
+  "{Y}": [
+    "Y.svg",
+    "Y generic mana"
+  ],
+  "{Z}": [
+    "Z.svg",
+    "Z generic mana"
+  ]
+}

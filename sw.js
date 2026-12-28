@@ -9,7 +9,7 @@
  * Other apps share this github.io address, so the cache name keeps the "cs-" prefix, and only "cs-shell-"
  * caches are ever deleted here.
  */
-var CACHE = "cs-shell-v18"; // Keep the scoring helpers with their page.
+var CACHE = "cs-shell-v19"; // Keep the scoring helpers with their page.
 var SHELL = [
   "./",
   "core.js?v=111",
