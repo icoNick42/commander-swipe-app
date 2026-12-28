@@ -387,6 +387,15 @@ async function imported(t){
   await p.reload({waitUntil:"domcontentloaded"});await t.settle("Zurgo Stormrender",101);
   assert.equal(await t.exported(),text);assert.equal(await p.textContent("#segMaybe"),"1");
   assert.deepEqual(await t.stored("^cs:(deckPlan|plan|deck2|pins|keep|swapUndo):"),now);
+  if(t.phone){
+    // A short push up, as if to scroll, decides nothing. A slanted drag means its side. A full swipe up is Maybe.
+    assert.match(await p.locator("#keysLine .touch.w-add").textContent(),/right to add, left to skip, up for Maybe/);
+    const swipe=async(dx,dy)=>{const b=await p.locator("#stage .card").boundingBox(),x=b.x+b.width/2,y=b.y+b.height*.7;
+      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:6});await p.mouse.up();await p.waitForTimeout(700);};
+    const first=await t.name();await swipe(0,-65);assert.equal(await t.name(),first,"a short push up");assert.equal(await p.isVisible("#cardView"),false);
+    await swipe(100,-120);assert.equal(await t.total(),102,"a slanted drag adds");
+    await swipe(10,-170);assert.equal(await p.textContent("#segMaybe"),"2");assert.equal(await t.total(),102);
+  }
 }
 async function noArt(browser,width,height){
   const t=await open(browser,width,height,true),{p}=t;

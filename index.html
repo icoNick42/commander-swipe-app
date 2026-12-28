@@ -5804,7 +5804,7 @@
                 >Drag, or focus the card for keys: &rarr; add, &larr; skip,
                 &uarr; maybe, Z undo.</span
               ><span class="touch w-add"
-                >Swipe right to add, left to skip. Tap for details.</span
+                >Swipe right to add, left to skip, up for Maybe. Tap for details.</span
               ><span class="mouse w-cut vh"
                 >Drag, or focus the card for keys: &larr; cut, &rarr; keep,
                 &uarr; not sure, Z undo.</span
@@ -12330,6 +12330,11 @@
           return d > limit || (v >= FEEL.flingV && d >= w * FEEL.flingMin) || (v > 0 && d + v * FEEL.projectMs > limit);
         }
 
+        /** Up has to be clearly up. A slanted drag means its side. */
+        function dragDir(dx, dy) {
+          return -dy > 1.5 * Math.abs(dx) ? "maybe" : dx > 0 ? "add" : "skip";
+        }
+
         function attachDrag(card, onTap) {
           var start = null;
           function sample(e) {
@@ -12364,8 +12369,8 @@
             card.style.transform =
               "translate(" + dx + "px," + dy + "px) rotate(" + (start.tilt * dx) / FEEL.tiltDiv + "deg)";
             var w = card.offsetWidth * FEEL.line;
-            var dir = -dy > Math.abs(dx) ? "maybe" : dx > 0 ? "add" : "skip";
-            var amt = dir === "maybe" ? -dy / w : Math.abs(dx) / w;
+            var dir = dragDir(dx, dy);
+            var amt = dir === "maybe" ? -dy / (card.offsetHeight * FEEL.line) : Math.abs(dx) / w;
             showHint(card, dir, amt);
             armButton(amt >= 1 ? dir : null);
             if (amt >= 1 && !start.crossed) {
@@ -12397,10 +12402,10 @@
             armButton(null);
             var choice = null;
             if (!cancelled && moved) {
-              var dir = -dy > Math.abs(dx) ? "maybe" : dx > 0 ? "add" : "skip";
-              var d = dir === "maybe" ? -dy : Math.abs(dx); // how far it went that way
-              var va = dir === "maybe" ? -v.y : dir === "add" ? v.x : -v.x; // how fast, that way
-              if (dragCounts(d, va, card.offsetWidth)) choice = dir;
+              var dir = dragDir(dx, dy);
+              var va = dir === "add" ? v.x : -v.x; // how fast, that way
+              // A thumb also moves up to scroll, so up counts only past the line, never as a short flick.
+              if (dir === "maybe" ? -dy > card.offsetHeight * FEEL.line : dragCounts(Math.abs(dx), va, card.offsetWidth)) choice = dir;
             }
             if (choice) {
               decide(choice, { dx: dx, dy: dy, vx: v.x, vy: v.y, rot: (tilt * dx) / FEEL.tiltDiv });
