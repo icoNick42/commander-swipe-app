@@ -9390,10 +9390,33 @@
   };
 
   var HIT_TYPES = ["creature", "artifact", "enchantment", "planeswalker", "battle", "land"];
-  /** "nonland permanent an opponent controls" as {hits: [types], limit: words left over, or ""}; null when unread. */
-  function removalTarget(words) {
+  /**
+   * Whose permanents a target phrase allows: {ctrl, own, rest: the phrase without those words}, each "any", "you" or
+   * "opp" (in a free-for-all "you don't control" and "an opponent controls" are the same permanents). Null when any
+   * other word about a player or a condition is left ("that player controls", "if you control"): not understood.
+   */
+  function targetScope(words) {
+    var out = { ctrl: "any", own: "any", rest: "" };
+    out.rest = words.replace(/^((?:(?!\b(?:with|that|than|of)\b).)*?) (?:that )?(you don't|you|an opponent|your opponents|opponents) (control|own)s?(?= with\b|$)/, function (_, what, who, verb) {
+      out[verb === "own" ? "own" : "ctrl"] = who === "you" ? "you" : "opp";
+      return what;
+    });
+    return /\b(controls?|controlled|owns?|owned|you|your|opponents?|players?|if|unless)\b/.test(out.rest) ? null : out;
+  }
+  function inScope(a, b) { // everything `b` may target by controller and owner, `a` may too
+    return (a.ctrl === "any" || a.ctrl === b.ctrl) && (a.own === "any" || a.own === b.own);
+  }
+
+  /**
+   * "nonland permanent an opponent controls" as {hits: [types], limit: words left over, or "", scope}; null when
+   * unread. `damage`: the phrase may name a player too.
+   */
+  function removalTarget(words, damage) {
     if (/\b(then|return|until|and)\b/.test(words)) return null; // more than one instruction
-    var w = " " + words.replace(/\b(an opponent controls|your opponents control|you don't control)\b/g, "") + " ";
+    var player = damage && /(^|[ ,])player(?=[ ,]|$)/.test(words);
+    var scope = targetScope(player ? words.replace(/(^|[ ,])player(?=[ ,]|$)/, "$1") : words);
+    if (!scope || (player && scope.ctrl + scope.own !== "anyany")) return null;
+    var w = " " + scope.rest + " ";
     var hits = [];
     if (/ nonland permanents? /.test(w)) hits = HIT_TYPES.slice(0, 5);
     else if (/ permanents? /.test(w)) hits = HIT_TYPES.slice();
@@ -9401,14 +9424,17 @@
       HIT_TYPES.forEach(function (t) {
         if (new RegExp("[ ,]" + t + "s?[ ,]").test(w)) hits.push(t);
       });
+    // "noncreature permanent" can't hit creatures
+    if (/ permanents? /.test(w)) hits = hits.filter(function (t) { return !new RegExp("\\bnon-?" + t + "\\b").test(w); });
+    if (player) hits.push("player");
     if (!hits.length) return null;
     var limit = w.replace(/\b(\d+) or (less|greater|more|fewer)\b/g, "$1-or-$2").replace(/\b(nonland permanents?|permanents?|creatures?|artifacts?|enchantments?|planeswalkers?|battles?|lands?|(?<!-)or(?!-)|and\/or)\b|,/g, " ").replace(/(\d)-or-/g, "$1 or ").replace(/\s+/g, " ").trim();
-    return { hits: hits, limit: limit };
+    return { hits: hits, limit: limit, scope: { ctrl: scope.ctrl, own: scope.own } };
   }
 
   /**
    * What an instant or sorcery that removes one thing says it does, or null when it isn't one: {how ("exile",
-   * "destroy" or "damage"), amount, hits, limit, instant, mv, free (with your commander out), pips, price: {key, words} or null, extra: [sentences that
+   * "destroy" or "damage"), amount, hits, limit, scope: {ctrl, own} (targetScope), instant, mv, free (with your commander out), pips, price: {key, words} or null, extra: [sentences that
    * only help you], full: false when a sentence wasn't understood}. A card that isn't read in full is never compared.
    */
   var removalReads = new WeakMap();
@@ -9422,7 +9448,7 @@
   function readRemoval(slim) {
     var type = String(slim.frontType || slim.typeLine || "");
     if (!/\b(Instant|Sorcery)\b/.test(type) || (slim.faces && slim.faces.length > 1) || typeof slim.cmc !== "number" || /\{X\}/.test(slim.manaCost || "")) return null;
-    var out = { how: null, amount: 0, hits: [], limit: "", free: false, instant: /\bInstant\b/.test(type) || /(^|\n)flash\b/i.test(slim.oracle || ""), mv: slim.cmc,
+    var out = { how: null, amount: 0, hits: [], limit: "", scope: { ctrl: "any", own: "any" }, free: false, instant: /\bInstant\b/.test(type) || /(^|\n)flash\b/i.test(slim.oracle || ""), mv: slim.cmc,
       pips: (String(slim.manaCost || "").match(/\{[^}]*[WUBRG][^}]*\}/g) || []).length, price: null, extra: [], full: true };
     var price = function (key, words) {
       if (out.price) out.full = false; // two prices at once aren't weighed
@@ -9433,15 +9459,16 @@
       if (!s) return;
       var m = /^(destroy|exile) target ([a-z ,/'0-9-]+)$/.exec(s);
       var d = /^~ deals (\d+) damage to (any target|target [a-z ,/'-]+)$/.exec(s);
-      var mine = /\b(you|your) (control|own)\b/.test(s) && !/\bdon't control\b/.test(s);
-      if ((m || d) && !out.how && !mine) {
-        var t = d && d[2] === "any target" ? { hits: ["creature", "planeswalker", "battle"], limit: "" } : removalTarget(m ? m[2] : d[2].slice(7));
+      if ((m || d) && !out.how) {
+        var t = d && d[2] === "any target" ? { hits: ["creature", "planeswalker", "battle", "player"], limit: "", scope: { ctrl: "any", own: "any" } } :
+          removalTarget(m ? m[2] : d[2].slice(7), !!d);
         if (!t) out.full = false;
         else {
           out.how = m ? m[1] : "damage";
           out.amount = d ? +d[1] : 0;
           out.hits = t.hits;
           out.limit = t.limit;
+          out.scope = t.scope;
         }
         return;
       }
@@ -9476,8 +9503,8 @@
 
   /**
    * True when removal spell `a` does everything `b` does and at least one thing better, by printed facts alone: no
-   * more mana, no slower, every target `b` has, destroy or better, and no price `b` doesn't also have. A trade-off
-   * (cheaper but narrower, exile but you lose life) is not "better". Unread text on either card: false.
+   * more mana, no slower, every target `b` has (by type, controller and owner), destroy or better, and no price `b`
+   * doesn't also have. A trade-off (cheaper but narrower, exile but you lose life) is not "better". Unread text on either card: false.
    */
   CS.betterRemoval = function (a, b, role) {
     if (role && role !== "removal") return false;
@@ -9487,11 +9514,11 @@
     if (x.mv > y.mv || (x.mv === y.mv && x.pips > y.pips) || (y.instant && !x.instant)) return false;
     if (x.how !== y.how && !(x.how === "exile" && y.how === "destroy")) return false;
     if (x.amount < y.amount) return false;
-    if (y.hits.some(function (t) { return x.hits.indexOf(t) < 0; })) return false;
+    if (y.hits.some(function (t) { return x.hits.indexOf(t) < 0; }) || !inScope(x.scope, y.scope)) return false;
     if (x.limit && (x.limit !== y.limit || x.hits.length !== y.hits.length)) return false;
     if (x.price && (!y.price || x.price.key !== y.price.key)) return false;
     if (y.extra.some(function (t) { return x.extra.indexOf(t) < 0; })) return false;
-    return x.mv < y.mv || (x.instant && !y.instant) || x.how !== y.how || x.amount > y.amount || x.hits.length > y.hits.length ||
+    return x.mv < y.mv || (x.instant && !y.instant) || x.how !== y.how || x.amount > y.amount || x.hits.length > y.hits.length || !inScope(y.scope, x.scope) ||
       (!!y.limit && !x.limit) || (!!y.price && !x.price) || x.extra.length > y.extra.length;
   };
 
@@ -9499,7 +9526,8 @@
     return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " " + (join || "and") + " " + list[list.length - 1];
   }
   /** How removal spell `a` differs from `b`, as {gains: [...], losses: [...]} in words plus
-   * `narrow` (target types it misses), or null when either isn't fully read. */
+   * `narrow` (how many kinds of target it misses, by type, controller or owner) and `other` (gains besides whose
+   * permanents it can target), or null when either isn't fully read or they share no target. */
   CS.removalTrade = function (a, b) {
     var x = CS.removalRead(a);
     var y = CS.removalRead(b);
@@ -9519,7 +9547,9 @@
     if (!x.instant && y.instant) losses.push("works only on your own turn");
     var wide = x.hits.filter(function (t) { return y.hits.indexOf(t) < 0; });
     var narrow = y.hits.filter(function (t) { return x.hits.indexOf(t) < 0; });
-    if (!x.hits.some(function (t) { return y.hits.indexOf(t) >= 0; })) return null; // different jobs
+    var both = x.hits.filter(function (t) { return y.hits.indexOf(t) >= 0; });
+    var whose = ["ctrl", "own"].filter(function (k) { return x.scope[k] !== y.scope[k]; });
+    if (!both.length || whose.some(function (k) { return x.scope[k] !== "any" && y.scope[k] !== "any"; })) return null; // different jobs
     var kinds = function (list) { // battles are too rare to list beside other types
       return (list.length > 1 ? list.filter(function (t) { return t !== "battle"; }) : list).map(function (t) { return t + "s"; });
     };
@@ -9533,7 +9563,19 @@
       if (x.price) losses.push(x.price.words);
       else gains.push("has no drawback");
     }
-    return { gains: gains, losses: losses, narrow: narrow.length };
+    var other = gains.length;
+    var missed = narrow.length;
+    whose.forEach(function (k) { // one of the two can target only your side, or only the other side
+      var wider = x.scope[k] === "any";
+      var side = (wider ? y : x).scope[k] === "opp" ? "you " : "opponents ";
+      var words = (both.length === 1 ? both[0] + "s " : "permanents ") + side + (k === "own" ? "own" : "control");
+      if (wider) gains.push("can also target " + words);
+      else {
+        losses.push("can't target " + words);
+        missed++;
+      }
+    });
+    return { gains: gains, losses: losses, narrow: missed, other: other };
   };
 
   /**
@@ -9600,7 +9642,7 @@
       (opts.others || []).forEach(function (s) {
         if (!s || s.id === slim.id || !CS.needRoles(s).removal) return;
         var t = CS.removalTrade(s, slim);
-        if (!t || !t.gains.length) return;
+        if (!t || !t.other) return; // being able to target your own cards isn't by itself a reason to compare
         var cost = t.narrow * 10 + t.losses.length; // the closest match first: same targets, then fewest losses
         if (cost >= least) return;
         least = cost;

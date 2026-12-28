@@ -143,6 +143,61 @@ test("removal: better means better or equal on every printed fact; a trade-off i
   assert.ok(got.indexOf(exile.id) < got.indexOf(murder.id));
 });
 
+test("removal: whose permanents a card may target is read, and unknown wording is not compared", () => {
+  const scope = (phrase) => {
+    const r = CS.removalRead(card("Destroy target " + phrase + "."));
+    return r && r.full ? r.scope.ctrl + "/" + r.scope.own : null;
+  };
+  assert.equal(scope("creature"), "any/any");
+  for (const who of ["an opponent controls", "that an opponent controls", "your opponents control", "you don't control"])
+    assert.equal(scope("creature " + who), "opp/any", who);
+  assert.equal(scope("nonland permanent your opponents control with mana value 3 or less"), "opp/any");
+  assert.equal(scope("creature you control"), "you/any");
+  assert.equal(scope("creature you own"), "any/you");
+  assert.equal(scope("creature you don't own"), "any/opp");
+  for (const unsure of ["creature that player controls", "creature defending player controls", "creature you own but don't control",
+    "creature with mana value less than or equal to the number of artifacts you control", "creature if you control an artifact"])
+    assert.equal(scope(unsure), null, unsure);
+  // the types it can hit follow the words too
+  assert.deepEqual(CS.removalRead(card("Destroy target noncreature permanent.")).hits, ["artifact", "enchantment", "planeswalker", "battle", "land"]);
+  assert.ok(CS.removalRead(card("Test Bolt deals 3 damage to any target.", { name: "Test Bolt" })).hits.includes("player"));
+});
+
+test("removal: better needs every target the other card has, by type, controller and owner", () => {
+  const land = "Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.\nDraw a card.";
+  const type = { type: "Sorcery", cost: "{1}{R}" };
+  const free = card("Destroy target land. " + land, { ...type, name: "Any Land" });
+  const theirs = card("Destroy target artifact or land an opponent controls. " + land, { ...type, name: "Their Land" });
+  const slow = card("Destroy target land. " + land, { type: "Sorcery", cost: "{2}{R}", name: "Slow Land" });
+  assert.equal(CS.betterRemoval(theirs, free, "removal"), false);
+  assert.equal(CS.betterRemoval(theirs, slow, "removal"), false);
+  assert.equal(CS.betterRemoval(free, theirs, "removal"), false);
+  assert.equal(CS.betterRemoval(free, slow, "removal"), true);
+  assert.deepEqual(CS.removalTrade(theirs, free).gains, ["can also hit artifacts"]);
+  assert.deepEqual(CS.removalTrade(theirs, free).losses, ["can't target lands you control"]);
+  assert.deepEqual(CS.removalTrade(free, theirs).gains, ["can also target lands you control"]);
+  assert.deepEqual(CS.removalTrade(free, theirs).losses, ["can't hit artifacts"]);
+  // the deal: nothing moves ahead of a land spell that can also target your own lands
+  const list = [card("{T}: Add {C}{C}.", { type: "Artifact", cost: "{1}" }), free, theirs, slow];
+  CS.setCardTags({ v: 1, codes: { a: "removal" }, cards: { "any land": "ra", "their land": "ra", "slow land": "ra" } });
+  try {
+    assert.deepEqual(order(list, deck({ removal: 0 })).map((x) => x.id), [list[0].id, free.id, theirs.id, slow.id]);
+  } finally {
+    CS.setCardTags(null);
+  }
+  // one target set inside the other is a real difference; two that don't meet are not compared
+  const any = card("Destroy target creature.");
+  const foe = card("Destroy target creature you don't control.");
+  const mine = card("Destroy target creature you control.");
+  const owned = card("Destroy target creature an opponent owns.");
+  assert.ok(CS.betterRemoval(any, foe) && !CS.betterRemoval(foe, any));
+  assert.ok(!CS.betterRemoval(foe, owned) && !CS.betterRemoval(owned, foe));
+  assert.equal(CS.removalTrade(foe, mine), null);
+  assert.ok(!CS.betterRemoval(foe, card("Destroy target creature an opponent controls.")), "the same permanents, so neither is better");
+  // being able to target your own cards isn't offered as a reason on its own
+  assert.equal(CS.addReason(foe, deck({ removal: 3 }), { others: [any] }).compare, null);
+});
+
 test("reason: the short job's count, then the closest alternative with what it gains and gives up", () => {
   const shown = card("Destroy target nonland permanent. Its controller creates a 1/1 white Human creature token.", { cost: "{2}{W}" });
   const narrow = card("Exile target creature. Its controller may search their library for a basic land card, put that card onto the battlefield tapped, then shuffle.", { cost: "{W}", name: "Narrow" });
