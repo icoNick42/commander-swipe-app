@@ -89,7 +89,10 @@ async function run(browser, [width, height, scheme]) {
     const at = ([x, y]) =>
       mobile ? p.touchscreen.tap(x, y) : p.mouse.click(x, y);
     const spot = async (l) => {
-      await l.scrollIntoViewIfNeeded();
+      // Centered, so the button never sits behind the sticky bar at the top.
+      await l.evaluate((e) =>
+        e.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
       const b = await l.boundingBox();
       return [b.x + b.width / 2, b.y + b.height / 2];
     };
