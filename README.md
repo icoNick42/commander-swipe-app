@@ -10,19 +10,6 @@
 
 **Set a budget** for the incoming cards in that round, including a sample precon makeover. Estimates use the shown printing's nonfoil USD price from Scryfall. Unpriced cards are excluded under a cap. Prices can change, and shipping, taxes, trade-ins and shopping are outside this estimate. A new round starts a new budget.
 
-
-Choose **Explore whole deck** to see cards with recognized direct links. Pan, zoom, filter by effect or use **List**. Tap a card to focus on its neighbors. From Overview, **Focus** starts at the commander if it has links. Otherwise **Rules** opens the commander and **Map** starts with every recognized pair. Separate groups sit apart. Several spells feeding one once-per-turn trigger are alternative ways to trigger it. Arrows point from an enabler to the card it helps. Select an arrow to inspect conditions or a group of links. Select a neighboring card to bring it into focus, or the center card for its rules. Drag to move, pinch or use the zoom buttons, and choose **Center** to restore the view. **List** gives the same connections without panning. **Back** returns to the preceding focus, group or route. Closing the map returns to your previous deck tab.
-
-Search checks the current deck beyond the visible focus and filter. A missing link can mean the interaction is outside the map's coverage. For example, a mana source can support your plan without triggering a modeled effect. The map marks cards it could not resolve separately.
-
-The map distinguishes casting a spell, copying it, creating a token and returning a card to play. Check who controls the event, what it costs and whether the payoff needs a particular kind of permanent. For example, a sacrifice can pay a cost under Rest in Peace, but exile prevents the death trigger.
-
-Check the conditions under a link before counting its payoff. A discard can be a casting cost, an effect on resolution or an opponent's choice. The map identifies some optional payments, once-per-turn limits and graveyard requirements. It cannot see which choices you made or whether an ability already triggered this turn.
-
-**Routes** groups cards that can work together in a specific sequence. Select a different option for a step, or open a step for evidence, alternate pieces and what a cut might break. **Conflicts** shows restrictions that matter if the effects are active together. Only available sections appear. A possible win still needs the stated timing, costs, board and opponents. For example, persist with counter prevention and a free scry outlet can repeat without winning. A separate death payoff can change the outcome. The map cannot see the board or simulate a game.
-
-Coverage counts distinct resolved cards on supported links or routes. For basics added by Fill, the map uses known basic land types without assuming a printing. Cards can have multiple effects, and unsupported interactions are common. The map currently checks a limited set of single-face rules. Missing links and high link counts do not rate cards or decks. It uses already loaded data and makes no new requests or saves.
-
 ## Bring your own deck
 
 1. **Paste your deck.** In Moxfield, open your deck, then More > Export > Copy for Moxfield. Back on this page, paste it into the box (a whole deck replaces whatever is there) or press **Paste from clipboard**, then press **Open Deck**. **Clear** empties the box.
