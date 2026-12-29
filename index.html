@@ -4790,8 +4790,9 @@
         overscroll-behavior: contain; overflow: hidden; border: 0; border-radius: 0;
         font: 1rem/1.38 "Figtree", -apple-system, "Segoe UI", Arial, sans-serif;
       }
-      html:has(#synergyMap[open]) { overflow: hidden; overscroll-behavior: none; }
-      #synergyMap[open] { display: flex; flex-direction: column; }
+      html:has(#synergyMap[open]:not([hidden])) { overflow: hidden; overscroll-behavior: none; }
+      #synergyMap[open]:not([hidden]) { display: flex; flex-direction: column; }
+      #synergyMap[hidden] { display: none !important; }
       #synergyMap::before { display: none; }
       #mapOverview .map-hero + .map-deck-grid, #mapOverview .map-deck-grid + .map-hero { margin-top: 8px; }
       #synergyMap #mapTitle:has(#mapAnchor:not([hidden])) { line-height: 1.1; font-size: 1rem; text-align: center; overflow-wrap: anywhere; }
@@ -6193,12 +6194,6 @@
                 <button type="button" id="sideTabPicks" data-side="picks" aria-pressed="false">Changes</button>
                 <button type="button" data-side="analysis" aria-pressed="false">Analysis</button>
               </div>
-              <button type="button" id="openMap" aria-label="Synergy Map" aria-haspopup="dialog" aria-controls="synergyMap">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M6 6l5 5m3-1 4-4m-6 8v5"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="20" r="2"/>
-                </svg>
-                Map
-              </button>
             </div>
             <div id="cardTools">
               <input type="search" id="deckSearch" placeholder="Find a card" aria-label="Search your deck" autocomplete="off" />
@@ -6339,7 +6334,7 @@
           <button type="button" id="discardBuildYes" class="danger">Discard Draft</button>
         </div>
       </dialog>
-      <dialog id="synergyMap" aria-labelledby="mapTitle" class="sheet">
+      <dialog id="synergyMap" aria-labelledby="mapTitle" class="sheet" hidden inert>
         <div class="map-top">
           <div class="map-bar">
             <button type="button" id="mapBack" aria-label="Back in map">Back</button>
@@ -14499,7 +14494,7 @@
           window.scrollTo(0,y);
         }
         function openDialog(d, from) {
-          if (d.open) return;
+          if (d.open || (d.id === "synergyMap" && d.hidden)) return;
           closeSheet();
           if (d.id === "deckSheet") { renderOtherDecks(); lockDeckSheetPage(); }
           if (d.id === "filterSheet") { browseForm(); fillFilters(); }
@@ -18392,7 +18387,7 @@
           if(!edges.length)box.append(el("p",{text:"No supported direct relationship recognized. This is not evidence that none exists."}));
           else {
             var distinct=new Set();edges.forEach(function(e){var why=detailReason(e), key=why+"|"+e.condition;if(distinct.size>=2||distinct.has(key))return;distinct.add(key);box.append(el("p",{text:mapTitle(e)+": "+why+(e.condition?" When: "+e.condition:"")}));});
-            if(edges.length>distinct.size)box.append(el("p",{class:"muted small",text:"Examples only. Other recognized facts may exist; see Synergy Map after editing."}));
+            if(edges.length>distinct.size)box.append(el("p",{class:"muted small",text:"Examples only. Other recognized facts may exist."}));
           }
           return box;
         }
@@ -20590,6 +20585,8 @@
           })]);
         }
         function openMap() {
+          // Retired from the app; retain the research implementation for review.
+          if ($("synergyMap").hidden) return;
           var prior={x:window.scrollX,y:window.scrollY,side:document.querySelector("#app .side").scrollTop};
           var cards = slimsNow().filter(Boolean);
           var signature=mapSignature(cards), fill=S.build && S.build.rec.basics;
@@ -20959,7 +20956,7 @@
           });
           $("pathPick").onchange = null;
           $("mapCoverage").textContent = $("mapAnchor").textContent = "";
-          $("openMap").focus({ preventScroll: true });
+          $("sideTabDeck").focus({ preventScroll: true });
           if (prior) {
             document.querySelector("#app .side").scrollTop=prior.side;
             window.scrollTo(prior.x,prior.y);
@@ -21575,7 +21572,6 @@
           showMapMode(prev.mode,prev.choice,true);
           $(prev.panel).scrollTop=prev.scroll;
         };
-        $("openMap").onclick=openMap;
         $("mapClose").onclick=closeMap;
         $("synergyMap").addEventListener("keydown",function (ev) {
           if (!/^Page(Up|Down)$/.test(ev.key) || !ev.target.closest(".map-bar,#mapViews")) return;

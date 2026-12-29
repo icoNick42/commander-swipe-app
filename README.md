@@ -10,7 +10,6 @@
 
 **Set a budget** for the incoming cards in that round, including a sample precon makeover. Estimates use the shown printing's nonfoil USD price from Scryfall. Unpriced cards are excluded under a cap. Prices can change, and shipping, taxes, trade-ins and shopping are outside this estimate. A new round starts a new budget.
 
-**Your Deck > Map** opens a full-screen Synergy Map from Cards, Changes or Analysis. Overview shows an example route or link when available. Choose a group under **Across your deck** to search every supported pair for that effect. A pair can have more than one effect.
 
 Choose **Explore whole deck** to see cards with recognized direct links. Pan, zoom, filter by effect or use **List**. Tap a card to focus on its neighbors. From Overview, **Focus** starts at the commander if it has links. Otherwise **Rules** opens the commander and **Map** starts with every recognized pair. Separate groups sit apart. Several spells feeding one once-per-turn trigger are alternative ways to trigger it. Arrows point from an enabler to the card it helps. Select an arrow to inspect conditions or a group of links. Select a neighboring card to bring it into focus, or the center card for its rules. Drag to move, pinch or use the zoom buttons, and choose **Center** to restore the view. **List** gives the same connections without panning. **Back** returns to the preceding focus, group or route. Closing the map returns to your previous deck tab.
 
