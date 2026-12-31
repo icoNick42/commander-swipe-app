@@ -15,7 +15,11 @@ const smoke = [
   ["card-function-parity", "chromium"],
   ["card-function-parity", "webkit"],
   ["role-members", "chromium"],
-  ["role-members", "webkit"]
+  ["role-members", "webkit"],
+  ["portable", "chromium"],
+  ["portable", "webkit"],
+  ["navigation", "chromium"],
+  ["navigation", "webkit"]
 ];
 
 async function main() {

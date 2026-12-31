@@ -95,8 +95,11 @@ async function verify(browser,w,h){
  });
  await a.click('#actions [data-choice="maybe"]');
  await mode(a,"Tune");
- await a.waitForSelector(".tune-swap");
- await a.click(".tune-swap");
+ await a.waitForSelector("#tuneView .tune-compare-open");
+ assert.equal(await a.locator("#tuneView .tune-swap").count(),0);
+ await a.click("#tuneView .tune-compare-open");
+ assert.deepEqual(await a.locator("#tuneView .comparison-names h3").allTextContents(),["Cryptbreaker","Tainted Strike"]);
+ await a.click("#tuneView .tune-swap");
  assert.equal(await total(a),100);
  await home(a);
  await openPanel(a);
@@ -109,6 +112,8 @@ async function verify(browser,w,h){
  assert.equal(record.id,base);
  assert.equal(record.record.text,deck);
  assert.equal(record.pairs.length,1);
+ assert.equal(record.pairs[0].out,"Tainted Strike");
+ assert.equal(record.pairs[0].name,"Cryptbreaker");
  assert.equal(record.state.history.length,2);
  await attach(a,file);
  assert.equal(await a.locator("#backupRows :checked").count(),0);
