@@ -15787,6 +15787,7 @@
             }
             if (pile.kind !== "review" && (browseLabels().length || settings.types.length)) {
               stage.appendChild(glowButton("Clear filters", function () {
+                clearEarlyDiscoveryNotice();
                 browse = null;
                 browseForm();
                 saveFilters([], settings.hideGameChangers);
@@ -18440,10 +18441,15 @@
           browse = {gems:!!(browse && browse.gems), excludeLands:!!(browse && browse.excludeLands), manaMin:EARLY_MANA.min, manaMax:EARLY_MANA.max,
             early:{role:key, prior:prior ? {manaMin:prior.manaMin, manaMax:prior.manaMax} : null}};
           openPile("role:"+key);
-          status("Showing "+choice.label+" with Mana Value "+EARLY_MANA.min+"–"+EARLY_MANA.max+". Change this in Filters.");
+          browse.early.notice = "Showing "+choice.label+" with Mana Value "+EARLY_MANA.min+"–"+EARLY_MANA.max+". Change this in Filters.";
+          status(browse.early.notice);
         }
         // The discovery range belongs to that Add visit. Tune shows the
         // player's own Mana Value filter again; a range applied from Filters stays.
+        // Only retire the explanatory notice for this temporary search; never clear other feedback.
+        function clearEarlyDiscoveryNotice() {
+          if (browse && browse.early && browse.early.notice && $("status").textContent === browse.early.notice) status("");
+        }
         function endEarlyCards() {
           var early = browse && browse.early;
           if (!early) return false;
@@ -20536,6 +20542,7 @@
             if (!selected) return false;
             setTuneGoal(selected);
           }
+          clearEarlyDiscoveryNotice();
           browse = browseOptions(gems, range, $("fExcludeLands").checked);
           // Commit the whole sheet only after every field has validated.
           var hide = $("fGameChangers").checked;

@@ -19,7 +19,9 @@ const smoke = [
   ["portable", "chromium"],
   ["portable", "webkit"],
   ["navigation", "chromium"],
-  ["navigation", "webkit"]
+  ["navigation", "webkit"],
+  ["early-filter-notice", "chromium"],
+  ["early-filter-notice", "webkit"]
 ];
 
 async function main() {
