@@ -9544,21 +9544,23 @@
    * Cycle 61: the deck's role counts as it stands, counted as CS.deckProfile counts them (a land that draws isn't
    * draw; a wipe isn't removal too): the read deck less its cuts and `drop`, plus `extra` (slims of picks the
    * profile hasn't read). The page keeps it on profile.liveRoles; card captions and cut ideas read that.
+   * The optional onCount(role, card, copies) records the contributors to those same counts.
    */
-  CS.liveRoles = function (profile, cuts, extra, drop) {
+  CS.liveRoles = function (profile, cuts, extra, drop, onCount) {
     var out = {};
-    function add(roles, land, k) {
+    function add(card, roles, land, k) {
       Object.keys(roles || {}).forEach(function (r) {
         if (land && r === "draw") return;
         if (r === "removal" && roles.wipes) return;
         out[r] = (out[r] || 0) + k;
+        if (onCount) onCount(r, card, k);
       });
     }
     eachLeft(profile, cuts, drop, function (c, k) {
-      add(c.roles, c.land, k);
+      add(c, c.roles, c.land, k);
     });
     (extra || []).forEach(function (s) {
-      if (s) add(CS.cardTraits(s).roles, isLandSlim(s), 1);
+      if (s) add(s, CS.cardTraits(s).roles, isLandSlim(s), 1);
     });
     return out;
   };

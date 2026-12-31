@@ -5896,8 +5896,9 @@
         margin:0; padding:8px 0; border-top:1px solid #ffffff13;
       }
       #app #deckRoles .deck-role .role-identity strong { display:block; font-size:.91rem; overflow-wrap:anywhere; color:var(--text); }
-      #app #deckRoles .deck-role .role-identity small { margin:2px 0; color:var(--muted); font-size:.84rem; font-variant-numeric:tabular-nums; }
-      #app #deckRoles .deck-role .role-identity small b { color:var(--text); font-size:1rem; }
+      #app #deckRoles .role-identity button { display:block; padding:0; min-width:44px; min-height:44px; }
+      #app #deckRoles .role-identity small { color:var(--muted); font-size:.84rem; font-variant-numeric:tabular-nums; }
+      #app #deckRoles .role-identity small b { color:var(--text); font-size:1rem; }
       #app #deckRoles .deck-role .role-identity .rb { display:block; margin-top:6px; height:5px; }
       #app #deckRoles .deck-role .role-slots { display:flex; gap:5px; justify-content:flex-end; align-items:center; min-width:0; }
       #app #deckRoles .deck-role .role-slots > button { flex:0 1 56px; min-width:44px; max-width:56px; border-radius:6px; }
@@ -6033,11 +6034,30 @@
       #pileSheet .discovery-context-title {display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700}
       #pileSheet .discovery-context-title small {font-size:12px;font-weight:500;color:#b8b4c5}
       #pileSheet .discovery-meter-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:9px}
-      #pileSheet .discovery-meter-grid>div {display:grid;gap:3px;min-width:0;font-size:12px;color:#c7c2d2}
+      #pileSheet .discovery-meter-grid>button {display:grid;gap:3px;min-width:0;min-height:44px;font-size:12px;color:#c7c2d2;padding:2px 0}
       #pileSheet .discovery-meter-grid b {font-size:15px;color:#fff;line-height:1.1}
       #pileSheet .discovery-meter-track {display:block;height:4px;background:#3d3548;border-radius:2px}
       #pileSheet .discovery-meter-track i {display:block;height:4px;background:#59c383;border-radius:2px}
       #pileSheet .discovery-meter-grid .short i {background:#e5aa54}
+      button.role-count {background:transparent;border:0;text-align:start}
+      button.role-count :is(.num,b) {text-decoration:underline;text-underline-offset:.18em}
+      button.role-count:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+      #roleMembers {max-width:560px;margin-inline:auto;overscroll-behavior:contain}
+      #pileSheet:has(~ #roleMembers[open]), #pileSheet:has(~ #roleMembers[open])::backdrop {visibility:hidden}
+      #roleMembers .sheethead {gap:8px}
+      #roleMembers h2 {font-size:1.2rem;overflow-wrap:anywhere}
+      #roleMembersClose {min-width:44px}
+      #roleMembers p {margin:0 0 10px}
+      #roleMembersFind {min-height:44px;white-space:normal}
+      #roleMemberList {list-style:none;margin:10px 0 0;padding:0}
+      #roleMemberList li {border-top:1px solid var(--line)}
+      #roleMemberList li > * {
+        display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;
+        width:100%;min-height:44px;padding:8px 4px;text-align:start;white-space:normal;overflow-wrap:anywhere;
+      }
+      #roleMemberList li > button {grid-template-columns:minmax(0,1fr) auto 12px;background:transparent;border:0}
+      #roleMemberList small {text-align:end;color:var(--muted)}
+      #roleMemberList .member-arrow {width:12px;height:12px}
       #pileSheet .discovery-ideas {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
       #pileSheet .discovery-ideas>button {background:linear-gradient(130deg,#3f382c,#292630);border:1px solid #685637;min-height:52px;font-weight:700}
       #pileSheet .discovery-selection {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
@@ -6767,6 +6787,13 @@
         <div id="sheetMode"></div>
         <div id="sheetBody"></div>
       </dialog>
+      <dialog id="roleMembers" class="sheet" aria-labelledby="roleMembersTitle">
+        <div class="sheethead">
+          <h2 id="roleMembersTitle"></h2>
+          <button type="button" id="roleMembersClose" autofocus>Close</button>
+        </div>
+        <div id="roleMembersBody"></div>
+      </dialog>
       <!-- cycle 82: Your decks (the deck button): the open deck with Update list and Commander, the other decks, New deck.
            A sheet from the bottom on a phone, a panel under the button on wide screens -->
       <dialog id="newDeckDialog" class="sheet deck-dialog" aria-labelledby="newDeckTitle">
@@ -6913,7 +6940,7 @@
     </footer>
 
     <script src="reviewed-mode-context.js?v=1"></script>
-    <script src="core.js?v=113"></script>
+    <script src="core.js?v=114"></script>
     <script>
       (function () {
         "use strict";
@@ -14504,9 +14531,10 @@
           STRIP_ROLES.forEach(function(r) {
             var have=now.roles[r.key], want=gaugeTarget(r.key);
             var fill=el("i"); fill.style.width=(want?Math.min(100,Math.round(have/want*100)):100)+"%";
-            meterGrid.appendChild(el("div",{class:have<want?"short":""},[
-              el("span",{text:r.label}),el("b",{text:have+"/"+want}),el("span",{class:"discovery-meter-track"},[fill])
-            ]));
+            meterGrid.appendChild(roleCountButton(r, have, want, [
+              el("span",{text:r.label}),el("b",{text:have+"/"+want}),
+              el("span",{class:"discovery-meter-track","aria-hidden":"true"},[fill])
+            ], have<want?"short":""));
           });
           deckContext.appendChild(meterGrid); body.appendChild(deckContext);
           var groups=browseGroups();
@@ -14567,7 +14595,7 @@
           var d = $("pileSheet");
           if (typeof d.showModal === "function") d.showModal();
           else d.setAttribute("open", "");
-          var cur = $("sheetBody").querySelector('button[aria-pressed="true"]') || d.querySelector("#sheetBody button") || $("pileSheetClose");
+          var cur = $("sheetBody").querySelector('button[aria-pressed="true"]') || d.querySelector("#sheetBody button:not(.role-count)") || $("pileSheetClose");
           if (cur) cur.focus();
         }
 
@@ -14593,7 +14621,7 @@
           { key: "wipes", label: "Wipes" },
         ];
 
-        /** The deck as it stands now (cuts out, picks in): its total and the four roles' counts (lands and commanders not counted). */
+        /** The deck as it stands now (cuts out, picks in): its total and the four roles' counts. */
         function deckNow() {
           var t = deckTotals();
           liveSync(); // cycle 61: the strip, the Deck tab and the captions count the same way
@@ -14700,8 +14728,11 @@
           Object.keys(readIds).forEach(function (id) {
             if (!pend[id]) drop[id] = true;
           });
-          var roles = CS.liveRoles(S.profile, S.state.cuts, extra, drop);
-          S.modelLive = {source:S.profile, cuts:S.state.cuts, extra:extra, drop:drop};
+          var members = Object.create(null);
+          var roles = CS.liveRoles(S.profile, S.state.cuts, extra, drop, function (role, card, copies) {
+            (members[role] || (members[role] = [])).push({ card: card, copies: copies });
+          });
+          S.modelLive = {source:S.profile, cuts:S.state.cuts, extra:extra, drop:drop, members:members};
           var changed = JSON.stringify(roles) !== JSON.stringify(S.profile.liveRoles || null);
           if (changed) {
             S.profile.liveRoles = roles;
@@ -14756,17 +14787,14 @@
             var tagged = r.key === "wipes" && conditional;
             bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
             ul.appendChild(
-              el("li", { class: [have < want ? "short" : "", was && have > was.roles[r.key] ? "gained" : ""].filter(Boolean).join(" ") }, [el("button", {
-                type: "button", onclick: function () { glowRole(r.key); },
-                "aria-label": "Find " + r.label + " Cards. " + have + " cards. " + (tagged ? reverseLimit + " " : "") + (gaugeGoals.has(S.deckId)?"Your goal is ":"Guide is ") + want + "."
-              }, [
+              el("li", { class: [have < want ? "short" : "", was && have > was.roles[r.key] ? "gained" : ""].filter(Boolean).join(" ") }, [roleCountButton(r, have, want, [
                 el("span", { class: tagged ? "lbl wipe-tags" : "lbl", text: tagged ? "Wipe tags" : r.label }),
                 el("span", { class: "row" }, [
                   el("span", { class: "num", "aria-hidden": "true", text: have + "/" + want }),
                   el("span", { class: "vh", text: " " + have + " of about " + want }),
                   el("span", { class: "bar", "aria-hidden": "true" }, [bar]),
                 ]),
-              ])]),
+              ], "", tagged)]),
             );
           });
           renderRoleRow();
@@ -21040,6 +21068,7 @@
         $("pileSheet").addEventListener("close", function () {
           if ($("pileBtn").offsetParent !== null) $("pileBtn").focus({ preventScroll: true });
         });
+        $("roleMembersClose").addEventListener("click", function () { closeDialog($("roleMembers")); });
         // Sort and Filters stay with the Add Cards lists at every width.
         var narrowMQ = window.matchMedia ? window.matchMedia("(max-width: 899px)") : null;
         var midMQ = window.matchMedia ? window.matchMedia("(min-width: 900px) and (max-width: 1199px)") : null; // cycle 67
@@ -21361,6 +21390,99 @@
         function glowRole(key) {
           goHome("add");
           openPile(key.indexOf("role:") === 0 ? key : "role:" + key);
+        }
+
+        function roleCountButton(role, have, want, children, cls, tagged) {
+          var label = tagged ? "Wipe tags" : role.label;
+          return el("button", {
+            type: "button", class: "role-count " + cls, "data-role-count": role.key,
+            "aria-haspopup": "dialog", "aria-controls": "roleMembers",
+            "aria-label": "See cards counted for " + label + ". " + have + (have === 1 ? " card. " : " cards. ") +
+              (tagged ? reverseLimit + " " : "") +
+              (gaugeGoals.has(S.deckId) ? "Your goal is " : "Guide is ") + want + ".",
+            onclick: function () { showRoleMembers(role, have, this); }
+          }, children);
+        }
+
+        function countedRoleMembers(key, have) {
+          var live = S.modelLive;
+          if (!live || live.source !== S.profile || (S.profile.liveRoles[key] || 0) !== have) return null;
+          var members = live.members[key] || [];
+          var total = members.reduce(function (n, m) {
+            return n + (m.card.id && m.card.name ? m.copies : 0);
+          }, 0);
+          return total === have ? members : null;
+        }
+
+        function showRoleMembers(role, have, trigger) {
+          var d = $("roleMembers"), body = $("roleMembersBody"), close = $("roleMembersClose");
+          if (d.open) return;
+          liveSync();
+          var members = countedRoleMembers(role.key, have);
+          var scope = trigger.closest("#stripMeters, #deckRoles, #sheetBody");
+          var fromDiscovery = $("pileSheet").open;
+          var deck = S.deckId;
+          var finding = false;
+          close.textContent = fromDiscovery ? "Back" : "Close";
+          $("roleMembersTitle").textContent = (role.key === "wipes" ? "Wipe tags" : role.label) + " in your deck";
+          body.replaceChildren(el("p", { id: "roleMembersStatus", text: !members
+            ? "The cards behind this count are unavailable."
+            : have ? have + (have === 1 ? " copy counts" : " copies count") + " toward this role."
+            : "No cards are counted for this role." }));
+          if (members && (incompleteImport() || deckTotals().pending.some(function (id) { return !S.cardInfo[id]; }))) {
+            body.appendChild(el("p", { class: "muted", text: "Some cards in your list are unavailable. The count uses the cards the app could read." }));
+          }
+          if (members && have && role.key === "wipes") {
+            body.appendChild(el("p", { class: "muted", text: reverseLimit }));
+          }
+          if (pileByKey("role:" + role.key)) {
+            body.appendChild(el("button", { type: "button", id: "roleMembersFind",
+              text: "Find " + role.label + " Cards", onclick: function () {
+                finding = true;
+                closeDialog(d);
+                closeSheet();
+                glowRole(role.key);
+                var selected = isNarrow() ? $("pileBtn") : $("glowLists").querySelector('button[aria-pressed="true"]');
+                if (selected) selected.focus({ preventScroll: true });
+              }
+            }));
+          }
+          if (members && have) {
+            var rows = new Map();
+            members.forEach(function (m) {
+              var c = m.card;
+              var row = rows.get(c.id);
+              if (row) row.copies += m.copies;
+              else rows.set(c.id, { card: c, copies: m.copies });
+            });
+            var list = el("ul", { id: "roleMemberList" });
+            rows.forEach(function (row) {
+              var card = row.card;
+              var info = S.cardInfo[card.id];
+              var details = info && info.name === card.name;
+              var meta = "×" + row.copies + (card.commander ? " · Commander" : "");
+              var content = [el("span", { class: "role-member-name", text: card.name }),
+                el("small", { text: details ? meta : meta + " · Details unavailable" })];
+              list.appendChild(el("li", null, [details ? el("button", { type: "button", "aria-haspopup": "dialog",
+                "aria-label": "Inspect " + card.name + ", " + row.copies + (row.copies === 1 ? " copy" : " copies") +
+                  (card.commander ? ", commander" : ""),
+                onclick: function () {
+                  this.focus({ preventScroll: true });
+                  showCard(info, true);
+                }
+              }, content.concat(icon("chev", "member-arrow"))) : el("div", { class: "role-member-static" }, content)]));
+            });
+            body.appendChild(list);
+          }
+          d.addEventListener("close", function () {
+            if (finding || deck !== S.deckId) return;
+            var back = trigger.isConnected ? trigger : scope.querySelector('[data-role-count="' + role.key + '"]');
+            if (back) back.focus({ preventScroll: true });
+          }, { once: true });
+          // The discovery sheet stays open beneath the contributor list so Back preserves its context.
+          d.showModal();
+          d.scrollTop = 0;
+          close.focus({ preventScroll: true });
         }
 
         function showListCaption() {
@@ -22607,8 +22729,11 @@
           if (mapState && mapState.sig !== mapSignature(cards)) closeMap();
           var now = deckNow();
           var rows = STRIP_ROLES.map(function (r) {
-            return { role: r, have: now.roles[r.key], want: gaugeTarget(r.key),
-              team: cards.filter(function (c) { return rolesFor(c)[r.key]; }).slice(0, 3) };
+            var have = now.roles[r.key];
+            var examples = (countedRoleMembers(r.key, have) || []).map(function (m) {
+              return S.cardInfo[m.card.id];
+            }).filter(Boolean).slice(0, 3);
+            return { role: r, have: have, want: gaugeTarget(r.key), team: examples };
           });
           var conditional = now.roles.wipes && cards.find(reversePath);
           var signature = S.deckId+"|"+(conditional && conditional.id + reversePath(conditional).summary)+"|"+JSON.stringify(rows.map(function (r) {
@@ -22617,7 +22742,7 @@
           if (box.dataset.signature === signature) return;
           box.dataset.signature = signature;
           box.replaceChildren(el("div",{class:"role-guide-head"},[el("h3",{id:"roleGuideTitle",text:"Role guide"}),el("small",{text:"Cards / goal"})]),
-            el("p",{class:"role-guide-note",text:"Examples · Counts include your commander. Goals are guides."}));
+            el("p",{class:"role-guide-note",text:"Open a count to see all the cards it includes."}));
           rows.forEach(function (r) {
             var slots = el("div", { class: "role-slots" });
             r.team.forEach(function (card) {
@@ -22627,7 +22752,13 @@
             add.setAttribute("aria-label", "Find " + r.role.label + " Cards");
             slots.appendChild(add);
             box.appendChild(el("div", { class: "deck-role" }, [
-              el("div", {class:"role-identity"}, [el("strong", { text: r.role.label }), el("small",null,[el("b",{text:String(r.have)})," / "+r.want]),dkBar(r.have,r.want,r.have<r.want?"short":"good")]),
+              el("div", {class:"role-identity"}, [
+                roleCountButton(r.role, r.have, r.want, [
+                  el("strong", { text: r.role.label }),
+                  el("small",null,[el("b",{text:String(r.have)})," / "+r.want]),
+                  dkBar(r.have,r.want,r.have<r.want?"short":"good")
+                ], "", r.role.key === "wipes" && conditional)
+              ]),
               slots
             ]));
             if (conditional && r.role.key === "wipes") box.appendChild(reverseSummary(conditional, true));

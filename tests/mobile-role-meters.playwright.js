@@ -18,7 +18,7 @@ async function fullAddGuide() {
   await p.waitForSelector("#pileSheet[open] .discovery-meter-grid");
   const expected = await p.locator("#stripMeters li").evaluateAll(rows =>
     rows.map(row => [row.querySelector(".lbl").textContent, row.querySelector(".num").textContent]));
-  const actual = await p.locator("#pileSheet .discovery-meter-grid > div").evaluateAll(rows =>
+  const actual = await p.locator("#pileSheet .discovery-meter-grid > button").evaluateAll(rows =>
     rows.map(row => [row.querySelector("span").textContent, row.querySelector("b").textContent]));
   assert.deepEqual(actual.map(([, count]) => count), expected.map(([, count]) => count));
   assert.equal(actual.length, 4);
@@ -38,7 +38,8 @@ assert.ok(await p.isVisible('#roleRows [data-role="ramp"]'),'Deck Analysis roles
 await act('#sideTabDeck');await act('#cardsListBtn');await act('#allCardsList button.cut');
 await p.waitForFunction(()=>Number(document.querySelector('#deckTotal')?.textContent)===99);
 await act('#tabTune');await meter('Tune at 99');
-await act('#stripMeters button:has-text("Ramp")');await p.waitForFunction(()=>document.body.classList.contains('tab-add'));assert.match(await p.locator('#lookingAt').innerText(), /^Ramp/);
+await act('#stripMeters button:has-text("Ramp")');await p.waitForSelector('#roleMembers[open]');assert.ok(await p.isVisible('#tuneView:not([hidden])'));
+await act('#roleMembersFind');await p.waitForFunction(()=>document.body.classList.contains('tab-add'));assert.match(await p.locator('#lookingAt').innerText(), /^Ramp/);
 assert.deepEqual(errors,[]);console.log('PASS',apple?'webkit':'chromium',width,height,'full-deck Add guide and Tune strip, live meters in Cut and below-full Tune, Deck Analysis roles');}finally{await ctx.close()}
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

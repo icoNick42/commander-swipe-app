@@ -12,7 +12,7 @@
 var CACHE = "cs-shell-v23"; // Keep the shared helpers with their page.
 var SHELL = [
   "./",
-  "core.js?v=113",
+  "core.js?v=114",
   "manifest.webmanifest",
   "data/card_tags.json",
   "data/axes.json",
