@@ -12398,7 +12398,7 @@
           return el("div", { class: "cut-info" }, [
             el("strong", { text: x.name }),
             note ? el("span", { class: "why", text: note }) : null,
-            functionTags(deckCardFunctions(info)),
+            functionTags(compactFunctionOrder(deckCardFunctions(info), cutRole)),
             reverseSummary(info),
           ]);
         }
@@ -14270,7 +14270,7 @@
               el("div", { class: "cardname vh", text: info.name }),
             ]),
           ];
-          bits.push(functionTags(deckCardFunctions(info)));
+          bits.push(functionTags(compactFunctionOrder(deckCardFunctions(info), cutRole)));
           if (reason) bits.push(el("p", { class: "cut-context", text: reason }));
           if (notes.length) {
             var cutWhy = el("details", { class: "why cut-reason" }, [
@@ -15925,7 +15925,7 @@
               ),
             ),
           ];
-          var tags = functionTags(deckCardFunctions(info));
+          var tags = functionTags(compactFunctionOrder(deckCardFunctions(info), pile.group === "role" && pile.role && pile.role.key));
           if (tags) bits.push(tags);
           if (facts) bits.push(facts);
           if (!firstCard && (f || printedParts(info))) {
@@ -19222,6 +19222,13 @@
 
         function functionWord(word) {
           return CS.titleCase(presentRoleText(word));
+        }
+
+        // Keep the familiar two-chip summary unless an already-evidenced selected role is hidden.
+        function compactFunctionOrder(functions, selectedRole) {
+          if (!selectedRole) return functions;
+          var at = functions.findIndex(function (fn) { return fn.key === selectedRole; });
+          return at < 2 ? functions : [functions[at]].concat(functions.slice(0, at), functions.slice(at + 1));
         }
 
         function functionTags(functions, limit) {
@@ -23456,7 +23463,7 @@
               });
               side.prepend(el("h3", {text:x.label}));
               side.append(el("div", { class: "tune-name", text: x.card.name }), cost);
-              var tags = functionTags(x.functions);
+              var tags = functionTags(compactFunctionOrder(x.functions, tune.role));
               if (tags) side.append(tags);
             });
             var start;
