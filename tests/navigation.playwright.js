@@ -217,17 +217,71 @@ async function check(browser,width,height,colorScheme,restore){
     assert.match(await p.innerText("#planAsk"),/face-down play/);
     await fit("#planAsk .chips button:visible, #planAsk .row button:visible");
     await click("#planSkipBtn");
-    await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
+    // Bounded diagnostics for the existing remote Update List timeout. No input
+    // values, storage, serialized DOM, screenshots or network trace are recorded.
+    // Trace listeners are passive and are disposed after this one transition.
+    const traceErrors=[];
+    await p.evaluate(()=>{
+      const ids=["deckBtn","newDeckSheetBtn","changeDeckBtn"];
+      const events=[], mutations=[], steps=[];
+      const safeNode=node=>node instanceof Element?{tag:node.tagName,id:node.id||null,
+        classes:typeof node.className==="string"?node.className.slice(0,120):null}:null;
+      const box=el=>{
+        if(!el)return null;
+        const r=el.getBoundingClientRect();
+        return {x:r.x,y:r.y,width:r.width,height:r.height,display:getComputedStyle(el).display,
+          visibility:getComputedStyle(el).visibility,disabled:!!el.disabled,
+          hit:safeNode(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+      };
+      const state=()=>{
+        const setup=document.getElementById("setup"),sample=document.getElementById("sampleBtn"),label=document.querySelector("#importHead label");
+        return {setupClass:setup?.className,setupHidden:setup?.hidden,
+          sampleParentDisplay:sample?.parentElement?getComputedStyle(sample.parentElement).display:null,
+          updateLabel:label?.textContent?.trim().slice(0,80)};
+      };
+      const push=(list,value)=>{if(list.length===60)list.shift();list.push(value);};
+      const now=()=>Math.round(performance.now());
+      const event=e=>push(events,{t:now(),type:e.type,pointerType:e.pointerType||null,button:e.button??null,
+        x:e.clientX,y:e.clientY,target:safeNode(e.target),path:e.composedPath().slice(0,12).map(safeNode),
+        hit:safeNode(document.elementFromPoint(e.clientX,e.clientY)),state:state()});
+      const kinds=["pointerdown","pointerup","click"];
+      kinds.forEach(kind=>document.addEventListener(kind,event,{capture:true,passive:true}));
+      let prior=JSON.stringify(state());
+      const observer=new MutationObserver(()=>{
+        const current=state(),serialized=JSON.stringify(current);
+        if(serialized!==prior){push(mutations,{t:now(),...current});prior=serialized;}
+      });
+      const setup=document.getElementById("setup");
+      if(setup)observer.observe(setup,{attributes:true,attributeFilter:["class","hidden","style"],childList:true,characterData:true,subtree:true});
+      window.__navUpdateTrace={capture:label=>push(steps,{t:now(),label,state:state(),
+        buttons:Object.fromEntries(ids.map(id=>[id,box(document.getElementById(id))]))}),
+        read:()=>({events,mutations,steps,final:state()}),
+        stop:()=>{observer.disconnect();kinds.forEach(kind=>document.removeEventListener(kind,event,true));delete window.__navUpdateTrace;}};
+      window.__navUpdateTrace.capture("installed");
+    }).catch(error=>traceErrors.push(error.message.slice(0,200)));
+    const captureUpdate=label=>p.evaluate(label=>window.__navUpdateTrace?.capture(label),label).catch(error=>traceErrors.push(error.message.slice(0,200)));
     // Wait for the specific Update List state, not controls also visible in New Deck.
     // Keep the no-sample expectation; a persistent wrong state still fails this journey.
     try {
+      for(const selector of ["#deckBtn","#newDeckSheetBtn","#changeDeckBtn"]){
+        await captureUpdate("before "+selector);
+        await click(selector);
+        await captureUpdate("after "+selector);
+      }
       await p.waitForSelector("#setup.updating:not([hidden])");
       await p.waitForSelector("#sampleBtn",{state:"hidden"});
       await visible("#backBtn");await visible("#loadBtn");assert.equal(await p.isVisible("#sampleBtn"),false);
       assert.match(await p.innerText("#importHead label"),/Update your list/);
     } catch (error) {
       console.error("NAV_UPDATE_FAILURE",JSON.stringify(await p.evaluate(()=>{const s=document.querySelector("#setup"),b=document.querySelector("#sampleBtn");return {setupClass:s.className,setupHidden:s.hidden,sampleParentDisplay:getComputedStyle(b.parentElement).display,updateLabel:document.querySelector("#importHead label").textContent}})));
+      if(error.name==="TimeoutError"&&error.message.includes("#setup.updating:not([hidden])")){
+        const trace=await p.evaluate(()=>window.__navUpdateTrace?.read()).catch(error=>({traceReadError:error.message.slice(0,200)}));
+        console.error("NAV_UPDATE_EVENT_TRACE",JSON.stringify({engine:apple?"webkit":"chromium",width,height,colorScheme,
+          journey:restore?"restore":"fresh",trace,traceErrors,pageErrors:errors.map(message=>message.slice(0,250))}));
+      }
       throw error;
+    } finally {
+      await p.evaluate(()=>window.__navUpdateTrace?.stop()).catch(()=>{});
     }
     await click("#backBtn");await selected("[data-side=analysis]");
     await entry();await visible("#backBtn");await fit("#setupNav button:visible");
