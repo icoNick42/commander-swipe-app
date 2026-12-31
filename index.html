@@ -23199,7 +23199,9 @@
           }
           addRoleRow("Gain", inFns, outFns);
           addRoleRow("Give up", outFns, inFns);
-          if (!rows.length) rows.push(el("span", {text:"This comparison found no clear difference in card roles."}));
+          if (!rows.length) rows.push(el("span", {text:inFns.length || outFns.length
+            ? "Same identified roles. Check each card’s rules for how it fills them."
+            : "This comparison found no clear difference in card roles."}));
           var mana = comparisonMana(inc, out);
           return el("div", null, [
             el("p", {class:"tune-delta"}, rows),

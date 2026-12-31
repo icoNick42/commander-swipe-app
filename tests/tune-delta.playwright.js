@@ -163,7 +163,7 @@ async function run(browser, width, height, manual) {
       await shot("details");
       await press(button("Change Card to Remove"));
       await chooseOutgoing("Stadium Headliner");
-      const same = ["This comparison found no clear difference in card roles."];
+      const same = ["Same identified roles. Check each card’s rules for how it fills them."];
       await checkSummary(["Will of the Mardu", "Stadium Headliner"], same, "Mana value goes from 1 to 3.");
       await press(button("Change Card to Add"));
       await page.locator("#whatOutFind").fill(noRole.name);
@@ -182,7 +182,7 @@ async function run(browser, width, height, manual) {
         ["Works with Zurgo: Tokens", "Removal", "Makes Sacrifice Fodder"]);
       await press(button("Change Card to Remove"));
       await chooseOutgoing(noMana.name);
-      await checkSummary([noRole.name, noMana.name], same);
+      await checkSummary([noRole.name, noMana.name], ["This comparison found no clear difference in card roles."]);
       await press(view.locator(".tune-back"));
     } else {
       const compare = ".tune-compare-open:not([aria-disabled=true])";
@@ -224,7 +224,7 @@ async function run(browser, width, height, manual) {
   assert.ok(["chromium", "webkit"].includes(engine), "Provide chromium or webkit");
   const browser = await (engine === "webkit" ? webkit : chromium).launch();
   try {
-    const views = engine === "webkit" ? [[320, 568], [390, 844], [440, 956]] : [[1363, 900]];
+    const views = engine === "webkit" ? [[320, 568], [390, 844], [440, 956]] : [[390, 844], [1363, 900]];
     for (const [width, height] of views) {
       await run(browser, width, height, false);
       await run(browser, width, height, true);
