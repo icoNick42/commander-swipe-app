@@ -8,6 +8,7 @@ const runLogged = require("./run-logged");
 const smoke = [
   ["hakbal", "chromium"],
   ["mobile-deck-shell", "webkit"],
+  ["deck-search", "chromium"],
   ["plan-backup", "chromium"],
   ["tune-presentation", "chromium"],
   ["tune-delta", "chromium"],
