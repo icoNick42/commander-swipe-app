@@ -12,7 +12,7 @@ CS.setCardTags(require("../data/card_tags.json"));CS.setCardAxes(require("../dat
 const slims=stock.map(r=>({...CS.slimCard(r.card),copies:r.qty}));
 const expected=CS.assessDeck(slims,{commanders:[commander],total:100});
 assert.equal(expected.ok,true);const protection=expected.parts.find(p=>p.key==="protection");
-assert.equal(protection.target,5);assert.ok(protection.have<5);
+assert.equal(protection.target,5);assert.ok(protection.have<5);const profile=CS.deckProfile(slims,[commander],null);const plan=CS.interactionCounts(slims,profile.route,c=>CS.nameKey(c.name)===CS.nameKey(commander));const roleCount=CS.liveRoles(profile).protection||0;
 async function journey(browser,width,height){
  const mobile=width<900,ctx=await answeringContext(browser,{viewport:{width,height},colorScheme:"dark",hasTouch:mobile,isMobile:mobile,serviceWorkers:"block",reducedMotion:"reduce"});
  const errors=[];await ctx.route("**/*",r=>{const req=r.request(),u=new URL(req.url());
@@ -38,10 +38,10 @@ async function journey(browser,width,height){
   assert.equal(await exact.isVisible(),true);
   assert.match(await exact.innerText(),/Checklist protection/);
   assert.equal(await p.evaluate(()=>document.activeElement?.dataset.checklistPart),"protection");
-  if(protection.names.length)assert.equal(await exact.evaluate(e=>e.parentElement.open),true);
+  if(protection.names.length){assert.equal(await exact.evaluate(e=>e.parentElement.open),true);assert.equal(await exact.evaluate(e=>e.getAttribute("tabindex")),null,"interactive summary stays in native keyboard tab order");const names=await exact.evaluate(e=>e.parentElement.querySelector("p").textContent);for(const name of protection.names)assert.ok(names.includes(name),"missing checklist member "+name); }
   const role=p.locator('#roleRows [data-role="protection"]');assert.equal(await role.count(),1);
-  assert.match(await role.innerText(),/Protection/);
-  assert.match(await p.innerText("#interactionLine"),/plan protection/);
+  assert.match(await role.innerText(),/Protection/);assert.equal(Number(await role.locator(".rv b").textContent()),roleCount,"Role guide count matches the separate shared count");
+  assert.match(await p.innerText("#interactionLine"),new RegExp(plan.protection+" plan protection"));
   assert.equal(Number(await p.getAttribute("#stScore","data-value")),expected.quality);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.equal(errors.length,0,errors.join("; "));

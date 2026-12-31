@@ -18465,7 +18465,7 @@
         function focusAnalysisSection(selector) {
           var target = document.querySelector(selector);
           if (!target) return;
-          target.setAttribute("tabindex","-1");
+          if (target.tagName!=="SUMMARY") target.setAttribute("tabindex","-1");
           target.scrollIntoView({block:"center"});
           target.focus({preventScroll:true});
         }
