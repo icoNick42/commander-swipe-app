@@ -202,6 +202,9 @@ async function run(browser, url, width, height, engine, caseName) {
   async function openGuide() {
     if (mobile) await mode("Deck");
     await tap("#sideTabDeck");
+    // Role guide is unfiltered; Gallery/List intentionally preserves a Deck search.
+    const search = p.locator("#deckSearch");
+    if (await search.inputValue()) await search.fill("");
     if (await p.locator("#deckEditor").isVisible()) await tap("#cardsGalleryBtn");
     await p.locator(guide).waitFor();
   }
