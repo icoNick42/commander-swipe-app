@@ -216,7 +216,9 @@ async function check(browser,width,height,colorScheme,restore){
     assert.match(await p.innerText("#planAsk"),/face-down play/);
     await fit("#planAsk .chips button:visible, #planAsk .row button:visible");
     await click("#planSkipBtn");
+    await p.evaluate(()=>{window.navigationCITrace=[];const capture=e=>{const s=document.querySelector("#setup"),a=document.querySelector("#app"),b=document.querySelector("#sampleBtn");if(window.navigationCITrace.length<20)window.navigationCITrace.push({type:e.type,target:e.target?.id||e.target?.closest("button")?.id||"",setupClass:s.className,setupHidden:s.hidden,appHidden:a.hidden,sampleParentDisplay:getComputedStyle(b.parentElement).display})};document.addEventListener("click",capture,true);document.addEventListener("click",capture,false);});
     await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
+    console.log("NAV_UPDATE_TRACE",JSON.stringify(await p.evaluate(()=>{const s=document.querySelector("#setup"),a=document.querySelector("#app"),b=document.querySelector("#sampleBtn"),r=b.getBoundingClientRect();return {trace:window.navigationCITrace,setupClass:s.className,setupHidden:s.hidden,appHidden:a.hidden,sampleParentDisplay:getComputedStyle(b.parentElement).display,sampleDisplay:getComputedStyle(b).display,sampleRect:{width:r.width,height:r.height},updateLabel:document.querySelector("#importHead label").textContent,backHidden:document.querySelector("#backBtn").hidden,changeHidden:document.querySelector("#changeDeckBtn").hidden,dialogOpen:document.querySelector("#deckSheet").open}})));
     await visible("#backBtn");await visible("#loadBtn");assert.equal(await p.isVisible("#sampleBtn"),false);
     await click("#backBtn");await selected("[data-side=analysis]");
     await entry();await visible("#backBtn");await fit("#setupNav button:visible");

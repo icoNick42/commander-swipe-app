@@ -1,0 +1,28 @@
+name: Navigation diagnostic (isolated branch)
+on:
+  push:
+    branches: [diagnostic/desktop-navigation-e3a722b]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node node_modules/playwright/cli.js install --with-deps --only-shell chromium
+      - name: Trace original navigation assertion
+        shell: bash
+        run: |
+          node tests/ux-release.js serve 8766 > /tmp/navigation-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          node tests/navigation.playwright.js http://127.0.0.1:8766/ chromium
