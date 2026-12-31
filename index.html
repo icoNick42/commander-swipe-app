@@ -12367,22 +12367,34 @@
               (readableRules(face.oracle) || "No rules text available for this half.");
           }).join("\n\n");
         }
-        function cutContext(x, info) {
+        function cutContext(d, info) {
+          var detail = groundedCutContext(d.x || d, info);
+          // A deep option is only offered to get back to 100; keep real evidence without calling it an upgrade.
+          if (d.deep) return "Last-resort option to reach 100." + (detail ? " " + detail : "");
+          return detail || "No specific cut reason available.";
+        }
+        function groundedCutContext(x, info) {
           var role = CS.SYN_ROLES.find(function (r) { return r.key === x.surplusRole; });
           var have = S.profile && S.profile.liveRoles;
           if (role && have && have[role.key] > CS.roleTarget(S.profile, role.key))
-            return role.label + " count: " + have[role.key] + " in the deck. Suggestions use a guide of " +
-              CS.roleTarget(S.profile, role.key) + ".";
+            return (cutRole && cutRole !== role.key ? "Also contributes to " + role.label.toLowerCase() + ": " : role.label + " count: ") +
+              have[role.key] + " in the deck. Suggestions use a guide of " + CS.roleTarget(S.profile, role.key) + ".";
           if (x.offPlan) return "This supports a plan you passed on.";
           if (x.land && info && /^~ enters (?:the battlefield )?tapped\.$/m.test(CS.synText(info))) return "This land enters tapped.";
-          if (info && !info.faces && x.cmc >= 6 && (x.reasons || []).some(function (r) { return /^Costs \d+/.test(r); }))
-            return "Mana value " + x.cmc + " can be hard to reach early.";
+          var reasons = x.reasons || [];
+          var spare = reasons.map(function (r) { return /^Surplus answers \u00b7 (\d+) vs ~(\d+)$/.exec(r); }).find(Boolean);
+          if (spare) return "Interaction coverage: " + spare[1] + " counted; guide of " + spare[2] + ".";
+          if (reasons.indexOf("Gives opponents free cards on your upkeep") !== -1)
+            return "Gives opponents free cards on your upkeep.";
+          if (info && !info.faces && x.cmc >= 6 && reasons.some(function (r) { return /^Costs \d+/.test(r); }))
+            return "High printed mana value (" + x.cmc + "); actual casting costs may differ.";
+          // Generic fit/strength labels and popularity notes are not grounded card-specific reasons.
           return "";
         }
 
         function cutLines(d, info) {
           var x = d.x || d;
-          var note = cutContext(x, info);
+          var note = cutContext(d, info);
           return el("div", { class: "cut-info" }, [
             el("strong", { text: x.name }),
             note ? el("span", { class: "why", text: note }) : null,
@@ -14237,7 +14249,7 @@
           stage.appendChild(el("div", { class: "cardbox" }, under ? [under, card] : [card]));
           var notes = cardContextLines(info);
           var x = d.x || d;
-          var context = cutContext(x, info);
+          var context = cutContext(d, info);
           // A review-only candidate is not evidence of a bad card. Retain a
           // meaningful role warning if the candidate's role is genuinely
           // at/below the existing deck target; otherwise avoid generic copy.
