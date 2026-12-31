@@ -1190,7 +1190,7 @@
       }
       #cardTools button { min-height: 44px; padding: 6px 9px; }
       body:not([data-deck-view="deck"]) #app :is(#cardTools, #deckEditor),
-      #app #deckEditor:not([hidden]) ~ :is(#changeCards, #changesHead, #deckRoles, #deckGallery),
+      #app #deckEditor:not([hidden]) ~ :is(#deckRoles, #deckGallery),
       body[data-deck-view="picks"] #app .side > #buildSec { display: none !important; }
       #app #deckEditor .list, #app .listsec .list { max-height: none; overflow: visible; width: 100%; }
       #app #deckEditor li, #app .listsec li { align-items: center; }
@@ -4100,8 +4100,15 @@
       #quickLists #pileBtn { position: static; display: flex; align-items: center; gap: 5px; font-size: inherit; }
       #quickLists button { padding-inline: clamp(6px, 2.2vw, 12px); }
       #pileBtn .pilename { max-width: none; }
-      #cutChoices { text-align: center; margin-bottom: 10px; }
-      #cutChoices h2 { font-size: 1rem; color: var(--gold); margin: 0 0 6px; }
+      #cutChoices:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin:0 0 6px; }
+      #cutChoices button { min-height:44px; }
+      #cutRoleLabel { margin:0; color:var(--gold); font-weight:750; }
+      #cutChoices :is(#cutShowList,#cutShowSwipe) { margin-inline-start:auto; }
+      #stripMeters .role-count[aria-pressed="true"] { outline:1px solid var(--gold); outline-offset:-1px; border-radius:6px; }
+      @media (min-width:900px) {
+        body.inapp.tab-cut #app #deckStrip:not([hidden]) { display:flex; align-items:center; gap:8px; }
+        body.inapp.tab-cut #deckStrip #stripCount { display:none; }
+      }
       #cutListView { padding: 8px; background: var(--glass); border-radius: 12px; }
       #cutListView .cutideas { max-height: none; overflow: visible; }
       #cutListView .cutideas li > span { min-width: 0; overflow-wrap: anywhere; }
@@ -4131,11 +4138,6 @@
       }
       @media (max-width: 899px) and (max-height: 680px) {
         body.tab-swipe #app .card { --card-min: 120px; }
-        body.tab-cut #app #cutChoices {
-          display: flex; flex-wrap: wrap; align-items: center;
-          justify-content: space-between; gap: 4px; margin: 0 0 4px;
-        }
-        #app #cutChoices h2 { font-size: .83rem; margin: 0; }
         #app .cut-views button { min-height: 36px; font-size: .78rem; padding: 3px 8px; }
         #app #stage .meta { margin-top: 4px; }
         #app .swipecol .actions { margin: 4px 0; }
@@ -4150,15 +4152,11 @@
       #app .cut-name:not(.part-view) { margin: 0; min-height: 0; }
 
       body.tab-cut.no-cuts-needed #deckPop { display: none !important; }
-      body:not(.tab-cut) #cutHeading,
-      body:not([data-deck-view="deck"]) #app #cutShowList { display: none; }
-      #app #cutShowList, #app #cutShowSwipe { min-height: 44px; }
-      #app #cutShowList { width: 100%; margin: 0 0 8px; }
+      body:not(.tab-cut) #cutHeading { display: none; }
       @media (max-width: 899px) {
         body.tab-cut #app:has(#stage .card):not(:has(#stage details.why)):has(#cutChoices[hidden]) {
           --chrome: calc(226px + var(--notice-room, 0px) + var(--tab-height, 68px));
         }
-        body:not(.tab-deck) #app #cutShowList { display: none; }
       }
       @media (max-width: 359px) {
         body.tab-cut #app:has(#stage .card):has(#cutChoices[hidden]) {
@@ -4321,9 +4319,21 @@
       #deckNext { min-height: 44px; color: var(--gold); }
       #totalSec #fillFeedback { grid-column: 1 / -1; margin: 0; }
       #totalSec #undoFill { min-height: 44px; margin-inline-start: 6px; }
-      body:not([data-deck-view="picks"]) #app .side :is(#listSeg, .listsec) { display: none; }
+      body:not([data-deck-view="picks"]) #app .side :is(#suggestedCuts, #listSeg, .listsec) { display: none; }
+      body[data-deck-view="picks"] #totalNote { display:none; }
+      #suggestedCuts { margin-bottom:12px; padding:12px; border:1px solid var(--line); border-radius:12px; }
+      #suggestedCuts h3 { margin:0 0 4px; font-size:1rem; }
+      #suggestedCutStatus { margin:0 0 8px; }
+      #suggestedCutCard .glow-card {
+        display:grid; width:100%; min-height:44px; grid-template-columns:52px minmax(0,1fr);
+        gap:10px; align-items:center; padding:6px; border:1px solid var(--line);
+        border-radius:8px; text-align:start; overflow-wrap:anywhere;
+      }
+      #suggestedCutCard strong, #suggestedCutCard small { display:block; }
+      #suggestedCutCard small { color:var(--muted); }
+      #openSuggestedCuts { min-height:44px; }
       body:not([data-deck-view="analysis"]) #deckFit { display: none !important; }
-      body:not([data-deck-view="deck"]) :is(#changesHead, #changeCards, #deckRoles, #deckGallery) { display: none; }
+      body:not([data-deck-view="deck"]) :is(#deckRoles, #deckGallery) { display: none; }
       body[data-deck-view="analysis"] #app .side > #deckFit { display: block; }
       #tabBar .browse-nav-short { display:none; }
       @media (max-width:899px) {
@@ -4349,11 +4359,10 @@
       .deck-role small { display: block; color: var(--muted); }
       .role-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; align-items: center; }
       .role-slot { min-height: 44px; aspect-ratio: 488 / 680; padding: 0; background: transparent; border: 1px dashed #8d7546; color: var(--gold); }
-      #changesHead, .gallery-group h3 { font-size: .95rem; margin: 14px 0 6px; }
-      #changeCards, .deck-gallery-row {
+      .gallery-group h3 { font-size: .95rem; margin: 14px 0 6px; }
+      .deck-gallery-row {
         display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
       }
-      #changeCards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .glow-card {
         display: flex; flex-direction: column; justify-content: start; align-items: center; padding: 0; border: 0;
         background: none; min-width: 0; text-align: center; border-radius: 5px; height: fit-content;
@@ -4733,9 +4742,6 @@
         #app #deckStrip { padding-block: 0; margin-top: 3px; }
         #app #stripMeters button { min-width: 44px; }
         #app #stripMeters :is(.lbl, .num) { font-size: .82rem; }
-        body.tab-cut #app #cutChoices { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px; margin-bottom: 5px; }
-        #app #cutChoices h2 { margin: 0; font-size: .88rem; }
-        #app #cutChoices .cut-views button { min-height: 44px; font-size: .84rem; padding-inline: 8px; }
         body.tab-add #app { --chrome: calc(315px + var(--notice-room, 0px) + var(--tab-height)); }
         #app .round-panel .browse-link { color: var(--muted); }
         #app #cardTools { margin: 7px 0; }
@@ -5415,12 +5421,8 @@
         body.inapp #app #totalSec #copyDeckBtn { grid-area:2 / 2; min-height:48px; width:100%; margin:4px 0 0; font-size:1rem; }
         body.inapp #app #totalSec .copyhint { grid-area:3 / 2; text-align:center; font-size:.8rem; }
         body.inapp #app #totalSec #deckNext { grid-area:4 / 2; width:100%; border-radius:12px; background:var(--craft-wash); align-self:start; }
-        body.inapp #app #changeCards { display:flex; gap:8px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; margin-inline:-12px; padding:3px 12px 6px; }
-        #changeCards::-webkit-scrollbar { display:none; }
-        #changeCards > .glow-card { flex:0 0 30.5%; max-width:150px; }
-        body:not([data-deck-view="deck"]).inapp #app #changeCards { display:none; }
         #app .gallery-group { border:0; padding:4px 0; }
-        #app .gallery-group h3, #app #changesHead { font-size:1.06rem; margin:8px 0 6px; }
+        #app .gallery-group h3 { font-size:1.06rem; margin:8px 0 6px; }
         #app #deckRoles > summary { padding-block:8px; }
       }
       @keyframes count-moved { 0% { transform:none; } 35% { transform:scale(1.2); color:#fff; } 100% { transform:none; } }
@@ -5680,12 +5682,6 @@
         body.inapp.tab-deck[data-deck-view="deck"] #app #cardTools :is(button,input) {
           min-height:48px;
         }
-        body.inapp.tab-deck[data-deck-view="deck"] #app #changesHead {
-          margin-block:14px 8px;
-        }
-        body.inapp.tab-deck[data-deck-view="deck"] #app #changeCards {
-          gap:10px; padding-block:4px 12px;
-        }
         body.inapp.tab-deck[data-deck-view="picks"] #app .side > #listSeg {
           display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
           gap:6px; margin-block:0 12px; padding:0; border:0; background:none;
@@ -5700,6 +5696,7 @@
         body.inapp.tab-deck[data-deck-view="picks"] #app .side > .listsec:not([hidden]) {
           display:block; padding:0 0 4px; margin-block:0 16px;
         }
+        body.inapp.tab-deck[data-deck-view="picks"] #app #suggestedCuts:not([hidden]) { display:block; }
         body.inapp.tab-deck[data-deck-view="picks"] #app .listsec > .listhead {
           margin:0 0 8px;
         }
@@ -6511,6 +6508,9 @@
             </div>
             <h2 id="cutHeading" class="vh" aria-live="polite" aria-atomic="true">Cut Cards</h2>
             <div id="cutChoices" hidden>
+              <p id="cutRoleLabel" aria-live="polite" hidden></p>
+              <button type="button" id="cutRoleClear" aria-describedby="cutRoleLabel" hidden>Any Role</button>
+              <button type="button" id="cutShowList" aria-controls="cutListView" hidden>Cut List</button>
               <button type="button" id="cutShowSwipe" aria-controls="stage" hidden>Back to Card</button>
             </div>
             <div id="cutListView" hidden></div>
@@ -6598,10 +6598,7 @@
               </div>
             </div>
             <nav id="deckJump" aria-label="Jump to a card type" hidden></nav>
-            <button type="button" id="cutShowList" aria-controls="cutListView" hidden>Review Cut List</button>
             <div id="deckEditor" class="allcards" hidden></div>
-            <h3 id="changesHead" hidden>Your Changes</h3>
-            <div id="changeCards"></div>
             <div id="deckRoles" role="region" aria-labelledby="roleGuideTitle"></div>
             <div id="deckGallery"></div>
             <section aria-labelledby="buildHead" id="buildSec" class="buildsec" hidden>
@@ -6611,10 +6608,16 @@
               </div>
               <div id="buildBody"></div>
             </section>
-            <!-- cycle 82: one list at a time -->
-            <div class="seg" id="listSeg" role="group" aria-label="Lists">
+            <section id="suggestedCuts" aria-labelledby="suggestedCutHeading" hidden>
+              <h3 id="suggestedCutHeading">Suggested Cuts</h3>
+              <p class="small muted" id="suggestedCutStatus" role="status"></p>
+              <div id="suggestedCutCard"></div>
+              <button type="button" id="openSuggestedCuts" hidden>Open Cut Cards</button>
+              <div id="laterCuts" hidden></div>
+            </section>
+            <div class="seg" id="listSeg" role="group" aria-label="Decisions">
               <button type="button" data-list="add" aria-pressed="true">Added <span class="n" id="segAdd">0</span></button>
-              <button type="button" data-list="cuts" aria-pressed="false">Cuts <span class="n" id="segCuts">0</span></button>
+              <button type="button" data-list="cuts" aria-pressed="false">Applied Cuts <span class="n" id="segCuts">0</span></button>
               <button type="button" data-list="skip" aria-pressed="false">Skipped <span class="n" id="segSkip">0</span></button>
               <button type="button" data-list="maybe" aria-pressed="false">Maybe <span class="n" id="segMaybe">0</span></button>
             </div>
@@ -6646,8 +6649,7 @@
               <p class="muted small" id="inDeckNote" hidden></p>
             </section>
             <section aria-labelledby="cutsHead" id="cutsSec" class="listsec" hidden>
-              <h2 id="cutsHead">Cuts (<span id="cutsCount">0</span>)</h2>
-              <div id="laterCuts" hidden></div>
+              <h2 id="cutsHead">Applied cuts (<span id="cutsCount">0</span>)</h2>
               <ul class="list" id="cutsList"></ul>
               <p class="muted small emptyhint" id="cutsEmpty">No cuts yet. Cut Cards helps trim the deck.</p>
             </section>
@@ -7440,7 +7442,7 @@
         function syncPins(opening) {
           deckPins = readPins(S.deckId);
           S.dealMemo = null;
-          ["deckGallery", "deckRoles", "changeCards"].forEach(function (id) {
+          ["deckGallery", "deckRoles"].forEach(function (id) {
             delete $(id).dataset.signature;
           });
           if (opening || !S.state) return;
@@ -14083,14 +14085,34 @@
           });
         }
 
-        // Swipe and List share the same whole-deck removal queue.
-        function cutQueue() {
+        function cutRoleNames() {
+          liveSync();
+          var have = S.profile?.liveRoles?.[cutRole] || 0;
+          var members = countedRoleMembers(cutRole, have);
+          return members && new Set(members.map(function (m) { return CS.nameKey(m.card.name); }));
+        }
+
+        // Scope filters the finished deal using the live meter membership.
+        function cutQueue(unscoped) {
           var cards = cutFresh();
           if (S.cutReview) {
             var at = cards.findIndex(function (d) { return CS.nameKey(d.name) === S.cutReview; });
             if (at > 0) cards.unshift(cards.splice(at, 1)[0]);
           }
-          return cards;
+          if (!cutRole || unscoped) return cards;
+          var names = cutRoleNames();
+          return names ? cards.filter(function (d) { return names.has(CS.nameKey(d.name)); }) : [];
+        }
+
+        function selectCutRole(key) {
+          if (curTab !== "cut") return;
+          cancelCardGesture();
+          flushPending();
+          cutRole = key;
+          if (key) cutListOpen = false;
+          render();
+          var target = key ? $("cutRoleClear") : $("cutShowSwipe").hidden ? $("stage") : $("cutShowSwipe");
+          target.focus();
         }
 
         function reviewCut(d) {
@@ -14104,11 +14126,11 @@
           $("stage").focus({ preventScroll: true });
         }
 
-        function renderDeferredCuts(box) {
+        function renderDeferredCuts(box, scopedNames) {
           var protectedNow = {};
           protectCombos(protectedNow, slimsNow());
           var deferred = S.cutLater.map(function (key) {
-            if (deckPins.has(key) || protectedNow[key]) return null;
+            if (deckPins.has(key) || protectedNow[key] || (scopedNames && !scopedNames.has(key))) return null;
             var entry = S.exportNames[key];
             if (entry && cutEntry(entry.name)) return entry;
             return cutDeal().find(function (d) { return CS.nameKey(d.name) === key; });
@@ -14119,12 +14141,25 @@
             el("p", { class: "small muted", text: "Cuts you deferred this visit." }),
           ]);
           deferred.forEach(function (d) {
-            later.appendChild(glowButton("Review " + d.name, function () { reviewCut(d); }));
+            later.appendChild(glowButton("Review " + d.name, function () {
+              if (!scopedNames) cutRole = null;
+              reviewCut(d);
+            }));
           });
           box.appendChild(later);
         }
 
         var checkingCuts = "Checking combo pieces before suggesting cuts...";
+        function scopedCutEnd() {
+          var names = cutRoleNames();
+          var box = el("div", { class: "cutend" }, [
+            el("h2", { text: names ? "No eligible cuts for this role" : "Cards behind this count are unavailable" }),
+            el("p", { class: "muted small", text: "Choose another role or Any Role to see more options." }),
+          ]);
+          if (names && S.cutLater.length) renderDeferredCuts(box, names);
+          return box;
+        }
+
         function renderCutStage(stage, setButtons) {
           document.body.classList.toggle("no-cuts-needed", deckTotals().total <= 100);
           if (deckTotals().total <= 100 && S.cutFrom100 === null) {
@@ -14152,7 +14187,8 @@
           var back = S.cutFrom100 && !S.cutGoOn && deckTotals().total <= 100;
           if (back || !deal.length) {
             setButtons(false);
-            stage.appendChild(S.comboPending && !back ? el("p", { role: "status", text: checkingCuts }) : cutEndBox(back));
+            stage.appendChild(S.comboPending && !back ? el("p", { role: "status", text: checkingCuts }) :
+              cutRole && deckTotals().total > 100 ? scopedCutEnd() : cutEndBox(back));
             return;
           }
           setButtons(true);
@@ -14323,6 +14359,7 @@
           S.popNext = true; // cycle 60
           var d = selected || S.shownCut;
           if (!d || !S.state || pinStops(d.name)) return;
+          if (cutRole && !cutRoleNames()?.has(CS.nameKey(d.name))) { render(); return; }
           var e = cutEntry(d.name);
           if (!e) {
             S.dealMemo = null; // review Note: a card missing from the pasted list springs back
@@ -15154,6 +15191,7 @@
           S.resumeHome = document.body.classList.contains("inapp") ? null : view.home;
           S.listAll = {};
           cutListOpen = false;
+          cutRole = null;
           clearTimeout(glowSwipeTimer);
           delete $("lookingAt").dataset.confirmation;
           $("deckReport").open = false;
@@ -15162,6 +15200,7 @@
 
         var curTab = "add";
         var cutListOpen = false;
+        var cutRole = null;
 
         function isNarrow() {
           return !!(narrowMQ && narrowMQ.matches);
@@ -15259,6 +15298,7 @@
           // Your Deck may leave S.mode set to Cut and skip setMode entirely.
           if (home !== "cut") refreshOtherViews(draftViews);
           var moved = curTab !== home;
+          if (home !== "cut") cutRole = null;
           if (moved) status("");
           // Leaving Tune also ends any open Compare; returning starts at discovery.
           if (home !== "tune") { compareName = ""; if(whatOut) {whatOut.seq++;whatOut=null;} if (tune) tune.reveal = ""; }
@@ -15296,8 +15336,9 @@
           if (home !== "deck") {
             setMode(home === "cut" ? "cut" : "add", true);
           }
-          // Returning to the same underlying Add mode still needs its current surface and labels.
-          if (home === "add" && previousHome !== home && previousMode === "add" && cardFirst()) render();
+          // Repaint the card when returning from Deck with the same underlying mode.
+          if (previousHome !== home && ((home === "add" && previousMode === "add" && cardFirst()) ||
+              (home === "cut" && previousMode === "cut"))) render();
           renderGlowCutList();
           renderTune();
           if (!keepScroll) {
@@ -15333,6 +15374,7 @@
           Array.prototype.forEach.call(document.querySelectorAll("#sideTabs [data-side]"), function (b) {
             b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === k));
           });
+          renderSuggestedCuts();
         }
 
         /**
@@ -20213,10 +20255,6 @@
           var cuts = S.state.cuts;
           var names = Object.keys(cuts).sort();
           $("cutsEmpty").hidden = !!names.length;
-          var later = $("laterCuts");
-          later.replaceChildren();
-          later.hidden = !S.cutLater.some(function (key) { return !deckPins.has(key); }) || t.total <= 100;
-          if (!later.hidden) renderDeferredCuts(later);
           $("cutsCount").textContent = String(t.cuts);
           var ul = $("cutsList");
           ul.textContent = "";
@@ -21127,6 +21165,7 @@
           if (!narrow && curTab === "deck" && !$("app").hidden) goHome(S.mode);
           if (S.state && !$("app").hidden) {
             if ($("app").classList.contains("card-first") !== cardFirst()) render(); // the width crossed over
+            else if (curTab === "cut") renderGlowCutList();
             syncStarterCount();
             scheduleCutFit();
           }
@@ -21140,24 +21179,26 @@
         $("app").appendChild($("status"));
         $("app").appendChild($("deckPopSr"));
         var side = document.querySelector("#app .side");
-        side.insertBefore($("totalSec"), $("cardTools"));
-        // The active list comes first in Changes, even in a build with Fill controls.
+        side.insertBefore($("suggestedCuts"), $("cardTools"));
+        side.insertBefore($("totalSec"), $("suggestedCuts"));
         side.querySelectorAll("#listSeg, .listsec").forEach(function (node) {
-          side.insertBefore(node, $("totalSec"));
+          side.insertBefore(node, $("cardTools"));
         });
         $("discardBuildNo").addEventListener("click", function () { closeDialog($("discardBuildDialog")); });
         $("modeTune").addEventListener("click", function () { goHome("tune"); });
+        $("cutRoleClear").addEventListener("click", function () { selectCutRole(null); });
         $("cutShowSwipe").addEventListener("click", function () {
           cutListOpen = false;
           renderGlowCutList();
           $("stage").focus({ preventScroll: true });
         });
         $("cutShowList").addEventListener("click", function () {
-          goHome("cut");
+          if (curTab !== "cut") return;
           cutListOpen = true;
           renderGlowCutList();
           $("cutShowSwipe").focus({ preventScroll: true });
         });
+        $("openSuggestedCuts").addEventListener("click", openSuggestedCutFeed);
         document.querySelectorAll("#quickLists [data-feature]").forEach(function (button) {
           button.addEventListener("click", function () {
             openPile(button.dataset.feature === "best" ? bestKey() : button.dataset.feature);
@@ -21437,10 +21478,12 @@
 
         function roleCountButton(role, have, want, children, cls, tagged, home) {
           var rolePile = home === "add" && pileByKey("role:" + role.key);
+          var cutMeter = home === "cut";
           var label = tagged ? "Wipe tags" : role.label;
           var attrs = {
             type: "button", class: "role-count " + cls, "data-role-count": role.key,
-            "aria-label": (rolePile ? "Browse " + displayPileLabel(rolePile) + " in Add Cards. " : "See cards counted for " + label + ". ") +
+            "aria-label": (rolePile ? "Browse " + displayPileLabel(rolePile) + " in Add Cards. " :
+              cutMeter ? "Show " + label + " cuts. " : "See cards counted for " + label + ". ") +
               (rolePile && tagged ? label + ". " : "") + have + (have === 1 ? " card" : " cards") +
               (rolePile ? " in your deck. " : ". ") +
               (tagged ? reverseLimit + " " : "") +
@@ -21454,6 +21497,10 @@
               glowRole(rolePile.key);
               focusCurrentAddList();
             };
+          } else if (cutMeter) {
+            attrs["aria-pressed"] = String(cutRole === role.key);
+            attrs["aria-controls"] = "stage cutListView";
+            attrs.onclick = function () { selectCutRole(role.key); };
           } else {
             attrs["aria-haspopup"] = "dialog";
             attrs["aria-controls"] = "roleMembers";
@@ -21467,9 +21514,9 @@
           if (!live || live.source !== S.profile || (S.profile.liveRoles[key] || 0) !== have) return null;
           var members = live.members[key] || [];
           var total = members.reduce(function (n, m) {
-            return n + (m.card.id && m.card.name ? m.copies : 0);
+            return n + (m.card?.id && m.card.name ? m.copies : 0);
           }, 0);
-          return total === have ? members : null;
+          return total === have && members.every(function (m) { return m.card?.id && m.card.name; }) ? members : null;
         }
 
         function cardChoiceFace(info) {
@@ -21631,7 +21678,6 @@
           }
           $("totalSec").hidden = false;
           $("deckNext").hidden = !S.build || S.build.locked || step.over >= 0 || incompleteImport();
-          $("cutShowList").hidden = step.over <= 0;
           var progress = "Cut Cards. " + t.total + " cards of 100." +
             (step.over > 0 ? " " + step.over + " to cut." : "");
           if ($("cutHeading").textContent !== progress) $("cutHeading").textContent = progress;
@@ -21657,46 +21703,74 @@
             glowReadyTimer = setTimeout(function () { $("deckStrip").classList.remove("deck-ready"); bar.classList.remove("deck-ready"); glowLists(); }, 1800);
           }
 
-          var changes = $("changeCards");
-          var updates = [];
-          ["add", "maybe"].forEach(function (choice) {
-            CS.idsWith(S.state, choice).forEach(function (id) {
-              var card = S.cardInfo[id];
-              if (!card || (choice === "add" && t.pending.indexOf(id) < 0)) return;
-              updates.push({ card: card, state: choice === "add" ? "Added" : "Maybe" });
-            });
-          });
-          Object.keys(S.state.cuts || {}).forEach(function (name) {
-            updates.push({ card: infoByName(name) || { name: name }, state: "Cut" });
-          });
-          $("changesHead").hidden = !updates.length;
-          var signature = JSON.stringify(updates.slice(0, 12).map(function (x) { return [x.card.id, x.card.name, x.card.image, x.state]; }));
-          if (changes.dataset.signature !== signature) {
-            changes.dataset.signature = signature;
-            changes.replaceChildren();
-            updates.slice(0, 12).forEach(function (x) {
-              changes.appendChild(glowCard(x.card, function () {
-                showCard(x.card);
-              }, x.state + " cards: " + x.card.name, x.state));
-            });
-          }
+          renderSuggestedCuts();
           renderGlowCutList();
           renderTune();
+        }
+
+        function openSuggestedCutFeed() {
+          cutListOpen = false;
+          if (curTab === "cut") selectCutRole(null);
+          else {
+            goHome("cut");
+            $("stage").focus();
+          }
+        }
+
+        function renderSuggestedCuts() {
+          var section = $("suggestedCuts");
+          if (document.body.dataset.deckView !== "picks" || !S.state || !S.parsed) return;
+          var over = deckTotals().total - 100;
+          section.hidden = over <= 0;
+          if (section.hidden) return;
+          // Cut refreshes batched draft picks when it opens. Wait for that
+          // read before previewing a candidate for those decks.
+          var needsRead = unreadDraftChanges();
+          var first = !needsRead && cutQueue(true)[0];
+          var info = first && (S.cardInfo[first.id] || infoByName(first.name));
+          var text = over + (over === 1 ? " card to cut." : " cards to cut.");
+          if (S.comboPending) text += " " + checkingCuts;
+          else if (!first && !needsRead) text += " No eligible suggestions right now.";
+          var status = $("suggestedCutStatus");
+          if (status.textContent !== text) status.textContent = text;
+          var tile = $("suggestedCutCard");
+          var signature = JSON.stringify([S.deckId, first?.name, info?.image]);
+          if (tile.dataset.signature !== signature) {
+            tile.dataset.signature = signature;
+            tile.replaceChildren();
+            if (first) tile.appendChild(el("button", { type:"button", class:"glow-card",
+              onclick:openSuggestedCutFeed }, [
+              cardChoiceFace(info),
+              el("span", null, [el("strong", { text:first.name }), el("small", { text:"Review in Cut Cards" })]),
+            ]));
+          }
+          $("openSuggestedCuts").hidden = !!first;
+          var later = $("laterCuts");
+          later.replaceChildren();
+          if (S.cutLater.length && !S.comboPending) renderDeferredCuts(later);
+          later.hidden = !later.firstChild;
         }
 
         var glowReadyTimer;
         var glowSwipeTimer;
         function renderGlowCutList() {
           var view = $("cutListView");
+          var showRows = curTab === "cut" && cutListOpen && deckTotals().total > 100;
+          var anchor = !isNarrow() || showRows ? $("cutChoices") : $("basicJump");
+          if (anchor.previousElementSibling !== $("deckStrip")) anchor.before($("deckStrip"));
           if (curTab !== "cut") {
             if (view.firstChild) view.replaceChildren();
             return;
           }
           var t = deckTotals();
-          $("cutChoices").hidden = t.total <= 100 || !cutListOpen;
+          $("cutChoices").hidden = t.total <= 100 && !cutRole;
+          $("cutShowList").hidden = cutListOpen || t.total <= 100;
           $("cutShowSwipe").hidden = !cutListOpen || t.total <= 100;
+          $("cutRoleLabel").hidden = $("cutRoleClear").hidden = !cutRole;
+          var meter = cutRole && $("stripMeters").querySelector('[data-role-count="' + cutRole + '"] .lbl');
+          var label = meter ? meter.textContent : "";
+          if ($("cutRoleLabel").textContent !== label) $("cutRoleLabel").textContent = label;
           // Completion belongs to the card stage. Remember the list preference for Undo.
-          var showRows = cutListOpen && t.total > 100;
           view.hidden = !showRows;
           document.body.classList.toggle("cut-as-list", showRows);
           scheduleCutFit();
@@ -21710,10 +21784,10 @@
             var n = cards.length;
             var shown = S.cutShowAll ? n : Math.min(6, n);
             if (!n) {
-              view.appendChild(cutEndBox(false));
+              view.appendChild(cutRole ? scopedCutEnd() : cutEndBox(false));
               return;
             }
-            if (S.cutLater.length) renderDeferredCuts(view);
+            if (S.cutLater.length) renderDeferredCuts(view, cutRole ? cutRoleNames() : null);
             if (n > 6) {
               var expand = glowButton(S.cutShowAll ? "Top 6" : "Show all " + n, function () {
                 S.cutShowAll = !S.cutShowAll;

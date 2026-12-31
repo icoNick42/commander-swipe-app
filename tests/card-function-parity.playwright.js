@@ -181,6 +181,7 @@ async function run(browser, url, mobile) {
     await inspect(button(stage, "Inspect " + missing), missing, [], "Cut swipe detail", "Rules text unavailable.");
     await tags(stage, [], "Cut swipe summary");
     await deckCard(incoming.name, willTags);
+    await mode("Cut");
     await press("#cutShowList");
     const expand = page.locator("#cutExpand");
     if (await expand.isVisible()) await click(expand);

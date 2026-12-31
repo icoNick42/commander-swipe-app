@@ -1,6 +1,7 @@
 // node tests/role-members.playwright.js URL chromium|webkit
 "use strict";
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const {chromium, webkit} = require("playwright");
 
@@ -64,7 +65,7 @@ async function run(browser, url, width, height, engine, caseName) {
     value: {writeText: async text => { window.copied = text; }}
   }));
   const searches = new Set();
-  const catalog = caseName === "wipe-tag" ? cards.map(card => card === commander ? boros : card) : cards;
+  const catalog = ["wipe-tag", "cut-role-wipe-tag"].includes(caseName) ? cards.map(card => card === commander ? boros : card) : cards;
   const byName = (card, name) => card.name === name || card.name.split(" // ")[0] === name;
   let releaseRemoval;
   const removalResponse = !mobile && caseName === "complete" ? new Promise(resolve => { releaseRemoval = resolve; }) : null;
@@ -211,6 +212,237 @@ async function run(browser, url, width, height, engine, caseName) {
     await p.locator("#roleRows").waitFor();
   }
 
+  async function cutRoleReview() {
+    const capture = process.env.CUT_ROLE_BASELINE;
+    const expected = {
+      removal: [removal, ...extraRemoval].map(card => card.name),
+      ramp: knownRamp.map(([name]) => name),
+      draw: knownDraw.map(([name]) => name),
+      wipes: [wipe.name]
+    };
+    const queue = async () => {
+      const expand = p.locator("#cutExpand").filter({hasText: /^Show all/});
+      if (await expand.isVisible()) await tap(expand);
+      return p.locator("#cutListView .cut-info").evaluateAll(rows => rows.map(row => [
+        row.querySelector("strong").textContent,
+        row.querySelector(".why")?.textContent || ""
+      ]));
+    };
+    const current = () => p.locator("#stage .cardname").textContent();
+    const review = () => tap("#sideTabPicks");
+    const openList = () => tap("#cutShowList");
+    const select = async (role, keyboard = false) => {
+      const meter = count(strip, role);
+      if (keyboard) {
+        await meter.focus();
+        await p.keyboard.press("Enter");
+      } else await tap(meter);
+    };
+    await mode("Add");
+    await p.locator("#stage .card").waitFor();
+    await tap('#actions [data-choice="maybe"]');
+    await total(106);
+    await mode("Cut");
+    await p.locator("#stage .card").waitFor();
+    const beforeNavigation = await storage();
+    if (capture && !mobile) {
+      assert.equal(await count(strip, "removal").isVisible(), false);
+      await openGuide();
+      await tap(count(guide, "removal"));
+    } else await select("removal", !mobile);
+    if (capture) {
+      await dialog.waitFor();
+      await screenshot("baseline-cut-contributors");
+      await tap(close);
+      await openGuide();
+      await p.locator("#cutShowList:visible").waitFor();
+      await p.locator("#changeCards .Maybe:visible").waitFor();
+      await p.locator("#cutShowList").scrollIntoViewIfNeeded();
+      await screenshot("baseline-deck-competing-reviews");
+    } else {
+      await p.locator("#cutRoleClear").and(p.locator(":focus")).waitFor();
+      assert.equal(await dialog.isVisible(), false);
+      assert.equal(await count(strip, "removal").getAttribute("aria-pressed"), "true");
+      if (!mobile) assert.equal(await p.locator("#stripCount").isVisible(), false);
+      await p.keyboard.press("Enter");
+      await p.locator("#stage:focus").waitFor();
+    }
+    await openList();
+    const unfiltered = await queue();
+    assert.ok(unfiltered.length > 6 && unfiltered.some(([name]) => !expected.removal.includes(name)));
+    assert.ok(unfiltered.filter(([name]) => expected.removal.includes(name)).length > 1);
+    const baselineFile = process.env.CUT_ROLE_QUEUE_DIR && path.join(process.env.CUT_ROLE_QUEUE_DIR, engine + "-" + width + ".json");
+    if (capture) {
+      fs.writeFileSync(baselineFile, JSON.stringify(unfiltered, null, 2) + "\n", {flag: "wx"});
+      console.log("REPRODUCED", engine, width, "Cut contributor dialog and competing Deck reviews", JSON.stringify(unfiltered));
+      return;
+    }
+    if (baselineFile) assert.deepEqual(unfiltered, JSON.parse(fs.readFileSync(baselineFile, "utf8")));
+    await tap("#cutShowSwipe");
+    assert.equal(await current(), unfiltered[0][0]);
+    for (const role of Object.keys(expected)) {
+      await select(role);
+      const scoped = unfiltered.filter(([name]) => expected[role].includes(name));
+      if (scoped.length) assert.equal(await current(), scoped[0][0]);
+      else {
+        assert.match(await p.locator("#stage").innerText(), /No eligible cuts/);
+        assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
+      }
+      await openList();
+      assert.deepEqual(await queue(), scoped, role + " is a stable subsequence with the same reasons");
+      await tap("#cutShowSwipe");
+    }
+    await select("removal");
+    await screenshot("cut-role-card");
+    await openList();
+    await screenshot("cut-role-list");
+    await tap("#cutRoleClear");
+    assert.deepEqual(await queue(), unfiltered);
+    await tap("#cutShowSwipe");
+    await openGuide();
+    assert.equal(await p.locator("#cutShowList").isVisible(), !mobile);
+    assert.equal(await p.locator("#changeCards").isVisible(), false);
+    assert.equal(await p.locator("#suggestedCuts").isVisible(), false);
+    await review();
+    await p.locator("#suggestedCuts .glow-card").waitFor();
+    assert.match(await p.locator("#suggestedCuts").innerText(), /6 cards to cut/);
+    assert.equal(await p.locator("#segCuts").textContent(), "0");
+    assert.equal(await p.locator("#segMaybe").textContent(), "1");
+    await screenshot("deck-changes-suggested");
+    await tap("#suggestedCuts .glow-card");
+    assert.equal(await current(), unfiltered[0][0]);
+    assert.deepEqual(await storage(), beforeNavigation);
+    await select("removal");
+    const cut = await current();
+    await tap('#actions [data-choice="skip"]');
+    await total(105);
+    await openList();
+    assert.deepEqual(await queue(), unfiltered.filter(([name]) => name !== cut && expected.removal.includes(name)));
+    await tap("#cutShowSwipe");
+    if (mobile) await mode("Deck");
+    await review();
+    await tap('#listSeg [data-list="cuts"]');
+    await p.locator("#cutsList").getByText(cut, {exact: true}).waitFor();
+    assert.match(await p.locator("#suggestedCuts").innerText(), /5 cards to cut/);
+    assert.equal(await p.locator("#segCuts").textContent(), "1");
+    await screenshot("deck-changes-applied");
+    if (!mobile) await mode("Add");
+    await mode("Cut");
+    await tap("#undoBtn");
+    await total(106);
+    assert.equal(await p.locator("#cutRoleClear").isVisible(), false);
+    await openList();
+    assert.deepEqual(await queue(), unfiltered);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await layout(strip);
+    if (width !== 390 && mobile) return;
+
+    // The meter in List opens the card without skipping it.
+    await select("removal");
+    assert.equal(await p.locator("#cutListView").isVisible(), false);
+    const deferred = await current();
+    await tap('#actions [data-choice="maybe"]');
+    assert.notEqual(await current(), deferred);
+    assert.equal(await count(strip, "removal").locator(".num").textContent(), "6/8");
+    await select("ramp");
+    await openList();
+    assert.deepEqual(await queue(), unfiltered.filter(([name]) => expected.ramp.includes(name)));
+    assert.equal(await p.locator("#cutListView .cut-later").count(), 0);
+    await select("removal");
+    await openList();
+    assert.deepEqual(await queue(), unfiltered.filter(([name]) => expected.removal.includes(name) && name !== deferred));
+    await tap(p.locator("#cutListView .cut-later summary"));
+    await p.locator("#cutListView").getByRole("button", {name: "Review " + deferred, exact: true}).waitFor();
+    await tap("#cutShowSwipe");
+    const kept = await current();
+    await tap('#actions [data-choice="add"]');
+    assert.notEqual(await current(), kept);
+    await openList();
+    assert.ok(!(await queue()).some(([name]) => name === kept));
+    await tap("#cutShowSwipe");
+    await tap("#undoBtn");
+    assert.equal(await current(), kept);
+    await tap("#undoBtn");
+    assert.equal(await current(), deferred);
+
+    await select("wipes");
+    assert.equal(await current(), wipe.name);
+    await openGuide();
+    await tap(p.locator("#deckRoles .role-slots").getByRole("button", {name: wipe.name, exact: true}));
+    await tap("#cardViewActions .pin-action");
+    await p.locator("#cardView").waitFor({state: "hidden"});
+    await mode("Cut");
+    await select("wipes");
+    assert.match(await p.locator("#stage").innerText(), /No eligible cuts for this role/);
+    assert.equal(await count(strip, "wipes").locator(".num").textContent(), "1/3");
+    assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
+    await openList();
+    assert.deepEqual(await queue(), []);
+    await tap("#cutRoleClear");
+    assert.deepEqual(await queue(), unfiltered.filter(([name]) => name !== wipe.name));
+
+    if (mobile) await mode("Deck");
+    await review();
+    await tap('#listSeg [data-list="maybe"]');
+    await tap("#maybeList .toadd");
+    await total(107);
+    await tap('#listSeg [data-list="add"]');
+    assert.equal(await p.locator("#segAdd").textContent(), "1");
+    assert.equal(await p.locator("#segMaybe").textContent(), "0");
+    assert.equal(await p.locator("#segCuts").textContent(), "0");
+    assert.match(await p.locator("#suggestedCuts").innerText(), /7 cards to cut/);
+    await tap("#addedList .rowbtn");
+    await total(106);
+
+    await mode("Cut");
+    await select("draw");
+    await tap("#deckBtn");
+    await tap("#newDeckSheetBtn");
+    await p.locator("#exportText").fill("Commander\n1 " + commander.name + "\nDeck\n98 Mountain");
+    await tap("#loadBtn");
+    await p.locator("#planSkipBtn:visible, #stage .card:visible").first().waitFor();
+    if (await p.locator("#planSkipBtn").isVisible()) await tap("#planSkipBtn");
+    await total(99);
+    await mode("Cut");
+    assert.equal(await p.locator("#cutRoleClear").isVisible(), false);
+    await select("wipes");
+    assert.equal(await count(strip, "wipes").locator(".num").textContent(), "0/3");
+    assert.match(await p.locator("#stage").innerText(), /Add 1 to reach 100 cards/);
+    assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
+    await tap("#deckBtn");
+    await tap(p.locator("#otherDecks button").filter({hasText: commander.name}).first());
+    await total(106);
+    await mode("Cut");
+    assert.equal(await p.locator("#cutRoleClear").isVisible(), false);
+    await openList();
+    assert.deepEqual(await queue(), unfiltered.filter(([name]) => name !== wipe.name));
+  }
+
+  async function cutRoleEdges() {
+    await mode("Cut");
+    await p.locator("#stage .card").waitFor();
+    const role = caseName === "cut-role-mismatch" ? "removal" : "wipes";
+    const meter = count(strip, role);
+    await tap(meter);
+    assert.equal(await meter.getAttribute("aria-pressed"), "true");
+    if (caseName === "cut-role-wipe-tag") {
+      assert.equal(await p.locator("#cutRoleLabel").textContent(), "Wipe tags");
+      assert.equal(await p.locator("#stage .cardname").textContent(), unverifiedWipe.name);
+      await tap("#cutShowList");
+      assert.deepEqual(await p.locator("#cutListView .cut-info strong").allTextContents(), [unverifiedWipe.name]);
+    } else {
+      assert.match(await p.locator("#stage").innerText(), caseName === "cut-role-mismatch" ?
+        /Cards behind this count are unavailable/ : /No eligible cuts for this role/);
+      assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
+      await tap("#cutShowList");
+      assert.equal(await p.locator("#cutListView li").count(), 0);
+    }
+    await screenshot(caseName);
+    await tap("#cutRoleClear");
+    assert.ok(await p.locator("#cutListView .cut-info").count());
+    await total(caseName === "cut-role-empty" ? 105 : 106);
+  }
+
   async function tuneGoals() {
     await mode("Tune");
     const roleGroup = p.getByRole("group", {name: "Swap goal", exact: true});
@@ -317,7 +549,7 @@ async function run(browser, url, width, height, engine, caseName) {
 
   try {
     await p.goto(url.href);
-    if (caseName === "mismatch") {
+    if (["mismatch", "cut-role-mismatch"].includes(caseName)) {
       // Simulate an older counter that provides totals without member identities.
       await p.evaluate(() => {
         const original = CS.liveRoles;
@@ -327,21 +559,28 @@ async function run(browser, url, width, height, engine, caseName) {
     const imported = caseName === "incomplete"
       ? "Commander\n1 " + commander.name + "\nDeck\n2 Mountain\n1 Fixture Unknown Card"
       : caseName === "wipe-tag" ? fullDeck.replace(wipe.name, unverifiedWipe.name).replace("89 Mountain", "88 Mountain")
-      : caseName === "overfull" ? overfullDeck
+      : caseName === "cut-role-wipe-tag" ? overfullDeck.replace(wipe.name, unverifiedWipe.name.split(" // ")[0])
+      : caseName === "cut-role-empty" ? overfullDeck.replace(wipe.name, "Fixture Unknown Card")
+      : caseName === "overfull" || caseName.startsWith("cut-role-") ? overfullDeck
       : caseName === "underfull" ? fullDeck.replace("89 Mountain", "88 Mountain") : fullDeck;
     await p.locator("#exportText").fill(imported);
     await tap("#loadBtn");
     await p.locator("#planSkipBtn:visible, #stage .card:visible").first().waitFor();
     if (await p.locator("#planSkipBtn").isVisible()) await tap("#planSkipBtn");
     await p.waitForLoadState("networkidle");
-    const size = {incomplete: 3, underfull: 99, "wipe-tag": 99, overfull: 106}[caseName] || 100;
+    const size = {incomplete: 3, underfull: 99, "wipe-tag": 99, overfull: 106, "cut-role-empty": 105}[caseName] ||
+      (caseName.startsWith("cut-role-") ? 106 : 100);
     await total(size).catch(async error => {
       console.error(caseName, "expected deck size", size,
         "actual", await p.locator("#deckTotal").textContent(),
         "import issues", await p.locator("#importIssues").textContent());
       throw error;
     });
-    if (caseName === "incomplete") {
+    if (caseName === "cut-role-review") {
+      await cutRoleReview();
+    } else if (caseName.startsWith("cut-role-")) {
+      await cutRoleEdges();
+    } else if (caseName === "incomplete") {
       await openAnalysis();
       await list("#roleRows", "removal", [], {incomplete: true, screen: "empty"});
       await list("#roleRows", "draw", [[commander.name, 1, true]], {incomplete: true, art: commander.name, screen: "incomplete"});
@@ -365,6 +604,10 @@ async function run(browser, url, width, height, engine, caseName) {
       const exported = await copyDeck();
       await mode("Add");
       if (caseName === "underfull") {
+        await mode("Cut");
+        await tap(count(strip, "ramp"));
+        assert.match(await p.locator("#stage").innerText(), /Add 1 to reach 100 cards/);
+        assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
         await mode("Tune");
         assert.equal(await p.locator("#tuneRoles").isVisible(), false);
         assert.match(await p.locator("#tuneView [role=status]").innerText(), /reach 100 before comparing swaps/);
@@ -375,19 +618,14 @@ async function run(browser, url, width, height, engine, caseName) {
       if (caseName === "overfull") {
         await mode("Cut");
         await p.locator("#stage .card").waitFor();
-        const shown = await p.locator("#stage .card").getAttribute("aria-label");
-        if (await count(strip, "removal").isVisible()) {
-          await list(strip, "removal", [[removal.name, 1], ...extraRemoval.map(card => [card.name, 1])]);
-          assert.equal(await p.locator("#stage .card").getAttribute("aria-label"), shown);
-          assert.equal(await p.locator("body.tab-cut").count(), 1);
-        }
-        await openGuide();
+        await tap(count(strip, "removal"));
+        await checkFocus(p.locator("#cutRoleClear"));
+        assert.equal(await dialog.isVisible(), false);
+        assert.equal(await p.locator("body.tab-cut").count(), 1);
         await tap("#cutShowList");
         assert.ok(await p.locator("#cutListView .cutideas .thumb").count());
-        if (await count(strip, "removal").isVisible()) {
-          await list(strip, "removal", [[removal.name, 1], ...extraRemoval.map(card => [card.name, 1])]);
-          assert.equal(await p.locator("#cutListView").isVisible(), true);
-        }
+        await tap("#cutRoleClear");
+        assert.equal(await p.locator("#cutListView").isVisible(), true);
         await tap("#cutShowSwipe");
         await total(size);
         await mode("Add");
@@ -469,9 +707,11 @@ async function run(browser, url, width, height, engine, caseName) {
         await tap(repeatedRow.locator("button.cut"));
         await total(100);
         await mode("Cut");
-        if (!mobile) await openGuide();
-        await list(mobile ? strip : guide, "ramp", [[repeat.name, 1], ...knownRamp.slice(1)]);
+        await tap(count(strip, "ramp"));
+        assert.match(await p.locator("#stage").innerText(), /No Cuts Needed|Cuts Complete/);
+        assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
         await openGuide();
+        await list(guide, "ramp", [[repeat.name, 1], ...knownRamp.slice(1)]);
         if (!(await p.locator("#deckEditor").isVisible())) await tap("#cardsListBtn");
         await p.locator("#deckSearch").fill(repeat.name);
         await tap(p.locator("#allCutsList li").filter({hasText: repeat.name}).locator("button.restore"));
@@ -531,6 +771,18 @@ async function run(browser, url, width, height, engine, caseName) {
   assert.ok(["chromium", "webkit"].includes(engine));
   const browser = await (engine === "webkit" ? webkit : chromium).launch();
   try {
+    if (only === "cut-role-review") {
+      for (const [width, height] of [[390, 844], [440, 956], [320, 740], [1366, 900]]) {
+        if (process.env.CUT_ROLE_WIDTH && Number(process.env.CUT_ROLE_WIDTH) !== width) continue;
+        await run(browser, url, width, height, engine, only);
+      }
+      if (!process.env.CUT_ROLE_BASELINE && !process.env.CUT_ROLE_WIDTH) {
+        for (const name of ["cut-role-wipe-tag", "cut-role-empty", "cut-role-mismatch"]) {
+          await run(browser, url, 390, 844, engine, name);
+        }
+      }
+      return;
+    }
     if (only) {
       await run(browser, url, 390, 844, engine, only);
       return;
