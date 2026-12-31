@@ -104,7 +104,8 @@ async function run(browser, url, width, height, engine, caseName) {
   const storage = () => p.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("cs:")).sort());
   const backToIdeas = p.locator((mobile ? '#quickLists [data-feature="best"]' : "#clearBrowseList"));
   async function checkFocus(node) {
-    await p.waitForFunction(el => el === document.activeElement, await node.elementHandle());
+    // Resolve the control and its focus together. Rendering can replace a focused node.
+    await node.and(p.locator(":focus")).waitFor();
   }
   async function screenshot(label) {
     if (process.env.SCREENSHOT_DIR) {
@@ -203,10 +204,11 @@ async function run(browser, url, width, height, engine, caseName) {
     const caption = await p.locator("#lookingAt").innerText();
     assert.ok(caption.startsWith(role.label), "Expected " + role.label + " in the feed caption, got " + caption);
     assert.equal(await selected.getAttribute("aria-pressed"), "true");
+    const focusTarget = mobile ? p.locator("#pileBtn") : selected.and(p.locator('[aria-pressed="true"]'));
     if (mobile) {
-      assert.ok((await p.locator("#pileBtn").getAttribute("aria-label")).includes("Current list: " + role.label));
-      await checkFocus(p.locator("#pileBtn"));
-    } else if (keyboard) await checkFocus(selected);
+      assert.ok((await focusTarget.getAttribute("aria-label")).includes("Current list: " + role.label));
+    }
+    if (mobile || keyboard) await checkFocus(focusTarget);
     if (unavailable) {
       const state = p.locator("#stage [role=status]");
       await state.waitFor();
@@ -216,6 +218,8 @@ async function run(browser, url, width, height, engine, caseName) {
     } else {
       await p.locator("#stage").getByRole("button", {name: "Inspect " + role.card.name, exact: true}).waitFor();
     }
+    // Loading the feed renders the list controls again.
+    if (mobile || keyboard) await checkFocus(focusTarget);
     assert.ok(searches.has(role.tag), "used the existing search for " + key);
     assert.equal(await p.locator("#roleMembers[open]").count(), 0);
     if (surface === strip) assert.equal(await trigger.getAttribute("aria-pressed"), "true");
