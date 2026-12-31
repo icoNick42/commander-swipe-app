@@ -445,25 +445,35 @@ async function run(browser, url, width, height, engine, caseName) {
 
   async function tuneGoals() {
     await mode("Tune");
-    const roleGroup = p.getByRole("group", {name: "Swap goal", exact: true});
+    const sheet = p.locator("#filterSheet");
+    const filters = p.locator("#tuneView .round-restart");
+    const roleGroup = sheet.getByRole("group", {name: "Swap Goal", exact: true});
     const draw = roleGroup.getByRole("button", {name: "Draw", exact: true});
     const removal = roleGroup.getByRole("button", {name: "Removal", exact: true});
     const any = roleGroup.getByRole("button", {name: "Any Role", exact: true});
     const saved = await storage();
+    assert.equal(await p.getByRole("group", {name: "Swap Goal", exact: true}).count(), 0);
+    await tap(filters);
     if (mobile) await tap(draw);
     else await draw.press("Enter");
-    await checkFocus(p.locator("#tuneView"));
     assert.equal(await draw.getAttribute("aria-pressed"), "true");
+    await tap("#filterDone");
+    await checkFocus(p.locator("#tuneView"));
     assert.match(await p.locator("#tuneView").innerText(), /\bDraw\b/, "Tune names the active goal in the result");
+    await tap(filters);
+    assert.equal(await draw.getAttribute("aria-pressed"), "true");
     await tap(removal);
     assert.equal(await removal.getAttribute("aria-pressed"), "true");
+    await tap("#filterDone");
     assert.equal(await p.locator("#tuneView .tune-in").getByText(incoming.name, {exact: true}).count(), 0);
     if (caseName === "source-off") {
       assert.match(await p.locator("#tuneView [role=status]").innerText(), /match|load|swap checks/i);
       assert.equal(await p.locator("#tuneView .tune-swap").count(), 0);
     }
+    await tap(filters);
     await tap(any);
     assert.equal(await any.getAttribute("aria-pressed"), "true");
+    await tap("#filterDone");
     assert.equal(await p.locator("#roleMembers[open], #pileSheet[open], #filterSheet[open]").count(), 0);
     assert.equal(await p.locator("body.tab-tune").count(), 1);
     assert.deepEqual(await storage(), saved);
@@ -609,7 +619,7 @@ async function run(browser, url, width, height, engine, caseName) {
         assert.match(await p.locator("#stage").innerText(), /Add 1 to reach 100 cards/);
         assert.equal(await p.locator('#actions [data-choice="skip"]').isEnabled(), false);
         await mode("Tune");
-        assert.equal(await p.locator("#tuneRoles").isVisible(), false);
+        assert.equal(await p.locator("#tuneView .round-restart").isVisible(), false);
         assert.match(await p.locator("#tuneView [role=status]").innerText(), /reach 100 before comparing swaps/);
         await list(strip, "ramp", knownRamp);
         assert.equal(await p.locator("#tuneView").isVisible(), true);
@@ -632,7 +642,6 @@ async function run(browser, url, width, height, engine, caseName) {
       }
       await p.locator("#sortSelect").selectOption("cmc");
       await tap("#filtersBtn");
-      await tap("#fShowDiscover");
       await p.locator("#fManaMax").fill("10");
       await tap("#filterDone");
       const saved = await storage();

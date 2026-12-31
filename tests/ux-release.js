@@ -10,7 +10,7 @@ const runLogged = require("./run-logged");
 const groups = {
   core: ["hakbal", "mobile-deck-shell", "plan-backup"],
   decks: ["commander-picker", "deck-reset"],
-  tune: ["tune-presentation", "tune-delta"],
+  tune: ["tune-presentation", "tune-delta", "tyvar-feedback/filters"],
   analysis: ["deck-analysis-ux"],
   combos: ["deck-analysis-ux", "combo-cuts"]
 };
@@ -28,9 +28,12 @@ function scopeFor(requested) {
 }
 
 function jobs(scope) {
-  return [...new Set(scope.flatMap(name => groups[name]))].flatMap(suite =>
-    ["webkit", "chromium"].map(engine => ({suite, engine, key: suite + "-" + engine}))
-  );
+  return [...new Set(scope.flatMap(name => groups[name]))].flatMap(check => {
+    const [suite, ...args] = check.split("/");
+    return ["webkit", "chromium"].map(engine => ({
+      suite, engine, args, key: [suite, ...args, engine].join("-")
+    }));
+  });
 }
 
 function evidenceDir(folder, create) {
@@ -123,11 +126,11 @@ async function main() {
     const queue = [...checks];
     async function work() {
       while (queue.length) {
-        const {suite, engine, key} = queue.shift();
+        const {suite, engine, args, key} = queue.shift();
         const views = path.join(dir, key);
         fs.mkdirSync(views);
         try {
-          await runLogged(key, ["tests/" + suite + ".playwright.js", url, engine], dir,
+          await runLogged(key, ["tests/" + suite + ".playwright.js", url, engine, ...args], dir,
             {...process.env, VIEWS: views, UX_VIEWS: views, SCREENSHOT_DIR: views});
         } catch (error) {
           queue.length = 0;

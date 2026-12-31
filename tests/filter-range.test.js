@@ -35,3 +35,37 @@ test("GC and deck color safety remain independent of mana range/type",()=>{
  assert.equal(CS.passesFilters({...low,gameChanger:true},{hideGameChangers:true,types:["instant"],manaMax:3}),false);
  assert.equal(CS.passesFilters({...low,colorIdentity:["B"]},{deckColors:["W"],types:["instant"],manaMax:3}),false);
 });
+
+test("Exclude lands filters front-face lands independently of mana value and other types", () => {
+ const artifact = card("Free artifact", "Artifact", 0, {manaCost:"{0}"});
+ const spellFront = card("Spell front", "Sorcery", 0, {
+   layout:"modal_dfc", typeLine:"Sorcery // Land", manaCost:"{0}"
+ });
+ const landFront = card("Land front", "Land", 0, {
+   layout:"modal_dfc", typeLine:"Land // Land"
+ });
+ const artifactLand = card("Artifact land", "Artifact Land", 0);
+ const excludeLands = {excludeLands:true};
+ const zeroNonlands = {...excludeLands, manaMin:0, manaMax:0};
+ for (const entry of [artifact, free, spellFront]) assert.equal(CS.passesFilters(entry, zeroNonlands), true);
+ for (const entry of [zero, landFront, artifactLand, low, unknown]) assert.equal(CS.passesFilters(entry, zeroNonlands), false);
+ assert.equal(CS.passesFilters(unknown, excludeLands), true);
+ assert.equal(CS.passesFilters(artifact, {...excludeLands, types:["land"]}), false);
+ assert.equal(CS.passesFilters(zero, {...excludeLands, types:["land"]}), false);
+ assert.equal(CS.passesFilters(artifact, {...excludeLands, types:["land","artifact"]}), true);
+ assert.equal(CS.passesFilters(artifactLand, {...excludeLands, types:["land","artifact"]}), false);
+ assert.equal(CS.passesFilters(zero, {excludeLands:false, manaMin:0, manaMax:0}), true);
+});
+
+test("Browse filters select a stable subsequence without changing choices or weights", () => {
+ const entries = [low, zero, free, high, unknown, mixed];
+ const pile = {cards:entries.map((entry, index) => ({id:entry.name, score:9-index}))};
+ const info = Object.fromEntries(entries.map(entry => [entry.name, entry]));
+ const state = {decisions:{[high.name]:"skip"}};
+ const unfiltered = CS.nextCards(pile, state, {}, info, Infinity);
+ assert.deepEqual(unfiltered.map(entry => entry.id), [low, zero, free, unknown, mixed].map(entry => entry.name));
+ assert.deepEqual(CS.nextCards(pile, state, {excludeLands:true, manaMax:3, types:["instant","sorcery"]}, info, Infinity),
+   [unfiltered[0], unfiltered[2]]);
+ assert.deepEqual(CS.nextCards(pile, state, {}, info, Infinity), unfiltered);
+ assert.deepEqual(state.decisions, {[high.name]:"skip"});
+});

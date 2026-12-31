@@ -156,18 +156,17 @@ async function check(browser,width,height,colorScheme,restore){
     // Nothing commits on Cancel, including a drafted mana value.
     assert.equal(await p.isVisible("#filtersBadge"),false);
     const type='#fTypes [data-type=creature]';
-    await click("#filtersBtn");await click("#fShowTypes");await click(type);
-    await click("#fShowDiscover");await click("#fGameChangers");
+    await click("#filtersBtn");await click("#filterTypeSummary");await click(type);
+    await click("#fGameChangers");
     assert.equal(await p.locator("#fShowPrice,#fShowOwned,#fStyle").count(),0);
     await p.fill("#fManaMax","2");
     await click("#filterSheetClose");
-    await click("#filtersBtn");await click("#fShowTypes");
+    await click("#filtersBtn");await click("#filterTypeSummary");
     assert.equal(await p.getAttribute(type,"aria-pressed"),"false");
-    await click(type);await click("#fShowDiscover");
+    await click(type);
     assert.equal(await p.isChecked("#fGameChangers"),true);
     await click("#fGameChangers");await click("#filterDone");
-    await click("#filtersBtn");await click("#fShowTypes");await selected(type);
-    await click("#fShowDiscover");
+    await click("#filtersBtn");await click("#filterTypeSummary");await selected(type);
     assert.equal(await p.isChecked("#fGameChangers"),false);
     await click("#filterReset");await click("#fGems");await click("#filterDone");
     await p.waitForSelector("#stage .browse-stats");

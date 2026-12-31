@@ -1,4 +1,4 @@
-// Usage: node tests/tyvar-feedback.playwright.js URL [chromium|webkit] [empty]
+// Usage: node tests/tyvar-feedback.playwright.js URL [chromium|webkit] [empty|filters]
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -83,6 +83,223 @@ async function fixture(browser, width, height, search, { text = list, candidates
 const loaded = () => ({ json: { data: picks, has_more: false } });
 const empty = () => ({ json: { data: [], has_more: false } });
 const plains = "Commander\n1 Zurgo Stormrender\n\nDeck\n99 Plains";
+
+async function filterLayout(browser, width, height) {
+  const { context, page, press, tune, errors } = await fixture(browser, width, height, loaded);
+  const size = width + "x" + height;
+  const filters = page.locator("#tuneView .round-restart");
+  const sheet = page.locator("#filterSheet");
+  const apply = page.locator("#filterDone");
+  const role = key => sheet.locator(`[data-goal="${key}"]`);
+  const type = key => sheet.locator(`[data-type="${key}"]`);
+  const snapshot = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)
+    .filter(([key]) => key.startsWith("cs:"))));
+  const active = () => page.evaluate(() => document.activeElement.id);
+  const capture = async name => {
+    if (!process.env.VIEWS) return;
+    await page.screenshot({animations:"disabled", path:path.join(process.env.VIEWS, `filters-${width}-${name}.png`)});
+  };
+  const checkHeader = async () => {
+    const geometry = await sheet.evaluate(el => {
+      const hit = id => {
+        const button = document.getElementById(id);
+        const r = button.getBoundingClientRect();
+        return r.width >= 44 && r.height >= 44 && button.contains(
+          document.elementFromPoint(r.right - 5, r.bottom - 5));
+      };
+      const body = document.getElementById("filterBody");
+      return {fits: el.scrollWidth <= el.clientWidth + 1 && body.scrollWidth <= body.clientWidth + 1,
+        cancel:hit("filterSheetClose"), apply:hit("filterDone")};
+    });
+    assert.deepEqual(geometry, {fits:true, cancel:true, apply:true}, size);
+  };
+  try {
+    await page.emulateMedia({colorScheme: width === 390 || width === 1363 ? "light" : "dark"});
+    await tune();
+    assert.equal(await page.locator(".tune-discover .tune-name").innerText(), "Kor, Cause of Vengeance");
+    assert.equal(await page.locator("#tuneView button[data-goal], #tuneRoles").count(), 0);
+    assert.equal(await filters.count(), 1);
+    await capture("tune");
+    const saved = await snapshot();
+    await press(filters);
+    assert.equal(await active(), "filterSheetClose");
+    await page.keyboard.press("Tab");
+    assert.equal(await active(), "filterDone");
+    assert.deepEqual(await sheet.locator("[data-goal]").allTextContents(),
+      ["Any Role", "Removal", "Ramp", "Draw", "Wipes", "Protection", "Tutors", "Recursion"]);
+    assert.equal(await role("").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#fManaMin").inputValue(), "0");
+    assert.equal(await page.locator("#fManaMax").getAttribute("aria-valuetext"), "No maximum");
+    assert.equal(await page.locator("#fExcludeLands").isChecked(), false);
+    assert.equal(await sheet.getByRole("tab").count(), 0);
+    assert.equal(await page.locator("#filterTypeSelection").textContent(), "All types");
+    await checkHeader();
+    await capture("sheet");
+
+    await press(role("ramp"));
+    await press('label[for="fExcludeLands"]');
+    const summary = page.locator("#filterTypeSummary");
+    await summary.press("Enter");
+    await press(type("land"));
+    assert.equal(await page.locator("#filterTypeSelection").textContent(), "Land");
+    assert.match(await page.locator("#landTypeConflict").innerText(), /No cards match/);
+    await capture("types");
+    await checkHeader();
+    assert.equal(await page.locator("#tuneView .tune-name").textContent(), "Kor, Cause of Vengeance");
+    assert.deepEqual(await snapshot(), saved);
+    if (width === 1363) await page.keyboard.press("Escape");
+    else await press("#filterSheetClose");
+    assert.equal(await sheet.isVisible(), false);
+    await page.waitForFunction(() => document.activeElement.matches("#tuneView .round-restart"));
+    await press(filters);
+    assert.equal(await role("").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#fExcludeLands").isChecked(), false);
+    assert.equal(await page.locator("#filterTypeSelection").textContent(), "All types");
+    await press(role("draw"));
+    await press(apply);
+    assert.match(await page.locator("#tuneView").innerText(), /\bDraw\b/);
+    assert.equal(await active(), "tuneView");
+    await capture("active-goal");
+    assert.deepEqual(await snapshot(), saved);
+
+    await press(filters);
+    assert.equal(await role("draw").getAttribute("aria-pressed"), "true");
+    if (width === 320) {
+      await page.addStyleTag({content: "html{font-size:125%} #filterSheet{padding-bottom:34px}"});
+      await page.setViewportSize({width:640, height:320});
+      await checkHeader();
+      await capture("enlarged-landscape");
+    }
+    await press("#filterReset");
+    assert.equal(await active(), "filterDone");
+    await press("#filterSheetClose");
+    await press(filters);
+    assert.equal(await role("draw").getAttribute("aria-pressed"), "true", "Cancel discards Reset too");
+    await press("#filterReset");
+    await press(apply);
+    assert.equal(await page.locator(".tune-discover .tune-name").innerText(), "Kor, Cause of Vengeance");
+    assert.deepEqual(await snapshot(), saved);
+    assert.deepEqual(errors, []);
+    console.log(size, "one Tune filter entry, goal drafts, keyboard, conflict and scroll geometry passed");
+  } finally {
+    await context.close();
+  }
+}
+
+async function zeroManaFilters(browser) {
+  const source = require("./fixtures/scryfall_recs.json").data;
+  const land = source.find(card => card.name === "Bojuka Bog");
+  const draw = picks.find(card => card.name === "Morbid Opportunist");
+  // Synthetic legal cards. The extra cost forms exercise a free artifact and
+  // a spell whose mana value off the stack is zero.
+  const free = { ...draw, id:"d62bd577-0966-45e4-b489-f32db755090f", name:"Fixture Free Artifact",
+    collector_number:"9001", cmc:0, mana_cost:"{0}", type_line:"Artifact",
+    oracle_text:"When this artifact enters, draw a card." };
+  const x = { ...free, id:"81ba829a-01c9-4fdd-ab04-baf6f7c3f31d", name:"Fixture X Spell",
+    collector_number:"9002", mana_cost:"{X}", type_line:"Sorcery", oracle_text:"Draw X cards." };
+  const candidates = [land, free, x, draw];
+  const {context, page, press, tune, state, errors} = await fixture(browser, 390, 844,
+    () => ({json:{data:candidates, has_more:false}}), {candidates});
+  const add = () => press("#tabAdd");
+  const apply = async () => {
+    await page.locator("#filterDone").press("Enter");
+    await page.locator("#filterSheet").waitFor({state:"hidden"});
+  };
+  const addFilters = () => press("#filtersBtn");
+  const tuneFilters = () => press("#tuneView .round-restart");
+  const landSwitch = 'label[for="fExcludeLands"]';
+  const stage = page.locator("#stage .cardname");
+  const suggestion = page.locator(".tune-discover .tune-name");
+  const name = async locator => (await locator.innerText()).trim();
+  const queue = async () => {
+    const order = [];
+    while (await suggestion.count()) {
+      order.push(await name(suggestion));
+      assert(order.length <= candidates.length);
+      await press(page.getByRole("button", {name:/^Skip Suggestion/}));
+    }
+    return order;
+  };
+  const revisit = () => press(page.getByRole("button", {name:"Review Skipped Cards", exact:true}));
+  const setTypes = async (...types) => {
+    await page.locator("#filterTypeSummary").press("Enter");
+    await page.locator("#fTypes button:not([data-type])").press("Enter");
+    for (const type of types) {
+      const chip = page.locator(`#fTypes [data-type="${type}"]`);
+      await chip.press("Enter");
+      assert.equal(await chip.getAttribute("aria-pressed"), "true");
+    }
+  };
+  try {
+    const saved = await state();
+    const firstAdd = await name(stage);
+    assert.equal(firstAdd, draw.name);
+    await tune();
+    const firstTune = await name(suggestion);
+    await add();
+    await addFilters();
+    await page.locator("#fManaMax").press("Home");
+    await setTypes("land");
+    await apply();
+    assert.equal(await name(stage), land.name);
+    await addFilters();
+    await press(landSwitch);
+    await apply();
+    assert.equal(await stage.count(), 0);
+    assert.match(await page.locator("#stage [role=status]").innerText(), /Land is the only type/);
+    await tune();
+    assert.match(await page.locator(".round-empty [role=status]").innerText(), /Land is the only type/);
+    await tuneFilters();
+    assert.equal(await page.locator("#fExcludeLands").isChecked(), true);
+    assert.equal(await page.locator("#fManaMin").inputValue(), "0");
+    assert.equal(await page.locator("#fManaMax").inputValue(), "0");
+    await setTypes("artifact");
+    await apply();
+    assert.equal(await name(suggestion), free.name);
+    await add();
+    assert.equal(await name(stage), free.name);
+    await addFilters();
+    await setTypes("sorcery");
+    await apply();
+    assert.equal(await name(stage), x.name);
+    await tune();
+    assert.equal(await name(suggestion), x.name);
+    await tuneFilters();
+    await press("#filterReset");
+    await apply();
+    assert.equal(await name(suggestion), firstTune);
+    await add();
+    assert.equal(await name(stage), firstAdd);
+
+    // Exact v17 order on the same fixture, with both engines on fresh profiles.
+    // Bojuka Bog was available in Add and never passed the Tune swap checks.
+    await tune();
+    const originalOrder = [draw.name, free.name, x.name];
+    assert.deepEqual(await queue(), originalOrder);
+    await press(page.getByRole("button", {name:"Recap", exact:true}));
+    assert.match(await page.locator("#roundRecap").innerText(), /3 skipped in Tune/);
+    await press(page.getByRole("button", {name:"Continue Tuning", exact:true}));
+    await revisit();
+    await tuneFilters();
+    await page.locator("#fManaMax").press("Home");
+    await press(landSwitch);
+    await apply();
+    assert.deepEqual(await queue(), originalOrder.slice(1));
+    await revisit();
+    await tuneFilters();
+    await press("#filterReset");
+    await apply();
+    assert.deepEqual(await queue(), originalOrder);
+    assert.deepEqual(await state(), saved);
+    assert.deepEqual(errors, []);
+    console.log("Add and Tune share the visit filter. Land conflict, free artifact, X spell, stable offer order and Recap passed.");
+  } catch (error) {
+    console.error(await page.locator("#status").innerText(), await page.locator("#tuneView").textContent());
+    throw error;
+  } finally {
+    await context.close();
+  }
+}
 
 async function assertSortFits(sort) {
   const lengths = await sort.evaluate(async el => {
@@ -223,12 +440,17 @@ async function reviewedGoal(browser) {
     () => ({ json: { data: [card], has_more: false } }), { candidates: [card] });
   try {
     await tune();
-    const goals = page.getByRole("group", {name: "Swap goal", exact: true});
-    await press(goals.getByRole("button", {name: "Draw", exact: true}));
+    const goals = page.locator("#filterSheet").getByRole("group", {name: "Swap Goal", exact: true});
+    const chooseGoal = async name => {
+      await press("#tuneView .round-restart");
+      await press(goals.getByRole("button", {name, exact: true}));
+      await press("#filterDone");
+    };
+    await chooseGoal("Draw");
     assert.equal(await page.locator(".tune-discover .tune-name").innerText(), card.name);
     await press(page.getByRole("button", { name: /^Skip Suggestion\./ }));
     assert.match(await page.locator(".round-empty [role=status]").innerText(), /already reviewed all matching cards/);
-    await press(goals.getByRole("button", {name: "Any Role", exact: true}));
+    await chooseGoal("Any Role");
     assert.match(await page.locator(".round-empty [role=status]").innerText(), /already reviewed all matching cards/);
     await press(button("Review Skipped Cards"));
     assert.equal(await page.locator(".tune-discover .tune-name").innerText(), card.name);
@@ -375,7 +597,15 @@ async function comparisonSorts(browser) {
     executablePath: (apple ? process.env.WEBKIT_BIN : process.env.CHROME_BIN) || undefined
   });
   try {
-    if (process.argv[4] !== "empty") {
+    const mode = process.argv[4];
+    if (mode !== "empty") {
+      for (const [width, height] of [[320, 640], [390, 844], [440, 956], [1363, 936]]) {
+        await filterLayout(browser, width, height);
+      }
+      await zeroManaFilters(browser);
+    }
+    if (mode === "filters") return;
+    if (mode !== "empty") {
       for (const [width, height] of [[320, 640], [390, 844], [440, 956], [1024, 768], [1363, 936]]) {
         await run(browser, width, height);
       }

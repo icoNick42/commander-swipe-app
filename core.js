@@ -7761,7 +7761,11 @@
       if ((s.hideMld && bf.mld) || (s.hideExtraTurns && bf.extra) || (s.hideFastMana && bf.fast)) return false; // cycle 92: fast mana
     }
     var selected=CS.normalizeTypes(s.types);
-    if (selected.length && !CS.cardTypes(slim).some(function(x){return selected.includes(x);}))return false;
+    if (selected.length || s.excludeLands) {
+      var types = CS.cardTypes(slim);
+      if (s.excludeLands && types.includes("land")) return false;
+      if (selected.length && !types.some(function (type) { return selected.includes(type); })) return false;
+    }
     return CS.passesManaValue(slim,s.manaMin,s.manaMax);
   };
 

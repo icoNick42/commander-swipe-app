@@ -4517,14 +4517,12 @@
         html:has(body.inapp) { scroll-padding-top: calc(var(--deck-header,44px) + 6px); }
         html:has(body.tab-deck.inapp) { scroll-padding-top: calc(var(--deck-header,44px) + var(--side-header,52px) + 6px); }
       }
-      #filterSheet { scroll-padding-block: 76px; }
       #browseOptions summary { color: var(--gold); cursor: pointer; padding-block: 10px; font-weight: 600; }
       #browseOptions label { display: block; font-weight: 600; margin: 10px 0 5px; font-size: .9rem; }
       #browseOptions :is(input,select,textarea) {
         display: block; width: 100%; min-height: 44px; background: var(--panel); color: var(--text);
         font-size: 1rem; border-radius: var(--r-sm); padding: 8px; border: 1px solid #706881;
       }
-      #filterSheet .sheetfoot { position: sticky; bottom: 0; background: var(--panel-2); border-top: 1px solid var(--line); padding: 8px 0; z-index: 1; }
       #filterSheet.pop { max-height: min(76dvh, 750px); }
       #tuneView .browse-link { font-size: .86rem; color: var(--gold); padding: 4px 8px; min-height: 38px; }
       #app .browse-stats { text-align: center; color: var(--gold); font-size: .86rem; overflow-wrap: anywhere; margin: 4px auto; }
@@ -5139,10 +5137,10 @@
         background: radial-gradient(ellipse at top right,#a681ce15,transparent 55%),var(--craft-sheet);
         border: 1px solid var(--craft-line); overscroll-behavior: contain;
       }
-      :is(#deckSheet,#filterSheet) .sheethead, #filterSheet .sheetfoot { background: var(--craft-sheet); z-index: 3; }
+      :is(#deckSheet,#filterSheet) .sheethead { background: var(--craft-sheet); z-index: 3; }
       :is(#deckSheet,#filterSheet) .sheethead { border-bottom: 1px solid #b196cf40; margin-bottom: 10px; }
       :is(#deckSheet,#filterSheet) .sheethead h2 { font-size: 1.18rem; }
-      :is(#deckSheet,#filterSheet) button, #filterSheet #browseOptions summary {
+      :is(#deckSheet,#filterSheet) button, #filterTypeSummary {
         min-height: 44px; border-radius: 11px; color: var(--text); background: var(--craft-control); border: 1px solid var(--craft-line);
       }
       #deckSheet .curdeck { box-shadow: none; background: transparent; padding: 0; }
@@ -5158,16 +5156,11 @@
       #filterSheet .fswitch { border-top: 0; margin: 0; padding: 9px 2px; }
       #filterSheet .fswitch input:not(:checked) { background: var(--craft-line); }
       #filterSheet .sheethint { line-height: 1.4; font-size: .86rem; }
-      #filterSheet #browseOptions { margin-top: 6px; }
-      #filterSheet #browseOptions summary { padding: 11px; color: var(--gold); }
-      #filterSheet #browseOptions[open] { margin-bottom: 12px; }
       #filterSheet .fchips { gap: 6px; }
       #filterSheet #fTypes button { padding: 6px 12px; }
       #filterSheet #fTypes [aria-pressed="true"] { background: var(--gold); color: #251a0a; border-color: var(--gold); }
       #filterSheet #fTypes [aria-pressed="true"]::before { content: ""; display: inline-block; width: 5px; height: 9px; border: solid; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); margin-right: 7px; }
-      #filterSheet .sheetfoot { border-color: var(--craft-line); }
-      #filterSheet #filterReset { flex: 0 1 32%; }
-      #deckSheet .cmdpick select, #filterSheet #browseOptions select, #synergyMap :is(#mapGroup,#pathPick,.route-options select),
+      #deckSheet .cmdpick select, #synergyMap :is(#mapGroup,#pathPick,.route-options select),
       #app #listRail #sortSelect, #app #tuneView select {
         appearance: none; -webkit-appearance: none; cursor: pointer; color: var(--text);
         background: var(--craft-arrow) right 9px center / 15px no-repeat, var(--craft-wash);
@@ -5175,7 +5168,7 @@
       }
       select option, select optgroup { background: #242035; color: #faf7ff; }
       @media (hover:hover) {
-        :is(#deckSheet,#filterSheet) button:enabled:hover, #app #listRail #filtersBtn:hover, #filterSheet #browseOptions summary:hover,
+        :is(#deckSheet,#filterSheet) button:enabled:hover, #app #listRail #filtersBtn:hover, #filterTypeSummary:hover,
         #app #deckBtn:hover, #app .deck-action:hover, #app #glowLists button:hover, #app #openMap:hover,
         :is(#app,#synergyMap,#deckSheet,#filterSheet) select:hover { box-shadow: inset 0 0 0 1px var(--craft-rim); }
       }
@@ -5561,25 +5554,29 @@
 
       #filterSheet {
         background:radial-gradient(ellipse at 90% 12%,#f7b6570e,transparent 60%),var(--craft-sheet);
-        border-top:1px solid #edc57e66; scroll-padding-block:76px 18px;
+        border-top:1px solid #edc57e66;
         padding-bottom:max(10px,env(safe-area-inset-bottom));
+        max-height:min(90dvh,810px);
       }
-      #filterSheet .sheethead { margin:0; border:0; }
-      #fPages { display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:14px;background:#120f207a; }
-      #filterSheet #fPages button {position:relative;padding:5px 2px;border-color:transparent;background:none;color:var(--muted);font-size:var(--ui-label);line-height:1.2;font-weight:600;min-width:0;overflow-wrap:anywhere}
-      #filterSheet #fPages button[aria-selected=true]{background:linear-gradient(160deg,#f8cf9030,#f6ae5614);color:var(--gold);border-color:#e0b2745c;box-shadow:inset 0 1px #fff1d313}
-      #filterSheet #fPages button.custom::after{content:"";display:block;position:absolute;left:calc(50% - 3px);bottom:3px;background:var(--gold);height:5px;width:5px;border-radius:50%}
-      #filterSheet [role=tabpanel]{padding:3px 0 6px}
-      #filterSheet .sheetlab, #filterSheet #browseOptions label{font-size:1rem;font-weight:650;color:var(--text);margin:14px 0 8px}
-      #filterSheet .fswitch[for=fGems]{border-radius:14px;margin-top:10px;padding:10px 12px;background:linear-gradient(105deg,#ebad5117,transparent);border:1px solid #debb871f;}
-      #filterSheet .fswitch[for=fGameChangers]{margin:8px 0 0}
+      #filterSheet[open] { display:flex; flex-direction:column; overflow:hidden; }
+      #filterSheet .sheethead { position:static; flex:none; margin:0; border-bottom:1px solid var(--craft-line); }
+      #filterBody { min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; padding:6px 4px; scroll-padding-block:8px; }
+      #filterSheet :is(button, summary, .fswitch) { -webkit-tap-highlight-color:transparent; }
+      #filterSheet .filter-group { padding-block:10px; border-bottom:1px solid var(--craft-line); }
+      #filterSheet .sheetlab { margin:0 0 7px; color:var(--text); }
+      #filterTypeSummary { cursor:pointer; min-height:44px; padding:10px 12px; color:var(--text); font-weight:650; overflow-wrap:anywhere; }
+      #filterTypeSelection { color:var(--gold); font-weight:500; }
+      #fTypes { margin-block:8px 3px; }
+      #landTypeConflict { color:var(--gold); }
+      #landTypeConflict:empty { margin:0; }
+      #filterSheet .fswitch { min-height:44px; }
       #filterSheet :is(.sheethint,#fGemHint,#fGcNote){font-size:var(--ui-caption);line-height:1.34;color:var(--muted)}
       #filterSheet .sheethint {margin-bottom:3px}
       #filterSheet #manaRange {display:grid;gap:2px;max-width:100%;min-width:0}
       #filterSheet #manaRange label {display:flex;justify-content:space-between;gap:8px;font-size:var(--ui-caption);font-weight:650}
       #filterSheet #manaRange output {color:var(--gold);font-variant-numeric:tabular-nums}
       #filterSheet #manaRange input {display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;accent-color:var(--gold);touch-action:none}
-      #filterSheet .sheetfoot{padding:4px 0 0;background:none;margin:2px 0}
+      #filterSheet .sheetfoot{padding:4px 0 0;margin:2px 0}
       #filterSheet #filterReset{flex:0 0 auto;background:transparent;border:0;font-size:var(--ui-label);color:var(--muted);padding:6px 12px}
       /* Direct Tune uses the pair as the working surface at every width. */
       #tuneView,#filterSheet { --ui-label: .9375rem; --ui-caption: .875rem; --ui-body: 1rem; }
@@ -5629,13 +5626,11 @@
       #app #tuneView #swapImpact .impact-values {display:flex; flex-wrap:wrap;gap:6px 12px}
       #app #tuneView #swapImpact .swap-more-info {display:block;margin-top:10px;overflow-wrap:anywhere}
       #app #tuneView :is(button,summary):focus-visible,#filterSheet :is(button,input,summary,textarea):focus-visible {outline:2px solid var(--gold);outline-offset:2px}
-      #filterSheet {overscroll-behavior:contain; touch-action:pan-y pinch-zoom;max-height:min(90dvh,810px)}
-      #filterSheet .sheethead {position:sticky;top:0;z-index:3;background:var(--craft-sheet)}
       #filterSheet button:not([hidden]) {min-height:44px;min-width:44px;font-weight:650}
       #filterSheet #filterReset {font-size:var(--ui-caption)}
       #filterSheet #goalChoices button { font-size:var(--ui-caption); padding-inline:11px}
+      #filterSheet #goalChoices button[aria-pressed="true"] { border-color:var(--gold); color:var(--gold); }
       #filterSheet .sheetlab {font-size:var(--ui-body);font-weight:650;text-transform:none;letter-spacing:0}
-      #filterSheet #fPages button {min-height:44px}
       #filterSheet .sheetfoot {position:static}
       @media(max-width:899px){
         body.tab-tune #app #tuneView .tune-pair {max-width:min(100%,max(214px,calc((100dvh - 332px)*1.43)))}
@@ -5658,7 +5653,6 @@
         body.inapp #app:has(#stage :is(.card,.dealing)) .swipecol > #stage { grid-column:1; grid-row:1 / -1; align-self:stretch; }
         body.inapp.tab-cut #app .swipecol > #actions { margin-top:28px; }
       }
-      @media(max-height:470px){#filterSheet .sheethead{position:static}}
 
       /* Phone Cards and Changes: separate deck overview, browsing and the selected changes list. */
       @media (max-width:899px) {
@@ -6071,9 +6065,6 @@
       .choice-card-face img {display:block;width:100%;height:100%;object-fit:contain}
       #roleMemberList .role-member-name {font-size:.85rem;font-weight:700}
       #roleMemberList small {margin-top:auto;padding:2px 4px;background:var(--bg);border-radius:5px;color:var(--text)}
-      #tuneRoles:not([hidden]) {display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0}
-      #tuneRoles button {min-width:44px;min-height:44px;padding:4px 8px;font-size:var(--ui-caption)}
-      #tuneRoles button[aria-pressed="true"] {border-color:var(--gold);color:var(--gold)}
       #tuneView .what-manual .what-row .choice-card-face {--choice-face-width:32px}
       #tuneView .what-manual .what-row .choice-card-name {flex:1;min-width:0;overflow-wrap:anywhere}
       #pileSheet .discovery-ideas {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -6515,7 +6506,6 @@
             </div>
             <div id="cutListView" hidden></div>
             <div id="tuneView" role="group" tabindex="0" aria-label="Swap controls" hidden></div>
-            <div id="tuneRoles" role="group" aria-label="Swap goal" hidden></div>
             <div class="stage" id="stage" role="group" tabindex="0" aria-label="Card controls" aria-describedby="keysLine"></div>
             <div class="actions" id="actions">
               <button type="button" class="skip" data-choice="skip">
@@ -6884,45 +6874,47 @@
           <h2 id="filterSheetHead">Filters</h2>
           <button type="button" id="filterSheetClose">Cancel</button><button type="button" class="light" id="filterDone">Apply</button>
         </div>
-        <div id="fPages" role="tablist" aria-label="Filter Categories">
-          <button type="button" role="tab" id="fShowDiscover" data-path="Discover" aria-controls="fDiscover" aria-selected="true">Discover</button>
-          <button type="button" role="tab" id="fShowTypes" data-path="Types" aria-controls="fByType" tabindex="-1" aria-selected="false">Types</button>
-        </div>
-        <section id="fDiscover" role="tabpanel" aria-labelledby="fShowDiscover">
-          <section id="tuneFocus" hidden>
-            <h3 id="goalLabel" class="sheetlab">Find Swaps For</h3>
+        <div id="filterBody">
+          <section id="tuneFocus" class="filter-group" hidden>
+            <h3 id="goalLabel" class="sheetlab">Swap Goal</h3>
             <input type="hidden" id="roundGoal">
             <div class="fchips" role="group" id="goalChoices" aria-labelledby="goalLabel"></div>
           </section>
-          <label class="fswitch" for="fGems">
-            <span class="rt"><b>Hidden Gems</b><small id="fGemHint">In under 10% of eligible EDHREC decks for this commander. Minimum sample of 50 decks.</small></span>
-            <input type="checkbox" role="switch" id="fGems" aria-describedby="fGemHint" />
-          </label>
-          <h3 id="focusHead" class="sheetlab">Mana Value (CMC)</h3>
-          <div id="manaRange" role="group" aria-labelledby="focusHead" aria-describedby="curveScope">
-            <label for="fManaMin">Minimum <output id="fManaMinValue" for="fManaMin">0</output></label>
-            <input type="range" id="fManaMin" min="0" max="20" step="1" value="0" aria-valuetext="0">
-            <label for="fManaMax">Maximum <output id="fManaMaxValue" for="fManaMax">No maximum</output></label>
-            <input type="range" id="fManaMax" min="0" max="21" step="1" value="21" aria-valuetext="No maximum">
-          </div>
-          <p class="sheethint" id="curveScope">Uses mana value outside the stack for this deck visit.</p>
-          <details class="tip"><summary>How the range works</summary>
-            <p>Lands and X count as 0. Alternate costs do not change mana value. Cards with unknown values appear only when no range is set.</p>
+          <section class="filter-group" aria-labelledby="focusHead">
+            <h3 id="focusHead" class="sheetlab">Mana Value (CMC)</h3>
+            <div id="manaRange" role="group" aria-labelledby="focusHead" aria-describedby="curveScope">
+              <label for="fManaMin">Minimum <output id="fManaMinValue" for="fManaMin" aria-hidden="true">0</output></label>
+              <input type="range" id="fManaMin" min="0" max="20" step="1" value="0" aria-valuetext="0">
+              <label for="fManaMax">Maximum <output id="fManaMaxValue" for="fManaMax" aria-hidden="true">No maximum</output></label>
+              <input type="range" id="fManaMax" min="0" max="21" step="1" value="21" aria-valuetext="No maximum">
+            </div>
+            <p class="sheethint" id="curveScope">X counts as 0 outside the stack.</p>
+            <label class="fswitch" for="fExcludeLands">
+              <span class="rt"><b>Exclude lands</b><small id="fLandHint">Keeps zero-mana nonlands eligible.</small></span>
+              <input type="checkbox" role="switch" id="fExcludeLands" aria-describedby="fLandHint">
+            </label>
+            <p id="landTypeConflict" class="sheethint" role="status"></p>
+          </section>
+          <details id="fByType" class="filter-group">
+            <summary id="filterTypeSummary">Card Types <span aria-hidden="true">·</span> <span id="filterTypeSelection">All types</span></summary>
+            <div class="fchips" id="fTypes" role="group" aria-label="Card types"></div>
+            <p class="sheethint">Matches any selected front-face type.</p>
           </details>
-          <label class="fswitch" for="fGameChangers">
-            <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Uses the Commander Brackets list.</small></span>
-            <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote" />
-          </label>
-        </section>
-        <section id="fByType" role="tabpanel" aria-labelledby="fShowTypes" hidden>
-          <h3 class="sheetlab" id="fTypesHead">Choose Card Types</h3>
-          <p class="sheethint">All shows every type. Select one or more to include cards matching any selected front-face type. Saved on Apply.</p>
-          <div class="fchips" id="fTypes" role="group" aria-labelledby="fTypesHead"></div>
-        </section>
-        <p id="fError" role="alert" class="error msg"></p>
-        <div class="sheetfoot">
-          <button type="button" id="filterReset">Reset All Filters</button>
+          <div class="filter-group">
+            <label class="fswitch" for="fGems">
+              <span class="rt"><b>Hidden Gems</b><small id="fGemHint">In under 10% of eligible EDHREC decks for this commander. Minimum sample of 50 decks.</small></span>
+              <input type="checkbox" role="switch" id="fGems" aria-describedby="fGemHint">
+            </label>
+            <label class="fswitch" for="fGameChangers">
+              <span class="rt"><b>Hide Game Changers</b><small id="fGcNote">Uses the Commander Brackets list.</small></span>
+              <input type="checkbox" role="switch" id="fGameChangers" aria-describedby="fGcNote">
+            </label>
+          </div>
+          <div class="sheetfoot">
+            <button type="button" id="filterReset">Reset All Filters</button>
+          </div>
         </div>
+        <p id="fError" role="alert" class="error msg"></p>
       </dialog>
       <!-- cycle 58: phone tabs (picks B, then A) -->
       <nav id="tabBar" class="tabbar" aria-label="Sections">
@@ -9179,15 +9171,17 @@
         /** Cycle 47: the filters piles use: the saved ones, with a build's bracket on top (CS.buildFilters). */
         function filt() {
           var identity = CS.offerIdentity(S.commander, S.matched);
-          var r=CS.manaValueRange(browse&&browse.manaMin,browse&&browse.manaMax),mana={manaMin:r.min,manaMax:r.max};
-          if (!S.build || !S.state || !S.profile) return Object.assign({}, settings, identity, mana);
+          var r = CS.manaValueRange(browse && browse.manaMin, browse && browse.manaMax);
+          var visit = {manaMin:r.min, manaMax:r.max};
+          if (browse && browse.excludeLands) visit.excludeLands = true;
+          if (!S.build || !S.state || !S.profile) return Object.assign({}, settings, identity, visit);
           var h = buildHave();
           var active=CS.buildFilters(settings, S.build.rec.bracket, {
             gc: h.gc,
             fast: h.fast, // cycle 92
             extra: h.extra,
           });
-          return Object.assign(active, identity, mana);
+          return Object.assign(active, identity, visit);
         }
 
         // Include cards chosen since the last profile read, without changing ranking or the saved profile.
@@ -15058,7 +15052,11 @@
           if (d.open) return;
           closeSheet();
           if (d.id === "deckSheet") { renderOtherDecks(); lockDeckSheetPage(); }
-          if (d.id === "filterSheet") { browseForm(); fillFilters(); }
+          if (d.id === "filterSheet") {
+            from?.focus({ preventScroll: true });
+            browseForm();
+            fillFilters();
+          }
           var r = from && from.getBoundingClientRect();
           var pop = !isNarrow() && r && r.width;
           d.classList.toggle("pop", !!pop);
@@ -15066,7 +15064,8 @@
           d.style.left = "";
           if (typeof d.showModal === "function") d.showModal();
           else d.setAttribute("open", "");
-          if (d.id === "deckSheet" || d.id === "filterSheet") d.scrollTop = 0; // a closed sheet has no scroll position to set
+          if (d.id === "deckSheet") d.scrollTop = 0;
+          if (d.id === "filterSheet") $("filterBody").scrollTop = 0;
           if (pop && d.id !== "filterSheet") {
             var w = d.offsetWidth || 400;
             d.style.top = Math.round(Math.max(8, Math.min(r.bottom + 8, window.innerHeight - d.offsetHeight - 12))) + "px";
@@ -15315,7 +15314,6 @@
           $("modeCut").setAttribute("aria-checked", String(home === "cut"));
           $("modeTune").setAttribute("aria-checked", String(home === "tune"));
           $("tuneView").hidden = home !== "tune";
-          if (home !== "tune") $("tuneRoles").hidden = true;
           $("listSwitch").hidden = home === "add";
           $("glowLists").querySelectorAll("[data-pile]").forEach(function (b) {
             b.setAttribute("aria-pressed", String(home === "add" && b.dataset.pile === S.current));
@@ -15749,6 +15747,8 @@
                   }),
                 ]),
               );
+            } else if (noLandMatches(settings.types, browse && browse.excludeLands)) {
+              stage.appendChild(el("p", {class:"empty", role:"status", text:landConflict}));
             } else if (pile.group === "type" || pile.group === "role") {
               browseRecovery(stage, pile, pile.group === "role" ?
                 "No cards with shared evidence for this role pass your filters or remain to review." :
@@ -18437,7 +18437,7 @@
           if (!choice || !S.state) return;
           var prior = browse && browse.early ? browse.early.prior : browse;
           goHome("add");
-          browse = {gems:!!(browse && browse.gems), manaMin:EARLY_MANA.min, manaMax:EARLY_MANA.max,
+          browse = {gems:!!(browse && browse.gems), excludeLands:!!(browse && browse.excludeLands), manaMin:EARLY_MANA.min, manaMax:EARLY_MANA.max,
             early:{role:key, prior:prior ? {manaMin:prior.manaMin, manaMax:prior.manaMax} : null}};
           openPile("role:"+key);
           status("Showing "+choice.label+" with Mana Value "+EARLY_MANA.min+"–"+EARLY_MANA.max+". Change this in Filters.");
@@ -18448,7 +18448,7 @@
           var early = browse && browse.early;
           if (!early) return false;
           var prior = early.prior || {}, range = CS.manaValueRange(prior.manaMin, prior.manaMax), gems = !!browse.gems;
-          browse = gems || range.min || range.max!==null ? {gems:gems, manaMin:range.min, manaMax:range.max} : null;
+          browse = browseOptions(gems, range, browse.excludeLands);
           return true;
         }
         // The evaluator already rounds the mean of the three draw chances
@@ -20462,7 +20462,6 @@
           $("fManaMaxValue").textContent=r.max===null?"No maximum":r.max;
           lo.setAttribute("aria-valuetext",String(r.min));
           hi.setAttribute("aria-valuetext",r.max===null?"No maximum":String(r.max));
-          filterMarks();
         }
         function stageManaRange(min,max) {
           var r=CS.manaValueRange(min,max),upper=Math.max(20,r.min,r.max||0);
@@ -20476,48 +20475,24 @@
           var r=CS.manaValueRange(browse.manaMin,browse.manaMax),labels=[];
           if(browse.gems)labels.push("Hidden Gems");
           if(r.min||r.max!==null)labels.push("Mana Value "+r.min+(r.max===null?"+":"–"+r.max));
+          if(browse.excludeLands)labels.push("Exclude lands");
           return labels;
         }
-        function filterMarks() {
-          var range=manaDraft();
-          var marks = {
-            Discover: (!$("tuneFocus").hidden && $("roundGoal").value) || $("fGems").checked || range.min>0 || range.max!==null || (!$("fGameChangers").disabled && !$("fGameChangers").checked),
-            Types: (draftTypes || []).length > 0
-          };
-          document.querySelectorAll("#fPages button").forEach(function (tab) {
-            var active = marks[tab.dataset.path];
-            tab.classList.toggle("custom", active);
-            tab.setAttribute("aria-label", tab.textContent + (active ? ", customized" : ""));
-          });
+        function browseOptions(gems, range, excludeLands) {
+          if (!gems && !range.min && range.max === null && !excludeLands) return null;
+          return {gems:gems, manaMin:range.min, manaMax:range.max, excludeLands:excludeLands};
         }
-        function filterPath(path) {
-          document.querySelectorAll("#fPages button").forEach(function (tab) {
-            var chosen = tab.dataset.path === path;
-            tab.setAttribute("aria-selected", String(chosen));
-            tab.tabIndex = chosen ? 0 : -1;
-            $(tab.getAttribute("aria-controls")).hidden = !chosen;
-          });
-          $("fError").textContent = "";
-          $("filterSheet").scrollTop = 0;
-          filterMarks();
+        function noLandMatches(types, excludeLands) {
+          return excludeLands && types.length === 1 && types[0] === "land";
         }
-        Array.from($("fPages").children).forEach(function (tab, i, tabs) {
-          tab.onclick = function () { filterPath(tab.dataset.path); };
-          tab.onkeydown = function (e) {
-            var key = e.key;
-            var to = key === "Home" ? 0 : key === "End" ? tabs.length-1 :
-              key === "ArrowRight" ? (i+1)%tabs.length :
-              key === "ArrowLeft" ? (i+tabs.length-1)%tabs.length : -1;
-            if (to === -1) return;
-            e.preventDefault();
-            filterPath(tabs[to].dataset.path);
-            tabs[to].focus({preventScroll:true});
-          };
-        });
+        var landConflict = "No cards match when Land is the only type and Exclude lands is on.";
+        function showLandConflict() {
+          $("landTypeConflict").textContent = noLandMatches(draftTypes, $("fExcludeLands").checked) ? landConflict : "";
+        }
         $("filterSheet").addEventListener("input", function () {
           $("fError").textContent = "";
-          filterMarks();
         });
+        $("fExcludeLands").addEventListener("change", showLandConflict);
         $("fManaMin").addEventListener("input",function(){updateManaDraft("min");});
         $("fManaMax").addEventListener("input",function(){updateManaDraft("max");});
         // A single draft for this dialog. Nothing changes until every input passes.
@@ -20527,7 +20502,6 @@
           $("goalChoices").querySelectorAll("button").forEach(function (b) {
             b.setAttribute("aria-pressed",String(b.dataset.goal===key));
           });
-          filterMarks();
         }
         function prepareTuneFilters(reset) {
           filterRound=curTab==="tune" && quick && quick.deck===S.deckId ? quick : null;
@@ -20545,8 +20519,10 @@
           prepareTuneFilters(reset);
           var form = reset ? null : browse;
           $("fGems").checked = !!(form && form.gems);
+          $("fExcludeLands").checked = !!(form && form.excludeLands);
           stageManaRange(form&&form.manaMin,form&&form.manaMax);
-          filterPath("Discover");
+          $("fByType").open = false;
+          $("fError").textContent = "";
         }
         function applyBrowse() {
           var session=filterRound;
@@ -20559,7 +20535,7 @@
             if (!selected) return false;
             setTuneGoal(selected);
           }
-          browse = gems||range.min||range.max!==null ? {gems:gems,manaMin:range.min,manaMax:range.max} : null;
+          browse = browseOptions(gems, range, $("fExcludeLands").checked);
           // Commit the whole sheet only after every field has validated.
           var hide = $("fGameChangers").checked;
           if (hide !== settings.hideGameChangers || JSON.stringify(draftTypes) !== JSON.stringify(settings.types))
@@ -20612,6 +20588,7 @@
             openDialog($("filterSheet"),this);
           }, "browse-link round-launch round-restart");
           b.setAttribute("aria-haspopup","dialog");
+          b.setAttribute("aria-controls","filterSheet");
           return b;
         }
         function radarPile(cmd) {
@@ -20640,7 +20617,10 @@
         var draftTypes = [];
         function stageTypes(types) {
           draftTypes = CS.normalizeTypes(types);
-          filterMarks();
+          $("filterTypeSelection").textContent = draftTypes.length
+            ? draftTypes.map(function (type) { return type[0].toUpperCase() + type.slice(1); }).join(", ")
+            : "All types";
+          showLandConflict();
           $("fTypes").querySelectorAll("button").forEach(function (b) {
             b.setAttribute("aria-pressed", String(b.dataset.type ? draftTypes.includes(b.dataset.type) : !draftTypes.length));
           });
@@ -20653,7 +20633,6 @@
           }
           // cycle 47 (review note 1): in a build, the bracket decides
           gc.disabled = !!S.build;
-          filterMarks();
           $("fGcNote").textContent = S.build
             ? "Set by the bracket for this build."
             : "Uses the Commander Brackets list.";
@@ -20726,8 +20705,8 @@
             browseForm(true);
             stageTypes([]);
             $("fGameChangers").checked = S.build ? settings.hideGameChangers : true;
-            filterMarks();
-            $("fShowDiscover").focus({preventScroll:true});
+            $("filterBody").scrollTop = 0;
+            $("filterDone").focus({preventScroll:true});
           });
           $("filterDone").addEventListener("click", function () {
             if (applyBrowse()) {
@@ -21006,7 +20985,11 @@
               closeDialog(d); // a tap on the dimmed page
           });
           d.addEventListener("close", function () {
-            if (!$("app").hidden && !document.querySelector("dialog[open]") && $(x[2]).offsetParent !== null) $(x[2]).focus({ preventScroll: true });
+            if ($("app").hidden || document.querySelector("dialog[open]")) return;
+            if (d.id === "filterSheet" && curTab === "tune") {
+              if (document.activeElement !== $("tuneView"))
+                $("tuneView").querySelector(".round-restart")?.focus({ preventScroll: true });
+            } else if ($(x[2]).offsetParent !== null) $(x[2]).focus({ preventScroll: true });
           });
         });
         $("addSource").addEventListener("toggle", scheduleCutFit);
@@ -23003,22 +22986,6 @@
           quick.goal = goal.label;
           quick.stage = "play";
         }
-        function renderTuneRoles() {
-          var group = $("tuneRoles");
-          if (!group.childElementCount) tuneGoals().slice(0, 1 + STRIP_ROLES.length).forEach(function (goal) {
-            var button = glowButton(goal.label, function () {
-              if (curTab !== "tune" || group.hidden || tune.role === goal.key) return;
-              setTuneGoal(goal);
-              resumeRound();
-            });
-            button.dataset.goal = goal.key;
-            group.append(button);
-          });
-          group.querySelectorAll("button").forEach(function (button) {
-            button.setAttribute("aria-pressed", String(button.dataset.goal === tune.role));
-          });
-          group.hidden = false;
-        }
         function clearTuneReview() {
           quick=null;
           compareName="";
@@ -23244,6 +23211,9 @@
               "Your deck has no available card to remove. Pins, Keep choices, plan and combo protections, and active swaps can all keep cards out of Tune.";
             var protectedName = compareName;
             actions.push(glowButton("Review Deck Cards", function () { openCardEditor(protectedName); }, "primary"));
+          } else if (noLandMatches(settings.types, browse && browse.excludeLands)) {
+            if (!compareName) title = "No Swap Ideas Match This Filter";
+            message = landConflict;
           } else if (tried) {
             if (!compareName) title = "No Suggested Swap Found";
             message = compareName ? "None of the unreviewed cards that match this search passed the swap checks for " + compareName + "." :
@@ -23322,10 +23292,8 @@
           if (curTab !== "tune" || !S.state || !S.commander || !S.profile) return;
           if (tune.id !== S.deckId) tune = { id: S.deckId, role: "", seen: {}, pair: null };
           var box = $("tuneView");
-          var goals = $("tuneRoles");
           if(whatOut && whatOut.deck!==S.deckId) whatOut=null;
           if (whatOut && whatOutReady()) {
-            goals.hidden = true;
             tune.pair = null;
             if (!$("whatOutBody")) renderWhatOutSurface(box);
             else refreshWhatOutFunctions();
@@ -23336,19 +23304,16 @@
           tune.pairKey = "";
           if (quick && quick.deck !== S.deckId) quick = null;
           if (quick && quick.stage === "results" && total === 100 && !incompleteImport()) {
-            goals.hidden = true;
             roundSummary(box);
             return;
           }
           var head = el("h2", { text: "Tune Deck" });
           box.replaceChildren(head);
           if (incompleteImport()) {
-            goals.hidden = true;
             box.appendChild(el("p", { text: "Update your import to resolve the missing cards before swapping." }));
             return;
           }
           if (total !== 100) {
-            goals.hidden = true;
             // Tune compares one card in for one card out. Say what to do and
             // where Tune resumes; never offer a pair from an uneven deck.
             var gap = Math.abs(total - 100), cards = gap === 1 ? " card" : " cards";
@@ -23365,7 +23330,6 @@
           // Swap ideas start from the player's own filters, not the Analysis search range.
           if (endEarlyCards()) status("The Mana Value 1–3 search from Analysis ended. Tune uses your own filters.");
           if (S.comboPending) {
-            goals.hidden = true;
             box.appendChild(el("p", { role: "status", text: checkingCuts }));
             return;
           }
@@ -23447,8 +23411,6 @@
             tune.pairKey = JSON.stringify([S.deckId, pair.add.id, CS.nameKey(pair.name), tuneState(S.state), tune.role, compareName, filt()]);
             if (tune.reveal !== tune.pairKey) tune.reveal = "";
             var comparing = !!tune.reveal;
-            if (comparing) goals.hidden = true;
-            else renderTuneRoles();
             var grid = el("div", comparing ?
               { class: "tune-pair tune-compare", role:"group", "aria-label":"Suggested swap. Add "+pair.add.name+". Remove "+pair.out.name+"." } :
               { class: "tune-pair tune-discover", role:"group", "aria-label":"Suggested card. "+pair.add.name+"." });
@@ -23582,7 +23544,6 @@
               "Left protects "+pair.out.name+". Up skips "+pair.add.name+". Right makes the swap. Z undoes the last swap." :
               "Right opens the comparison. Up skips "+pair.add.name+". Z undoes the last swap." }));
           } else {
-            renderTuneRoles();
             tuneEmpty(box, pile, tried, seen, passed, lockedChoices, opts, swapped);
             return;
           }

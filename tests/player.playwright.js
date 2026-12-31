@@ -152,15 +152,15 @@ async function check(browser,w,h){
     assert.equal(radar.length,0);
     await click("#filtersBtn");await click("#fGems");
     assert.equal(await p.locator("#fShowPrice,#fShowOwned,#fOwned,#fPrice").count(),0);
-    await click("#fShowTypes");await click('#fTypes [data-type="creature"]');
+    await click("#filterTypeSummary");await click('#fTypes [data-type="creature"]');
     await click("#filterDone");await p.waitForSelector("#stage .browse-stats");
     const shown=await name();
     assert.ok(picks.some((c,i)=>c.name===shown&&i%3&&CS.cardTypes(CS.slimCard(c)).includes("creature")));
     assert.match(await p.textContent("#stage .browse-stats"),/3 of 100 EDHREC decks/);
     assert.match(await p.textContent("#lookingAt"),/Hidden Gems/);
     await fit();await mode("Tune");await click("#tuneView .round-restart");
-    await click("#fShowTypes");assert.equal(await p.getAttribute('#fTypes [data-type="creature"]',"aria-pressed"),"true");
-    await click("#fShowDiscover");await p.fill("#fManaMin",await p.getAttribute("#fManaMin","max"));
+    await click("#filterTypeSummary");assert.equal(await p.getAttribute('#fTypes [data-type="creature"]',"aria-pressed"),"true");
+    await p.fill("#fManaMin",await p.getAttribute("#fManaMin","max"));
     await click("#filterDone");
     await mode("Add");await p.waitForSelector("#stage .empty");
 

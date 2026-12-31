@@ -14,6 +14,8 @@ The workflow runs on pull requests to main, pushes to main and manual dispatch. 
 
 The Node pass runs every top-level `tests/*.test.js`, including the pure Map research tests. Some core assertions skip with an explicit message because they require EDHREC files excluded from the public repository. The browser smoke uses fresh profiles, committed card fixtures, synthetic feed responses and placeholder images. External requests outside the fixture routes are blocked. The preview serves only tracked app assets over loopback.
 
+For Tune filter changes, run `tyvar-feedback.playwright.js` in both browsers. The Tune release gate runs its `filters` journey at the four target widths. The Tune goal row below the card is retired. The goal, mana range, Exclude lands and Card Types disclosure are now tested in one sheet. Role flow checks still exercise the direct Add and Cut meters and the contributor views.
+
 - Desktop Chromium and mobile emulation cover the public sample, exact export, undo and isolation from existing work.
 - Mobile WebKit covers navigation, touch targets, Add, Changes, Analysis and reset recovery after reload.
 - Chromium covers fresh-profile backup restore, unsupported backup rejection and the retired Map entry point staying absent. Tune covers swap, undo, pin protection and exact export.
