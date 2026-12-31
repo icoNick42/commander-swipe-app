@@ -99,7 +99,7 @@ async function check(browser,width,height,variant){
     assert.match(await p.innerText("#cutListView"),/Llanowar Elves/);
     await mode("Add");
     await click("#undoBtn");await total(107);
-    await deck();await click("#sideTabDeck");
+    await deck();await click("#sideTabDeck");await click("#cardsListBtn");
     await p.fill("#deckSearch",complete?partner:blood);await click("#deckEditor .cut");await total(106);
     if(complete){
       // A deliberate edit breaks the pair. The imported list must not

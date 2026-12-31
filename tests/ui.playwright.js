@@ -149,6 +149,7 @@ async function check(browser,w,h){
     if(mobile) await choose("Deck");
     await p.click("#sideTabDeck");
     const name = first.endsWith("Arcane Signet") ? "Dark Ritual" : "Arcane Signet";
+    await p.click("#cardsListBtn");
     await p.fill("#deckSearch",name);
     await p.click("#deckEditor .cut");
     await cardCount(99);
@@ -170,6 +171,7 @@ async function check(browser,w,h){
     await p.click(".tune-swap");
     const traded = await copy(p);
     const added = traded.split("\n").find(line=>line && !base.includes(line)).replace(/^1 /,"");
+    await p.click("#cardsListBtn");
     await p.fill("#deckSearch",added);
     await p.click("#deckEditor .cut");
     await cardCount(99);

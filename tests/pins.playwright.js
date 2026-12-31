@@ -64,6 +64,7 @@ const count = async (p,n)=>{
 const find = async (p,name)=>{
   if(p.viewportSize().width<900) await mode(p,"Deck");
   await p.click("#sideTabDeck");
+  await p.click("#cardsListBtn");
   await p.fill("#deckSearch",name);
   await p.locator(card+" .thumb").first().waitFor();
 };

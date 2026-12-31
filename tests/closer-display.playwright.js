@@ -91,7 +91,7 @@ async function check(browser,width,height,partners=false) {
       const before=await odds(100,10);
       assert.match(before,/Ransom Note/);
       assert.doesNotMatch(before,/Combat Celebrant/);
-      await side("#sideTabDeck");await p.fill("#deckSearch","Ransom Note");
+      await side("#sideTabDeck");await click("#cardsListBtn");await p.fill("#deckSearch","Ransom Note");
       await click("#deckEditor .cut");await odds(99);
       await side("#sideTabDeck");await click("#deckEditor .restore");
       assert.equal(await odds(100,10),before);
@@ -110,7 +110,7 @@ async function check(browser,width,height,partners=false) {
       await mode("Add");assert.equal(await p.getAttribute("#undoBtn","aria-label"),"Undo swap");
       await click("#undoBtn");assert.equal(await odds(100,10),before);
       // A hand edit can replace a finisher without changing the count or odds.
-      await side("#sideTabDeck");await p.fill("#deckSearch","Ransom Note");
+      await side("#sideTabDeck");await click("#cardsListBtn");await p.fill("#deckSearch","Ransom Note");
       await click("#deckEditor .cut");await odds(99);
       await mode("Add");await click("#actions [data-choice=add]");
       const edited=await odds(100,10);

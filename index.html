@@ -1190,6 +1190,7 @@
       }
       #cardTools button { min-height: 44px; padding: 6px 9px; }
       body:not([data-deck-view="deck"]) #app :is(#cardTools, #deckEditor),
+      #app #cardTools.deck-searching ~ #deckRoles,
       #app #deckEditor:not([hidden]) ~ :is(#deckRoles, #deckGallery),
       body[data-deck-view="picks"] #app .side > #buildSec { display: none !important; }
       #app #deckEditor .list, #app .listsec .list { max-height: none; overflow: visible; width: 100%; }
@@ -19065,8 +19066,7 @@
           var edit = glowButton("Show All " + (t ? t.total : 0) + " Cards", function () { openCardEditor(); }, "dkgo");
           edit.id = "showAllCards";
           body.appendChild(edit);
-          renderAllCards();
-          glowDeckGallery();
+          renderCardBrowse();
           glowDeckRoles();
         }
 
@@ -19681,8 +19681,10 @@
         function resetCardEditor() {
           compareName = "";
           $("deckSearch").value = "";
+          $("cardTools").classList.remove("deck-searching");
           $("deckEditor").replaceChildren();
           $("deckEditor").hidden = true;
+          delete $("deckGallery").dataset.signature;
           $("cardsGalleryBtn").setAttribute("aria-pressed", "true");
           $("cardsListBtn").setAttribute("aria-pressed", "false");
           if ($("cardView").open) $("cardView").close();
@@ -19698,14 +19700,21 @@
         }
 
         function setCardList(list) {
+          if (!list && !$("deckEditor").hidden) delete $("deckGallery").dataset.signature;
           $("deckEditor").hidden = !list;
           $("cardsGalleryBtn").setAttribute("aria-pressed", String(!list));
           $("cardsListBtn").setAttribute("aria-pressed", String(list));
-          if (!list) $("deckSearch").value = "";
-          renderAllCards();
+          renderCardBrowse();
         }
 
-        $("deckSearch").addEventListener("input", function () { setCardList(true); });
+        function renderCardBrowse() {
+          // While searching, show the matching cards before the unfiltered role guide.
+          $("cardTools").classList.toggle("deck-searching", !!CS.nameKey($("deckSearch").value));
+          if ($("deckEditor").hidden) glowDeckGallery();
+          else renderAllCards();
+        }
+
+        $("deckSearch").addEventListener("input", renderCardBrowse);
         $("cardsListBtn").addEventListener("click", function () { setCardList(true); });
         $("cardsGalleryBtn").addEventListener("click", function () { setCardList(false); });
 
@@ -19743,13 +19752,17 @@
           return item;
         }
 
+        function deckNameMatches(name, card, query) {
+          return !query || CS.nameKey(name).includes(query) || !!(card && CS.nameKey(card.name).includes(query));
+        }
+
         function renderAllCards() {
           var box = $("deckEditor");
           if (box.hidden || !S.state || !S.commander) return;
           var query = CS.nameKey($("deckSearch").value);
           var rows = [], commanders = [], gone = [];
           function addRow(name, card) {
-            if (query && !CS.nameKey(name).includes(query) && !(card && CS.nameKey(card.name).includes(query))) return;
+            if (!deckNameMatches(name, card, query)) return;
             var item = editorCard(name, card && card.id);
             item.card = card;
             item.typeLine = card ? card.frontType || card.typeLine || "" : "";
@@ -19775,7 +19788,7 @@
               rows.push({ name: name + " (added)", qty: basics[name], typeLine: "Basic Land" });
           });
           var groups = CS.groupDeckRows(rows);
-          if (commanders.length) groups.unshift({ group: commanders.length > 1 ? "Commanders" : "Commander", count: commanders.length, rows: commanders });
+          if (commanders.length) groups.unshift({ group: commanders.length > 1 ? "Commanders" : "Commander", count: commanders.length, rows: commanders, leader: true });
           var groupBox = el("div", { class: "allgroups", id: "allCardsList" });
           function rowFor(e, removed) {
             var qty = removed ? e.cut || 1 : e.qty;
@@ -19815,6 +19828,7 @@
             box.appendChild(el("h3", { class: "small allcuthead", text: "Removed" }));
             box.appendChild(el("ul", { class: "list", id: "allCutsList" }, gone.map(function (e) { return rowFor(e, true); })));
           } else if (!groups.length) box.appendChild(el("p", { class: "muted", text: "No matching cards in this deck." }));
+          renderDeckJump(groups);
         }
 
         /** The deck's count with the changes: {size, cuts, picks, total, pending, inDeck}. */
@@ -22923,7 +22937,7 @@
           var nav = $("deckJump");
           if (!nav) return;
           // The commander already leads the page and both views; jump only between types.
-          groups = groups.filter(function (g) { return !g.leader; });
+          groups = groups.filter(function (g) { return !g.leader && document.getElementById(deckGroupAnchor(g.group)); });
           nav.replaceChildren.apply(nav, groups.map(function (g) {
             return el("button", { type: "button", "data-jump": g.group,
               "aria-label": "Jump to " + g.group + ", " + g.count + (g.count === 1 ? " card" : " cards"),
@@ -22940,9 +22954,20 @@
         }
         function glowDeckGallery() {
           var box = $("deckGallery");
-          var cards = slimsNow();
-          var basics = addedBasicNames();
-          var signature = JSON.stringify([S.deckId, basics, cards.map(function (c) { return [c.id, c.name, c.image, c.copies]; })]);
+          var query = CS.nameKey($("deckSearch").value);
+          var cards = slimsNow().filter(function (c) {
+            if (deckNameMatches(c.name, c, query)) return true;
+            return (S.matched || []).some(function (m) {
+              return m.card && !m.line.side && (m.card.id === c.id || (c.oracleId && m.card.oracle_id === c.oracleId)) &&
+                deckNameMatches(m.line.name, c, query);
+            });
+          });
+          var basicCounts = (S.build && S.build.rec.basics) || {};
+          var basicNames = Object.keys(basicCounts).filter(function (name) {
+            return basicCounts[name] > 0 && deckNameMatches(name, null, query);
+          });
+          var basics = basicNames.map(function (name) { return basicCounts[name] + " " + name; }).join(", ");
+          var signature = JSON.stringify([S.deckId, query, basics, cards.map(function (c) { return [c.id, c.name, c.image, c.copies]; })]);
           if (box.dataset.signature === signature) return;
           box.dataset.signature = signature;
           box.dataset.deck = S.deckId;
@@ -22959,7 +22984,7 @@
           if (basics) {
             var lands = groups.find(function (g) { return g.group === "Lands"; });
             if (!lands) groups.push(lands = { group: "Lands", count: 0, rows: [] });
-            lands.count += buildBasicsCount();
+            lands.count += basicNames.reduce(function (sum, name) { return sum + basicCounts[name]; }, 0);
           }
           groups.forEach(function (g) {
             var grid = el("div", { class: "deck-grid" + (g.leader ? " deck-grid-leader" : "") });
@@ -22975,6 +23000,7 @@
               section.appendChild(el("p", { class: "small", text: "Added basics · " + basics }));
             box.appendChild(section);
           });
+          if (!groups.length && query) box.appendChild(el("p", { class: "muted", text: "No matching cards in this deck." }));
           renderDeckJump(groups);
         }
 

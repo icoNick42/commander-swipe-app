@@ -62,6 +62,7 @@ async function check(browser,width,height,colorScheme){
     await p.waitForLoadState("networkidle");
   };
   const edit=async(undo)=>{
+    await click("#cardsListBtn");
     await p.fill("#deckSearch",sidar);
     await click(undo?"#deckEditor .restore":"#deckEditor .cut");
     await total(undo?100:99);

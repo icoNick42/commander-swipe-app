@@ -90,6 +90,7 @@ async function journey(browser,width,height,colorScheme){
     await ctx.setOffline(false);await total(count);assert.deepEqual(errors,[]);
   };
   const edit=async undo=>{
+    await tap("#cardsListBtn");
     await p.fill("#deckSearch",sidar);await tap(undo?"#deckEditor .restore":"#deckEditor .cut");
     await total(undo?100:99);
     await p.fill("#deckSearch","");await tap("#cardsGalleryBtn");

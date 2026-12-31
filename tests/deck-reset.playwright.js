@@ -238,7 +238,7 @@ async function check(browser,width,height,build,isolation=false){
       await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");await load(revised);
       assert.equal(Object.keys(await entries("deck2:")).length,2);
       assert.equal(Object.keys(await entries("swapUndo:")).length,2);
-      await mode("Deck");await click("#sideTabDeck");
+      await mode("Deck");await click("#sideTabDeck");await click("#cardsListBtn");
       await p.fill("#deckSearch","Swamp");
       await p.locator("#deckEditor li .thumb").first().click();
       await click("#cardViewActions .pin-action");

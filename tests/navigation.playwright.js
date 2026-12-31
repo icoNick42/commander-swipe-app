@@ -195,6 +195,7 @@ async function check(browser,width,height,colorScheme,restore){
     assert.match(await p.textContent('#roleRows [data-role="ramp"] .rv'),/31/);
     await click("#gaugeGoals summary");await click("#gaugeGoals button[type=button]");
     assert.equal(await p.textContent(target),priorGoal);
+    await click("#cardsListBtn");
     await p.fill("#deckSearch","Dusk");
     await p.waitForSelector("#deckRoles",{state:"hidden"});
     await click('#deckEditor .thumb[aria-label*="Dusk // Dawn"]');await click("#cardView .effect-details summary");

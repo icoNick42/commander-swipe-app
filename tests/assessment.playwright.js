@@ -251,7 +251,7 @@ async function journey(browser,width,height,scenario){
       assert.ok(await p.locator(".score-guide button,.score-guide summary").evaluateAll(els=>
         els.every(el=>el.getBoundingClientRect().height>=44)),"small analysis control");
       await click("#qualityGuide > summary");
-      await side("#sideTabDeck");await p.fill("#deckSearch","Ransom Note");
+      await side("#sideTabDeck");await click("#cardsListBtn");await p.fill("#deckSearch","Ransom Note");
       await click("#deckEditor .cut");await incomplete(99);
       await side("#sideTabDeck");await click("#deckEditor .restore");
       assert.deepEqual(await score(),start);

@@ -66,6 +66,7 @@ async function fixture(browser, width, height, search, { text = list, candidates
   const openDeckCard = async name => {
     if (mobile && !(await page.locator("#deckSearch").isVisible())) await press("#tabDeck");
     await press("#sideTabDeck");
+    await press("#cardsListBtn");
     await page.locator("#deckSearch").fill(name);
     await press(page.locator("#deckEditor li:not(.is-cut) .thumb").first());
   };

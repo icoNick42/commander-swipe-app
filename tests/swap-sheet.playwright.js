@@ -148,6 +148,7 @@ async function check(browser,w,h,two){
       const currentDraw=()=>p.textContent('#roleRows [data-role="draw"] .rv b');
       assert.equal(await currentDraw(), await p.textContent("#stripMeters li:nth-child(3) .num").then(x=>x.split("/")[0]));
       await click("#sideTabDeck");
+      await click("#cardsListBtn");
       await p.fill("#deckSearch","Yarus");
       await click("#deckEditor .restore");
       await total(100);

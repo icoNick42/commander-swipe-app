@@ -100,16 +100,32 @@ async function journey(browser,width,height){
     await p.waitForFunction(()=>{const r=document.querySelector("#deck-list-lands").getBoundingClientRect();return r.top>=0&&r.top<innerHeight/2;});
     if(process.env.VIEWS)await p.screenshot({path:process.env.VIEWS+"/deck-list-"+width+".png"});
 
-    // ---- Search covers only this deck and resets with Gallery.
+    // ---- Search covers only this deck and stays in the chosen view.
     await p.fill("#deckSearch","sol");
     const found=await p.locator("#allCardsList li > span").allInnerTexts();
     assert.ok(found.length>0&&found.every(t=>/sol/i.test(t)),found.join("|"));
     assert.ok(found.every(t=>lines.some(l=>t.includes(l.name))),"search found a card outside the deck");
     await p.fill("#deckSearch","Llanowar Elves");
     assert.match(await p.innerText("#deckEditor"),/No matching cards in this deck/);
+    assert.equal(await p.locator("#deckJump button").count(),0);
     await tap("#cardsGalleryBtn");
-    assert.equal(await p.inputValue("#deckSearch"),"");
+    assert.equal(await p.inputValue("#deckSearch"),"Llanowar Elves");
     assert.equal(await p.isVisible("#deckGallery"),true);
+    assert.match(await p.innerText("#deckGallery"),/No matching cards in this deck/);
+    assert.equal(await p.locator("#deckJump button").count(),0);
+    await p.fill("#deckSearch","sol");
+    assert.equal(await p.getAttribute("#cardsGalleryBtn","aria-pressed"),"true");
+    const galleryFound=await tiles.evaluateAll(ts=>ts.map(t=>t.title));
+    assert.ok(galleryFound.length>0&&galleryFound.every(t=>/sol/i.test(t)));
+    assert.equal(galleryFound.length,found.length);
+    await tap("#cardsListBtn");
+    assert.equal(await p.inputValue("#deckSearch"),"sol");
+    assert.deepEqual(await p.locator("#allCardsList li > span").allInnerTexts(),found);
+    await p.fill("#deckSearch","");
+    assert.equal(await p.getAttribute("#cardsListBtn","aria-pressed"),"true");
+    assert.equal(await p.locator("#allCardsList li > span").count(),rows.length);
+    await tap("#cardsGalleryBtn");
+    assert.equal(await tiles.count(),lines.length);
     assert.equal(await copy(),before,"browsing never edits the deck");
 
     // ---- Analysis: facts first, accounting folded, exact opening odds.
