@@ -217,7 +217,17 @@ async function check(browser,width,height,colorScheme,restore){
     await fit("#planAsk .chips button:visible, #planAsk .row button:visible");
     await click("#planSkipBtn");
     await click("#deckBtn");await click("#newDeckSheetBtn");await click("#changeDeckBtn");
-    await visible("#backBtn");await visible("#loadBtn");assert.equal(await p.isVisible("#sampleBtn"),false);
+    // Wait for the specific Update List state, not controls also visible in New Deck.
+    // Keep the no-sample expectation; a persistent wrong state still fails this journey.
+    try {
+      await p.waitForSelector("#setup.updating:not([hidden])");
+      await p.waitForSelector("#sampleBtn",{state:"hidden"});
+      await visible("#backBtn");await visible("#loadBtn");assert.equal(await p.isVisible("#sampleBtn"),false);
+      assert.match(await p.innerText("#importHead label"),/Update your list/);
+    } catch (error) {
+      console.error("NAV_UPDATE_FAILURE",JSON.stringify(await p.evaluate(()=>{const s=document.querySelector("#setup"),b=document.querySelector("#sampleBtn");return {setupClass:s.className,setupHidden:s.hidden,sampleParentDisplay:getComputedStyle(b.parentElement).display,updateLabel:document.querySelector("#importHead label").textContent}})));
+      throw error;
+    }
     await click("#backBtn");await selected("[data-side=analysis]");
     await entry();await visible("#backBtn");await fit("#setupNav button:visible");
     assert.equal(await p.isVisible("#startOverBtn"),false);
