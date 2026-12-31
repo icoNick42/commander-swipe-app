@@ -38,10 +38,10 @@ async function journey(browser,width,height){
   assert.equal(await exact.isVisible(),true);
   assert.match(await exact.innerText(),/Checklist protection/);
   assert.equal(await p.evaluate(()=>document.activeElement?.dataset.checklistPart),"protection");
-  if(protection.names.length){assert.equal(await exact.evaluate(e=>e.parentElement.open),true);assert.equal(await exact.evaluate(e=>e.getAttribute("tabindex")),null,"interactive summary stays in native keyboard tab order");const names=await exact.evaluate(e=>e.parentElement.querySelector("p").textContent);for(const name of protection.names)assert.ok(names.includes(name),"missing checklist member "+name); }
+  if(protection.names.length){assert.equal(await exact.evaluate(e=>e.parentElement.open),true);assert.equal(await exact.evaluate(e=>e.getAttribute("tabindex")),null,"interactive summary stays in native keyboard tab order");const names=await exact.evaluate(e=>e.parentElement.querySelector("p").textContent);assert.deepEqual(names.split(/\s*\u00b7\s*/u),protection.names,"exact checklist membership"); }
   const role=p.locator('#roleRows [data-role="protection"]');assert.equal(await role.count(),1);
   assert.match(await role.innerText(),/Protection/);assert.equal(Number(await role.locator(".rv b").textContent()),roleCount,"Role guide count matches the separate shared count");
-  assert.match(await p.innerText("#interactionLine"),new RegExp(plan.protection+" plan protection"));
+  const planStat=p.locator("#interactionLine .ix-stats > span").filter({hasText:"plan protection"});assert.equal(await planStat.count(),1);assert.equal(Number(await planStat.locator("b").textContent()),plan.protection);assert.equal((await planStat.textContent()).replace(/\s+/g," ").trim(),plan.protection+" plan protection");
   assert.equal(Number(await p.getAttribute("#stScore","data-value")),expected.quality);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.equal(errors.length,0,errors.join("; "));
