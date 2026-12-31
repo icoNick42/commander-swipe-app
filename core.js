@@ -13,6 +13,67 @@
   "use strict";
 
   var CS = {};
+  // Optional research-only public mode evidence. A proof is attached to this
+  // freshly slimmed object in memory, never to its serialized/cached data.
+  var reviewedBinding = root.CSReviewedModeContext || null;
+  if(typeof module!=="undefined"&&module.exports){
+    try{reviewedBinding=require("./reviewed-mode-context.js");}catch(_){reviewedBinding=null;}
+  }
+  var reviewedProofs=typeof WeakMap==="function"?new WeakMap():null;
+  var reviewedObserved=new Map(); // later incompatible observations invalidate current-session proofs
+  var reviewedPrinting=new Map(); // invalidation only; NEVER a source-binding lookup
+  function reviewedSlimStamp(card){
+    return JSON.stringify([card.id,card.oracleId,card.name,card.layout,card.typeLine,card.frontType,
+      card.oracle,card.text,card.manaCost,card.cmc,card.colorIdentity,card.power,card.toughness,
+      card.keywords,card.printedManaSource,card.faces,card.types,card.rulesTextKnown,card.identityKnown]);
+  }
+  function bindReviewedSource(raw,slim){
+    if(!reviewedProofs||!reviewedBinding||reviewedBinding.schema!=="reviewed-mode-binding-canonical-integer-v1"||
+      reviewedBinding.manifest_sha256!=="2866d01b6578e3a0feb12a345266791775d8ca16c7b0b9d519b3bcb6c7df4fff")return;
+    try{
+      CS.observeReviewedSource(raw);
+      var record=reviewedBinding.bind(raw);
+      if(record){
+        var revision=reviewedObserved.get(record.oracle_id);
+        if(!revision||revision.key!==record.binding_key){
+          revision={key:record.binding_key};
+          reviewedObserved.set(record.oracle_id,revision);
+        }
+        if(raw&&typeof raw.id==="string")reviewedPrinting.set(raw.id,record.oracle_id);
+        reviewedProofs.set(slim,{record:record,revision:revision,stamp:reviewedSlimStamp(slim)});
+      }else if(raw&&reviewedObserved.has(raw.oracle_id))reviewedObserved.set(raw.oracle_id,null);
+    }catch(_){/* Missing or invalid source evidence is not a hit. */}
+  }
+  // Every successfully observed raw card must invalidate old evidence even
+  // when existing application cache handlers keep their earlier slim object.
+  // Observation is invalidation only: it never grants or restores a proof.
+  CS.observeReviewedSource=function(raw){
+    if(!raw||!reviewedBinding)return [];
+    // A previously proven printing can invalidate its old identity when a
+    // later response lacks or changes Oracle ID; it cannot grant a proof.
+    var previous=typeof raw.id==="string"?reviewedPrinting.get(raw.id):null;
+    var ids=Array.from(new Set([previous,raw.oracle_id].filter(function(x){return typeof x==="string";})));
+    var invalidated=[];
+    ids.forEach(function(id){
+      var revision=reviewedObserved.get(id);
+      if(!revision)return;
+      try{if(id===raw.oracle_id&&reviewedBinding.key(raw)===revision.key)return;}catch(_){}
+      reviewedObserved.set(id,null);invalidated.push(id);
+    });
+    return invalidated;
+  };
+  // Display only: omit literal duplicates and exact contained fragments.
+  // The public reviewed record and all original source refs stay unchanged.
+  CS.reviewedConditionDisplayQuotes=function(quotes){
+    var unique=Array.from(new Set((quotes||[]).filter(function(q){return typeof q==="string"&&q.length>0;})));
+    return unique.filter(function(q){return !unique.some(function(other){return other!==q&&other.indexOf(q)!==-1;});});
+  };  CS.reviewedModeContext=function(card){
+    if(!reviewedProofs||!card||typeof card!=="object")return null;
+    try{
+      var proof=reviewedProofs.get(card);
+      return proof&&reviewedObserved.get(proof.record.oracle_id)===proof.revision&&proof.stamp===reviewedSlimStamp(card)?JSON.parse(JSON.stringify(proof.record)):null;
+    }catch(_){return null;}
+  };
 
   // ---------------------------------------------------------------- names
 
@@ -278,6 +339,71 @@
    * The parts of a Scryfall card the page uses, flattened. Double-faced
    * cards use the front face for image, text and cost.
    */
+  // Descriptive source metadata only. Do not reuse these facts as a score or a
+  // castability test. Preserve missing versus explicitly empty printed costs.
+  function printedManaSource(sc) {
+    function face(f) {
+      f=f||{};
+      return {name:typeof f.name === "string" ? f.name : null,
+        type:typeof f.type_line === "string" && f.type_line ? f.type_line : null,
+        cost:typeof f.mana_cost === "string" ? f.mana_cost : null};
+    }
+    return {layout:typeof sc.layout === "string" ? sc.layout : null,
+      main:face(sc), faces:Array.isArray(sc.card_faces) ? sc.card_faces.map(face) : [],
+      keywords:Array.isArray(sc.keywords) ? sc.keywords.slice() : null};
+  }
+  CS.cardManaFacts = function(card) {
+    card=card||{};
+    var source=card.printedManaSource;
+    if(!source||typeof source.main!=="object"||!source.main||!Array.isArray(source.faces))source=null;
+    var layout=source&&source.layout||card.layout||null;
+    var faces=source&&source.faces.length ? source.faces :
+      Array.isArray(card.faces)&&card.faces.length ? card.faces.map(function(f){
+        return {name:f.name||null,type:f.typeLine||f.frontType||null,cost:typeof f.manaCost==="string"&&f.manaCost ? f.manaCost : null};
+      }) : [];
+    var main=source ? source.main : {name:card.name||null,type:card.frontType||card.typeLine||null,
+      cost:typeof card.manaCost==="string"&&card.manaCost ? card.manaCost.split(" // ")[0] : null};
+    var isLand=function(f){return !!(f.type&&/\bland\b/i.test(f.type));};
+    var mode=function(f,label,kind){
+      var cost=typeof f.cost==="string"?f.cost:null;
+      return {name:f.name||null,type:f.type||null,kind:kind,label:label,cost:cost,
+        costStatus:cost===null?"unknown":cost===""?"no_cost":"printed",
+        variable:kind==="spell"&&cost!==null&&/\{[XYZ]\}/.test(cost)};
+    };
+    var modes=[],limited=false,alternateLayout=["split","aftermath","adventure","modal_dfc"].indexOf(layout)!==-1;
+    if(alternateLayout){
+      if(faces.length===2)faces.forEach(function(f,i){
+        var kind=!f.type?"unknown":isLand(f)?"land":"spell";
+        modes.push(mode(f,layout==="adventure"?(i?"Adventure":"Main card"):layout==="modal_dfc"?(i?"Back face":"Front face"):(i?"Second half":"First half"),kind));
+      });
+      else{
+        limited=true;
+        // Older cached slim data can omit face costs. Do not manufacture them
+        // from a combined cost string or the card's aggregate mana value.
+        if(layout!=="split"&&layout!=="aftermath")modes.push(mode(main,"Main card",main.type?(isLand(main)?"land":"spell"):"unknown"));
+      }
+    }else if(layout==="transform"){
+      var front=faces.length?faces[0]:main;
+      modes.push(mode(front,"Front face",front.type?(isLand(front)?"land":"spell"):"unknown"));
+      if(faces.length===2)modes.push(mode(faces[1],"Transformed face","transformed"));
+      else limited=true;
+    }else if(["normal","saga","class","leveler","mutate","meld",null].indexOf(layout)!==-1&&!faces.length){
+      modes.push(mode(main,"Printed card",main.type?(isLand(main)?"land":"spell"):"unknown"));
+    }else{
+      // Unmodeled layouts: report literal front metadata only, not cast modes.
+      limited=true;modes.push(mode(faces.length?faces[0]:main,"Printed front","unknown"));
+    }
+    var keywords=source&&Array.isArray(source.keywords)?source.keywords:Array.isArray(card.keywords)?card.keywords:[];
+    var recognized=["adventure","aftermath","bestow","blitz","dash","disturb","emerge","escape","evoke","flashback","foretell","harmonize","madness","miracle","morph","megamorph","mutate","overload","plot","prototype","prowl","spectacle","suspend","surge","warp","fuse","cleave","disguise","kicker","multikicker","buyback","entwine","spree"];
+    var mechanics=Array.from(new Set(keywords.map(function(k){return String(k).toLowerCase();}).filter(function(k){return recognized.indexOf(k)!==-1;}))).sort();
+    // Nonempty legacy main cost may retain a variable symbol even when
+    // face metadata is missing. This is printed evidence, not a mode claim.
+    var variable=modes.some(function(f){return f.variable;})||
+      (!source&&typeof card.manaCost==="string"&&/\{[XYZ]\}/.test(card.manaCost));
+    return {printedManaValue:Number.isFinite(card.cmc)&&card.cmc>=0?card.cmc:null,
+      modes:modes,variable:variable,alternateLayout:alternateLayout,mechanics:mechanics,
+      limited:limited||modes.some(function(f){return f.costStatus==="unknown"||f.kind==="unknown";})};
+  };
   CS.slimCard = function (sc) {
     var f = face0(sc);
     var img =
@@ -290,7 +416,8 @@
       (f.image_uris && f.image_uris.art_crop) ||
       null;
     // cycle 29: no price (cards are proxied; price never counts, AGENTS.md)
-    return {
+    var slim = {
+      printedManaSource: printedManaSource(sc), // display-only source context; existing scoring fields unchanged
       layout: sc.layout || "",
       id: sc.id,
       oracleId: sc.oracle_id || null,
@@ -339,6 +466,8 @@
           manaCost: cost, cmc: mv, colorIdentity: sc.color_identity || [], edhrecRank: sc.edhrec_rank != null ? sc.edhrec_rank : null, gameChanger: sc.game_changer === true, keywords: [] };
       }) : null,
     };
+    bindReviewedSource(sc,slim);
+    return slim;
   };
 
 
@@ -5002,6 +5131,35 @@
     return false;
   }
 
+  // Local coverage is limited to strategies with an existing shared reading.
+  // EDHREC can supply additional, differently scoped themes.
+  CS.BROWSE_THEMES = [
+    { slug: "tokens", label: "Tokens", role: "tokens", localLabel: "Local token makers" },
+    { slug: "aristocrats", label: "Aristocrats", role: "sac" },
+    { slug: "aggro", label: "Aggro", role: "anthems" },
+    { slug: "burn", label: "Burn" },
+    { slug: "sacrifice", label: "Sacrifice", role: "sac", localLabel: "Local sacrifice fodder" },
+    { slug: "go-wide", label: "Go Wide", role: "tokens" },
+    { slug: "mill", label: "Mill" },
+    { slug: "plus-1-plus-1-counters", label: "+1/+1 Counters" },
+    { slug: "graveyard", label: "Graveyard", role: "recursion" },
+    { slug: "lifegain", label: "Lifegain" },
+  ];
+
+  CS.matchesBrowseTheme = function (slug, slim) {
+    if (!slim || !slim.rulesTextKnown) return false;
+    var traits = CS.cardTraits(slim);
+    // The shared go-wide label also counts generic creature-count payoffs.
+    // In Tokens use its maker side, which specifically provides bodies.
+    if (slug === "tokens") return routeHas(traits, [["bodies"], []]);
+    if (slug === "aristocrats") return routeHas(traits, [[], ["deaths", "dietrig"]]);
+    if (slug === "sacrifice") return routeHas(traits, [["fodder"], []]);
+    if (slug === "burn") return routeHas(traits, [["burn"], ["burn"]]);
+    if (slug === "plus-1-plus-1-counters") return servesPlan("counters", traits, slim);
+    return CS.BROWSE_THEMES.some(function (theme) { return theme.slug === slug; }) &&
+      servesPlan(slug, traits, slim);
+  };
+
   /**
    * Cycle 69: the "runs on" plans the commander's own text does or pays off, so the plan check always offers them as
    * chips (The Wise Mothman: +1/+1 counters, the graveyard, mill as fuel), whatever the deck's read is.
@@ -6390,6 +6548,20 @@
     if (t.land && !out.length) add("land", "land");
     return out;
   };
+
+  /** Browse a function from the same evidence used by the deck reader. */
+  CS.matchesBrowseRole = function (key, slim, functions) {
+    if (!slim || !slim.rulesTextKnown) return false;
+    if (key === "sac" || key === "tokens" || key === "anthems" || key === "combats") {
+      var traits = CS.cardTraits(slim);
+      // The sacrifice-outlet source supplies candidates. Require the shared
+      // reading to see a use for sacrifice fodder too.
+      if (key === "sac") return !!traits.wants.fodder && !traits.roles.wipes;
+      var label = { tokens: "bodies", anthems: "pump", combats: "combats" }[key];
+      return !!traits.gives[label] && !(traits.typeOnly && traits.typeOnly[label]);
+    }
+    return functions.some(function (fn) { return fn.key === key; });
+  };
   /** Cycle 78: the function words as one tag line ("removal, card draw" joined by CS.DOT), at most `n` (3), or "" for none. */
   CS.functionLine = function (fns, n) {
     return (fns || []).slice(0, n || 3).map(function (f) {
@@ -7312,7 +7484,15 @@
           if ((y.locked || y.staple) && !sameRole) return; // a role the deck needs, and the new card doesn't do it
           // cycle 62 (UI panel Must 2: "same job (removal)" offered while removal was short): with the deck's live count,
           // a card whose role is at or under its target isn't offered, even for a pick that does the same job
-          if (profile.liveRoles && y.locked) return;
+          if (profile.liveRoles && y.locked) {
+            // The automatic recommendation stays blocked. For a separate,
+            // player-controlled comparison, expose only a nonessential card
+            // whose indicated role matched before this protection gate.
+            if (Array.isArray(o.lockedReview) && sameRole && !y.planJob && !y.engine && !y.job &&
+                !y.staple && !CS.cutWanted(y) && !x.land && !x.basic)
+              o.lockedReview.push({id:x.id,name:x.name,role:sameRole});
+            return;
+          }
           if (profile.liveRoles && y.surplus > 0 && y.surplusRole) {
             pair += 0.2 + 0.3 * y.surplus; // a role over its target can spare one (draw at 12 of ~8)
             why = "surplus " + roleLabel[y.surplusRole] + CS.DOT + (profile.liveRoles[y.surplusRole] || 0) + " vs ~" + CS.roleTarget(profile, y.surplusRole);
@@ -7494,14 +7674,47 @@
     return { v: 1, hideGameChangers: true, maxPrice: null, types: [] };
   };
 
+  // The saved type set is the only type filter. Every selected type is
+  // equivalent to All, and unknown/duplicate legacy values cannot hide cards.
+  CS.normalizeTypes = function (types) {
+    var chosen=CS.TYPES.filter(function(t){return Array.isArray(types)&&types.includes(t);});
+    return chosen.length===CS.TYPES.length?[]:chosen;
+  };
+
+  // Visibility only. Scryfall cmc is mana value outside the stack; X counts
+  // as zero. A null maximum is genuinely unbounded, including future cards.
+  CS.manaValueRange = function (min,max) {
+    var low=Number.isInteger(min)&&min>=0?min:0;
+    var high=Number.isInteger(max)&&max>=0?max:null;
+    return high!==null&&high<low?{min:0,max:null}:{min:low,max:high};
+  };
+  CS.passesManaValue = function (slim,min,max) {
+    var r=CS.manaValueRange(min,max);
+    if(!r.min&&r.max===null)return true;
+    return !!slim && typeof slim.cmc==="number" && Number.isFinite(slim.cmc) &&
+      slim.cmc>=r.min && (r.max===null||slim.cmc<=r.max);
+  };
+
   /** Card types on the front face: "Artifact Creature — Golem" -> ['artifact','creature']. */
   CS.cardTypes = function (slim) {
     var main = String(slim.frontType || slim.typeLine || "")
-      .split("\u2014")[0]
+      .split(/—|\s+-\s+|\s+\/\/\s+/)[0]
       .toLowerCase();
     return CS.TYPES.filter(function (t) {
       return new RegExp("\\b" + t + "\\b").test(main);
     });
+  };
+
+  CS.BROWSE_TYPES = CS.TYPES.concat("kindred");
+
+  /** Oracle card types as they apply in the library (CR 709.4, 712.6a, 716.4). */
+  CS.browseCardTypes = function (slim) {
+    var split = slim.layout === "split" || slim.layout === "aftermath";
+    var lines = split ? String(slim.typeLine || "").split(/\s*\/\/\s*/) : [slim.frontType || slim.typeLine || ""];
+    var words = lines.flatMap(function (line) {
+      return line.split(/—|\s+-\s+|\s+\/\/\s+/)[0].toLowerCase().split(/\s+/);
+    });
+    return CS.BROWSE_TYPES.filter(function (type) { return words.includes(type); });
   };
 
   // Empty identity on a slim alone can also mean missing data. Require every
@@ -7547,16 +7760,9 @@
       var bf = CS.bracketFlags(slim);
       if ((s.hideMld && bf.mld) || (s.hideExtraTurns && bf.extra) || (s.hideFastMana && bf.fast)) return false; // cycle 92: fast mana
     }
-    if (s.types && s.types.length) {
-      var t = CS.cardTypes(slim);
-      if (
-        !t.some(function (x) {
-          return s.types.indexOf(x) !== -1;
-        })
-      )
-        return false;
-    }
-    return true;
+    var selected=CS.normalizeTypes(s.types);
+    if (selected.length && !CS.cardTypes(slim).some(function(x){return selected.includes(x);}))return false;
+    return CS.passesManaValue(slim,s.manaMin,s.manaMax);
   };
 
   /**
@@ -8227,25 +8433,15 @@
     return (n === 0 ? "At 100" : -n + " under 100") + CS.DOT + "nothing to cut";
   };
 
-  /** Cycle 93: the group heads of CS.listGroups, in order. */
-  CS.LIST_GROUP_HEADS = ["Best for Your Deck", "By Job", "By Type", "Closers and Combo Pieces", "Themes"];
-
-  /**
-   * Cycle 93: every list, grouped the same way for the phone's list sheet and the computer's list column.
-   * `piles`: the page's piles ([{key, group}], or bare keys); `bestKey`: the key the Best tile opens ("fit", or
-   * "build" in a build), or a function that returns it. Order: Best for Your Deck (that key, Filled for You, the
-   * other of fit / build, Best for This Commander, Good in Any Deck); By Job (the role piles in CS.ROLES order); By
-   * Type (the EDHREC type piles, then Other); Closers and Combo Pieces; Themes (the theme piles as listed, then Power
-   * Up). A missing pile is left out and so is an empty group. Every pile appears exactly once: one no group names
-   * joins By Job (a role pile), Themes (a theme pile) or By Type. Returns [{head, keys}].
-   */
+  /** Browse taxonomy shared by the list sheet and the desktop list rail. */
+  CS.LIST_GROUP_HEADS = ["Best for Your Deck", "Card Role", "Card Type", "Theme", "Discovery"];
   CS.listGroups = function (piles, bestKey) {
     var best = typeof bestKey === "function" ? bestKey() : bestKey;
     var have = {};
     var order = [];
     (piles || []).forEach(function (p) {
       var k = p && typeof p === "object" ? p.key : p;
-      if (typeof k !== "string" || !k || have[k]) return;
+      if (typeof k !== "string" || !k || have[k] || (p && p.group === "internal")) return;
       have[k] = p && typeof p === "object" ? p : { key: k };
       order.push(k);
     });
@@ -8261,34 +8457,20 @@
       return out;
     };
     var heads = CS.LIST_GROUP_HEADS;
+    var roles = CS.ROLES.filter(function (role) { return role.key !== "haste"; })
+      .map(function (role) { return "role:" + role.key; });
     var groups = [
-      { head: heads[0], keys: take([best || "fit", "fills", "fit", "build", "best", "any"]) },
-      {
-        head: heads[1],
-        keys: take(
-          CS.ROLES.map(function (r) {
-            return "role:" + r.key;
-          }),
-        ),
-      },
-      { head: heads[2], keys: take(["creatures", "spells", "artifacts", "enchantments", "lands", "other"]) },
-      { head: heads[3], keys: take(["closers", "combos"]) },
-      {
-        head: heads[4],
-        keys: take(
-          order
-            .filter(function (k) {
-              return k.indexOf("theme:") === 0;
-            })
-            .concat(["power"]),
-        ),
-      },
+      { id: "ideas", head: heads[0], keys: take([best || "fit", "fills", "fit", "build"]) },
+      { id: "role", head: heads[1], keys: take(roles.concat(["closers"])) },
+      { id: "type", head: heads[2], keys: take(CS.BROWSE_TYPES.map(function (type) { return "type:" + type; })) },
+      { id: "theme", head: heads[3], keys: take(order.filter(function (k) { return k !== "theme:combo" && k.startsWith("theme:"); })) },
+      { id: "discovery", head: heads[4], keys: take(["best", "any", "radar", "other", "combos", "theme:combo", "power", "role:haste"]) },
     ];
     order.forEach(function (k) {
       if (placed[k]) return;
       placed[k] = true;
       var g = have[k].group;
-      groups[g === "role" || k.indexOf("role:") === 0 ? 1 : g === "theme" ? 4 : 2].keys.push(k);
+      groups[g === "role" || k.startsWith("role:") ? 1 : g === "type" ? 2 : g === "theme" ? 3 : 4].keys.push(k);
     });
     return groups.filter(function (g) {
       return g.keys.length > 0;
@@ -8857,11 +9039,7 @@
           : d.hideGameChangers,
       maxPrice:
         typeof s.maxPrice === "number" && s.maxPrice >= 0 ? s.maxPrice : null,
-      types: Array.isArray(s.types)
-        ? s.types.filter(function (t) {
-            return CS.TYPES.indexOf(t) !== -1;
-          })
-        : [],
+      types: CS.normalizeTypes(s.types),
     };
   };
 
@@ -9383,6 +9561,51 @@
       if (s) add(CS.cardTraits(s).roles, isLandSlim(s), 1);
     });
     return out;
+  };
+
+  // Facts-only one-for-one review. This is NOT an automatic offer or role
+  // equivalence claim: the same engine role count can hide different conditions.
+  CS.lockedRoleReview = function (live, out, inc, commanders, answer, role) {
+    var rule = CS.SYN_ROLES.find(function(r){return r.key === role;});
+    if (!rule || !Array.isArray(live) || !out || !inc || !out.oracleId || !inc.oracleId ||
+        out.oracleId === inc.oracleId || !out.rulesTextKnown || !inc.rulesTextKnown ||
+        !out.identityKnown || !inc.identityKnown || isLandSlim(out) || isLandSlim(inc) ||
+        (out.faces || []).length > 1 || (inc.faces || []).length > 1 ||
+        live.some(function(c){return !c || !c.rulesTextKnown || !c.oracleId;}) ||
+        live.reduce(function(n,c){return n+(c.copies||1);},0)!==100 ||
+        live.some(function(c){return c.oracleId===inc.oracleId;}) ||
+        [].concat(commanders||[]).some(function(n){return CS.nameKey(n)===CS.nameKey(out.name);})) return null;
+    // The narrow fallback never asks to remove a repeatable/conditional
+    // permanent engine just because a broad role count stays flat. For
+    // draw, only a plain immediate draw spell is an outgoing review option.
+    // Other roles accept one-shot effects or a recognized simple mana rock.
+    var spell=/\b(?:Instant|Sorcery)\b/.test(out.frontType||"");
+    if(role==="draw" && (!spell || !/^Draw (?:a|an|one|two|three|four|five|six|seven|\d+) cards?\.$/i.test(String(out.oracle||"").trim())))return null;
+    if(role!=="draw" && !spell && !(role==="ramp" && (CS.simpleMana(out)||{}).rock))return null;
+    function evidence(c) {
+      // Do not present exile/play, investigate or a replacement effect as
+      // literal draw just because the broad card-access role includes them.
+      var re=role==="draw" ? /\bdraw (?:a|an|one|two|three|four|five|six|seven|x|that many|\d+) cards?\b|\bdraw cards equal\b/i : rule.re;
+      return String(c.oracle||"").split("\n").filter(function(line){
+        return re.test(role==="draw"?line:line.toLowerCase());
+      }).slice(0,2);
+    }
+    var beforeText=evidence(out),afterText=evidence(inc);
+    if(!beforeText.length || !afterText.length)return null;
+    var removed=false,remain=[];
+    live.forEach(function(c){
+      if(!removed&&c.oracleId===out.oracleId){removed=true;if((c.copies||1)>1)remain.push(Object.assign({},c,{copies:c.copies-1}));}
+      else remain.push(c);
+    });
+    if(!removed)return null;
+    var beforeProfile=CS.deckProfile(live,commanders,answer), afterProfile=CS.deckProfile(remain.concat([Object.assign({},inc,{copies:1})]),commanders,answer);
+    var old=beforeProfile.cards.find(function(c){return c.id===out.id;}),
+        fresh=afterProfile.cards.find(function(c){return c.id===inc.id;});
+    if(!old || !fresh || !old.roles[role] || !fresh.roles[role])return null;
+    var before=CS.liveRoles(beforeProfile),after=CS.liveRoles(afterProfile);
+    if(Object.keys(before).some(function(k){return (after[k]||0)<before[k];}))return null;
+    return {role:role,label:rule.label,before:before[role]||0,after:after[role]||0,
+      beforeText:beforeText,afterText:afterText};
   };
 
   /**
@@ -12073,6 +12296,178 @@
     });
     return direct;
   }
+
+  /** Descriptive library facts only: do not feed this display into recommendation or scoring. */
+  CS.deckManaVisuals = function (slims, opts) {
+    opts=opts||{};
+    var zone=[].concat(opts.commanders||[]).map(CS.nameKey), colors=[].concat(opts.colors||[]);
+    var all=(slims||[]).slice(), rows=["W","U","B","R","G","C"].map(function(color){return {color:color,printed:0,choice:0,sources:0,otherSources:0};});
+    var byColor=Object.create(null); rows.forEach(function(r){byColor[r.color]=r;});
+    var manaContext={variable:0,alternateLayout:0,mechanics:0,limited:0,examples:[]};
+    var curve=[0,0,0,0,0,0,0,0], leaders=[], libraryCards=[], reductions=[], commanderReductions=[], directNonland=[], lands=0, modal=0, library=0, unknownMv=0, unknownTypes=0, unknownCosts=0, mvN=0, mvSum=0, otherLands=0;
+    var seen=Object.create(null), invalid=zone.length<1||zone.length>2||new Set(zone).size!==zone.length;
+    // The narrow existing source reader bounds both kinds of "any color" by commander identity for opening-odds use.
+    // For this descriptive panel, unrestricted printed "any color" really offers all five colors; identity-limited text does not.
+    function visualColors(c,nonland){
+      var safe=nonland?Object.assign({},c,{frontType:"",layout:""}):c;
+      var found=CS.directLandColors(safe,colors), text=safe.oracle!=null?safe.oracle:safe.text||"";
+      if(safe.layout==="modal_dfc"&&/\/\/[^/]*\bland\b/i.test(safe.typeLine||"")&&safe.text)text=safe.text;
+      String(text).split("\n").forEach(function(line){
+        if(!/^\{T\}: Add one mana of any color\./i.test(line.trim()))return;
+        var direct=CS.directLandColors({name:"",frontType:"",oracle:line},["W","U","B","R","G"]);
+        Object.keys(direct).forEach(function(color){found[color]=true;});
+      });
+      return found;
+    }
+    Object.keys(opts.basics||{}).forEach(function(name){
+      var k=opts.basics[name];
+      if(!CS.isBasicLand(name)||!Number.isInteger(k)||k<0){invalid=true;return;}
+      if(k)all.push({name:name,id:"basic-"+name,copies:k,typeLine:"Basic Land",frontType:"Basic Land",cmc:0,manaCost:"",oracle:"",text:"",colorIdentity:[basicColor(name)]});
+    });
+    all.forEach(function(c){
+      if(!c||!c.name){invalid=true;return;}
+      var k=c.copies==null?1:c.copies;
+      if(!Number.isInteger(k)||k<1){invalid=true;return;}
+      var key=CS.nameKey(c.name);
+      // Literal Oracle evidence only; not a verdict about cost payable, recipients, or applicability.
+      var reducer=/\bcosts?\s+(?:\{[^}]+\}\s*)+less to cast\b/i.test(c.oracle||"");
+      if(zone.indexOf(key)!==-1){if(k!==1||seen[key])invalid=true;seen[key]=true;leaders.push(c);if(reducer)commanderReductions.push(c.name);return;}
+      if(reducer)reductions.push({name:c.name,copies:k});
+      var front=String(c.frontType||c.typeLine||"").split("//")[0].trim(), land=/\bland\b/i.test(front);
+      library+=k;libraryCards.push({card:c,copies:k,land:land});
+      if(!front){unknownTypes+=k;return;}
+      if(land){
+        lands+=k;
+        var sources=visualColors(c,false), known=false;
+        rows.forEach(function(r){if(sources[r.color]){r.sources+=k;known=true;}});
+        if(!known)otherLands+=k;
+        return;
+      }
+      if(c.layout==="modal_dfc"&&/\/\/[^/]*\bland\b/i.test(c.typeLine||""))modal+=k;
+      var context=CS.cardManaFacts(c);
+      if(context.variable)manaContext.variable+=k;
+      if(context.alternateLayout)manaContext.alternateLayout+=k;
+      if(context.mechanics.length)manaContext.mechanics+=k;
+      if(context.limited)manaContext.limited+=k;
+      if((context.variable||context.alternateLayout||context.mechanics.length)&&manaContext.examples.length<3)
+        manaContext.examples.push(c.name);
+      // Reuse the direct, unconditional tap-ability reader only for the main nonland face. No token or game-state inference.
+      var directOther=visualColors(c,true);
+      rows.forEach(function(r){if(directOther[r.color])r.otherSources+=k;});
+      // Same narrow reader, listed per card for display: a printed {T}: Add ability on the main nonland face.
+      if(Object.keys(directOther).length)directNonland.push({card:c,copies:k});
+      if(Number.isInteger(c.cmc)&&c.cmc>=0){curve[Math.min(7,c.cmc)]+=k;mvN+=k;mvSum+=c.cmc*k;}else unknownMv+=k;
+      if(typeof c.manaCost!=="string"){unknownCosts+=k;return;}
+      // Split/aftermath halves are distinct printed options, not a combined casting bill.
+      // On other multiface layouts, count the front/main printed cost only.
+      var cost=(c.layout==="split"||c.layout==="aftermath")&&Array.isArray(c.faces)&&c.faces.length ?
+        c.faces.map(function(f){return f.manaCost||"";}).join(" // ") :
+        c.layout==="split"||c.layout==="aftermath" ? c.manaCost : c.manaCost.split("//")[0];
+      (cost.match(/\{[^}]+\}/g)||[]).forEach(function(symbol){
+        var raw=symbol.slice(1,-1).toUpperCase(), parts=raw.split("/");
+        if(parts.length===1){if(byColor[raw])byColor[raw].printed+=k;return;}
+        // One alternative symbol can appear in multiple color rows; never split it fractionally or claim required mana.
+        Array.from(new Set(parts)).forEach(function(p){if(byColor[p])byColor[p].choice+=k;});
+      });
+    });
+    var total=library+leaders.length, missingZone=zone.some(function(k){return !seen[k];});
+    return {ok:!invalid&&!missingZone&&zone.length>=1&&zone.length<=2,complete:!invalid&&!missingZone&&!unknownTypes&&!opts.incomplete&&total===100&&(!opts.total||opts.total===total),library:library,leaders:leaders,lands:lands,modal:modal,otherLands:otherLands,
+      manaContext:manaContext,unknownMv:unknownMv,unknownTypes:unknownTypes,unknownCosts:unknownCosts,curve:curve,spells:mvN,average:mvN?mvSum/mvN:null,reductions:reductions,commanderReductions:commanderReductions,directNonland:directNonland,
+      rows:rows.filter(function(r){return colors.indexOf(r.color)!==-1||r.printed||r.choice||r.sources||r.otherSources;}),libraryCards:libraryCards};
+  };
+  /** One-copy comparison facts only, no recommendation/availability estimate. */
+  CS.whatOutManaTradeoffs=function(slims,out,inc,opts){
+    opts=opts||{};
+    var colors=["W","U","B","R","G","C"],team=Array.isArray(opts.colors)?opts.colors:[],
+      affected=colors.filter(function(c){return c==="C"||team.indexOf(c)!==-1;}),
+      commanders=[].concat(opts.commanders||[]).filter(function(n){return typeof n==="string"&&n.trim();});
+    function frontLand(c){
+      var type=String(c&&(c.frontType||c.typeLine)||"").split("//")[0].trim().split(/\s+[—–-]\s+/)[0];
+      if(!/\b(land|artifact|creature|enchantment|instant|sorcery|planeswalker|battle|kindred|tribal)\b/i.test(type))return null;
+      return /\bland\b/i.test(type);
+    }
+    function printedPips(c){
+      if(frontLand(c)===null)return null;
+      var facts=CS.cardManaFacts(c),m=facts.modes[0];
+      // Split/Adventure/modal spell choices and variable/hybrid payments are
+      // not one comparable fixed printed cost. No effective-cost inference.
+      if(facts.alternateLayout||facts.limited||facts.variable||!m||m.kind==="unknown"||m.kind==="transformed")return null;
+      var counts=Object.fromEntries(colors.map(function(k){return [k,0];}));
+      if(m.costStatus==="no_cost")return frontLand(c)?counts:null;
+      if(m.costStatus!=="printed"||m.kind==="land")return null;
+      var tokens=m.cost.match(/\{[^{}]+\}/g)||[];
+      if(tokens.join("")!==m.cost||tokens.some(function(v){return !/^\{(?:[WUBRGC]|\d+)\}$/.test(v);}))return null;
+      tokens.forEach(function(v){var k=v.slice(1,-1);if(Object.prototype.hasOwnProperty.call(counts,k))counts[k]++;});
+      return counts;
+    }
+    var a=printedPips(out),b=printedPips(inc);
+    var facts={landCards:null,landStatus:"unknown",sourceStatus:"none",sources:[],
+      pipStatus:a&&b?"known":"unknown",pips:a&&b?colors.filter(function(c){return a[c]!==b[c];}).map(function(c){return {color:c,before:a[c],after:b[c]};}):[]};
+    var fOut=frontLand(out),fIn=frontLand(inc);
+    if(fOut!==null&&fOut===fIn)facts.landStatus="known";
+    if(fOut!==false||fIn!==false)facts.sourceStatus="unknown";
+    // Current compare operates only on a resolved imported deck. Reject
+    // ambiguous/missing outgoing identity, duplicates, or wrong total.
+    if(!Array.isArray(slims)||!out||!inc||!out.name||!inc.name||opts.incomplete||
+      opts.total!==100||!commanders.length)return facts;
+    var key=CS.nameKey(out.name),inKey=CS.nameKey(inc.name),
+      candidates=slims.filter(function(c){return c&&CS.nameKey(c.name)===key;});
+    if(candidates.length!==1||!out.id||candidates[0].id!==out.id||inKey===key||
+      slims.some(function(c){return c&&CS.nameKey(c.name)===inKey;})||
+      commanders.some(function(n){return CS.nameKey(n)===key;})||
+      slims.some(function(c){return !c||frontLand(c)===null;}))return facts;
+    if(fOut===null||fIn===null)return facts;
+    var chosen=candidates[0],qty=chosen.copies==null?1:chosen.copies;
+    if(!Number.isInteger(qty)||qty<1)return facts;
+    var projected=slims.flatMap(function(c){return c!==chosen?[c]:qty>1?[Object.assign({},c,{copies:qty-1})]:[];}).concat([Object.assign({},inc,{copies:1})]);
+    var before=CS.deckManaVisuals(slims,opts),after=CS.deckManaVisuals(projected,opts);
+    if(!before.complete||!after.complete||before.library!==after.library)return facts;
+    // Cross-check the existing curve's front-land classification against
+    // the actual type-line prefix before trusting its whole-library count.
+    function verifiedLandCount(v){
+      return v.libraryCards.reduce(function(n,e){return n+(frontLand(e.card)===true?e.copies:0);},0);
+    }
+    if(verifiedLandCount(before)!==before.lands||verifiedLandCount(after)!==after.lands)return facts;
+    facts.landStatus="known";
+    if(before.lands!==after.lands)facts.landCards={before:before.lands,after:after.lands};
+    if(fOut===false&&fIn===false)return facts;
+    // The source reader is deliberately narrow: direct recognized tap-mana
+    // cards, not mana available or all possible sources. Missing text on a
+    // land makes the comparative whole-library count unavailable.
+    function completeLandText(v){return v.libraryCards.every(function(e){return !e.land||e.card.rulesTextKnown===true;});}
+    if(!completeLandText(before)||!completeLandText(after))return facts;
+    var from=Object.fromEntries(before.rows.map(function(r){return [r.color,r.sources];})),
+      to=Object.fromEntries(after.rows.map(function(r){return [r.color,r.sources];}));
+    facts.sourceStatus="known";
+    facts.sources=affected.filter(function(c){return (from[c]||0)!==(to[c]||0);}).map(function(c){
+      return {color:c,before:from[c]||0,after:to[c]||0};
+    });
+    return facts;
+  };
+  /** Local sample, no replacement except actual additional copies; no saved edits or prediction. */
+  CS.sampleLibrarySeven = function (visual, rng) {
+    if(!visual||!visual.ok||!visual.complete||visual.library<7)return [];
+    rng=rng||Math.random;
+    var pool=[];visual.libraryCards.forEach(function(entry){for(var i=0;i<entry.copies;i++)pool.push({card:entry.card,land:entry.land});});
+    for(var i=0;i<7;i++){
+      var j=i+Math.floor(Math.max(0,Math.min(0.9999999999999999,rng()))*(pool.length-i));
+      var tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+    }
+    return pool.slice(0,7);
+  };
+  /**
+   * Display order for an already drawn sample: lands first, then the deck's usual type groups, then name.
+   * Presentation only. It never draws, removes or adds a card, so the random seven stay exactly the same.
+   */
+  CS.sampleHandDisplay = function (hand) {
+    var order=CS.CARD_GROUPS;
+    function rank(x){return x.land?-1:order.indexOf(CS.cardGroup(x.card&&(x.card.frontType||x.card.typeLine)));}
+    return (hand||[]).map(function(x,i){return {x:x,i:i};}).sort(function(a,b){
+      var d=rank(a.x)-rank(b.x);if(d)return d;
+      var p=String(a.x.card&&a.x.card.name||"").toLowerCase(),q=String(b.x.card&&b.x.card.name||"").toLowerCase();
+      return p<q?-1:p>q?1:a.i-b.i;
+    }).map(function(e){return e.x;});
+  };
 
   /**
    * Estimates for a resolved 100-card deck including commanders. Pass the live slim cards,

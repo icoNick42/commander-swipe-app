@@ -49,7 +49,7 @@ const picture = async (p,name)=> {
   if(process.env.SHOTS) await p.screenshot({path:browserName+p.viewportSize().width+name+".png"});
 };
 const pin = "#cardViewActions .pin-action";
-const pair = ".tune-pair .glow-card";
+const pair = ".tune-pair .tune-out .glow-card";
 const card = "#deckEditor li:not(.is-cut)";
 const item = "#cutListView li";
 const pinList = async p=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)

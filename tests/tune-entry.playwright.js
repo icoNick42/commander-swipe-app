@@ -28,22 +28,47 @@ async function run(browser,available) {
    assert.equal(await p.locator("#tuneView .what-open").count(),1);
    assert.equal(await p.locator("#tuneView .what-open.primary").count(),0);
    if(available){assert(await p.locator(".tune-pair").isVisible());assert(await p.evaluate(()=>document.querySelector(".tune-actions").getBoundingClientRect().top < document.querySelector("#tuneView .what-open").getBoundingClientRect().top));}
-   else {assert.match(await p.locator(".round-empty").innerText(),/No eligible cards loaded|No more available cards|No more swaps/i);assert(await p.getByRole("button",{name:"Browse Cards to Add",exact:true}).isVisible());}
+   else {assert.match(await p.locator(".round-empty").innerText(),/No Cards Loaded for Swaps/);assert(await p.getByRole("button",{name:"Browse Cards to Add",exact:true}).isVisible());}
  };
  try {
    await p.goto(url);await p.fill("#exportText",original);await click("#loadBtn");
    await p.waitForFunction(()=>document.querySelector("#deckTotal")?.textContent.trim()==="100");
    if(await p.isVisible("#planSkipBtn"))await click("#planSkipBtn");
    await p.waitForLoadState("networkidle").catch(()=>{});
-   await click("#tabDeck");await click("#sideTabDeck");assert.equal(await p.locator("#deckTuneBtn").innerText(),"Tune Deck");
-   await click("#deckTuneBtn");await normal();
+   // Your Deck has no duplicate Tune shortcut; the main navigation is the one Tune route.
+   await click("#tabDeck");await click("#sideTabDeck");assert.equal(await p.locator("#deckTuneBtn").count(),0);
+   await click("#tabTune");await normal();
    if(process.env.SCREENSHOT_DIR)await p.screenshot({path:path.join(process.env.SCREENSHOT_DIR,(apple?"webkit":"chromium")+"-"+available+"-first.png")});
-   await click("#tuneView .what-open");await p.waitForSelector("#whatOutFind");assert(await p.getByRole("button",{name:"Suggestions",exact:true}).isVisible());
-   await click(p.getByRole("button",{name:"Suggestions",exact:true}));await normal();
+   await click("#tuneView .what-open");await p.waitForSelector("#whatOutFind");assert(await p.getByRole("button",{name:"Back to Suggestions",exact:true}).isVisible());
+   await click(p.getByRole("button",{name:"Back to Suggestions",exact:true}));await normal();
    await click("#tuneView .what-open");await p.waitForSelector("#whatOutFind");
    await click("#tabTune");await normal();
    await click("#tabAdd");await click("#tabTune");await normal();
-   if(!available){await click("#tuneView .round-restart");await click('#filterSheet[open] [data-goal="ramp"]');await click("#filterDone");await p.waitForSelector(".round-empty .primary");const empty=await p.locator(".round-empty").innerText();assert.match(empty,/No Swap Ideas Match This Filter/);assert.match(empty,/No eligible ramp swaps/);assert.match(empty,/does not mean there are no ramp cards to explore/);await click(p.getByRole("button",{name:"Find Ramp Cards",exact:true}));assert(await p.locator("body.tab-add").count());assert.match(await p.locator("#lookingAt").innerText(),/Ramp/i); }
+   if(!available){await click("#tuneView .round-restart");await click('#filterSheet[open] [data-goal="ramp"]');await click("#filterDone");await p.waitForSelector(".round-empty .primary");assert.match(await p.locator(".round-empty h2").innerText(),/No Cards Loaded for Swaps/);await click(p.getByRole("button",{name:"Find Ramp Cards",exact:true}));assert(await p.locator("body.tab-add").count());assert.match(await p.locator("#lookingAt").innerText(),/Ramp/i); }
+   if(available){
+     // Analysis early-card discovery is an Add search by role and Mana Value 1-3, never a hidden Tune goal.
+     const at=n=>p.waitForFunction(x=>document.querySelector("#deckTotal")?.textContent.trim()===x,String(n));
+     await click("#tabDeck");await click("[data-side=analysis]");await p.waitForSelector("#earlyFinds");
+     assert.equal(await p.locator("#increaseStrength").count(),0);
+     await click('#earlyFinds button[data-role="ramp"]');await p.waitForSelector("body.tab-add #stage .card");
+     assert.match(await p.locator("#lookingAt").innerText(),/Ramp.*Mana Value 1–3/);
+     await p.waitForSelector("#actions [data-choice=add]:not([aria-disabled])");await click("#actions [data-choice=add]");await at(101);
+     await click("#tabTune");
+     const over=await p.locator("#tuneView").innerText();
+     assert.match(over,/Cut 1 card to get back to 100/);assert.match(over,/At 100 cards, Tune shows swap ideas for any role\./);
+     await click(p.getByRole("button",{name:"Cut Cards",exact:true}));await p.waitForSelector("body.tab-cut");
+     if(!(await p.isVisible("#stage .card"))&&await p.isVisible("#cutShowSwipe"))await click("#cutShowSwipe");
+     await p.waitForSelector("#actions [data-choice=skip]:not([aria-disabled])");await click("#actions [data-choice=skip]");await at(100);
+     // Back in Tune: ordinary swap ideas, the player's own filters, and Undo apart from the choices.
+     await click("#tabTune");await p.waitForSelector(".tune-swap");
+     assert.equal(await p.locator("#tuneView .tune-actions .undo-pair").count(),0);
+     assert.match(await p.locator("#tuneView .tune-recover .undo-pair").innerText(),/^Undo swap\. Restore .+ and remove .+$/);
+     await click("#tuneView .round-restart");await p.waitForSelector("#filterSheet[open]");
+     assert.equal(await p.inputValue("#roundGoal"),"");assert.equal(await p.locator('#filterSheet [data-goal="strength"]').count(),0);
+     assert.equal(await p.textContent("#fManaMaxValue"),"No maximum");
+     await click("#filterSheetClose");
+     await click("#tuneView .tune-recover .undo-pair");await at(100);
+   }
    assert.equal(await p.textContent("#deckTotal"),"100");assert.deepEqual(errors,[]);
    console.log(apple?"webkit":"chromium",available?"feed available":"feed unavailable","PASS Deck Tune first click, optional compare, suggestions/back, tab reset and navigation");
  }catch(e){console.error("visible state",await p.locator("body").innerText());if(process.env.SCREENSHOT_DIR)await p.screenshot({path:path.join(process.env.SCREENSHOT_DIR,(apple?"webkit":"chromium")+"-"+available+"-FAIL.png")});throw e;}finally {await ctx.close()}

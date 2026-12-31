@@ -82,7 +82,7 @@ async function journey(browser,width,height,scenario){
     await p.waitForSelector("#planRow");await total(n);await fit();
     assert.doesNotMatch(await p.innerText("#deckFitBody"),/\bstrength\b/i);
     if(!valid){
-      assert.equal(await p.locator("#qualityGuide,#increaseStrength,#stScore,#stPower,#drawOdds,#bracketRow,#engineExamples").count(),0);
+      assert.equal(await p.locator("#qualityGuide,#earlyFinds,#stScore,#stPower,#drawOdds,#bracketRow,#engineExamples").count(),0);
       assert.equal(await p.innerText("#planText"),n+" of 100 cards");
       assert.equal(await p.locator("#roleRows li").count(),6);
       if(n!==100)assert.ok((await p.innerText(".dk-glance")).includes((n>100?"Cut ":"Add ")+Math.abs(100-n)+" card"));
@@ -156,52 +156,22 @@ async function journey(browser,width,height,scenario){
     await fit();
   }
   async function goal(start){
-    if(extra)await click("#increaseStrength");
-    else{
-      await click("#tuneView .round-restart");
-      const choice='#filterSheet[open] [data-goal="strength"]';
-      assert.equal(await p.locator(choice).count(),1);
-      await click(choice);
-      assert.equal(await p.inputValue("#roundGoal"),"strength");
-      assert.match(await p.innerText(choice),/More Consistent Starts/);
-      await click("#filterDone");
-    }
+    // Analysis offers an explicit Add search by role and Mana Value 1-3.
+    // The former hidden Tune goal (blended strength gate) is gone.
+    await side("[data-side=analysis]");
+    assert.equal(await p.locator("#increaseStrength").count(),0);
+    await click('#earlyFinds button[data-role="ramp"]');
+    await p.waitForSelector("body.tab-add");
+    assert.match(await p.innerText("#lookingAt"),/Ramp.*Mana Value 1–3/);
+    await mode("Tune");
     await p.waitForSelector(".tune-swap,.round-empty .round-restart");await fit();
     await click("#tuneView .round-restart");
-    assert.equal(await p.inputValue("#roundGoal"),"strength");
-    await click("#goalHelp summary");
-    assert.match(await p.innerText("#goalHelp"),/first 10 cards before mulligans/i);
-    assert.match(await p.innerText("#goalHelp"),/no power floor or ceiling/i);
+    assert.equal(await p.inputValue("#roundGoal"),"");
+    assert.equal(await p.locator('#filterSheet[open] [data-goal="strength"],#goalHelp').count(),0);
+    assert.equal(await p.textContent("#fManaMaxValue"),"No maximum","the discovery range stays in Add");
     await click("#filterSheetClose");
-    assert.equal(await p.isVisible(".tune-swap"),extra,"expected a controlled upgrade only in the ramp case");
-    if(await p.isVisible(".tune-swap")){
-      await click("#tuneView .round-restart");await click("#fShowPrice");
-      await p.fill("#roundBudget","0.01");
-      await click("#filterDone");
-      await p.waitForSelector(".round-empty .round-restart");
-      assert.equal(await p.isVisible(".tune-swap"),false);
-      await click("#tuneView .round-restart");await click("#fShowPrice");
-      assert.equal(+await p.inputValue("#roundBudget"),0.01);
-      await p.fill("#roundBudget","");
-      await click("#filterDone");
-      const after=await preview(start);
-      assert.doesNotMatch(await p.innerText(".trade-lines"),/check the full rules/i);
-      const cut=await p.locator(".tune-pair .glow-card").first().getAttribute("aria-label");
-      assert.notEqual(cut,"Sidar Kondo of Jamuraa");
-      assert.ok(after[1]>start[1]&&after[0]>start[0],"early access goal offered no improvement");
-      console.log(width,scenario,"early access",start,"to",after,cut);
-      await click(".tune-swap");assert.deepEqual(await score(),after);
-      await mode("Tune");await click("#tuneView .undo-pair");
-    }else{
-      assert.equal(await p.locator("#swapImpact,.round-retry").count(),0);
-      assert.match(await p.innerText("#tuneView"),/No Match for More Consistent Starts/);
-      await click("#tuneView .round-restart");await click('#filterSheet[open] [data-goal=""]');
-      assert.equal(await p.inputValue("#roundGoal"),"");
-      await click("#filterDone");
-      await p.waitForSelector(".tune-swap,.round-empty .round-restart");
-      if(!extra||await p.isVisible(".tune-swap"))await preview(start);
-      console.log(width,scenario,"early access abstention and goal recovery");
-    }
+    assert.doesNotMatch(await p.innerText("#tuneView"),/More Consistent Starts/);
+    console.log(width,scenario,"early discovery is an Add search; Tune keeps its own filters");
     assert.deepEqual(await score(),start);
   }
   try{
@@ -294,7 +264,7 @@ async function journey(browser,width,height,scenario){
       await click("#swapImpact > summary");
       assert.match(await p.innerText("#swapImpact"),/first 10 cards before mulligans/i);
       await click("#swapImpact > summary");
-      assert.equal(await p.locator(".tune-pair .glow-card").last().getAttribute("aria-label"),yarus.name);
+      assert.equal(await p.locator(".tune-pair .tune-in .glow-card").getAttribute("aria-label"),yarus.name);
       await click(".tune-swap");assert.deepEqual(await score(),after);
       await p.emulateMedia({colorScheme:light?"dark":"light"});
       await p.reload({waitUntil:"domcontentloaded"});await loaded();

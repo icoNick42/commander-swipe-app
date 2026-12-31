@@ -52,7 +52,9 @@ async function run(browser,w,h,scenario="round") {
   p.setDefaultTimeout(url.startsWith("https:")?25000:8000);
   const click=s=>phone?p.tap(s):p.click(s);
   const body=()=>p.innerText("#tuneView");
-  const names=()=>p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
+  // [Out, In] by role; the In card is shown first.
+  const names=()=>p.evaluate(()=>{const g=document.querySelector(".tune-pair");
+    return g?[".tune-out",".tune-in"].map(s=>g.querySelector(s+" .glow-card")?.getAttribute("aria-label")):[];});
   const total=async()=>assert.equal(Number(await p.textContent("#deckTotal")),100);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"layout overflow");
   const filters=async()=>{await click("#tuneView .round-restart");await p.waitForSelector("#filterSheet[open]");};
@@ -87,7 +89,7 @@ async function run(browser,w,h,scenario="round") {
       assert.ok(kept.size>=2,"expected more than one basic land match");
       await p.waitForSelector(".round-empty");
       await click(".round-finish");
-      assert.match(await body(),new RegExp(kept.size+" kept"));
+      assert.match(await body(),new RegExp(kept.size+" protected"));
       console.log(w,"kept basic lands excluded from generated swaps",[...kept]);
       return;
     }
@@ -135,8 +137,9 @@ async function run(browser,w,h,scenario="round") {
       console.log(w,"only failed fallback is retried, successful Scryfall cards become available");
       return;
     }
-    await filters();await chooseGoal("draw");await click("#fShowPrice");
-    await p.fill("#roundBudget","10");await apply();
+    await filters();await chooseGoal("draw");
+    assert.equal(await p.locator("#fShowPrice,#fShowOwned,#roundBudget").count(),0);
+    await apply();
     const seen=new Set(),added=new Set();
     for(let i=0;i<2;i++){
       await p.waitForSelector(".tune-swap");
@@ -152,16 +155,13 @@ async function run(browser,w,h,scenario="round") {
     await fit();await spacing();
     await filters();
     assert.equal(await p.inputValue("#roundGoal"),"draw");
-    await click("#fShowPrice");
-    assert.equal(+await p.inputValue("#roundBudget"),10);
-    await p.fill("#roundBudget","2.49");await click("#filterDone");
-    await p.waitForSelector("#filterSheet[open] #fError:not(:empty)");
-    await p.fill("#roundBudget","10");await click("#fShowDiscover");
     await chooseGoal("");await apply();
+    let protectedOut=null;
     for(let i=2;i<8;i++) {
       await p.waitForSelector(".tune-swap");
       const [out,inc]=await names();assert.ok(!added.has(out)&&!seen.has(inc));
-      seen.add(inc);
+      if(i===2)protectedOut=out;
+      else {assert.notEqual(out,protectedOut);seen.add(inc);}
       await click(i===2?".tune-keep":".tune-pass");
     }
     await p.waitForSelector(".tune-swap");await fit();
@@ -171,32 +171,32 @@ async function run(browser,w,h,scenario="round") {
     const next=await names();
     await click(".round-finish");
     assert.match(await body(),/8 reviewed/);
-    assert.match(await body(),/2 active swaps/);assert.match(await body(),/\$2\.50 of \$10\.00/);
+    assert.match(await body(),/2 active swaps/);assert.doesNotMatch(await body(),/\$\d+\.\d+ of \$\d+/);
     await click(".round-resume");assert.deepEqual(await names(),next);
     await filters();await chooseGoal("draw");await apply();
     await spacing();await click("#tuneView .undo-pair");await total();
     assert.equal((await names())[1],draw.find(x=>x.name!==[...added][0]).name);
     await click(".tune-pass");
     await click(".round-finish");assert.match(await body(),/1 active swap/);
-    assert.match(await body(),/\$1\.25 of \$10\.00/);
-    await p.getByRole("button",{name:/^New Round$/i}).click();
-    await p.waitForSelector(".tune-swap");
-    await filters();assert.equal(await p.inputValue("#roundGoal"),"");
-    await chooseGoal("draw");await apply();
+    assert.doesNotMatch(await body(),/\$\d+\.\d+ of \$\d+/);
+    await p.getByRole("button",{name:"Clear Recap & Return",exact:true}).click();
+    await p.waitForSelector(".round-empty");
+    await filters();assert.equal(await p.inputValue("#roundGoal"),"draw");
+    await apply();
     await p.waitForSelector(".round-empty");await spacing();
     await click(".round-revisit");
     assert.equal((await names())[1],[...added][1]);
     await click(".tune-swap");await total();
     await click(".round-browse");
     assert.ok(!added.has((await names())[0])&&!seen.has((await names())[1]));
-    await filters();await click("#fShowPrice");await p.fill("#fPrice","1.24");await apply();
+    await filters();await p.fill("#fManaMin",await p.getAttribute("#fManaMin","max"));await apply();
     await p.waitForSelector(".round-empty");
     assert.match(await body(),/filter/i);await fit();await spacing();
-    await filters();await click("#fShowPrice");await p.fill("#fPrice","");await apply();
+    await filters();await p.fill("#fManaMin","0");await apply();
     await p.waitForSelector(".tune-swap");
     assert.ok(!added.has((await names())[0])&&!seen.has((await names())[1]));
     await total();
-    console.log(w,"Draw exhausted, goals, 8 reviews, active swaps, budget, recap, resume, undo, new round, passes, filters, spacing passed");
+    console.log(w,"Draw exhausted, goals, 8 reviews, active swaps, mana range, recap, resume, undo, clear recap, passes, filters, spacing passed");
   } catch(e) {
     console.error(w,(await p.innerText("body")).slice(0,900),errors);
     throw e;

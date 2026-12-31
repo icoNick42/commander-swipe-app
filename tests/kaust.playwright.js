@@ -44,8 +44,8 @@ async function run(browser,w,h,options,goal=""){
       await p.waitForSelector("#filterSheet",{state:"hidden"});
     }
     for(let i=0;i<=options.length;i++){
-      await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):is(:has-text(\"No More Swaps\"),:has-text(\"No Swap Ideas Match This Filter\"))");
-      const [out,inc]=await p.locator(".tune-pair button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
+      await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):is(:has-text(\"No More Swap Suggestions\"),:has-text(\"No Swap Ideas Match This Filter\"))");
+      const [inc,out]=await p.locator(".tune-pair .glow-card").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
       if(!inc){
         const body=await p.innerText("#tuneView");
         assert.doesNotMatch(body,/No more comparisons|[0-9]+ of 5/);

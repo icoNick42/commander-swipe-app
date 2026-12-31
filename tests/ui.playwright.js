@@ -186,7 +186,9 @@ async function check(browser,w,h){
     await p.click("#startOverBtn");
     await p.click("#resetConfirm");
     await cardCount(100);
-    await p.click("#undoChoices");
+    await p.click("#deckBtn");
+    await p.click("#resetChoices");
+    await p.click("#previousReset");
     await choose("Add");
     await p.click("#undoBtn");
     assert.equal(await copy(p),base);

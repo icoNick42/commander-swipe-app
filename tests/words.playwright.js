@@ -53,7 +53,9 @@ async function audit(p, selector) {
   await area.waitFor();
   const result = await area.evaluate(e => {
     const label = n => ["title","aria-label","alt"].map(k=>n.getAttribute(k)).filter(Boolean).join(" ");
-    return {words:[e.textContent,label(e),...Array.from(e.querySelectorAll("*"),label)].join("\n"),
+    const prose = e.cloneNode(true);
+    prose.querySelectorAll("[data-function-key]").forEach(tag=>tag.remove());
+    return {words:[prose.textContent,label(e),...Array.from(e.querySelectorAll("*"),label)].join("\n"),
       overflow:e.scrollWidth - e.clientWidth,view:document.body.scrollWidth-innerWidth};
   });
   assert.doesNotMatch(result.words,raw,selector+" leaks shorthand or scores. "+result.words.slice(0,180));
@@ -66,21 +68,24 @@ async function check(browser,w,h) {
   };
   try {
     await mode(p,"Add");
-    const why="#stage .meta .why";
-    // On a phone the card is the way in: a tap opens it large with its details.
-    const phone=w<900,addWhy=phone?"#cardViewActions .why":why;
-    if(phone){assert.equal(await p.locator(why).count(),0);await p.click("#stage .card");await p.waitForSelector("#cardView[open]");}
-    await p.click(addWhy+" summary");
-    await audit(p,addWhy);
+    const why="#stage .meta > .why";
+    // Everyone can open the same exact rules reference from the card.
+    if(w<900) assert.equal(await p.locator(why).count(),0);
+    await p.click("#stage .card");
+    await p.waitForSelector("#cardView[open]");
+    const cardRules="#cardView .effect-details";
+    assert.equal(await p.locator(cardRules).evaluate(el=>el.open),false);
+    await p.click(cardRules+" > summary");
+    await audit(p,cardRules);
     await audit(p,"#stage .card");
     const addAlt=await p.getAttribute("#stage .card img","alt");
     const added=all.find(c=>addAlt.startsWith(c.name+". "));
     assert.ok(added && added.oracle_text,"expected a known card with rules");
     assert.ok(addAlt.includes(added.type_line),"preserve the type in accessible text");
-    assert.ok((await p.textContent(addWhy+" .whybody")).length>15);
+    assert.ok((await p.textContent(cardRules+" .effect-note")).length>15);
     await snap("add");
-    if(phone){await p.click("#cardViewClose");await p.waitForSelector("#cardView",{state:"hidden"});}
-    else await p.click(why+" summary");
+    await p.click("#cardViewClose");
+    await p.waitForSelector("#cardView",{state:"hidden"});
     await p.click('#actions [data-choice="add"]');
     assert.equal(await total(p),101);
     assert.equal(await p.locator("#swapLine,#swapSheet,#overCuts,#altCuts,.side .cutideas").count(),0);
@@ -107,7 +112,7 @@ async function check(browser,w,h) {
     const impact=p.locator("#cutListView .pending-impact").first();
     await impact.locator("summary").click();
     await impact.locator(".projected").waitFor();
-    assert.match(await impact.innerText(),/Quality[\s\S]*Early access/);
+    assert.match(await impact.innerText(),/Early draw odds[\s\S]*first-10 draw estimate/);
     assert.ok(await impact.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await impact.locator("summary").click();
     const long=p.locator("#cutListView .cut-info details.fns summary").first();
@@ -118,7 +123,7 @@ async function check(browser,w,h) {
     }
     await snap("list");
     await p.locator("#cutListView li .thumb").first().click();
-    await p.click("#cardView .effect-details summary");
+    await p.click("#cardView .effect-details > summary");
     await audit(p,"#cardView");
     await p.waitForFunction(()=> {
       const e=document.querySelector("#cardView .effect-details[open]");
@@ -127,13 +132,13 @@ async function check(browser,w,h) {
     await snap("card");
     await p.click("#cardViewClose");
     await p.click("#cutShowSwipe");
-    await p.click(why+" summary");
+    await p.click(why+" > summary");
     await audit(p,why);
     await audit(p,"#stage .card");
     assert.ok((await p.textContent(why+" .whybody")).length>20); assert.doesNotMatch(await p.textContent(why+" .whybody"),/What you lose/);
     assert.ok((await p.getAttribute("#stage .card img","alt")).startsWith(cut.slice(4)));
     await snap("cut");
-    await p.click(why+" summary");
+    await p.click(why+" > summary");
     await p.click('#actions [data-choice="skip"]');
     assert.equal(await total(p),100);
     await p.click("#stage .undo-cut");

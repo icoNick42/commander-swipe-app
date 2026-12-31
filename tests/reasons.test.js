@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const CS = require("../core.js");
 const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
-const source = page.slice(page.indexOf("function explainPick("), page.indexOf("function fitDetails("));
+const source = page.slice(page.indexOf("function presentRoleText("), page.indexOf("function whatOutRoles(")) + "\n" + page.slice(page.indexOf("function explainPick("), page.indexOf("function fitDetails("));
 const { explainPick, cutLead, giveUp, swapExplanation } = new Function(
   "CS", source + "\nreturn { explainPick, cutLead, giveUp, swapExplanation };"
 )(CS);

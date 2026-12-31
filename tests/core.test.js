@@ -7614,48 +7614,58 @@ test("cycle 93: CS.cutTitle: Cut Cards only cuts back to 100", () => {
   [CS.cutTitle(3), CS.cutTitle(0), CS.cutTitle(-2)].forEach((t) => assert.ok(!/\.$/.test(t), "short tags, no closing period: " + t));
 });
 
-test("cycle 93: CS.listGroups puts every list in one group, in one order", () => {
+test("Browse groups put every player-facing list in one dimension", () => {
   const P = (key, group) => ({ key, group });
   const roles = CS.ROLES.map((r) => P("role:" + r.key, "role"));
-  // the page's order: Best for your deck, EDHREC's piles, Closers, Combos, Good in any deck, the roles, themes, Power up
-  const main = ["fit", "best", "creatures", "spells", "artifacts", "enchantments", "lands", "other", "closers", "combos", "any"].map((k) => P(k, "main"));
-  const piles = main.concat(roles, [P("theme:tokens", "theme"), P("theme:aristocrats", "theme"), P("power", "theme")]);
-  const flat = (gs) => gs.flatMap((x) => x.keys);
-  const g = CS.listGroups(piles, "fit");
-  assert.deepEqual(
-    g.map((x) => x.head),
-    ["Best for Your Deck", "By Job", "By Type", "Closers and Combo Pieces", "Themes"],
+  const types = CS.BROWSE_TYPES.map((type) => P("type:" + type, "type"));
+  const discovery = ["best", "any", "radar", "other", "combos", "theme:combo", "power"];
+  const piles = [P("fit", "main"), P("closers", "role"), P("spells", "internal"),
+    P("theme:tokens", "theme"), P("theme:aristocrats", "theme")].concat(
+    roles, types, discovery.map((key) => P(key, "discovery")),
   );
-  assert.deepEqual(g.map((x) => x.head), CS.LIST_GROUP_HEADS);
-  assert.deepEqual(g[0].keys, ["fit", "best", "any"]);
-  assert.deepEqual(g[1].keys, CS.ROLES.map((r) => "role:" + r.key), "the roles in CS.ROLES order");
-  assert.deepEqual(g[2].keys, ["creatures", "spells", "artifacts", "enchantments", "lands", "other"]);
-  assert.deepEqual(g[3].keys, ["closers", "combos"]);
-  assert.deepEqual(g[4].keys, ["theme:tokens", "theme:aristocrats", "power"], "themes as listed, then Power up");
-  assert.deepEqual(flat(g).slice().sort(), piles.map((p) => p.key).sort(), "every list exactly once");
-  // the input order of the fixed groups doesn't matter
-  assert.deepEqual(flat(CS.listGroups(main.slice().reverse().concat(roles.slice().reverse()), "fit")), flat(CS.listGroups(main.concat(roles), "fit")));
-  // a build: For your build leads, then Filled for you, then Best for your deck
-  const build = [P("fills", "main"), P("build", "main")].concat(piles);
-  const gb = CS.listGroups(build, () => "build");
-  assert.deepEqual(gb[0].keys, ["build", "fills", "fit", "best", "any"]);
-  assert.equal(new Set(flat(gb)).size, build.length);
-  assert.equal(flat(gb).length, build.length);
-  // no Closers or Combos list: left out, and so is the empty group
-  const none = CS.listGroups(piles.filter((p) => p.key !== "closers" && p.key !== "combos"), "fit");
-  assert.ok(!none.some((x) => x.head === "Closers and Combo Pieces"));
-  assert.ok(!flat(none).includes("closers") && !flat(none).includes("combos"));
-  // only Combos: the group stays with one list
-  assert.deepEqual(CS.listGroups([P("fit", "main"), P("combos", "main")], "fit")[1], { head: "Closers and Combo Pieces", keys: ["combos"] });
-  // no EDHREC page: Best for your deck, Good in any deck and the roles
-  assert.deepEqual(CS.listGroups([P("fit", "main"), P("any", "main")].concat(roles), "fit").map((x) => x.head), ["Best for Your Deck", "By Job"]);
-  // a list no group names still shows once, by its group; a repeated key counts once
-  const odd = CS.listGroups([P("fit", "main"), P("role:new", "role"), P("theme:x", "theme"), P("mystery", "main"), "fit"], "fit");
-  assert.deepEqual(
-    odd.map((x) => x.head + ": " + x.keys.join(",")),
-    ["Best for Your Deck: fit", "By Job: role:new", "By Type: mystery", "Themes: theme:x"],
-  );
+  const groups = CS.listGroups(piles, "fit");
+  const flat = (groups) => groups.flatMap((group) => group.keys);
+  assert.deepEqual(groups.map((group) => group.id), ["ideas", "role", "type", "theme", "discovery"]);
+  assert.deepEqual(groups.map((group) => group.head), CS.LIST_GROUP_HEADS);
+  assert.deepEqual(groups[0].keys, ["fit"]);
+  assert.deepEqual(groups[1].keys, roles.map((role) => role.key).filter((key) => key !== "role:haste").concat("closers"));
+  assert.deepEqual(groups[2].keys, types.map((type) => type.key));
+  assert.deepEqual(groups[3].keys, ["theme:tokens", "theme:aristocrats"]);
+  assert.deepEqual(groups[4].keys, discovery.concat("role:haste"));
+  assert.deepEqual(flat(groups).sort(), piles.filter((pile) => pile.group !== "internal").map((pile) => pile.key).sort());
+  const build = CS.listGroups(piles.concat([P("fills", "main"), P("build", "main"), "fit"]), () => "build");
+  assert.deepEqual(build[0].keys, ["build", "fills", "fit"]);
+  assert.equal(new Set(flat(build)).size, flat(build).length);
+  assert.deepEqual(CS.listGroups(["fit", "combos"], "fit").map((group) => group.id), ["ideas", "discovery"]);
   assert.deepEqual(CS.listGroups(null, "fit"), []);
+});
+
+test("Browse types resolve literal Oracle types, including multitype and split cards", () => {
+  const types = (typeLine, layout, frontType) => CS.browseCardTypes({ typeLine, layout, frontType });
+  assert.deepEqual(types("Legendary Artifact Creature — Golem"), ["creature", "artifact"]);
+  assert.deepEqual(types("Kindred Instant — Shapeshifter"), ["instant", "kindred"]);
+  assert.deepEqual(types("Instant — Adventure"), ["instant"]);
+  assert.deepEqual(types("Instant // Sorcery", "split", "Instant"), ["instant", "sorcery"]);
+  assert.deepEqual(types("Battle — Siege // Creature — Dragon", "transform", "Battle — Siege"), ["battle"]);
+  assert.deepEqual(types("Instant // Land", "modal_dfc", "Instant"), ["instant"]);
+  assert.deepEqual(types("Enchantment — Class"), ["enchantment"]);
+  assert.deepEqual(types("Legendary Planeswalker — Chandra"), ["planeswalker"]);
+});
+
+test("Local Tokens requires shared token production and role browsing requires its own evidence", () => {
+  const card = (type_line, oracle_text) => CS.slimCard({ name: "Browse fixture", type_line, oracle_text });
+  const maker = card("Artifact Creature — Construct", "When this creature enters, create a 1/1 colorless Servo artifact creature token.");
+  const teamPayoff = card("Enchantment", "Creatures you control get +1/+1.");
+  const draw = card("Sorcery", "Draw two cards.");
+  assert.equal(CS.matchesBrowseTheme("tokens", maker), true);
+  assert.equal(CS.matchesBrowseTheme("tokens", teamPayoff), false);
+  assert.equal(CS.matchesBrowseTheme("go-wide", teamPayoff), true);
+  assert.equal(CS.matchesBrowseTheme("tokens", draw), false);
+  assert.equal(CS.matchesBrowseTheme("attack-triggers", maker), false);
+  assert.equal(CS.matchesBrowseRole("tokens", maker, CS.cardFunctions(maker)), true);
+  assert.equal(CS.matchesBrowseRole("tokens", teamPayoff, CS.cardFunctions(teamPayoff)), false);
+  assert.equal(CS.matchesBrowseRole("draw", draw, CS.cardFunctions(draw)), true);
+  assert.equal(CS.matchesBrowseRole("draw", maker, CS.cardFunctions(maker)), false);
 });
 
 test("cycle 93: CS.filterCount counts card types and Hide Game Changers, not Game Changers in a build", () => {

@@ -87,7 +87,7 @@ async function check(browser,w,h){
   const total=async n=>assert.equal(Number(await p.textContent("#deckTotal")),n);
   async function feedback(tune) {
     const area=tune?"#tuneView .swap-more-info":phone?"#cardViewActions .why":"#stage .meta .why";
-    const card=tune?await p.locator("#tuneView .tune-pair .glow-card").last().getAttribute("aria-label"):
+    const card=tune?await p.locator("#tuneView .tune-pair .tune-in .glow-card").getAttribute("aria-label"):
       await p.textContent("#stage .meta .cardname");
     const title="Not right for my deck", where=tune?"Tune Deck":"Add Cards";
     const button=area+" .feedback-trigger", dialog="#feedbackSheet";
@@ -151,27 +151,19 @@ async function check(browser,w,h){
     const first=await name();
     assert.equal(radar.length,0);
     await click("#filtersBtn");await click("#fGems");
-    await click("#fShowOwned");
-    await fit();
-    await p.fill("#fOwned","https://example.com/list");
-    await click("#filterDone");
-    assert.match(await p.textContent("#fError"),/names/);
-    await p.fill("#fOwned",picks.slice(0,4).map((x,i)=>i?"1 "+x.name+" (ABC) 42":x.name).join("\n"));
-    await click("#fShowPrice");await p.fill("#fPrice","-1");
-    await click("#filterDone");
-    assert.match(await p.textContent("#fError"),/price/);
-    await p.fill("#fPrice","1.25");
-    await click("#fShowTypes");await click('[data-focus="army"]');
+    assert.equal(await p.locator("#fShowPrice,#fShowOwned,#fOwned,#fPrice").count(),0);
+    await click("#fShowTypes");await click('#fTypes [data-type="creature"]');
     await click("#filterDone");await p.waitForSelector("#stage .browse-stats");
-    assert.equal(await name(),picks[1].name);
-    assert.match(await p.textContent("#stage .browse-stats"),/3 of 100 EDHREC decks.*1\.25/);
-    assert.match(await p.textContent("#lookingAt"),/Hidden Gems.*Owned/);
-    assert.ok(!(await storage(p)).includes("(ABC) 42"));
+    const shown=await name();
+    assert.ok(picks.some((c,i)=>c.name===shown&&i%3&&CS.cardTypes(CS.slimCard(c)).includes("creature")));
+    assert.match(await p.textContent("#stage .browse-stats"),/3 of 100 EDHREC decks/);
+    assert.match(await p.textContent("#lookingAt"),/Hidden Gems/);
     await fit();await mode("Tune");await click("#tuneView .round-restart");
-    await click("#fShowPrice");
-    assert.equal(await p.inputValue("#fPrice"),"1.25");
-    await p.fill("#fPrice","1.24");await click("#filterDone");
+    await click("#fShowTypes");assert.equal(await p.getAttribute('#fTypes [data-type="creature"]',"aria-pressed"),"true");
+    await click("#fShowDiscover");await p.fill("#fManaMin",await p.getAttribute("#fManaMin","max"));
+    await click("#filterDone");
     await mode("Add");await p.waitForSelector("#stage .empty");
+
     await click("#filtersBtn");await click("#filterReset");await click("#filterDone");
     await p.waitForSelector("#stage .card");assert.equal(await name(),first);
     async function pile(key){
@@ -190,7 +182,7 @@ async function check(browser,w,h){
     assert.equal(await name(),picks[0].name);
     await pile("fit");await p.waitForSelector("#stage .card");
     assert.equal(await name(),first);
-    console.log(w,"budget, collection, playstyle, inclusion, list order and set radar passed");
+    console.log(w,"mana value, card type, inclusion, list order and set radar passed");
   }
   try {
     await p.goto(url,{waitUntil:"domcontentloaded"});
@@ -211,23 +203,18 @@ async function check(browser,w,h){
     assert.equal(await p.locator("#filterSheet[open],.round-start,#roundGoal:visible").count(),0);
     await total(100);await fit();
     assert.equal(await storage(p),saved);
-    await click(".round-restart");await click("#fShowPrice");
-    await p.fill("#roundBudget","-3");await click("#filterDone");
-    await p.waitForSelector("#filterSheet[open] #fError:not(:empty)");
-    await p.fill("#roundBudget","1.25");await click("#filterDone");
-    await p.waitForSelector(".tune-swap");
-    await fit();
+    await click(".round-restart");
+    assert.equal(await p.locator("#fShowPrice,#fShowOwned,#roundBudget").count(),0);
+    await click("#filterDone");
+    await p.waitForSelector(".tune-swap");await fit();
     await click(".tune-swap");await total(100);
     await p.waitForSelector("#tuneView .undo-pair");
-    assert.match(await p.textContent("#tuneView"),/quoted cards in budget/);
-    assert.equal(await p.locator(".tune-swap").count(),0);
-    await click(".round-finish");
-    assert.match(await p.textContent("#roundRecap"),/\$1\.25 of \$1\.25/);
+    await click(".round-finish");await p.waitForSelector("#roundRecap");
     await click(".undo-pair");await total(100);
     assert.equal(await p.locator(".round-copy").count(),0);
-    await p.getByRole("button",{name:/^New Round$/i}).click();
+    await p.getByRole("button",{name:"Clear Recap & Return",exact:true}).click();
     await p.waitForSelector(".tune-swap");
-    const names=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
+    const names=await p.evaluate(()=>[".tune-out",".tune-in"].map(s=>document.querySelector(".tune-pair "+s+" .glow-card").getAttribute("aria-label")));
     await click(".tune-swap");
     for(const sel of [".tune-pass",".tune-keep",".tune-pass",".tune-pass"]) await click(sel);
     await p.waitForSelector(".tune-swap");await click(".round-finish");
@@ -268,7 +255,7 @@ async function check(browser,w,h){
     assert.equal((await p.evaluate(()=>window.copied)).trim(),stock.trim());
     requests.forEach(audit);
     console.log(w,"audited requests",requests.length,{samplePosts,importPosts,cardNames:lookupNames.length,shareRequests:0});
-    console.log(w,"trial, retry, budget, five picks, sharing, voluntary feedback, undo, persistence and deck export passed");
+    console.log(w,"trial, retry, five picks, sharing, voluntary feedback, undo, persistence and deck export passed");
   }catch(e){
     console.error(w,p.url(),(await p.innerText("body")).slice(0,890));
     throw e;

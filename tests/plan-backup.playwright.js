@@ -73,7 +73,18 @@ const download=async p=>{
 
 async function verify(browser,w,h){
  const p=await start(browser,w,h);await load(p);
- if(w<900)await p.click("#tabDeck");await p.click('[data-side="analysis"]');await p.click("#planChangeBtn");await p.waitForSelector("#planSheet[open] .goal-editor");
+ if(w<900)await p.click("#tabDeck");await p.click('[data-side="analysis"]');
+ assert.equal(await p.locator('#openMap,[aria-controls="synergyMap"]').count(),0);
+ assert.equal(await p.getByRole("button",{name:/synergy map/i}).count(),0);
+ assert.equal(await p.locator("#synergyMap").isVisible(),false);
+ assert.deepEqual(await p.locator("#sideTabs button").allTextContents(),["Cards","Changes","Analysis"]);
+ assert.match(await p.locator(".dk-roles .dknote").first().innerText(),/Includes commander.*Goals are guides, not minimum requirements/);
+ assert.equal(await p.locator("#stScore,#stPower,.score-part,.score-step").count(),0);
+ assert.doesNotMatch(await p.locator("#deckFitBody").innerText(),/checklist points|for full points|quality score|first 10 draw average|finisher draw odds/i);
+ const landCount=parseInt(await p.locator(".dk-opening .dkside").innerText());assert.equal(Number(await p.locator("#expectedOpeningLands b").innerText()),Number((7*landCount/99).toFixed(1)));
+ assert.equal(await p.locator("#qualityGuide .power-cards").count(),3);
+ if(await p.locator(".dk-game").count()) assert.ok(await p.locator(".dk-game").evaluate(e=>e.compareDocumentPosition(document.querySelector(".dk-glance"))&Node.DOCUMENT_POSITION_FOLLOWING));
+ await p.click("#planChangeBtn");await p.waitForSelector("#planSheet[open] .goal-editor");
  for(const key of ["go-wide","combats","artifacts"]){const loc=p.locator('[data-run="'+key+'"]');if(await loc.getAttribute("data-state")!=="selected")await loc.click()}
  for(const key of ["aggro","drain"]){const loc=p.locator('[data-win="'+key+'"]');if(await loc.getAttribute("data-state")!=="selected")await loc.click()}
  await p.click("#planRejectMode");await p.locator('[data-run="stax"]').click();await p.click("#planRejectMode");

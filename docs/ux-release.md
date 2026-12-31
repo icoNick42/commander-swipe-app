@@ -1,6 +1,6 @@
 # Player review before an interface release
 
-Publication waits for both browser checks and a fresh, uncoached review of the exact candidate. A working button can still be unclear. The review is a human decision documented in the release evidence. The checker verifies that evidence is present and current. It cannot judge the reviewer’s independence or replace their judgment.
+Publication requires real browser checks and proportionate independent review of the exact candidate. Routine owner-authorized feedback corrections may ship after those checks; the live app is the normal feedback surface. A fresh uncoached human review is required when a material design decision, recommendation-ranking change, data risk, audience or scope change, or other meaningful unresolved risk needs the owner, unless they explicitly authorize an exact exception. A working button can still be unclear: preserve observed failures and independent evidence. Do not invent a player review or claim that the human-review checker passed when it was not applicable.
 
 ## What a player should experience
 
@@ -75,4 +75,4 @@ After the blind session, fill the generated private `review.json` from actual ob
 node tests/ux-release.js verify ../player-review
 ```
 
-This command checks the recorded revision, scope, test logs, images and review. It never pushes. Only release the verified commit after the ordinary suite, independent review, permissions, clean status and latest upstream checks all pass. Confirm the public entry point, exact assets and affected workflows after deployment. If a check cannot be completed, report the candidate and hold release.
+This command checks the recorded revision, scope, test logs, images and review when a human review is required; it never pushes. Routine authorized corrections use applicable exact browser and regression results, independent review, permission, clean status and latest upstream checks. Confirm the public entry point, exact assets and affected workflows after deployment. Hold release for a material unresolved defect or missing required evidence; record any inapplicable or unavailable check honestly.

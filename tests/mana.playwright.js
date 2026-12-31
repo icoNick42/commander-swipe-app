@@ -67,10 +67,10 @@ async function journey(browser,width,height,picks){
   }
   const seen=new Set();
   async function next(){
-    await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):is(:has-text(\"No More Swaps\"),:has-text(\"No Swap Ideas Match This Filter\"))");
+    await p.waitForSelector(".tune-swap,.round-empty:has(.round-restart):not(:has(.round-retry)):is(:has-text(\"No More Swap Suggestions\"),:has-text(\"No Swap Ideas Match This Filter\"))");
     await total();
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"width overflow");
-    const [out,inc]=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
+    const [inc,out]=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
     if(inc){
       assert.ok(!seen.has(inc)&&picks.some(c=>c.name===inc),inc);
       assert.ok((reverse?heavyCards:deck).some(c=>c.name===out),out);
@@ -143,7 +143,7 @@ async function journey(browser,width,height,picks){
         await click(".round-finish");
         assert.match(await p.innerText("#roundRecap"),/8 reviewed this round/);
         await click("#roundRecap .round-resume");
-        assert.deepEqual(await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label"))),[out,inc]);
+        assert.deepEqual(await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label"))),[inc,out]);
       }
       await click(".tune-swap");await total();
       await click(".round-finish");assert.match(await body(),/1 active swap/);

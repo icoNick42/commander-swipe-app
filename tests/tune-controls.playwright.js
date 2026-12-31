@@ -58,7 +58,7 @@ async function run(browser,width,height,scheme){
   }
   async function pair(){
     await p.waitForSelector(".tune-swap");await fit();
-    const [out,inc]=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
+    const [inc,out]=await p.locator(".tune-pair .glow-card").evaluateAll(xs=>xs.map(x=>x.getAttribute("aria-label")));
     assert.ok(out&&inc&&out!==inc);
     const labels=await p.locator(".tune-actions button").evaluateAll(xs=>xs.map(el=>[el.innerText,el.getAttribute("aria-label")]));
     assert.equal(labels.length,3);
@@ -70,7 +70,7 @@ async function run(browser,width,height,scheme){
     assert.match(labels[0][0],/Avoid Cuts/);
     assert.match(labels[1][0],/For Now/);
     assert.match(labels[2][0],/Replace Now/);
-    assert.deepEqual(await p.locator(".tune-pair h3").allInnerTexts(),["Out","In"]);
+    assert.deepEqual(await p.locator(".tune-pair h3").allInnerTexts(),["In","Out"]);
     assert.equal(await p.isVisible(".trade-card"),false);
     const costs=await p.locator(".trade-card .tune-cost").allTextContents();
     assert.equal(costs.length,2);
@@ -110,14 +110,15 @@ async function run(browser,width,height,scheme){
     assert.deepEqual(await kept(),[protectedPair.out]);
     const swap=await pair();
     assert.notEqual(swap.out,protectedPair.out);
-    assert.ok(![skipped.inc,protectedPair.inc].includes(swap.inc));
+    assert.notEqual(swap.inc,skipped.inc);
+    assert.equal(swap.inc,protectedPair.inc,"protecting the outgoing card does not skip the incoming card when an alternate outgoing is available");
     assert.equal(await exported(),original,"skipping and keeping must not change the list");
     await mode("Tune");assert.deepEqual(await pair(),swap);
     await act(".tune-swap","ArrowRight",swap.out,swap.inc);
     const next=await pair();
     assert.ok(![skipped.inc,protectedPair.inc,swap.inc].includes(next.inc));
     assert.notEqual(next.out,protectedPair.out);
-    assert.equal(await p.innerText("#tuneView .undo-pair"),"Undo · Restore "+swap.out+" and remove "+swap.inc);
+    assert.equal(await p.innerText("#tuneView .undo-pair"),"Undo swap. Restore "+swap.out+" and remove "+swap.inc);
     await click("#tuneView .round-finish");await fit();
     const recap=await p.textContent("#roundRecap");
     assert.match(recap,/3 reviewed/);assert.match(recap,/1 active swap/);

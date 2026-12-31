@@ -396,9 +396,13 @@ async function imported(t){
     const first=await t.name();await swipe(0,-65);assert.equal(await t.name(),first,"a short push up");assert.equal(await p.isVisible("#cardView"),false);
     // Card details fit the phone, however long the line that explains the card.
     await p.locator("#stage .card").tap();await p.waitForSelector("#cardView[open]");
-    const wide=await p.evaluate(()=>{const d=document.querySelector("#cardView"),line=d.querySelector(".why > summary");
-      line.lastElementChild.textContent="Tap for any commander color. Adds mana without using a land. ".repeat(3);
-      return [d.scrollWidth-d.clientWidth,line.scrollWidth-line.clientWidth];});
+    const rules=p.locator("#cardView .effect-details");
+    assert.equal(await rules.evaluate(el=>el.open),false,"rules stay folded when art is available");
+    await rules.locator(":scope > summary").tap();
+    const wide=await rules.evaluate(el=>{
+      const dialog=el.closest("dialog"), body=el.querySelector("div");
+      return [dialog.scrollWidth-dialog.clientWidth,body.scrollWidth-body.clientWidth];
+    });
     assert.ok(wide.every(x=>x<=1),"card details fit the phone "+wide);
     await p.keyboard.press("Escape");await p.waitForTimeout(600);
     await swipe(100,-120);assert.equal(await t.total(),102,"a slanted drag adds");

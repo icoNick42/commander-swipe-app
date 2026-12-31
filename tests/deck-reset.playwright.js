@@ -151,9 +151,13 @@ async function check(browser,width,height,build,isolation=false){
     }else{
       await load(original);
       assert.equal(await total(),100);await mode("Tune");
+      const compare=()=>click(".tune-compare-open:not([aria-disabled])");
+      await compare();
       await p.waitForSelector("#tuneView .tune-swap");
       assert.equal(await p.isVisible("#tuneView .round-finish"),false);
+      await click("#tuneView .comparison-more summary");
       await click(".tune-keep");await p.waitForSelector("#tuneView .round-finish");
+      await compare();
       await click(".tune-swap");
       assert.equal(await total(),100);await mode("Add");
     }
@@ -165,7 +169,7 @@ async function check(browser,width,height,build,isolation=false){
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     };
     const button=async sel=>{
-      // The notice may be re-rendered as card data arrives. Read it in one browser frame.
+      // Measure the entire target, including its horizontal viewport bounds.
       await p.waitForFunction(s=>{
         const node=document.querySelector(s);
         if(!node)return false;
@@ -176,7 +180,7 @@ async function check(browser,width,height,build,isolation=false){
     const edited=async yes=>{
       for(const id of ["segMaybe","segSkip"])assert.equal(await p.textContent("#"+id),yes?"1":"0",id);
     };
-    const openReset=async(menu=false)=>{
+    const openReset=async(menu=false,canReset=true)=>{
       if(menu||!await p.isVisible("#resetQuick")){await click("#deckBtn");await button("#resetChoices");await click("#resetChoices");}
       else{
         await button("#resetQuick");await button("#newDeckQuick");
@@ -184,16 +188,40 @@ async function check(browser,width,height,build,isolation=false){
         await click("#resetQuick");
       }
       await p.waitForSelector("#resetDialog[open]");
-      if(menu&&process.env.UX_VIEWS)await p.screenshot({path:process.env.UX_VIEWS+"/"+width+"-reset-"+(build?"draft":"list")+".png"});
       assert.ok(await p.locator("#resetDialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       await button("#resetConfirm");await button("#resetCancel");
       assert.equal(await p.isChecked("#resetList"),!build);
       if(!build)assert.equal(await p.isVisible("#resetOption"),false);
-      await p.waitForFunction(()=>!document.querySelector("#resetConfirm").disabled);
+      if(canReset)await p.waitForFunction(()=>!document.querySelector("#resetConfirm").disabled);
+    };
+    const noStrip=async()=>assert.equal(await p.locator("#notices .choice-undo, #undoChoices, #dismissResetNotice").count(),0);
+    const shot=async name=>{
+      if(process.env.UX_VIEWS&&!build)await p.screenshot({path:process.env.UX_VIEWS+"/"+(apple?"webkit":"chromium")+"-"+width+"-"+name+".png"});
+    };
+    const recovery=async(available,restore=false)=>{
+      await openReset(true,false);
+      const undo=p.getByRole("button",{name:"Undo last reset",exact:true});
+      if(available){
+        await button("#previousReset");
+        assert.match(await undo.getAttribute("aria-describedby"),/resetDeadline/);
+        assert.match(await p.innerText("#resetDeadline"),/^Undo available until /);
+      }else{
+        assert.equal(await undo.count(),0);
+        assert.equal(await p.isVisible("#resetDeadline"),false);
+      }
+      if(restore){
+        if(mobile)await undo.tap();
+        else{
+          await undo.focus();
+          await undo.press("Enter");
+        }
+      }
+      else await click("#resetCancel");
     };
     const confirm=async()=>{
-      await click("#resetConfirm");await button("#notices #undoChoices");
+      await click("#resetConfirm");
       assert.ok(!await p.isVisible("#resetDialog"));
+      await noStrip();
     };
     const protectedData=async()=>[await entries("keep:"),await entries("pins:"),await entries("plan:"),await entries("deckPlan:")];
     // A real draft includes a hand pick and automatically distributed basics.
@@ -239,10 +267,20 @@ async function check(browser,width,height,build,isolation=false){
       await click("#resetCancel");await p.waitForSelector("#resetDialog",{state:"hidden"});
       if(await p.isVisible("#deckSheet"))await click("#deckSheetClose");
       await count(n);await edited(true);await intact();
-      assert.equal(await p.isVisible("#undoChoices"),false);
+      await noStrip();
     }
-    const from=build?"Deck":width===320?"Tune":width===390?"Cut":"Add";
-    await mode(from);await openReset(true);await confirm();
+    const from=build?"Deck":width===390?"Cut":width===440?"Tune":"Add";
+    await mode(from);await openReset(true);
+    assert.match(await p.innerText("#resetScope"),/Undo for 30 min/);
+    await shot("reset-warning");
+    await click("#resetConfirm");
+    await shot("first-reset");
+    await noStrip();
+    for(const name of ["Add","Cut","Tune"]){
+      await mode(name);
+      await noStrip();
+      await shot("after-reset-"+name.toLowerCase());
+    }
     await count(n);await edited(false);await intact();
     const resetText=build?saved:revised;
     assert.equal(await copy(),resetText,"default reset scope");
@@ -255,20 +293,21 @@ async function check(browser,width,height,build,isolation=false){
         await count(100);await edited(yes);
       };
       await switchVersion(true);
-      assert.equal(await copy(),oldList);assert.equal(await p.isVisible("#undoChoices"),false);
+      assert.equal(await copy(),oldList);await recovery(false);
       await switchVersion(false);
-      assert.equal(await copy(),revised);await button("#undoChoices");
+      assert.equal(await copy(),revised);await recovery(true);
     }
     // A fresh tab gets no sessionStorage from the one just closed.
     await p.close();p=await ctx.newPage();observe();await p.goto(url,{waitUntil:"domcontentloaded"});
     if(build){
       await click(".draft-open");await p.waitForSelector("#app");
     }else await load(revised);
-    await count(n);await button("#undoChoices");
+    await count(n);await noStrip();
     assert.equal(await copy(),resetText);await edited(false);
-    await click("#undoChoices");await edited(true);await count(n);
+    await openReset(true,false);await shot("recovery-after-reopen");await click("#resetCancel");
+    await recovery(true,true);await edited(true);await count(n);
     assert.equal(await copy(),saved);
-    assert.equal(await p.isVisible("#undoChoices"),false);
+    await recovery(false);
     await p.reload({waitUntil:"networkidle"});await p.waitForSelector("#app");
     assert.equal(await copy(),saved);await count(n);await edited(true);
     assert.deepEqual(await protectedData(),kept);
@@ -277,8 +316,8 @@ async function check(browser,width,height,build,isolation=false){
       assert.ok(await p.isChecked("#resetList"));await confirm();
       await count(1);await edited(false);
       assert.equal(await copy(),"1 "+commander.name);
-      await p.reload({waitUntil:"networkidle"});await button("#undoChoices");
-      await click("#undoChoices");await count(n);
+      await p.reload({waitUntil:"networkidle"});await noStrip();
+      await recovery(true,true);await count(n);
       assert.equal(await copy(),saved);await edited(true);
     }else{
       // Imported Reset Choices always restores the original list, with no
@@ -289,26 +328,61 @@ async function check(browser,width,height,build,isolation=false){
       await p.dispatchEvent("#resetList","change");
       await confirm();
       await edited(false);await count(100);assert.equal(await copy(),revised);
-      await click("#undoChoices");await edited(true);assert.equal(await copy(),saved);
+      await recovery(true,true);await edited(true);assert.equal(await copy(),saved);
       await mode("Tune");await click("#tuneView .undo-pair");
       assert.equal(await copy(),revised);await count(100);
       // No actual list edits: reset still clears choices, and the deck stays unchanged.
       await mode("Add");await openReset();
       assert.match(await p.innerText("#resetSummary"),/Deck unchanged/);
       await confirm();await edited(false);await count(100);assert.equal(await copy(),revised);
-      await click("#undoChoices");await edited(true);assert.equal(await copy(),revised);
+      await recovery(true,true);await edited(true);assert.equal(await copy(),revised);
+
+      // Exercise the existing single-swipe Undo while a reset snapshot exists.
+      await mode("Add");await openReset();await confirm();
+      const snapshot=await entries("choiceReset:");
+      await mode("Add");await press("add");await count(101);
+      await click("#undoBtn");await count(100);
+      assert.equal(await copy(),revised);
+      assert.deepEqual(await entries("choiceReset:"),snapshot);
+      await recovery(true,true);await edited(true);
 
       if(!mobile){
         // Undo after a new addition also needs explicit confirmation.
         await mode("Add");await openReset();await confirm();
         await mode("Add");await press("add");await count(101);
-        await click("#undoChoices");await p.waitForSelector("#resetDialog[open]");
+        await recovery(true,true);await p.waitForSelector("#resetDialog[open]");
         assert.match(await p.innerText("#resetSummary"),/101.*100/);
+        await shot("restore-after-new-edit");
         await click("#resetCancel");await count(101);
-        await click("#undoChoices");await click("#resetConfirm");await count(100);
+        await recovery(true,true);await click("#resetConfirm");await count(100);
         assert.equal(await copy(),revised);await edited(true);
 
+        // Advance a real reset's timer while the recovery control is visible.
+        await p.clock.install();
+        await mode("Add");await openReset();await confirm();
+        await openReset(true,false);await button("#previousReset");
+        await p.clock.fastForward(30*60*1000+200);
+        await p.waitForSelector("#previousReset",{state:"hidden"});
+        assert.equal(await p.innerText("#resetDeadline"),"The undo window has expired.");
+        assert.deepEqual(await entries("choiceReset:"),{});
+        await shot("expired");
+        await click("#resetCancel");await recovery(false);
+        assert.equal(await copy(),revised);await edited(false);
+
+        // Start restoration after a new edit, then expire before confirming.
+        await mode("Add");await press("add");await count(101);
+        await openReset();await confirm();
+        await mode("Add");await press("maybe");
+        await recovery(true,true);await p.getByRole("heading",{name:"Undo Reset?"}).waitFor();
+        await p.clock.fastForward(30*60*1000+200);
+        await click("#resetConfirm");
+        assert.match(await p.innerText("#resetError"),/undo expired/);
+        assert.ok(await p.isDisabled("#resetConfirm"));
+        await click("#resetCancel");await recovery(false);
+        assert.equal(await copy(),revised);await count(100);
+
         // This separate tab shares the deck, but has its own navigation and confirmation.
+        await mode("Add");await press("skip");
         await mode("Add");await openReset();
         const first=p;
         p=await ctx.newPage();observe();await p.goto(url,{waitUntil:"domcontentloaded"});
@@ -334,7 +408,7 @@ async function check(browser,width,height,build,isolation=false){
         assert.ok(await p.isDisabled("#resetConfirm"));
         assert.deepEqual(await entries("deck2:"),latest);
         await p.reload({waitUntil:"networkidle"});await count(101);
-        assert.equal(await p.isVisible("#undoChoices"),false);
+        await recovery(false);
         // A scope toggle may never bypass a lock on an unknown recovery version.
         const key=Object.keys(latest).find(k=>!(k in oldRecords)).replace("cs:deck2:","cs:choiceReset:");
         const future=JSON.stringify({v:2,source:"unknown"});
@@ -357,7 +431,7 @@ async function check(browser,width,height,build,isolation=false){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
-    for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]]){
+    for(const [w,h] of apple?[[320,568],[390,844],[440,956]]:[[390,844],[440,956],[1363,936]]){
       if(w!==390)await check(browser,w,h,false,true);
       await check(browser,w,h,false);await check(browser,w,h,true);
     }

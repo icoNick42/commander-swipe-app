@@ -141,13 +141,13 @@ async function check(browser,width,height,colorScheme,restore){
     assert.equal(await snapshot(),saved);
     await open(stock);await p.waitForSelector("#stage .card");await view("add");
     assert.doesNotMatch(await p.innerText("#app"),/would you add this card/i);
-    // Nothing commits on Close, or if a later field fails to validate.
+    // Nothing commits on Cancel, including a drafted mana value.
     assert.equal(await p.isVisible("#filtersBadge"),false);
     const type='#fTypes [data-type=creature]';
     await click("#filtersBtn");await click("#fShowTypes");await click(type);
     await click("#fShowDiscover");await click("#fGameChangers");
-    await click("#fShowPrice");await p.fill("#fPrice","bad");await click("#filterDone");
-    assert.ok(await p.isVisible("#fError"));
+    assert.equal(await p.locator("#fShowPrice,#fShowOwned,#fStyle").count(),0);
+    await p.fill("#fManaMax","2");
     await click("#filterSheetClose");
     await click("#filtersBtn");await click("#fShowTypes");
     assert.equal(await p.getAttribute(type,"aria-pressed"),"false");
@@ -168,7 +168,7 @@ async function check(browser,width,height,colorScheme,restore){
     if(mobile)assert.doesNotMatch(await p.innerText("#lookingAt"),/^Added: .+/);
     await mode("Cut");await view("cut");await mode("Add");await click("#undoBtn");await total(100);
     await mode("Cut");await openDeck();await fit("#sideTabs button,#openMap");await view("cards");
-    assert.match(await p.innerText("#deckGallery"),/Includes commander/);
+    assert.match(await p.innerText("#deckGallery .gallery-group:first-child h3"),/^Commanders?\s+\d/);
     await p.waitForSelector("#deckRoles .deck-role");
     assert.equal(await p.locator("#deckRoles .deck-role").count(),4);
     const target="#stripMeters li:nth-child(2) .num";

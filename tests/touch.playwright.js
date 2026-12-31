@@ -111,9 +111,9 @@ async function check(browser,width,height){
         }
       }
       if(t.id==="tabDeck"){
-        // The last shelf's first card. Every card is on its shelf, with no fold to open.
+        // The last group's first card. Every card is in its vertical grid, with no fold to open.
         assert.equal(await p.locator("#deckGallery details").count(),0);
-        const [target]=await hit("#deckGallery .gallery-group:last-child .deck-shelf > .glow-card:first-child",h<500); // a sideways phone is shorter than a card and its bars
+        const [target]=await hit("#deckGallery .gallery-group:last-child .deck-grid > .glow-card:first-child",h<500); // a sideways phone is shorter than a card and its bars
         assert.ok(target.y+target.height/2<bar.top,info);
         // After a long scroll, the card/analysis tabs must not disappear under the deck header.
         const commands=await p.locator("#sideTabs button:visible,#openMap:visible").evaluateAll(items=>items.map(node=>{

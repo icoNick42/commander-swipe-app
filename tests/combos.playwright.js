@@ -174,6 +174,12 @@ async function journey(browser,width,height,extra){
     await press("[data-side=analysis]");
     const analysis=p.locator(".dk-combos");
     await analysis.waitFor();
+    // Combos are an intentional browse in Analysis: closed by default, purpose and counts visible.
+    const browse=analysis.locator("#comboBrowse");
+    assert.equal(await browse.evaluate(e=>e.open),false,"combo recipes start folded");
+    assert.equal(await analysis.locator("li.combo-family").isVisible(),false);
+    assert.match(await analysis.locator("#comboLine").innerText(),/in your deck/);
+    await press(browse.locator("summary"));
     assert.match(await analysis.innerText(),/Llanowar Tribe/);
     await checkFamily(analysis);
     await copy(list+"\n1 Llanowar Tribe");

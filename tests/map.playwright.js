@@ -371,7 +371,7 @@ async function check(browser,width,height,colorScheme){
     const times=await p.evaluate(()=>window.mapTimes);
     if(mobile)await click("#tabTune");
     await p.waitForSelector("#tuneView .tune-swap");
-    const [removed,added]=await p.locator(".tune-pair button").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
+    const [added,removed]=await p.locator(".tune-pair .glow-card").evaluateAll(bs=>bs.map(b=>b.getAttribute("aria-label")));
     assert.ok(picks.some(c=>c.name===added));
     await click(".tune-swap");await deck();await total(100);await open();
     assert.ok(await has(added));

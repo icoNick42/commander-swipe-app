@@ -92,11 +92,9 @@ async function check(browser,width,height,variant){
     };
     const review=await list();
     if(complete)assert.doesNotMatch(review,/Exquisite Blood|Vito, Thorn|Aetherflux Reservoir/);
-    else {
-      assert.match(review,/Exquisite Blood/);
-      assert.match(review,/make room for Hardened Scales/);
-      await click("#cutScope");
-    }
+    else assert.match(review,/Exquisite Blood/);
+    assert.doesNotMatch(review,/make room for|tradeoffs with|preview deck changes|review both cards/i);
+    assert.equal(await p.locator("#cutScope").count(),0);
     assert.match(await p.innerText("#cutListView"),/Llanowar Elves/);
     await mode("Add");
     await click("#undoBtn");await total(107);
@@ -126,7 +124,7 @@ async function check(browser,width,height,variant){
 (async()=>{
   const browser=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});
   try{
-    for(const [w,h] of apple?[[320,568],[390,844]]:[[1363,936]])
+    for(const [w,h] of apple?[[320,568],[390,844],[440,956]]:[[390,844],[440,956],[1363,936]])
       for(const variant of apple?["pair","solo","offline"]:["pair","solo","offline","shared","stall"])await check(browser,w,h,variant);
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
