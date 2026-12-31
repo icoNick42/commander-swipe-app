@@ -135,8 +135,9 @@ async function journey(browser,width,height){
     const openingAverage = p.locator("#stPower");
     const method = p.locator("#qualityGuide");
     assert.match(await checklist.innerText(),/Checklist points[\s\S]*\d+\/100/);
-    assert.match(await openingAverage.innerText(),/First 10 draw average[\s\S]*\d+%/);
+    assert.match(await openingAverage.innerText(),/First 10: lands \+ role card[\s\S]*\d+%/);
     assert.equal(await method.evaluate(e=>e.open),false);
+    assert.match(await p.locator("#deckFitSummary .starting-draws .metric-scope").innerText(),/Average of 3 role chances: 3\+ lands and at least one qualifying card \(mana value 1–3\), before mulligans\. Draws only, not odds of casting or using effects\./);
     const checklistPoints = (await method.locator(".score-part strong").allTextContents()).map(t=>t.split("/").map(Number));
     assert.equal(checklistPoints.reduce((total,[points])=>total+points,0),Number(await checklist.getAttribute("data-value")));
     assert.equal(checklistPoints.reduce((total,[,max])=>total+max,0),100);
@@ -148,7 +149,8 @@ async function journey(browser,width,height){
     assert.ok(await p.locator(".power-cards[open] p").isVisible());
     await tap(".power-cards summary");
     await tap("#qualityGuide > summary");
-    assert.match(await method.innerText(),/colored costs/);
+    assert.match(await method.innerText(),/colored or colorless mana symbol.*distinct recognized direct land source/);
+    assert.match(await method.innerText(),/drawn lands may not produce the required mana.*Timing, targets, additional costs and other conditions/);
     assert.match(await method.ariaSnapshot(),/\d+ of \d+ points/);
     await tap("#qualityGuide > summary");
     const firstGap = p.locator(".score-step button").first();

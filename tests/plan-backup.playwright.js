@@ -90,8 +90,8 @@ async function verify(browser,w,h){
  assert.deepEqual(await p.locator("#sideTabs button").allTextContents(),["Cards","Changes","Analysis"]);
  assert.match(await p.locator(".dk-roles .dknote").first().innerText(),/Includes commander.*Goals are guides, not minimum requirements/);
  assert.match(await p.locator("#stScore").innerText(),/Checklist points[\s\S]*\d+\/100/);
- assert.match(await p.locator("#stPower").innerText(),/First 10 draw average[\s\S]*\d+%/);
- assert.match(await p.locator("#deckFitSummary .metric-scope").last().innerText(),/These odds cover draws only/);
+ assert.match(await p.locator("#stPower").innerText(),/First 10: lands \+ role card[\s\S]*\d+%/);
+ assert.match(await p.locator("#deckFitSummary .metric-scope").last().innerText(),/3\+ lands and at least one qualifying card .*before mulligans\. Draws only, not odds of casting or using effects\./);
  const landCount=parseInt(await p.locator(".dk-opening .dkside").innerText());assert.equal(Number(await p.locator("#expectedOpeningLands b").innerText()),Number((7*landCount/99).toFixed(1)));
  assert.equal(await p.locator("#deckFitSummary .power-cards").count(),3);
  await p.click("#planChangeBtn");await p.waitForSelector("#planSheet[open] .goal-editor");

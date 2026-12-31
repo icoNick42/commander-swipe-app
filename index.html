@@ -18526,10 +18526,10 @@
           }).slice(0,2);
           var draws=el("div",{class:"starting-draws"},[
             el("div",{id:"stPower","data-value":String(accessPercent(a.power))},[
-              el("h4",{class:"analysis-metric-heading",text:"First 10 draw average"}),
+              el("h4",{class:"analysis-metric-heading",text:"First 10: lands + role card"}),
               el("b",null,[String(accessPercent(a.power)),el("span",{text:"%"})])
             ]),
-            el("p",{class:"metric-scope",text:"Average of the three roles below. Each needs 3+ lands and a qualifying 1–3 mana card in your first 10, before mulligans. These odds cover draws only."})
+            el("p",{class:"metric-scope",text:"Average of 3 role chances: 3+ lands and at least one qualifying card (mana value 1–3), before mulligans. Draws only, not odds of casting or using effects."})
           ]);
           a.power.rows.forEach(function(row){
             var chance=(100*row.chance).toFixed(1)+"%";
@@ -18581,8 +18581,8 @@
           a.parts.forEach(function(part){guide.appendChild(checklistPart(part));});
           guide.appendChild(el("h4",{class:"score-head",text:"What counts in the first 10"}));
           guide.appendChild(el("p",{text:"Your first 10 cards are your opening seven and three draws. Each role has its own probability. Open a role above to see the cards that count."}));
-          guide.appendChild(el("p",{text:"Qualifying cards have fixed costs of 1 to 3 mana and the list has direct land sources for their colored costs. Actual draws may not pay those costs. Ramp excludes one-shot rituals."}));
-          guide.appendChild(el("p",{text:"You may still lack the right mana, timing or targets. These estimates measure neither deck power nor win rate. Wizards brackets do not affect them."}));
+          guide.appendChild(el("p",{text:"Qualifying cards have mana value 1–3 and supported fixed printed costs. Each colored or colorless mana symbol must match a distinct recognized direct land source somewhere in the library. Ramp excludes one-shot rituals."}));
+          guide.appendChild(el("p",{text:"The drawn lands may not produce the required mana. Timing, targets, additional costs and other conditions may prevent the effect. These estimates measure neither deck power nor win rate. Wizards brackets do not affect them."}));
           if (!a.comboReady) guide.appendChild(el("p",{text:"Combo data is incomplete. The bracket check is partial."}));
           block.appendChild(guide);
           box.appendChild(block);
