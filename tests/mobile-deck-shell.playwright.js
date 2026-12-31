@@ -8,9 +8,16 @@ const url=process.argv[2]||"http://127.0.0.1:8657/",apple=process.argv[3]==="web
 (async()=>{const b=await (apple?webkit:chromium).launch({executablePath:apple?process.env.WEBKIT_BIN:process.env.CHROME_BIN});try{
 for(const [width,height] of [[440,956],[390,844]]){
 const ctx=await answeringContext(b,{viewport:{width,height},deviceScaleFactor:2,colorScheme:"dark",reducedMotion:"reduce",hasTouch:true,isMobile:true,serviceWorkers:"block"});
+const origin = new URL(url).origin, errors = [];
+await ctx.route(/^https?:/, route => {
+  const request = route.request();
+  if (new URL(request.url()).origin === origin && request.method() === "GET") return route.continue();
+  errors.push("Unexpected request: " + request.url());
+  return route.abort();
+});
 await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#394052"/></svg>'}));
 await ctx.route("https://api.scryfall.com/**",r=>{const u=new URL(r.request().url());if(u.pathname==="/cards/named")return r.fulfill({json:all.find(c=>c.name===u.searchParams.get("exact"))||all[0]});const ids=r.request().postDataJSON()?.identifiers;const cards=ids?ids.map(x=>all.find(c=>c.id===x.id||c.name===x.name||c.name.split(" // ")[0]===x.name)).filter(Boolean):all;return r.fulfill({json:{data:cards,has_more:false}})});
-await ctx.route("https://json.edhrec.com/**",r=>r.abort());await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));const p=await ctx.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));const act=async s=>{const l=p.locator(s).first();await l.scrollIntoViewIfNeeded();await l.tap()};
+await ctx.route("https://json.edhrec.com/**",r=>r.abort());await ctx.route("https://iconick42.github.io/commander-swipe-data/**",r=>r.fulfill({json:{}}));const p=await ctx.newPage();p.on("pageerror",e=>errors.push(e.message));const act=async s=>{const l=p.locator(s).first();await l.scrollIntoViewIfNeeded();await l.tap()};
 await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
 const total=async n=>p.waitForFunction(n=>Number(document.querySelector('#deckTotal')?.textContent)===n,n);
 const copy=async()=>{await act('#tabDeck');await act('#sideTabDeck');await p.evaluate(()=>window.copied=null);await act('#copyDeckBtn');await p.waitForFunction(()=>!!window.copied);return p.evaluate(()=>window.copied)};

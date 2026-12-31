@@ -19,6 +19,16 @@ const errors = [];
 async function start(browser, width, height, initial={}) {
   const ctx = await answeringContext(browser,{viewport:{width,height}, acceptDownloads:true,
     reducedMotion:"reduce", serviceWorkers:"block", hasTouch:width<900, isMobile:width<900});
+  const origin = new URL(url).origin;
+  await ctx.route(/^https?:/, route => {
+    const request = route.request();
+    if (new URL(request.url()).origin === origin && request.method() === "GET") return route.continue();
+    errors.push("Unexpected request: " + request.url());
+    return route.abort();
+  });
+  await ctx.route("https://cards.scryfall.io/**", route => route.fulfill({
+    contentType:"image/svg+xml", body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"/>'
+  }));
   const p = await ctx.newPage();
   await p.addInitScript(data=>{for(const [k,v] of Object.entries(data))localStorage.setItem(k,v)},initial);
   p.setDefaultTimeout(18000);
@@ -79,11 +89,11 @@ async function verify(browser,w,h){
  assert.equal(await p.locator("#synergyMap").isVisible(),false);
  assert.deepEqual(await p.locator("#sideTabs button").allTextContents(),["Cards","Changes","Analysis"]);
  assert.match(await p.locator(".dk-roles .dknote").first().innerText(),/Includes commander.*Goals are guides, not minimum requirements/);
- assert.equal(await p.locator("#stScore,#stPower,.score-part,.score-step").count(),0);
- assert.doesNotMatch(await p.locator("#deckFitBody").innerText(),/checklist points|for full points|quality score|first 10 draw average|finisher draw odds/i);
+ assert.match(await p.locator("#stScore").innerText(),/Checklist points[\s\S]*\d+\/100/);
+ assert.match(await p.locator("#stPower").innerText(),/First 10 draw average[\s\S]*\d+%/);
+ assert.match(await p.locator("#deckFitSummary .metric-scope").last().innerText(),/These odds cover draws only/);
  const landCount=parseInt(await p.locator(".dk-opening .dkside").innerText());assert.equal(Number(await p.locator("#expectedOpeningLands b").innerText()),Number((7*landCount/99).toFixed(1)));
- assert.equal(await p.locator("#qualityGuide .power-cards").count(),3);
- if(await p.locator(".dk-game").count()) assert.ok(await p.locator(".dk-game").evaluate(e=>e.compareDocumentPosition(document.querySelector(".dk-glance"))&Node.DOCUMENT_POSITION_FOLLOWING));
+ assert.equal(await p.locator("#deckFitSummary .power-cards").count(),3);
  await p.click("#planChangeBtn");await p.waitForSelector("#planSheet[open] .goal-editor");
  for(const key of ["go-wide","combats","artifacts"]){const loc=p.locator('[data-run="'+key+'"]');if(await loc.getAttribute("data-state")!=="selected")await loc.click()}
  for(const key of ["aggro","drain"]){const loc=p.locator('[data-win="'+key+'"]');if(await loc.getAttribute("data-state")!=="selected")await loc.click()}

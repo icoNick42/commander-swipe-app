@@ -4,6 +4,7 @@
 const {chromium,webkit}=require("playwright");
 const {createHash}=require("node:crypto");
 const assert=require("node:assert/strict");
+const path=require("node:path");
 const url=process.argv[2],base=new URL(".",url).href,apple=process.argv[3]==="webkit";
 const hash=t=>createHash("sha256").update(t).digest("hex");
 // Wizards, Final Fantasy Commander Decklists, Scions & Spellcraft.
@@ -64,11 +65,12 @@ async function check(browser,width,height){
   }
   try{
     await p.goto(url,{waitUntil:"domcontentloaded"});
+    if(process.env.UX_VIEWS)await p.screenshot({path:path.join(process.env.UX_VIEWS,"home-"+width+".png")});
     assert.equal((await p.innerText("#sampleBtn")).trim(),"Try a Sample Deck");
     assert.match(await p.innerText(".sample-offer"),/Y\u2019shtola\u2019s Scions & Spellcraft precon/);
     assert.doesNotMatch(await p.innerText(".sample-offer"),/noncreature|drain/i);
     assert.equal(await p.innerText(".sample-offer p a"),"View decklist");
-    assert.equal(await p.getAttribute(".sample-offer p a","href"),"https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists");
+    assert.equal(await p.getAttribute(".sample-offer p a","href"),"https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists#FFXIV");
     for(const s of ["#sampleBtn",".sample-offer p a"]){
       const r=await p.locator(s).boundingBox();
       assert.ok(r.width>=44&&r.height>=44&&r.x>=0&&r.x+r.width<=width+1,s+" "+JSON.stringify(r));
