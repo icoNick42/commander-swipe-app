@@ -24,11 +24,23 @@ const removal = fixture(5, "Fixture Direct Answer", "Instant", "Destroy target a
 const incoming = fixture(6, "Fixture Additional Draw", "Sorcery", "Draw two cards.");
 const outgoing = fixture(7, "Fixture Ordinary Guard", "Creature — Human", "");
 const rocks = [8, 9, 10, 11].map(n => fixture(n, "Fixture Supply Rock " + n, "Artifact", "{T}: Add {C}."));
-const cards = [mountain, commander, repeat, land, wipe, removal, incoming, outgoing, ...rocks];
+const discoveries = require("./fixtures/scryfall_recs.json").data;
+const answers = require("./fixtures/scryfall_search_removal.json").data;
+const feed = {
+  removal: {tag: "removal", label: "Removal", card: answers.find(c => c.name === "Abrade")},
+  ramp: {tag: "ramp", label: "Ramp", card: discoveries.find(c => c.name === "Arcane Signet")},
+  draw: {tag: "draw", label: "Card Draw", card: discoveries.find(c => c.name === "Idol of Oblivion")},
+  wipes: {tag: "board-wipe", label: "Board Wipes", card: answers.find(c => c.name === "Blasphemous Act")}
+};
+const extraRemoval = ["Chaos Warp", "Lightning Bolt", "Untimely Malfunction", "Meteor Golem", "Grapeshot"]
+  .map(name => answers.find(c => c.name === name));
+const cards = [mountain, commander, repeat, land, wipe, removal, incoming, outgoing, ...rocks,
+  ...Object.values(feed).map(item => item.card), ...extraRemoval];
 const fullDeck = [
   "Commander", "1 " + commander.name, "", "Deck", "89 Mountain", "2 " + repeat.name,
   ...[land, wipe, removal, outgoing, ...rocks].map(card => "1 " + card.name)
 ].join("\n");
+const overfullDeck = fullDeck.replace("89 Mountain", "90 Mountain") + "\n" + extraRemoval.map(card => "1 " + card.name).join("\n");
 const knownRamp = [[repeat.name, 2], ...rocks.map(card => [card.name, 1])];
 const knownDraw = [[commander.name, 1, true]];
 const baseline = {ramp: knownRamp, draw: knownDraw, wipes: [[wipe.name, 1]], removal: [[removal.name, 1]]};
@@ -40,6 +52,10 @@ async function run(browser, url, width, height, engine, caseName) {
     viewport: {width, height}, hasTouch: mobile, isMobile: mobile, reducedMotion: "reduce",
     colorScheme: width === 390 || !mobile ? "light" : "dark", serviceWorkers: "block"
   });
+  await ctx.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
+    value: {writeText: async text => { window.copied = text; }}
+  }));
+  const searches = new Set();
   await ctx.route("**/*", route => {
     const req = route.request();
     const target = new URL(req.url());
@@ -56,6 +72,13 @@ async function run(browser, url, width, height, engine, caseName) {
       return card ? route.fulfill({json: card}) : route.fulfill({status: 404, json: {}});
     }
     const ids = req.postDataJSON()?.identifiers;
+    const tag = target.searchParams.get("q")?.match(/\botag:([\w-]+)/)?.[1];
+    const role = Object.values(feed).find(item => item.tag === tag);
+    if (role) {
+      searches.add(tag);
+      if (caseName === "source-off" && tag === "removal") return route.abort();
+      return route.fulfill({json: {data: [role.card], has_more: false}});
+    }
     const data = ids ? ids.map(x => cards.find(c => x.id === c.id || x.name === c.name ||
       (x.set === c.set && x.collector_number === c.collector_number))).filter(Boolean) : [incoming];
     return route.fulfill({json: {data, has_more: false}});
@@ -73,11 +96,13 @@ async function run(browser, url, width, height, engine, caseName) {
   const guide = "#deckRoles";
   const strip = "#stripMeters";
   const discovery = "#pileSheet";
+  const rail = "#glowLists";
   const dialog = p.locator("#roleMembers");
   const close = p.locator("#roleMembersClose");
   const count = (surface, role) => p.locator(surface + ' [data-role-count="' + role + '"]');
   const total = n => p.waitForFunction(n => document.querySelector("#deckTotal")?.textContent.trim() === String(n), n);
   const storage = () => p.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("cs:")).sort());
+  const backToIdeas = p.locator((mobile ? '#quickLists [data-feature="best"]' : "#clearBrowseList"));
   async function checkFocus(node) {
     await p.waitForFunction(el => el === document.activeElement, await node.elementHandle());
   }
@@ -150,6 +175,62 @@ async function run(browser, url, width, height, engine, caseName) {
     await p.locator(guide).waitFor();
   }
 
+  async function copyDeck() {
+    if (mobile) await mode("Deck");
+    await tap("#sideTabDeck");
+    await p.evaluate(() => { window.copied = null; });
+    await tap("#copyDeckBtn");
+    await p.waitForFunction(() => window.copied);
+    return p.evaluate(() => window.copied.trim());
+  }
+
+  async function browseRole(surface, key, {keyboard, unavailable, sheetClear} = {}) {
+    const role = feed[key];
+    const selected = p.locator(rail + ' [data-pile="role:' + key + '"]');
+    const trigger = surface === rail ? selected : count(surface, key);
+    if (surface === discovery) await tap("#pileBtn");
+    await trigger.waitFor();
+    if (surface !== rail) {
+      assert.ok((await trigger.getAttribute("aria-label")).startsWith("Browse " + role.label + " in Add Cards"));
+    }
+    assert.equal(await trigger.getAttribute("aria-haspopup"), null);
+    assert.equal(await trigger.getAttribute("aria-pressed"), "false");
+    if (keyboard) {
+      await trigger.press(keyboard);
+    } else await tap(trigger);
+    assert.equal(await p.locator("#pileSheet[open], #roleMembers[open]").count(), 0);
+    assert.equal(await p.locator("body").evaluate(el => el.classList.contains("tab-add")), true);
+    const caption = await p.locator("#lookingAt").innerText();
+    assert.ok(caption.startsWith(role.label), "Expected " + role.label + " in the feed caption, got " + caption);
+    assert.equal(await selected.getAttribute("aria-pressed"), "true");
+    if (mobile) {
+      assert.ok((await p.locator("#pileBtn").getAttribute("aria-label")).includes("Current list: " + role.label));
+      await checkFocus(p.locator("#pileBtn"));
+    } else if (keyboard) await checkFocus(selected);
+    if (unavailable) {
+      const state = p.locator("#stage [role=status]");
+      await state.waitFor();
+      assert.match(await state.innerText(), /Couldn't load this pile from Scryfall/);
+      assert.equal(await p.locator("#stage .card").count(), 0);
+      assert.equal(await p.locator('#actions [data-choice="add"]').isDisabled(), true);
+    } else {
+      await p.locator("#stage").getByRole("button", {name: "Inspect " + role.card.name, exact: true}).waitFor();
+    }
+    assert.ok(searches.has(role.tag), "used the existing search for " + key);
+    assert.equal(await p.locator("#roleMembers[open]").count(), 0);
+    if (surface === strip) assert.equal(await trigger.getAttribute("aria-pressed"), "true");
+    if (key === "removal") await screenshot(caseName + "-" + (surface === discovery ? "browse" : "strip"));
+    if (sheetClear) {
+      await tap("#pileBtn");
+      assert.equal(await count(discovery, key).getAttribute("aria-pressed"), "true");
+      assert.ok((await p.locator(".discovery-selection").innerText()).includes("Selected · " + role.label));
+      await tap(p.locator("#pileSheet").getByRole("button", {name: "Clear Selection", exact: true}));
+      await checkFocus(p.locator("#pileBtn"));
+    } else await tap(backToIdeas);
+    assert.equal(await selected.getAttribute("aria-pressed"), "false");
+    assert.equal(await p.locator("#clearBrowseList").isVisible(), false);
+  }
+
   try {
     await p.goto(url.href);
     if (caseName === "mismatch") {
@@ -159,33 +240,88 @@ async function run(browser, url, width, height, engine, caseName) {
         CS.liveRoles = (profile, cuts, extra, drop) => original(profile, cuts, extra, drop);
       });
     }
-    await p.locator("#exportText").fill(caseName === "incomplete"
-      ? "Commander\n1 " + commander.name + "\nDeck\n2 Mountain\n1 Fixture Unknown Card" : fullDeck);
+    const imported = caseName === "incomplete"
+      ? "Commander\n1 " + commander.name + "\nDeck\n2 Mountain\n1 Fixture Unknown Card"
+      : caseName === "overfull" ? overfullDeck
+      : caseName === "underfull" ? fullDeck.replace("89 Mountain", "88 Mountain") : fullDeck;
+    await p.locator("#exportText").fill(imported);
     await tap("#loadBtn");
     await p.locator("#planSkipBtn:visible, #stage .card:visible").first().waitFor();
     if (await p.locator("#planSkipBtn").isVisible()) await tap("#planSkipBtn");
     await p.waitForLoadState("networkidle");
-    await total(caseName === "incomplete" ? 3 : 100);
+    const size = {incomplete: 3, underfull: 99, overfull: 106}[caseName] || 100;
+    await total(size);
     if (caseName === "incomplete") {
-      await list(strip, "removal", [], {incomplete: true});
-      await list(strip, "draw", knownDraw, {incomplete: true});
+      await openGuide();
+      await list(guide, "removal", [], {incomplete: true});
+      await list(guide, "draw", knownDraw, {incomplete: true});
     } else if (caseName === "mismatch") {
       await openGuide();
       await tap(count(guide, "draw"));
       assert.match(await dialog.innerText(), /cards behind this count are unavailable/);
       assert.equal(await dialog.locator("#roleMemberList li").count(), 0);
       await tap(close);
+    } else if (caseName === "source-off") {
+      await browseRole(discovery, "removal", {unavailable: true});
+      await p.locator("#stage").getByRole("button", {name: "Inspect " + incoming.name, exact: true}).waitFor();
+      await total(100);
+    } else if (size !== 100) {
+      const exported = await copyDeck();
+      await mode("Add");
+      if (caseName === "underfull") {
+        await mode("Tune");
+        await list(strip, "ramp", knownRamp);
+        assert.equal(await p.locator("#tuneView").isVisible(), true);
+        await mode("Add");
+      }
+      await p.locator("#sortSelect").selectOption("cmc");
+      await tap("#filtersBtn");
+      await tap("#fShowDiscover");
+      await p.locator("#fManaMax").fill("10");
+      await tap("#filterDone");
+      const saved = await storage();
+      if (mobile) {
+        await layout(strip);
+        if (caseName === "overfull") assert.match(await count(strip, "removal").getAttribute("aria-label"), /6 cards in your deck/);
+      }
+      for (const key of Object.keys(feed)) {
+        await browseRole(mobile ? strip : rail, key, {keyboard: key === "draw" ? "Enter" : undefined});
+        if (mobile) await browseRole(discovery, key, {sheetClear: key === "ramp"});
+        assert.equal(await p.locator("#sortSelect").inputValue(), "cmc");
+        assert.match(await p.locator("#filtersBtn").getAttribute("title"), /10/);
+      }
+      await total(size);
+      assert.equal(await p.locator("#cmdFull").innerText(), commander.name);
+      assert.deepEqual(await storage(), saved, "Browsing writes no saved deck or settings changes");
+      assert.equal(await copyDeck(), exported);
+      await mode("Add");
+      await tap(mobile ? count(strip, "removal") : p.locator(rail + ' [data-pile="role:removal"]'));
+      await p.locator("#stage").getByRole("button", {name: "Inspect Abrade", exact: true}).waitFor();
+      await tap('#actions [data-choice="add"]');
+      await total(size + 1);
+      assert.match(await copyDeck(), /^1 Abrade$/m);
+      await mode("Add");
+      await tap("#undoBtn");
+      await total(size);
+      assert.equal(await copyDeck(), exported, "Undo restores the exact export after adding from a role feed");
     } else {
       const saved = await storage();
       if (mobile) {
-        assert.equal(await p.locator(strip).isVisible(), false, "100-card Add strip stays hidden");
+        assert.equal(await p.locator(strip).isVisible(), false, "100-card mobile Add strip stays hidden");
         await tap("#pileBtn");
         await layout(".discovery-meter-grid");
-        await screenshot("discovery-counts");
-        await list(discovery, "draw", knownDraw, {screen: "discovery-draw"});
-        assert.equal(await p.locator(discovery).isVisible(), true);
-        await list(discovery, "ramp", baseline.ramp, {find: true});
       }
+      const ideasButtons = p.locator(mobile ? ".discovery-ideas button" : '#glowLists button[data-pile="fit"]');
+      const ideaKeys = () => ideasButtons.evaluateAll(items => items.map(button => button.dataset.pile));
+      const ideas = await ideaKeys();
+      assert.ok(ideas.length);
+      if (mobile) await tap("#pileSheetClose");
+      for (const key of Object.keys(feed)) {
+        await browseRole(mobile ? discovery : rail, key, {keyboard: key === "removal" ? "Space" : undefined});
+      }
+      if (mobile) await tap("#pileBtn");
+      assert.deepEqual(await ideaKeys(), ideas);
+      if (mobile) await tap("#pileSheetClose");
       await openGuide();
       await layout(guide);
       await screenshot("guide-counts");
@@ -201,10 +337,8 @@ async function run(browser, url, width, height, engine, caseName) {
         await p.locator("#stage").getByRole("button", {name: "Inspect " + incoming.name, exact: true}).waitFor();
         await tap('#actions [data-choice="add"]');
         await total(101);
-        if (!mobile) await openGuide();
-        await list(mobile ? strip : guide, "draw", knownDraw.concat([[incoming.name, 1]]),
-          mobile ? {screen: "strip-added"} : {});
         await openGuide();
+        await list(guide, "draw", knownDraw.concat([[incoming.name, 1]]));
         await tap("#cardsListBtn");
         await p.locator("#deckSearch").fill(repeat.name);
         const repeatedRow = p.locator("#allCardsList li").filter({hasText: repeat.name}).first();
@@ -219,8 +353,9 @@ async function run(browser, url, width, height, engine, caseName) {
         await tap(p.locator("#allCutsList li").filter({hasText: repeat.name}).locator("button.restore"));
         await total(101);
         await mode("Add");
-        if (!mobile) await openGuide();
-        await list(mobile ? strip : guide, "ramp", knownRamp);
+        await openGuide();
+        await list(guide, "ramp", knownRamp);
+        await mode("Add");
         await tap("#undoBtn");
         await total(100);
         await openGuide();
@@ -242,10 +377,10 @@ async function run(browser, url, width, height, engine, caseName) {
         await list(guide, "draw", knownDraw);
         await total(100);
       }
-      if (!mobile) await list(guide, "ramp", knownRamp, {find: true});
+      await list(guide, "ramp", knownRamp, {find: true});
     }
     assert.deepEqual(errors, []);
-    console.log("PASS", engine, width, caseName, "exact contributors");
+    console.log("PASS", engine, width, caseName, "role navigation and/or exact contributors");
   } finally {
     await ctx.close();
   }
@@ -257,10 +392,11 @@ async function run(browser, url, width, height, engine, caseName) {
   assert.ok(["chromium", "webkit"].includes(engine));
   const browser = await (engine === "webkit" ? webkit : chromium).launch();
   try {
-    for (const [width, height] of [[320, 740], [390, 844], [440, 956], [1366, 900]]) {
+    for (const [width, height] of [[1366, 900], [320, 740], [390, 844], [440, 956]]) {
       await run(browser, url, width, height, engine, "complete");
+      await run(browser, url, width, height, engine, "overfull");
     }
-    for (const name of ["incomplete", "mismatch"]) await run(browser, url, 390, 844, engine, name);
+    for (const name of ["underfull", "source-off", "incomplete", "mismatch"]) await run(browser, url, 390, 844, engine, name);
   } finally {
     await browser.close();
   }

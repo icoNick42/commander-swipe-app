@@ -6042,6 +6042,7 @@
       #pileSheet .discovery-meter-grid .short i {background:#e5aa54}
       button.role-count {background:transparent;border:0;text-align:start}
       button.role-count :is(.num,b) {text-decoration:underline;text-underline-offset:.18em}
+      button.role-count[aria-pressed="true"] {box-shadow:inset 0 -2px var(--gold)}
       button.role-count:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
       #roleMembers {max-width:560px;margin-inline:auto;overscroll-behavior:contain}
       #pileSheet:has(~ #roleMembers[open]), #pileSheet:has(~ #roleMembers[open])::backdrop {visibility:hidden}
@@ -14501,7 +14502,9 @@
           $("pileBtnText").textContent = starterList ? draftLabel : "Browse Lists";
           $("pileBtn").hidden = false;
           $("pileBtn").classList.toggle("on", on);
-          $("pileBtn").setAttribute("aria-label", starterList ? "Browse all lists. Current list: " + draftLabel : "Browse Lists" + (on ? ". Current list: " + name : ""));
+          var roleSelected = curTab === "add" && p && p.group === "role";
+          $("pileBtn").setAttribute("aria-label", starterList ? "Browse all lists. Current list: " + draftLabel : "Browse Lists" +
+            (roleSelected ? ". Current list: " + displayPileLabel(p) : on ? ". Current list: " + name : ""));
 
           // A first name alone can identify several different commanders.
           var full = S.commander ? [S.commander.name].concat(S.commander.partner ? [S.commander.partner.name] : [])
@@ -14520,8 +14523,10 @@
         var discoveryCategory = "role";
         function renderSheet() {
           var body = $("sheetBody");
-          var focusPile = body.contains(document.activeElement) ? document.activeElement.getAttribute("data-pile") : null;
-          var focusTab = body.contains(document.activeElement) ? document.activeElement.getAttribute("data-category") : null;
+          var active = body.contains(document.activeElement) ? document.activeElement : null;
+          var focusPile = active && active.dataset.pile;
+          var focusTab = active && active.dataset.category;
+          var focusMeter = active && active.dataset.roleCount;
           body.textContent = "";
           var now = deckNow();
           var deckContext = el("div", {class:"discovery-context"});
@@ -14535,7 +14540,7 @@
             meterGrid.appendChild(roleCountButton(r, have, want, [
               el("span",{text:r.label}),el("b",{text:have+"/"+want}),
               el("span",{class:"discovery-meter-track","aria-hidden":"true"},[fill])
-            ], have<want?"short":""));
+            ], have<want?"short":"", false, curTab));
           });
           deckContext.appendChild(meterGrid); body.appendChild(deckContext);
           var groups=browseGroups();
@@ -14587,6 +14592,7 @@
             panel.appendChild(el("p", { class: "discovery-hint", text: "Win Payoffs can help close a game. They’re not confirmed win conditions." }));
           if(focusTab&&$("discovery-"+focusTab))$("discovery-"+focusTab).focus({preventScroll:true});
           else if(focusPile){var back=Array.from(body.querySelectorAll("button[data-pile]")).find(function(b){return b.dataset.pile===focusPile;});if(back)back.focus({preventScroll:true});}
+          else if (focusMeter) meterGrid.querySelector('[data-role-count="' + focusMeter + '"]').focus({preventScroll:true});
         }
 
         function openSheet() {
@@ -14755,6 +14761,30 @@
           if (S.commander) btn.setAttribute("aria-label", ["Your Decks", $("cmdFull").textContent, $("curDeckMana").dataset.accessibleLabel, first ? deckTotals().total + " cards of 100" : ""].filter(Boolean).join(CS.DOT));
           layoutDeckHeader();
         }
+        function renderStripMeters(now, was) {
+          // cycle 83 (round 5: the meters are back): the four role meters, here again (cycle 82 had them on the job tiles)
+          var conditional = now.roles.wipes && slimsNow().some(reversePath);
+          var ul = $("stripMeters");
+          ul.textContent = "";
+          STRIP_ROLES.forEach(function (r) {
+            var have = now.roles[r.key];
+            var want = gaugeTarget(r.key);
+            var bar = el("i");
+            var tagged = r.key === "wipes" && conditional;
+            bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
+            ul.appendChild(
+              el("li", { class: [have < want ? "short" : "", was && have > was.roles[r.key] ? "gained" : ""].filter(Boolean).join(" ") }, [roleCountButton(r, have, want, [
+                el("span", { class: tagged ? "lbl wipe-tags" : "lbl", text: tagged ? "Wipe tags" : r.label }),
+                el("span", { class: "row" }, [
+                  el("span", { class: "num", "aria-hidden": "true", text: have + "/" + want }),
+                  el("span", { class: "vh", text: " " + have + " of about " + want }),
+                  el("span", { class: "bar", "aria-hidden": "true" }, [bar]),
+                ]),
+              ], "", tagged, curTab)]),
+            );
+          });
+        }
+
         function renderStrip() {
           var box = $("deckStrip");
           if (!S.state || !S.parsed) {
@@ -14777,27 +14807,7 @@
           sc.appendChild(el("span", { class: "of", "aria-hidden": "true", text: "/100" }));
           sc.appendChild(el("span", { class: "vh", text: " cards of 100" }));
           syncStarterCount();
-          // cycle 83 (round 5: the meters are back): the four role meters, here again (cycle 82 had them on the job tiles)
-          var conditional = now.roles.wipes && slimsNow().some(reversePath);
-          var ul = $("stripMeters");
-          ul.textContent = "";
-          STRIP_ROLES.forEach(function (r) {
-            var have = now.roles[r.key];
-            var want = gaugeTarget(r.key);
-            var bar = el("i");
-            var tagged = r.key === "wipes" && conditional;
-            bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
-            ul.appendChild(
-              el("li", { class: [have < want ? "short" : "", was && have > was.roles[r.key] ? "gained" : ""].filter(Boolean).join(" ") }, [roleCountButton(r, have, want, [
-                el("span", { class: tagged ? "lbl wipe-tags" : "lbl", text: tagged ? "Wipe tags" : r.label }),
-                el("span", { class: "row" }, [
-                  el("span", { class: "num", "aria-hidden": "true", text: have + "/" + want }),
-                  el("span", { class: "vh", text: " " + have + " of about " + want }),
-                  el("span", { class: "bar", "aria-hidden": "true" }, [bar]),
-                ]),
-              ], "", tagged)]),
-            );
-          });
+          renderStripMeters(now, was);
           renderRoleRow();
           // the last three picks, whole cards; a tap opens the Picks tab
           var last = [];
@@ -15227,6 +15237,7 @@
           // Your Deck may leave S.mode set to Cut and skip setMode entirely.
           if (home !== "cut") refreshOtherViews(draftViews);
           var moved = curTab !== home;
+          var addContextChanged = (curTab === "add") !== (home === "add");
           if (moved) status("");
           // Leaving Tune also ends any open Compare; returning starts at discovery.
           if (home !== "tune") { compareName = ""; if(whatOut) {whatOut.seq++;whatOut=null;} if (tune) tune.reveal = ""; }
@@ -15248,6 +15259,7 @@
             b.setAttribute("aria-pressed", String(home === "add" && b.dataset.pile === S.current));
           });
           if (home !== "add") closeSheet();
+          if (addContextChanged && S.state && S.parsed) renderStripMeters(deckNow());
           syncStarterCount(); // the one visible total travels with the active view
           whyRoom();
         }
@@ -21393,16 +21405,35 @@
           openPile(key.indexOf("role:") === 0 ? key : "role:" + key);
         }
 
-        function roleCountButton(role, have, want, children, cls, tagged) {
+        function focusCurrentAddList() {
+          var selected = isNarrow() ? $("pileBtn") : $("glowLists").querySelector('button[aria-pressed="true"]');
+          if (selected) selected.focus({ preventScroll: true });
+        }
+
+        function roleCountButton(role, have, want, children, cls, tagged, home) {
+          var rolePile = home === "add" && pileByKey("role:" + role.key);
           var label = tagged ? "Wipe tags" : role.label;
-          return el("button", {
+          var attrs = {
             type: "button", class: "role-count " + cls, "data-role-count": role.key,
-            "aria-haspopup": "dialog", "aria-controls": "roleMembers",
-            "aria-label": "See cards counted for " + label + ". " + have + (have === 1 ? " card. " : " cards. ") +
+            "aria-label": (rolePile ? "Browse " + displayPileLabel(rolePile) + " in Add Cards. " : "See cards counted for " + label + ". ") +
+              have + (have === 1 ? " card" : " cards") + (rolePile ? " in your deck. " : ". ") +
               (tagged ? reverseLimit + " " : "") +
-              (gaugeGoals.has(S.deckId) ? "Your goal is " : "Guide is ") + want + ".",
-            onclick: function () { showRoleMembers(role, have, this); }
-          }, children);
+              (gaugeGoals.has(S.deckId) ? "Your goal is " : "Guide is ") + want + "."
+          };
+          if (rolePile) {
+            attrs["aria-pressed"] = String(S.current === rolePile.key);
+            attrs.onclick = function () {
+              closeSheet();
+              delete $("lookingAt").dataset.confirmation;
+              glowRole(rolePile.key);
+              focusCurrentAddList();
+            };
+          } else {
+            attrs["aria-haspopup"] = "dialog";
+            attrs["aria-controls"] = "roleMembers";
+            attrs.onclick = function () { showRoleMembers(role, have, this); };
+          }
+          return el("button", attrs, children);
         }
 
         function countedRoleMembers(key, have) {
@@ -21443,8 +21474,7 @@
                 closeDialog(d);
                 closeSheet();
                 glowRole(role.key);
-                var selected = isNarrow() ? $("pileBtn") : $("glowLists").querySelector('button[aria-pressed="true"]');
-                if (selected) selected.focus({ preventScroll: true });
+                focusCurrentAddList();
               }
             }));
           }
