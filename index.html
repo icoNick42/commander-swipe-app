@@ -18472,8 +18472,8 @@
         function checklistPart(part) {
           var progress=partProgress(part);
           var points=part.points+" of "+part.max+" points";
-          var row=el(part.names.length ? "summary" : "div",{class:"score-part"},[
-            el("span",null,[part.label,el("small",{text:progress}),el("span",{class:"vh",text:points})]),
+          var row=el(part.names.length ? "summary" : "div",{class:"score-part","data-checklist-part":part.key},[
+            el("span",null,[part.key==="protection" ? "Checklist protection" : part.label,el("small",{text:progress}),el("span",{class:"vh",text:points})]),
             el("strong",{"aria-hidden":"true",text:part.points+"/"+part.max})
           ]);
           return part.names.length ? el("details",{class:"part-cards analysis-fold"},[
@@ -18482,12 +18482,13 @@
         }
         function checklistGap(part) {
           var opening=part.key==="opening" || part.key==="third";
-          var target=opening ? "#dkh-opening" : '#roleRows [data-role="'+part.key+'"]';
+          var protection=part.key==="protection";
+          var target=opening ? "#dkh-opening" : protection ? '#qualityGuide [data-checklist-part="protection"]' : '#roleRows [data-role="'+part.key+'"]';
           return el("div",{class:"score-step"},[
-            el("span",null,[part.label,el("small",{text:partProgress(part)}),opening ? null : el("small",{text:"Role guide uses separate targets."})]),
-            el("button",{type:"button",text:opening ? "Opening odds" : "See role",
-              "aria-label":opening ? "Opening odds" : "See role: "+part.label,
-              onclick:function(){if(opening && $("drawSources")) $("drawSources").open=true;focusAnalysisSection(target);}})
+            el("span",null,[protection ? "Checklist protection" : part.label,el("small",{text:partProgress(part)}),opening ? null : el("small",{text:protection ? "Fixed checklist target; excludes your commander." : "Role guide uses separate targets."})]),
+            el("button",{type:"button",text:opening ? "Opening odds" : protection ? "Counted cards" : "See role",
+              "aria-label":opening ? "Opening odds" : protection ? "Cards counted in checklist protection" : "See role: "+part.label,
+              onclick:function(){if(opening && $("drawSources")) $("drawSources").open=true;if(protection){var guide=$("qualityGuide"),row=document.querySelector(target);if(guide) guide.open=true;if(row && row.parentElement.tagName==="DETAILS") row.parentElement.open=true;}focusAnalysisSection(target);}})
           ]);
         }
         function scoreGuide(box,a) {
@@ -18555,7 +18556,7 @@
           ]));
           var guide=el("details",{id:"qualityGuide",class:"analysis-fold"},[
             el("summary",{text:"How this is calculated"}),
-            el("p",{text:"The checklist awards points up to each target. Card-role counts exclude commanders. Other role guides on this page can use different targets."}),
+            el("p",{text:"Checklist points use fixed targets and exclude commanders. The Role guide includes commanders and may use different goals. Game Plan uses plan-aware interaction; its protection count can differ from both."}),
             el("h4",{class:"score-head",text:"Checklist targets and points"})
           ]);
           a.parts.forEach(function(part){guide.appendChild(checklistPart(part));});
@@ -18981,13 +18982,13 @@
                   el("div", { class:"gv" }, [
                     el("div",{class:"ix-stats"},[
                       ixStat(ixd.answers,ixd.answers===1?"answer":"answers"),
-                      ixStat(ixd.protection,"protection"),
+                      ixStat(ixd.protection,"plan protection"),
                       ixStat(ixd.recursion,"recursion")
                     ]),
                     el("details",{class:"ix-card-detail analysis-fold"},[el("summary",{text:"View interaction cards"}),el("ul",{class:"ix-details"},[
                       el("li",{text:"Answers: "+ixd.board+" board / "+ixd.stack+" stack"}),
                       ixd.defensiveCounters ? el("li",{text:ixd.defensiveCounters+" protection counters on the stack"}) : null,
-                      el("li",{text:"Usual: "+ixt.answers+" answers, "+ixt.protection+" protection, "+ixt.recursion+" recursion"})
+                      el("li",{text:"Usual: "+ixt.answers+" answers, "+ixt.protection+" plan protection, "+ixt.recursion+" recursion"})
                     ]),el("div",{class:"ix-groups"},[
                       ixGroup("Answers",ixd.names.answers),
                       ixGroup("Plan protection",ixd.names.protection),
