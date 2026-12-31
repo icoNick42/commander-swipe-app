@@ -5851,6 +5851,7 @@
       #app #tuneView .tune-compare-actions button.tune-swap { grid-column:auto; min-height:48px; }
       #app #tuneView .tune-compare-actions button.tune-back { background:transparent; border-color:#9689a9; }
       #app #tuneView .tune-delta { display:grid; gap:2px; text-align:center; margin:0 0 2px; font-size:var(--ui-label); line-height:1.3; color:var(--text); }
+      #app #tuneView .tune-delta-mana {margin:0 0 2px; text-align:center; font-size:var(--ui-caption); line-height:1.3; color:var(--text)}
       #app #tuneView .comparison-caveat {margin:0 0 8px; text-align:center; font-size:var(--ui-caption); line-height:1.3; color:var(--muted)}
       #app #tuneView .comparison-tools {
         display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
@@ -19290,7 +19291,7 @@
               ]);
             }));
             var comparison = comparisonSurface(sides, grid);
-            var more = comparisonDetails("Card Roles and Costs");
+            var more = comparisonDetails("See All Card Roles and Costs");
             more.append(comparisonFunctions([
               {label:inc.name, id:"whatFunctionsIn", functions:[]},
               {label:out.name, id:"whatFunctionsOut", functions:[]}
@@ -23035,27 +23036,25 @@
         }
         // Compare the identified functions of the two cards.
         function tuneDelta(inFns, outFns, inc, out) {
-          function firstDifference(from, against) {
-            return from.find(function (fn) {
+          var rows = [];
+          function addRoleRow(label, from, against) {
+            var different = from.filter(function (fn) {
               return !against.some(function (other) { return other.key === fn.key; });
             });
+            if (!different.length) return;
+            var names = different.slice(0, 2).map(function (fn) { return functionWord(fn.word); });
+            rows.push(el("span", null, [
+              el("strong", {text:label}),
+              CS.DOT + names.join(", ") + (different.length > names.length ? ", and more" : "")
+            ]));
           }
-          var inOnly = firstDifference(inFns, outFns), outOnly = firstDifference(outFns, inFns);
-          var mana = comparisonMana(inc, out);
-          var rows = [];
-          function roleDifference(card, fn, adding) {
-            if (["ramp", "draw", "removal", "protection", "recursion", "gyhate"].includes(fn.key)) {
-              return adding ? card.name + " adds " + fn.word + "." :
-                "You give up " + card.name + "’s " + fn.word + ".";
-            }
-            return (adding ? "Gain with " : "Give up from ") + card.name + ": " + functionWord(fn.word) + ".";
-          }
-          if (inOnly) rows.push(el("span", {text:roleDifference(inc, inOnly, true)}));
-          if (outOnly) rows.push(el("span", {text:roleDifference(out, outOnly, false)}));
+          addRoleRow("Gain", inFns, outFns);
+          addRoleRow("Give up", outFns, inFns);
           if (!rows.length) rows.push(el("span", {text:"This comparison found no clear difference in card roles."}));
-          if (mana && rows.length < 2) rows.push(el("span", {text:mana}));
+          var mana = comparisonMana(inc, out);
           return el("div", null, [
             el("p", {class:"tune-delta"}, rows),
+            mana ? el("p", {class:"tune-delta-mana", text:mana}) : null,
             el("p", {class:"comparison-caveat", text:"This swap isn’t a proven upgrade."})
           ]);
         }
@@ -23372,7 +23371,7 @@
             ]);
             surface.appendChild(decisions);
             if (comparing) {
-              var more = comparisonDetails("Card Roles and Swap Options");
+              var more = comparisonDetails("See All Card Roles and Swap Options");
               var protect = decision("Protect "+pair.out.name,"Protect "+pair.out.name+" from cut suggestions. Tune can still suggest adding "+pair.add.name+" in a different swap.","linkbtn tune-keep","skip");
               var skip = decision("Skip "+pair.add.name,"Hide "+pair.add.name+" for this visit. Tune can still suggest cutting "+pair.out.name+".","linkbtn tune-pass","maybe");
               more.append(comparisonFunctions([

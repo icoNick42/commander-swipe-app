@@ -10,6 +10,8 @@ const smoke = [
   ["mobile-deck-shell", "webkit"],
   ["plan-backup", "chromium"],
   ["tune-presentation", "chromium"],
+  ["tune-delta", "chromium"],
+  ["tune-delta", "webkit"],
   ["card-function-parity", "chromium"],
   ["card-function-parity", "webkit"],
   ["role-members", "chromium"],

@@ -10,7 +10,7 @@ const runLogged = require("./run-logged");
 const groups = {
   core: ["hakbal", "mobile-deck-shell", "plan-backup"],
   decks: ["commander-picker", "deck-reset"],
-  tune: ["tune-presentation"],
+  tune: ["tune-presentation", "tune-delta"],
   analysis: ["deck-analysis-ux"],
   combos: ["deck-analysis-ux", "combo-cuts"]
 };
