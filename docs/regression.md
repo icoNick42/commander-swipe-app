@@ -17,6 +17,7 @@ The Node pass runs every top-level `tests/*.test.js`, including the pure Map res
 - Desktop Chromium and mobile emulation cover the public sample, exact export, undo and isolation from existing work.
 - Mobile WebKit covers navigation, touch targets, Add, Changes, Analysis and reset recovery after reload.
 - Chromium covers fresh-profile backup restore, unsupported backup rejection and the retired Map entry point staying absent. Tune covers swap, undo, pin protection and exact export.
+- Desktop Chromium and mobile WebKit check exact card function keys and labels across Add, Cut, Tune and Deck. The fixtures cover contextual functions, cards with no recognized function, and missing rules data.
 
 Use [the interface release checks](ux-release.md) for the exact candidate and applicable journeys. Smoke coverage excludes live feeds, installed or offline PWA behavior, physical devices, full discovery, filter and gesture coverage, and human comprehension.
 

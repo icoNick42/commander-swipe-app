@@ -9,7 +9,9 @@ const smoke = [
   ["hakbal", "chromium"],
   ["mobile-deck-shell", "webkit"],
   ["plan-backup", "chromium"],
-  ["tune-presentation", "chromium"]
+  ["tune-presentation", "chromium"],
+  ["card-function-parity", "chromium"],
+  ["card-function-parity", "webkit"]
 ];
 
 async function main() {
