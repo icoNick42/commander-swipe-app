@@ -223,12 +223,12 @@ async function reviewedGoal(browser) {
     () => ({ json: { data: [card], has_more: false } }), { candidates: [card] });
   try {
     await tune();
-    await press("#tuneView .round-restart");
-    await press('#goalChoices [data-goal="draw"]');
-    await press("#filterDone");
+    const goals = page.getByRole("group", {name: "Swap goal", exact: true});
+    await press(goals.getByRole("button", {name: "Draw", exact: true}));
+    assert.equal(await page.locator(".tune-discover .tune-name").innerText(), card.name);
     await press(page.getByRole("button", { name: /^Skip Suggestion\./ }));
     assert.match(await page.locator(".round-empty [role=status]").innerText(), /already reviewed all matching cards/);
-    await press(button("Clear Swap Goal"));
+    await press(goals.getByRole("button", {name: "Any Role", exact: true}));
     assert.match(await page.locator(".round-empty [role=status]").innerText(), /already reviewed all matching cards/);
     await press(button("Review Skipped Cards"));
     assert.equal(await page.locator(".tune-discover .tune-name").innerText(), card.name);

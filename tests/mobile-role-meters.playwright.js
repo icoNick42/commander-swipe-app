@@ -39,7 +39,7 @@ await act('#sideTabDeck');await act('#cardsListBtn');await act('#allCardsList bu
 await p.waitForFunction(()=>Number(document.querySelector('#deckTotal')?.textContent)===99);
 await act('#tabTune');await meter('Tune at 99');
 await act('#stripMeters button:has-text("Ramp")');await p.waitForSelector('#roleMembers[open]');assert.ok(await p.isVisible('#tuneView:not([hidden])'));
-await act('#roleMembersFind');await p.waitForFunction(()=>document.body.classList.contains('tab-add'));assert.match(await p.locator('#lookingAt').innerText(), /^Ramp/);
+assert.equal(await p.locator('#roleMembersFind').count(),0);await act('#roleMembersClose');assert.ok(await p.isVisible('#tuneView:not([hidden])'));
 assert.deepEqual(errors,[]);console.log('PASS',apple?'webkit':'chromium',width,height,'full-deck Add guide and Tune strip, live meters in Cut and below-full Tune, Deck Analysis roles');}finally{await ctx.close()}
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
