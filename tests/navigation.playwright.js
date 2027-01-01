@@ -19,6 +19,24 @@ async function check(browser,width,height,colorScheme,restore){
   const ctx=await answeringContext(browser,{...(apple?devices["iPhone 13"]:{}),viewport:{width,height},deviceScaleFactor:1,
     colorScheme,reducedMotion:"reduce",hasTouch:mobile,isMobile:mobile,serviceWorkers:"block"});
   await ctx.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async t=>window.copied=t}}));
+  // Install before app scripts: the app's window-capture tap guard may stop a
+  // genuine click before it reaches our later document-capture listener.
+  await ctx.addInitScript(()=>{
+    let active=false,events=[];
+    const node=v=>v instanceof Element?{tag:v.tagName,id:v.id||null,
+      wait:v.getAttribute("data-wait"),ariaDisabled:v.getAttribute("aria-disabled")}:null;
+    window.addEventListener("click",e=>{
+      if(!active)return;
+      const ctl=e.target instanceof Element?e.target.closest("button,a,summary,[role=button],label"):null;
+      if(events.length===60)events.shift();
+      events.push({t:Math.round(performance.now()),type:e.type,detail:e.detail,trusted:e.isTrusted,
+        pointerType:e.pointerType||null,x:e.clientX,y:e.clientY,target:node(e.target),
+        control:node(ctl),hit:node(document.elementFromPoint(e.clientX,e.clientY)),
+        defaultPrevented:e.defaultPrevented});
+    },{capture:true,passive:true});
+    window.__navUpdatePreApp={start:()=>{events=[];active=true;},read:()=>events.slice(),
+      stop:()=>{active=false;events=[];}};
+  });
   await ctx.route("https://cards.scryfall.io/**",r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#394052"/></svg>'}));
   await ctx.route("https://api.scryfall.com/**",r=>{
     const u=new URL(r.request().url());
@@ -224,26 +242,43 @@ async function check(browser,width,height,colorScheme,restore){
     await p.evaluate(()=>{
       const ids=["deckBtn","newDeckSheetBtn","changeDeckBtn"];
       const events=[], mutations=[], steps=[];
+      let redraw=null,redrawTimer=null;
+      window.__navUpdatePreApp?.start();
       const safeNode=node=>node instanceof Element?{tag:node.tagName,id:node.id||null,
-        classes:typeof node.className==="string"?node.className.slice(0,120):null}:null;
+        classes:typeof node.className==="string"?node.className.slice(0,120):null,
+        wait:node.getAttribute("data-wait"),ariaDisabled:node.getAttribute("aria-disabled")}:null;
       const box=el=>{
         if(!el)return null;
         const r=el.getBoundingClientRect();
         return {x:r.x,y:r.y,width:r.width,height:r.height,display:getComputedStyle(el).display,
           visibility:getComputedStyle(el).visibility,disabled:!!el.disabled,
+          connected:el.isConnected,wait:el.getAttribute("data-wait"),ariaDisabled:el.getAttribute("aria-disabled"),
           hit:safeNode(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
       };
       const state=()=>{
-        const setup=document.getElementById("setup"),sample=document.getElementById("sampleBtn"),label=document.querySelector("#importHead label");
+        const setup=document.getElementById("setup"),sample=document.getElementById("sampleBtn"),label=document.querySelector("#importHead label"),change=document.getElementById("changeDeckBtn");
         return {setupClass:setup?.className,setupHidden:setup?.hidden,
+          changeWait:change?.getAttribute("data-wait"),changeAriaDisabled:change?.getAttribute("aria-disabled"),
           sampleParentDisplay:sample?.parentElement?getComputedStyle(sample.parentElement).display:null,
           updateLabel:label?.textContent?.trim().slice(0,80)};
       };
       const push=(list,value)=>{if(list.length===60)list.shift();list.push(value);};
       const now=()=>Math.round(performance.now());
-      const event=e=>push(events,{t:now(),type:e.type,pointerType:e.pointerType||null,button:e.button??null,
-        x:e.clientX,y:e.clientY,target:safeNode(e.target),path:e.composedPath().slice(0,12).map(safeNode),
-        hit:safeNode(document.elementFromPoint(e.clientX,e.clientY)),state:state()});
+      const event=e=>{
+        push(events,{t:now(),type:e.type,pointerType:e.pointerType||null,button:e.button??null,
+          detail:e.detail??null,trusted:e.isTrusted,x:e.clientX,y:e.clientY,target:safeNode(e.target),
+          path:e.composedPath().slice(0,12).map(safeNode),
+          hit:safeNode(document.elementFromPoint(e.clientX,e.clientY)),state:state()});
+        if(e.type==="click"&&e.isTrusted&&e.target instanceof Element&&
+            e.target.closest("#newDeckSheetBtn")){
+          // The app queues markWaits(0) in window capture before this listener.
+          // This later timer runs after dispatch/redraw and the earlier timer,
+          // giving a conservative start time for its 500ms Look interval.
+          const x=e.clientX,y=e.clientY,detail=e.detail;
+          clearTimeout(redrawTimer);
+          redrawTimer=setTimeout(()=>{redraw={x,y,detail,t:performance.now()};},0);
+        }
+      };
       const kinds=["pointerdown","pointerup","click"];
       kinds.forEach(kind=>document.addEventListener(kind,event,{capture:true,passive:true}));
       let prior=JSON.stringify(state());
@@ -252,11 +287,26 @@ async function check(browser,width,height,colorScheme,restore){
         if(serialized!==prior){push(mutations,{t:now(),...current});prior=serialized;}
       });
       const setup=document.getElementById("setup");
-      if(setup)observer.observe(setup,{attributes:true,attributeFilter:["class","hidden","style"],childList:true,characterData:true,subtree:true});
+      if(setup)observer.observe(setup,{attributes:true,attributeFilter:["class","hidden","style","data-wait","aria-disabled"],childList:true,characterData:true,subtree:true});
       window.__navUpdateTrace={capture:label=>push(steps,{t:now(),label,state:state(),
         buttons:Object.fromEntries(ids.map(id=>[id,box(document.getElementById(id))]))}),
-        read:()=>({events,mutations,steps,final:state()}),
-        stop:()=>{observer.disconnect();kinds.forEach(kind=>document.removeEventListener(kind,event,true));delete window.__navUpdateTrace;}};
+        readyForChange:()=>{
+          const b=document.getElementById("changeDeckBtn"),s=document.getElementById("setup");
+          if(!redraw||!b?.isConnected||!s||s.hidden||s.classList.contains("updating")||
+              b.hidden||b.disabled||b.hasAttribute("data-wait")||b.getAttribute("aria-disabled")==="true")return false;
+          const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+          if(!r.width||!r.height||document.elementFromPoint(x,y)?.closest("#changeDeckBtn")!==b)return false;
+          // Match the existing source rule: a newly shown control within 30 CSS
+          // pixels on both axes stays guarded for 500ms after redraw. This is
+          // readiness for one ordinary input, never a click retry or bypass.
+          // A pointer click may round its center by a CSS pixel; conservatively
+          // include that boundary. A detail-zero click is exempt in the app.
+          const overlaps=Math.abs(x-redraw.x)<=31&&Math.abs(y-redraw.y)<=31;
+          return !redraw.detail||!overlaps||performance.now()-redraw.t>=500;
+        },
+        read:()=>({preAppWindowClicks:window.__navUpdatePreApp?.read()||[],events,mutations,steps,redraw,final:state()}),
+        stop:()=>{observer.disconnect();clearTimeout(redrawTimer);window.__navUpdatePreApp?.stop();
+          kinds.forEach(kind=>document.removeEventListener(kind,event,true));delete window.__navUpdateTrace;}};
       window.__navUpdateTrace.capture("installed");
     }).catch(error=>traceErrors.push(error.message.slice(0,200)));
     const captureUpdate=label=>p.evaluate(label=>window.__navUpdateTrace?.capture(label),label).catch(error=>traceErrors.push(error.message.slice(0,200)));
@@ -265,6 +315,10 @@ async function check(browser,width,height,colorScheme,restore){
     try {
       for(const selector of ["#deckBtn","#newDeckSheetBtn","#changeDeckBtn"]){
         await captureUpdate("before "+selector);
+        if(selector==="#changeDeckBtn"){
+          await p.waitForFunction(()=>window.__navUpdateTrace?.readyForChange()===true);
+          await captureUpdate("ready "+selector);
+        }
         await click(selector);
         await captureUpdate("after "+selector);
       }
@@ -274,7 +328,7 @@ async function check(browser,width,height,colorScheme,restore){
       assert.match(await p.innerText("#importHead label"),/Update your list/);
     } catch (error) {
       console.error("NAV_UPDATE_FAILURE",JSON.stringify(await p.evaluate(()=>{const s=document.querySelector("#setup"),b=document.querySelector("#sampleBtn");return {setupClass:s.className,setupHidden:s.hidden,sampleParentDisplay:getComputedStyle(b.parentElement).display,updateLabel:document.querySelector("#importHead label").textContent}})));
-      if(error.name==="TimeoutError"&&error.message.includes("#setup.updating:not([hidden])")){
+      if(error.name==="TimeoutError"){
         const trace=await p.evaluate(()=>window.__navUpdateTrace?.read()).catch(error=>({traceReadError:error.message.slice(0,200)}));
         console.error("NAV_UPDATE_EVENT_TRACE",JSON.stringify({engine:apple?"webkit":"chromium",width,height,colorScheme,
           journey:restore?"restore":"fresh",trace,traceErrors,pageErrors:errors.map(message=>message.slice(0,250))}));
