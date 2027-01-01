@@ -64,6 +64,19 @@ async function run(browser, url, width, height, engine, caseName) {
   await ctx.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
     value: {writeText: async text => { window.copied = text; }}
   }));
+  // Bounded trace for the three synthetic art controls only. Never print it
+  // unless the existing positive decode assertion throws EncodingError.
+  const artControlIds = [commander.id, rocks[0].id, rocks[1].id];
+  const artEvents = new Map();
+  function recordArt(raw, event) {
+    const u = new URL(raw);
+    const id = /^\/(?:normal|small|large)\/([0-9a-f-]{36})\.jpg$/.exec(u.pathname)?.[1];
+    if (u.hostname !== "cards.scryfall.io" || !artControlIds.includes(id)) return;
+    const events = artEvents.get(id) || [];
+    if (events.length >= 40) events.shift();
+    events.push({t: Date.now(), path: u.pathname, ...event});
+    artEvents.set(id, events);
+  }
   const searches = new Set();
   const catalog = ["wipe-tag", "cut-role-wipe-tag"].includes(caseName) ? cards.map(card => card === commander ? boros : card) : cards;
   const byName = (card, name) => card.name === name || card.name.split(" // ")[0] === name;
@@ -74,7 +87,11 @@ async function run(browser, url, width, height, engine, caseName) {
     const target = new URL(req.url());
     if (target.origin === url.origin) return route.continue();
     if (target.hostname === "cards.scryfall.io") {
-      if (target.pathname.includes(rocks[0].id)) return route.abort();
+      if (target.pathname.includes(rocks[0].id)) {
+        recordArt(req.url(), {event: "intentional-abort"});
+        return route.abort();
+      }
+      recordArt(req.url(), {event: "fixture-fulfill", mime: "image/svg+xml", bytes: Buffer.byteLength(art)});
       return route.fulfill({contentType: "image/svg+xml", body: art});
     }
     if (target.hostname === "iconick42.github.io") return route.fulfill({json: {}});
@@ -102,6 +119,13 @@ async function run(browser, url, width, height, engine, caseName) {
   });
 
   const p = await ctx.newPage();
+  p.on("request", request => recordArt(request.url(), {event: "request", resourceType: request.resourceType()}));
+  p.on("response", response => recordArt(response.url(), {event: "response", status: response.status(), mime: response.headers()["content-type"] || null}));
+  p.on("requestfinished", request => recordArt(request.url(), {event: "finished"}));
+  p.on("requestfailed", request => {
+    const failure = request.failure()?.errorText || "unknown";
+    recordArt(request.url(), {event: "failed", reason: /^[A-Za-z0-9_:-]+$/.test(failure) ? failure : "other"});
+  });
   const errors = [];
   p.on("pageerror", error => errors.push(error.message));
   p.setDefaultTimeout(9000);
@@ -164,7 +188,52 @@ async function run(browser, url, width, height, engine, caseName) {
       const tile = name => dialog.locator("#roleMemberList li").filter({hasText: name});
       const art = tile(options.art).locator("img");
       await art.and(p.locator('img[src*="/small/"]')).waitFor();
-      assert.equal(await art.evaluate(img => img.decode().then(() => img.naturalWidth > 0)), true);
+      try {
+        assert.equal(await art.evaluate((img, controlIds) => {
+          const source = raw => {
+            if (!raw) return null;
+            const u = new URL(raw, document.baseURI);
+            const id = /^\/(?:normal|small|large)\/([0-9a-f-]{36})\.jpg$/.exec(u.pathname)?.[1];
+            return u.hostname === "cards.scryfall.io" && controlIds.includes(id) ? u.pathname : "unexpected-source";
+          };
+          const rect = node => {
+            if (!node) return null;
+            const r = node.getBoundingClientRect();
+            return {x: r.x, y: r.y, width: r.width, height: r.height};
+          };
+          const snapshot = () => {
+            const modal = img.closest("dialog"), bounds = rect(img), dialogBounds = rect(modal);
+            return {t: Date.now(), src: source(img.getAttribute("src")), currentSrc: source(img.currentSrc),
+              connected: img.isConnected, complete: img.complete, loading: img.loading, decoding: img.decoding,
+              naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, bounds, dialogBounds,
+              viewport: {width: innerWidth, height: innerHeight},
+              dialog: modal ? {open: modal.open, scrollTop: modal.scrollTop, clientHeight: modal.clientHeight, scrollHeight: modal.scrollHeight} : null};
+          };
+          let before;
+          try { before = snapshot(); } catch { before = {captureFailed: true}; }
+          return img.decode().then(() => img.naturalWidth > 0).catch(error => {
+            if (error.name === "EncodingError") {
+              let after;
+              try { after = snapshot(); } catch { after = {captureFailed: true}; }
+              window.__roleDecodeFailure = {before, after};
+            }
+            throw error;
+          });
+        }, artControlIds), true);
+      } catch (error) {
+        if (error.message.includes("EncodingError") && error.message.includes("source image cannot be decoded")) {
+          const image = await p.evaluate(() => {
+            const data = window.__roleDecodeFailure;
+            delete window.__roleDecodeFailure;
+            return data || null;
+          }).catch(() => ({captureFailed: true}));
+          const expected = cards.find(card => card.name === options.art)?.id;
+          console.error("ROLE_MEMBER_IMAGE_DECODE_FAILURE", JSON.stringify({engine, width, height, caseName, role,
+            expectedArtId: expected, image, expectedRequests: artEvents.get(expected) || [],
+            intentionalAbortRequests: artEvents.get(rocks[0].id) || []}));
+        }
+        throw error;
+      }
       if (role === "ramp") {
         await tile(rocks[0].name).getByText("No image", {exact: true}).waitFor();
         await tile(repeat.name).getByText("No image", {exact: true}).waitFor();
