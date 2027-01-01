@@ -13,6 +13,8 @@ const smoke = [
   ["tune-presentation", "chromium"],
   ["tune-delta", "chromium"],
   ["tune-delta", "webkit"],
+  ["manual-swap-undo", "chromium"],
+  ["manual-swap-undo", "webkit"],
   ["card-function-parity", "chromium"],
   ["card-function-parity", "webkit"],
   ["role-members", "chromium"],

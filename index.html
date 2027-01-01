@@ -13218,6 +13218,17 @@
             rebuildProfile();
           } else render();
           var message="Restored " + p.out + " and removed " + p.name + ".";
+          // A manual comparison can remain open while Changes undoes its pair.
+          // Retire only the exact imported pair receipt after successful undo.
+          var manual = whatOut, receipt = manual && manual.pair;
+          if (receipt && manual.deck === S.deckId && whatOutActive(manual) &&
+              !p.pick && !receipt.pick && receipt.id === p.id && receipt.name === p.name &&
+              receipt.out === p.out && receipt.count === p.count && !pairPresent(receipt, S.state)) {
+            manual.pair = null;
+            manual.stamp = whatOutSnapshot();
+            renderWhatOut();
+            whatOutFeedback(message);
+          }
           if (curTab==="tune") tuneStatus(message);
           else status("Undo swap" + CS.DOT + message);
         }
@@ -19350,8 +19361,16 @@
           $("whatOutTitle").textContent=choosingOut?"Choose a card to remove":"Compare Cards";
           if(!whatOutReady()){box.append(el("p",{text:"Open a complete 100-card imported deck to compare and swap a single card. No deck changes were made."}));return;}
           if(m.pair){
-            box.append(whatOutFact("Swap made","Added "+m.pair.name+" and removed "+m.pair.out+". Your deck has "+deckTotals().total+" cards."),el("div",{class:"what-action"},[
-              glowButton("Undo Swap",function(){var p=m.pair;if(!activePairs().some(function(x){return x.id===p.id;})){whatOutFeedback("This swap has changed. Open Changes to review it.");return;}undoPair(p);if(!activePairs().some(function(x){return x.id===p.id;})){m.pair=null;m.stamp=whatOutSnapshot();showWhatOutStep();whatOutFeedback("Restored "+p.out+" and removed "+p.name+".");}},"undo-pair"),
+            var renderedPair = m.pair;
+            box.append(whatOutFact("Swap made","Added "+renderedPair.name+" and removed "+renderedPair.out+". Your deck has "+deckTotals().total+" cards."),el("div",{class:"what-action"},[
+              glowButton("Undo Swap",function(){
+                if(!this.isConnected || !whatOutActive(m) || m.deck!==S.deckId || m.pair!==renderedPair)return;
+                var p=renderedPair;
+                if(!activePairs().some(function(x){return x.id===p.id && x.name===p.name && x.out===p.out && x.count===p.count && !x.pick && !p.pick;})){
+                  whatOutFeedback("This swap has changed. Open Changes to review it.");return;
+                }
+                undoPair(p);if(!m.pair&&whatOutActive(m))focusWhatOutTitle();
+              },"undo-pair"),
               glowButton("View Deck",function(){whatOut=null;goHome("deck");setSideTab("deck");})
             ]));return;
           }
