@@ -5876,6 +5876,36 @@
         body.tab-tune #app #tuneView .comparison .tune-pair {width:min(100%,320px); margin-inline:auto}
       }
 
+      /* Card-first alternate picker: action controls are outside the swipe gesture grid. */
+      #app #tuneView .comparison-functions {align-items:start; margin:0 0 8px;}
+      #app #tuneView .comparison-functions section {min-width:0; text-align:center;}
+      #app #tuneView .comparison-functions .tune-role-tags {justify-content:center; margin:0 0 4px;}
+      #app #tuneView .comparison-functions .function-label {display:none;}
+      #app #tuneView .comparison-card-controls {display:grid; gap:4px; margin-top:4px;}
+      #app #tuneView .comparison-card-controls button {min-height:44px; min-width:44px; margin:0; padding:5px; font-size:var(--ui-caption); white-space:normal; overflow-wrap:anywhere;}
+      #app #tuneView .comparison > .what-open {width:100%; margin:4px 0;}
+      #tuneView .what-picker-context {display:grid; gap:6px; margin:6px 0;}
+      #tuneView .what-picker-in {display:grid; grid-template-columns:minmax(76px,26%) minmax(0,1fr); gap:8px; align-items:center;}
+      #tuneView .what-picker-in .glow-card {width:100%; min-width:0; max-width:126px;}
+      #tuneView .what-picker-in strong,#tuneView .what-current-out strong {display:block; overflow-wrap:anywhere;}
+      #tuneView .what-picker-in small,#tuneView .what-current-out small {color:var(--gold);}
+      #tuneView .what-current-out {display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; margin:0; padding:5px 8px; border:1px solid var(--line); border-radius:8px;}
+      #tuneView .what-picker-actions,#tuneView .what-picker-search {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; align-items:center; margin:4px 0;}
+      #tuneView .what-picker-actions button,#tuneView .what-picker-search button {min-height:44px; min-width:44px; margin:0; white-space:normal;}
+      #tuneView .what-picker-search {grid-template-columns:minmax(0,1fr) auto;}
+      #tuneView .what-picker-search input {min-height:44px; margin:0; width:100%; min-width:0;}
+      #tuneView .what-pick-out .what-gallery {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:none; overflow:visible; align-items:start;}
+      #tuneView .what-pick-out .what-gallery-card {display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; min-width:0; border:1px solid var(--line); background:var(--panel-2); border-radius:9px; text-align:center; padding:5px; gap:4px;}
+      #tuneView .what-pick-out .what-gallery-card .choice-card-face {--choice-face-width:100%; width:100%; max-width:100%;}
+      #tuneView .what-pick-out .what-gallery-card .choice-card-name {font-weight:700; width:100%; flex:none; min-width:0; overflow-wrap:anywhere;}
+      #tuneView .what-gallery-card .tune-role-tags {justify-content:center; margin:0; width:100%;}
+      #tuneView .what-gallery-card .function-label {display:none;}
+      #tuneView .what-gallery-card .what-disabled-reason {white-space:normal; overflow-wrap:anywhere; text-align:left;}
+      #tuneView .what-gallery-card.current-cut {border-color:var(--gold);}
+      #tuneView .current-cut-label {color:var(--gold);}
+      #tuneView .what-gallery-more,#tuneView .what-gallery-empty {grid-column:1/-1; min-height:44px;}
+      @media(min-width:900px) {#tuneView .what-pick-out .what-gallery {grid-template-columns:repeat(3,minmax(0,1fr));}}
+      @media(max-height:420px) {#tuneView .what-pick-out .what-gallery-card .choice-card-face {width:auto; max-height:112px; align-self:center;}}
       /* Analysis/Cards: the actual role evidence is the first glance, not a dashboard wall. */
       body.inapp.tab-deck:is([data-deck-view="deck"],[data-deck-view="picks"],[data-deck-view="analysis"]).has-art::before,
       body.inapp[data-deck-view="analysis"].has-art::before { display:none; }
@@ -19158,12 +19188,13 @@
           })) return null;
           return CS.lockedRoleReview(slimsNow(),out,candidate,teamNames(),S.planAnswer,review.role);
         }
-        function openWhatOut(candidate, review, preferredOut) {
+        function openWhatOut(candidate, review, preferredOut, originalOut) {
           if(review)flushPending();
           var facts=review?lockedReviewFacts(candidate,review):null;
           if(review&&!facts){status("Comparison changed. Check the current suggestions.","tune");renderTune();return;}
           whatOut=createWhatOut(candidate);
           whatOut.preferredOut = preferredOut;
+          whatOut.originalOut = originalOut || "";
           if(review&&!whatOut.candidate){whatOut=null;status('Comparison changed. Check the current suggestions.','tune');renderTune();return;}
           if(review&&whatOut.candidate) {whatOut.out=review.name;whatOut.lockedReview=facts;whatOut.planStamp=JSON.stringify(S.planAnswer||null);}
           if(quick && quick.deck===S.deckId) quick.stage="play";
@@ -19306,8 +19337,8 @@
         function comparisonFunctions(cards) {
           return el("div", {class:"comparison-functions"}, cards.map(function (side) {
             return el("section", {"aria-label":side.label}, [
-              el("b", {text:side.label}),
-              el("div", side.id ? {id:side.id} : null, [comparisonTags(side.functions)])
+              el("div", side.id ? {id:side.id} : null, [comparisonTags(side.functions)]),
+              side.actions && side.actions.length ? el("div", {class:"comparison-card-controls"},side.actions) : null
             ]);
           }));
         }
@@ -19332,23 +19363,36 @@
 
         function whatOutCandidates(m,q,box) {
           var needle=CS.nameKey(q), entries=Object.values(S.exportNames).filter(function(e){return !needle||CS.nameKey(e.name).includes(needle);}).sort(function(a,b){return a.name.localeCompare(b.name);});
+          if(m.outQuery!==needle){m.outQuery=needle;m.outLimit=8;}
+          var limit=m.outLimit||8;
           box.replaceChildren();
-          if (!entries.length) {box.append(el("p",{text:"No card from your import matches that name."}));return;}
+          if (!entries.length) {box.append(el("p",{class:"what-gallery-empty",text:"No card from your import matches that name."}));return;}
           var choices=entries.map(function(entry){return {name:entry.name,reason:whatOutCutReason(entry.name)};});
-          // Keep alphabetical order within each group and show available cards first.
+          // Preserve available-first alphabetical order; all results are reachable.
           choices.sort(function(a,b){return Number(!!a.reason)-Number(!!b.reason);});
-          choices.slice(0,8).forEach(function(choice){
+          choices.slice(0,limit).forEach(function(choice){
+            var info=infoByName(choice.name), current=CS.nameKey(m.out||m.originalOut||"")===CS.nameKey(choice.name);
             var row=glowButton("",function(){
-              if(!whatOutCurrent(m)||whatOutCutReason(choice.name))return;
-              m.out=choice.name;
+              if(!this.isConnected||!whatOutActive(m)||!whatOutCurrent(m)||whatOutCutReason(choice.name))return;
+              if(m.out!==choice.name)m.lockedReview=null;
+              m.out=choice.name;m.selectingOut=false;
               showWhatOutStep();
-            },"what-row");
+            },"what-row what-gallery-card");
             row.disabled=!!choice.reason;
-            row.append(cardChoiceFace(infoByName(choice.name)),el("span",{class:"choice-card-name",text:choice.name}),
-              el("small",{text:choice.reason||"Compare"}));
+            row.setAttribute("aria-label",choice.name+(current?". Current cut.":"")+(choice.reason?" "+choice.reason:" Compare this card."));
+            if(current)row.classList.add("current-cut");
+            row.append(cardChoiceFace(info),el("span",{class:"choice-card-name",text:choice.name}));
+            if(current)row.append(el("small",{class:"current-cut-label",text:"Current cut"}));
+            if(choice.reason)row.append(el("small",{class:"what-disabled-reason",text:choice.reason}));
+            if(info&&!choice.reason){var tags=functionTags(compactFunctionOrder(deckCardFunctions(info),tune.role));if(tags)row.append(tags);}
             box.append(row);
           });
-          if(entries.length>8)box.append(el("p",{class:"muted small",text:"Type a card name to narrow the list."}));
+          if(entries.length>limit)box.append(glowButton("Show More Cards",function(){
+            if(!this.isConnected||!whatOutActive(m)||!whatOutCurrent(m))return;
+            var focus=document.activeElement===this && this.matches(":focus-visible");
+            m.outLimit=limit+8;whatOutCandidates(m,q,box);
+            if(focus){var next=Array.from(box.querySelectorAll(".what-gallery-card")).slice(limit).find(function(b){return !b.disabled;})||box.querySelector(".what-gallery-more");if(next)next.focus();else $("whatOutCutSearch").focus();}
+          },"what-gallery-more"));
         }
         function whatOutManaFact(live,out,inc) {
           if(!CS.whatOutManaTradeoffs)return null;
@@ -19388,10 +19432,10 @@
         }
         function renderWhatOut() {
           var box=$("whatOutBody"),m=whatOut;box.replaceChildren();whatOutFeedback("");
-          var choosingOut=whatOutReady() && !!m.candidate && !m.out && !m.pair;
+          var choosingOut=whatOutReady() && !!m.candidate && (!m.out || m.selectingOut) && !m.pair;
           box.classList.toggle("what-pick-out",choosingOut);
           var suggestions = $("whatOutTitle").nextElementSibling;
-          suggestions.hidden = false;
+          suggestions.hidden = choosingOut;
           $("whatOutTitle").textContent=choosingOut?"Choose a card to remove":"Compare Cards";
           if(!whatOutReady()){box.append(el("p",{text:"Open a complete 100-card imported deck to compare and swap a single card. No deck changes were made."}));return;}
           if(m.pair){
@@ -19414,27 +19458,38 @@
             box.append(el("label",{for:"whatOutFind",text:"Card to add"}),form,matches);return;
           }
           function changeIncoming() {
-            m.candidate=null;m.out=null;m.lockedReview=null;
+            if(!this.isConnected||!whatOutActive(m)||m.pair)return;
+            m.candidate=null;m.out=null;m.lockedReview=null;m.selectingOut=false;m.originalOut="";
             showWhatOutStep();
           }
           function changeOut() {
-            m.out=null;m.lockedReview=null;
+            if(!this.isConnected||!whatOutActive(m)||m.pair)return;
+            m.selectingOut=true;m.outQuery=null;m.outLimit=8;
             showWhatOutStep();
           }
           if(choosingOut){
-            var incoming=m.candidate;
-            box.append(el("div",{class:"what-in-summary"},[
-              glowButton("Add "+incoming.name,function(){showCard(incoming,true);},"linkbtn what-in-name"),
-              glowButton("Change Card to Add",changeIncoming,"linkbtn"),
-              el("div",{id:"whatFunctionsIn"})
+            var incoming=m.candidate, priorName=m.out||m.originalOut;
+            function cancelOut(){
+              if(!whatOutActive(m)||!this.isConnected)return;
+              if(m.out && whatOutCurrent(m) && !whatOutCutReason(m.out)){m.selectingOut=false;showWhatOutStep();}
+              else closeWhatOut();
+            }
+            box.append(el("div",{class:"what-picker-context"},[
+              el("section",{class:"what-picker-in"},[glowCard(incoming,function(){showCard(incoming,true);},"Inspect "+incoming.name),
+                el("div",null,[el("small",{text:"Add"}),el("strong",{text:incoming.name}),el("div",{id:"whatFunctionsIn"})])]),
+              priorName ? el("p",{class:"what-current-out"},[el("small",{text:"Current cut"}),el("strong",{text:priorName})]) : null
             ]));
             refreshWhatOutFunctions();
-            var list=el("div",{class:"what-results",id:"whatOutChoices"});
-            var input=el("input",{id:"whatOutCutSearch",type:"search",placeholder:"Find in your deck",autocomplete:"off",oninput:function(){whatOutCandidates(m,this.value,list);}});
+            var list=el("div",{class:"what-results what-gallery",id:"whatOutChoices"});
+            var clear=glowButton("Clear",function(){input.value="";searchOut();input.focus();},"what-clear-search");
+            function searchOut(){clear.hidden=!input.value;whatOutCandidates(m,input.value,list);}
+            var input=el("input",{id:"whatOutCutSearch",type:"search",placeholder:"Find in your deck",autocomplete:"off",oninput:searchOut});
             if (m.preferredOut && !whatOutCutReason(m.preferredOut)) input.value = m.preferredOut;
             m.preferredOut = "";
-            box.append(el("label",{class:"vh",for:"whatOutCutSearch",text:"Card to remove"}),input,list);
-            whatOutCandidates(m,input.value,list);
+            box.append(el("div",{class:"what-picker-actions"},[glowButton("Cancel",cancelOut,"linkbtn what-cancel-out"),glowButton("Change Card to Add",changeIncoming,"linkbtn")]),
+              el("label",{class:"vh",for:"whatOutCutSearch",text:"Card to remove"}),
+              el("div",{class:"what-picker-search"},[input,clear]),list);
+            searchOut();
           } else {
             var out=infoByName(m.out),inc=m.candidate;
             if (!out) {
@@ -19452,18 +19507,13 @@
               ]);
             }));
             var comparison = comparisonSurface(sides, grid);
-            var more = comparisonDetails("See All Card Roles and Costs");
-            more.append(comparisonFunctions([
-              {label:inc.name, id:"whatFunctionsIn", functions:[]},
-              {label:out.name, id:"whatFunctionsOut", functions:[]}
-            ]));
-            comparison.append(el("div", {id:"whatFunctionsDelta"}), el("div", {class:"tune-actions tune-compare-actions"}, [
+            var more = comparisonDetails("Comparison Details");
+            comparison.append(comparisonFunctions([
+              {label:inc.name, id:"whatFunctionsIn", functions:[], actions:[glowButton("Change Card to Add",changeIncoming,"linkbtn")]},
+              {label:out.name, id:"whatFunctionsOut", functions:[], actions:[glowButton("Change Card to Remove",changeOut,"linkbtn")]}
+            ]), el("div", {id:"whatFunctionsDelta"}), el("div", {class:"tune-actions tune-compare-actions"}, [
               glowButton("Back to Suggestions",closeWhatOut,"tune-back"),
-              glowButton("Make Swap",function(){whatOutCommit(m);},"tune-swap what-swap")
-            ]), el("div",{class:"comparison-tools"},[
-              glowButton("Change Card to Remove",changeOut,"linkbtn"),
-              glowButton("Change Card to Add",changeIncoming,"linkbtn"),
-              more
+              glowButton("Make Swap",function(){if(this.isConnected&&whatOutActive(m)&&m.candidate===inc&&m.out===out.name&&!m.selectingOut)whatOutCommit(m);},"tune-swap what-swap")
             ]));
             box.append(comparison);
             refreshWhatOutFunctions();
@@ -19481,8 +19531,6 @@
                 roleExcerpt(out,out.name,review.beforeText),roleExcerpt(inc,inc.name,review.afterText),
                 el("p",{class:"what-role-label",text:"Open either card for its full rules."}));
             }
-            var mana = comparisonMana(inc, out);
-            if (mana) more.append(el("p", {class:"tune-context", text:mana}));
             // Compare the outgoing spell against the current list and the incoming spell against the projected list.
             // Removing a basic with several copies subtracts exactly one physical target.
             var live=slimsNow(), removed=false, outKey=CS.nameKey(out.name), remain=[];
@@ -19505,6 +19553,7 @@
               if(to.length)more.append(whatOutRelationships("Interactions with "+inc.name,to));
               if(!from.length&&!to.length)more.append(el("p",{class:"what-role-label",text:"No direct interactions identified for either card. The app may miss interactions."}));
             }catch(e){more.append(el("p",{class:"what-role-label",text:"Couldn’t check these cards for direct interactions."}));}
+            if(more.children.length>1)comparison.append(more);
           }
         }
         function whatOutCommit(m) {
@@ -23576,18 +23625,14 @@
                 if (note) grid.children[i].appendChild(note);
               }
             });
-            if (comparing) {
-              surface.append(tuneDelta(inTags, outFunctions, pair.add, pair.out));
-            }
-
-            function decision(label, explanation, cls, choice) {
+            function decision(label, explanation, cls, choice, shortLabel) {
               return el("button",{type:"button",class:cls,"aria-label":label+". "+explanation,
                 onclick:function(){
                   var focused=document.activeElement===this && this.matches(":focus-visible");
                   if (tune.pair!==pair || !this.isConnected) return;
                   tuneAct(choice);
                   if (focused && !this.isConnected && curTab==="tune") box.focus({preventScroll:true});
-                }},[label]);
+                }},[shortLabel || label]);
             }
             // Back to the incoming card. Records nothing: no skip, no protection.
             function keepUnchanged() {
@@ -23605,22 +23650,24 @@
               decision("Skip Suggestion","Skip "+pair.add.name+" for now. Deck unchanged.","tune-pass","maybe"),
               decision("Compare","See the suggested swap for "+pair.add.name+".","tune-compare-open","add")
             ]);
-            surface.appendChild(decisions);
             if (comparing) {
-              var more = comparisonDetails("See All Card Roles and Swap Options");
-              var protect = decision("Protect "+pair.out.name,"Protect "+pair.out.name+" from cut suggestions. Tune can still suggest adding "+pair.add.name+" in a different swap.","linkbtn tune-keep","skip");
-              var skip = decision("Skip "+pair.add.name,"Hide "+pair.add.name+" for this visit. Tune can still suggest cutting "+pair.out.name+".","linkbtn tune-pass","maybe");
-              more.append(comparisonFunctions([
-                {label:pair.add.name, functions:addFunctions}, {label:pair.out.name, functions:outFunctions}
-              ]));
+              var more = comparisonDetails("Comparison Details");
+              var protect = decision("Protect "+pair.out.name,"Protect "+pair.out.name+" from cut suggestions. Tune can still suggest adding "+pair.add.name+" in a different swap.","linkbtn tune-keep","skip","Protect");
+              var skip = decision("Skip "+pair.add.name,"Hide "+pair.add.name+" for this visit. Tune can still suggest cutting "+pair.out.name+".","linkbtn tune-pass","maybe","Skip");
+              var alternate = glowButton("Choose Another Cut", function () {
+                if (tune.pair !== pair || !this.isConnected) return;
+                openWhatOut(pair.add,null,null,pair.out.name);
+              }, "linkbtn tune-alt-out");
+              surface.append(comparisonFunctions([
+                {label:pair.add.name, functions:addFunctions, actions:[skip]},
+                {label:pair.out.name, functions:outFunctions, actions:[protect,alternate]}
+              ]), tuneDelta(inTags, outFunctions, pair.add, pair.out));
               sides.forEach(function (side) {
                 var note = reverseSummary(side.card);
                 if (note) more.append(el("section", {"aria-label":side.label}, [
                   el("b", {text:side.card.name}), note
                 ]));
               });
-              var mana = comparisonMana(pair.add, pair.out);
-              if (mana) more.append(el("p", {class:"tune-context", text:mana}));
               if (pair.exchange) more.append(el("p", {class:"tune-context", text:pair.exchange}));
               if (gaugeGoals.has(S.deckId)) {
                 var targets = CS.SYN_ROLES.filter(function (role) {
@@ -23632,18 +23679,11 @@
                   "Counts used for suggestions"
                 ));
               }
-              more.append(el("div", {class:"comparison-tools"}, [protect, skip]));
-              surface.append(el("div", {class:"comparison-tools"}, [
-                glowButton("Choose Another Cut", function () {
-                  if (tune.pair !== pair || !this.isConnected) return;
-                  openWhatOut(pair.add);
-                }, "linkbtn tune-alt-out"),
-                glowButton("Compare a Specific Card",function(){openWhatOut();},"linkbtn what-open"),
-                more
-              ]));
-            }
+              surface.append(decisions,glowButton("Compare a Specific Card",function(){openWhatOut();},"linkbtn what-open"));
+              if(more.children.length>1)surface.append(more);
+            } else surface.appendChild(decisions);
             tuneLook.show([S.deckId, pair.add.id, pair.name, comparing ? "compare" : "discover"].join("|"),
-              Array.from(surface.querySelectorAll(".tune-actions button, .comparison-more .tune-keep, .comparison-more .tune-pass")));
+              Array.from(surface.querySelectorAll(".tune-actions button, .comparison-card-controls .tune-keep, .comparison-card-controls .tune-pass")));
             var last = activePairs().pop();
             if (last) decisions.after(tuneRecovery(last, function () { undoPair(last); }));
 

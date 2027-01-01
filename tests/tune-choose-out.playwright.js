@@ -66,12 +66,16 @@ async function run(browser, width, height) {
     if (mobile) await locator.tap();
     else await locator.click();
   };
-  const firstChoice = () => page.locator("#whatOutChoices button:enabled").first();
+  const firstChoice = () => page.locator("#whatOutChoices .what-gallery-card:enabled").first();
+  const state = async () => page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:") && !k.includes("ui"))));
+  const pairNames=async()=>page.locator(".comparison-names h3").allInnerTexts();
+  const center=async l=>l.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
   const picker = async () => {
     await page.locator("#whatOutCutSearch").waitFor();
     assert.equal(await page.evaluate(() => document.activeElement.id), "whatOutTitle");
-    const search = await actualTarget(page.getByRole("searchbox", { name: "Card to remove" }));
-    const first = await actualTarget(firstChoice());
+    const searchBox=page.getByRole("searchbox", {name:"Card to remove"});
+    await center(searchBox);const search=await actualTarget(searchBox);
+    await center(firstChoice());const first=await actualTarget(firstChoice());
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= visualViewport.width + 1));
     if (mobile) await actualTarget(page.locator("#tabTune"));
     return { search, first };
@@ -91,11 +95,21 @@ async function run(browser, width, height) {
     const change = page.locator(".tune-alt-out");
     await change.waitFor();
     const incomingName = await page.locator(".tune-in .tune-name").innerText();
+    const originalPair=await pairNames(), originalState=await state();
     await tap(change);
     const initial = await picker();
-    assert.equal(await page.locator(".what-in-name").innerText(), "Add " + incomingName);
+    assert.equal(await page.locator(".what-picker-in strong").innerText(), incomingName);
+    assert.equal(await page.locator(".what-picker-in small").innerText(), "Add");
     assert.deepEqual(await page.locator("#whatFunctionsIn .tune-role-tag").allTextContents(), tags);
     assert.equal(await page.locator(".what-swap").count(), 0);
+    assert.equal(await page.locator(".what-current-out strong").innerText(),originalPair[1]);
+    assert.equal(await page.locator("#whatOutChoices .what-gallery-card").count(),8);
+    assert.ok(await page.locator("#whatOutChoices .what-gallery-card .choice-card-face").count()===8);
+    await tap(button("Show More Cards"));
+    assert.equal(await page.locator("#whatOutChoices .what-gallery-card").count(),16);
+    await tap(button("Cancel"));
+    await change.waitFor();assert.deepEqual(await pairNames(),originalPair);assert.deepEqual(await state(),originalState);
+    await tap(change);await picker();
 
     const search = page.getByRole("searchbox", { name: "Card to remove" });
     await tap(search, false);
@@ -103,27 +117,37 @@ async function run(browser, width, height) {
     const commander = page.locator("#whatOutChoices button").filter({ hasText: "Zurgo Stormrender" });
     assert(await commander.isDisabled());
     assert.match(await commander.innerText(), /Your commander stays in the deck/);
-    await search.fill("");
+    await tap(button("Clear"));
+    assert.equal(await search.inputValue(),"");
+    await search.fill("Fixture definitely no matching card");
+    await page.getByText("No card from your import matches that name.",{exact:true}).waitFor();
+    await tap(button("Clear"));
+    assert.equal(await page.locator("#whatOutChoices .what-gallery-card").count(),8);
     if (width === 320) {
       // A smaller visible area models the room available after opening a keyboard.
       await page.setViewportSize({ width, height: 335 });
-      await page.evaluate(() => window.scrollBy(0, 65));
-      await actualTarget(search);
-      await actualTarget(firstChoice());
+      await search.focus();await center(search);await actualTarget(search);
+      await center(firstChoice());await actualTarget(firstChoice());
       assert.equal(await page.evaluate(() => document.activeElement.id), "whatOutCutSearch");
       await page.setViewportSize({ width, height });
     }
-    await actualTarget(firstChoice());
-    await tap(firstChoice(), false);
+    // Choose an alternative, not merely the prior outgoing card.
+    const alt=page.locator("#whatOutChoices .what-gallery-card:enabled:not(.current-cut)").first();
+    await center(alt);await actualTarget(alt);
+    const selected=await alt.locator(".choice-card-name").innerText();
+    await tap(alt,false);
     await button("Make Swap").waitFor();
     await button("Back to Suggestions").waitFor();
+    assert.deepEqual(await pairNames(),[incomingName,selected]);assert.deepEqual(await state(),originalState);
     const caveat = page.getByText("This swap isn’t a proven upgrade.", { exact: true });
     await caveat.waitFor({ state: "visible" });
     assert.equal(await page.locator(".comparison-more").getAttribute("open"), null);
     await tap(button("Change Card to Remove"));
     await picker();
-    await tap(button("Back to Suggestions"), false);
-    await page.locator(".tune-alt-out").waitFor();
+    await tap(button("Cancel"));
+    await button("Make Swap").waitFor();assert.deepEqual(await pairNames(),[incomingName,selected]);assert.deepEqual(await state(),originalState);
+    await tap(button("Back to Suggestions"));
+    await page.locator(".tune-alt-out").waitFor();assert.deepEqual(await pairNames(),originalPair);assert.deepEqual(await state(),originalState);
     assert.equal(await page.locator("#deckTotal").textContent(), "100");
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ browser: apple ? "webkit" : "chromium", width, height, ...initial }));

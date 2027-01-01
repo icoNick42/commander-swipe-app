@@ -155,7 +155,6 @@ async function check(browser,width,height,build,isolation=false){
       await compare();
       await p.waitForSelector("#tuneView .tune-swap");
       assert.equal(await p.isVisible("#tuneView .round-finish"),false);
-      await click("#tuneView .comparison-more summary");
       await click(".tune-keep");await p.waitForSelector("#tuneView .round-finish");
       await compare();
       await click(".tune-swap");

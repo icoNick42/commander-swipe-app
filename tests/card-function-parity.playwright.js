@@ -143,7 +143,6 @@ async function run(browser, url, mobile) {
     await tags(page.locator("#whatFunctionsIn"), willTags.slice(0, 2), "Tune incoming summary");
     await page.locator("#whatOutCutSearch").fill(stadium);
     await click(page.locator("#whatOutChoices .what-row").filter({hasText: stadium}));
-    await click(page.getByText("See All Card Roles and Costs", {exact: true}));
     await tags(page.locator("#whatFunctionsIn"), willTags, "Tune comparison in");
     await tags(page.locator("#whatFunctionsOut"), stadiumTags, "Tune comparison out");
     await inspect(button(page.locator("#tuneView"), "Inspect " + incoming.name), incoming.name, willTags, "Tune detail in");
@@ -156,7 +155,6 @@ async function run(browser, url, mobile) {
     await unavailable.getByText("Rules text or color identity is missing for this card.", {exact: true}).waitFor();
     await page.locator("#whatOutCutSearch").fill(nearMiss);
     await click(page.locator("#whatOutChoices .what-row").filter({hasText: nearMiss}));
-    await click(page.getByText("See All Card Roles and Costs", {exact: true}));
     await tags(page.locator("#whatFunctionsOut"), [], "Tune comparison has no role", emptyComparison);
     await inspect(button(page.locator("#tuneView"), "Inspect " + nearMiss), nearMiss, [], "Tune detail has no role");
 

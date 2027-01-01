@@ -149,8 +149,9 @@ async function run(browser,width,height,scheme,visitOnly=false){
     const protect=await openCompare(second);
     assert.deepEqual(protect,viaKey);
     await shot("compare");
-    await click(".comparison-more summary");
     assert.equal(await p.locator(".tune-pass").isVisible(),true);
+    assert.equal(await p.locator(".comparison-functions section").first().locator(".tune-pass").count(),1);
+    assert.equal(await p.locator(".comparison-functions section").last().locator(".tune-keep,.tune-alt-out").count(),2);
     await act(".tune-keep","Protected ",protect.out);
     const scope=visitOnly?"for this visit":"for all Zurgo decks";
     assert.equal(await p.innerText("#status"),

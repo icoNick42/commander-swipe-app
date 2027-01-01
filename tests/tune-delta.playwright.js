@@ -72,8 +72,9 @@ async function run(browser, width, height, manual) {
     return mobile ? locator.tap() : locator.click();
   };
   const mode = name => press((mobile ? "#tab" : "#mode") + name);
-  const roles = view.locator(".comparison-more");
-  const summary = roles.locator("summary");
+  const roles = view.locator(".comparison-functions");
+  const details = view.locator(".comparison-more");
+  const summary = details.locator("summary");
   const makeSwap = view.locator(".tune-swap:not([aria-disabled=true])");
   const exportList = async () => {
     if (mobile) await mode("Deck");
@@ -100,7 +101,11 @@ async function run(browser, width, height, manual) {
     assert.deepEqual(await view.locator(".tune-delta-mana").allInnerTexts(), mana ? [mana] : []);
     assert.equal(await view.locator(".comparison-caveat").innerText(), "This swap isn’t a proven upgrade.");
     assert.equal(await roles.count(), 1);
-    assert.equal(await roles.getAttribute("open"), null);
+    assert.equal(await roles.isVisible(), true);
+    assert.ok(await details.count() <= 1);
+    if(await details.count()) assert.equal(await details.getAttribute("open"), null);
+    assert.equal(await details.locator("[data-function-key],.tune-delta-mana").count(),0);
+    if(mana && await details.count()) assert.ok(!(await details.textContent()).includes(mana),"No duplicated mana value in details");
     const overflow = await view.locator(".comparison").evaluate(comparison => {
       const elements = [document.documentElement, comparison, ...comparison.querySelectorAll(
         ".comparison-names h3, .tune-delta, .tune-delta > span, .tune-delta-mana, .tune-actions button"
@@ -118,7 +123,7 @@ async function run(browser, width, height, manual) {
     await back.focus();
     await page.keyboard.press("Tab");
     assert.equal(await makeSwap.evaluate(el => el === document.activeElement), true);
-    for (const control of [back, makeSwap, summary]) {
+    for (const control of [back, makeSwap, ...(await view.locator(".comparison-card-controls button").all()), ...(await summary.count()?[summary]:[])]) {
       await control.evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
       assert.equal(await control.evaluate(el => {
         const {left, top, right, bottom, width, height} = el.getBoundingClientRect();
@@ -127,10 +132,12 @@ async function run(browser, width, height, manual) {
       }), true, "Control is an unobstructed touch target");
       if (control === makeSwap) await shot("actions");
     }
-    await summary.focus();
-    await page.keyboard.press("Enter");
-    assert.notEqual(await roles.getAttribute("open"), null, "Keyboard opens the existing details");
-    assert.equal(await summary.evaluate(el => el === document.activeElement), true);
+    if(await summary.count()) {
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      assert.notEqual(await details.getAttribute("open"), null, "Keyboard opens unique comparison details");
+      assert.equal(await summary.evaluate(el => el === document.activeElement), true);
+    }
   }
 
   async function chooseOutgoing(name) {
@@ -155,7 +162,7 @@ async function run(browser, width, height, manual) {
       await checkSummary(["Will of the Mardu", "Dawn Charm"],
         ["Gain · Possible Plan Synergy, Removal, and more", "Give up · Counterspell"], "Mana value goes from 2 to 3.");
       await shot("summary");
-      assert.equal(await summary.innerText(), "See All Card Roles and Costs");
+      if(await summary.count())assert.equal(await summary.innerText(), "Comparison Details");
       await checkControls();
       assert.deepEqual(await roles.locator("#whatFunctionsIn .tune-role-tag").allInnerTexts(),
         ["Possible Plan Synergy", "Removal", "Sacrifice Synergy"]);
@@ -177,7 +184,6 @@ async function run(browser, width, height, manual) {
       await chooseOutgoing("Stadium Headliner");
       await checkSummary([noRole.name, "Stadium Headliner"], ["Give up · Possible Plan Synergy, Removal, and more"],
         "Mana value goes from 1 to 2.");
-      await press(summary);
       assert.deepEqual(await roles.locator("#whatFunctionsOut .tune-role-tag").allInnerTexts(),
         ["Possible Plan Synergy", "Removal", "Sacrifice Synergy"]);
       await press(button("Change Card to Remove"));
@@ -191,7 +197,7 @@ async function run(browser, width, height, manual) {
       await checkSummary(names, ["Gain · Possible Plan Synergy, Pays Off Going Wide"]);
       await shot("summary");
       await checkControls();
-      assert.deepEqual(await roles.locator(".comparison-functions section").first().locator(".tune-role-tag").allInnerTexts(),
+      assert.deepEqual(await roles.locator("section").first().locator(".tune-role-tag").allInnerTexts(),
         ["Possible Plan Synergy", "Card Draw / Access", "Pays Off Going Wide"]);
       await shot("details");
       await press(view.locator(".tune-back"));
