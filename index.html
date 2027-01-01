@@ -10288,7 +10288,7 @@
             if (ix && (r.key === "removal" || r.key === "wipes")) return; // cycle 55: the rows below
             rows.appendChild(
               row(
-                r.label,
+                displayRoleLabel(r.key, r.label),
                 h.roles[r.key] || 0,
                 CS.roleTarget(S.profile, r.key),
                 function () {
@@ -11628,7 +11628,7 @@
           })[0];
           var key = next ? next.key : "any";
           if (cur && key !== cur.key)
-            status(cur.label + " is used up, so " + pileByKey(key).label + " is open.");
+            status(displayRoleLabel(cur.key, cur.label) + " is used up, so " + displayPileLabel(pileByKey(key)) + " is open.");
           openPile(key, true);
         }
 
@@ -12378,7 +12378,7 @@
           var role = CS.SYN_ROLES.find(function (r) { return r.key === x.surplusRole; });
           var have = S.profile && S.profile.liveRoles;
           if (role && have && have[role.key] > CS.roleTarget(S.profile, role.key))
-            return (cutRole && cutRole !== role.key ? "Also contributes to " + role.label.toLowerCase() + ": " : role.label + " count: ") +
+            return (cutRole && cutRole !== role.key ? "Also contributes to " + displayRoleLabel(role.key, role.label).toLowerCase() + ": " : displayRoleLabel(role.key, role.label) + " count: ") +
               have[role.key] + " in the deck. Suggestions use a guide of " + CS.roleTarget(S.profile, role.key) + ".";
           if (x.offPlan) return "This supports a plan you passed on.";
           if (x.land && info && /^~ enters (?:the battlefield )?tapped\.$/m.test(CS.synText(info))) return "This land enters tapped.";
@@ -14547,7 +14547,7 @@
                     openPile(p.key);
                   },
                 },
-                [p.label, el("span", { class: "count", text: pileCount(p) })],
+                [displayRoleLabel(p.key, p.label), el("span", { class: "count", text: pileCount(p) })],
               ),
             );
           });
@@ -14563,7 +14563,7 @@
         /** The pile pill names the open pile (or cut mode); the commander pill shows the card count. */
         function displayPileLabel(p) {
           if(p && p.key==="closers") return "Win Payoffs";
-          return p && p.key === bestKey() && draftAddFlow() ? (deckTotals().total === (S.commander && S.commander.partner ? 2 : 1) ? "Starter Picks" : "Draft Picks") : p ? p.label : "";
+          return p && p.key === bestKey() && draftAddFlow() ? (deckTotals().total === (S.commander && S.commander.partner ? 2 : 1) ? "Starter Picks" : "Draft Picks") : p ? displayRoleLabel(p.key, p.label) : "";
         }
         function renderPileBtn() {
           var p = pileByKey(S.current);
@@ -14615,7 +14615,7 @@
             var tagged = r.key === "wipes" && conditional;
             var fill=el("i"); fill.style.width=(want?Math.min(100,Math.round(have/want*100)):100)+"%";
             meterGrid.appendChild(roleCountButton(r, have, want, [
-              el("span",{text:tagged ? "Wipe tags" : r.label}),el("b",{text:have+"/"+want}),
+              el("span",{text:tagged ? "Wipe tags" : displayRoleLabel(r.key, r.label)}),el("b",{text:have+"/"+want}),
               el("span",{class:"discovery-meter-track","aria-hidden":"true"},[fill])
             ], have<want?"short":"", tagged, "add"));
           });
@@ -14851,7 +14851,7 @@
             bar.style.width = (want > 0 ? Math.min(100, Math.round((have / want) * 100)) : 100) + "%";
             ul.appendChild(
               el("li", { class: [have < want ? "short" : "", was && have > was.roles[r.key] ? "gained" : ""].filter(Boolean).join(" ") }, [roleCountButton(r, have, want, [
-                el("span", { class: tagged ? "lbl wipe-tags" : "lbl", text: tagged ? "Wipe tags" : r.label }),
+                el("span", { class: tagged ? "lbl wipe-tags" : "lbl", text: tagged ? "Wipe tags" : displayRoleLabel(r.key, r.label) }),
                 el("span", { class: "row" }, [
                   el("span", { class: "num", "aria-hidden": "true", text: have + "/" + want }),
                   el("span", { class: "vh", text: " " + have + " of about " + want }),
@@ -14930,7 +14930,7 @@
           var bits = [];
           STRIP_ROLES.forEach(function (r) {
             var d = now.roles[r.key] - prev.roles[r.key];
-            if (d) bits.push(now.roles[r.key] + " tagged for " + r.label.toLowerCase() + " (" + (d > 0 ? "+" : "") + d + ")");
+            if (d) bits.push(now.roles[r.key] + " tagged for " + displayRoleLabel(r.key, r.label).toLowerCase() + " (" + (d > 0 ? "+" : "") + d + ")");
           });
           if (now.total === prev.total && !bits.length) return;
           if (now.total > 100) bits.push(now.total + " cards");
@@ -15023,7 +15023,7 @@
                       openFromTile(key);
                     },
                   },
-                  [el("span", { class: "lbl", text: r.label })],
+                  [el("span", { class: "lbl", text: displayRoleLabel(r.key, r.label) })],
                 ),
               );
             });
@@ -15035,7 +15035,7 @@
                   type: "button",
                   class: "jobchip",
                   "data-pile": p.key,
-                  text: JOB_WORD[p.key] || p.label,
+                  text: JOB_WORD[p.key] || displayRoleLabel(p.key, p.label),
                   onclick: function () {
                     openFromTile(p.key);
                   },
@@ -15447,7 +15447,7 @@
             });
           }
           list.forEach(function (p, i) {
-            var text = p.loaded ? p.label + " (" + pileCount(p) + ")" : p.label;
+            var text = p.loaded ? displayRoleLabel(p.key, p.label) + " (" + pileCount(p) + ")" : displayRoleLabel(p.key, p.label);
             if (sel.options[i + 1].textContent !== text)
               sel.options[i + 1].textContent = text;
           });
@@ -15797,7 +15797,7 @@
                         class: "more primary",
                         text:
                           "Next pile: " +
-                          nextPile.label +
+                          displayRoleLabel(nextPile.key, nextPile.label) +
                           " (" +
                           remaining(nextPile) +
                           ")",
@@ -16199,12 +16199,12 @@
             var key = r.key, delta = (gain[key] || 0) - (loss[key] || 0);
             var n = have[key] || 0, target = CS.roleTarget(profile, key);
             if (!profile || !profile.liveRoles || !delta || n + delta < 0) return;
-            if (out) changes.push(r.label + " " + n + " to " + (n + delta));
+            if (out) changes.push(displayRoleLabel(r.key, r.label) + " " + n + " to " + (n + delta));
             // Only describe a shortage the fit reader recognizes, never a land's incidental job.
             if (delta <= 0 || !fit || (fit.roles || []).indexOf(key) < 0 ||
                 /\bLand\b/.test(card.frontType) || (target - n) / target <= gap) return;
             gap = (target - n) / target;
-            lead = r.label + CS.DOT + (out ? n + " to " + (n + delta) : n + " now, ~" + target + " typical");
+            lead = displayRoleLabel(r.key, r.label) + CS.DOT + (out ? n + " to " + (n + delta) : n + " now, ~" + target + " typical");
           });
           var elf = /^Elves you control have "Whenever this creature becomes tapped during your turn, untap it and put a \+1\/\+1 counter on it\. This ability triggers only once each turn\."$/.test(text);
           var untap = /^Put a \+1\/\+1 counter, a reach counter, and a deathtouch counter on target creature\. Untap it\.$/.test(text);
@@ -16263,7 +16263,7 @@
           var lines = [];
           CS.SYN_ROLES.forEach(function (r) {
             var n = have[r.key];
-            if (loss[r.key] && n) lines.push(r.label + " " + n + " to " + (n - 1));
+            if (loss[r.key] && n) lines.push(displayRoleLabel(r.key, r.label) + " " + n + " to " + (n - 1));
           });
           return lines.join(CS.DOT);
         }
@@ -18263,7 +18263,7 @@
             return face.manaCost && Number.isFinite(face.cmc) ? face.cmc + " mana" : "";
           }).filter(Boolean).join(" or ");
           var size = card.power != null && card.toughness != null ? " " + card.power + "/" + card.toughness : "";
-          var jobs = CS.printedRoles(card).map(function (r) { return CS.titleCase(r.label); });
+          var jobs = CS.printedRoles(card).map(function (r) { return CS.titleCase(displayRoleLabel(r.key, r.label)); });
           return [cost].concat(jobs.length ? jobs : [type && type + size]).filter(Boolean).join(CS.DOT);
         }
         function renderTrade(pair, info) {
@@ -18436,7 +18436,7 @@
         };
         function tuneGoalLabel(key) {
           var goal = tuneGoals().find(function (g) { return g.key===key; });
-          return goal ? goal.label : "Any Role";
+          return goal ? displayRoleLabel(goal.key, goal.label) : "Any Role";
         }
         function isTutorOrRecursionGoal() {
           return tune.role === "tutors" || tune.role === "recursion";
@@ -18465,7 +18465,7 @@
           browse = {gems:!!(browse && browse.gems), excludeLands:!!(browse && browse.excludeLands), manaMin:EARLY_MANA.min, manaMax:EARLY_MANA.max,
             early:{role:key, prior:prior ? {manaMin:prior.manaMin, manaMax:prior.manaMax} : null}};
           openPile("role:"+key);
-          browse.early.notice = "Showing "+choice.label+" with Mana Value "+EARLY_MANA.min+"–"+EARLY_MANA.max+". Change this in Filters.";
+          browse.early.notice = "Showing "+displayRoleLabel(choice.key, choice.label)+" with Mana Value "+EARLY_MANA.min+"–"+EARLY_MANA.max+". Change this in Filters.";
           status(browse.early.notice);
         }
         // The discovery range belongs to that Add visit. Tune shows the
@@ -18545,7 +18545,7 @@
           a.power.rows.forEach(function(row){
             var chance=(100*row.chance).toFixed(1)+"%";
             draws.appendChild(el("details",{class:"power-cards analysis-fold"},[
-              el("summary",null,[el("span",null,[row.label,
+              el("summary",null,[el("span",null,[displayRoleLabel(row.key, row.label),
                 el("small",{text:row.count+(row.count===1 ? " qualifying card" : " qualifying cards")})]),
                 el("b",{text:chance})]),
               el("p",{text:row.names.join(" · ") || "No qualifying cards."})
@@ -18579,7 +18579,7 @@
             el("h4",{id:"earlyFindsHead",text:"Find Early Cards to Add"}),
             el("p",{class:"metric-scope",text:"Opens Add Cards with one role and Mana Value 1–3. Nothing changes until you add a card."}),
             el("div",{class:"early-find-list"},finds.map(function (r) {
-              var b=glowButton("Find 1–3 Mana "+r.label,function () { exploreEarlyCards(r.key); },"early-find");
+              var b=glowButton("Find 1–3 Mana "+displayRoleLabel(r.key, r.label),function () { exploreEarlyCards(r.key); },"early-find");
               b.dataset.role=r.key;
               return b;
             }))
@@ -18611,7 +18611,7 @@
             if (!card) return;
             kinds.add(kind);
             var functions=deckCardFunctions(card).filter(function(f){return !(e.commander && f.key==="fuel");});
-            var context=functions.map(function(f){return functionWord(f.word);}).slice(0,2).join(CS.DOT);
+            var context=functions.map(function(f){return functionWord(f);}).slice(0,2).join(CS.DOT);
             var rules=String(card.oracle || "").split("\n").filter(function(line){return line.trim();});
             examples.appendChild(el("details",{class:"analysis-fold"},[
               el("summary",{"data-name":card.name},[el("span",null,[
@@ -18916,13 +18916,13 @@
             var have = rc[r.key] || 0;
             var tgt = gaugeTarget(r.key);
             var kind = have < tgt ? "short" : "good";
-            var label = CS.titleCase(r.label);
+            var label = CS.titleCase(displayRoleLabel(r.key, r.label));
             var key = "role:" + r.key;
             var pile = pileByKey(key);
             var chip = el("div", {class:"role-actions"}, [
               el("span",{class:"chip "+kind,text:kind==="short" ? (tgt-have)+" short" : r.key === "wipes" && conditional ? "Tagged" : "Met"}),
               pile ? el("button",{type:"button",class:"role-find","data-pile":key,
-                "aria-label":"Find "+r.label.toLowerCase()+" cards in Add Cards",text:"Find",
+                "aria-label":"Find "+displayRoleLabel(r.key, r.label).toLowerCase()+" cards in Add Cards",text:"Find",
                 onclick:function () {glowRole(r.key);}}) : null
             ]);
             rlist.appendChild(
@@ -19231,8 +19231,18 @@
           return slim ? CS.cardFunctions(slim, S.profile, S.deckFit ? S.deckFit.plan : null) : [];
         }
 
-        function functionWord(word) {
-          return CS.titleCase(presentRoleText(word));
+        // Existing role keys are broad classifications, not proof of literal effects.
+        // Keep all raw keys and words available for search and comparison.
+        function displayRoleLabel(key, label) {
+          return key === "draw" || key === "role:draw" ? "Draw / Access" : label;
+        }
+        function functionWord(fn) {
+          if (fn.key === "draw") return "Card Draw / Access";
+          if (fn.key === "theme:counters") return "Counter Synergy";
+          if (fn.key === "fuel") return "Possible Plan Synergy";
+          if (fn.key === "theme:fodder") return "Sacrifice Synergy";
+          if (fn.key === "theme:drawing" && fn.word !== "pays off drawing cards") return "Draw / Access Synergy";
+          return CS.titleCase(presentRoleText(fn.word));
         }
 
         // Keep the familiar two-chip summary unless an already-evidenced selected role is hidden.
@@ -19248,7 +19258,7 @@
           return el("div", { class: "tune-role-tags", role: "group", "aria-label": "Deck functions" }, [
             el("span", { class: "function-label", "aria-hidden": "true", text: "Deck functions" }),
           ].concat(visible.map(function (fn) {
-            return el("span", { class: "tune-role-tag", "data-function-key": fn.key, text: functionWord(fn.word) });
+            return el("span", { class: "tune-role-tag", "data-function-key": fn.key, text: functionWord(fn) });
           })));
         }
 
@@ -20568,7 +20578,7 @@
           if (!filterRound) return;
           $("goalChoices").replaceChildren();
           tuneGoals().forEach(function (g) {
-            var b=glowButton(g.label,function(){selectFocus(g.key);});
+            var b=glowButton(displayRoleLabel(g.key, g.label),function(){selectFocus(g.key);});
             b.dataset.goal=g.key;
             $("goalChoices").appendChild(b);
           });
@@ -21522,7 +21532,7 @@
         function roleCountButton(role, have, want, children, cls, tagged, home) {
           var rolePile = home === "add" && pileByKey("role:" + role.key);
           var cutMeter = home === "cut";
-          var label = tagged ? "Wipe tags" : role.label;
+          var label = tagged ? "Wipe tags" : displayRoleLabel(role.key, role.label);
           var attrs = {
             type: "button", class: "role-count " + cls, "data-role-count": role.key,
             "aria-label": (rolePile ? "Browse " + displayPileLabel(rolePile) + " in Add Cards. " :
@@ -21581,7 +21591,7 @@
           var scopeId = scope.id;
           var deck = S.deckId;
           var finding = false;
-          $("roleMembersTitle").textContent = (tagged ? "Wipe tags" : role.label) + " in your deck";
+          $("roleMembersTitle").textContent = (tagged ? "Wipe tags" : displayRoleLabel(role.key, role.label)) + " in your deck";
           body.replaceChildren(el("p", { id: "roleMembersStatus", text: !members
             ? "The cards behind this count are unavailable."
             : have ? have + (have === 1 ? " copy counts" : " copies count") + " toward this role."
@@ -21622,7 +21632,7 @@
           }
           if (canFind && pileByKey("role:" + role.key)) {
             body.appendChild(el("button", { type: "button", id: "roleMembersFind",
-              text: "Find " + role.label + " Cards", onclick: function () {
+              text: "Find " + displayRoleLabel(role.key, role.label) + " Cards", onclick: function () {
                 finding = true;
                 closeDialog(d);
                 glowRole(role.key);
@@ -22885,7 +22895,7 @@
           ]);
           var form=el("form",null);
           STRIP_ROLES.forEach(function (r) {
-            form.append(el("label",null,[r.label,el("input",{name:r.key,type:"number",inputmode:"numeric",min:"1",max:"99",
+            form.append(el("label",null,[displayRoleLabel(r.key, r.label),el("input",{name:r.key,type:"number",inputmode:"numeric",min:"1",max:"99",
               required:"",value:gaugeTarget(r.key)})]));
           });
           function refresh() {
@@ -22931,12 +22941,12 @@
               slots.appendChild(glowCard(card, function () { showCard(card); }, card.name));
             });
             var add = glowButton("+", function () { glowRole(r.role.key); }, "role-slot");
-            add.setAttribute("aria-label", "Find " + r.role.label + " Cards");
+            add.setAttribute("aria-label", "Find " + displayRoleLabel(r.role.key, r.role.label) + " Cards");
             slots.appendChild(add);
             box.appendChild(el("div", { class: "deck-role" }, [
               el("div", {class:"role-identity"}, [
                 roleCountButton(r.role, r.have, r.want, [
-                  el("strong", { text: r.role.label }),
+                  el("strong", { text: displayRoleLabel(r.role.key, r.role.label) }),
                   el("small",null,[el("b",{text:String(r.have)})," / "+r.want]),
                   dkBar(r.have,r.want,r.have<r.want?"short":"good")
                 ], "", r.role.key === "wipes" && conditional)
@@ -23090,7 +23100,7 @@
         }
         function roundProgress(box) {
           var bar=el("div",{class:"round-bar round-head"},[
-            el("h2",{text:tune.role ? quick.goal : "Tune Deck"}),
+            el("h2",{text:tune.role ? displayRoleLabel(tune.role, quick.goal) : "Tune Deck"}),
             browseButton(),
             quick.items.length ? glowButton("Recap",seeRecap,"round-finish") : null
           ]);
@@ -23110,7 +23120,7 @@
           }));
           var panel = el("section", { class: "round-panel", id: "roundRecap" }, [
             el("h2", { text: swaps.length ? "Your Swaps" : "Your Review" }),
-            el("p", { class: "round-info", text: (n ? n + " reviewed this round" : "New round") + CS.DOT + "Current goal: " + quick.goal }),
+            el("p", { class: "round-info", text: (n ? n + " reviewed this round" : "New round") + CS.DOT + "Current goal: " + displayRoleLabel(tune.role, quick.goal) }),
             el("div", { class: "round-controls" }, [
               glowButton("Continue Tuning", resumeRound, "primary round-resume"),
               browseButton(),
@@ -23236,7 +23246,7 @@
               return !against.some(function (other) { return other.key === fn.key; });
             });
             if (!different.length) return;
-            var names = different.slice(0, 2).map(function (fn) { return functionWord(fn.word); });
+            var names = different.slice(0, 2).map(function (fn) { return functionWord(fn); });
             rows.push(el("span", null, [
               el("strong", {text:label}),
               CS.DOT + names.join(", ") + (different.length > names.length ? ", and more" : "")
@@ -23594,7 +23604,7 @@
                 }).slice(0, 3);
                 if (targets.length) more.appendChild(tip(
                   "Suggestions use these guide counts. The meters show the goals you chose. " +
-                    targets.map(function (role) { return role.label + " " + CS.roleTarget(S.profile, role.key); }).join(CS.DOT),
+                    targets.map(function (role) { return displayRoleLabel(role.key, role.label) + " " + CS.roleTarget(S.profile, role.key); }).join(CS.DOT),
                   "Counts used for suggestions"
                 ));
               }

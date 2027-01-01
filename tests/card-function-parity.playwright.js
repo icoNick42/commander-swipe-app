@@ -25,8 +25,8 @@ const list = fs.readFileSync(path.join(__dirname, "fixtures/zurgo_export.txt"), 
   .replace(/^1 Deathgreeter .*$/m, "1 " + missing);
 
 // Complete ordered key/label pairs, independent of both the renderer and the core classifier.
-const fuel = ["fuel", "Works with Zurgo: Tokens"];
-const fodder = ["theme:fodder", "Makes Sacrifice Fodder"];
+const fuel = ["fuel", "Possible Plan Synergy"];
+const fodder = ["theme:fodder", "Sacrifice Synergy"];
 const removal = ["removal", "Removal"];
 const willTags = [fuel, removal, fodder];
 // Stadium Headliner's board-answer evidence comes from the shipped data/axes.json.

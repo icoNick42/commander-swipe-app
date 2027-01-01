@@ -37,7 +37,7 @@ const answers = require("./fixtures/scryfall_search_removal.json").data;
 const feed = {
   removal: {tag: "removal", label: "Removal", card: answers.find(c => c.name === "Abrade")},
   ramp: {tag: "ramp", label: "Ramp", card: discoveries.find(c => c.name === "Arcane Signet")},
-  draw: {tag: "draw", label: "Card Draw", card: discoveries.find(c => c.name === "Idol of Oblivion")},
+  draw: {tag: "draw", label: "Draw / Access", card: discoveries.find(c => c.name === "Idol of Oblivion")},
   wipes: {tag: "board-wipe", label: "Board Wipes", card: answers.find(c => c.name === "Blasphemous Act")}
 };
 const extraRemoval = ["Chaos Warp", "Lightning Bolt", "Untimely Malfunction", "Meteor Golem", "Grapeshot"]
@@ -520,7 +520,7 @@ async function run(browser, url, width, height, engine, caseName) {
     const sheet = p.locator("#filterSheet");
     const filters = p.locator("#tuneView .round-restart");
     const roleGroup = sheet.getByRole("group", {name: "Swap Goal", exact: true});
-    const draw = roleGroup.getByRole("button", {name: "Draw", exact: true});
+    const draw = roleGroup.getByRole("button", {name: "Draw / Access", exact: true});
     const removal = roleGroup.getByRole("button", {name: "Removal", exact: true});
     const any = roleGroup.getByRole("button", {name: "Any Role", exact: true});
     const saved = await storage();

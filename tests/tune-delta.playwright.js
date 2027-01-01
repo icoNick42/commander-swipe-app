@@ -153,12 +153,12 @@ async function run(browser, width, height, manual) {
       await press(page.locator("#whatOutFindMatches .what-row").filter({hasText: "Will of the Mardu"}));
       await chooseOutgoing("Dawn Charm");
       await checkSummary(["Will of the Mardu", "Dawn Charm"],
-        ["Gain · Works with Zurgo: Tokens, Removal, and more", "Give up · Counterspell"], "Mana value goes from 2 to 3.");
+        ["Gain · Possible Plan Synergy, Removal, and more", "Give up · Counterspell"], "Mana value goes from 2 to 3.");
       await shot("summary");
       assert.equal(await summary.innerText(), "See All Card Roles and Costs");
       await checkControls();
       assert.deepEqual(await roles.locator("#whatFunctionsIn .tune-role-tag").allInnerTexts(),
-        ["Works with Zurgo: Tokens", "Removal", "Makes Sacrifice Fodder"]);
+        ["Possible Plan Synergy", "Removal", "Sacrifice Synergy"]);
       assert.deepEqual(await roles.locator("#whatFunctionsOut .tune-role-tag").allInnerTexts(), ["Counterspell"]);
       await shot("details");
       await press(button("Change Card to Remove"));
@@ -175,11 +175,11 @@ async function run(browser, width, height, manual) {
       assert.equal(await missing.isDisabled(), true);
       assert.match(await missing.innerText(), /Rules text or color identity is missing/);
       await chooseOutgoing("Stadium Headliner");
-      await checkSummary([noRole.name, "Stadium Headliner"], ["Give up · Works with Zurgo: Tokens, Removal, and more"],
+      await checkSummary([noRole.name, "Stadium Headliner"], ["Give up · Possible Plan Synergy, Removal, and more"],
         "Mana value goes from 1 to 2.");
       await press(summary);
       assert.deepEqual(await roles.locator("#whatFunctionsOut .tune-role-tag").allInnerTexts(),
-        ["Works with Zurgo: Tokens", "Removal", "Makes Sacrifice Fodder"]);
+        ["Possible Plan Synergy", "Removal", "Sacrifice Synergy"]);
       await press(button("Change Card to Remove"));
       await chooseOutgoing(noMana.name);
       await checkSummary([noRole.name, noMana.name], ["This comparison found no clear difference in card roles."]);
@@ -188,11 +188,11 @@ async function run(browser, width, height, manual) {
       const compare = ".tune-compare-open:not([aria-disabled=true])";
       const names = ["Kor, Cause of Vengeance", "Trouble in Pairs"];
       await press(compare);
-      await checkSummary(names, ["Gain · Works with Zurgo: Death Triggers, Pays Off Going Wide"]);
+      await checkSummary(names, ["Gain · Possible Plan Synergy, Pays Off Going Wide"]);
       await shot("summary");
       await checkControls();
       assert.deepEqual(await roles.locator(".comparison-functions section").first().locator(".tune-role-tag").allInnerTexts(),
-        ["Works with Zurgo: Death Triggers", "Card Draw", "Pays Off Going Wide"]);
+        ["Possible Plan Synergy", "Card Draw / Access", "Pays Off Going Wide"]);
       await shot("details");
       await press(view.locator(".tune-back"));
       await page.locator(compare).waitFor();
@@ -201,7 +201,7 @@ async function run(browser, width, height, manual) {
       assert.equal(await exportList(), initialExport);
       await mode("Tune");
       await press(compare);
-      await checkSummary(names, ["Gain · Works with Zurgo: Death Triggers, Pays Off Going Wide"]);
+      await checkSummary(names, ["Gain · Possible Plan Synergy, Pays Off Going Wide"]);
       await press(makeSwap);
       await count();
       const updated = await exportList();

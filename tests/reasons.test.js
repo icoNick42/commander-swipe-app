@@ -52,7 +52,7 @@ test("separate outgoing job and incoming shortage, keep reversed plan signal", (
   const pair = { add: removal, out: slim("Read the Notes", "Draw two cards."), why: "ties in to little here" };
   const x = swapExplanation(pair, fit, profile, []);
   assert.match(x.notes.join(" "), /Removal 0 to 1/);
-  assert.match(x.notes.join(" "), /Card draw 2 to 1/);
+  assert.match(x.notes.join(" "), /Draw \/ Access 2 to 1/);
   assert.match(x.lead, /Destroy target creature.*Draw two cards/);
   assert.doesNotMatch(x.notes.join(" "), /Few links/);
   assert.match(cutLead("weak fit here", true), /back to 100/);

@@ -127,7 +127,7 @@ async function filterLayout(browser, width, height) {
     await page.keyboard.press("Tab");
     assert.equal(await active(), "filterDone");
     assert.deepEqual(await sheet.locator("[data-goal]").allTextContents(),
-      ["Any Role", "Removal", "Ramp", "Draw", "Wipes", "Protection", "Tutors", "Recursion"]);
+      ["Any Role", "Removal", "Ramp", "Draw / Access", "Wipes", "Protection", "Tutors", "Recursion"]);
     assert.equal(await role("").getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator("#fManaMin").inputValue(), "0");
     assert.equal(await page.locator("#fManaMax").getAttribute("aria-valuetext"), "No maximum");
@@ -447,7 +447,7 @@ async function reviewedGoal(browser) {
       await press(goals.getByRole("button", {name, exact: true}));
       await press("#filterDone");
     };
-    await chooseGoal("Draw");
+    await chooseGoal("Draw / Access");
     assert.equal(await page.locator(".tune-discover .tune-name").innerText(), card.name);
     await press(page.getByRole("button", { name: /^Skip Suggestion\./ }));
     assert.match(await page.locator(".round-empty [role=status]").innerText(), /already reviewed all matching cards/);

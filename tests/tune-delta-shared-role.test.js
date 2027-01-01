@@ -9,7 +9,7 @@ const start = source.indexOf("        function comparisonMana(");
 const end = source.indexOf("        function tuneEmpty(", start);
 assert.ok(start >= 0 && end > start);
 const el = (tag, attrs, children) => ({tag, attrs, children});
-const tuneDelta = new Function("el", "CS", "functionWord", source.slice(start, end) + "\nreturn tuneDelta;")(el, {DOT: " · "}, word => word);
+const tuneDelta = new Function("el", "CS", "functionWord", source.slice(start, end) + "\nreturn tuneDelta;")(el, {DOT: " · "}, fn => fn.word);
 const fn = (key, word = key) => ({key, word});
 const text = node => typeof node === "string" ? node : node.attrs?.text ?? (node.children || []).map(text).join("");
 const rows = (incoming, outgoing) => tuneDelta(incoming, outgoing, {cmc:3}, {cmc:7}).children[0].children.map(text);
