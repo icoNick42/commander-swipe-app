@@ -65,7 +65,7 @@ async function run(browser, url, width, height, engine, caseName) {
     value: {writeText: async text => { window.copied = text; }}
   }));
   // Bounded trace for the three synthetic art controls only. Never print it
-  // unless the existing positive decode assertion throws EncodingError.
+  // unless the positive readiness or decode assertion fails.
   const artControlIds = [commander.id, rocks[0].id, rocks[1].id];
   const artEvents = new Map();
   function recordArt(raw, event) {
@@ -186,10 +186,14 @@ async function run(browser, url, width, height, engine, caseName) {
     await layout("#roleMembers");
     if (options.art) {
       const tile = name => dialog.locator("#roleMemberList li").filter({hasText: name});
-      const art = tile(options.art).locator("img");
-      await art.and(p.locator('img[src*="/small/"]')).waitFor();
-      try {
-        assert.equal(await art.evaluate((img, controlIds) => {
+      const image = tile(options.art).locator("img");
+      const expected = cards.find(card => card.name === options.art)?.id;
+      assert.ok(expected === commander.id || expected === rocks[1].id, "Only positive art controls use image readiness");
+      const expectedPath = "/small/" + expected + ".jpg";
+      let handle, before = null, phase = "readiness";
+      async function snapshot() {
+        if (!handle) return {handleUnavailable: true};
+        return handle.evaluate((img, controlIds) => {
           const source = raw => {
             if (!raw) return null;
             const u = new URL(raw, document.baseURI);
@@ -201,38 +205,48 @@ async function run(browser, url, width, height, engine, caseName) {
             const r = node.getBoundingClientRect();
             return {x: r.x, y: r.y, width: r.width, height: r.height};
           };
-          const snapshot = () => {
-            const modal = img.closest("dialog"), bounds = rect(img), dialogBounds = rect(modal);
-            return {t: Date.now(), src: source(img.getAttribute("src")), currentSrc: source(img.currentSrc),
-              connected: img.isConnected, complete: img.complete, loading: img.loading, decoding: img.decoding,
-              naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, bounds, dialogBounds,
-              viewport: {width: innerWidth, height: innerHeight},
-              dialog: modal ? {open: modal.open, scrollTop: modal.scrollTop, clientHeight: modal.clientHeight, scrollHeight: modal.scrollHeight} : null};
+          const modal = img.closest("dialog"), bounds = rect(img), dialogBounds = rect(modal);
+          return {t: Date.now(), src: source(img.getAttribute("src")), currentSrc: source(img.currentSrc),
+            connected: img.isConnected, complete: img.complete, loading: img.loading, decoding: img.decoding,
+            naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, bounds, dialogBounds,
+            viewport: {width: innerWidth, height: innerHeight},
+            dialog: modal ? {open: modal.open, scrollTop: modal.scrollTop, clientHeight: modal.clientHeight, scrollHeight: modal.scrollHeight} : null};
+        }, artControlIds).catch(() => ({captureFailed: true}));
+      }
+      try {
+        await image.and(p.locator('img[src*="/small/"]')).waitFor();
+        await image.scrollIntoViewIfNeeded(); // Keep native lazy loading; do not request or force the image.
+        handle = await image.elementHandle();
+        assert.ok(handle, "Positive thumbnail exists");
+        before = await snapshot();
+        await p.waitForFunction(({img, expectedPath}) => {
+          const correct = raw => {
+            if (!raw) return false;
+            const u = new URL(raw, document.baseURI);
+            return u.protocol === "https:" && u.hostname === "cards.scryfall.io" && u.pathname === expectedPath;
           };
-          let before;
-          try { before = snapshot(); } catch { before = {captureFailed: true}; }
-          return img.decode().then(() => img.naturalWidth > 0).catch(error => {
-            if (error.name === "EncodingError") {
-              let after;
-              try { after = snapshot(); } catch { after = {captureFailed: true}; }
-              window.__roleDecodeFailure = {before, after};
-            }
-            throw error;
-          });
-        }, artControlIds), true);
+          return img.isConnected && correct(img.getAttribute("src")) && correct(img.currentSrc) &&
+            img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
+        }, {img: handle, expectedPath}, {timeout: 9000});
+        phase = "decode";
+        before = await snapshot();
+        assert.equal(await handle.evaluate(async (img, expectedPath) => {
+          await img.decode(); // Retain the actual decode check, once, on the ready positive thumbnail.
+          const correct = raw => {
+            if (!raw) return false;
+            const u = new URL(raw, document.baseURI);
+            return u.protocol === "https:" && u.hostname === "cards.scryfall.io" && u.pathname === expectedPath;
+          };
+          return img.isConnected && correct(img.getAttribute("src")) && correct(img.currentSrc) &&
+            img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
+        }, expectedPath), true);
       } catch (error) {
-        if (error.message.includes("EncodingError") && error.message.includes("source image cannot be decoded")) {
-          const image = await p.evaluate(() => {
-            const data = window.__roleDecodeFailure;
-            delete window.__roleDecodeFailure;
-            return data || null;
-          }).catch(() => ({captureFailed: true}));
-          const expected = cards.find(card => card.name === options.art)?.id;
-          console.error("ROLE_MEMBER_IMAGE_DECODE_FAILURE", JSON.stringify({engine, width, height, caseName, role,
-            expectedArtId: expected, image, expectedRequests: artEvents.get(expected) || [],
-            intentionalAbortRequests: artEvents.get(rocks[0].id) || []}));
-        }
+        console.error(phase === "readiness" ? "ROLE_MEMBER_IMAGE_READINESS_FAILURE" : "ROLE_MEMBER_IMAGE_DECODE_FAILURE", JSON.stringify({
+          engine, width, height, caseName, role, expectedArtId: expected, image: {before, after: await snapshot()},
+          expectedRequests: artEvents.get(expected) || [], intentionalAbortRequests: artEvents.get(rocks[0].id) || []}));
         throw error;
+      } finally {
+        if (handle) await handle.dispose();
       }
       if (role === "ramp") {
         await tile(rocks[0].name).getByText("No image", {exact: true}).waitFor();
