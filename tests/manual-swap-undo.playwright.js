@@ -9,10 +9,13 @@ const list=fs.readFileSync(path.join(__dirname,"fixtures/zurgo_export.txt"),"utf
 const cardIn="Will of the Mardu";
 assert.ok(picks.some(c=>c.name===cardIn));
 const art='<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#574c62"/></svg>';
-const stateKey="cs:"+CS.deckKey(CS.deckId("Zurgo Stormrender",CS.parseExport(list).cards));
+const aliasList=list.replace("Sephiroth, Fabled SOLDIER / Sephiroth, One-Winged Angel","Sephiroth, Fabled SOLDIER");
+assert.notEqual(aliasList,list);
 function quantity(text,name){return CS.parseExport(text).cards.filter(c=>!c.side&&CS.nameKey(c.name)===CS.nameKey(name)).reduce((n,c)=>n+c.qty,0);}
 function meaningful(raw){const s=JSON.parse(raw);return {decisions:s.decisions,cuts:s.cuts,history:s.history,ctx:s.ctx};}
-async function journey(browser,url,width,height,route,cardOut){
+async function journey(browser,url,width,height,route,cardOut,deckList=list){
+ const stateKey="cs:"+CS.deckKey(CS.deckId("Zurgo Stormrender",CS.parseExport(deckList).cards));
+ const fullOut=name=>cards.find(c=>c.name===name||c.name.split(" // ")[0]===name)?.name||name;
  const mobile=width<900,context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,colorScheme:"light",serviceWorkers:"block",reducedMotion:"reduce"});
  await context.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copied=text;}}}));
  const errors=[];
@@ -50,7 +53,7 @@ async function journey(browser,url,width,height,route,cardOut){
   await mode("Tune");await press(button("Compare a Specific Card"));await p.locator("#whatOutFind").fill(incoming);
   await press(p.locator("#whatOutFindMatches .what-row").filter({hasText:incoming}));
   await p.locator("#whatOutCutSearch").fill(outgoing);await press(p.locator("#whatOutChoices .what-row").filter({hasText:outgoing}));
-  await view.locator(".tune-delta").waitFor();assert.deepEqual(await view.locator(".comparison-names h3").allInnerTexts(),[incoming,outgoing]);
+  await view.locator(".tune-delta").waitFor();assert.deepEqual(await view.locator(".comparison-names h3").allInnerTexts(),[incoming,fullOut(outgoing)]);
  }
  async function apply(incoming=cardIn,outgoing=cardOut){
   await press(view.locator(".tune-swap:not([aria-disabled=true])"));await button("Undo Swap").waitFor();await count(100);
@@ -61,13 +64,13 @@ async function journey(browser,url,width,height,route,cardOut){
  async function retained(restored,incoming=cardIn,outgoing=cardOut){
   await count(100);assert.deepEqual(meaningful(await state()),restored);assert.equal(await undoRow(incoming,outgoing).count(),0);
   assert.equal(await button("Undo Swap").count(),0);assert.doesNotMatch(await view.locator("#whatOutBody").innerText(),/Swap made/);
-  assert.deepEqual(await view.locator(".comparison-names h3").allInnerTexts(),[incoming,outgoing]);
+  assert.deepEqual(await view.locator(".comparison-names h3").allInnerTexts(),[incoming,fullOut(outgoing)]);
   await view.locator(".tune-swap:not([aria-disabled=true])").waitFor();
   assert.match(await view.locator("#whatOutFeedback").innerText(),/Restored .* and removed /);
   await screenshot("restored-comparison");
  }
  try{
-  await p.goto(url,{waitUntil:"domcontentloaded"});await p.locator("#exportText").fill(list);await press("#loadBtn");
+  await p.goto(url,{waitUntil:"domcontentloaded"});await p.locator("#exportText").fill(deckList);await press("#loadBtn");
   await p.locator("#planSkipBtn:visible, #stage .card:visible").first().waitFor();if(await p.locator("#planSkipBtn").isVisible())await press("#planSkipBtn");
   const before=await copy(),initial=meaningful(await state()),initialPairs=await pairRecords();await count(100);assert.equal(quantity(before,cardIn),0);assert.equal(quantity(before,cardOut),1);
   await compare();await apply();const oldUndo=await button("Undo Swap").elementHandle();assert.ok(oldUndo);
@@ -94,4 +97,4 @@ async function journey(browser,url,width,height,route,cardOut){
   console.log("PASS",width,route,cardOut,"receipt current, exact restored deck and state");
  }finally{await context.close();}
 }
-(async()=>{const engine=process.argv[3]||"chromium",url=process.argv[2];assert.ok(url);const browser=await require("playwright")[engine].launch({executablePath:engine==="chromium"?process.env.CHROME_BIN:process.env.WEBKIT_BIN});try{for(const [w,h,route,out] of [[1363,900,"changes","Dawn Charm"],[1363,900,"own","Stadium Headliner"],[390,844,"own","Dawn Charm"],[390,844,"changes","Stadium Headliner"],[1363,900,"unrelated","Dawn Charm"]])await journey(browser,url,w,h,route,out);}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{const engine=process.argv[3]||"chromium",url=process.argv[2];assert.ok(url);const browser=await require("playwright")[engine].launch({executablePath:engine==="chromium"?process.env.CHROME_BIN:process.env.WEBKIT_BIN});try{for(const [w,h,route,out,deckList] of [[1363,900,"changes","Dawn Charm"],[1363,900,"own","Stadium Headliner"],[390,844,"own","Dawn Charm"],[390,844,"changes","Stadium Headliner"],[1363,900,"unrelated","Dawn Charm"],[1363,900,"own","Sephiroth, Fabled SOLDIER",aliasList],[1363,900,"changes","Sephiroth, Fabled SOLDIER",aliasList]])await journey(browser,url,w,h,route,out,deckList);}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

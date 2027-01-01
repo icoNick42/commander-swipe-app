@@ -5905,7 +5905,10 @@
       #tuneView .current-cut-label {color:var(--gold);}
       #tuneView .what-gallery-more,#tuneView .what-gallery-empty {grid-column:1/-1; min-height:44px;}
       @media(min-width:900px) {#tuneView .what-pick-out .what-gallery {grid-template-columns:repeat(3,minmax(0,1fr));}}
-      @media(max-height:420px) {#tuneView .what-pick-out .what-gallery-card .choice-card-face {width:auto; max-height:112px; align-self:center;}}
+      @media(max-height:420px) {
+        #tuneView .what-pick-out .what-gallery-card .choice-card-face {width:auto; max-height:86px; align-self:center;}
+        #tuneView .what-pick-out .what-gallery-card {scroll-margin-top:16px;}
+      }
       /* Analysis/Cards: the actual role evidence is the first glance, not a dashboard wall. */
       body.inapp.tab-deck:is([data-deck-view="deck"],[data-deck-view="picks"],[data-deck-view="analysis"]).has-art::before,
       body.inapp[data-deck-view="analysis"].has-art::before { display:none; }
@@ -19491,7 +19494,7 @@
               el("div",{class:"what-picker-search"},[input,clear]),list);
             searchOut();
           } else {
-            var out=infoByName(m.out),inc=m.candidate;
+            var out=infoByName(m.out),inc=m.candidate,renderedOut=m.out;
             if (!out) {
               box.append(el("p", {text:"Card details for "+m.out+" are unavailable."}), glowButton("Choose Another Card to Remove",changeOut,"linkbtn"));
               return;
@@ -19513,7 +19516,7 @@
               {label:out.name, id:"whatFunctionsOut", functions:[], actions:[glowButton("Change Card to Remove",changeOut,"linkbtn")]}
             ]), el("div", {id:"whatFunctionsDelta"}), el("div", {class:"tune-actions tune-compare-actions"}, [
               glowButton("Back to Suggestions",closeWhatOut,"tune-back"),
-              glowButton("Make Swap",function(){if(this.isConnected&&whatOutActive(m)&&m.candidate===inc&&m.out===out.name&&!m.selectingOut)whatOutCommit(m);},"tune-swap what-swap")
+              glowButton("Make Swap",function(){if(this.isConnected&&whatOutActive(m)&&m.candidate===inc&&m.out===renderedOut&&!m.selectingOut)whatOutCommit(m);},"tune-swap what-swap")
             ]));
             box.append(comparison);
             refreshWhatOutFunctions();

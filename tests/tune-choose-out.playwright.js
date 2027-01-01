@@ -69,6 +69,7 @@ async function run(browser, width, height) {
   const firstChoice = () => page.locator("#whatOutChoices .what-gallery-card:enabled").first();
   const state = async () => page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:") && !k.includes("ui"))));
   const pairNames=async()=>page.locator(".comparison-names h3").allInnerTexts();
+  const shot=async kind=>{if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR, (apple?"webkit":"chromium")+"-"+width+"-"+kind+".png")});};
   const center=async l=>l.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
   const picker = async () => {
     await page.locator("#whatOutCutSearch").waitFor();
@@ -96,8 +97,10 @@ async function run(browser, width, height) {
     await change.waitFor();
     const incomingName = await page.locator(".tune-in .tune-name").innerText();
     const originalPair=await pairNames(), originalState=await state();
+    await shot("suggested-compare");
     await tap(change);
     const initial = await picker();
+    await shot("alternate-gallery");
     assert.equal(await page.locator(".what-picker-in strong").innerText(), incomingName);
     assert.equal(await page.locator(".what-picker-in small").innerText(), "Add");
     assert.deepEqual(await page.locator("#whatFunctionsIn .tune-role-tag").allTextContents(), tags);
@@ -128,6 +131,7 @@ async function run(browser, width, height) {
       await page.setViewportSize({ width, height: 335 });
       await search.focus();await center(search);await actualTarget(search);
       await center(firstChoice());await actualTarget(firstChoice());
+      await shot("keyboard-gallery");
       assert.equal(await page.evaluate(() => document.activeElement.id), "whatOutCutSearch");
       await page.setViewportSize({ width, height });
     }
@@ -139,6 +143,7 @@ async function run(browser, width, height) {
     await button("Make Swap").waitFor();
     await button("Back to Suggestions").waitFor();
     assert.deepEqual(await pairNames(),[incomingName,selected]);assert.deepEqual(await state(),originalState);
+    await shot("alternate-compare");
     const caveat = page.getByText("This swap isn’t a proven upgrade.", { exact: true });
     await caveat.waitFor({ state: "visible" });
     assert.equal(await page.locator(".comparison-more").getAttribute("open"), null);
