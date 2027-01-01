@@ -63,8 +63,13 @@ async function run(browser, width, height) {
   const button = name => page.getByRole("button", { name, exact: true });
   const tap = async (locator, align = true) => {
     if (align) await locator.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    if (mobile) await locator.tap();
-    else await locator.click();
+    // A newly redrawn button can show the app's explicit anti-double-tap wait.
+    // Use the actual displayed target, not Playwright auto-scroll onto the prior tap.
+    const handle=await locator.elementHandle();
+    await page.waitForFunction(el=>{const r=el.getBoundingClientRect();return el.isConnected&&!el.disabled&&el.getAttribute("aria-disabled")!=="true"&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},handle);
+    const target=await locator.boundingBox();
+    if (mobile) await page.touchscreen.tap(target.x+target.width/2,target.y+target.height/2);
+    else await page.mouse.click(target.x+target.width/2,target.y+target.height/2);
   };
   const firstChoice = () => page.locator("#whatOutChoices .what-gallery-card:enabled").first();
   const state = async () => page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:") && !k.includes("ui"))));
