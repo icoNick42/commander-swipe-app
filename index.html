@@ -11764,7 +11764,7 @@
         function planLabel(k) {
           // Existing keys only. The drain route already includes drain and burn.
           var words = {
-            "go-wide":"Go Wide", aristocrats:"Creature Sacrifice", spells:"Instants & Sorceries",
+            "go-wide":"Go Wide", aristocrats:"Creature Sacrifice", spells:"Instants & Sorceries", counters:"Counters",
             lands:"Lands & Landfall", graveyard:"Graveyard", lifegain:"Lifegain",
             aggro:"Team Combat", drain:"Drain or Direct Damage", combo:"Combo",
             mill:"Mill", fights:"Forced Combat", pump:"Team Buffs", theft:"Play Opponents' Cards"
@@ -18436,7 +18436,7 @@
         };
         function tuneGoalLabel(key) {
           var goal = tuneGoals().find(function (g) { return g.key===key; });
-          return goal ? displayRoleLabel(goal.key, goal.label) : "Any Role";
+          return goal ? goal.label : "Any Role";
         }
         function isTutorOrRecursionGoal() {
           return tune.role === "tutors" || tune.role === "recursion";
@@ -18503,7 +18503,7 @@
           var progress=partProgress(part);
           var points=part.points+" of "+part.max+" points";
           var row=el(part.names.length ? "summary" : "div",{class:"score-part","data-checklist-part":part.key},[
-            el("span",null,[part.key==="protection" ? "Checklist protection" : part.label,el("small",{text:progress}),el("span",{class:"vh",text:points})]),
+            el("span",null,[part.key==="protection" ? "Checklist protection" : displayRoleLabel(part.key, part.label),el("small",{text:progress}),el("span",{class:"vh",text:points})]),
             el("strong",{"aria-hidden":"true",text:part.points+"/"+part.max})
           ]);
           return part.names.length ? el("details",{class:"part-cards analysis-fold"},[
@@ -18515,9 +18515,9 @@
           var protection=part.key==="protection";
           var target=opening ? "#dkh-opening" : protection ? '#qualityGuide [data-checklist-part="protection"]' : '#roleRows [data-role="'+part.key+'"]';
           return el("div",{class:"score-step"},[
-            el("span",null,[protection ? "Checklist protection" : part.label,el("small",{text:partProgress(part)}),opening ? null : el("small",{text:protection ? "Fixed checklist target; excludes your commander." : "Role guide uses separate targets."})]),
+            el("span",null,[protection ? "Checklist protection" : displayRoleLabel(part.key, part.label),el("small",{text:partProgress(part)}),opening ? null : el("small",{text:protection ? "Fixed checklist target; excludes your commander." : "Role guide uses separate targets."})]),
             el("button",{type:"button",text:opening ? "Opening odds" : protection ? "Counted cards" : "See role",
-              "aria-label":opening ? "Opening odds" : protection ? "Cards counted in checklist protection" : "See role: "+part.label,
+              "aria-label":opening ? "Opening odds" : protection ? "Cards counted in checklist protection" : "See role: "+displayRoleLabel(part.key, part.label),
               onclick:function(){if(opening && $("drawSources")) $("drawSources").open=true;if(protection){var guide=$("qualityGuide"),row=document.querySelector(target);if(guide) guide.open=true;if(row && row.parentElement.tagName==="DETAILS") row.parentElement.open=true;}focusAnalysisSection(target);}})
           ]);
         }
@@ -18568,7 +18568,7 @@
             block.appendChild(el("h4",{class:"more-only",text:"Recognized Cards for Your Selected Themes"}));
             block.appendChild(el("div",{class:"theme-counts more-only",role:"group","aria-label":"Selected theme counts"},a.themes.map(function(t){
               return el("span",{class:"theme-count","data-theme":t.key,"data-have":t.have},[
-                el("span",{text:CS.titleCase(t.label)}),
+                el("span",{text:CS.titleCase(displayThemeWord(t.key, t.label))}),
                 el("b",{text:t.have+(t.have===1 ? " card" : " cards")})
               ]);
             })));
@@ -19038,7 +19038,7 @@
           // only when the wording differs; no count bars, weights or ranking.
           if (assessment.ok && d.themes.length) {
             var th = dkCard(body, "themes", "Theme Patterns", "", [
-              el("p", { text: "Each card's own text is recognized as doing its side. That shows how cards can fit together, not that any one pair works in every game." }),
+              el("p", { text: "Recognized theme matches, not proof of a direct interaction." }),
               el("p", { text: "Counts overlap and don't measure importance." })
             ]);
             body.insertBefore(th,$("manaVisuals") || odds || null);
@@ -19057,16 +19057,19 @@
                 "ul",
                 { class: "dk-list", id: "themeRows" },
                 d.themes.slice(0, 3).map(function (x) {
-                  var both = x.giveWords === x.wantWords; // attacking: the same words fit either side, so say them once
+                  var both = x.giveWords === x.wantWords; // compare original sides before display wording
+                  var give = displayThemeWord(x.label, x.giveWords), want = displayThemeWord(x.label, x.wantWords);
+                  var qualified = give !== x.giveWords || want !== x.wantWords;
+                  var counts = qualified ? give + ": " + x.gives + CS.DOT + want + ": " + x.wants : x.gives + " make it happen" + CS.DOT + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it";
                   var named = both ? Array.from(new Set((x.giveNames || []).concat(x.wantNames || []))).slice(0, 3) : x.giveNames;
                   return el("li", { class: "trow theme-pair" }, [
-                    el("span", { class: "tn", text: CS.titleCase(x.noun) }),
-                    el("span", { class: "vh", text: ": " + x.gives + " make it happen" + CS.DOT + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it" }),
+                    el("span", { class: "tn", text: CS.titleCase(displayThemeWord(x.label, x.noun)) }),
+                    el("span", { class: "vh", text: ": " + counts }),
                     el("div", { class: "theme-sides" + (both ? " is-single" : "") }, [
-                      side("make", x.giveWords, named, both ? "Cards:" : "Make it happen:"),
-                      both ? null : side("reward", x.wantWords, x.wantNames, "Reward it:")
+                      side("make", give, named, both ? "Cards:" : qualified ? x.gives + (x.gives === 1 ? " card:" : " cards:") : "Make it happen:"),
+                      both ? null : side("reward", want, x.wantNames, qualified ? x.wants + (x.wants === 1 ? " card:" : " cards:") : "Reward it:")
                     ]),
-                    el("small", { class: "more-only", text: x.gives + " make it happen" + CS.DOT + x.wants + (x.wants === 1 ? " rewards" : " reward") + " it" })
+                    el("small", { class: "more-only", text: counts })
                   ]);
                 }),
               ),
@@ -19235,6 +19238,27 @@
         // Keep all raw keys and words available for search and comparison.
         function displayRoleLabel(key, label) {
           return key === "draw" || key === "role:draw" ? "Draw / Access" : label;
+        }
+        // Theme patterns retain the original sides and counts; their classification is not
+        // proof of a particular counter polarity, a new body, or a commander interaction.
+        function displayThemeWord(key, word) {
+          var raw = String(word || ""), lower = raw.toLowerCase();
+          if (key === "counters") {
+            if (lower === "+1/+1 counters") return "counters";
+            if (lower === "adds +1/+1 counters") return "Counter sources or support";
+            if (lower === "uses +1/+1 counters") return "Counter uses or payoffs";
+          }
+          if (key === "fodder") {
+            if (lower === "makes sacrifice fodder") return "Sacrifice-related cards";
+            if (lower === "sacrifice outlet") return "Sacrifice-related effects";
+          }
+          if (key === "drawing") {
+            if (lower === "drawing cards") return "card draw / access";
+            if (lower === "draws cards") return "Card draw / access";
+          }
+          if (key === "animate" && lower === "a big artifact or enchantment your commander animates") return "Animation-related permanents";
+          if (key === "cast" && lower === "a big creature your commander helps you cast") return "Casting-related creatures";
+          return raw;
         }
         function functionWord(fn) {
           if (fn.key === "draw") return "Card Draw / Access";
@@ -19444,7 +19468,7 @@
             box.append(comparison);
             refreshWhatOutFunctions();
             if(m.lockedReview) {
-              var review=m.lockedReview,roleLabel=review.role==="draw"?"Draw":review.label;
+              var review=m.lockedReview,roleLabel=displayRoleLabel(review.role, review.label);
               function roleExcerpt(card,label,lines) {
                 var section=whatOutFact(label+" — "+roleLabel+"-related rules text",lines.join(" "));
                 var other=String(card.oracle||"").split("\n").filter(function(line){return line.trim()&&lines.indexOf(line)===-1;});
@@ -19453,7 +19477,7 @@
                 if(other.length===1&&other[0].length<=180)section.append(el("p",{text:"Also printed: "+other[0]}));
                 return section;
               }
-              more.append(whatOutFact("Why Tune didn’t suggest this swap","Tune protects this role. The "+review.label.toLowerCase()+" count goes from "+review.before+" to "+review.after+". Check how each card fills that role."),
+              more.append(whatOutFact("Why Tune didn’t suggest this swap","Tune protects this role. The "+roleLabel.toLowerCase()+" count goes from "+review.before+" to "+review.after+". Check how each card fills that role."),
                 roleExcerpt(out,out.name,review.beforeText),roleExcerpt(inc,inc.name,review.afterText),
                 el("p",{class:"what-role-label",text:"Open either card for its full rules."}));
             }
@@ -23269,7 +23293,7 @@
           var any = pileByKey("any");
           var waiting = S.detailsLoading || (any && any.loading);
           var error = !waiting && any && any.error && !any.loaded;
-          var goal = tune.role ? tuneGoalLabel(tune.role) : "";
+          var goal = tune.role ? displayRoleLabel(tune.role, tuneGoalLabel(tune.role)) : "";
           var title = compareName ? "No Replacement Suggested for " + compareName : "No More Swap Suggestions";
           var message, actions = [];
           var targetKey = CS.nameKey(compareName);
@@ -23405,7 +23429,7 @@
               ? "Add " + gap + cards + " to reach 100 before comparing swaps."
               : "Cut " + gap + cards + " to get back to 100 before comparing swaps.") }));
             box.appendChild(el("p", { class: "muted small", text: "At 100 cards, Tune shows " +
-              (tune.role ? tuneGoalLabel(tune.role) + " swap ideas." : "swap ideas for any role.") }));
+              (tune.role ? displayRoleLabel(tune.role, tuneGoalLabel(tune.role)) + " swap ideas." : "swap ideas for any role.") }));
             box.appendChild(glowButton(total < 100 ? "Add Cards" : "Cut Cards", function () { goHome(total < 100 ? "add" : "cut"); }, "primary"));
             var recentPair = activePairs().pop();
             if (recentPair) box.appendChild(tuneRecovery(recentPair, function () { undoPair(recentPair); }));
