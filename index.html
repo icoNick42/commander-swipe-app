@@ -23688,7 +23688,7 @@
               if(more.children.length>1)surface.append(more);
             } else surface.appendChild(decisions);
             tuneLook.show([S.deckId, pair.add.id, pair.name, comparing ? "compare" : "discover"].join("|"),
-              Array.from(surface.querySelectorAll(".tune-actions button, .comparison-card-controls .tune-keep, .comparison-card-controls .tune-pass")));
+              Array.from(surface.querySelectorAll(".tune-actions button, .comparison-card-controls .tune-keep, .comparison-card-controls .tune-pass, .comparison-card-controls .tune-alt-out")));
             var last = activePairs().pop();
             if (last) decisions.after(tuneRecovery(last, function () { undoPair(last); }));
 

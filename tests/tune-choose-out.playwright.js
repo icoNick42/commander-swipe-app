@@ -120,7 +120,7 @@ async function run(browser, width, height) {
     await tap(change);await picker();
 
     const search = page.getByRole("searchbox", { name: "Card to remove" });
-    await tap(search, false);
+    await tap(search);
     await search.fill("Zurgo Stormrender");
     const commander = page.locator("#whatOutChoices button").filter({ hasText: "Zurgo Stormrender" });
     assert(await commander.isDisabled());
