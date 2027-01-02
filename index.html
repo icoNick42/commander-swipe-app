@@ -1215,7 +1215,7 @@
       #cardView .pin-action { color: var(--gold); border: 1px solid currentColor; }
       #cardView .pin-note { flex-basis: 100%; padding-inline: 6px; text-align: center; font-size: .85rem; color: var(--text); }
       #cardView:has(.pin-note) #cardViewImg { width: min(488px, 90vw, max(146px, (100dvh - 215px) * .7176)); }
-      .effect-note { white-space: pre-line; overflow-wrap: anywhere; margin: 5px 0; }
+      .effect-note, .community-effect-note { white-space: pre-line; overflow-wrap: anywhere; margin: 5px 0; }
       .cut-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
       .cut-info .fns summary { cursor: pointer; color: var(--gold); padding: 10px 0; min-height: 44px; }
       .cut-info .fns { white-space: pre-line; }
@@ -7426,7 +7426,7 @@ function decorateResourceChips(container,card,fallback) {
   });
 }
 function communityResourceEvidence(card){
-  var node=el("div",{class:"effect-note","aria-label":"Printed resource function"});
+  var node=el("div",{class:"community-effect-note","aria-label":"Printed resource function"});
   node.style.display="none";
   communityResourceRegistry.lookup(card).then(function(note){
     if(!note||!note.current()||!node.isConnected)return;

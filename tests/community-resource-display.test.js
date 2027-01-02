@@ -55,3 +55,10 @@ test("late hash cannot decorate a changed printing ID",async()=>{
  await new Promise(resolve=>setImmediate(resolve));s.id="00000000-0000-4000-8000-888888888888";release(sha(JSON.stringify(projection(x))));assert.equal(await p,null);
  const fresh=C.slimCard(x),z=create(()=>data,sha,()=>{});z.observe(x);const n=await z.lookup(fresh);assert.ok(n.current());fresh.id=s.id;assert.ok(!n.current());
 });
+
+test("community labels do not become another existing printed-rule effect note",()=>{
+ const first=app.indexOf("function communityResourceEvidence("),end=app.indexOf("var queue = Promise.resolve()",first);
+ const block=app.slice(first,end);assert.match(block,/class:"community-effect-note","aria-label":"Printed resource function"/);
+ assert.doesNotMatch(block,/class:"effect-note"/);
+ assert.match(app,/\.effect-note, \.community-effect-note \{ white-space: pre-line; overflow-wrap: anywhere; margin: 5px 0; \}/);
+});
