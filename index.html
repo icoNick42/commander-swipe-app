@@ -19565,7 +19565,8 @@ function communityResourceEvidence(card){
           var container=el("div", { class: "tune-role-tags", role: "group", "aria-label": "Deck functions" }, [
             el("span", { class: "function-label", "aria-hidden": "true", text: "Deck functions" }),
           ].concat(visible.map(function (fn) {
-            return el("span", { class: "tune-role-tag", "data-function-key": fn.key, text: functionWord(fn) });
+            var label = roleChipLabel(fn,card);
+            return el("span", { class: "tune-role-tag", "data-function-key": fn.key, text: label });
           })));
           decorateResourceChips(container,card);
           return container;
@@ -19612,7 +19613,7 @@ function communityResourceEvidence(card){
           if (!out) return;
           var outFunctions = deckCardFunctions(out);
           outgoing.replaceChildren(comparisonTags(outFunctions,out));
-          delta.replaceChildren(tuneDelta(inFunctions, outFunctions, whatOut.candidate, out));
+          delta.replaceChildren(tuneDelta(inFunctions, outFunctions, whatOut.candidate, out, comparisonDeck()));
         }
 
         function whatOutCandidates(m,q,box) {
@@ -23567,22 +23568,155 @@ function communityResourceEvidence(card){
           return Number.isFinite(inc.cmc) && Number.isFinite(out.cmc) && inc.cmc !== out.cmc
             ? "Mana value goes from " + out.cmc + " to " + inc.cmc + "." : "";
         }
+        // A role is a filter, not proof that two cards do the same job. Read
+        // the displayed pair afresh. Never feed these labels back into scoring.
+        function normalPrintedPermanent(card) {
+          var meta = card && card.printedManaSource;
+          if (!meta || !meta.main || !Array.isArray(meta.faces) || meta.faces.length ||
+              meta.layout !== "normal" || card.layout !== "normal" || card.faces ||
+              !card.name || meta.main.name !== card.name || meta.main.type !== card.frontType ||
+              card.frontType !== card.typeLine || meta.main.cost !== card.manaCost ||
+              !card.rulesTextKnown || !card.oracle || typeof card.oracle !== "string" ||
+              card.text !== card.oracle || !/\b(Artifact|Creature|Enchantment)\b/.test(card.frontType) ||
+              /\b(Land|Instant|Sorcery)\b/.test(card.frontType)) return false;
+          return true;
+        }
+        function printedFunctionDetail(card, key) {
+          if ((key !== "ramp" && key !== "theme:lifegain") || !normalPrintedPermanent(card)) return null;
+          var rules = card.oracle;
+          if (key === "theme:lifegain") {
+            // The trigger condition itself never supplies the life gain.
+            var facts = CS.effectRecord(card);
+            var payoff = facts.rewards.includes("event:life") && /^Whenever you gain life, /m.test(rules);
+            var source = facts.events.includes("event:life") &&
+              /(?:^|, |: )(?:you (?:may )?)?gain (?:\d+|X|that much) life\.|^(?:Lifelink|[^\n.]+, lifelink)(?:, |$)/im.test(rules);
+            if (payoff && source) return {label:"Life Gain and Payoff", text:"Can gain you life and trigger when you gain life."};
+            if (payoff) return {label:"Life Gain Payoff", text:"Triggers when you gain life."};
+            if (source) return {label:"Life Gain Source", text:"Can gain you life."};
+            return null;
+          }
+          // Match entire costs and effects, not a fragment of a qualified
+          // ability. Preserve drawbacks and alternatives in the explanation.
+          var line = rules.replace(/^(?:Flying|Vigilance|Reach|Haste|Defender|Indestructible)\n/, "");
+          var discount = /^((?:[A-Za-z]+(?: (?:and|or) [a-z]+)? )?spells you cast cost \{[1-9]\d?\} less to cast\.)(?:\n(Creatures you control get -\d+\/-\d+\.))?$/i.exec(line);
+          if (discount && !/^(?:other|those|these|such|target|chosen) /i.test(line))
+            return {label:"Cost Reduction", text:discount[1] + (discount[2] ? " " + discount[2] : "")};
+          var choice = /^As this artifact enters, choose ((?:artifact|creature|enchantment|instant|sorcery)(?:, (?:or )?(?:artifact|creature|enchantment|instant|sorcery))+)\.\n(Spells you cast of the chosen type cost \{[1-9]\d?\} less to cast\.)$/.exec(line);
+          if (choice) return {label:"Cost Reduction", text:"Choose " + choice[1] + ". " + choice[2]};
+          var tapped = /^This (?:artifact|creature) enters tapped\.\n/.exec(line);
+          if (tapped) line = line.slice(tapped[0].length);
+          var start = tapped ? "Enters tapped. " : "";
+          var tap = /^(?:\{([1-9]\d?)\}, )?\{T\}: Add (one mana of any color(?: in your commander's color identity)?|(?:two|three|four) mana of any one color|(?:\{[WUBRGC]\}){1,4}|\{[WUBRGC]\}(?:, \{[WUBRGC]\})*,? or \{[WUBRGC]\})\.$/.exec(line);
+          if (tap) return {label:tap[1] ? "Pay and Tap for Mana" : tapped ? "Mana · Enters Tapped" : "Taps for Mana",
+            text:start + (tap[1] ? "Pay {" + tap[1] + "} and tap for " : "Taps for ") + tap[2] + "."};
+          var hurt = /^(?:\{T\}: Add \{C\}\.\n)?\{T\}: Add (\{[WUBRG]\}(?: or \{[WUBRG]\})?)\. This (?:artifact|creature) deals (\d+) damage to you\.$/.exec(line);
+          if (hurt) return {label:"Mana · Damage for Color", text:start + "Taps for " +
+            (line.includes("\n") ? "{C}, or for " : "") + hurt[1] + ". It deals " + hurt[2] + " damage to you when tapped for colored mana."};
+          var burst = /^\{T\}, Sacrifice this (?:artifact|creature): Add (one mana of any color|(?:\{[WUBRGC]\}){1,4})\.$/.exec(line);
+          if (burst) return {label:"Sacrifice for Mana",text:start + "Tap and sacrifice for " + burst[1] + "."};
+          if (tapped) return null;
+          var exile = /^Exile this card from your hand: Add (\{[WUBRGC]\})\.$/.exec(line);
+          if (exile) return {label:"Exile for Mana",text:"Exile from your hand for " + exile[1] + "."};
+          var color = /^As this artifact enters, choose a color\.\n(?:Creatures you control of the chosen color get \+\d+\/\+\d+\.\n)?\{T\}: Add one mana of the chosen color\.$/.exec(line);
+          if (color) return {label:"Mana · Chosen Color", text:"Choose a color as it enters. Taps for one mana of that color."};
+          // Report the printed mana mode only when its restriction is explicit.
+          var limited = /^\{T\}: Add one mana of any color\. Spend this mana only to cast (an? [a-z]+ spell)\.\n\{T\}: [^\n]+$/.exec(line);
+          if (limited && !/add |untap|instead|sacrifice/i.test(line.split("\n")[1]))
+            return {label:"Restricted Mana",text:"Taps for one mana of any color only to cast " + limited[1] + "."};
+          return null;
+        }
+        // Only name a retained example in a complete, current comparison.
+        // A second copy of an ability can still be useful.
+        function comparisonDeck() {
+          if (!S.parsed || !S.state || S.detailsLoading || S.saveFailed || saveConflict() ||
+              incompleteImport() || deckTotals().total !== 100 || tuneState(latestState()) !== tuneState(S.state)) return null;
+          return slimsNow();
+        }
+        function retainedDiscount(deck, incoming, outgoing, reduction) {
+          if (!Array.isArray(deck) || !reduction || reduction.label !== "Cost Reduction" ||
+              !incoming.id || !outgoing.id || incoming.id === outgoing.id) return "";
+          var total = 0, removed = 0, example = "";
+          var inKey = CS.nameKey(incoming.name), outKey = CS.nameKey(outgoing.name);
+          if (!inKey || !outKey || inKey === outKey) return "";
+          for (var c of deck) {
+            if (!c || !c.id || typeof c.name !== "string" || !c.name.trim()) return "";
+            var copies = c.copies == null ? 1 : c.copies;
+            if (!Number.isSafeInteger(copies) || copies < 1 || copies > 100) return "";
+            total += copies;
+            var k = CS.nameKey(c.name);
+            if (k === inKey || c.id === incoming.id || (c.oracleId && c.oracleId === incoming.oracleId)) return "";
+            if (k === outKey || c.id === outgoing.id || (c.oracleId && c.oracleId === outgoing.oracleId)) {
+              if (k !== outKey || c.id !== outgoing.id || c.oracle !== outgoing.oracle ||
+                  c.typeLine !== outgoing.typeLine || c.manaCost !== outgoing.manaCost) return "";
+              removed += copies;
+              continue;
+            }
+            if (!example && normalPrintedPermanent(c) && c.oracle.split("\n").includes(reduction.text))
+              example = c.name;
+          }
+          return total === 100 && removed === 1 && example ? example + " also has this discount." : "";
+        }
+        function teamCounterEffect(card) {
+          if (!normalPrintedPermanent(card)) return "";
+          var lines = card.oracle.split("\n");
+          if (lines.length > 2) return "";
+          var colors = [];
+          for (var line of lines) {
+            var m = /^Whenever you cast a (white|blue|black|red|green) spell, put a \+1\/\+1 counter on each legendary creature you control\.(?: They gain (?:flying|menace|haste|trample|vigilance|lifelink) until end of turn\.)?$/.exec(line);
+            if (!m) return "";
+            colors.push(m[1]);
+          }
+          return "Casting a " + colors.join(" or ") + " spell can put a +1/+1 counter on each legendary creature you control.";
+        }
+        function roleChipLabel(fn,card) {
+          var detail = printedFunctionDetail(card,fn.key);
+          if (detail) return detail.label;
+          return fn.key === "theme:lifegain" ? "Life Gain Reference" : functionWord(fn);
+        }
         // Compare the identified functions of the two cards.
-        function tuneDelta(inFns, outFns, inc, out) {
-          var rows = [];
+        function tuneDelta(inFns, outFns, inc, out, deck) {
+          var rows = [], comparedMana = false;
           function addRoleRow(label, from, against) {
             var different = from.filter(function (fn) {
-              return !against.some(function (other) { return other.key === fn.key; });
+              return !(comparedMana && fn.key === "ramp") && !against.some(function (other) { return other.key === fn.key; });
             });
             if (!different.length) return;
-            var names = different.slice(0, 2).map(function (fn) { return functionWord(fn); });
+            var names = different.slice(0, 2).map(function (fn) {
+              return roleChipLabel(fn, from === inFns ? inc : out);
+            });
             rows.push(el("span", null, [
               el("strong", {text:label}),
               CS.DOT + names.join(", ") + (different.length > names.length ? ", and more" : "")
             ]));
           }
-          addRoleRow("Gain", inFns, outFns);
-          addRoleRow("Give up", outFns, inFns);
+          ["ramp", "theme:lifegain"].forEach(function (key) {
+            var left = inFns.some(function (f) { return f.key === key; });
+            var right = outFns.some(function (f) { return f.key === key; });
+            if (key === "ramp" ? !left && !right : !left || !right) return;
+            var a = printedFunctionDetail(inc, key), b = printedFunctionDetail(out, key);
+            if ((!a && !b) || (a && b && a.text === b.text)) return;
+            if (key === "ramp") {
+              // A missing classification on one side cannot prove that a
+              // function is gained or lost. Describe only the supported side.
+              comparedMana = true;
+              if (a && a.label === "Cost Reduction" && teamCounterEffect(out)) return;
+            } else if (!a || !b) return;
+            if (a) rows.push(el("span", null, [el("strong", {text:"Add"}), CS.DOT + a.text]));
+            if (b) rows.push(el("span", null, [el("strong", {text:"Remove"}), CS.DOT + b.text]));
+          });
+          var reduction = printedFunctionDetail(inc, "ramp");
+          var team = teamCounterEffect(out);
+          var hasDiscount = reduction && reduction.label === "Cost Reduction";
+          if (team && hasDiscount && !rows.length) {
+            rows.push(el("span", null, [el("strong", {text:"Add"}), CS.DOT + reduction.text]));
+            rows.push(el("span", null, [el("strong", {text:"Remove"}), CS.DOT + team]));
+          } else {
+            addRoleRow("Gain", inFns, outFns);
+            addRoleRow("Give up", outFns, inFns);
+          }
+          var retained = hasDiscount && rows.length && inFns.some(function (f) { return f.key === "ramp"; })
+            ? retainedDiscount(deck, inc, out, reduction) : "";
+          if (retained) rows.push(el("span", {text:retained}));
           if (!rows.length) rows.push(el("span", {text:inFns.length || outFns.length
             ? "Same identified roles. Check each card’s rules for how it fills them."
             : "This comparison found no clear difference in card roles."}));
@@ -23917,7 +24051,7 @@ function communityResourceEvidence(card){
               surface.append(comparisonFunctions([
                 {label:pair.add.name, card:pair.add, functions:addFunctions, actions:[skip]},
                 {label:pair.out.name, card:pair.out, functions:outFunctions, actions:[protect,alternate]}
-              ]), tuneDelta(inTags, outFunctions, pair.add, pair.out));
+              ]), tuneDelta(inTags, outFunctions, pair.add, pair.out, comparisonDeck()));
               sides.forEach(function (side) {
                 var note = reverseSummary(side.card);
                 if (note) more.append(el("section", {"aria-label":side.label}, [

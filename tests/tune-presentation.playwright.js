@@ -140,8 +140,10 @@ async function run(browser,width,height,scheme,visitOnly=false){
     await p.focus("#tuneView");await p.keyboard.press("ArrowLeft");
     assert.equal(await discover(),second);assert.deepEqual(await kept(),[]);
     await p.keyboard.press("ArrowRight");
+    // Exercise the real rapid second key before layout, labels and visibility
+    // round trips can consume the entire 500 ms guard on a busy runner.
+    await p.keyboard.press("ArrowRight");
     const viaKey=await compared(second);
-    await p.keyboard.press("ArrowRight"); // too soon after Compare opened: must not swap
     await full();assert.equal(await p.locator(".tune-compare-actions .tune-swap").count(),1);
     // Back to Suggestion returns to the same incoming card and records nothing.
     await click(".tune-back:not([aria-disabled])");

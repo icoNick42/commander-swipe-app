@@ -21,7 +21,9 @@ const selfOnly = "Destroy target creature you control.";
 const noRole = fixture(1, "Fixture No Identified Role", selfOnly, 2);
 const noMana = fixture(2, "Fixture Unknown Mana Value", selfOnly);
 const noRules = fixture(3, "Fixture Missing Rules", undefined, 2);
-const cards = [...deck, ...picks, noRole, noMana, noRules];
+const reducer = {...fixture(4, "Fixture Spell Discount", "Black spells you cast cost {1} less to cast.", 2),
+  type_line:"Artifact", layout:"normal", mana_cost:"{2}"};
+const cards = [...deck, ...picks, noRole, noMana, noRules, reducer];
 const original = fs.readFileSync(path.join(__dirname, "fixtures/zurgo_export.txt"), "utf8").trim();
 const [commander, ...library] = original.split(/\r?\n/);
 const manualList = ["Commander", commander, "Deck", ...library].join("\n")
@@ -156,6 +158,15 @@ async function run(browser, width, height, manual) {
     await mode("Tune");
     if (manual) {
       await press(button("Compare a Specific Card"));
+      await page.locator("#whatOutFind").fill(reducer.name);
+      await press(button("Look Up Full Name"));
+      await chooseOutgoing("Arcane Signet");
+      await checkSummary([reducer.name,"Arcane Signet"],
+        ["Add · Black spells you cast cost {1} less to cast.",
+          "Remove · Taps for one mana of any color in your commander's color identity."]);
+      assert.equal(await state(), initialState);
+      await shot("different-mana-functions");
+      await press(button("Change Card to Add"));
       await page.locator("#whatOutFind").fill("Will of the Mardu");
       await press(page.locator("#whatOutFindMatches .what-row").filter({hasText: "Will of the Mardu"}));
       await chooseOutgoing("Dawn Charm");
