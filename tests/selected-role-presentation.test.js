@@ -9,6 +9,6 @@ test('compact selected role preserves the shared facts and only changes an obscu
  for(const key of ['ramp','draw','recursion']){const order=context.compactFunctionOrder(values,key);assert.deepEqual(keys(order),[key,...keys(values).filter(k=>k!==key)]);assert.equal(order[0],values.find(x=>x.key===key));}
  assert.deepEqual(keys(values),['fuel','removal','ramp','draw','recursion']);assert.equal(context.compactFunctionOrder([], 'draw').length,0);
  assert.match(page,/functionTags\(compactFunctionOrder\(deckCardFunctions\(info\), pile\.group === "role"/);
- assert.equal((page.match(/functionTags\(compactFunctionOrder\(deckCardFunctions\(info\), cutRole\)\)/g)||[]).length,2);
- assert.match(page,/functionTags\(compactFunctionOrder\(x\.functions, tune\.role\)\)/);
+ assert.equal((page.match(/functionTags\(compactFunctionOrder\(deckCardFunctions\(info\), cutRole\),undefined,info\)/g)||[]).length,2);
+ assert.match(page,/functionTags\(compactFunctionOrder\(x\.functions, tune\.role\),undefined,x\.card\)/);
 });
