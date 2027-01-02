@@ -15,6 +15,8 @@ const smoke = [
   ["tune-delta", "webkit"],
   ["tune-choose-out", "chromium"],
   ["tune-choose-out", "webkit"],
+  ["community-compact-scope", "chromium"],
+  ["community-compact-scope", "webkit"],
   ["manual-swap-undo", "chromium"],
   ["manual-swap-undo", "webkit"],
   ["card-function-parity", "chromium"],

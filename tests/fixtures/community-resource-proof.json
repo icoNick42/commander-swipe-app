@@ -108,7 +108,7 @@
         "type_line": "Creature — Goblin Rogue",
         "oracle_text": "{T}, Discard a card: Draw a card.",
         "mana_cost": "{2}{R}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [
           "R"
         ],
@@ -159,7 +159,7 @@
         "type_line": "Instant",
         "oracle_text": "Target creature gains haste until end of turn.\nDraw a card.",
         "mana_cost": "{R}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [
           "R"
         ],
@@ -266,7 +266,7 @@
         "type_line": "Sorcery",
         "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
         "mana_cost": "{R}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [
           "R"
         ],
@@ -363,7 +363,7 @@
         "type_line": "Sorcery",
         "oracle_text": "Exile the top two cards of your library. Until the end of your next turn, you may play those cards.",
         "mana_cost": "{1}{R}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "R"
         ],
@@ -664,7 +664,7 @@
         "type_line": "Legendary Creature — Human Advisor",
         "oracle_text": "Deathtouch\nAt the beginning of your end step, investigate for each opponent who lost life this turn.\nWhenever a Clue you control is put into a graveyard from the battlefield, create a 1/1 white and black Spirit creature token with flying. This ability triggers only once each turn.",
         "mana_cost": "{1}{W}{B}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [
           "B",
           "W"
@@ -764,7 +764,7 @@
         "type_line": "Instant",
         "oracle_text": "Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.",
         "mana_cost": "{1}{U}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "U"
         ],
@@ -815,7 +815,7 @@
         "type_line": "Artifact",
         "oracle_text": "{T}: Each player draws a card.",
         "mana_cost": "{3}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [],
         "keywords": [],
         "legalities": {
@@ -864,7 +864,7 @@
         "type_line": "Artifact",
         "oracle_text": "{T}: Add {C}{C}.",
         "mana_cost": "{1}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [],
         "keywords": [],
         "legalities": {
@@ -913,7 +913,7 @@
         "type_line": "Artifact Creature — Thopter",
         "oracle_text": "Flying\n{T}: Add one mana of any color.",
         "mana_cost": "{2}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [],
         "keywords": [
           "Flying"
@@ -964,7 +964,7 @@
         "type_line": "Enchantment",
         "oracle_text": "You may play an additional land on each of your turns.",
         "mana_cost": "{G}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [
           "G"
         ],
@@ -1015,7 +1015,7 @@
         "type_line": "Instant",
         "oracle_text": "Add {B}{B}{B}.",
         "mana_cost": "{B}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [
           "B"
         ],
@@ -1066,7 +1066,7 @@
         "type_line": "Instant",
         "oracle_text": "Prevent all combat damage that would be dealt this turn.",
         "mana_cost": "{G}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [
           "G"
         ],
@@ -1117,7 +1117,7 @@
         "type_line": "Instant",
         "oracle_text": "Prevent all combat damage that would be dealt to you this turn. For each 1 damage prevented this way, create a 2/1 white and black Inkling creature token with flying.",
         "mana_cost": "{3}{W}{B}",
-        "cmc": 5.0,
+        "cmc": 5,
         "color_identity": [
           "B",
           "W"
@@ -1169,7 +1169,7 @@
         "type_line": "Instant",
         "oracle_text": "Prevent all combat damage that would be dealt to you this turn. Populate. (Create a token that's a copy of a creature token you control.)",
         "mana_cost": "{1}{G}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "G"
         ],
@@ -1222,7 +1222,7 @@
         "type_line": "Instant",
         "oracle_text": "Counter target activated or triggered ability. (Mana abilities can't be targeted.)",
         "mana_cost": "{U}",
-        "cmc": 1.0,
+        "cmc": 1,
         "color_identity": [
           "U"
         ],
@@ -1273,7 +1273,7 @@
         "type_line": "Instant",
         "oracle_text": "Counter target spell unless its controller pays {3}.",
         "mana_cost": "{1}{U}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "U"
         ],
@@ -1324,7 +1324,7 @@
         "type_line": "Sorcery",
         "oracle_text": "Each opponent sacrifices an artifact. For each artifact sacrificed this way, you create a Treasure token.\nFlashback {8}{R}{R}. This spell costs {X} less to cast this way, where X is the greatest mana value of a commander you own on the battlefield or in the command zone. (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
         "mana_cost": "{3}{R}",
-        "cmc": 4.0,
+        "cmc": 4,
         "color_identity": [
           "R"
         ],
@@ -1378,7 +1378,7 @@
         "type_line": "Instant",
         "oracle_text": "Each opponent sacrifices an artifact or enchantment of their choice.",
         "mana_cost": "{1}{G}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "G"
         ],
@@ -1429,7 +1429,7 @@
         "type_line": "Sorcery",
         "oracle_text": "Each opponent sacrifices a land of their choice.",
         "mana_cost": "{4}{R}",
-        "cmc": 5.0,
+        "cmc": 5,
         "color_identity": [
           "R"
         ],
@@ -1480,7 +1480,7 @@
         "type_line": "Legendary Creature — Badger Warrior",
         "oracle_text": "Trample\nWhen Hugs enters, exile the top X cards of your library. Until the end of your next turn, you may play those cards.\nYou may play an additional land on each of your turns.",
         "mana_cost": "{X}{R}{R}{G}{G}",
-        "cmc": 4.0,
+        "cmc": 4,
         "color_identity": [
           "G",
           "R"
@@ -1541,7 +1541,7 @@
         "type_line": "Artifact — Book",
         "oracle_text": "{T}: Add one mana of any color.\n{2}, {T}, Discard a card: Draw a card.",
         "mana_cost": "{3}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [],
         "keywords": [],
         "legalities": {
@@ -1597,7 +1597,7 @@
         "type_line": "Artifact",
         "oracle_text": "{T}: Add one mana of any color.\n{1}, {T}, Tap another untapped artifact you control: Draw a card, then discard a card.",
         "mana_cost": "{3}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [],
         "keywords": [],
         "legalities": {
@@ -1653,7 +1653,7 @@
         "type_line": "Creature — Elf Druid",
         "oracle_text": "When this creature enters, draw a card.\n{T}: Add {G}.",
         "mana_cost": "{2}{G}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [
           "G"
         ],
@@ -1711,7 +1711,7 @@
         "type_line": "Instant",
         "oracle_text": "Exile target creature you control, then return that card to the battlefield under its owner's control.\nDraw a card.",
         "mana_cost": "{2}{U}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [
           "U"
         ],
@@ -1770,7 +1770,7 @@
         "type_line": "Instant",
         "oracle_text": "Exile target creature you control, then return that card to the battlefield under its owner's control.\nDraw a card.",
         "mana_cost": "{2}{W}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [
           "W"
         ],
@@ -1829,7 +1829,7 @@
         "type_line": "Instant",
         "oracle_text": "Counter target activated ability. (Mana abilities can't be targeted.)\nDraw a card.",
         "mana_cost": "{1}{G}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "G"
         ],
@@ -1888,7 +1888,7 @@
         "type_line": "Instant",
         "oracle_text": "Counter target activated ability. (Mana abilities can't be targeted.)\nDraw a card.",
         "mana_cost": "{1}{U}",
-        "cmc": 2.0,
+        "cmc": 2,
         "color_identity": [
           "U"
         ],
@@ -1947,7 +1947,7 @@
         "type_line": "Sorcery",
         "oracle_text": "Exile the top three cards of your library. Until end of turn, you may play those cards. (If you cast a spell this way, you still pay its costs. You can play a land this way only if you have an available land play remaining.)",
         "mana_cost": "{2}{R}",
-        "cmc": 3.0,
+        "cmc": 3,
         "color_identity": [
           "R"
         ],
@@ -1998,7 +1998,7 @@
         "type_line": "Artifact",
         "oracle_text": "You may look at the top card of your library any time.\nYou may cast artifact spells and colorless spells from the top of your library.\n{T}, Pay 1 life: Exile the top card of your library.",
         "mana_cost": "{4}",
-        "cmc": 4.0,
+        "cmc": 4,
         "color_identity": [],
         "keywords": [],
         "legalities": {
@@ -2028,6 +2028,2587 @@
         }
       },
       "expected": null
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "36ee967a-3cac-4fff-b616-ec2557c676f2",
+        "oracle_id": "d38646dc-d1ea-473c-aaf1-df8ba327459f",
+        "name": "Trailtracker Scout",
+        "layout": "normal",
+        "type_line": "Creature — Raccoon Scout",
+        "oracle_text": "{T}: Add one mana of any color.\nWhenever you expend 8, return up to one target permanent card from your graveyard to your hand. (You expend 8 as you spend your eighth total mana to cast spells during a turn.)",
+        "mana_cost": "{1}{G}",
+        "cmc": 2,
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Mana Dork",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Add one mana of any color."
+          ]
+        },
+        {
+          "label": "Regrowth Effect",
+          "qualifier": "Permanent",
+          "lines": [
+            "Whenever you expend 8, return up to one target permanent card from your graveyard to your hand. (You expend 8 as you spend your eighth total mana to cast spells during a turn.)"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "013d5260-f906-4f6a-97ed-725197743b60",
+        "oracle_id": "c6a2e410-b182-48d1-aeb2-bc8de27e9cd2",
+        "name": "Cremate",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Exile target card from a graveyard.\nDraw a card.",
+        "mana_cost": "{B}",
+        "cmc": 1,
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Cantrip",
+          "qualifier": "Spell",
+          "lines": [
+            "Exile target card from a graveyard.",
+            "Draw a card."
+          ]
+        },
+        {
+          "label": "Graveyard Hate",
+          "qualifier": "One card",
+          "lines": [
+            "Exile target card from a graveyard."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "61bb2ec5-5f04-4c34-ba72-7fa226922c5c",
+        "oracle_id": "3fdba8ee-6dfe-480d-b84a-43922229d9b4",
+        "name": "Exploratory Mission",
+        "layout": "normal",
+        "type_line": "Enchantment",
+        "oracle_text": "Landfall — Whenever a land you control enters, put a quest counter on this enchantment. Then exile cards from the top of your library until you exile a nonland card. You may play that card this turn. If this enchantment has five or more quest counters on it, add {R}{R}.",
+        "mana_cost": "{2}{R}{R}",
+        "cmc": 4,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Impulse Draw",
+          "qualifier": "Conditional",
+          "lines": [
+            "Landfall — Whenever a land you control enters, put a quest counter on this enchantment. Then exile cards from the top of your library until you exile a nonland card. You may play that card this turn. If this enchantment has five or more quest counters on it, add {R}{R}."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; Optional follow-up; Conditional outcome",
+          "lines": [
+            "Landfall — Whenever a land you control enters, put a quest counter on this enchantment. Then exile cards from the top of your library until you exile a nonland card. You may play that card this turn. If this enchantment has five or more quest counters on it, add {R}{R}."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "2fdae7fa-1076-4ff3-b771-fc3f5d9ba89f",
+        "oracle_id": "cbf767d4-9be4-417a-bbf7-0c72ede727b4",
+        "name": "Headstone",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Exile target card from a graveyard.\nDraw a card at the beginning of the next turn's upkeep.",
+        "mana_cost": "{1}{B}",
+        "cmc": 2,
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Graveyard Hate",
+          "qualifier": "One card",
+          "lines": [
+            "Exile target card from a graveyard."
+          ]
+        },
+        {
+          "label": "Slowtrip",
+          "qualifier": "One card; the next turn's upkeep",
+          "lines": [
+            "Draw a card at the beginning of the next turn's upkeep."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "259ddf66-76af-4857-83c3-c812327a6e23",
+        "oracle_id": "439bf6d1-bd65-474b-a70c-7fdd446de4bb",
+        "name": "Honest Rutstein",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Warlock",
+        "oracle_text": "When Honest Rutstein enters, return target creature card from your graveyard to your hand.\nCreature spells you cast cost {1} less to cast.",
+        "mana_cost": "{1}{B}{G}",
+        "cmc": 3,
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Regrowth Effect",
+          "qualifier": "Creature",
+          "lines": [
+            "When Honest Rutstein enters, return target creature card from your graveyard to your hand."
+          ]
+        },
+        {
+          "label": "Cost Reducer",
+          "qualifier": "Creature spells you cast; {1} less (generic mana)",
+          "lines": [
+            "Creature spells you cast cost {1} less to cast."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "42acbf52-b137-44f0-a815-2817fe8d2da2",
+        "oracle_id": "04152e7a-969c-4858-841b-0a569a9fc1bf",
+        "name": "Professional Face-Breaker",
+        "layout": "normal",
+        "type_line": "Creature — Human Warrior",
+        "oracle_text": "Menace\nWhenever one or more creatures you control deal combat damage to a player, create a Treasure token.\nSacrifice a Treasure: Exile the top card of your library. You may play that card this turn.",
+        "mana_cost": "{2}{R}",
+        "cmc": 3,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Treasure",
+          "Menace"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Impulse Draw",
+          "qualifier": "Conditional",
+          "lines": [
+            "Sacrifice a Treasure: Exile the top card of your library. You may play that card this turn."
+          ]
+        },
+        {
+          "label": "Free Sacrifice Outlet",
+          "qualifier": "Treasure",
+          "lines": [
+            "Sacrifice a Treasure: Exile the top card of your library. You may play that card this turn."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "88f68d45-a6cd-437d-a4b1-2787891f0128",
+        "oracle_id": "52232aad-e4ca-4551-8c8d-c69a3b6b49c7",
+        "name": "The Immortal Sun",
+        "layout": "normal",
+        "type_line": "Legendary Artifact",
+        "oracle_text": "Players can't activate planeswalkers' loyalty abilities.\nAt the beginning of your draw step, draw an additional card.\nSpells you cast cost {1} less to cast.\nCreatures you control get +1/+1.",
+        "mana_cost": "{6}",
+        "cmc": 6,
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Anthem",
+          "qualifier": "Creatures you control",
+          "lines": [
+            "Creatures you control get +1/+1."
+          ]
+        },
+        {
+          "label": "Cost Reducer",
+          "qualifier": "Spells you cast; {1} less (generic mana)",
+          "lines": [
+            "Spells you cast cost {1} less to cast."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "d319c8a2-ae7b-4077-8b11-97937979fed2",
+        "oracle_id": "e8210145-a6ac-4f84-a74c-a5799c5e9434",
+        "name": "Obsessive Stitcher",
+        "layout": "normal",
+        "type_line": "Creature — Human Wizard",
+        "oracle_text": "{T}: Draw a card, then discard a card.\n{2}{U}{B}, {T}, Sacrifice this creature: Return target creature card from your graveyard to the battlefield.",
+        "mana_cost": "{1}{U}{B}",
+        "cmc": 3,
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Looting",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Draw a card, then discard a card."
+          ]
+        },
+        {
+          "label": "Reanimation",
+          "qualifier": "Creature",
+          "lines": [
+            "{2}{U}{B}, {T}, Sacrifice this creature: Return target creature card from your graveyard to the battlefield."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "590a58ab-5e98-4031-8aa6-ce396dc1429f",
+        "oracle_id": "f8966fd5-2926-4ba0-b7d6-cfea40cd4e05",
+        "name": "Earthbender Ascension",
+        "layout": "normal",
+        "type_line": "Enchantment",
+        "oracle_text": "When this enchantment enters, earthbend 2. Then search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\nLandfall — Whenever a land you control enters, put a quest counter on this enchantment. When you do, if it has four or more quest counters on it, put a +1/+1 counter on target creature you control. It gains trample until end of turn.",
+        "mana_cost": "{2}{G}",
+        "cmc": 3,
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Earthbend",
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; Conditional outcome; At four or more quest counters, follow-up targets your creature",
+          "lines": [
+            "Landfall — Whenever a land you control enters, put a quest counter on this enchantment. When you do, if it has four or more quest counters on it, put a +1/+1 counter on target creature you control. It gains trample until end of turn."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "d3390e4d-9137-40ff-b998-bdb19c90b7d5",
+        "oracle_id": "4bf0427e-5e87-4d32-ad34-1d8946ab96fd",
+        "name": "Honored Heirloom",
+        "layout": "normal",
+        "type_line": "Artifact",
+        "oracle_text": "{T}: Add one mana of any color.\n{2}, {T}: Exile target card from a graveyard.",
+        "mana_cost": "{3}",
+        "cmc": 3,
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Mana Rock",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Add one mana of any color."
+          ]
+        },
+        {
+          "label": "Graveyard Hate",
+          "qualifier": "One card",
+          "lines": [
+            "{2}, {T}: Exile target card from a graveyard."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "d9482aab-6ddf-48e1-84fa-b13d5ff81e69",
+        "oracle_id": "109cdefd-e8cc-4ac7-b6ba-2cfdef8d780f",
+        "name": "Icetill Explorer",
+        "layout": "normal",
+        "type_line": "Creature — Insect Scout",
+        "oracle_text": "You may play an additional land on each of your turns.\nYou may play lands from your graveyard.\nLandfall — Whenever a land you control enters, mill a card.",
+        "mana_cost": "{2}{G}{G}",
+        "cmc": 4,
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Mill",
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Extra Land Drop",
+          "qualifier": "Static",
+          "lines": [
+            "You may play an additional land on each of your turns."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control",
+          "lines": [
+            "Landfall — Whenever a land you control enters, mill a card."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "af3928b4-813a-4120-8799-de34235d60ac",
+        "oracle_id": "cada3481-cc2b-4412-b9b5-0436af53aad2",
+        "name": "Ranger-Captain of Eos",
+        "layout": "normal",
+        "type_line": "Creature — Human Soldier Ranger",
+        "oracle_text": "When this creature enters, you may search your library for a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\nSacrifice this creature: Your opponents can't cast noncreature spells this turn.",
+        "mana_cost": "{1}{W}{W}",
+        "cmc": 3,
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Silence Effect",
+          "qualifier": "Your opponents; noncreature spells; this turn; sacrifice this creature",
+          "lines": [
+            "Sacrifice this creature: Your opponents can't cast noncreature spells this turn."
+          ]
+        },
+        {
+          "label": "Tutor",
+          "qualifier": "Your library; Creature card (mana value 1 or less); into your hand; enters; optional",
+          "lines": [
+            "When this creature enters, you may search your library for a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "2bc69988-3c2d-4b76-a8c0-05926b9bbd08",
+        "oracle_id": "0283bf5e-ddf2-4a4a-a7cf-d3e27eed7e7d",
+        "name": "Goblin Trashmaster",
+        "layout": "normal",
+        "type_line": "Creature — Goblin Warrior",
+        "oracle_text": "Other Goblins you control get +1/+1.\nSacrifice a Goblin: Destroy target artifact.",
+        "mana_cost": "{2}{R}{R}",
+        "cmc": 4,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Free Sacrifice Outlet",
+          "qualifier": "Goblin · Target required",
+          "lines": [
+            "Sacrifice a Goblin: Destroy target artifact."
+          ]
+        },
+        {
+          "label": "Typal Lord",
+          "qualifier": "Other goblins you control",
+          "lines": [
+            "Other Goblins you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "0872d0ff-1060-44cc-9ed0-a6aa496440c8",
+        "oracle_id": "e6f95e3a-61a6-40a9-8070-ffd2767764ad",
+        "name": "Ethereal Absolution",
+        "layout": "normal",
+        "type_line": "Enchantment",
+        "oracle_text": "Creatures you control get +1/+1.\nCreatures your opponents control get -1/-1.\n{2}{W}{B}: Exile target card from an opponent's graveyard. If it was a creature card, you create a 1/1 white and black Spirit creature token with flying.",
+        "mana_cost": "{4}{W}{B}",
+        "cmc": 6,
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Graveyard Hate",
+          "qualifier": "Opponent card",
+          "lines": [
+            "{2}{W}{B}: Exile target card from an opponent's graveyard. If it was a creature card, you create a 1/1 white and black Spirit creature token with flying."
+          ]
+        },
+        {
+          "label": "Anthem",
+          "qualifier": "Creatures you control",
+          "lines": [
+            "Creatures you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "4ec464dc-b1dd-4e45-b093-c3ad65a74050",
+        "oracle_id": "4246b503-0da8-4de7-9343-9dfb3c3672df",
+        "name": "Vodalian Hexcatcher",
+        "layout": "normal",
+        "type_line": "Creature — Merfolk Wizard",
+        "oracle_text": "Flash\nOther Merfolk you control get +1/+1.\nSacrifice a Merfolk: Counter target noncreature spell unless its controller pays {1}.",
+        "mana_cost": "{1}{U}",
+        "cmc": 2,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flash"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Soft Counter",
+          "qualifier": "Conditional",
+          "lines": [
+            "Sacrifice a Merfolk: Counter target noncreature spell unless its controller pays {1}."
+          ]
+        },
+        {
+          "label": "Typal Lord",
+          "qualifier": "Other merfolk you control",
+          "lines": [
+            "Other Merfolk you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "cc3707f1-ed9d-412e-a7be-b6d8b554bd6c",
+        "oracle_id": "0a2075b5-9609-433d-bcd2-e0a637456cf8",
+        "name": "Maja, Bretagard Protector",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Warrior",
+        "oracle_text": "Other creatures you control get +1/+1.\nLandfall — Whenever a land you control enters, create a 1/1 white Human Warrior creature token.",
+        "mana_cost": "{2}{G}{W}{W}",
+        "cmc": 5,
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Anthem",
+          "qualifier": "Other creatures you control",
+          "lines": [
+            "Other creatures you control get +1/+1."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control",
+          "lines": [
+            "Landfall — Whenever a land you control enters, create a 1/1 white Human Warrior creature token."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "8fcf68cf-0dac-4b29-90d5-c18c685182e6",
+        "oracle_id": "b981af39-4ee6-4fbc-9a89-618dcad9dfbf",
+        "name": "The Necrobloom",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Plant",
+        "oracle_text": "Landfall — Whenever a land you control enters, create a 0/1 green Plant creature token. If you control seven or more lands with different names, create a 2/2 black Zombie creature token instead.\nLand cards in your graveyard have dredge 2. (You may return a land card from your graveyard to your hand and mill two cards instead of drawing a card.)",
+        "mana_cost": "{1}{W}{B}{G}",
+        "cmc": 4,
+        "color_identity": [
+          "B",
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Mill",
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; Conditional outcome",
+          "lines": [
+            "Landfall — Whenever a land you control enters, create a 0/1 green Plant creature token. If you control seven or more lands with different names, create a 2/2 black Zombie creature token instead."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "d22104df-8147-45fd-897a-f99a815be062",
+        "oracle_id": "57aeb106-dc4f-4069-b596-f997263dc0cf",
+        "name": "Suffocation",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Cast this spell only if you were dealt damage this turn by a red instant or sorcery spell.\nSuffocation deals 4 damage to the controller of the last red instant or sorcery spell that dealt damage to you this turn.\nDraw a card at the beginning of the next turn's upkeep.",
+        "mana_cost": "{1}{U}",
+        "cmc": 2,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Slowtrip",
+          "qualifier": "One card; the next turn's upkeep; cast only if you were dealt damage this turn by a red instant or sorcery spell",
+          "lines": [
+            "Draw a card at the beginning of the next turn's upkeep.",
+            "Cast this spell only if you were dealt damage this turn by a red instant or sorcery spell."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "bc6ffc1c-575b-4116-83c9-d13b29886c35",
+        "oracle_id": "0f5a3a09-2f07-4774-9e0f-e99d9a444166",
+        "name": "Aurelia, the Warleader",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Angel",
+        "oracle_text": "Flying, vigilance, haste\nWhenever Aurelia attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase.",
+        "mana_cost": "{2}{R}{R}{W}{W}",
+        "cmc": 6,
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Vigilance",
+          "Haste"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Extra Combat",
+          "qualifier": "This source’s first attack each turn; untap all creatures you control; after this phase",
+          "lines": [
+            "Whenever Aurelia attacks for the first time each turn, untap all creatures you control. After this phase, there is an additional combat phase."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "b7091740-e70c-4cf2-8d3d-b8e1ac1fbbdd",
+        "oracle_id": "a2f8cde8-bf7b-4234-89f0-a95f9dc937e3",
+        "name": "Cauldron of Essence",
+        "layout": "normal",
+        "type_line": "Artifact",
+        "oracle_text": "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.\n{1}{B}{G}, {T}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery.",
+        "mana_cost": "{1}{B}{G}",
+        "cmc": 3,
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Blood Artist Effect",
+          "qualifier": "Your creatures · Each opponent",
+          "lines": [
+            "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life."
+          ]
+        },
+        {
+          "label": "Reanimation",
+          "qualifier": "Creature",
+          "lines": [
+            "{1}{B}{G}, {T}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "aaba62c1-760b-491b-8047-869bb1d3f67e",
+        "oracle_id": "4097fea2-ae34-4b99-ab7e-a276d608b489",
+        "name": "Weather Maker",
+        "layout": "normal",
+        "type_line": "Artifact",
+        "oracle_text": "Landfall — Whenever a land you control enters, put a charge counter on this artifact.\n{T}: Add one mana of any color.\n{T}, Remove two charge counters from this artifact: Add {C}{C}.\n{T}, Remove three charge counters from this artifact: It deals 3 damage to any target.",
+        "mana_cost": "{3}",
+        "cmc": 3,
+        "color_identity": [],
+        "keywords": [
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Mana Rock",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Add one mana of any color."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control",
+          "lines": [
+            "Landfall — Whenever a land you control enters, put a charge counter on this artifact."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "0b3c33b7-5b15-4b61-bfd6-1ffa823eb28a",
+        "oracle_id": "c68faebc-b2cd-461b-b93e-e1fcd4816810",
+        "name": "Midnight Clock",
+        "layout": "normal",
+        "type_line": "Artifact",
+        "oracle_text": "{T}: Add {U}.\n{2}{U}: Put an hour counter on this artifact.\nAt the beginning of each upkeep, put an hour counter on this artifact.\nWhen the twelfth hour counter is put on this artifact, shuffle your hand and graveyard into your library, then draw seven cards. Exile this artifact.",
+        "mana_cost": "{2}{U}",
+        "cmc": 3,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Mana Rock",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Add {U}."
+          ]
+        },
+        {
+          "label": "Wheel",
+          "qualifier": "Your hand; shuffle hand and graveyard; seven cards; triggered at twelfth hour counter",
+          "lines": [
+            "When the twelfth hour counter is put on this artifact, shuffle your hand and graveyard into your library, then draw seven cards. Exile this artifact."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "226555ba-22af-45f1-a3f4-d265f8685dd5",
+        "oracle_id": "469bdca3-d373-4420-9266-921b6605f327",
+        "name": "Force Void",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Counter target spell unless its controller pays {1}.\nDraw a card at the beginning of the next turn's upkeep.",
+        "mana_cost": "{2}{U}",
+        "cmc": 3,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Soft Counter",
+          "qualifier": "Conditional",
+          "lines": [
+            "Counter target spell unless its controller pays {1}."
+          ]
+        },
+        {
+          "label": "Slowtrip",
+          "qualifier": "One card; the next turn's upkeep",
+          "lines": [
+            "Draw a card at the beginning of the next turn's upkeep."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "f2725635-8f90-4d17-9568-51218ba663c1",
+        "oracle_id": "7880576b-8ad9-4382-97c5-7a631106a35e",
+        "name": "Ravos, Soultender",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Cleric",
+        "oracle_text": "Flying\nOther creatures you control get +1/+1.\nAt the beginning of your upkeep, you may return target creature card from your graveyard to your hand.\nPartner (You can have two commanders if both have partner.)",
+        "mana_cost": "{3}{W}{B}",
+        "cmc": 5,
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Partner"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Regrowth Effect",
+          "qualifier": "Creature",
+          "lines": [
+            "At the beginning of your upkeep, you may return target creature card from your graveyard to your hand."
+          ]
+        },
+        {
+          "label": "Anthem",
+          "qualifier": "Other creatures you control",
+          "lines": [
+            "Other creatures you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "ea53e2c9-0a3f-4fda-a6ab-9a558bb8f126",
+        "oracle_id": "39b51f62-8421-42d1-86d3-74fd6e6f31a2",
+        "name": "Skull Prophet",
+        "layout": "normal",
+        "type_line": "Creature — Human Druid",
+        "oracle_text": "{T}: Add {B} or {G}.\n{T}: Mill two cards. (Put the top two cards of your library into your graveyard.)",
+        "mana_cost": "{B}{G}",
+        "cmc": 2,
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [
+          "Mill"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Mana Dork",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Add {B} or {G}."
+          ]
+        },
+        {
+          "label": "Self-Mill",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Mill two cards. (Put the top two cards of your library into your graveyard.)"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "3eaf48c9-09bc-4d81-a3a5-432219a71754",
+        "oracle_id": "8b20d6f4-6322-4435-92d5-acaae74774f4",
+        "name": "Canopy Tactician",
+        "layout": "normal",
+        "type_line": "Creature — Elf Warrior",
+        "oracle_text": "Other Elves you control get +1/+1.\n{T}: Add {G}{G}{G}.",
+        "mana_cost": "{3}{G}",
+        "cmc": 4,
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Mana Dork",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}: Add {G}{G}{G}."
+          ]
+        },
+        {
+          "label": "Typal Lord",
+          "qualifier": "Other elves you control",
+          "lines": [
+            "Other Elves you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "ffee9dbe-af90-4e19-844d-4df1180f24c4",
+        "oracle_id": "1e080c7d-102c-4d28-bcb9-62b36d400d13",
+        "name": "Rundvelt Hordemaster",
+        "layout": "normal",
+        "type_line": "Creature — Goblin Warrior",
+        "oracle_text": "Other Goblins you control get +1/+1.\nWhenever this creature or another Goblin you control dies, exile the top card of your library. If it's a Goblin creature card, you may cast that card until the end of your next turn.",
+        "mana_cost": "{1}{R}",
+        "cmc": 2,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Impulse Draw",
+          "qualifier": "Conditional",
+          "lines": [
+            "Whenever this creature or another Goblin you control dies, exile the top card of your library. If it's a Goblin creature card, you may cast that card until the end of your next turn."
+          ]
+        },
+        {
+          "label": "Typal Lord",
+          "qualifier": "Other goblins you control",
+          "lines": [
+            "Other Goblins you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "dbb25585-6048-4a85-828e-675bf0da6508",
+        "oracle_id": "03f04c2c-1036-497e-8b13-06c61b0b0ba6",
+        "name": "Territorial Bruntar",
+        "layout": "normal",
+        "type_line": "Creature — Beast",
+        "oracle_text": "Reach\nLandfall — Whenever a land you control enters, exile cards from the top of your library until you exile a nonland card. You may cast that card this turn.",
+        "mana_cost": "{4}{R}{R}",
+        "cmc": 6,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Reach",
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Impulse Draw",
+          "qualifier": "Conditional",
+          "lines": [
+            "Landfall — Whenever a land you control enters, exile cards from the top of your library until you exile a nonland card. You may cast that card this turn."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; Optional follow-up",
+          "lines": [
+            "Landfall — Whenever a land you control enters, exile cards from the top of your library until you exile a nonland card. You may cast that card this turn."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "34ed1bf2-0f3c-4528-b570-e5bdcd7ffda9",
+        "oracle_id": "7903666e-7803-4cfc-9ed9-482a6b577c96",
+        "name": "Salvation Engine",
+        "layout": "normal",
+        "type_line": "Artifact — Vehicle",
+        "oracle_text": "Other artifact creatures you control get +2/+2.\nWhenever this Vehicle attacks, return up to one target artifact card from your graveyard to the battlefield.\nCrew 6",
+        "mana_cost": "{4}{W}",
+        "cmc": 5,
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Crew"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Reanimation",
+          "qualifier": "Artifact",
+          "lines": [
+            "Whenever this Vehicle attacks, return up to one target artifact card from your graveyard to the battlefield."
+          ]
+        },
+        {
+          "label": "Anthem",
+          "qualifier": "Other artifact creatures you control",
+          "lines": [
+            "Other artifact creatures you control get +2/+2."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "396b07b4-ccd7-4c6c-8b33-4db127fd3334",
+        "oracle_id": "15353e27-96ca-48c7-83d7-efd57c094643",
+        "name": "Overcome",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "Creatures you control get +2/+2 and gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)",
+        "mana_cost": "{3}{G}{G}",
+        "cmc": 5,
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Overrun Effect",
+          "qualifier": "Your creatures; until end of turn",
+          "lines": [
+            "Creatures you control get +2/+2 and gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "c50fdb09-e06c-463c-87dd-3c46f4db889a",
+        "oracle_id": "fa1be67e-a07e-42ce-88be-446acd643dc6",
+        "name": "Heartless Summoning",
+        "layout": "normal",
+        "type_line": "Enchantment",
+        "oracle_text": "Creature spells you cast cost {2} less to cast.\nCreatures you control get -1/-1.",
+        "mana_cost": "{1}{B}",
+        "cmc": 2,
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Cost Reducer",
+          "qualifier": "Creature spells you cast; {2} less (generic mana); your creatures get -1/-1",
+          "lines": [
+            "Creature spells you cast cost {2} less to cast.",
+            "Creatures you control get -1/-1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "99450143-6ab5-463d-9e04-e8e6703a8b92",
+        "oracle_id": "a08f79b7-d66f-47da-9670-afd7409c0c5c",
+        "name": "Rydia, Summoner of Mist",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Shaman",
+        "oracle_text": "Landfall — Whenever a land you control enters, you may discard a card. If you do, draw a card.\nSummon — {X}, {T}: Return target Saga card with mana value X from your graveyard to the battlefield with a finality counter on it. It gains haste until end of turn. Activate only as a sorcery.",
+        "mana_cost": "{R}{G}",
+        "cmc": 2,
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Summon",
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Rummaging",
+          "qualifier": "Conditional",
+          "lines": [
+            "Landfall — Whenever a land you control enters, you may discard a card. If you do, draw a card."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; Optional",
+          "lines": [
+            "Landfall — Whenever a land you control enters, you may discard a card. If you do, draw a card."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "673c21f8-02b6-4ac4-b2fc-df065b4ac662",
+        "oracle_id": "6511f317-bd38-46d0-b800-7125a3f420da",
+        "name": "Aesi, Tyrant of Gyre Strait",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Serpent",
+        "oracle_text": "You may play an additional land on each of your turns.\nLandfall — Whenever a land you control enters, you may draw a card.",
+        "mana_cost": "{4}{G}{U}",
+        "cmc": 6,
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Extra Land Drop",
+          "qualifier": "Static",
+          "lines": [
+            "You may play an additional land on each of your turns."
+          ]
+        },
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; Optional",
+          "lines": [
+            "Landfall — Whenever a land you control enters, you may draw a card."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "2c3227ae-0c72-478a-a6dd-661aaf718038",
+        "oracle_id": "a5a024a5-16a8-4083-9157-5905c5e96d76",
+        "name": "General Kudro of Drannith",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Soldier",
+        "oracle_text": "Other Humans you control get +1/+1.\nWhenever General Kudro or another Human you control enters, exile target card from an opponent's graveyard.\n{2}, Sacrifice two Humans: Destroy target creature with power 4 or greater.",
+        "mana_cost": "{1}{W}{B}",
+        "cmc": 3,
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Graveyard Hate",
+          "qualifier": "Opponent card",
+          "lines": [
+            "Whenever General Kudro or another Human you control enters, exile target card from an opponent's graveyard."
+          ]
+        },
+        {
+          "label": "Typal Lord",
+          "qualifier": "Other humans you control",
+          "lines": [
+            "Other Humans you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "4e4fb50c-a81f-44d3-93c5-fa9a0b37f617",
+        "oracle_id": "cd133d30-51ff-4114-a7d7-029345f0f0d7",
+        "name": "Omnath, Locus of Creation",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Elemental",
+        "oracle_text": "When Omnath enters, draw a card.\nLandfall — Whenever a land you control enters, you gain 4 life if this is the first time this ability has resolved this turn. If it's the second time, add {R}{G}{W}{U}. If it's the third time, Omnath deals 4 damage to each opponent and each planeswalker you don't control.",
+        "mana_cost": "{R}{G}{W}{U}",
+        "cmc": 4,
+        "color_identity": [
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "keywords": [
+          "Landfall"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "restricted",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Landfall",
+          "qualifier": "Each land you control; First three resolutions each turn have payoffs",
+          "lines": [
+            "Landfall — Whenever a land you control enters, you gain 4 life if this is the first time this ability has resolved this turn. If it's the second time, add {R}{G}{W}{U}. If it's the third time, Omnath deals 4 damage to each opponent and each planeswalker you don't control."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "b44b4e8b-7675-4c6a-a16a-92f8b6a0259f",
+        "oracle_id": "5f04d4b0-2c75-4f2d-97d5-96220b624b17",
+        "name": "Queen Allenal of Ruadach",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Elf Noble",
+        "oracle_text": "Queen Allenal of Ruadach's power and toughness are each equal to the number of creatures you control.\nIf one or more creature tokens would be created under your control, those tokens plus a 1/1 white Soldier creature token are created instead.",
+        "mana_cost": "{G}{W}{W}",
+        "cmc": 3,
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Token Increaser",
+          "qualifier": "Your creature tokens; +1 1/1 white Soldier creature per creation event",
+          "lines": [
+            "If one or more creature tokens would be created under your control, those tokens plus a 1/1 white Soldier creature token are created instead."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "d243055f-892e-4042-9694-13d5e99e3550",
+        "oracle_id": "c309ec42-34a0-4083-a36c-7814643d7960",
+        "name": "Mandate of Peace",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Cast this spell only during combat.\nYour opponents can't cast spells this turn.\nEnd the combat phase. (Remove all attackers and blockers from combat. Exile all spells and abilities from the stack, including this spell.)",
+        "mana_cost": "{1}{W}",
+        "cmc": 2,
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Silence Effect",
+          "qualifier": "Your opponents; spells; this turn; cast only during combat; ends combat phase",
+          "lines": [
+            "Your opponents can't cast spells this turn.",
+            "Cast this spell only during combat.",
+            "End the combat phase. (Remove all attackers and blockers from combat. Exile all spells and abilities from the stack, including this spell.)"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "0b5cf2aa-f6dd-47d2-a57f-0ae2308c0f9a",
+        "oracle_id": "b3fe2f61-c58e-4ebc-a5e3-99d6b6f62caf",
+        "name": "Marauding Raptor",
+        "layout": "normal",
+        "type_line": "Creature — Dinosaur",
+        "oracle_text": "Creature spells you cast cost {1} less to cast.\nWhenever another creature you control enters, this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature gets +2/+0 until end of turn.",
+        "mana_cost": "{1}{R}",
+        "cmc": 2,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Cost Reducer",
+          "qualifier": "Creature spells you cast; {1} less (generic mana); 2 damage to your other creatures on entry",
+          "lines": [
+            "Creature spells you cast cost {1} less to cast.",
+            "Whenever another creature you control enters, this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature gets +2/+0 until end of turn."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "3c862fc4-e2fe-4fad-8bc1-a53f1fecc4de",
+        "oracle_id": "f02a4cbf-f0bb-4bc7-99c2-6afa1b41ebb8",
+        "name": "Hazoret's Monument",
+        "layout": "normal",
+        "type_line": "Legendary Artifact",
+        "oracle_text": "Red creature spells you cast cost {1} less to cast.\nWhenever you cast a creature spell, you may discard a card. If you do, draw a card.",
+        "mana_cost": "{3}",
+        "cmc": 3,
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Rummaging",
+          "qualifier": "Conditional",
+          "lines": [
+            "Whenever you cast a creature spell, you may discard a card. If you do, draw a card."
+          ]
+        },
+        {
+          "label": "Cost Reducer",
+          "qualifier": "Red creature spells you cast; {1} less (generic mana)",
+          "lines": [
+            "Red creature spells you cast cost {1} less to cast."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "27baccc0-7e25-4f39-be0d-31cd98ca0dc5",
+        "oracle_id": "59a10335-72df-44a5-a514-5bac392cd282",
+        "name": "Professor Zei, Anthropologist",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Advisor Ally",
+        "oracle_text": "{T}, Discard a card: Draw a card.\n{1}, {T}, Sacrifice Professor Zei: Return target instant or sorcery card from your graveyard to your hand. Activate only during your turn.",
+        "mana_cost": "{U/R}{U/R}",
+        "cmc": 2,
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Rummaging",
+          "qualifier": "Activated",
+          "lines": [
+            "{T}, Discard a card: Draw a card."
+          ]
+        },
+        {
+          "label": "Regrowth Effect",
+          "qualifier": "Instant/Sorcery",
+          "lines": [
+            "{1}, {T}, Sacrifice Professor Zei: Return target instant or sorcery card from your graveyard to your hand. Activate only during your turn."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "dafea0d1-6986-46b3-affc-1337ef564947",
+        "oracle_id": "c665544f-557b-4631-a1dc-39571470ca2e",
+        "name": "Primal Vigor",
+        "layout": "normal",
+        "type_line": "Enchantment",
+        "oracle_text": "If one or more tokens would be created, twice that many of those tokens are created instead.\nIf one or more +1/+1 counters would be put on a creature, twice that many +1/+1 counters are put on that creature instead.",
+        "mana_cost": "{4}{G}",
+        "cmc": 5,
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Token Doubler",
+          "qualifier": "All players",
+          "lines": [
+            "If one or more tokens would be created, twice that many of those tokens are created instead."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "883a1afb-423d-4f12-93e1-75cc336553b8",
+        "oracle_id": "13da5255-2fc5-43a4-a44c-13a5d9ff77c3",
+        "name": "Temporal Extortion",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "When you cast this spell, any player may pay half their life, rounded up. If a player does, counter Temporal Extortion.\nTake an extra turn after this one.",
+        "mana_cost": "{B}{B}{B}{B}",
+        "cmc": 4,
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Extra Turn",
+          "qualifier": "You; one extra turn; any player may pay half their life (rounded up) to counter",
+          "lines": [
+            "Take an extra turn after this one.",
+            "When you cast this spell, any player may pay half their life, rounded up. If a player does, counter Temporal Extortion."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "46f1179d-6e48-46ed-ab41-abddace7b5d4",
+        "oracle_id": "ab94985c-5a3e-42c7-be10-29c5b638346b",
+        "name": "Snort",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "Each player may discard their hand and draw five cards. Then Snort deals 5 damage to each opponent who discarded their hand this way.\nFlashback {5}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+        "mana_cost": "{3}{R}",
+        "cmc": 4,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Flashback"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Wheel",
+          "qualifier": "Each player; optional; discard hand; five cards; participating opponents take 5 damage",
+          "lines": [
+            "Each player may discard their hand and draw five cards. Then Snort deals 5 damage to each opponent who discarded their hand this way."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "592f3a92-787e-4180-9d0b-06c973ce8975",
+        "oracle_id": "cc913f28-18ef-485e-8d2b-ae0115523020",
+        "name": "Depala, Pilot Exemplar",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Dwarf Pilot",
+        "oracle_text": "Other Dwarves you control get +1/+1.\nEach Vehicle you control gets +1/+1 as long as it's a creature.\nWhenever Depala becomes tapped, you may pay {X}. If you do, reveal the top X cards of your library, put all Dwarf and Vehicle cards from among them into your hand, then put the rest on the bottom of your library in a random order.",
+        "mana_cost": "{1}{R}{W}",
+        "cmc": 3,
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Impulse Selection",
+          "qualifier": "Conditional",
+          "lines": [
+            "Whenever Depala becomes tapped, you may pay {X}. If you do, reveal the top X cards of your library, put all Dwarf and Vehicle cards from among them into your hand, then put the rest on the bottom of your library in a random order."
+          ]
+        },
+        {
+          "label": "Typal Lord",
+          "qualifier": "Other dwarves you control",
+          "lines": [
+            "Other Dwarves you control get +1/+1."
+          ]
+        }
+      ]
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "f2f4e0a8-7af7-4422-a964-c19503692ba6",
+        "oracle_id": "f4361602-63da-430b-adbb-36d74e987aa6",
+        "name": "Recover",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "Return target creature card from your graveyard to your hand.\nDraw a card.",
+        "mana_cost": "{2}{B}",
+        "cmc": 3,
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": [
+        {
+          "label": "Cantrip",
+          "qualifier": "Spell",
+          "lines": [
+            "Return target creature card from your graveyard to your hand.",
+            "Draw a card."
+          ]
+        },
+        {
+          "label": "Regrowth Effect",
+          "qualifier": "Creature",
+          "lines": [
+            "Return target creature card from your graveyard to your hand."
+          ]
+        }
+      ]
     }
   ]
 }
