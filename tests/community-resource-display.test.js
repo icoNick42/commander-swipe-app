@@ -92,6 +92,6 @@ test("short keyboard picker reserves selection layout and points to full compari
  assert.match(css,/@media\(max-height:420px\)/);
  assert.match(css,/#tuneView \.what-pick-out \.what-gallery-card \.tune-role-tags,\s*#tuneView \.what-pick-out \.what-picker-context #whatFunctionsIn \{display:none!important;\}/);
  assert.match(css,/#tuneView \.what-pick-out \.what-picker-compact-note \{display:block/);
- assert.match(app,/class:"what-picker-compact-note",text:"Full card functions are shown in the comparison\."/);
+ assert.match(app,/class:"what-picker-compact-note",text:"Compare cards, then inspect either card for details\."/);
  assert.match(app,/class:"community-effect-note","aria-label":"Printed community functions"/);
 });

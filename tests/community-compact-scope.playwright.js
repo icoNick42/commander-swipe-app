@@ -34,7 +34,7 @@ async function run(browser,name){const width=320, enabled=true; let release, hel
  const tap=async(l)=>{await center(l);const b=await l.boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);};
  const button=(scope,n)=>scope.getByRole("button",{name:n,exact:true});
  const total=()=>p.waitForFunction(()=>document.querySelector("#deckTotal")?.textContent.trim()==="100");
- const state=()=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:")&&!k.includes("ui"))));
+ const state=()=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:")&&!/^cs:ui(?::|$)/.test(k))));
  const shot=async tag=>{if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await p.screenshot({path:path.join(process.env.SCREENSHOT_DIR,engine+"-"+name.replaceAll(" ","-")+"-"+tag+".png")});}};
 
  try{
@@ -45,19 +45,19 @@ async function run(browser,name){const width=320, enabled=true; let release, hel
   await tap(button(tune,"Compare a Specific Card"));await p.locator("#whatOutFind").fill(inc.name);await tap(p.locator("#whatOutFindMatches .what-row").filter({hasText:inc.name}));
   const search=p.locator("#whatOutCutSearch");await search.fill(name);
   const choice=p.locator("#whatOutChoices .what-gallery-card:enabled").filter({hasText:name}).first();await choice.waitFor();const beforeDeck=await state();
-  await p.setViewportSize({width:320,height:335});await search.focus();await center(search);await target(search,"search-before");await center(choice);const before=await target(choice,"before");assert(await p.locator(".what-picker-compact-note").isVisible());assert(held&&release,"expected delayed sidecar request");
+  await p.setViewportSize({width:320,height:335});await search.focus();await center(search);await target(search,"search-before");await center(choice);const before=await target(choice,"before");assert(await p.getByText("Compare cards, then inspect either card for details.",{exact:true}).isVisible());assert(held&&release,"expected delayed sidecar request");
   assert.equal(await choice.locator("[data-community-term]").count(),0);
   await shot("before");await release();release=null;
   await choice.locator("[data-community-term]").first().waitFor({state:"attached"});assert.equal(await choice.locator("[data-community-term]").first().isVisible(),false);assert(await p.locator(".what-picker-compact-note").isVisible());await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   await shot("after");const after=await target(choice,"after-no-recenter");assert(Math.abs(after.top-before.top)<1&&Math.abs(after.height-before.height)<1,"late scope may not change selection geometry");
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=visualViewport.width+1),true);
   const names=await choice.locator("[data-community-term]").allInnerTexts();assert(names.length>0);
-  const expected=d.expected[name];for(const n of expected){const displayed=choice.locator('[data-community-term="'+n.label+'"]');if(await displayed.count())assert((await displayed.innerText()).includes(n.qualifier),name+" lost mandatory scope");}
+  const expected=d.expected[name];const required={"Suffocation":"Slowtrip","Earthbender Ascension":"Landfall","Ranger-Captain of Eos":"Tutor"}[name];assert(required);assert.equal(await choice.locator('[data-community-term="'+required+'"]').count(),1,"known gallery label missing "+name);for(const n of expected){const displayed=choice.locator('[data-community-term="'+n.label+'"]');if(await displayed.count())assert((await displayed.innerText()).includes(n.qualifier),name+" lost mandatory scope");}
   const b=await choice.boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await button(tune,"Make Swap").waitFor();await total();
   assert.deepEqual(await p.locator(".comparison-names h3").allInnerTexts(),[inc.name,name]);await p.setViewportSize({width:320,height:844});
   const inspect=button(tune,"Inspect "+name);await inspect.waitFor();
   const labels=p.locator("#whatFunctionsOut [data-community-term]");
-  await labels.first().waitFor({state:"visible"});for(const n of expected){const c=p.locator('#whatFunctionsOut [data-community-term="'+n.label+'"]');if(await c.count())assert((await c.innerText()).includes(n.qualifier),"comparison lost scope "+name);}
+  await labels.first().waitFor({state:"visible"});await p.locator('#whatFunctionsOut [data-community-term="'+required+'"]').waitFor({state:"visible"});for(const n of expected){const c=p.locator('#whatFunctionsOut [data-community-term="'+n.label+'"]');if(await c.count())assert((await c.innerText()).includes(n.qualifier),"comparison lost scope "+name);}
   await shot("comparison");await tap(inspect);const evidence=p.getByLabel("Printed community functions",{exact:true});await evidence.waitFor();for(const n of expected){assert((await evidence.innerText()).includes(n.qualifier),name+" missing qualifier detail");for(const line of n.lines)assert((await evidence.innerText()).includes(line),name+" missing source detail");}await shot("inspection");
   await tap(p.locator("#cardViewClose"));await total();assert.deepEqual(await state(),beforeDeck,"selection and inspection must not change deck storage");assert.deepEqual(errors,[]);return true;
  }catch(e){await shot("failure");console.error(e.message);return false;}finally{if(release)await release();await ctx.close();}
