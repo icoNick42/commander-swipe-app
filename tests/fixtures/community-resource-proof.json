@@ -1,0 +1,768 @@
+{
+  "cards": [
+    {
+      "raw": {
+        "object": "card",
+        "id": "c6ed4077-4ed5-48fb-91c9-a9195d652978",
+        "oracle_id": "0366ccfd-c717-4ea2-8176-86e184f920f4",
+        "name": "Faithless Salvaging",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Discard a card, then draw a card.\nRebound (If you cast this spell from your hand, exile it as it resolves. At the beginning of your next upkeep, you may cast this card from exile without paying its mana cost.)",
+        "mana_cost": "{1}{R}",
+        "cmc": 2,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Rebound"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Rummaging"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "0eda1aff-c1f4-4171-a800-605396cc8168",
+        "oracle_id": "1f3b0b15-2c38-4aaa-b527-afbb540a6715",
+        "name": "Toxin Analysis",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Target creature gains deathtouch and lifelink until end of turn. Investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+        "mana_cost": "{B}",
+        "cmc": 1,
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Investigate"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": null
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "254391a3-c12a-4944-9da5-ae166094480f",
+        "oracle_id": "2055eb91-ee36-4752-a6dc-581eaef335c8",
+        "name": "Rummaging Goblin",
+        "layout": "normal",
+        "type_line": "Creature — Goblin Rogue",
+        "oracle_text": "{T}, Discard a card: Draw a card.",
+        "mana_cost": "{2}{R}",
+        "cmc": 3,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Rummaging"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "b86c0628-0b61-44f2-91cc-1c3c309631ce",
+        "oracle_id": "3501a839-eef5-44e4-8637-b5754780454e",
+        "name": "Expedite",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Target creature gains haste until end of turn.\nDraw a card.",
+        "mana_cost": "{R}",
+        "cmc": 1,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Cantrip"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "be8439e6-f779-49f0-806a-b04995697a6a",
+        "oracle_id": "37688720-03de-4eca-a82d-a0afe8d58adc",
+        "name": "Baleful Strix",
+        "layout": "normal",
+        "type_line": "Artifact Creature — Bird",
+        "oracle_text": "Flying, deathtouch\nWhen this creature enters, draw a card.",
+        "mana_cost": "{U}{B}",
+        "cmc": 2,
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Deathtouch",
+          "Flying"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Cantrip"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c",
+        "oracle_id": "3d6fa57a-aa53-4b5c-b8af-a7612c823117",
+        "name": "Faithless Looting",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+        "mana_cost": "{R}",
+        "cmc": 1,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Flashback"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Looting"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "7f5e6a5a-18ee-438f-ab16-694e19a2410e",
+        "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906",
+        "name": "Azra Oddsmaker",
+        "layout": "normal",
+        "type_line": "Creature — Azra Warrior",
+        "oracle_text": "At the beginning of combat on your turn, you may discard a card. If you do, choose a creature. Whenever that creature deals combat damage to a player this turn, you draw two cards.",
+        "mana_cost": "{1}{B}{R}",
+        "cmc": 3,
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": null
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "5bca43d8-7c69-47f4-8f82-48dd2b6a7cba",
+        "oracle_id": "584cf0fd-112a-4ca6-9c0e-1f3228a7d325",
+        "name": "Reckless Impulse",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "Exile the top two cards of your library. Until the end of your next turn, you may play those cards.",
+        "mana_cost": "{1}{R}",
+        "cmc": 2,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Impulse Draw"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "6d740928-bf61-4420-a403-63097538b97d",
+        "oracle_id": "67362406-b1ca-49e2-800d-9050bfe8742a",
+        "name": "Merfolk Looter",
+        "layout": "normal",
+        "type_line": "Creature — Merfolk Rogue",
+        "oracle_text": "{T}: Draw a card, then discard a card.",
+        "mana_cost": "{1}{U}",
+        "cmc": 2,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Looting"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "9ea40438-90ca-47ff-9805-df130d47ae48",
+        "oracle_id": "67f68a0f-bd3d-47ba-ad99-95c1a2acd170",
+        "name": "Library of Lat-Nam",
+        "layout": "normal",
+        "type_line": "Sorcery",
+        "oracle_text": "An opponent chooses one —\n• You draw three cards at the beginning of the next turn's upkeep.\n• You search your library for a card, put that card into your hand, then shuffle.",
+        "mana_cost": "{4}{U}",
+        "cmc": 5,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "not_legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": null
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "bbc99a51-1501-4525-a3cc-f48249b64bed",
+        "oracle_id": "713332c1-5bd8-400f-bfff-c1ca0697a043",
+        "name": "Opt",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Scry 1. (Look at the top card of your library. You may put that card on the bottom.)\nDraw a card.",
+        "mana_cost": "{U}",
+        "cmc": 1,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Cantrip"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "ea7e4c65-b4c4-4795-9475-3cba71c50ea5",
+        "oracle_id": "907ae517-22d5-4ac7-bc3a-3f4d5eaeeb57",
+        "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
+        "layout": "modal_dfc",
+        "type_line": "Legendary Creature — God // Legendary Planeswalker — Tibalt",
+        "cmc": 2,
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        },
+        "card_faces": [
+          {
+            "object": "card_face",
+            "name": "Valki, God of Lies",
+            "mana_cost": "{1}{B}",
+            "type_line": "Legendary Creature — God",
+            "oracle_text": "When Valki enters, each opponent reveals their hand. For each opponent, exile a creature card they revealed this way until Valki leaves the battlefield.\n{X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.",
+            "colors": [
+              "B"
+            ],
+            "power": "2",
+            "toughness": "1",
+            "artist": "Yongjae Choi",
+            "artist_id": "5ab91c3b-a6da-4751-a56e-81d0f61a67ab",
+            "illustration_id": "25af817b-39a3-4b56-af19-fc1688cb4bc1",
+            "image_uris": {
+              "small": "https://cards.scryfall.io/small/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "normal": "https://cards.scryfall.io/normal/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "large": "https://cards.scryfall.io/large/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "png": "https://cards.scryfall.io/png/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.png?1783928244",
+              "art_crop": "https://cards.scryfall.io/art_crop/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "border_crop": "https://cards.scryfall.io/border_crop/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "thumb": "https://cards.scryfall.io/thumb/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "grid": "https://cards.scryfall.io/grid/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "display": "https://cards.scryfall.io/display/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "art": "https://cards.scryfall.io/art/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "crop": "https://cards.scryfall.io/crop/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "jpeg": "https://cards.scryfall.io/normal/front/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244"
+            }
+          },
+          {
+            "object": "card_face",
+            "name": "Tibalt, Cosmic Impostor",
+            "mana_cost": "{5}{B}{R}",
+            "type_line": "Legendary Planeswalker — Tibalt",
+            "oracle_text": "As Tibalt enters, you get an emblem with \"You may play cards exiled with Tibalt, Cosmic Impostor, and you may spend mana as though it were mana of any color to cast those spells.\"\n+2: Exile the top card of each player's library.\n−3: Exile target artifact or creature.\n−8: Exile all graveyards. Add {R}{R}{R}.",
+            "colors": [
+              "B",
+              "R"
+            ],
+            "loyalty": "5",
+            "artist": "Yongjae Choi",
+            "artist_id": "5ab91c3b-a6da-4751-a56e-81d0f61a67ab",
+            "illustration_id": "1c9bcbf6-513d-4a50-aa91-3ab0b74ad7b2",
+            "image_uris": {
+              "small": "https://cards.scryfall.io/small/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "normal": "https://cards.scryfall.io/normal/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "large": "https://cards.scryfall.io/large/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "png": "https://cards.scryfall.io/png/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.png?1783928244",
+              "art_crop": "https://cards.scryfall.io/art_crop/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "border_crop": "https://cards.scryfall.io/border_crop/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244",
+              "thumb": "https://cards.scryfall.io/thumb/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "grid": "https://cards.scryfall.io/grid/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "display": "https://cards.scryfall.io/display/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "art": "https://cards.scryfall.io/art/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "crop": "https://cards.scryfall.io/crop/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.webp?1783928244",
+              "jpeg": "https://cards.scryfall.io/normal/back/e/a/ea7e4c65-b4c4-4795-9475-3cba71c50ea5.jpg?1783928244"
+            }
+          }
+        ]
+      },
+      "expected": null
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "9b5a13dd-c2fd-432e-bc49-cc62d94d62a0",
+        "oracle_id": "d4f5748f-bb0e-4c48-8802-45a7ad5a80a4",
+        "name": "Teysa, Opulent Oligarch",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Human Advisor",
+        "oracle_text": "Deathtouch\nAt the beginning of your end step, investigate for each opponent who lost life this turn.\nWhenever a Clue you control is put into a graveyard from the battlefield, create a 1/1 white and black Spirit creature token with flying. This ability triggers only once each turn.",
+        "mana_cost": "{1}{W}{B}",
+        "cmc": 3,
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Investigate",
+          "Deathtouch"
+        ],
+        "legalities": {
+          "standard": "legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Clue Engine"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "a8cbc3ba-f552-43fd-a59b-f3d8e3edd12f",
+        "oracle_id": "ed8e9a2e-5fb8-4f39-b954-dbcbc96d909f",
+        "name": "Neheb, Dreadhorde Champion",
+        "layout": "normal",
+        "type_line": "Legendary Creature — Zombie Minotaur Warrior",
+        "oracle_text": "Trample\nWhenever Neheb deals combat damage to a player or planeswalker, you may discard any number of cards. If you do, draw that many cards and add that much {R}. Until end of turn, you don't lose this mana as steps and phases end.",
+        "mana_cost": "{2}{R}{R}",
+        "cmc": 4,
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Trample"
+        ],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "not_legal",
+          "tlr": "not_legal"
+        }
+      },
+      "expected": null
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "3ec50625-5e14-4fd0-9a96-86f195342695",
+        "oracle_id": "f6bd2902-7f8b-419e-bbc7-bcab0c1b7e01",
+        "name": "Impulse",
+        "layout": "normal",
+        "type_line": "Instant",
+        "oracle_text": "Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.",
+        "mana_cost": "{1}{U}",
+        "cmc": 2,
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "legal",
+          "timeless": "legal",
+          "gladiator": "legal",
+          "pioneer": "legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "legal",
+          "vintage": "legal",
+          "penny": "not_legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "legal",
+          "competitivebrawl": "legal",
+          "alchemy": "not_legal",
+          "paupercommander": "legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Impulse Selection"
+    },
+    {
+      "raw": {
+        "object": "card",
+        "id": "6bb63a40-2cce-439f-bd97-d25340ead6ca",
+        "oracle_id": "fc8032e9-c83a-4cf9-92e1-b1d2d9642695",
+        "name": "Temple Bell",
+        "layout": "normal",
+        "type_line": "Artifact",
+        "oracle_text": "{T}: Each player draws a card.",
+        "mana_cost": "{3}",
+        "cmc": 3,
+        "color_identity": [],
+        "keywords": [],
+        "legalities": {
+          "standard": "not_legal",
+          "future": "not_legal",
+          "historic": "not_legal",
+          "timeless": "not_legal",
+          "gladiator": "not_legal",
+          "pioneer": "not_legal",
+          "modern": "legal",
+          "legacy": "legal",
+          "pauper": "not_legal",
+          "vintage": "legal",
+          "penny": "legal",
+          "commander": "legal",
+          "oathbreaker": "legal",
+          "standardbrawl": "not_legal",
+          "brawl": "not_legal",
+          "competitivebrawl": "not_legal",
+          "alchemy": "not_legal",
+          "paupercommander": "not_legal",
+          "duel": "legal",
+          "oldschool": "not_legal",
+          "premodern": "not_legal",
+          "predh": "legal",
+          "tlr": "legal"
+        }
+      },
+      "expected": "Group Draw"
+    }
+  ]
+}

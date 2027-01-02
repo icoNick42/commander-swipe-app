@@ -7276,6 +7276,168 @@
 
         // ------------------------------------------------------------ Scryfall queue
 
+// Standalone display-only source projection; normal-layout first lane.
+// Python producer must serialize the identical array with ensure_ascii=False and compact separators.
+// No name-only matching, no ranking inputs, no silent use of old cached slims.
+function resourceSourceProjection(raw) {
+  const own=(x,k)=>{if(!x||typeof x!=="object")return undefined;const d=Object.getOwnPropertyDescriptor(x,k);return d&&"value" in d?d.value:undefined;};
+  const uuid=x=>typeof x==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
+  const text=(k)=>typeof own(raw,k)==="string"?own(raw,k):null;
+  const array=(k,valid)=>{
+    const x=own(raw,k);if(!Array.isArray(x)||x.length>100||Object.keys(x).length!==x.length)return null;
+    const out=[];for(let i=0;i<x.length;i++){const v=own(x,String(i));if(!valid(v))return null;out.push(v);}
+    return new Set(out).size===out.length?out.sort():null;
+  };
+  try {
+    const id=own(raw,"id"),oid=own(raw,"oracle_id"),layout=text("layout"),name=text("name"),type=text("type_line"),rule=text("oracle_text"),cost=text("mana_cost"),cmc=own(raw,"cmc");
+    const colors=array("color_identity",v=>typeof v==="string"&&/^[WUBRG]$/.test(v));
+    const keys=array("keywords",v=>typeof v==="string"&&v.length>0&&v===v.trim());
+    const faces=Object.getOwnPropertyDescriptor(raw,"card_faces"),legal=own(own(raw,"legalities"),"commander");
+    if(own(raw,"object")!=="card"||!uuid(id)||!uuid(oid)||id===oid||layout!=="normal"||
+       !name||name!==name.trim()||!type||!rule||cost===null||!Number.isFinite(cmc)||cmc<0||legal!=="legal"||
+       !colors||!keys||(faces!==undefined&&(!("value" in faces)||!Array.isArray(faces.value)||faces.value.length!==0||Object.keys(faces.value).length!==0)))return null;
+    return [oid,name,layout,type,rule,cost,String(cmc),colors,keys,legal];
+  }catch(_){return null;}
+}
+function resourceSlimMatchesProjection(slim,p) {
+  try {
+    return !!(Array.isArray(p)&&p.length===10&&slim&&slim.oracleId===p[0]&&slim.name===p[1]&&slim.layout===p[2]&&
+      slim.typeLine===p[3]&&slim.frontType===p[3]&&slim.oracle===p[4]&&slim.text===p[4]&&slim.manaCost===p[5]&&
+      Number.isFinite(slim.cmc)&&String(slim.cmc)===p[6]&&slim.identityKnown===true&&slim.rulesTextKnown===true&&
+      Array.isArray(slim.colorIdentity)&&JSON.stringify(slim.colorIdentity.slice().sort())===JSON.stringify(p[7])&&
+      Array.isArray(slim.keywords)&&JSON.stringify(slim.keywords.slice().sort())===JSON.stringify(p[8].map(x=>x.toLowerCase()).sort())&&
+      slim.commanderLegality===p[9]);
+  }catch(_){return false;}
+}
+
+// Browser-local, display-only evidence registry. No score/profile inputs.
+function createResourceLabelRegistry(load,hash,onInvalidate) {
+  const labels=["Impulse Draw","Impulse Selection","Looting","Rummaging","Cantrip","Clue Engine","Group Draw"];
+  const qualifiers=new Set(["Conditional","Activated","Triggered","Spell","Effect","Each player"]);
+  const printings=new Map(),latest=new Map();let loading=null;
+  const canonical=x=>typeof x==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x.trim())?x.trim().toLowerCase():null;
+  function value(x,k){try{const d=x&&Object.getOwnPropertyDescriptor(x,k);return d&&"value" in d?d.value:undefined;}catch(_){return undefined;}}
+  function data(){
+    if(!loading)loading=Promise.resolve().then(load).then(d=>{
+      if(!d||d.schema!=="cc-resource-display-v1"||JSON.stringify(d.labels)!==JSON.stringify(labels)||!d.cards||Object.getPrototypeOf(d.cards)!==Object.prototype)return null;
+      return d.cards;
+    }).catch(()=>null);
+    return loading;
+  }
+  function invalidate(oid){
+    if(!oid)return;
+    latest.delete(oid);
+    try{onInvalidate(oid);}catch(_){/* label failure never interrupts card loading */}
+  }
+  function observe(raw){
+    try{
+      const id=canonical(value(raw,"id")),oid=canonical(value(raw,"oracle_id")),old=id&&printings.get(id),p=resourceSourceProjection(raw);
+      if(old&&(!p||old.p[0]!==p[0]))invalidate(old.p[0]);
+      if(!p){if(oid)invalidate(oid);if(id)printings.delete(id);return;}
+      const stamp=JSON.stringify(p),prior=latest.get(p[0]);
+      if(prior!==undefined&&prior!==stamp)invalidate(p[0]);
+      latest.set(p[0],stamp);
+      if(id){printings.delete(id);printings.set(id,{p,stamp,pending:null});}
+      // Limit page-only memory; an evicted source simply falls back.
+      while(printings.size>4096)printings.delete(printings.keys().next().value);
+      while(latest.size>8192)invalidate(latest.keys().next().value);
+    }catch(_){/* Missing source means no new proof. */}
+  }
+  async function lookup(slim){
+    try{
+      const id=canonical(value(slim,"id")),r=id&&printings.get(id);
+      if(!r||value(slim,"id")!==id||!resourceSlimMatchesProjection(slim,r.p)||latest.get(r.p[0])!==r.stamp)return null;
+      const cards=await data(),entry=cards&&Object.prototype.hasOwnProperty.call(cards,r.p[0])?cards[r.p[0]]:null;
+      if(!Array.isArray(entry)||entry.length!==2||!/^[0-9a-f]{64}$/.test(entry[0])||
+         !Array.isArray(entry[1])||entry[1].length!==1)return null;
+      if(!r.pending)r.pending=Promise.resolve(hash(r.stamp)).catch(()=>null);
+      const h=await r.pending;
+      if(h!==entry[0]||value(slim,"id")!==id||printings.get(id)!==r||latest.get(r.p[0])!==r.stamp||!resourceSlimMatchesProjection(slim,r.p))return null;
+      const e=entry[1][0],lines=r.p[4].split("\n");
+      if(!Array.isArray(e)||e.length!==3||!Number.isInteger(e[0])||!labels[e[0]]||!Array.isArray(e[1])||
+         e[1].length<1||e[1].length>3||new Set(e[1]).size!==e[1].length||!e[1].every(i=>Number.isInteger(i)&&i>=0&&i<lines.length&&!!lines[i].trim())||
+         !qualifiers.has(e[2]))return null;
+      return {oracleId:r.p[0],label:labels[e[0]],qualifier:e[2],lines:e[1].map(i=>lines[i]),current:()=>value(slim,"id")===id&&printings.get(id)===r&&latest.get(r.p[0])===r.stamp&&resourceSlimMatchesProjection(slim,r.p)};
+    }catch(_){return null;}
+  }
+  return {observe,lookup,hasObservation:slim=>{const id=canonical(value(slim,"id")),r=id&&printings.get(id);return !!(r&&value(slim,"id")===id&&latest.get(r.p[0])===r.stamp&&resourceSlimMatchesProjection(slim,r.p));}};
+}
+
+// Display types only. DOM restoration on raw invalidation never updates deck state.
+var resourceLabelNodes=new Map();
+function invalidateResourceLabelNodes(oid) {
+  var items=resourceLabelNodes.get(oid);
+  if(items)items.forEach(function(r){if(r.node.isConnected)r.restore();});
+  resourceLabelNodes.delete(oid);
+}
+function rememberResourceLabelNode(oid,node,restore) {
+  resourceLabelNodes.forEach(function(items,key){
+    items=items.filter(function(x){return x.node.isConnected;});
+    if(items.length)resourceLabelNodes.set(key,items);else resourceLabelNodes.delete(key);
+  });
+  var items=resourceLabelNodes.get(oid)||[];
+  items.push({node:node,restore:restore});resourceLabelNodes.set(oid,items);
+}
+// Exact approved sidecar bytes; never trust a same-shape previous release or cache result.
+var RESOURCE_SIDECAR_SHA="90bea76f2455fa893ceefd793649f7b3bce431e981746b5959be531c0025e29e";
+async function loadVerifiedResourceSidecar(fetchBytes,hashBytes,decode,expected){
+  try{var bytes=await fetchBytes();if(!bytes||await hashBytes(bytes)!==expected)return null;
+    return JSON.parse(decode(bytes));
+  }catch(_){return null;}
+}
+function resourceDigestBytes(bytes){
+  if(!window.crypto||!window.crypto.subtle)return null;
+  return window.crypto.subtle.digest("SHA-256",bytes).then(function(b){
+    return Array.from(new Uint8Array(b),function(v){return v.toString(16).padStart(2,"0");}).join("");
+  });
+}
+var communityResourceRegistry=createResourceLabelRegistry(
+  function(){return loadVerifiedResourceSidecar(function(){return fetch("data/community-resource-display.json?v=90bea76f",{headers:{Accept:"application/json"}}).then(function(r){if(!r.ok)throw Error("label data unavailable");return r.arrayBuffer();});},resourceDigestBytes,function(b){return new TextDecoder("utf-8",{fatal:true}).decode(b);},RESOURCE_SIDECAR_SHA);},
+  function(stamp){return window.TextEncoder?resourceDigestBytes(new TextEncoder().encode(stamp)):null;},
+  invalidateResourceLabelNodes
+);
+function resourceChipText(note){return note.label+(note.qualifier==="Conditional"?" · Conditional":"");}
+function decorateResourceChips(container,card,fallback) {
+  if(!card)return;
+  communityResourceRegistry.lookup(card).then(function(note){
+    if(!note||!note.current()||!container.isConnected)return;
+    var target=container.querySelector('[data-function-key="draw"], [data-function-key="role:draw"]');
+    var shown=resourceChipText(note),description=note.label+" — "+note.qualifier+": "+note.lines.join(" ");
+    if(target){
+      var oldText=target.textContent,oldTitle=target.getAttribute("title"),oldAria=target.getAttribute("aria-label");
+      target.textContent=shown;target.title=description;target.setAttribute("aria-label",description);
+      target.dataset.communityTerm=note.label;
+      rememberResourceLabelNode(note.oracleId,target,function(){
+        target.textContent=oldText;
+        if(oldTitle===null)target.removeAttribute("title");else target.setAttribute("title",oldTitle);
+        if(oldAria===null)target.removeAttribute("aria-label");else target.setAttribute("aria-label",oldAria);
+        delete target.dataset.communityTerm;
+      });
+    }else if(container.querySelectorAll(".tune-role-tag").length<=2){
+      target=el("span",{class:"tune-role-tag","data-community-term":note.label,title:description,"aria-label":description,text:shown});
+      var initialDisplay=container.style.display,initialFallback=fallback&&fallback.style.display;
+      container.appendChild(target);container.style.removeProperty("display");
+      if(fallback)fallback.style.display="none";
+      rememberResourceLabelNode(note.oracleId,target,function(){
+        target.remove();container.style.display=initialDisplay;
+        if(fallback)fallback.style.display=initialFallback;
+      });
+    }
+  });
+}
+function communityResourceEvidence(card){
+  var node=el("div",{class:"effect-note","aria-label":"Printed resource function"});
+  node.style.display="none";
+  communityResourceRegistry.lookup(card).then(function(note){
+    if(!note||!note.current()||!node.isConnected)return;
+    node.replaceChildren(el("strong",{text:note.label+" — "+note.qualifier}),el("div",{text:note.lines.join("\n")}),
+      el("small",{text:"Printed effect · community terminology"}));
+    node.style.removeProperty("display");
+    rememberResourceLabelNode(note.oracleId,node,function(){node.replaceChildren();node.style.display="none";});
+  });
+  return node;
+}
+
         var queue = Promise.resolve();
         var lastStart = 0;
 
@@ -7318,6 +7480,7 @@
                 (Array.isArray(data.data) ? data.data : [data]).forEach(function(card) {
                   // A newer raw response can arrive for a cached printing.
                   // Invalidate only its reviewed display evidence, not card or deck state.
+                  communityResourceRegistry.observe(card);
                   var invalidated=CS.observeReviewedSource?CS.observeReviewedSource(card):[];
                   if(invalidated.length){
                     var panel=$("cardReviewedModeContext");
@@ -12435,7 +12598,7 @@
           return el("div", { class: "cut-info" }, [
             el("strong", { text: x.name }),
             note ? el("span", { class: "why", text: note }) : null,
-            functionTags(compactFunctionOrder(deckCardFunctions(info), cutRole)),
+            functionTags(compactFunctionOrder(deckCardFunctions(info), cutRole),undefined,info),
             reverseSummary(info),
           ]);
         }
@@ -14318,7 +14481,7 @@
               el("div", { class: "cardname vh", text: info.name }),
             ]),
           ];
-          bits.push(functionTags(compactFunctionOrder(deckCardFunctions(info), cutRole)));
+          bits.push(functionTags(compactFunctionOrder(deckCardFunctions(info), cutRole),undefined,info));
           if (reason) bits.push(el("p", { class: "cut-context", text: reason }));
           if (notes.length) {
             var cutWhy = el("details", { class: "why cut-reason" }, [
@@ -15973,7 +16136,7 @@
               ),
             ),
           ];
-          var tags = functionTags(compactFunctionOrder(deckCardFunctions(info), pile.group === "role" && pile.role && pile.role.key));
+          var tags = functionTags(compactFunctionOrder(deckCardFunctions(info), pile.group === "role" && pile.role && pile.role.key),undefined,info);
           if (tags) bits.push(tags);
           if (facts) bits.push(facts);
           if (!firstCard && (f || printedParts(info))) {
@@ -19313,14 +19476,22 @@
           return at < 2 ? functions : [functions[at]].concat(functions.slice(0, at), functions.slice(at + 1));
         }
 
-        function functionTags(functions, limit) {
+        function functionTags(functions, limit, card, fallback) {
           var visible = functions.slice(0, limit === undefined ? 2 : limit);
-          if (!visible.length) return null;
-          return el("div", { class: "tune-role-tags", role: "group", "aria-label": "Deck functions" }, [
+          if (!visible.length) {
+            if(!card)return null;
+            var only=el("div",{class:"tune-role-tags",role:"group","aria-label":"Printed resource label"});
+            only.style.display="none";decorateResourceChips(only,card,fallback);
+            if(!fallback)return only;
+            var holder=el("div",null,[fallback,only]);holder.style.display="contents";return holder;
+          }
+          var container=el("div", { class: "tune-role-tags", role: "group", "aria-label": "Deck functions" }, [
             el("span", { class: "function-label", "aria-hidden": "true", text: "Deck functions" }),
           ].concat(visible.map(function (fn) {
             return el("span", { class: "tune-role-tag", "data-function-key": fn.key, text: functionWord(fn) });
           })));
+          decorateResourceChips(container,card);
+          return container;
         }
 
         function whatOutRoles(c) { return deckCardFunctions(c); }
@@ -19343,27 +19514,27 @@
         function comparisonFunctions(cards) {
           return el("div", {class:"comparison-functions"}, cards.map(function (side) {
             return el("section", {"aria-label":side.label}, [
-              el("div", side.id ? {id:side.id} : null, [comparisonTags(side.functions)]),
+              el("div", side.id ? {id:side.id} : null, [comparisonTags(side.functions,side.card)]),
               side.actions && side.actions.length ? el("div", {class:"comparison-card-controls"},side.actions) : null
             ]);
           }));
         }
-        function comparisonTags(functions) {
-          return functionTags(functions, functions.length) ||
-            el("p", {class:"muted small", text:"No deck role identified for this card."});
+        function comparisonTags(functions,card) {
+          var fallback=el("p", {class:"muted small", text:"No deck role identified for this card."});
+          return functionTags(functions, functions.length,card,fallback) || fallback;
         }
         function refreshWhatOutFunctions() {
           var incoming = $("whatFunctionsIn"), outgoing = $("whatFunctionsOut"), delta = $("whatFunctionsDelta");
           if (!incoming || !whatOut.candidate) return;
           var inFunctions = deckCardFunctions(whatOut.candidate);
           incoming.replaceChildren();
-          var inTags = outgoing ? comparisonTags(inFunctions) : functionTags(inFunctions);
+          var inTags = outgoing ? comparisonTags(inFunctions,whatOut.candidate) : functionTags(inFunctions,undefined,whatOut.candidate);
           if (inTags) incoming.appendChild(inTags);
           if (!outgoing || !delta) return;
           var out = infoByName(whatOut.out);
           if (!out) return;
           var outFunctions = deckCardFunctions(out);
-          outgoing.replaceChildren(comparisonTags(outFunctions));
+          outgoing.replaceChildren(comparisonTags(outFunctions,out));
           delta.replaceChildren(tuneDelta(inFunctions, outFunctions, whatOut.candidate, out));
         }
 
@@ -19390,7 +19561,7 @@
             row.append(cardChoiceFace(info),el("span",{class:"choice-card-name",text:choice.name}));
             if(current)row.append(el("small",{class:"current-cut-label",text:"Current cut"}));
             if(choice.reason)row.append(el("small",{class:"what-disabled-reason",text:choice.reason}));
-            if(info&&!choice.reason){var tags=functionTags(compactFunctionOrder(deckCardFunctions(info),tune.role));if(tags)row.append(tags);}
+            if(info&&!choice.reason){var tags=functionTags(compactFunctionOrder(deckCardFunctions(info),tune.role),undefined,info);if(tags)row.append(tags);}
             box.append(row);
           });
           if(entries.length>limit)box.append(glowButton("Show More Cards",function(){
@@ -20090,8 +20261,9 @@
           var host = $("cardViewFunctions");
           if (!host || !viewedCard || viewedCard.deck !== S.deckId) return;
           var functions = deckCardFunctions(viewedCard.info);
-          var tags = functionTags(functions, functions.length);
-          host.replaceChildren(tags || el("p", { text: "No deck functions available." }));
+          var fallback=el("p", { text: "No deck functions available." });
+          var tags = functionTags(functions, functions.length,viewedCard.info,fallback);
+          host.replaceChildren(tags || fallback,communityResourceEvidence(viewedCard.info));
         }
 
         function showCard(info, inspectOnly) {
@@ -23599,7 +23771,7 @@
               });
               side.prepend(el("h3", {text:x.label}));
               side.append(el("div", { class: "tune-name", text: x.card.name }), cost);
-              var tags = functionTags(compactFunctionOrder(x.functions, tune.role));
+              var tags = functionTags(compactFunctionOrder(x.functions, tune.role),undefined,x.card);
               if (tags) side.append(tags);
             });
             var start;
@@ -23665,8 +23837,8 @@
                 openWhatOut(pair.add,null,null,pair.out.name);
               }, "linkbtn tune-alt-out");
               surface.append(comparisonFunctions([
-                {label:pair.add.name, functions:addFunctions, actions:[skip]},
-                {label:pair.out.name, functions:outFunctions, actions:[protect,alternate]}
+                {label:pair.add.name, card:pair.add, functions:addFunctions, actions:[skip]},
+                {label:pair.out.name, card:pair.out, functions:outFunctions, actions:[protect,alternate]}
               ]), tuneDelta(inTags, outFunctions, pair.add, pair.out));
               sides.forEach(function (side) {
                 var note = reverseSummary(side.card);
