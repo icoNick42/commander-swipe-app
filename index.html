@@ -5907,7 +5907,8 @@
       #tuneView .what-gallery-more,#tuneView .what-gallery-empty {grid-column:1/-1; min-height:44px;}
       @media(min-width:900px) {#tuneView .what-pick-out .what-gallery {grid-template-columns:repeat(3,minmax(0,1fr));}}
       @media(max-height:420px) {
-        #tuneView .what-pick-out .what-gallery-card .choice-card-face {width:auto; max-height:86px; align-self:center;}
+        /* Reserve the same compact thumbnail for pending, loaded and missing art so centering does not jump after a network error. */
+        #tuneView .what-pick-out .what-gallery-card .choice-card-face {width:50px; height:70px; max-height:70px; align-self:center;}
         #tuneView .what-pick-out .what-gallery-card {scroll-margin-top:16px;}
         #tuneView .what-pick-out .what-gallery-card .choice-card-name {font-size:.82rem;line-height:1.25;}
         #tuneView .what-pick-out .what-gallery-card .tune-role-tag {font-size:.75rem;line-height:1.2;padding:2px 4px;}

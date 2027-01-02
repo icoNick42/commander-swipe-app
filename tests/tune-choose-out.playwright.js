@@ -34,12 +34,33 @@ async function actualTarget(locator) {
   return result;
 }
 
-async function run(browser, width, height) {
+async function run(browser, width, height, delayedImage = null) {
   const mobile = width < 900;
   const context = await browser.newContext({
     viewport: { width, height }, isMobile: mobile, hasTouch: mobile,
     serviceWorkers: "block", reducedMotion: "reduce"
   });
+  let holdImages = false;
+  const pendingImages = [];
+  async function releaseImages() {
+    holdImages = false;
+    await Promise.all(pendingImages.splice(0).map(release => release()));
+  }
+  if (delayedImage) {
+    // Force a fresh fixture image request on each redraw so a cached failure
+    // cannot silently skip the pending-image regression.
+    await context.addInitScript(() => {
+      let serial = 0;
+      const attr = Element.prototype.setAttribute;
+      const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+      const fresh = value => typeof value === "string" && value.includes("scryfall.io/") ?
+        value + (value.includes("?") ? "&" : "?") + "fixture-reload=" + (++serial) : value;
+      Element.prototype.setAttribute = function (key, value) {
+        return attr.call(this, key, key === "src" && this instanceof HTMLImageElement ? fresh(value) : value);
+      };
+      if (src?.set) Object.defineProperty(HTMLImageElement.prototype, "src", {...src, set(value) {src.set.call(this, fresh(value));}});
+    });
+  }
   await context.route("**/*", route => {
     const request = route.request();
     const u = new URL(request.url());
@@ -53,6 +74,15 @@ async function run(browser, width, height) {
         c.name.split(" // ")[0] === x.name || (c.set === x.set && c.collector_number === x.collector_number)))
         .filter(Boolean) : incoming;
       return route.fulfill({ json: { data, has_more: false } });
+    }
+    if (holdImages && request.resourceType() === "image") {
+      return new Promise(resolve => pendingImages.push(async () => {
+        try {
+          if (delayedImage === "loaded") {
+            await route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680"><rect width="488" height="680" fill="#574c62"/></svg>' });
+          } else await route.abort();
+        } finally { resolve(); }
+      }));
     }
     return route.abort();
   });
@@ -74,7 +104,7 @@ async function run(browser, width, height) {
   const firstChoice = () => page.locator("#whatOutChoices .what-gallery-card:enabled").first();
   const state = async () => page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith("cs:") && !k.includes("ui"))));
   const pairNames=async()=>page.locator(".comparison-names h3").allInnerTexts();
-  const shot=async kind=>{if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR, (apple?"webkit":"chromium")+"-"+width+"-"+kind+".png")});};
+  const shot=async kind=>{if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR, (apple?"webkit":"chromium")+"-"+width+(delayedImage?"-"+delayedImage:"")+"-"+kind+".png")});};
   const center=async l=>l.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
   const picker = async () => {
     await page.locator("#whatOutCutSearch").waitFor();
@@ -129,6 +159,7 @@ async function run(browser, width, height) {
     assert.equal(await search.inputValue(),"");
     await search.fill("Fixture definitely no matching card");
     await page.getByText("No card from your import matches that name.",{exact:true}).waitFor();
+    if (delayedImage) holdImages = true;
     await tap(button("Clear"));
     assert.equal(await page.locator("#whatOutChoices .what-gallery-card").count(),8);
     if (width === 320) {
@@ -136,6 +167,32 @@ async function run(browser, width, height) {
       await page.setViewportSize({ width, height: 335 });
       await search.focus();await center(search);await actualTarget(search);
       await center(firstChoice());await actualTarget(firstChoice());
+      if (delayedImage) {
+        // The card must already be fully tappable and visibly reserve art
+        // while the network is pending, and remain so without re-centering.
+        const face = firstChoice().locator(".choice-card-face");
+        await page.waitForFunction(() => {
+          const image = document.querySelector("#whatOutChoices .what-gallery-card:enabled img");
+          return image && !image.complete;
+        });
+        assert(pendingImages.length > 0, "expected a held fixture image");
+        const pending = await face.boundingBox();
+        const pendingCard = await firstChoice().boundingBox();
+        assert(pending.width >= 49 && pending.height >= 69, "pending artwork must reserve a visible thumbnail");
+        await releaseImages();
+        await page.waitForFunction(mode => {
+          const el = document.querySelector("#whatOutChoices .what-gallery-card:enabled .choice-card-face");
+          const image = el?.querySelector("img");
+          return mode === "loaded" ? image?.complete && image.naturalWidth > 0 : el?.textContent === "No image";
+        }, delayedImage);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const settled = await face.boundingBox();
+        const settledCard = await firstChoice().boundingBox();
+        assert(Math.abs(settled.width-pending.width) < 1 && Math.abs(settled.height-pending.height) < 1, "thumbnail changed size after image settled");
+        assert(Math.abs(settledCard.y-pendingCard.y) < 1 && Math.abs(settledCard.height-pendingCard.height) < 1, "choice shifted after image settled");
+        await actualTarget(firstChoice());
+        await shot("keyboard-gallery-"+delayedImage);
+      }
       await shot("keyboard-gallery");
       assert.equal(await page.evaluate(() => document.activeElement.id), "whatOutCutSearch");
       await page.setViewportSize({ width, height });
@@ -162,6 +219,7 @@ async function run(browser, width, height) {
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ browser: apple ? "webkit" : "chromium", width, height, ...initial }));
   } finally {
+    await releaseImages();
     await context.close();
   }
 }
@@ -172,6 +230,8 @@ async function run(browser, width, height) {
   });
   try {
     for (const [width, height] of [[320, 510], [390, 665], [440, 730], [1363, 850]]) await run(browser, width, height);
+    await run(browser, 320, 510, "missing");
+    await run(browser, 320, 510, "loaded");
   } finally {
     await browser.close();
   }
