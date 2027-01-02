@@ -7471,7 +7471,18 @@ function decorateResourceChips(container,card,fallback) {
       if(!target){remaining.push(note);return;}
       used.add(target);shown++;
       var old=resourceChipState(target);
-      target.textContent=resourceChipText(note);target.title=resourceNoteDescription(note);target.setAttribute("aria-label",resourceNoteDescription(note));target.dataset.communityTerm=note.label;
+      // A downloaded category may refine the role, but must not erase the
+      // printed activation cost, restriction or drawback already on screen.
+      var label=resourceChipText(note), description=resourceNoteDescription(note);
+      if(old[1]==="ramp"||old[1]==="role:ramp"){
+        var detail=printedFunctionDetail(card,"ramp");
+        if(detail&&old[2]===detail.label&&detail.label!=="Taps for Mana"){
+          label+=" · "+detail.label.replace(/^Mana · /,"");
+          description=label+". "+detail.text+" "+description;
+        }
+      }
+      target.textContent=label;target.title=description;
+      target.setAttribute("aria-label",description);target.dataset.communityTerm=note.label;
       var applied=resourceChipState(target);
       undo.push(function(){
         restoreResourceChipFields(target,old,applied);

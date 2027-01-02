@@ -17,6 +17,8 @@ const smoke = [
   ["tune-choose-out", "webkit"],
   ["community-compact-scope", "chromium"],
   ["community-compact-scope", "webkit"],
+  ["mana-labels", "chromium"],
+  ["mana-labels", "webkit"],
   ["manual-swap-undo", "chromium"],
   ["manual-swap-undo", "webkit"],
   ["card-function-parity", "chromium"],
