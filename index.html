@@ -7313,14 +7313,15 @@ function resourceSlimMatchesProjection(slim,p) {
 
 // Browser-local, display-only evidence registry. No score/profile inputs.
 function createResourceLabelRegistry(load,hash,onInvalidate) {
-  const labels=["Impulse Draw","Impulse Selection","Looting","Rummaging","Cantrip","Clue Engine","Group Draw"];
-  const qualifiers=new Set(["Conditional","Activated","Triggered","Spell","Effect","Each player"]);
+  const labels=["Impulse Draw","Impulse Selection","Looting","Rummaging","Cantrip","Clue Engine","Group Draw","Mana Rock","Mana Dork","Ritual","Extra Land Drop","Fog","Stifle Effect","Soft Counter","Edict","Blink / Flicker"];
+  const qualifiers={"Mana Dork":["Activated"],"Cantrip":["Spell","Triggered"],"Rummaging":["Activated","Conditional","Spell","Triggered"],"Mana Rock":["Activated"],"Blink / Flicker":["Conditional","Spell","Triggered"],"Soft Counter":["Conditional"],"Edict":["Artifact","Artifact/Enchantment","Conditional","Land"],"Looting":["Activated","Conditional","Spell","Triggered"],"Group Draw":["Each player"],"Impulse Draw":["Conditional"],"Impulse Selection":["Activated","Conditional","Spell","Triggered"],"Extra Land Drop":["Static"],"Stifle Effect":["Activated","Conditional","Spell","Triggered"],"Clue Engine":["Conditional","Triggered"],"Fog":["Activated","Spell","You only"],"Ritual":["Spell"]};
+  function validQualifier(label,q){return Object.prototype.hasOwnProperty.call(qualifiers,label)&&qualifiers[label].includes(q);}
   const printings=new Map(),latest=new Map();let loading=null;
   const canonical=x=>typeof x==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x.trim())?x.trim().toLowerCase():null;
   function value(x,k){try{const d=x&&Object.getOwnPropertyDescriptor(x,k);return d&&"value" in d?d.value:undefined;}catch(_){return undefined;}}
   function data(){
     if(!loading)loading=Promise.resolve().then(load).then(d=>{
-      if(!d||d.schema!=="cc-resource-display-v1"||JSON.stringify(d.labels)!==JSON.stringify(labels)||!d.cards||Object.getPrototypeOf(d.cards)!==Object.prototype)return null;
+      if(!d||d.schema!=="cc-community-display-v2"||JSON.stringify(d.labels)!==JSON.stringify(labels)||!d.cards||Object.getPrototypeOf(d.cards)!==Object.prototype)return null;
       return d.cards;
     }).catch(()=>null);
     return loading;
@@ -7350,15 +7351,18 @@ function createResourceLabelRegistry(load,hash,onInvalidate) {
       if(!r||value(slim,"id")!==id||!resourceSlimMatchesProjection(slim,r.p)||latest.get(r.p[0])!==r.stamp)return null;
       const cards=await data(),entry=cards&&Object.prototype.hasOwnProperty.call(cards,r.p[0])?cards[r.p[0]]:null;
       if(!Array.isArray(entry)||entry.length!==2||!/^[0-9a-f]{64}$/.test(entry[0])||
-         !Array.isArray(entry[1])||entry[1].length!==1)return null;
+         !Array.isArray(entry[1])||entry[1].length<1||entry[1].length>2)return null;
       if(!r.pending)r.pending=Promise.resolve(hash(r.stamp)).catch(()=>null);
       const h=await r.pending;
       if(h!==entry[0]||value(slim,"id")!==id||printings.get(id)!==r||latest.get(r.p[0])!==r.stamp||!resourceSlimMatchesProjection(slim,r.p))return null;
-      const e=entry[1][0],lines=r.p[4].split("\n");
-      if(!Array.isArray(e)||e.length!==3||!Number.isInteger(e[0])||!labels[e[0]]||!Array.isArray(e[1])||
-         e[1].length<1||e[1].length>3||new Set(e[1]).size!==e[1].length||!e[1].every(i=>Number.isInteger(i)&&i>=0&&i<lines.length&&!!lines[i].trim())||
-         !qualifiers.has(e[2]))return null;
-      return {oracleId:r.p[0],label:labels[e[0]],qualifier:e[2],lines:e[1].map(i=>lines[i]),current:()=>value(slim,"id")===id&&printings.get(id)===r&&latest.get(r.p[0])===r.stamp&&resourceSlimMatchesProjection(slim,r.p)};
+      const lines=r.p[4].split("\n"),used=new Set(),notes=[];
+      for(const e of entry[1]){
+        if(!Array.isArray(e)||e.length!==3||!Number.isInteger(e[0])||!labels[e[0]]||used.has(e[0])||!Array.isArray(e[1])||
+           e[1].length<1||e[1].length>3||new Set(e[1]).size!==e[1].length||!e[1].every(i=>Number.isInteger(i)&&i>=0&&i<lines.length&&!!lines[i].trim())||
+           !validQualifier(labels[e[0]],e[2]))return null;
+        used.add(e[0]);notes.push({label:labels[e[0]],qualifier:e[2],lines:e[1].map(i=>lines[i])});
+      }
+      return {oracleId:r.p[0],notes,current:()=>value(slim,"id")===id&&printings.get(id)===r&&latest.get(r.p[0])===r.stamp&&resourceSlimMatchesProjection(slim,r.p)};
     }catch(_){return null;}
   }
   return {observe,lookup,hasObservation:slim=>{const id=canonical(value(slim,"id")),r=id&&printings.get(id);return !!(r&&value(slim,"id")===id&&latest.get(r.p[0])===r.stamp&&resourceSlimMatchesProjection(slim,r.p));}};
@@ -7368,19 +7372,19 @@ function createResourceLabelRegistry(load,hash,onInvalidate) {
 var resourceLabelNodes=new Map();
 function invalidateResourceLabelNodes(oid) {
   var items=resourceLabelNodes.get(oid);
-  if(items)items.forEach(function(r){if(r.node.isConnected)r.restore();});
+  if(items)items.forEach(function(r){r.restore();});
   resourceLabelNodes.delete(oid);
 }
 function rememberResourceLabelNode(oid,node,restore) {
   resourceLabelNodes.forEach(function(items,key){
-    items=items.filter(function(x){return x.node.isConnected;});
+    items=items.filter(function(x){if(x.node.isConnected)return true;x.restore();return false;});
     if(items.length)resourceLabelNodes.set(key,items);else resourceLabelNodes.delete(key);
   });
   var items=resourceLabelNodes.get(oid)||[];
   items.push({node:node,restore:restore});resourceLabelNodes.set(oid,items);
 }
 // Exact approved sidecar bytes; never trust a same-shape previous release or cache result.
-var RESOURCE_SIDECAR_SHA="90bea76f2455fa893ceefd793649f7b3bce431e981746b5959be531c0025e29e";
+var RESOURCE_SIDECAR_SHA="bc3b4005f757c06f83b58bdb78433aa2d47809842dbb3b3f202adde95850817a";
 async function loadVerifiedResourceSidecar(fetchBytes,hashBytes,decode,expected){
   try{var bytes=await fetchBytes();if(!bytes||await hashBytes(bytes)!==expected)return null;
     return JSON.parse(decode(bytes));
@@ -7393,48 +7397,103 @@ function resourceDigestBytes(bytes){
   });
 }
 var communityResourceRegistry=createResourceLabelRegistry(
-  function(){return loadVerifiedResourceSidecar(function(){return fetch("data/community-resource-display.json?v=90bea76f",{headers:{Accept:"application/json"}}).then(function(r){if(!r.ok)throw Error("label data unavailable");return r.arrayBuffer();});},resourceDigestBytes,function(b){return new TextDecoder("utf-8",{fatal:true}).decode(b);},RESOURCE_SIDECAR_SHA);},
+  function(){return loadVerifiedResourceSidecar(function(){return fetch("data/community-resource-display.json?v=bc3b4005",{headers:{Accept:"application/json"}}).then(function(r){if(!r.ok)throw Error("label data unavailable");return r.arrayBuffer();});},resourceDigestBytes,function(b){return new TextDecoder("utf-8",{fatal:true}).decode(b);},RESOURCE_SIDECAR_SHA);},
   function(stamp){return window.TextEncoder?resourceDigestBytes(new TextEncoder().encode(stamp)):null;},
   invalidateResourceLabelNodes
 );
-function resourceChipText(note){return note.label+(note.qualifier==="Conditional"?" · Conditional":"");}
+// The exact label is a printed function, not a new deck-role key.
+function resourceChipText(note){
+  if(note.label==="Edict"&&["Artifact","Artifact/Enchantment","Land"].includes(note.qualifier))return note.qualifier+" Edict";
+  if(note.label==="Fog"&&note.qualifier==="You only")return "Fog · You only";
+  return note.label+(note.qualifier==="Conditional"?" · Conditional":"");
+}
+function resourceCompatibleKeys(label){
+  if(["Impulse Draw","Impulse Selection","Looting","Rummaging","Cantrip","Clue Engine","Group Draw"].includes(label))return ["draw"];
+  if(["Mana Rock","Mana Dork","Ritual","Extra Land Drop"].includes(label))return ["ramp"];
+  if(label==="Soft Counter"||label==="Stifle Effect")return ["counter","protection"];
+  if(label==="Edict")return ["removal"];
+  if(label==="Fog")return ["protection"];
+  // A blink effect may be protection, temporary removal or another function.
+  // Do not overwrite either broad role with a specific blink claim.
+  if(label==="Blink / Flicker")return ["blink"];
+  return [];
+}
+function resourceNoteDescription(note){return resourceChipText(note)+" — "+note.qualifier+": "+note.lines.join(" ");}
+var resourceChipRequests=new WeakMap();
+function resourceChipState(chip){return [chip,chip.getAttribute("data-function-key"),chip.textContent,chip.getAttribute("title"),chip.getAttribute("aria-label"),chip.getAttribute("data-community-term")];}
+function equalResourceChipState(a,b){return a.length===b.length&&a.every(function(v,i){return v===b[i];});}
+// Restore independently owned values rather than assuming the entire node is unchanged.
+// When repurposed as another role, clear our old values instead of copying old-role text onto it.
+function restoreResourceChipFields(chip,old,applied){
+  var sameKey=chip.getAttribute("data-function-key")===old[1];
+  if(chip.textContent===applied[2])chip.textContent=sameKey?old[2]:"";
+  ["title","aria-label","data-community-term"].forEach(function(k,i){
+    var field=i+3;
+    if(chip.getAttribute(k)!==applied[field])return;
+    var value=sameKey?old[field]:null;
+    if(value===null)chip.removeAttribute(k);else chip.setAttribute(k,value);
+  });
+}
+function resourceContainerChips(container){return Array.from(container.querySelectorAll(".tune-role-tag"));}
 function decorateResourceChips(container,card,fallback) {
-  if(!card)return;
-  communityResourceRegistry.lookup(card).then(function(note){
-    if(!note||!note.current()||!container.isConnected)return;
-    var target=container.querySelector('[data-function-key="draw"], [data-function-key="role:draw"]');
-    var shown=resourceChipText(note),description=note.label+" — "+note.qualifier+": "+note.lines.join(" ");
-    if(target){
-      var oldText=target.textContent,oldTitle=target.getAttribute("title"),oldAria=target.getAttribute("aria-label");
-      target.textContent=shown;target.title=description;target.setAttribute("aria-label",description);
-      target.dataset.communityTerm=note.label;
-      rememberResourceLabelNode(note.oracleId,target,function(){
-        target.textContent=oldText;
-        if(oldTitle===null)target.removeAttribute("title");else target.setAttribute("title",oldTitle);
-        if(oldAria===null)target.removeAttribute("aria-label");else target.setAttribute("aria-label",oldAria);
-        delete target.dataset.communityTerm;
+  var previous=resourceChipRequests.get(container);
+  if(previous&&previous.restore)previous.restore();
+  var request={restore:null};resourceChipRequests.set(container,request);
+  if(!card)return; // Cancels the previous request even when no card is selected.
+  var baseChips=resourceContainerChips(container),baseStates=baseChips.map(resourceChipState),initialDisplay=container.style.display,initialFallback=fallback&&fallback.style.display;
+  function sameOriginalChips(){var now=resourceContainerChips(container);return now.length===baseChips.length&&now.every(function(chip,i){return chip===baseChips[i]&&chip.getAttribute("data-function-key")===baseStates[i][1];});}
+  communityResourceRegistry.lookup(card).then(function(proof){
+    if(!proof||!proof.current()||!container.isConnected||resourceChipRequests.get(container)!==request||!sameOriginalChips()||!baseChips.every(function(chip,i){return equalResourceChipState(resourceChipState(chip),baseStates[i]);})||container.style.display!==initialDisplay||(fallback&&fallback.style.display!==initialFallback))return;
+    var undo=[],remaining=[],used=new Set(),shown=0;
+    proof.notes.forEach(function(note){
+      var target=null;
+      for(var key of resourceCompatibleKeys(note.label)){
+        target=baseChips.find(function(chip){var k=chip.getAttribute("data-function-key");return !used.has(chip)&&(k===key||k==="role:"+key);});
+        if(target)break;
+      }
+      if(!target){remaining.push(note);return;}
+      used.add(target);shown++;
+      var old=resourceChipState(target);
+      target.textContent=resourceChipText(note);target.title=resourceNoteDescription(note);target.setAttribute("aria-label",resourceNoteDescription(note));target.dataset.communityTerm=note.label;
+      var applied=resourceChipState(target);
+      undo.push(function(){
+        restoreResourceChipFields(target,old,applied);
       });
-    }else if(container.querySelectorAll(".tune-role-tag").length<=2){
-      target=el("span",{class:"tune-role-tag","data-community-term":note.label,title:description,"aria-label":description,text:shown});
-      var initialDisplay=container.style.display,initialFallback=fallback&&fallback.style.display;
-      container.appendChild(target);container.style.removeProperty("display");
-      if(fallback)fallback.style.display="none";
-      rememberResourceLabelNode(note.oracleId,target,function(){
-        target.remove();container.style.display=initialDisplay;
-        if(fallback)fallback.style.display=initialFallback;
+    });
+    if(remaining.length&&baseChips.length<=2){
+      var note=remaining[0],extra=el("span",{class:"tune-role-tag","data-community-term":note.label,title:resourceNoteDescription(note),"aria-label":resourceNoteDescription(note),text:resourceChipText(note)});
+      container.appendChild(extra);shown++;var extraApplied=resourceChipState(extra);
+      undo.push(function(){
+        var now=resourceChipState(extra);
+        // We created this optional child; tooltip/ARIA edits alone do not repurpose it.
+        // If its key, text or provenance changed, preserve the new owner's fields instead.
+        if(now[1]===null&&now[2]===extraApplied[2]&&(now[5]===extraApplied[5]||now[5]===null))extra.remove();
+        else restoreResourceChipFields(extra,[extra,null,"",null,null,null],extraApplied);
       });
     }
+    if(!shown)return;
+    container.style.removeProperty("display");if(fallback)fallback.style.display="none";
+    var active=true;
+    var restore=function(){
+      if(!active)return;active=false;for(var i=undo.length-1;i>=0;i--)undo[i]();
+      if(sameOriginalChips()){
+        if(container.style.display==="")container.style.display=initialDisplay;
+        if(fallback&&fallback.style.display==="none")fallback.style.display=initialFallback;
+      }
+    };
+    request.restore=restore;rememberResourceLabelNode(proof.oracleId,container,restore);
   });
 }
 function communityResourceEvidence(card){
-  var node=el("div",{class:"community-effect-note","aria-label":"Printed resource function"});
+  var node=el("div",{class:"community-effect-note","aria-label":"Printed community functions"});
   node.style.display="none";
-  communityResourceRegistry.lookup(card).then(function(note){
-    if(!note||!note.current()||!node.isConnected)return;
-    node.replaceChildren(el("strong",{text:note.label+" — "+note.qualifier}),el("div",{text:note.lines.join("\n")}),
-      el("small",{text:"Printed effect · community terminology"}));
+  communityResourceRegistry.lookup(card).then(function(proof){
+    if(!proof||!proof.current()||!node.isConnected)return;
+    var parts=[];
+    proof.notes.forEach(function(note){parts.push(el("strong",{text:resourceChipText(note)+" — "+note.qualifier}),el("div",{text:note.lines.join("\n")}));});
+    parts.push(el("small",{text:"Printed effects · community terminology"}));node.replaceChildren(...parts);
     node.style.removeProperty("display");
-    rememberResourceLabelNode(note.oracleId,node,function(){node.replaceChildren();node.style.display="none";});
+    rememberResourceLabelNode(proof.oracleId,node,function(){node.replaceChildren();node.style.display="none";});
   });
   return node;
 }
@@ -19481,7 +19540,7 @@ function communityResourceEvidence(card){
           var visible = functions.slice(0, limit === undefined ? 2 : limit);
           if (!visible.length) {
             if(!card)return null;
-            var only=el("div",{class:"tune-role-tags",role:"group","aria-label":"Printed resource label"});
+            var only=el("div",{class:"tune-role-tags",role:"group","aria-label":"Printed community function"});
             only.style.display="none";decorateResourceChips(only,card,fallback);
             if(!fallback)return only;
             var holder=el("div",null,[fallback,only]);holder.style.display="contents";return holder;
